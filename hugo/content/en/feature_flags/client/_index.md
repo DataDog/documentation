@@ -40,6 +40,10 @@ The JavaScript SDK, `@datadog/openfeature-browser`, supports [flag key obfuscati
 
 Flag evaluation opt-out and experimentation opt-out control different behaviors for a subject, such as a user or device. See [Flag Evaluation and Experimentation Opt-Out][3] for the shared concepts and SDK support considerations.
 
+## Authorize assignment downloads
+
+Use [Subject Authorization][5] to require a backend-issued credential before Datadog returns flag assignments for a subject. See the concept page for supported SDK versions and setup requirements.
+
 ## Telemetry options by platform
 
 The web, mobile, and Unity providers expose similar telemetry controls with platform-specific option names. The following Boolean options default to `true`; set an option to `false` to disable its behavior. Flutter OpenFeature RUM association requires an explicit hook.
@@ -139,3 +143,5 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
+
+[5]: /feature_flags/concepts/subject_authorization/
