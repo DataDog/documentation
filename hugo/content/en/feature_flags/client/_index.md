@@ -42,7 +42,7 @@ Flag evaluation opt-out and experimentation opt-out control different behaviors 
 
 ## Authorize assignment downloads
 
-Use [Subject Authorization][5] to require a backend-issued credential before Datadog returns flag assignments for a subject. See the concept page for supported SDK versions and setup requirements.
+Use [Subject Authorization][5] to restrict feature flag assignment downloads to authenticated users or accounts.
 
 ## Telemetry options by platform
 
