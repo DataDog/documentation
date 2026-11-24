@@ -523,6 +523,42 @@ try await flagsClient.setEvaluationContext(context)
 
 These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
 
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, create a second client with exposures and evaluation telemetry turned off. Keep the default client for all other evaluations:
+
+{{< code-block lang="swift" >}}
+import DatadogFlags
+
+let flagsClient = FlagsClient.create()
+let noExposuresClient = FlagsClient.create(
+    configuration: .init(trackExposures: false, trackEvaluations: false),
+    name: "no-exposures"
+)
+
+let context = FlagsEvaluationContext(targetingKey: "user-123")
+try await flagsClient.setEvaluationContext(context)
+try await noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+let planned = noExposuresClient.getStringValue(key: "notification-copy", defaultValue: "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+let seen = flagsClient.getStringValue(key: "notification-copy", defaultValue: "control")
+{{< /code-block >}}
+
+`trackExposures`
+: When `false`, evaluations through the client send no exposure events. They don't mark the exposure as logged, so a later evaluation of the same flag and subject through another client still sends the exposure.
+
+`trackEvaluations`
+: When `false`, evaluations through the client send no evaluation events and add no feature flag evaluations to RUM.
+
+Both options default to `true` and apply only to the client that you create with them. They can only narrow the `Flags.Configuration` settings `trackExposures`, `trackEvaluations`, and `rumIntegrationEnabled`, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant.
+- If a client with the same name already exists, `create` returns that client with its original configuration.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
+
 ## Advanced configuration
 
 The `Flags.enable()` API accepts optional configuration with options listed below.

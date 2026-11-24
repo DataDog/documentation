@@ -238,6 +238,8 @@ The web provider also supports these optional settings:
 | --- | --- | --- |
 | `trackExposures` | `true` | Send exposure events to the exposures intake. Available in version 2.3.0 and later. Replaces the deprecated `enableExposureLogging` option. To record exposures in your own data store, see [Record Feature Flag Exposures in Your Own Data Store][7]. |
 | `enableFlagEvaluationTracking` | `true` | Send aggregated flag evaluation telemetry. |
+| `recordExposures` | `true` | Record evaluations through this provider as exposures. Set to `false` to evaluate without recording an exposure. See [Record the exposure at a later evaluation](#record-the-exposure-at-a-later-evaluation). |
+| `trackEvaluations` | `true` | Send flag evaluation events and RUM feature flag evaluations for this provider. Set to `false` to turn off both for this provider. See [Record the exposure at a later evaluation](#record-the-exposure-at-a-later-evaluation). |
 | `enableRumFeatureFlagTracking` | `true` | Add flag evaluations to RUM events when Browser RUM is available. Enabling this option can increase RUM-billed event counts. |
 | `enableEvaluationTelemetryOptOutParameter` | `false` | In version `2.2.0` or later, honor the Boolean `dd_evaluation_telemetry_opt_out` context attribute. See [Flag evaluation opt-out](#flag-evaluation-opt-out). |
 | `experimentationOptOutMode` | `ExperimentationOptOutMode.Disabled` | In version `2.2.0` or later, select how to honor the `dd_experimentation_opt_out_at` context timestamp. See [Experimentation opt-out](#experimentation-opt-out). |
@@ -400,6 +402,47 @@ The SDK sends the selection as `selected_flag_tags` and `selected_flag_key_patte
 ## Record exposures in your own data store
 
 Use `ExposureHook` to record exposures in your own logs, data warehouse, or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures: false`. This requires `@datadog/openfeature-browser` 2.3.0 or later. See [Record Feature Flag Exposures in Your Own Data Store][7].
+
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, register a second provider under its own OpenFeature domain with exposures and evaluation telemetry turned off. Keep the default provider for all other evaluations:
+
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+import { OpenFeature } from '@openfeature/web-sdk';
+
+const options = {
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+};
+const context = { targetingKey: 'user-123' };
+
+await OpenFeature.setProviderAndWait(new DatadogProvider(options), context);
+await OpenFeature.setProviderAndWait(
+  'no-exposures',
+  new DatadogProvider({ ...options, recordExposures: false, trackEvaluations: false }),
+  context
+);
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+const planned = OpenFeature.getClient('no-exposures').getStringValue('notification-copy', 'control');
+
+// When the subject opens the notification: the same variant, and the exposure.
+const seen = OpenFeature.getClient().getStringValue('notification-copy', 'control');
+```
+
+| Provider option | When set to `false` |
+| --- | --- |
+| `recordExposures` | Evaluations through the provider are not exposures. The provider sends nothing to the exposures intake, doesn't read or write the exposure cache, and `ExposureHook` reports `isExposure()` as `false`. A later evaluation of the same flag through another provider still records the exposure. |
+| `trackEvaluations` | The provider sends no flag evaluation events and adds no feature flag evaluations to RUM. |
+
+Both options default to `true` and apply only to the provider that you create with them, including through the shared hooks from `createDatadogExposureLoggingHook`, `createDatadogEvaluationLoggingHook`, and `createDatadogRumTrackingHook`. They can only narrow the other tracking options, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- `recordExposures: false` differs from `trackExposures: false`. With `trackExposures: false`, the provider keeps recording exposures and stops only sending them to Datadog.
+- Each provider fetches its own assignments. Pass the same evaluation context to both providers so that they return the same variant.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default provider, the subject is missing from the results. Use the second provider only for evaluations that come before an evaluation that records the exposure.
 
 ## Control flag evaluation telemetry and experiment participation
 

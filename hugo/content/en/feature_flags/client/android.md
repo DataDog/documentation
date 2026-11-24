@@ -405,6 +405,43 @@ OpenFeatureAPI.setEvaluationContext(
 
 These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
 
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, create a second client with exposures and evaluation telemetry turned off. Keep the default client for all other evaluations:
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.model.EvaluationContext
+
+val flagsClient = FlagsClient.Builder().build()
+val noExposuresClient = FlagsClient.Builder("no-exposures")
+    .trackExposures(false)
+    .trackEvaluations(false)
+    .build()
+
+val context = EvaluationContext(targetingKey = "user-123")
+flagsClient.setEvaluationContext(context)
+noExposuresClient.setEvaluationContext(context)
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+val planned = noExposuresClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+
+// When the subject opens the notification: the same variant, and the exposure.
+val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", defaultValue = "control")
+{{< /code-block >}}
+
+`trackExposures(false)`
+: Evaluations through the client send no exposure events and are not recorded for deduplication. A later evaluation of the same flag and subject through another client still sends the exposure.
+
+`trackEvaluations(false)`
+: Evaluations through the client send no evaluation telemetry and add no feature flag evaluations to RUM.
+
+Both options default to `true` and apply only to the client that you build with them. They can only narrow the global `trackExposures()`, `trackEvaluations()`, and `rumIntegrationEnabled()` settings, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- The example uses `FlagsClient` directly because the OpenFeature Kotlin SDK uses a single global provider. See [Direct FlagsClient integration](#direct-flagsclient-integration-advanced).
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
+
 ## Advanced configuration
 
 ### Global configuration
