@@ -6341,16 +6341,11 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_best_practices
       weight: 10
-    - name: Troubleshooting
-      url: ai_gateway/troubleshooting/
-      parent: ai_gateway
-      identifier: ai_gateway_troubleshooting
-      weight: 11
     - name: MCP Gateway
       url: ai_gateway/mcp_gateway/
       parent: ai_gateway
       identifier: ai_gateway_mcp_gateway
-      weight: 12
+      weight: 11
     - name: Register MCP Servers
       url: ai_gateway/mcp_gateway/servers/
       parent: ai_gateway_mcp_gateway
@@ -6376,6 +6371,11 @@ menu:
       parent: ai_gateway_mcp_gateway
       identifier: ai_gateway_mcp_gateway_observability
       weight: 5
+    - name: Troubleshooting
+      url: ai_gateway/troubleshooting/
+      parent: ai_gateway
+      identifier: ai_gateway_troubleshooting
+      weight: 12
     - name: CI/CD Optimization
       url: cicd/
       pre: ci
