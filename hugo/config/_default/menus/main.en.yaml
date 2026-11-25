@@ -5594,6 +5594,11 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
+    - name: Data and Privacy
+      url: database_monitoring/database_monitoring_workbench/data_and_privacy/
+      parent: dbm_workbench
+      identifier: dbm_workbench_data_and_privacy
+      weight: 70
     - name: In Datadog
       url: database_monitoring/database_monitoring_workbench/in_datadog/
       parent: dbm_workbench

@@ -30,7 +30,7 @@ Database Monitoring Workbench is in preview. Use this form to request access.
 
 Database Monitoring Workbench is a temporary PostgreSQL copy of a monitored database's schema, with production's statistics and planner settings, where you can try changes without touching production. It matches the shape of your production tables, indexes, row counts, and major version.
 
-Datadog never copies or transmits the data in your tables. Workbench populates each Workbench with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can load your own data.
+Datadog never copies or transmits the data in your tables. Workbench populates each Workbench with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can load your own data. Unlike cloning or copy-on-write, a Workbench never holds a copy of your production rows, so you can use it without a privacy review. For details, see [How Workbench builds a database without your data][11].
 
 You can use a Workbench from several places:
 
@@ -122,3 +122,4 @@ Workbench answers questions about schema, query plans, and relative cost. It doe
 [8]: /bits_ai/bits_chat/
 [9]: /database_monitoring/database_monitoring_workbench/mcp/#open-a-workbench-by-id
 [10]: /database_monitoring/bits_database_optimization/
+[11]: /database_monitoring/database_monitoring_workbench/data_and_privacy/
