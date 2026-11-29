@@ -71,7 +71,7 @@ To view packet capture results:
 1. Navigate to [Network Analytics][1].
 1. Click the {{< ui >}}Packet Capture{{< /ui >}} tab to see a list of packet capture requests.
 1. Click a request to open the side panel for details of the capture.
-1. (Optional) To download the raw headers-only packet data, click {{< ui >}}Download .pcap{{< /ui >}} in the capture side panel. The download is a `.gz` file that contains a single `.pcapng` file, which appends the results across all the hosts that are part of the packet capture request.
+1. (Optional) To download the raw headers-only packet data, click {{< ui >}}Download .pcap{{< /ui >}} in the capture side panel. The download is a `.gz` file that contains a single `.pcapng` file with the results from all hosts in the packet capture request..
 
 ### Packet capture request status
 
