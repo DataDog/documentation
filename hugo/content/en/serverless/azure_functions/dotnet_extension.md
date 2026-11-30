@@ -447,6 +447,18 @@ After installation, **swap the slot to production**. The extension will not load
 
 Still need help? Contact [Datadog support][4].
 
+### Function App fails to start or starts slowly on a small plan
+
+On small Windows plans (for example, S1 or B1 with 1 vCPU), the extension adds roughly 15–20 seconds to a cold start in Datadog testing, and `DD_TRACE_DEBUG=true` adds roughly another 15–20 seconds. This time adds to your app's own startup time, so apps that already start slowly are more likely to exceed the Functions host's fixed 60-second worker startup limit. When that happens, the app fails to start and logs the misleading `Exceeded language worker restart retry count` message (no retries actually happen).
+
+To reduce startup time:
+
+- Set `DD_TRACE_DEBUG=false`.
+- Use a larger plan.
+- Trace only the worker with `DD_PROFILER_PROCESSES=dotnet.exe`. With this setting, the Functions host's spans and runtime metrics are not collected.
+
+If the app still fails to start, contact [Datadog support][4].
+
 [1]: /serverless/azure_functions/
 [2]: /integrations/azure/
 [3]: /getting_started/site/
