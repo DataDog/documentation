@@ -85,9 +85,9 @@ Selecting a winner alone does not change the experience. The rollout must comple
 
 For each covered experiment, Datadog evaluates holdouts in this order:
 
-1. The eligible global holdout, if present.
-1. Selective holdouts in their saved order.
-1. The experiment allocation for subjects not selected into a holdout.
+1. The eligible global holdout, if present
+1. Selective holdouts, in their saved order
+1. The experiment allocation, for subjects not assigned to a holdout
 
 <div class="alert alert-warning">For nested scopes, order selective holdouts from broadest to narrowest: <strong>Organization (global) → Department (selective) → Team (selective) → Experiment</strong>. Use the same order on every experiment the holdouts share.</div>
 
