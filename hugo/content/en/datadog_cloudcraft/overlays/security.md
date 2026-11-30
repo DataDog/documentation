@@ -43,15 +43,15 @@ You can click on any resource that has findings to open a mini panel, then click
 
 **Note**: Viewing sensitive data is available for AWS accounts only.
 
-You can view sensitive data matches for your S3 buckets. Click a resource with matches to learn more about the bucket's sensitive data matches. Then, hover over a filename and click its {{< ui >}}Inspect in AWS{{< /ui >}} button.
+You can view sensitive data matches for your S3 buckets. Click a bucket with matches to open a mini panel with its number of matches, then click {{< ui >}}View Full Details{{< /ui >}} to open a side panel that lists the bucket's files with sensitive data matches. Hover over a filename and click its {{< ui >}}Inspect in AWS{{< /ui >}} button.
 
-{{< img src="datadog_cloudcraft/overlays/cloudcraft_security_overlay_sensitive_data_3.png" alt="Security overlay in Cloudcraft with the sensitive data filter applied, highlighting the collapsible legend in the bottom left of the screen, and the Inspect in AWS button on the side panel." style="width:100%;" >}}
+{{< img src="datadog_cloudcraft/overlays/cloudcraft_security_overlay_sensitive_data_4.png" alt="Security overlay in Cloudcraft with Sensitive Data selected and an S3 bucket's side panel open, highlighting the Sensitive Data tab and the Inspect in AWS button." style="width:100%;" >}}
 
 ## Investigate vulnerabilities
 
-View security vulnerability matches associated with your EC2 instances. Click a resource that has a matching vulnerability. This opens a side panel which provides detailed vulnerability data for a selected EC2 instance, including severity, affected packages, and exploit status. For deeper analysis, click {{< ui >}}Investigate{{< /ui >}} to get more context about the vulnerability and learn how to remediate it.
+View security vulnerability matches associated with your EC2 instances. Click an instance that has a matching vulnerability to open a mini panel with its vulnerability counts by severity, then click {{< ui >}}View Full Details{{< /ui >}} to open a side panel with detailed vulnerability data, including severity, affected packages, and exploit status. For deeper analysis, click {{< ui >}}Investigate{{< /ui >}} to get more context about the vulnerability and learn how to remediate it.
 
-{{< img src="datadog_cloudcraft/overlays/cloudcraft_security_vuln_3.png" alt="Security overlay in Cloudcraft with the vulnerabilities filter applied, highlighting the collapsible legend in the bottom left of the screen, and the Investigate button on the side panel." style="width:100%;" >}}
+{{< img src="datadog_cloudcraft/overlays/cloudcraft_security_vuln_4.png" alt="Security overlay in Cloudcraft with Vulnerabilities selected and an EC2 instance side panel open, highlighting the Vulnerabilities button and the Investigate button." style="width:100%;" >}}
 
 ## Further reading
 
