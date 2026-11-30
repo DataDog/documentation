@@ -9,7 +9,7 @@ further_reading:
 - link: /tests
   tag: ドキュメント
   text: テスト結果とパフォーマンスを調べる
-- link: /tests/test_impact_analysis/setup/swift
+- link: /tests/test_impact_analysis/swift
   tag: ドキュメント
   text: Test Impact Analysis を使用してテストジョブを高速化する
 - link: /tests/troubleshooting/

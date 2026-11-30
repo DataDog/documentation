@@ -9,7 +9,7 @@ further_reading:
 - link: /tests
   tag: 설명서
   text: 테스트 결과 및 성능 확인
-- link: /tests/test_impact_analysis/setup/swift
+- link: /tests/test_impact_analysis/swift
   tag: 설명서
   text: Test Impact Analysis로 테스트 작업 속도 높이기
 - link: /tests/troubleshooting/
