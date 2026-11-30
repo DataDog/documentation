@@ -53,6 +53,12 @@ If the Datadog Agent is already installed, use one of the Datadog Agent deployme
 
 The OpenTelemetry paths deploy the Full Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
+## Security
+
+The Full Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
+
+The profiler runs as a non-root user by default. Running as non-root limits write access to root-owned files on the host while preserving the permissions the profiler needs to read process memory. See the deployment guide for your setup to enable optional AppArmor restrictions.
+
 ## Relationship to OpenTelemetry
 
 The Full Host Profiler is an OpenTelemetry Collector distribution that uses the [OpenTelemetry eBPF Profiler][1] to collect host-wide profiles. It sends profiles to Datadog using the OpenTelemetry Protocol (OTLP) Profiles signal.
@@ -70,6 +76,7 @@ The Datadog Full Host Profiler distribution packages upstream OpenTelemetry prof
 This includes:
 - **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
 - **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
+- **Limited container privileges**: By default, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full Host Profiler security requirements][2].
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
 
@@ -113,16 +120,6 @@ The Full Host Profiler uploads debug symbols to Datadog when they are available 
    DD_BETA_COMMANDS_ENABLED=1 datadog-ci elf-symbols upload /path/to/build/symbols/
    ```
 
-## Security privileges
-
-The Full Host Profiler doesn't run as a privileged container. In Kubernetes, it runs as a host-level DaemonSet with `hostPID: true` so it can observe processes on the node. The deployment manifests add only the Linux capabilities required for eBPF-based host profiling.
-
-- **SELinux** is configured with the `spc_t` super-privileged container type so that SELinux doesn't block the host and process access the Full Host Profiler requires. This type doesn't provide additional SELinux confinement. If `spc_t` isn't available, replace it with an equivalent type supported by your distribution and security policy.
-- **Seccomp** restricts the syscalls the container can make beyond what those capabilities allow. The seccomp profile ships at `/etc/dd-host-profiler/seccomp.json` inside the image and is applied automatically in the Helm-based paths and the OpenTelemetry Operator path. In the Datadog Operator preview path, seccomp is optional and must be provisioned manually.
-- **AppArmor** is optional where available. The provided profile restricts which binaries the profiler can run: only `objcopy`, used for symbol extraction, is permitted.
-
-See [Full Host Profiler deployment instructions][2] for the settings that apply to each deployment path.
-
 ## What's next?
 
 After deploying the Full Host Profiler, see [Getting Started with Profiler][9] to learn how to use Continuous Profiler to identify and fix performance problems.
@@ -132,7 +129,7 @@ After deploying the Full Host Profiler, see [Getting Started with Profiler][9] t
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/open-telemetry/opentelemetry-ebpf-profiler
-[2]: https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy
+[2]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#what-security-privileges-does-the-host-profiler-require
 [3]: https://app.datadoghq.com/profiling
 [4]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
 [5]: https://opentelemetry.io/blog/2026/profiles-alpha/
