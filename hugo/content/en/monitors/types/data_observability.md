@@ -132,7 +132,7 @@ To scope your selection to assets that are a parent or child of another asset in
 
 A single monitor can track up to 5,000 tables, views, or columns. This limit cannot be increased. If your query matches more, split them across multiple monitors.
 
-The monitor also covers assets that match the query in the future. If no assets match, it does not evaluate anything until a matched asset is created.
+The monitor also covers assets created in the future that match the query. If no assets match, it does not evaluate anything until a matched asset is created.
 
 ## Select your metric type
 
@@ -236,7 +236,7 @@ In the {{< ui >}}If data is missing to evaluate{{< /ui >}} dropdown menu, select
 ### Model configuration
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
-The following model configuration settings are in Preview.
+The following model configuration settings are in Preview. If they are unavailable, contact your Datadog representative.
 {{< /callout >}}
 
 For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, expand the collapsed {{< ui >}}Model configuration{{< /ui >}} section to refine how the model behaves. Model configuration is part of the monitor definition, so to change it on an existing monitor, edit the monitor. Model configuration is separate from bound annotations, which you add from the monitor's status page. See the [Annotate bounds](#annotate-bounds) section.
