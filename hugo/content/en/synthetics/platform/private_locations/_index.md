@@ -155,11 +155,13 @@ If the traffic between your private location and Datadog has to go through a pro
 
 #### Blocking reserved IPs
 
-New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]).
+New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). Tests can't reach endpoints in these ranges unless you allow them.
 
-<div class="alert alert-info">In worker version 1.76.0 and later, the worker also blocks reserved IP ranges by default. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>. To disable the block, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set <code>enableDefaultBlockedIpRanges</code> to <code>false</code> in your configuration file.</div>
+<div class="alert alert-info">In worker version 1.76.0 and later, the worker blocks reserved IP ranges by default for all private locations, not only new ones. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>.</div>
 
 Some of the endpoints you want to test might be in the blocked reserved IP ranges. To allow access to them, add their IPs, CIDRs, or domain names. This adds the associated `allowedIPRanges` parameters to your generated configuration file. You can also enter domain names in the {{< ui >}}Allowed domain names{{< /ui >}} input to add the associated `allowedDomainNames` parameter. Domain names match the full hostname and support the `*` wildcard (for example, `*.example.com`). Requests to an allowed domain name bypass the reserved IP block.
+
+To disable the block entirely, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file. Datadog doesn't recommend this, because tests can then reach all reserved IP ranges. Instead, allow only the addresses that your tests need.
 
 For recommended egress settings and examples, see [Private Location Network Security Hardening][35].
 
