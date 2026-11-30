@@ -9,7 +9,7 @@ further_reading:
 - link: /tests
   tag: Documentation
   text: Explorer les résultats de test et la performance
-- link: /tests/test_impact_analysis/swift
+- link: /tests/test_impact_analysis/setup/swift
   tag: Documentation
   text: Accélérez vos jobs de test avec Test Impact Analysis
 - link: /tests/troubleshooting/
