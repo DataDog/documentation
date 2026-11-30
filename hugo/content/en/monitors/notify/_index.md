@@ -91,10 +91,23 @@ An @notification must have a space between it and the last line character:
 {{% notifications-email %}}
 {{% /collapse-content %}}
 
-### Threading notifications in Slack
-Monitor notifications sent to Slack through [notification rules][22] can be threaded. When threading is enabled, all monitor alerts for a given alert cycle are grouped under a single Slack thread, with the top-level message reflecting the latest status of the monitor. To enable monitor threading, set up or edit a [notification rule][22] scoped to the monitor alerts you want to target. Select Thread Notifications and save.
+### Threading notifications
 
-**Note**: An alert cycle is defined as starting from a non-recovered state to a recovered state. 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
+{{< /site-region >}}
+
+Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26] on all commercial Datadog sites. Threading is not supported on Datadog for Government sites (US1-FED and US2-FED).
+
+When threading is enabled, monitor alerts for an alert cycle (from the first non-recovered state through recovery) group under a single thread. The top-level message updates to reflect the monitor's latest status. Each status transition posts as a reply in the thread. Monitor threading is a best-effort feature. If an error occurs, Datadog falls back to sending notifications individually.
+
+New notification rules have {{< ui >}}Thread Notifications{{< /ui >}} selected by default. Select {{< ui >}}Separate Notifications{{< /ui >}} to send unthreaded messages. To enable threading on an existing rule, edit the rule in [{{< ui >}}Monitors > Settings > Notification Rules{{< /ui >}}][27]. Select {{< ui >}}Thread Notifications{{< /ui >}} and save.
+
+Threading requires the following integration handle types:
+
+- **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
+- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.
+- **Google Chat**: Google Organization handles in named spaces. Spaces connected without a Google Organization and direct messages are not supported.
 
 ### Bulk editing monitor @-handles
 Datadog supports editing alert message recipients across multiple monitors at once. Use this feature to efficiently add, remove, or replace `@-handles` in the monitor message body. Use cases include:
@@ -250,5 +263,9 @@ Message variables auto-populate with a randomly selected group based on the scop
 [19]: /monitors/types
 [20]: /monitors/configuration/
 [21]: /monitors/guide/recovery-thresholds/
-[22]: /monitors/notify/notification_rules
+[22]: /monitors/notify/notification_rules/
 [23]: /synthetics/notifications/template_variables/
+[24]: /integrations/slack/
+[25]: /integrations/microsoft-teams/
+[26]: /integrations/google-hangouts-chat/
+[27]: https://app.datadoghq.com/monitors/settings/notifications

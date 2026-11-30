@@ -28,7 +28,7 @@ To create a Monitor Notification Rule in Datadog, do the following:
 1. Go to [{{< ui >}}Notification Rules{{< /ui >}}][1].
 2. Click {{< ui >}}New Rule{{< /ui >}}.
 3. [Configure the scope](#configure-the-scope): Define the required tags for a monitor notification to be routed to this rule.
-4. [Configure the routing and recipients](#configure-the-routing-and-recipients): Choose how to route notifications and specify recipients.
+4. [Configure the routing and recipients](#configure-the-routing-and-recipients): Choose how to route notifications, specify recipients, and configure notification threading.
 5. Add a clear and identifiable rule name.
 
 ### Configure the scope
@@ -97,6 +97,27 @@ Dynamic routing automatically routes monitor alerts to the right team based on y
 | {{< ui >}}Fallback{{< /ui >}} | If routing cannot resolve (for example, the service has no team assigned or the team has no notification channels configured), the alert goes to the fallback recipients. Fallback recipients behave the same as manual routing recipients. | Required for all dynamic routing rules. |
 
 Both Service-based and Team-based routing support Slack, email, PagerDuty, and Microsoft Teams. Teams can configure their notification channels in [Teams settings][4].
+
+#### Thread notifications
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
+{{< /site-region >}}
+
+Group monitor alerts for an alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8] on all commercial Datadog sites. Threading is not supported on Datadog for Government sites (US1-FED and US2-FED).
+
+- {{< ui >}}Thread Notifications{{< /ui >}} (default for new rules): Updates the top-level message with the monitor's latest status. Each status transition posts as a reply in the thread. Monitor threading is a best-effort feature. If an error occurs, Datadog falls back to sending notifications individually.
+- {{< ui >}}Separate Notifications{{< /ui >}}: Sends each monitor notification individually.
+
+To enable threading on an existing rule, edit the rule, select {{< ui >}}Thread Notifications{{< /ui >}}, and save.
+
+Threading requires the following integration handle types:
+
+- **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
+- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.
+- **Google Chat**: Google Organization handles in named spaces. Spaces connected without a Google Organization and direct messages are not supported.
+
+For more information, see [Threading notifications][9].
 
 ## Managing notification rules
 
@@ -231,3 +252,7 @@ The following table demonstrates how monitors with different tag combinations ma
 [3]: /getting_started/search/#event-based-queries
 [4]: /account_management/teams/
 [5]: /internal_developer_portal/catalog/
+[6]: /integrations/slack/
+[7]: /integrations/microsoft-teams/
+[8]: /integrations/google-hangouts-chat/
+[9]: /monitors/notify/#threading-notifications
