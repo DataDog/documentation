@@ -92,7 +92,7 @@ If Datadog finds a similar open issue, it updates that issue instead of creating
 
 Command Center detects a set of issue types, and Datadog continues to add more. If a problem affecting your devices does not appear as an issue, Command Center might not detect that type of problem. Use the other End User Device Monitoring data, such as the device metrics, logs, and events, to investigate it.
 
-### You cannot see Command Center or the End User Devices project
+### You can't see Command Center or the End User Devices project
 
 Make sure your role has the **End User Devices Read**, **Work Items Read**, and **Work Items Write** permissions. For details, see [Permissions][6]. If you have the right permissions and still cannot see Command Center, confirm that your organization has access to the Preview.
 
