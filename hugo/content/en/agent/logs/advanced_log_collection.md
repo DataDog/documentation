@@ -676,24 +676,24 @@ logs:
 
 ## Detect log rotation with file fingerprinting
 
-This feature requires Agent version 7.72.0 or above.
+File fingerprinting requires Agent v7.72.0 or later.
 
-By default, the Agent detects that a log file was rotated or truncated from the file's metadata: its inode (Linux and macOS) and its size. On Windows and on network filesystems such as NFS, SMB/CIFS, and Azure Files, this metadata can be delayed, stale, or reused. As a result, the Agent can miss a rotation, detect a rotation that did not happen, or read the same logs more than once. This results in duplicate or missing logs.
+By default, the Agent uses file metadata to detect that a log file was rotated or truncated: the file's inode (Linux and macOS) and its size. On Windows and on network file systems such as NFS, SMB/CIFS, and Azure Files, this metadata can be delayed, stale, or reused. As a result, the Agent can miss a rotation, detect a rotation that did not happen, or read the same logs more than once, which causes duplicate or missing logs.
 
 With file fingerprinting, the Agent identifies a file by its content instead. On each file scan, the Agent calculates a checksum from the first lines or bytes of the file. If the checksum changes, the Agent treats the file as rotated: it finishes reading the previous file and reads the new file from the beginning.
 
-File fingerprinting is disabled by default. Enable it if you see duplicate or missing logs when your log files rotate, especially on Windows or on network filesystems.
+File fingerprinting is disabled by default. Enable it if you see duplicate or missing logs when your log files rotate, especially on Windows or on network file systems.
 
 | Parameter              | Description                                                        |
 |------------------------|--------------------------------------------------------------------|
-| `fingerprint_strategy` | The fingerprint strategy: `line_checksum`, `byte_checksum`, or `disabled`. Defaults to `disabled`. Datadog recommends `line_checksum` for line-delimited text logs. Use `byte_checksum` if line boundaries are unreliable or the first lines can be very large. |
+| `fingerprint_strategy` | The fingerprint strategy: `line_checksum`, `byte_checksum`, or `disabled`. Defaults to `disabled`. Datadog recommends `line_checksum` for line-delimited text logs. Use `byte_checksum` if line boundaries are unreliable or the first lines can be large. |
 | `count`                | The number of lines (`line_checksum`) or bytes (`byte_checksum`) used to calculate the fingerprint. Must be greater than `0`. In the global configuration, defaults to `1` line or `1024` bytes. |
 | `count_to_skip`        | The number of lines or bytes to skip before calculating the fingerprint. Defaults to `0`. |
 | `max_bytes`            | The maximum number of bytes read to calculate a `line_checksum` fingerprint. Defaults to `100000`. Not used by `byte_checksum`. |
 
 ### Enable file fingerprinting for all file sources
 
-File fingerprinting can be enabled globally in the Agent's [main configuration file][5] or through an environment variable.
+You can enable file fingerprinting globally in the Agent's [main configuration file][5] or through an environment variable.
 
 {{< tabs >}}
 {{% tab "Configuration files" %}}
@@ -858,25 +858,25 @@ fingerprint_config:
 
 ### Verify file fingerprinting
 
-The fingerprint configuration appears in the Agent status output starting with Agent version 7.74.0.
+Fingerprint details appear in the Agent status output in Agent v7.74.0 or later.
 
-Run the Agent's [status subcommand][6]. In the **Logs Agent** section, each tailed file shows a **Fingerprint Config** entry with the active `Strategy`, `Count`, `CountToSkip`, and, for `line_checksum`, `MaxBytes`. `Source: per-source` indicates that the source's own `fingerprint_config` is used.
+Run the Agent's [status subcommand][6]. In the `Logs Agent` section, each tailed file shows a `Fingerprint Config` entry with the active `Strategy`, `Count`, `CountToSkip`, and, for `line_checksum`, `MaxBytes`. `Source: per-source` indicates that the source's own `fingerprint_config` is used.
 
-Starting with Agent version 7.84.0, if a file matches a log source but is not tailed because of its fingerprint, the Agent status shows one of the following messages under that source:
+Starting with Agent v7.84.0, the Agent status reports files that match a log source but aren't tailed because of their fingerprint. One of the following messages appears under that source:
 
-- `Not tailing <PATH>: too short to fingerprint (needs <N> lines)`: The file is smaller than the fingerprint threshold. The Agent collects it from the beginning once it grows. If this persists, lower `count` or `count_to_skip`.
-- `Not tailing <PATH>: its fingerprint could not be computed (<ERROR>)`: The Agent cannot read the beginning of the file, for example because of a permission or filesystem error.
+- `Not tailing <PATH>: too short to fingerprint (needs <N> lines)`: The file is smaller than the fingerprint threshold. The Agent collects it from the beginning after it grows. If this persists, lower `count` or `count_to_skip`.
+- `Not tailing <PATH>: its fingerprint could not be computed (<ERROR>)`: The Agent cannot read the beginning of the file, for example because of a permission or file system error.
 
 ### Collect logs from SMB/CIFS and Azure Files mounts
 
-This feature requires Agent version 7.84.4 and Linux Kernel version 7 or above.
+The `unreliable_mount` profile requires Agent v7.84.4 or later and Linux kernel 7.0 or later.
 
 On Linux, the SMB/CIFS client can return cached content for a file after the file was rotated on the file share. On these mounts, file fingerprinting alone can read the previous file's content, miss the rotation, and send the same logs again. For log files on SMB/CIFS mounts, including Azure Files, enable the `unreliable_mount` profile.
 
 | Parameter                | Description                                                        |
 |--------------------------|--------------------------------------------------------------------|
-| `enabled`                | When `true`, applies the profile to all file log sources on the Agent. Defaults to `false`. Restart the Agent after changing this setting. |
-| `rotation_drain_timeout` | The maximum number of seconds the Agent keeps reading a rotated file before it closes it. Used in place of `close_timeout`. Defaults to `60`. |
+| `enabled`                | When `true`, applies the profile to all file log sources on the Agent. Defaults to `false`. |
+| `rotation_drain_timeout` | The maximum number of seconds the Agent keeps reading a rotated file before it closes it. Used in place of `logs_config.close_timeout`. Defaults to `60`. |
 
 {{< tabs >}}
 {{% tab "Configuration files" %}}
@@ -931,9 +931,11 @@ datadog:
 {{% /tab %}}
 {{< /tabs >}}
 
+[Restart the Agent][9] to apply the configuration.
+
 When the profile is enabled:
 - On Linux, the Agent reads fingerprints directly from the file share, bypassing the cache. Log collection still uses cached reads. On other platforms, fingerprint reads are unchanged.
-- If `logs_config.fingerprint_config.fingerprint_strategy` is not set, the Agent uses `line_checksum` with a `count` of `1` and a `max_bytes` of `4096`. Settings you configure explicitly, including `disabled`, are kept.
+- If `logs_config.fingerprint_config.fingerprint_strategy` is not set, the Agent uses `line_checksum` with a `count` of `1` and a `max_bytes` of `4096`. If you set `fingerprint_strategy` explicitly, including to `disabled`, the Agent keeps your setting.
 - After a rotation, the Agent finishes reading the rotated file before it opens the new file at the same path. The rotated file is closed after 30 seconds without new data, or after `rotation_drain_timeout`, whichever comes first. The new file is then read from the beginning.
 
 For best results on SMB/CIFS mounts:
@@ -942,10 +944,10 @@ For best results on SMB/CIFS mounts:
 - Make sure the Agent user can read the log files directly.
 
 **Notes**:
-- Each rotation pauses collection of the new file for at least 30 seconds. If a file is rotated again before the Agent finishes reading the previous file, the Agent does not read it.
+- Each rotation pauses collection of the new file for at least 30 seconds. If the new file is rotated away before the Agent finishes reading the previous file, the Agent never reads the new file.
 - Fingerprint reads fetch up to `max_bytes` from the file share on every file scan. To reduce I/O, increase `logs_config.file_scan_period` (default `1` second).
 - If a fingerprint read fails, the Agent does not retry it through the cache. A new file is not tailed until a read succeeds, and the Agent status shows `its fingerprint could not be computed`. A file that is already tailed continues to be collected.
-- If logs are lost after a rotation, the Agent log contains `bytes remaining unread for file`. If the message mentions the rotation close timeout, increase `logs_config.unreliable_mount.rotation_drain_timeout`.
+- If logs are lost after a rotation, the Agent log contains `bytes remaining unread for file`. If the message mentions the rotation close timeout, increase `logs_config.unreliable_mount.rotation_drain_timeout`. For more information, see [Troubleshoot missing log bytes][10].
 
 ## Global processing rules
 
@@ -1044,3 +1046,4 @@ Integration-specific rules completely override global rules for the particular i
 [7]: /agent/logs/auto_multiline_detection
 [8]: /agent/logs/auto_multiline_detection_legacy
 [9]: /agent/configuration/agent-commands/#start-stop-and-restart-the-agent
+[10]: /agent/troubleshooting/missing_log_bytes/
