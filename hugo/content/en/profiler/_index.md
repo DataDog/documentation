@@ -71,11 +71,6 @@ Continuous Profiler runs in production across all services by using technologies
 
 ## Getting started
 
-Choose how to get started:
-
-- [Instrument your application](#instrument-your-application) to collect profiles from your service.
-- Use [Host Profiler](/profiler/enabling/full_host/) to profile CPU across processes on Kubernetes nodes.
-
 ### Instrument your application
 
 {{< card-grid image_width="400" >}}
@@ -91,6 +86,10 @@ Choose how to get started:
   {{< image-card href="/profiler/enabling/?prog_lang=c" src="integrations_logos/c.png" alt="C" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
 {{< /card-grid >}}
+
+### Profile your Kubernetes nodes
+
+Profile CPU across processes on your Kubernetes nodes with [Host Profiler](/profiler/enabling/full_host/).
 
 ## Guide to using the profiler
 
