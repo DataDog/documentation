@@ -14,15 +14,6 @@ further_reading:
 
 A private location worker can reach any endpoint that its underlying host can reach, unless its configuration restricts outbound (egress) network access. Without restrictions, any user who can create a test on the private location can point that test at any reachable address.
 
-The `enableDefaultBlockedIpRanges` option blocks reserved and private IP ranges. Its default depends on the worker version:
-
-- **1.76.0 and later**: `true` (default), unless you set the option yourself.
-- **Earlier than 1.76.0**: `false`.
-
-You can set `enableDefaultBlockedIpRanges` in the configuration file, with the `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES` environment variable, or with the `--enableDefaultBlockedIpRanges` command-line option. If you set it to `false` in any of these places, the new default doesn't apply, and the worker doesn't block these ranges.
-
-**Action required**: If you upgrade to worker version 1.76.0 or later without setting `enableDefaultBlockedIpRanges`, tests that target private or reserved IP addresses fail. To keep these tests passing, add the addresses to `allowedIPRanges`. For tests that target critical infrastructure, see [Critical infrastructure blocking](#critical-infrastructure-blocking).
-
 To reduce this risk:
 
 - [Restrict egress with allow and block lists](#restrict-egress-with-allow-and-block-lists) in the worker configuration.
@@ -30,6 +21,15 @@ To reduce this risk:
 - [Apply the recommended defaults](#recommended-defaults).
 
 The allow and block lists apply to all test types that run on the private location.
+
+The `enableDefaultBlockedIpRanges` option blocks reserved and private IP ranges. Its default depends on the worker version:
+
+- **1.76.0 and later**: `true` (default), unless you set the option yourself.
+- **Earlier than 1.76.0**: `false`.
+
+<div class="alert alert-info">You can set <code>enableDefaultBlockedIpRanges</code> in the configuration file, with the <code>DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES</code> environment variable, or with the <code>--enableDefaultBlockedIpRanges</code> command-line option. If you set it to <code>false</code> in any of these places, the new default doesn't apply, and the worker doesn't block these ranges.</div>
+
+<div class="alert alert-warning"><strong>Action required</strong>: If you upgrade to worker version 1.76.0 or later without setting <code>enableDefaultBlockedIpRanges</code>, tests that target private or reserved IP addresses fail. To prevent these tests from failing, add the addresses to <code>allowedIPRanges</code>. For tests that target critical infrastructure, see <a href="#critical-infrastructure-blocking">Critical infrastructure blocking</a>.</div>
 
 ## Restrict egress with allow and block lists
 
