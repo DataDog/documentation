@@ -13,6 +13,7 @@ Agent Observability supports ingesting OpenTelemetry traces that follow either t
 ## Prerequisites
 
 - A [Datadog API key][2]
+- [LLM Observability conversion enabled](#enabling-llm-observability-conversion) with `dd_llmobs_enabled=true` or the `DD-LLMObs-Enabled: true` export header
 - An application instrumented with OpenTelemetry that emits traces following the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12]
 
 ## Supported features
@@ -64,11 +65,49 @@ with tracer.start_as_current_span("chat gpt-4o", links=[link]) as llm_span:
 
 ## Setup
 
+### 1. Enable LLM Observability conversion {#enabling-llm-observability-conversion}
+
+To enable LLM Observability conversion, set `dd_llmobs_enabled=true` as a resource attribute to include it in every exported span. Setting it on a single span might result in partially converted large traces. Under the standard conversion policy, an explicit `dd_llmobs_enabled=false` overrides organization-level enablement.
+
+#### Using an export header
+
+If you export traces directly to Datadog over OTLP HTTP, add `DD-LLMObs-Enabled=true` to `OTEL_EXPORTER_OTLP_TRACES_HEADERS`. This enables LLM Observability conversion for every span in the export unless `dd_llmobs_enabled=false` is explicitly set on a span or resource under the standard conversion policy. Use this header only for trace exports to Datadog, not for requests to your model provider.
+
+#### Using Claude Platform
+
+When you configure a Datadog telemetry destination in Claude Platform, Claude automatically sets the `dd-llmobs-enabled` request header to `true`. Datadog converts these traces to Agent Observability traces.
+
+To disable conversion, edit the telemetry destination and set `dd-llmobs-enabled` to `false` under **Request headers**.
+
+{{< img src="llm_observability/instrumentation/claude-platform-telemetry-destination.png" alt="Claude Platform's Edit destination dialog showing the Datadog OTLP endpoint and request headers, including dd-llmobs-enabled." style="width:100%;" >}}
+
+#### Using environment variables
+
+Add the `dd_llmobs_enabled=true` attribute to your `OTEL_RESOURCE_ATTRIBUTES` environment variable:
+
+```
+OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
+```
+
+#### Using code
+
+You can also set the attribute programmatically on any span in your trace:
+
+```python
+from opentelemetry import trace
+
+tracer = trace.get_tracer(__name__)
+
+with tracer.start_as_current_span("my-span") as span:
+    # Enable LLM Observability conversion for this entire trace
+    span.set_attribute("dd_llmobs_enabled", True)
+```
+
+### 2. Configure the exporter {#configuration}
+
 Any method Datadog supports for ingesting OpenTelemetry traces works with Agent Observability. For the full list of supported ingestion paths, see [OpenTelemetry feature compatibility][10]. The following is one way to configure it.
 
 To send OpenTelemetry traces to Agent Observability, configure your OpenTelemetry exporter with the following settings:
-
-### Configuration
 
 Set the following environment variables in your application:
 
@@ -76,9 +115,10 @@ Set the following environment variables in your application:
 OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT={{< region-param key="otlp_trace_endpoint" code="true" >}}
 OTEL_EXPORTER_OTLP_TRACES_HEADERS=dd-api-key=<YOUR_API_KEY>,dd-otlp-source=llmobs
+OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
 ```
 
-Replace `<YOUR_API_KEY>` with your [Datadog API key][2].
+Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. Add `dd_llmobs_enabled=true` to any existing `OTEL_RESOURCE_ATTRIBUTES` values. The `dd-otlp-source=llmobs` header identifies the source but doesn't enable conversion. See [Enabling LLM Observability conversion](#enabling-llm-observability-conversion).
 
 If your framework previously supported a pre-1.37 OpenTelemetry specification version, you also need to set:
 
@@ -90,6 +130,7 @@ This environment variable enables version 1.37+-compliant OpenTelemetry traces f
 
 **Note**:
 * If you are using an OpenTelemetry library other than the default OpenTelemetry SDK, you may need to configure the endpoint, protocol, and headers differently depending on the library's API. See your library's documentation for the appropriate configuration method.
+* In .NET, the `AddOtlpExporter()` method doesn't read the signal-specific `OTEL_EXPORTER_OTLP_TRACES_*` variables. If you set only those variables, the exporter falls back to gRPC on `localhost:4317` and sends nothing to Datadog. Use the generic `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_ENDPOINT`, and `OTEL_EXPORTER_OTLP_HEADERS` variables instead. See [Using Microsoft.Extensions.AI (.NET)](#using-microsoft-extensions-ai-dotnet).
 * When using OpenTelemetry instrumentation, some data sent to Agent Observability may also be written to the corresponding APM traces. If you are protecting sensitive data, consider also configuring a Restricted Dataset on APM to match your Agent Observability access controls. See [Data Access Control][8] for more information.
 
 #### Using strands-agents
@@ -102,14 +143,14 @@ OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental
 
 This environment variable ensures that `strands-agents` emits traces following the OpenTelemetry v1.37+ semantic conventions for generative AI, which are required by Agent Observability.
 
-### Instrumentation
+### 3. Instrument the application {#instrumentation}
 
 To generate traces compatible with Agent Observability, do one of the following:
 
 - Use an OpenTelemetry library or instrumentation package that emits spans following the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12].
 - Create custom OpenTelemetry instrumentation that produces the required `gen_ai.*` or OpenInference attributes defined by your chosen convention.
 
-After your application starts sending data, the traces automatically appear in the [{{< ui >}}Agent Observability Traces{{< /ui >}} page][3]. To search for your traces in the UI, use the `ml_app` attribute, which is automatically set to the value of your OpenTelemetry root span's `service` attribute.
+After you enable conversion and the application starts sending eligible spans, the traces appear in the [{{< ui >}}Agent Observability Traces{{< /ui >}} page][3]. To search for your traces in the UI, use the `ml_app` attribute, which is automatically set to the value of your OpenTelemetry root span's `service` attribute.
 
 <div class="alert alert-danger">
 <ul>
@@ -187,6 +228,16 @@ These frameworks and libraries have been tested with Agent Observability. Framew
 [53]: https://docs.aws.amazon.com/bedrock/latest/userguide/
 [54]: https://opentelemetry.io/docs/zero-code/java/agent/
 {{% /tab %}}
+{{% tab ".NET" %}}
+| Framework | Instrumentation | Supported Versions |
+|-----------|----------------|--------------------|
+| [OpenAI][60] | Native ([`Microsoft.Extensions.AI`][61], through `UseOpenTelemetry`) | `OpenAI` >= 2.9.1, `Microsoft.Extensions.AI` >= 10.4.1 |
+
+See [Using Microsoft.Extensions.AI (.NET)](#using-microsoft-extensions-ai-dotnet) for setup.
+
+[60]: https://www.nuget.org/packages/OpenAI
+[61]: https://www.nuget.org/packages/Microsoft.Extensions.AI
+{{% /tab %}}
 {{< /tabs >}}
 
 ## Send traces from your framework or platform {#examples}
@@ -249,6 +300,7 @@ provider.add_span_processor(
             headers={
                 "dd-api-key": os.environ["DD_API_KEY"],
                 "dd-otlp-source": "llmobs",
+                "DD-LLMObs-Enabled": "true",
             },
         )
     )
@@ -367,7 +419,7 @@ os.environ["OTEL_SEMCONV_STABILITY_OPT_IN"] = "gen_ai_latest_experimental"
 # Configure OTLP endpoint to send traces to Agent Observability
 os.environ["OTEL_EXPORTER_OTLP_TRACES_PROTOCOL"] = "http/protobuf"
 os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "{{< region-param key="otlp_trace_endpoint" code="true" >}}"
-os.environ["OTEL_EXPORTER_OTLP_TRACES_HEADERS"] = f"dd-api-key={os.getenv('DD_API_KEY')},dd-otlp-source=llmobs"
+os.environ["OTEL_EXPORTER_OTLP_TRACES_HEADERS"] = f"dd-api-key={os.getenv('DD_API_KEY')},dd-otlp-source=llmobs,DD-LLMObs-Enabled=true"
 
 # Initialize telemetry with OTLP exporter
 telemetry = StrandsTelemetry()
@@ -409,6 +461,7 @@ exporter = OTLPSpanExporter(
         "dd-api-key": "<YOUR_DATADOG_API_KEY>",
         "dd-ml-app": "simple-openllmetry-test",
         "dd-otlp-source": "llmobs",
+        "DD-LLMObs-Enabled": "true",
     },
 )
 
@@ -457,6 +510,7 @@ exporter = OTLPSpanExporter(
         "dd-api-key": "<YOUR_DATADOG_API_KEY>",
         "dd-ml-app": "simple-openinference-test",
         "dd-otlp-source": "llmobs",
+        "DD-LLMObs-Enabled": "true",
     },
 )
 
@@ -498,8 +552,9 @@ After running this example, search for `ml_app:simple-openinference-test` in the
    | Destination URL | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
    | Header | `dd-api-key`: `<YOUR_API_KEY>` |
    | Header | `dd-otlp-source`: `llmobs` |
+   | Header | `DD-LLMObs-Enabled`: `true` |
 
-   The `dd-otlp-source=llmobs` header routes the spans to Agent Observability. Replace `<YOUR_API_KEY>` with your [Datadog API key][2].
+   The `dd-otlp-source=llmobs` header identifies the source; `DD-LLMObs-Enabled=true` enables conversion. Replace `<YOUR_API_KEY>` with your [Datadog API key][2].
 3. Instrument model calls. Cloudflare instruments its supported agent frameworks automatically. If you call the [Vercel AI SDK][17] (`generateText`, `streamText`, `generateObject`, `streamObject`) directly, wrap it with `wrapAISDK()` so that model calls produce `chat` and `invoke_agent` spans with the required `gen_ai.*` attributes:
    ```typescript
    import { Agent } from "agents";
@@ -525,6 +580,70 @@ After running this example, search for `ml_app:simple-openinference-test` in the
    After you deploy the Worker and it serves traffic, the traces appear on the [Agent Observability Traces page][3]. Search by the `ml_app` attribute, which is set to your Worker's service name.
 {{% /collapse-content %}}
 
+{{% collapse-content title="Using Microsoft.Extensions.AI (.NET)" level="h3" expanded=false id="using-microsoft-extensions-ai-dotnet" %}}
+
+[Microsoft.Extensions.AI][62] wraps the official [`OpenAI` .NET library][63]. It emits spans that follow the OpenTelemetry 1.37+ GenAI semantic conventions, including streaming calls and tool calls. Use it instead of the `OpenAI` library's own experimental instrumentation, which doesn't capture message content by default and doesn't instrument streaming chat completions.
+
+1. Add the packages. Install the same version of `Microsoft.Extensions.AI` and `Microsoft.Extensions.AI.OpenAI`. Each `Microsoft.Extensions.AI.OpenAI` version requires a minimum `OpenAI` package version, so choose one that supports the `OpenAI` version you're on. Otherwise, the restore fails with a `NU1605` package downgrade error.
+
+   ```shell
+   dotnet add package Microsoft.Extensions.AI
+   dotnet add package Microsoft.Extensions.AI.OpenAI
+   dotnet add package OpenTelemetry
+   dotnet add package OpenTelemetry.Exporter.OpenTelemetryProtocol
+   ```
+
+2. Set the following environment variables in your application. Use the generic `OTEL_EXPORTER_OTLP_*` variables because the .NET `AddOtlpExporter()` method ignores the signal-specific `OTEL_EXPORTER_OTLP_TRACES_*` variables.
+
+   ```
+   OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+   OTEL_EXPORTER_OTLP_ENDPOINT=https://otlp.{{< region-param key="dd_site" code="true" >}}
+   OTEL_EXPORTER_OTLP_HEADERS=dd-api-key=<YOUR_API_KEY>,dd-otlp-source=llmobs,DD-LLMObs-Enabled=true
+   ```
+
+   Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. The exporter adds the `/v1/traces` path to the endpoint.
+
+3. Configure the tracer provider and wrap the `OpenAI` chat client:
+
+   ```csharp
+   using Microsoft.Extensions.AI;
+   using OpenTelemetry;
+   using OpenTelemetry.Resources;
+   using OpenTelemetry.Trace;
+   using OpenAIChatClient = OpenAI.Chat.ChatClient;
+
+   const string ServiceName = "simple-dotnet-example";
+
+   using var tracerProvider = Sdk.CreateTracerProviderBuilder()
+       .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(ServiceName))
+       .AddSource(ServiceName)
+       .AddOtlpExporter()
+       .Build();
+
+   IChatClient client = new OpenAIChatClient("gpt-4.1-mini", Environment.GetEnvironmentVariable("OPENAI_API_KEY"))
+       .AsIChatClient()
+       .AsBuilder()
+       .UseFunctionInvocation()
+       .UseOpenTelemetry(sourceName: ServiceName, configure: c => c.EnableSensitiveData = true)
+       .Build();
+
+   var options = new ChatOptions
+   {
+       Tools = [AIFunctionFactory.Create((int orderId) => $"Order {orderId} has shipped.", name: "get_order_status")]
+   };
+
+   var response = await client.GetResponseAsync("Where is my order 1042?", options);
+   Console.WriteLine(response.Text);
+   ```
+
+   - Keep `UseFunctionInvocation()` before `UseOpenTelemetry()`. With this order, each model round trip gets its own LLM span and each tool call gets its own tool span.
+   - The `sourceName` passed to `UseOpenTelemetry()` must match the name passed to `AddSource()`.
+   - `EnableSensitiveData = true` records prompts, completions, and tool arguments and results. Without it, spans carry only metadata such as model, token counts, and latency.
+   - Pass an explicit `name` to `AIFunctionFactory.Create()`. Otherwise, tools that are local functions or lambdas appear under compiler-generated names.
+
+After running this example, search for `ml_app:simple-dotnet-example` in the Agent Observability UI to find the generated trace.
+{{% /collapse-content %}}
+
 {{% collapse-content title="Custom OpenTelemetry instrumentation" level="h3" expanded=false id="custom-opentelemetry-instrumentation" %}}
 
 The following example demonstrates how to instrument your LLM application using custom OpenTelemetry code. This approach gives you full control over the traces and spans emitted by your application.
@@ -541,7 +660,7 @@ from openai import OpenAI
 
 # Configure OpenTelemetry to send traces to Datadog
 os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "{{< region-param key="otlp_trace_endpoint" code="true" >}}"
-os.environ["OTEL_EXPORTER_OTLP_TRACES_HEADERS"] = "dd-api-key=<YOUR_DATADOG_API_KEY>,dd-otlp-source=llmobs"
+os.environ["OTEL_EXPORTER_OTLP_TRACES_HEADERS"] = "dd-api-key=<YOUR_DATADOG_API_KEY>,dd-otlp-source=llmobs,DD-LLMObs-Enabled=true"
 os.environ["OTEL_SEMCONV_STABILITY_OPT_IN"] = "gen_ai_latest_experimental"
 
 # Initialize OpenTelemetry SDK
@@ -627,14 +746,40 @@ After running this example, search for `ml_app:simple-llm-example` in the Agent 
 This section provides the mappings from OpenTelemetry GenAI semantic conventions (v1.37+), OpenLLMetry, OpenInference, and Langfuse to Datadog's Agent Observability span schema.
 
 
-Agent Observability requires at least one of these attributes on a span. If no span in a trace has one, the whole trace is dropped before reaching Agent Observability:
-- gen_ai.operation.name
-- gen_ai.provider.name
-- openinference.span.kind
-- langfuse.observation.type
-- gen_ai.system (deprecated)
+### Trace eligibility
 
-Spans without any `gen_ai.*` attribute are also dropped individually, even in a trace that qualifies.
+You must [enable conversion](#enabling-llm-observability-conversion) for a trace to be eligible. The trace must also contain at least one span with any of the following attributes:
+
+| Attribute | Requirement |
+|-----------|-------------|
+| `gen_ai.operation.name` | Present |
+| `gen_ai.provider.name` | Present |
+| `gen_ai.system` (deprecated) | Present |
+| `openinference.span.kind` | Non-empty value |
+| `langfuse.observation.type` | Non-empty value |
+| `tfy.span_type` | Non-empty value (TrueFoundry AI Gateway) |
+
+Agent Observability also accepts Claude traces that match any of the following:
+
+- Span names starting with `claude_code.`
+- Instrumentation scope `com.anthropic.claude-platform`
+- Instrumentation scope starting with `com.anthropic.sdk.` and a non-empty suffix
+
+Some spans in these traces may not map to Agent Observability fields. See [Troubleshooting mapping warnings](#troubleshooting-mapping-warnings).
+
+In a trace that qualifies, Agent Observability keeps only spans that have `gen_ai.*` attributes or a non-empty `openinference.span.kind`, `langfuse.observation.type`, or `tfy.span_type`. It drops all other spans.
+
+### Framework-specific compatibility
+
+| Instrumentation | Compatibility notes |
+|-----------------|---------------------|
+| TrueFoundry AI Gateway | Native `tfy.*` attributes support span kind, model, provider, token usage, cost, and I/O mapping without requiring `gen_ai.*` attributes. |
+| Older GenAI conventions | Deprecated attributes and pre-1.30 message events are supported. See [Input and output messages](#input-and-output-messages). |
+| Vercel AI SDK legacy telemetry | Selected model-call spans identified by `ai.operationId` have I/O mappings. This differs from the [Cloudflare wrapper example](#using-cloudflare-agents), which emits GenAI attributes. |
+| LiteLLM, Google ADK, Logfire instrumentation for OpenAI Agents, and Claude Code | Agent Observability can infer span kinds for some legacy span formats. This inference requires enablement for your organization. Contact [Datadog support][4] to confirm access. |
+| Strands and Spring AI (through Micrometer) | For Strands, Agent Observability parses provider and model names. For Spring AI through Micrometer, it supports numeric attributes sent as strings and structured message content. |
+
+Span kind inference for legacy Vercel AI SDK spans requires enablement for your organization. Contact [Datadog support][4] to confirm access. If your instrumentation can send supported `gen_ai.operation.name` values, use them instead of relying on span kind inference.
 
 If a span is missing an expected attribute, or an attribute can't be parsed, Agent Observability flags the span with a **Mapping warnings** indicator. See [Troubleshooting mapping warnings](#troubleshooting-mapping-warnings) for descriptions and fixes.
 
@@ -683,6 +828,12 @@ If a span is missing an expected attribute, or an attribute can't be parsed, Age
 | `gen_ai.usage.prompt_tokens` | `metrics.prompt_tokens` |
 | `gen_ai.usage.completion_tokens` | `metrics.completion_tokens` |
 | `gen_ai.usage.total_tokens` | `metrics.total_tokens` |
+| `gen_ai.usage.cache_read.input_tokens` | `metrics.cache_read_input_tokens` |
+| `gen_ai.usage.cache_creation.input_tokens` | `metrics.cache_write_input_tokens` |
+| `gen_ai.usage.reasoning.output_tokens` | `metrics.reasoning_output_tokens` |
+| `gen_ai.usage.non_cached_input_tokens` | `metrics.non_cached_input_tokens` |
+| `gen_ai.usage.cache_read_input_tokens` | `metrics.cache_read_input_tokens` |
+| `gen_ai.usage.cache_write_input_tokens` | `metrics.cache_write_input_tokens` |
 
 #### Cost metrics
 
@@ -787,6 +938,7 @@ Input and output messages are extracted from the following sources, in priority 
 
 1. Direct attributes: `gen_ai.input.messages`, `gen_ai.output.messages`, `gen_ai.system_instructions`
 2. Span events (`meta["events"]`) with name `gen_ai.client.inference.operation.details`
+3. Older message events: `gen_ai.system.message`, `gen_ai.user.message`, `gen_ai.assistant.message`, `gen_ai.tool.message`, and `gen_ai.choice`. These fill missing I/O fields; newer message formats take precedence.
 
 | OTel Source | Agent Observability Field | Notes |
 |-------------|--------------|-------|
@@ -1204,32 +1356,6 @@ Agent Observability supports spans that follow the OpenTelemetry 1.37+ semantic 
 
 For the complete list of supported attributes and their specifications, see the [OpenTelemetry semantic conventions for generative AI documentation][1].
 
-## Enabling LLM Observability conversion
-
-To enable LLM Observability conversion, set the `dd_llmobs_enabled` attribute to `true`. Setting this attribute on any span in a trace enables conversion of the trace's generative AI spans. An explicit `false` on any span prevents conversion of the entire trace.
-
-### Using environment variables
-
-Add the `dd_llmobs_enabled=true` attribute to your `OTEL_RESOURCE_ATTRIBUTES` environment variable:
-
-```
-OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
-```
-
-### Using code
-
-You can also set the attribute programmatically on any span in your trace:
-
-```python
-from opentelemetry import trace
-
-tracer = trace.get_tracer(__name__)
-
-with tracer.start_as_current_span("my-span") as span:
-    # Enable LLM Observability conversion for this entire trace
-    span.set_attribute("dd_llmobs_enabled", True)
-```
-
 [1]: https://github.com/open-telemetry/semantic-conventions-genai
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: https://app.datadoghq.com/llm/traces
@@ -1249,6 +1375,8 @@ with tracer.start_as_current_span("my-span") as span:
 [17]: https://sdk.vercel.ai/
 [18]: https://platform.claude.com/docs
 [19]: https://platform.claude.com/docs/en/manage-claude/opentelemetry
+[62]: https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai
+[63]: https://github.com/openai/openai-dotnet
 [55]: /llm_observability/guide/offline_experiments#using-opentelemetry-spans-inside-offline-experiments
 [57]: https://github.com/open-telemetry/semantic-conventions-genai/pull/443
 [58]: /llm_observability/investigate/cost/#supported-providers
