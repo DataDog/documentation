@@ -29,8 +29,8 @@ Training typically takes 3 to 7 days for a monitor that runs more than once a da
 
 Some monitors follow different rules:
 
-- **Freshness**: The monitor stays in training until it observes at least one table update. If it has observed only one update, it continues training until the time since last refresh is triple the refresh time from the observed update.
-- **Row Count**: If the row count has stayed flat since before Monday, the monitor stays in training until the count changes or Monday ends (UTC).
+- **Freshness**: The monitor stays in training until it observes at least one table update. If it has observed only one update, it continues training until the time since last refresh is triple the max freshness from before that update.
+- **Row Count**: If the monitor would exit training on Monday but the row count is flat, the monitor stays in training until the count changes or Monday ends (UTC). This avoids false alerts for tables that do not update over the weekend.
 - **Custom SQL (Default model type)**: The monitor stays in training until it has at least 7 days of history.
 - **Job duration**: Each job stays in training until it has at least five completed runs over at least 1 day. It also needs a full weekday (Monday through Friday) of runs, or more than 7 days of history. It doesn't wait for a weekend.
 
@@ -102,10 +102,9 @@ See [Annotate bounds][2] on the Data Observability Monitor page for available an
 The [model configuration settings][3] change how the model sets bounds:
 
 - {{< ui >}}Sensitivity{{< /ui >}} adjusts the width of the bounds that the model computes. The default value is `3`, and the range is `0.1` to `6`. Move the slider toward {{< ui >}}More alerts{{< /ui >}} to narrow the bounds, or toward {{< ui >}}Fewer alerts{{< /ui >}} to widen them.
-- {{< ui >}}Minimum upper bound size{{< /ui >}} and {{< ui >}}Minimum lower bound size{{< /ui >}} set the smallest distance between the predicted value and each bound. The model can still set wider bounds. Enter values in the metric's own units, such as rows for Row Count, percentage points for Nullness, or nanoseconds for job duration. For integer metrics such as Row Count, the model rounds the value up to a whole number.
+- {{< ui >}}Minimum upper bound size{{< /ui >}} and {{< ui >}}Minimum lower bound size{{< /ui >}} set the smallest distance between the predicted value and each bound. The model can still set wider bounds. Enter values in the metric's own units, such as rows for Row Count, percentage points for Nullness, or nanoseconds for Job duration. For integer metrics such as Row Count, the model rounds the value up to a whole number.
 - {{< ui >}}Model Instructions{{< /ui >}} inform the AI reviewer, which reads them when a value falls outside the bounds. See the [Model Instructions](#model-instructions) section.
-
-{{< ui >}}Alert after N consecutive anomalies{{< /ui >}} sets how many flagged evaluations in a row the monitor needs before it alerts.
+{{< ui >}}Alert after N consecutive anomalies{{< /ui >}} sets how many flagged points in a row the monitor needs before it alerts.
 
 ## AI review of flagged points
 
