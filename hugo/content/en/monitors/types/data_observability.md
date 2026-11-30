@@ -359,7 +359,7 @@ The monitored asset is the target, so the monitor appears on the target's status
 
 ### Compare a custom metric
 
-When the metric type is {{< ui >}}Custom SQL{{< /ui >}}, supply one query for the source and one query for the target. Each query runs in the warehouse of the asset that you selected for that side. A query can read from more than one table, for example with a join. Each query must return a numeric value aliased as `dd_value`, as described for the [Custom SQL](#select-your-metric-type) metric type. Both queries must return the same shape, such as one row with one numeric column.
+When the metric type is {{< ui >}}Custom SQL{{< /ui >}}, supply one query for the source and one query for the target. Each query runs in the warehouse of the asset that you selected for that side. A query can read from more than one table, for example with a join. Each query must return a numeric value aliased as `dd_value`, as described in the Custom SQL tab of the [Select your metric type](#select-your-metric-type) section. Both queries must return the same shape, such as one row with one numeric column.
 
 A {{< ui >}}WHERE{{< /ui >}} clause is not accepted for this metric type. Include any filtering in each query, and apply the same date filter in both queries.
 
@@ -384,7 +384,7 @@ Schema change monitors detect four kinds of change across databases, schemas, ta
 | Added | `added` | A schema, table, or column was created. |
 | Removed | `removed` | A database, schema, table, or column was dropped. When a database, schema, or table is dropped, each object inside it is also reported as removed. |
 | Renamed | `renamed` | A table was renamed. Datadog detects a rename when a new table with the same columns and data types replaces the old table in the same schema. Otherwise, the rename appears as one removed table and one added table. A renamed column appears as one removed column and one added column. |
-| Type changed | `type_changed` | A column's data type changed, such as from `INTEGER` to `STRING`, or a table's type changed. |
+| Type changed | `type_changed` | A column's data type changed, such as from `INTEGER` to `STRING`, or a table's type changed, such as from a table to a view. |
 
 Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and ClickHouse Cloud. Data Observability for ClickHouse Cloud is in Preview.
 
@@ -491,7 +491,7 @@ Choose a {{< ui >}}Detection method{{< /ui >}}:
 
 {{< ui >}}Anomalies{{< /ui >}} is the default and recommended method because it reduces false positives and the configuration overhead of these monitors. The monitor learns how long each job usually takes from its recent successful runs, and alerts when a run takes unusually long for that job. You don't set a threshold, so this method suits a monitor that covers many jobs with different run times.
 
-- Each job starts in a training period and isn't evaluated until it has at least five completed runs over at least 1 day. It also needs a full weekday (Monday through Friday) of runs, or more than 7 days of history. Job duration monitors don't wait for a weekend. See the [Training period][20] section of the Anomaly Detection for Data Observability Monitors guide.
+- Each job starts in a training period and isn't evaluated until it has at least five completed runs over at least 1 day. It also needs runs covering one full weekday (any day from Monday through Friday), or more than 7 days of history. Job duration monitors don't wait for a weekend. See the [Training period][20] section of the Anomaly Detection for Data Observability Monitors guide.
 - To give the model feedback on its bounds, see [Annotate bounds](#annotate-bounds).
 
 {{< img src="monitors/monitor_types/data_observability/job_monitor_duration_anomalies.png" alt="A Job duration check using the Anomalies detection method, with a graph of recent run durations." style="width:100%;" >}}
