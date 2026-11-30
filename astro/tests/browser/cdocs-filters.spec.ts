@@ -399,3 +399,39 @@ test.describe("bare cdocs URLs", () => {
     ).toBe(true);
   });
 });
+
+test.describe("cdocs filter variant prefetch", () => {
+  test("hovering a pill prefetches its variant URL", async ({ page }) => {
+    const pythonVariant = `${CDOC_URL}?api_type=otel_api&prog_lang=python`;
+    const isPythonVariant = (request: import("@playwright/test").Request) =>
+      request.url().endsWith(pythonVariant);
+
+    await page.goto(CDOC_URL);
+    await expect(
+      page.locator('.cdocs-filter-bar[data-hydrated="true"]'),
+    ).toBeAttached();
+
+    const prefetchRequest = page.waitForRequest(isPythonVariant);
+    await pill(page, "Python").hover();
+    expect((await prefetchRequest).headers()["sec-purpose"]).toBe("prefetch");
+  });
+
+  test("hovering the selected pill doesn't prefetch", async ({ page }) => {
+    const prefetchedUrls: string[] = [];
+    page.on("request", (request) => {
+      if (request.headers()["sec-purpose"] === "prefetch") {
+        prefetchedUrls.push(request.url());
+      }
+    });
+
+    await page.goto(CDOC_URL);
+    await expect(
+      page.locator('.cdocs-filter-bar[data-hydrated="true"]'),
+    ).toBeAttached();
+
+    await pill(page, "Java").hover();
+    // Longer than the prefetch delay.
+    await page.waitForTimeout(300);
+    expect(prefetchedUrls).toEqual([]);
+  });
+});
