@@ -442,7 +442,7 @@ This bash script is intended to run as the startup command, which installs the t
 {{% /tab %}}
 {{< /tabs >}}
 
-After adding the tracing library, redeploy your application to Azure App Service.
+After adding the tracing library, redeploy your application.
 
 ### Deployment slots
 
