@@ -11,9 +11,9 @@ further_reading:
    - link: "/bits_ai/bits_investigation/"
      tag: "Documentation"
      text: "Bits Investigation"
-   - link: "https://www.datadoghq.com/blog/auto-detected-endpoint-issues/"
+   - link: "https://www.datadoghq.com/blog/end-user-device-monitoring/"
      tag: "Blog"
-     text: "Detect and resolve endpoint issues across your fleet with Datadog"
+     text: "Monitor and troubleshoot employee devices with Datadog End User Device Monitoring"
 ---
 
 {{< callout url="https://www.datadoghq.com/product-preview/end-user-device-monitoring/" btn_hidden="false" >}}
@@ -29,9 +29,7 @@ Command Center is a feature of End User Device Monitoring for IT teams that mana
 - **Network and SaaS performance**: Slowdowns caused by a home network, corporate infrastructure, an ISP, a VPN endpoint, or a SaaS provider.
 - **Device and application health**: Regressions after a software update, repeated crashes from a faulty release, or performance problems from configuration changes.
 
-Command Center evaluates your entire fleet of devices continuously, and Datadog adds new issue types over time.
-
-Command Center is powered by [Bits Investigation][2]. When a monitor detects an anomaly, Bits Investigation runs the diagnostic steps you would take and correlates signals across device performance, network conditions, and application behavior. Datadog creates an issue only from a conclusive investigation. If a similar open issue exists, Datadog updates it instead of creating a duplicate.
+Command Center evaluates your entire fleet of devices continuously, and Datadog adds new issue types over time. It is powered by [Bits Investigation][2]. When a monitor detects an anomaly, Bits Investigation runs the diagnostic steps you would take and correlates signals across device performance, network conditions, and application behavior. Datadog creates an issue only from a conclusive investigation. If a similar open issue exists, Datadog updates it instead of creating a duplicate.
 
 Command Center is built on [Work Management][1] and uses a dedicated **End User Devices** project type. Each issue is a work item, so you can review the root cause, assign an owner, set a priority, and track the issue from detection to resolution. Each work item includes:
 
