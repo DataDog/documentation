@@ -7,14 +7,14 @@ description: Measure the combined effect of released changes with holdouts.
 
 Holdouts measure the combined effect of changes released from a set of experiments.
 
-A holdout is a randomized comparison between shipped changes and the original experiences. It captures interaction effects and avoids exaggeration bias due to the [winner's curse][8].
+A holdout is a controlled experiment. Its treatment combines shipped changes from the experiments included in the holdout. Its control keeps the original experiences. This comparison captures **interaction effects**, where one change affects the impact of another. It also avoids exaggeration bias due to the [winner's curse][8].
 
 Subjects are assigned at random to two groups:
 
 - **Control group** (`status_quo`): Keeps each experiment's control experience, the version used for comparison.
 - **Shipped-changes group** (`all_shipped`): Receives each experiment's selected change after its rollout completes.
 
-Both groups stay on control while the experiments included in the holdout run, so rejected variants cannot distort the comparison. The result measures the combined impact of changes that remain in the product and continue to affect existing and future users.
+For each experiment included in the holdout, the control and shipped-changes groups receive control until that experiment's rollout completes. This keeps rejected variants out of the comparison. The result measures the combined impact of changes that remain in the product and continue to affect existing and future users.
 
 The following sections describe holdouts with Datadog Feature Flags.
 
@@ -25,7 +25,7 @@ The following sections describe holdouts with Datadog Feature Flags.
 | Global | Automatically includes eligible experiments with the same subject type. They must start during the inclusion period and after the holdout is created. |
 | Selective | Includes experiments that you choose and add before they start. |
 
-Global holdouts with the same subject type use separate time periods, from inclusion start to analysis end. An experiment can belong to multiple selective holdouts.
+For the same subject type, global holdouts cannot overlap from inclusion start to analysis end. An experiment can belong to multiple selective holdouts.
 
 Global and selective holdouts can run at the same time. Each holdout has its own randomized comparison.
 
@@ -43,7 +43,7 @@ On the experiment's setup page, add the department and team selective holdouts. 
 
 ## Holdout phases
 
-The shipped-changes group receives changes as they roll out. During this time, the holdout treatment is still changing. It is complete only after all changes included in the holdout have been released.
+The shipped-changes group receives each change after its rollout completes. The combined treatment can change throughout the inclusion phase. The analysis phase measures the combination shipped by the inclusion end date.
 
 Measuring the entire period as one result would mix time spent with some changes and time spent with the full combination. Holdouts separate these periods so you can monitor early results, then measure the complete treatment.
 
@@ -53,7 +53,7 @@ The team sets an analysis phase from October 1 through October 15 to measure the
 
 ### Experiment inclusion phase
 
-The **inclusion period** sets the dates when experiments can join the holdout.
+The **inclusion period** sets the deadline for experiment rollouts.
 
 During the experiment inclusion phase, experiments included in the holdout run, winners are selected, and changes are rolled out. These experiments must complete their rollouts by the end of this phase. Experiments that miss this deadline can continue running, but a later rollout is not added to this holdout's primary analysis.
 
@@ -63,7 +63,7 @@ A preliminary analysis runs during the inclusion phase. It gives an early direct
 
 ### Analysis phase
 
-The analysis phase starts when or after the inclusion phase ends. Subjects remain in their holdout groups during any interval between the two phases. During the analysis phase, the shipped-changes group should have received all shipped changes. The control group continues to receive the original experiences. Each subject still sees only the components they use and whose targeting rules they meet.
+The analysis phase starts when or after the inclusion phase ends. Subjects remain in their holdout groups during any interval between the two phases. During the analysis phase, all changes shipped by the inclusion end date are available to the shipped-changes group. The control group continues to receive the original experiences. Each subject still sees only the components they use and whose targeting rules they meet.
 
 The primary analysis uses metric data from the analysis phase to measure the combined effect of the shipped changes.
 
@@ -71,13 +71,15 @@ After a holdout's analysis ends, traffic previously assigned to that holdout fol
 
 ## Subject assignment
 
+Eligible subjects meet the experiment's targeting rules and fall within its current traffic exposure.
+
 The **holdout traffic exposure** is the percentage of eligible subjects reserved for a holdout. Datadog divides this share equally.
 
 For example, a 10% holdout assigns about 5% of eligible subjects to each group. The remaining 90% follows the experiment's evaluation rules. Holdout subjects are excluded from the individual experiment's comparison.
 
 A smaller holdout traffic exposure leaves more subjects available for individual experiments and fewer subjects in each holdout group. Choose the traffic exposure and analysis duration together so the holdout has enough subjects and time to measure the selected metrics.
 
-Within each holdout, a subject keeps the same group across the experiments included in that holdout. Each experiment's targeting and traffic rules still apply.
+A subject keeps the same holdout group across experiments included in that holdout.
 
 Selecting a winner alone does not change the experience. The rollout must complete first. If control wins, both groups keep control.
 
@@ -104,7 +106,7 @@ Each holdout's traffic exposure applies to the eligible traffic that reaches tha
 | Second selective holdout | 0.9801% |
 | Remaining traffic | 97.0299% |
 
-Actual counts vary with random assignment. Each holdout share includes both holdout groups. The experiment's traffic exposure and variant split apply to the remaining traffic.
+Actual counts vary with random assignment. Each holdout share includes both holdout groups. The experiment's variant split applies to the remaining eligible traffic.
 
 <a id="holdout-requirements"></a>
 <a id="requirements-for-datadog-feature-flags"></a>
@@ -142,7 +144,7 @@ Before starting the experiment:
 
 1. Open the draft experiment's setup page and locate {{< ui >}}Holdout{{< /ui >}} in the {{< ui >}}Randomization{{< /ui >}} section.
 1. Use {{< ui >}}Add Selective Holdout{{< /ui >}} to select the holdouts for the experiment.
-1. Drag the selective holdouts to set their [evaluation order](#holdout-evaluation-order). Changes save automatically. If a save fails, resolve the error and retry before starting the experiment.
+1. Drag the selective holdouts to set their [evaluation order](#holdout-evaluation-order). Changes save automatically.
 1. Review the order and the share of remaining traffic for each holdout.
 
 Holdout settings follow these rules:
@@ -164,7 +166,7 @@ An **exposure record** identifies the experience served to a subject.
 
 For the primary analysis, an exposure qualifies when treatment and control can first give a subject different experiences. Counting subjects before that point includes people whose outcomes the change could not yet affect. This can dilute the measured effect and make a difference harder to detect.
 
-For a holdout, exposure occurs when a subject first interacts with a component where an included experiment has shipped a non-control variant. Datadog records this exposure for both groups. The shipped-changes group receives the change, while the control group receives control.
+For the primary analysis, an exposure qualifies after an experiment included in the holdout ships a non-control variant. A subject's first interaction with the affected component then qualifies as a holdout exposure. Datadog records this exposure for both groups. The shipped-changes group receives the change, while the control group receives control.
 
 For example, a holdout includes an experiment that changes checkout. A subject can open checkout while the experiment is still running. Both holdout groups receive the old checkout, so that exposure does not qualify for the primary analysis. After the new checkout rolls out, the subject's next checkout exposure qualifies. The holdout groups can receive different experiences.
 
@@ -199,6 +201,8 @@ Primary results become available after the analysis phase starts and an analysis
 
 Use an [Exposure SQL Model][3] to analyze holdouts when you manage experiment randomization outside Datadog Feature Flags. This also applies when you use Datadog Feature Flags with your own warehouse logging. The holdout phases and interpretation of results are the same. The model supplies the exposure records for analysis.
 
+If {{< ui >}}Ignore Datadog-hosted exposure data{{< /ui >}} is enabled, select {{< ui >}}Your exposure SQL model{{< /ui >}} when creating the holdout.
+
 Configure the [warehouse exposure model](#warehouse-exposure-model), then create the holdout:
 
 1. Navigate to {{< ui >}}Experiments{{< /ui >}} > {{< ui >}}Holdouts{{< /ui >}} and click {{< ui >}}Create Holdout{{< /ui >}}.
@@ -209,11 +213,17 @@ Configure the [warehouse exposure model](#warehouse-exposure-model), then create
 1. Select {{< ui >}}Subject type{{< /ui >}}, then {{< ui >}}Exposure SQL model{{< /ui >}} and the metrics to analyze. Review {{< ui >}}Analysis settings{{< /ui >}}.
 1. Click {{< ui >}}Create Holdout{{< /ui >}}, review the settings, and click {{< ui >}}Confirm and Create Holdout{{< /ui >}}.
 
-With external randomization, your system assigns subjects to groups and serves their experiences. With Datadog Feature Flags, record the holdout fields with each exposure. See [Record Feature Flag Exposures in Your Own Data Store][9]. Then follow the steps in [Attach and order selective holdouts](#attach-and-order-selective-holdouts).
+With external randomization, your system assigns subjects to groups and serves their experiences.
+
+With Datadog Feature Flags, record the holdout fields with each exposure. See [Record Feature Flag Exposures in Your Own Data Store][9]. If you selected {{< ui >}}Selective{{< /ui >}}, follow the steps in [Attach and order selective holdouts](#attach-and-order-selective-holdouts).
 
 ### Warehouse exposure model
 
-The model must return records for both holdout groups, following the rules in the [Exposure criteria](#exposure-criteria) section. Add the holdout fields to your [Exposure SQL Model][3]. For example:
+The model must return records for the control and shipped-changes groups, following the rules in [Exposure criteria](#exposure-criteria). Add the holdout fields to your [Exposure SQL Model][3].
+
+Use a query without the `{{experiment_key}}`, `{{experiment_keys}}`, or `{{allocation_key}}` template variables. Datadog selects holdout exposures with the mapped holdout fields.
+
+For Datadog Feature Flags with warehouse logging, the query can return these columns:
 
 ```sql
 SELECT
