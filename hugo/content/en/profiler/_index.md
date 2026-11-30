@@ -89,6 +89,12 @@ Profiling your service to visualize all your stack traces in one place takes jus
   {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
 {{< /card-grid >}}
 
+### Deploy to the entire host
+
+{{< card-grid image_width="400" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
+{{< /card-grid >}}
+
 ## Guide to using the profiler
 
 The [Getting Started with Profiler][1] guide takes a sample service with a performance problem and shows you how to use Continuous Profiler to understand and fix the problem.
