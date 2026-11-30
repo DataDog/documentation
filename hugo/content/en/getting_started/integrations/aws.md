@@ -279,7 +279,7 @@ If you installed [Datadog instrumentation][64] through the AWS integration, remo
 
 1. Open the [AWS Install Agents page][65] in Fleet Automation and select the AWS account.
 1. For each instrumented workload type ({{< ui >}}EC2 Instances{{< /ui >}}, {{< ui >}}Lambda Functions{{< /ui >}}, and {{< ui >}}EKS Clusters{{< /ui >}}), click {{< ui >}}Remove all{{< /ui >}}.
-1. Review the summary and click {{< ui >}}Uninstall Agent{{< /ui >}}.
+1. Review the summary and click {{< ui >}}Uninstall Datadog{{< /ui >}}.
 1. After the removal completes, delete the CloudFormation stack or remove the account.
 
 ## Further Reading
