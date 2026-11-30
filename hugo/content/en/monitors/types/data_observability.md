@@ -132,7 +132,7 @@ To scope your selection to assets that are a parent or child of another asset in
 
 A single monitor can track up to 5,000 tables, views, or columns. This limit cannot be increased. If your query matches more, split them across multiple monitors.
 
-When you select assets with a query, Datadog shows how many existing assets match it. A monitor also covers assets that match its query in the future. If no assets match, the monitor has nothing to evaluate and records no values until a matching asset exists. Check the count before you save the monitor.
+The monitor also covers assets that match the query in the future. If no assets match, it does not evaluate anything until a matched asset is created.
 
 ## Select your metric type
 
@@ -143,10 +143,8 @@ Choose a metric type based on the data quality signal you want to track. Each mo
 
 The {{< ui >}}Freshness{{< /ui >}} metric type detects when data has not been updated within an expected time window. Use it to catch stale data before it affects downstream reports or models.
 
-- **Table freshness** tracks the time elapsed since the table was last updated. Table freshness is not available for views or for data warehouses that do not provide updated timestamps for tables in system metadata. Use column-level freshness instead.
+- **Table freshness** tracks the time elapsed since the table was last updated, using the data warehouse's definition of an update. For example, Snowflake uses `LAST_ALTERED`, and Databricks uses the latest commit in the table history. Table freshness is not available for views or for data warehouses that do not provide updated timestamps for tables in system metadata. Use column-level freshness instead.
 - **Column freshness** tracks the most recent date seen in a datetime column.
-
-Table freshness uses the last-modified time that your warehouse records for the table. For example, Snowflake records `LAST_ALTERED`, and Databricks records the latest commit in the table history. Datadog does not derive table freshness from changes in row count. Any operation that the warehouse records as a change updates this time, even if the operation adds no rows. As a result, a load that inserts zero rows can leave the table looking fresh. To catch these loads, also create a Row Count monitor on the table. Alternatively, monitor column freshness on a column that records when each row was loaded.
 
 {{% /tab %}}
 {{% tab "Row Count" %}}
@@ -182,12 +180,10 @@ The {{< ui >}}Custom SQL{{< /ui >}} metric type tracks a custom metric value ret
     - {{< ui >}}Default{{< /ui >}}: The query returns a scalar value. Use this in most cases.
     - {{< ui >}}Freshness{{< /ui >}}: The query returns the difference (in seconds) between the current time and the last time an event occurred.
     - {{< ui >}}Percentage{{< /ui >}}: The query returns a percentage value between 0 and 100.
-2. Write a SQL query that returns a numeric value in a column aliased as `dd_value`, for example: `SELECT COUNT(*) as dd_value FROM ANALYTICS_DB.PROD.ORDERS WHERE STATUS = 'FAILED'`. To track a single value, return one row.
+2. Write a SQL query that returns a numeric value in a column aliased as `dd_value`, for example: `SELECT COUNT(*) as dd_value FROM ANALYTICS_DB.PROD.ORDERS WHERE STATUS = 'FAILED'`.
 3. Click {{< ui >}}Validate{{< /ui >}}. For data warehouses, Datadog runs the query against your warehouse and checks the result. For databases that connect through the Datadog Agent, such as [PostgreSQL][17], Datadog checks the query's syntax without running it.
 
-The `dd_value` alias is not case-sensitive, so a warehouse that returns `DD_VALUE` works. A `NULL` value is recorded as `0`. A query can end with a semicolon.
-
-To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each column other than `dd_value` is a group column, and each returned row is evaluated as its own group. When validation returns rows, Datadog detects the group columns from the result. If you skip validation, or validation passes without returning sample rows, enter the group columns yourself. Use the {{< ui >}}Group by{{< /ui >}} field, and separate the columns with commas (for example, `column_a, column_b`).
+To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each returned row is evaluated as a separate group. If validation returns rows, Datadog detects the group columns. Otherwise, enter them in the {{< ui >}}Group by{{< /ui >}} field, separated by commas (for example, `column_a, column_b`).
 
 If validation fails, the error describes the problem:
 
@@ -222,8 +218,8 @@ Select a detection method:
 
 Add a {{< ui >}}WHERE{{< /ui >}} clause to filter the data evaluated by the monitor. This is useful for monitoring specific segments of data or only recent records. For example:
 
-- `created_at >= DATEADD(day, -7, CURRENT_TIMESTAMP())` — only monitor rows from the past week.
-- `region = 'US'` — only monitor data for a specific region.
+- `created_at >= DATEADD(day, -7, CURRENT_TIMESTAMP())`—only monitor rows from the past week.
+- `region = 'US'`—only monitor data for a specific region.
 
 ### Group by
 
@@ -245,12 +241,14 @@ The following model configuration settings are in Preview.
 
 For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, expand the collapsed {{< ui >}}Model configuration{{< /ui >}} section to refine how the model behaves. Model configuration is part of the monitor definition, so to change it on an existing monitor, edit the monitor. Model configuration is separate from bound annotations, which you add from the monitor's status page. See the [Annotate bounds](#annotate-bounds) section.
 
+Minimum bound sizes use the metric's units, such as percentage points for Nullness, rows for Row Count, or the returned value for Custom SQL. The model can set wider bounds. Freshness monitors don't use minimum bound sizes.
+
 | Setting | Description |
 |---|---|
 | {{< ui >}}Alert after N consecutive anomalies{{< /ui >}} | The number of consecutive failed evaluations before the monitor alerts. Configure this setting to suppress isolated spikes. |
-| {{< ui >}}Minimum upper bound size{{< /ui >}} | The minimum distance between the predicted value and the upper bound, in the metric's units. Percentage metrics, such as Nullness, use percentage points. All other metrics use the metric's value, such as rows for Row Count, distinct values for Cardinality, or the returned value for Custom SQL. For example, a value of `1000` on a Row Count monitor keeps the upper bound at least 1,000 rows above the predicted value. The model can still set a wider bound. Freshness monitors don't use this setting. |
-| {{< ui >}}Minimum lower bound size{{< /ui >}} | The minimum distance between the predicted value and the lower bound, in the metric's own units. For example, a value of `1000` on a Row Count monitor keeps the lower bound at least 1,000 rows below the predicted value. The model can still set a wider bound. Freshness monitors don't use this setting. |
-| {{< ui >}}Sensitivity{{< /ui >}} | Controls the width of the expected bounds, relative to the metric's normal variation. Move the slider toward {{< ui >}}Fewer alerts{{< /ui >}} for wider bounds, or toward {{< ui >}}More alerts{{< /ui >}} for narrower bounds. The slider sets a bound-width multiplier whose values roughly correspond to numbers of standard deviations.  The default is `3`, and the range is `0.1` (narrowest bounds) to `6` (widest bounds). In the API, set this value with the `sensitivity` option. Configured minimum bound sizes still apply. |
+| {{< ui >}}Minimum upper bound size{{< /ui >}} | The minimum distance between the predicted value and the upper bound. For example, `1000` on a Row Count monitor keeps the upper bound at least 1,000 rows above the predicted value. |
+| {{< ui >}}Minimum lower bound size{{< /ui >}} | The minimum distance between the predicted value and the lower bound. For example, `1000` on a Row Count monitor keeps the lower bound at least 1,000 rows below the predicted value. |
+| {{< ui >}}Sensitivity{{< /ui >}} | Controls the width of the expected bounds, relative to the metric's normal variation. Move the slider toward {{< ui >}}Fewer alerts{{< /ui >}} for wider bounds, or toward {{< ui >}}More alerts{{< /ui >}} for narrower bounds. The slider sets a bound-width multiplier whose values roughly correspond to numbers of standard deviations. The default is `3`, and the range is `0.1` (narrowest bounds) to `6` (widest bounds). In the API, set this value with the `sensitivity` option. Configured minimum bound sizes still apply. |
 | {{< ui >}}Model Instructions{{< /ui >}} | Provides plain-language context, up to 500 characters, about metric behavior you expect and don't want alerts for. For example: `Don't alert on large increases during US holidays`. |
 
 Use the following guidelines to tune a monitor:
@@ -265,15 +263,16 @@ Use the following guidelines to tune a monitor:
 Set how often the monitor evaluates your data:
 
 - {{< ui >}}Scheduled{{< /ui >}}: The monitor runs on a fixed cadence. Under {{< ui >}}Run this monitor{{< /ui >}}, select {{< ui >}}Default schedule{{< /ui >}}, {{< ui >}}Hourly{{< /ui >}}, {{< ui >}}Every 3 hours{{< /ui >}}, {{< ui >}}Every 6 hours{{< /ui >}}, {{< ui >}}Every 12 hours{{< /ui >}}, {{< ui >}}Daily{{< /ui >}}, or {{< ui >}}Custom schedule{{< /ui >}}.
-- {{< ui >}}Manual{{< /ui >}} (Preview): The monitor runs only when triggered programmatically. Trigger these monitors using the [Data Observability API][10] on a schedule to accumulate enough historical data for modeling to be useful. The UI does not support default metrics such as row counts and freshness, so this workflow applies to custom or column-level metrics. A new manual monitor shows no values until its first triggered run. Changes to your data, such as a fix for the issue behind an alert, appear in the monitor only after its next triggered run. Manual monitors don't run on databases that connect through the Datadog Agent, such as [PostgreSQL][17].
+- {{< ui >}}Manual{{< /ui >}} (Preview): The monitor runs only when triggered programmatically with the [Data Observability API][10]. To build history for anomaly detection, trigger it on a schedule.
+    - In the UI, use a custom or column-level metric. Default metrics such as row count and freshness are not supported.
+    - Manual monitors don't run on databases that connect through the Datadog Agent, such as [PostgreSQL][17].
+    - A new monitor shows no values until its first run. Changes to your data appear after the next run.
 
 {{< ui >}}Default schedule{{< /ui >}} is selected for new data quality monitors. The monitor runs each time Datadog collects metrics from the warehouse, which is typically every hour, and the option shows the resulting cadence. Source to target monitors don't offer {{< ui >}}Default schedule{{< /ui >}} and start with {{< ui >}}Hourly{{< /ui >}}.
 
 When you edit a monitor and switch it between {{< ui >}}Scheduled{{< /ui >}} and {{< ui >}}Manual{{< /ui >}}, the values collected on the previous schedule no longer appear after you save. Datadog keeps them, and they appear again if you switch back.
 
 To define your own cadence, select {{< ui >}}Custom schedule{{< /ui >}} and enter a cron expression in the {{< ui >}}Cron tab{{< /ui >}} field. Cron expressions are evaluated in UTC. A custom schedule can run as often as every 15 minutes. {{< ui >}}Next 3 Runs{{< /ui >}} lists the upcoming runs in your Datadog time zone, so you can confirm the expression before saving it.
-
-<!-- SCREENSHOT: Monitor schedule section of a new data quality monitor, Scheduled with Custom schedule selected and a sample cron expression, showing the Run this monitor menu, the Cron tab field, and the Next 3 Runs list. -->
 
 For the preset intervals, {{< ui >}}Starting from{{< /ui >}} sets the time of day of the runs in your Datadog time zone. Datadog converts that time to UTC with your time zone's current offset. Schedules are saved in UTC and don't adjust for daylight saving time. If your time zone observes daylight saving time, the local time of each run shifts by one hour when the clocks change.
 
@@ -409,7 +408,7 @@ The schema change search accepts the following fields:
 | `change_type` | The kind of change: `added`, `removed`, `renamed`, or `type_changed`. |
 | `entity_type` | The kind of object that changed: `database`, `database_schema`, `database_table`, or `database_column`. |
 
-Combine fields with `AND` or `OR`, and prefix a field with `-` to exclude it. A search that can't be parsed matches no changes, so the monitor doesn't alert. A term that uses a field not listed in this table, such as `name:orders`, also matches no changes, and so does text without a field name. To match by name, use the `table` or `column` field.
+Combine fields with `AND` or `OR`, and prefix a field with `-` to exclude it. Searches with invalid syntax, unsupported fields, or text without a field name match no changes, so the monitor doesn't alert. To match by name, use the `table` or `column` field.
 
 To alert on a single kind of change, filter on `change_type`. For example:
 
@@ -515,11 +514,10 @@ The preview graph shows the durations of recent completed runs for the selected 
 
 #### How job duration is evaluated
 
-- **Runs in progress**: Runs of Airflow DAGs and tasks, AWS Glue jobs, dbt jobs, and custom OpenLineage jobs are evaluated while they are in progress. Evaluation starts after the job platform reports to Datadog that the run has started. For custom OpenLineage jobs, send a `START` event when each run begins. While a run continues, Datadog receives updates on how long the run has taken so far. The monitor compares that elapsed time against the threshold, or against the job's learned bound when you use {{< ui >}}Anomalies{{< /ui >}}. If an alert fires during a run, the monitor's status page shows how long the run has been in progress.
-- **Evaluated at completion**: Deferrable Airflow tasks, Azure Data Factory pipelines, Databricks jobs, and Spark batch jobs are evaluated when the run completes.
+- **Runs in progress**: Airflow DAGs and non-deferrable tasks, AWS Glue jobs, and custom OpenLineage jobs are evaluated while they run. dbt Cloud jobs are also evaluated while they run if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See [Configure webhooks][21]. dbt Core jobs that send OpenLineage events are evaluated while they run. For custom OpenLineage jobs, send a `START` event when each run begins. Evaluation starts after the job platform reports that the run has started. The monitor compares the elapsed time against the threshold or the learned bound. If an alert fires during a run, the monitor's status page shows how long the run has been in progress.
+- **Evaluated at completion**: Deferrable Airflow tasks, Azure Data Factory pipelines, and Databricks jobs are evaluated when they complete. The same applies to dbt Cloud models and tests, and Spark batch jobs.
 - **Completed runs**: When a run finishes, its final duration replaces the in-progress value. The monitor evaluates runs from the past 10 days.
 - **Recovery**: The monitor recovers when a later run finishes within the threshold or the learned bound.
-- **dbt**: dbt Cloud jobs are evaluated while they run if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See [Configure webhooks][21]. dbt Cloud models and tests are evaluated when the run completes. dbt Core jobs that send OpenLineage events are evaluated while they run.
 
 ## Example monitors
 
