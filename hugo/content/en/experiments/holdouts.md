@@ -67,15 +67,15 @@ The analysis phase starts when or after the inclusion phase ends. Subjects remai
 
 The primary analysis uses metric data from the analysis phase to measure the combined effect of the shipped changes.
 
-After the analysis end date, both groups follow the covered experiments' normal flag rules, including any completed winner rollouts. For experiments that remain covered, subjects from the completed holdout stay outside later holdouts on those experiments.
+After a holdout's analysis ends, traffic previously assigned to that holdout follows the experiment's evaluation rules. For example, if the experiment rolled out variant B to 100% of users, the traffic previously assigned to the holdout receives variant B. Concluding the holdout does not move traffic previously assigned to the holdout into active holdouts later in the experiment's evaluation order.
 
 ## Subject assignment
 
-The **traffic allocation** is the total share of subjects set aside for both groups. Datadog divides this share equally.
+The **holdout traffic exposure** is the percentage of eligible subjects reserved for a holdout. Datadog divides this share equally.
 
-For example, a 10% holdout assigns about 5% of eligible subjects to each group. The remaining 90% follows the experiment's normal rules. Holdout subjects are excluded from the individual experiment's comparison.
+For example, a 10% holdout assigns about 5% of eligible subjects to each group. The remaining 90% follows the experiment's evaluation rules. Holdout subjects are excluded from the individual experiment's comparison.
 
-A smaller traffic allocation leaves more subjects available for individual experiments and fewer subjects in each holdout group. Choose the allocation and analysis duration together so the holdout has enough subjects and time to measure the selected metrics.
+A smaller holdout traffic exposure leaves more subjects available for individual experiments and fewer subjects in each holdout group. Choose the traffic exposure and analysis duration together so the holdout has enough subjects and time to measure the selected metrics.
 
 Within each holdout, a subject keeps the same group across covered experiments. Each experiment's targeting and traffic rules still apply.
 
@@ -89,13 +89,13 @@ For each covered experiment, Datadog evaluates holdouts in this order:
 1. Selective holdouts, in their saved order
 1. The experiment allocation, for subjects not assigned to a holdout
 
-<div class="alert alert-warning">For nested scopes, order selective holdouts from broadest to narrowest: <strong>Organization (global) → Department (selective) → Team (selective) → Experiment</strong>. Use the same order on every experiment the holdouts share.</div>
-
 The selective holdout order is saved separately for each experiment.
 
-Selection into either holdout group stops later holdout checks and the experiment allocation for that evaluation. This applies to both the control group and the shipped-changes group. It does not exclude the subject from unrelated experiments.
+<div class="alert alert-warning">For nested scopes, order selective holdouts from broadest to narrowest: <strong>Organization (global) → Department (selective) → Team (selective) → Experiment</strong>. Use the same order on every experiment the holdouts share.</div>
 
-Each holdout percentage applies to the eligible traffic that reaches that step. For example, an experiment belongs to a 1% global holdout and two 1% selective holdouts. The expected shares of the original eligible traffic are:
+Assignment to a holdout stops later holdout checks and the experiment allocation for that evaluation. This applies to the control group and the shipped-changes group. It does not exclude the subject from unrelated experiments.
+
+Each holdout's traffic exposure applies to the eligible traffic that reaches that step. For example, an experiment belongs to a 1% global holdout and two 1% selective holdouts. The expected shares of the original eligible traffic are:
 
 | Step | Expected share of original eligible traffic |
 | --- | ---: |
@@ -106,9 +106,10 @@ Each holdout percentage applies to the eligible traffic that reaches that step. 
 
 Actual counts vary with random assignment. Each holdout share includes both holdout groups. The experiment's traffic exposure and variant split apply to the remaining traffic.
 
+<a id="holdout-requirements"></a>
 <a id="requirements-for-datadog-feature-flags"></a>
 
-## Holdout requirements
+## Experiment requirements
 
 For holdouts that use Datadog Feature Flags, included experiments must:
 
@@ -131,9 +132,11 @@ Create the holdout before starting the experiments:
 1. Set {{< ui >}}Holdout traffic exposure{{< /ui >}}. This share includes both holdout groups.
 1. Select the {{< ui >}}Subject type{{< /ui >}} used by the experiments, a {{< ui >}}Primary metric{{< /ui >}}, and optional {{< ui >}}Secondary metrics{{< /ui >}}. Review the [analysis method][2] under {{< ui >}}Analysis settings{{< /ui >}}.
 1. Click {{< ui >}}Create Holdout{{< /ui >}}, review the settings, and click {{< ui >}}Confirm and Create Holdout{{< /ui >}}.
-1. For a selective holdout, [attach it to draft experiments and set its order](#set-selective-holdout-order).
+1. For a selective holdout, attach it to draft experiments and set its order. See [Attach and order selective holdouts](#attach-and-order-selective-holdouts).
 
-### Set selective holdout order
+<a id="set-selective-holdout-order"></a>
+
+### Attach and order selective holdouts
 
 Before starting the experiment:
 
@@ -142,7 +145,11 @@ Before starting the experiment:
 1. Drag the selective holdouts to set their [evaluation order](#holdout-evaluation-order). Changes save automatically. If a save fails, resolve the error and retry before starting the experiment.
 1. Review the order and the share of remaining traffic for each holdout.
 
-An eligible global holdout stays first. You cannot remove or reorder it from experiment setup. Add or remove selective holdouts and set their order while the experiment is a draft. Holdout changes are locked after the experiment starts and while an approval locks the configuration. Controls are also unavailable while a holdout update is pending.
+Holdout settings follow these rules:
+
+- An eligible global holdout stays first. You cannot remove or reorder it from experiment setup.
+- You can add, remove, and reorder selective holdouts only while the experiment is a draft and an approval does not lock its configuration.
+- Holdout controls are unavailable while a holdout update is pending.
 
 ### Run the experiments
 
@@ -202,7 +209,7 @@ Configure the [warehouse exposure model](#warehouse-exposure-model), then create
 1. Select {{< ui >}}Subject type{{< /ui >}}, then {{< ui >}}Exposure SQL model{{< /ui >}} and the metrics to analyze. Review {{< ui >}}Analysis settings{{< /ui >}}.
 1. Click {{< ui >}}Create Holdout{{< /ui >}}, review the settings, and click {{< ui >}}Confirm and Create Holdout{{< /ui >}}.
 
-With external randomization, your system assigns subjects to groups and serves their experiences. With Datadog Feature Flags, record the holdout fields with each exposure. See [Record Feature Flag Exposures in Your Own Data Store][9]. Then follow the selective attachment steps in [Set up a holdout](#set-up-a-holdout).
+With external randomization, your system assigns subjects to groups and serves their experiences. With Datadog Feature Flags, record the holdout fields with each exposure. See [Record Feature Flag Exposures in Your Own Data Store][9]. Then follow the steps in [Attach and order selective holdouts](#attach-and-order-selective-holdouts).
 
 ### Warehouse exposure model
 
