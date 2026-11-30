@@ -136,7 +136,7 @@ export OTEL_SERVICE_NAME="my-container-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.container_apps,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}"
 ```
 
-If you run an OpenTelemetry Collector as a sidecar, you can use the Azure Container Apps detector of the `resourcedetection` processor (Collector Contrib v0.159.0 or later) instead. The detector cannot read the subscription ID or resource group from the Container Apps environment, so set `cloud.account.id={subscriptionId}` and `azure.resource_group.name={resourceGroup}` as resource attributes. Everything else will be automatically set by the detector.
+If you run an OpenTelemetry Collector as a sidecar, you can use the Azure Container Apps detector of the `resourcedetection` processor (Collector Contrib v0.159.0 or later) instead. The detector cannot read the subscription ID or resource group from the Container Apps environment, so set `cloud.account.id={subscriptionId}` and `azure.resource_group.name={resourceGroup}` as resource attributes. Everything else is automatically set by the detector.
 
 ### Web Apps (App Service)
 
