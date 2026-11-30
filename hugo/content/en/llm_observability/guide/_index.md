@@ -19,6 +19,7 @@ cascade:
     {{< nextlink href="/llm_observability/guide/prompt_optimization" >}}Automatically improve prompts with Prompt Optimization{{< /nextlink >}}
     {{< nextlink href="/llm_observability/instrument/agent_observability_and_apm" >}}Using Agent Observability and APM{{< /nextlink >}}
     {{< nextlink href="/llm_observability/guide/monitor_mcp_client" >}}Monitor MCP Clients{{< /nextlink >}}
+    {{< nextlink href="/llm_observability/guide/monitor_mcp_server" >}}Monitor MCP Servers{{< /nextlink >}}
     {{< nextlink href="/llm_observability/guide/crewai_guide" >}}Using the Datadog-CrewAI integration for Agent Observability{{< /nextlink >}}
     {{< nextlink href="/llm_observability/guide/nextjs_guide" >}}Instrument a Next.js Application for Agent Observability{{< /nextlink >}}
     {{< nextlink href="/llm_observability/guide/agent_monitoring" >}}Agent Monitoring{{< /nextlink >}}
