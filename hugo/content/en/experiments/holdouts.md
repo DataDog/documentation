@@ -89,7 +89,7 @@ For each covered experiment, Datadog evaluates holdouts in this order:
 1. Selective holdouts in their saved order.
 1. The experiment allocation for subjects not selected into a holdout.
 
-<div class="alert alert-warning"><strong>Warning:</strong> For nested scopes, evaluate holdouts from broadest to narrowest: <strong>Organization (global) → Department (selective) → Team (selective) → Experiment</strong>. Keep this order consistent on every experiment the holdouts share.</div>
+<div class="alert alert-warning">For nested scopes, order selective holdouts from broadest to narrowest: <strong>Organization (global) → Department (selective) → Team (selective) → Experiment</strong>. Use the same order on every experiment the holdouts share.</div>
 
 The selective holdout order is saved separately for each experiment.
 
