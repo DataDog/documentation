@@ -20,6 +20,9 @@ further_reading:
   - link: /security/code_security/software_composition_analysis/cve_explorer
     tag: Documentation
     text: CVE Explorer
+  - link: /security/code_security/runtime_context/
+    tag: Documentation
+    text: Prioritize Findings with Runtime Context
   - link: /pr_gates/
     tag: Documentation
     text: PR Gates
@@ -109,16 +112,37 @@ The [Vulnerabilities Explorer][11] provides a vulnerability-centric view of libr
 
 #### Datadog severity score
 
-To assist in prioritizing remediation, Datadog modifies the base CVSS score into the **Datadog Severity Score** by incorporating runtime context and exploitability signals. These factors help distinguish theoretical risk from vulnerabilities that are more likely to be exploited in real-world environments. The table below describes how each factor influences the final score.
+<!-- The Documentation link in the Severity Breakdown of the product targets #datadog-severity-score through the /security/application_security/vulnerability_management/ alias. Don't rename this heading without updating the product link. -->
 
-| Risk factor                       | How it is evaluated                                                  | Impact on the score                                    |
-|-----------------------------------|----------------------------------------------------------------------|--------------------------------------------------------|
-| Base CVSS score                   | Published CVSS score for the vulnerability.                          | Starting point for the severity score.                 |
-| Reachability                      | Whether the vulnerable function is referenced in the source code (detected statically at the repository level). | Increased when the vulnerable function is found to be reachable in the code. |
-| Production runtime context        | Whether the affected service is running in a production environment. | Decreased if the service is not running in production. |
-| Under attack                      | Evidence of active attack activity targeting the service.            | Decreased if there is no observed attack activity.     |
-| Exploit availability              | Availability of public exploits for the vulnerability.               | Decreased if no exploit is available.                  |
-| Exploitation probability (EPSS)   | Likelihood of real-world exploitation based on EPSS data.            | Decreased when the probability of exploitation is low. |
+The **Datadog Severity Score** helps you focus on the vulnerabilities that matter most in your environment. The base CVSS score is the default, and Datadog adjusts the score with risk factors about the vulnerability and the services that the vulnerability affects. In most cases, the adjustment lowers the score, such as when no public exploit exists. However, when an affected service has access to sensitive data, the adjustment raises the score.
+
+<!-- TODO: Confirm whether Privileged Access and Publicly Accessible change the score. -->
+
+| Risk factor | How it is evaluated | Effect on the score |
+| --- | --- | --- |
+| Base score | The published CVSS score for the vulnerability, using CVSS 3 or CVSS 4. | Starting point for the Datadog Severity Score. |
+| Reachable | Whether your code imports the vulnerable package, detected statically at the repository level. | Reachable code doesn't change the score. {{< ui >}}Not Reachable{{< /ui >}} lowers the score. |
+| Service In Production | Whether a service that the vulnerability affects runs in a production environment. | {{< ui >}}Service Not In Production{{< /ui >}} lowers the score. |
+| Exposed to Attacks | Whether a service that the vulnerability affects has received attacks in the last 15 days. | {{< ui >}}Not Exposed to Attacks{{< /ui >}} lowers the score. |
+| Exploit Available | Whether a public exploit exists for the vulnerability. For details, see the [Public exploit sources](#public-exploit-sources) section. | {{< ui >}}Exploit Not Available{{< /ui >}} lowers the score. |
+| High Exploitation Risk | Whether the Exploit Prediction Scoring System (EPSS) score of the vulnerability shows a high likelihood of exploitation. | {{< ui >}}Low Exploitation Risk{{< /ui >}} lowers the score. |
+| Sensitive Data | Whether a service that the vulnerability affects runs on infrastructure with access to sensitive data. | Raises the score. |
+
+<!-- TODO: Confirm what the Reachable factor evaluates. -->
+
+Vulnerabilities that SCA detects in a repository inherit runtime risks from the services that the repository maps to. For details on mapping, see [How findings are mapped to services][39]. For how runtime risks work across Code Security products, see [Prioritize Findings with Runtime Context][40].
+
+In the {{< ui >}}Severity{{< /ui >}} column of the Vulnerabilities Explorer, an arrow next to the score shows that Datadog adjusted the score. A down arrow means {{< ui >}}Severity Lowered{{< /ui >}}, and an up arrow means {{< ui >}}Severity Increased{{< /ui >}}. Hover over the arrow to see the base severity and the adjusted severity.
+
+<!-- TODO: Confirm whether manual severity adjustments show the arrow. -->
+
+To see which risk factors changed the score of a vulnerability, open the {{< ui >}}Severity Breakdown{{< /ui >}} section in the side panel. The section shows how Datadog calculated the score for the highest-severity instance of the vulnerability that matches your filters in the Vulnerabilities Explorer. Changing the filters can change the breakdown. The breakdown includes:
+
+- The base score
+- A card for each risk factor, labeled {{< ui >}}Lowering score{{< /ui >}}, {{< ui >}}No change to score{{< /ui >}}, or {{< ui >}}Raising score{{< /ui >}}
+- The final Datadog Severity Score
+
+To see the breakdown for a single repository, expand the repository row in the {{< ui >}}Repositories{{< /ui >}} section.
 
 #### View vulnerability details
 
@@ -372,3 +396,5 @@ You can exclude paths from Static SCA analysis by configuring `ignore-paths` in 
 [36]: /security/research_feed/#criteria-for-emerging-vulnerabilities
 [37]: /security/research_feed/
 [38]: /security/cloud_security_management/vulnerabilities/hosts_containers_compatibility/
+[39]: /security/code_security/runtime_context/#how-findings-are-mapped-to-services
+[40]: /security/code_security/runtime_context/
