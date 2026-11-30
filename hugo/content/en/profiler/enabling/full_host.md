@@ -4,16 +4,13 @@ further_reading:
     - link: 'https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy'
       tag: 'Source Code'
       text: 'Full-Host Profiler deployment instructions'
-    - link: 'profiler/profiler_troubleshooting/full_host'
-      tag: 'Documentation'
-      text: 'Full-Host Profiler Troubleshooting'
     - link: 'getting_started/profiler'
       tag: 'Documentation'
       text: 'Getting Started with Profiler'
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/full-host-profiler/" btn_hidden="false" header="Join the Preview!" >}}
-Full-Host Profiler is in Preview.
+{{< callout url="#" btn_hidden="true" header="Limited Availability" >}}
+Full-Host Profiler is in Limited Availability. Start a free trial today, and contact your Datadog account team to continue using it after your trial.
 {{< /callout >}}
 
 The Full-Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].

@@ -5,13 +5,10 @@ further_reading:
     - link: 'profiler/enabling/full_host'
       tag: 'Documentation'
       text: 'Enabling the Full-Host Profiler'
-    - link: 'profiler/profiler_troubleshooting/full_host'
-      tag: 'Documentation'
-      text: 'Full-Host Profiler Troubleshooting'
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/full-host-profiler/" btn_hidden="false" header="Join the Preview!" >}}
-Full-Host Profiler is in Preview.
+{{< callout url="#" btn_hidden="true" header="Limited Availability" >}}
+Full-Host Profiler is in Limited Availability. Start a free trial today, and contact your Datadog account team to continue using it after your trial.
 {{< /callout >}}
 
 Before you continue, review the [supported environments][1] for the Full-Host Profiler.
@@ -494,7 +491,7 @@ Leave self-profiling disabled unless Datadog Support asks you to enable it.
 
 ## After deployment
 
-Profiles appear on the [Datadog Profiler][5] page within a few minutes after deployment. If profiles don't appear, see [Full-Host Profiler Troubleshooting][6].
+Profiles appear on the [Datadog Profiler][5] page within a few minutes after deployment.
 
 ## Further reading
 
@@ -505,4 +502,3 @@ Profiles appear on the [Datadog Profiler][5] page within a few minutes after dep
 [3]: /agent/configuration/infrastructure-modes/
 [4]: https://pkg.go.dev/go.opentelemetry.io/collector/exporter/debugexporter#readme-verbosity-levels
 [5]: https://app.datadoghq.com/profiling
-[6]: /profiler/profiler_troubleshooting/full_host/
