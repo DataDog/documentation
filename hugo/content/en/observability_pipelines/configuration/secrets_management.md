@@ -77,7 +77,7 @@ The following `aws_session` fields configure how the Worker authenticates to AWS
 
 {{% secrets-management/aws-session-options %}}
 
-In most cases, specify `aws_region` to correspond to the region hosting the secret.
+In most cases, set `aws_region` to the region that hosts the secret.
 
 #### `force_string` option
 
@@ -142,7 +142,7 @@ The following `aws_session` fields configure how the Worker authenticates to AWS
 
 {{% secrets-management/aws-session-options %}}
 
-In most cases, specify `aws_region` to correspond to the region hosting the secret.
+In most cases, set `aws_region` to the region that hosts the secret.
 
 {{% /collapse-content %}}
 {{% collapse-content title="Azure Key Vault" level="h3" expanded=false id="azure-key-vault" %}}
@@ -185,7 +185,7 @@ bootstrap:
       backend_config:
         keyvaulturl: <key_vault_url>
         azure_session:
-          azure_client_id: <client_id>  # User-assigned managed identity client ID; omit this field for system-assigned
+          azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /observability_pipelines/configuration/install_the_worker/?interface=ui&platform=kubernetes&secrets_source=secrets_management
