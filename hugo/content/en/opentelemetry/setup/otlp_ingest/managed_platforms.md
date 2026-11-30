@@ -52,9 +52,9 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY}"
 
 <div class="alert alert-info">Managed platform endpoints do not use the <code>dd-otlp-source</code> header. If you migrate from the generic OTLP endpoint, remove this header from your configuration.</div>
 
-### Enable trace conversion
+### Enable Agent Observability trace conversion
 
-To send GenAI traces to [Agent Observability][20], use the managed platform endpoint and add `DD-LLMObs-Enabled: true` to the trace export request headers alongside `dd-api-key`. For platforms that manage exports, such as Cloudflare Workers, configure this header on the platform's telemetry destination.
+To send GenAI traces to Agent Observability, use the managed platform endpoint and add `DD-LLMObs-Enabled: true` to the trace export request headers alongside `dd-api-key`. For platforms that manage exports, such as Cloudflare Workers, configure this header on the platform's telemetry destination. For conversion details, see [OpenTelemetry instrumentation for Agent Observability][20].
 
 For an application-owned OpenTelemetry exporter, set:
 

@@ -542,7 +542,7 @@ After running this example, search for `ml_app:simple-openinference-test` in the
    | Header | `dd-api-key`: `<YOUR_API_KEY>` |
    | Header | `DD-LLMObs-Enabled`: `true` |
 
-   Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. The dedicated Cloudflare endpoint identifies the source and does not use the `dd-otlp-source` header. The `DD-LLMObs-Enabled: true` header enables conversion for eligible AI spans. An explicit `dd_llmobs_enabled=false` span or resource attribute overrides the header.
+   Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. The dedicated Cloudflare endpoint identifies the source and does not use the `dd-otlp-source` header. The `DD-LLMObs-Enabled: true` header enables Agent Observability conversion for spans with supported GenAI or OpenInference attributes. An explicit `dd_llmobs_enabled=false` span or resource attribute overrides the header.
 2. Enable tracing in your Worker configuration (`wrangler.jsonc`), using the same destination name:
    ```jsonc
    {
@@ -582,7 +582,7 @@ After running this example, search for `ml_app:simple-openinference-test` in the
    ```
 4. Deploy or redeploy the Worker and send a request that runs an instrumented model call. Allow several minutes for Cloudflare export and Datadog processing. Open the [Agent Observability Traces page][3] and search by `ml_app`, which is set to your Worker's service name.
 
-Built-in Worker spans, such as fetch, binding, and RPC spans, without supported AI attributes do not appear in Agent Observability. See the [Trace eligibility](#trace-eligibility) section for conversion rules.
+Built-in Worker spans, such as fetch, binding, and RPC spans, do not appear in Agent Observability unless they carry supported GenAI or OpenInference attributes. See the [Trace eligibility](#trace-eligibility) section for conversion rules.
 
 Latency and error metrics can be grouped by model and span kind, but not by span name. See [Agent Observability metrics][66] for supported metric tags.
 {{% /collapse-content %}}
