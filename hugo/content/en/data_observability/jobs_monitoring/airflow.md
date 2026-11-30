@@ -194,6 +194,7 @@ To get started, follow the instructions below.
 
    * Replace `<DD_DATA_OBSERVABILITY_INTAKE>` fully with `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}}.
    * Replace `<DD_API_KEY>` fully with your valid [Datadog API key][5].
+   * If your startup script already sets `AIRFLOW__OPENLINEAGE__NAMESPACE`, keep its value. The namespace is part of each job's identity in Datadog, so changing it starts a new job history.
    * If your startup script sets `AIRFLOW__OPENLINEAGE__TRANSPORT` (for example, from an earlier OpenLineage setup), it takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`. Remove it, or set its URL and API key to the Datadog intake and API key for your site.
    * If you're using **Airflow v2.7 or v2.8**, also add these two environment variables to the startup script. This fixes an OpenLineage config issue fixed at `apache-airflow-providers-openlineage` v1.7, while Airflow v2.7 and v2.8 use previous versions.
       ```shell
@@ -205,9 +206,9 @@ To get started, follow the instructions below.
 
    Check official documentation [configuration-openlineage][4] for other supported configurations of `openlineage` provider.
 
-   If pip can't resolve the newest compatible provider against your other requirements, follow the constraints pattern in the [MWAA upgrade guide][11].
+   On most Airflow versions, when `requirements.txt` has no `--constraint` line, MWAA applies the Apache Airflow constraints file for that version, so the unpinned provider installs the version that file pins. Pinning a newer provider in `requirements.txt` alone then fails to install. To use a newer release, follow the constraints pattern in the [MWAA upgrade guide][11].
 
-1. Deploy your updated `requirements.txt` and [Amazon MWAA startup script][3] to your Amazon S3 folder configured for your Amazon MWAA Environment.
+1. Upload your updated `requirements.txt` and [Amazon MWAA startup script][3] to the Amazon S3 bucket configured for your Amazon MWAA environment. Then, in the Amazon MWAA console, edit the environment and select the new object versions of `requirements.txt` and the startup script. If the environment doesn't have a startup script yet, set its S3 path first. Save the changes. The environment update takes 20 to 30 minutes.
 
 1. Optionally, set up Log Collection for correlating task logs to DAG run executions in Jobs Monitoring:
    1. Configure Amazon MWAA to [send logs to CloudWatch][9].
@@ -227,7 +228,7 @@ To get started, follow the instructions below.
 
 ### Validation
 
-In Datadog, view the [Data Observability: Jobs Monitoring][7] page to see a list of your Airflow job runs after the setup.
+After the environment update completes, trigger a DAG run. In Datadog, view the [Data Observability: Jobs Monitoring][7] page to see a list of your Airflow job runs. Runs are tagged `env:<NAMESPACE>`, which is your MWAA environment name unless your startup script sets `AIRFLOW__OPENLINEAGE__NAMESPACE` to another value.
 
 ### Troubleshooting
 

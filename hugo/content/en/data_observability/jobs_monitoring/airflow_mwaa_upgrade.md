@@ -33,7 +33,7 @@ If your MWAA environment runs an Airflow version that is not listed in this guid
 2. Pin the same versions in `requirements.txt`, and make sure its first line references the constraints file.
 3. Upload both files to your MWAA S3 bucket and update the MWAA environment.
 
-Depending on the Airflow version, MWAA applies the Apache Airflow constraints file for your version when `requirements.txt` doesn't specify a constraints file. Starting from that file keeps your other packages at the versions MWAA installs. MWAA uses Python 3.11 for Airflow 2.10.3 and earlier, and Python 3.12 for Airflow 2.11 and later, including Airflow 3.
+Depending on the Airflow version, MWAA applies the Apache Airflow constraints file for your version when `requirements.txt` doesn't specify a constraints file. Starting from that file keeps your other packages at the versions MWAA installs. MWAA uses Python 3.11 for Airflow 2.7.2 through 2.10.3, and Python 3.12 for Airflow 2.11 and later, including Airflow 3.
 
 Datadog recommends using the newest compatible provider release available for your Airflow version. Review the [OpenLineage provider changelog][9] before updating, because provider releases can change the minimum supported Airflow version or required dependency versions.
 
@@ -241,8 +241,8 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
 
 ## Deploy and validate
 
-1. In the MWAA console, update the environment so it picks up the new `requirements.txt`.
-2. Wait for the environment update to complete.
+1. In the MWAA console, edit the environment, select the new object version of `requirements.txt`, and save the changes.
+2. Wait for the environment update to complete. It takes 20 to 30 minutes.
 3. Check the requirements install log. In CloudWatch, open your environment's worker log group (or scheduler log group), open the `requirements_install_*` log stream, and confirm that it contains no `ERROR` lines. MWAA reports the environment update as successful even when pip fails to install `requirements.txt`.
 4. Trigger a DAG run that emits OpenLineage events.
 5. In Datadog, verify that runs appear on the [Data Observability: Jobs Monitoring][2] page.
