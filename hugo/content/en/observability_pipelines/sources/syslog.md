@@ -99,15 +99,24 @@ Syslog is a widely used logging protocol for sending network logs to a central s
 
 When FortiAnalyzer forwards logs in RFC 5424 format, such as `fwd-syslog-format rfc-5424`, some versions add a UTC `Z` suffix to timestamps that are in the device's local time. If the device is in a time zone ahead of UTC, its logs arrive with timestamps in the future. Datadog drops logs with timestamps more than two hours in the future. As a result, these logs don't appear in Log Explorer, and the Worker doesn't report an error.
 
-To fix this, use the log's `eventtime` field as the official timestamp instead:
+Fortinet logs include an `eventtime` key in the log message, such as `eventtime=1750917541612994190`. This value is the event's UTC time in epoch nanoseconds. To fix the timestamps, add a [Custom Processor][14] to your pipeline that sets the log's `timestamp` from `eventtime`:
 
-1. In Datadog, navigate to [Log Pipelines][15].
-1. Create or open the pipeline that processes your FortiAnalyzer logs.
-1. Add a [Grok Parser][16] processor that extracts `eventtime` into an attribute. For example:
+1. In your pipeline, add a Custom Processor.
+1. Add a function with the following script:
     ```
-    <GROK RULE - pending sample log>
+    parsed, err = parse_regex(string!(.message), r'eventtime=(?P<ns>\d{19})')
+    if err == null {
+      .timestamp = from_unix_timestamp!(to_int!(parsed.ns), unit: "nanoseconds")
+    }
     ```
-1. Add a [Date Remapper][17] processor and set `eventtime` as the date attribute.
+
+The script:
+- Extracts the 19-digit `eventtime` value from the message and converts it to a timestamp.
+- Leaves logs without `eventtime` unchanged. FortiAnalyzer often relays logs from other devices, such as Cisco ASA or F5, and those logs keep their original timestamp.
+
+**Note**: The script assumes `eventtime` is in epoch nanoseconds. If your FortiOS version reports `eventtime` in a different unit, change the `\d{19}` pattern and the `unit` value to match.
+
+If you can't modify your pipeline, you can use a [Grok Parser][16] and a [Date Remapper][17] on `eventtime` in [Log Pipelines][15] instead.
 
 ### Palo Alto Networks
 - [Configure log forwarding][4]
