@@ -5,7 +5,7 @@ further_reading:
   text: Compatibilidad entre Datadog y OpenTelemetry
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentación
-  text: Agregue componentes al recolector del Agent
+  text: Agregue componentes al recopilador del Agent
 - link: /opentelemetry/instrument/
   tag: Documentación
   text: Instrumente su aplicación con OpenTelemetry
@@ -20,7 +20,7 @@ Esta guía explica cómo instrumentar una aplicación de [Bun][2] como ejemplo. 
 ## Nivel de soporte {#support-level}
 
 <div class="alert alert-info">
-Esta guía se encuentra bajo el <strong>nivel de soporte</strong> de <a href="/opentelemetry/compatibility/#support-levels">Componentes personalizados</a>. Datadog proporciona esta documentación como punto de partida, pero no ofrece soporte directo para la funcionalidad del entorno de ejecución ni para el comportamiento del SDK de OpenTelemetry dentro de este. Para problemas específicos del entorno de ejecución, comuníquese con la <a href="https://opentelemetry.io/community/">comunidad de OpenTelemetry</a> o con los mantenedores del entorno de ejecución.
+Esta guía corresponde al nivel de soporte <strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">nivel de soporte</a>. Datadog proporciona esta documentación como punto de partida, pero no ofrece soporte directo para la funcionalidad del entorno de ejecución ni para el comportamiento del SDK de OpenTelemetry dentro de este. Para problemas específicos del entorno de ejecución, comuníquese con la <a href="https://opentelemetry.io/community/">comunidad de OpenTelemetry</a> o con los mantenedores del entorno de ejecución.
 </div>
 
 ## Requisitos previos {#prerequisites}
