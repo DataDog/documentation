@@ -185,7 +185,7 @@ The {{< ui >}}Custom SQL{{< /ui >}} metric type tracks a custom metric value ret
 
 To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each returned row is evaluated as a separate group. If validation returns rows, Datadog detects the group columns. Otherwise, enter them in the {{< ui >}}Group by{{< /ui >}} field, separated by commas (for example, `column_a, column_b`).
 
-If validation fails, the error describes the problem:
+When validation runs the query against a data warehouse, it can report the following errors:
 
 | Error | Cause |
 |---|---|
@@ -482,7 +482,7 @@ The monitor recovers automatically when a later run succeeds.
 
 ### Job duration
 
-The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For some technologies, the check also evaluates runs that are still in progress, so an alert can fire before the run finishes. See the [How job duration is evaluated](#how-job-duration-is-evaluated) section. Use it to catch a pipeline that is stuck or running late while there is still time to act, even if the run eventually succeeds.
+The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For some technologies, the check also evaluates runs that are still in progress, so an alert can fire before the run finishes. See the [How job duration is evaluated](#how-job-duration-is-evaluated) section. Use the check to catch stuck or late pipelines before they finish, even if a run eventually succeeds.
 
 Choose a {{< ui >}}Detection method{{< /ui >}}:
 
