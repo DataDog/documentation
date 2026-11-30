@@ -981,7 +981,7 @@ In Agent `v7.82+`, you can turn off source public IP resolution. Tests still run
 
 - For [scheduled tests](#scheduled-tests), set `disable_source_public_ip_collection: true` in the `init_config` section of `conf.d/network_path.d/conf.yaml` to apply it to all instances, or in an individual instance.
 
-You can't turn off source public IP resolution for [tests created in the UI](#create-tests-in-the-ui): neither setting applies to them.
+You can't turn off source public IP resolution for [scheduled tests created in the UI](#create-tests-in-the-ui): neither setting applies to them.
 
 ## Troubleshooting
 
