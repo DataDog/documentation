@@ -339,7 +339,7 @@ You can filter by project ID, by project label, or both. If you set both, Datado
 
 Each filter is a project ID or a project ID pattern. Use `*` to match any number of characters and `?` to match a single character. Start a filter with `!` to exclude matching projects. Filters without a wildcard match a project ID exactly.
 
-{{< img src="integrations/google_cloud_platform/project_id_filter.png" alt="The Limit Monitored Projects section of the Projects tab in the Datadog Google Cloud integration page, with the project ID filter prod-* entered in the Filter by Project ID field" style="width:80%;" >}}
+{{< img src="integrations/google_cloud_platform/project_id_filter.png" alt="The Limit Monitored Projects section of the Google Cloud integration Projects tab, with prod-* in the Filter by Project ID field." style="width:80%;" >}}
 
 **Example filters**:
 
