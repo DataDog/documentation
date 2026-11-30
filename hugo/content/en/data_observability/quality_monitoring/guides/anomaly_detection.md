@@ -42,7 +42,7 @@ After training completes, the monitor can alert. The chart shows the observed va
 | Green | Normal | The observed value is within expected bounds. |
 | Red | Alerting | The observed value fell outside expected bounds. |
 
-{{< img src="data_observability/anomaly_detection/training_normal_alerting_states.png" alt="A monitor chart that shows the training period in blue, observed values within the shaded expected bounds in green, and a drop below the bounds in red." style="width:80%;" >}}
+{{< img src="data_observability/anomaly_detection/training_normal_alerting_states.png" alt="Monitor chart with training in blue, values inside the shaded bounds in green, and a drop below the bounds in red." style="width:80%;" >}}
 
 ## Alert state
 
