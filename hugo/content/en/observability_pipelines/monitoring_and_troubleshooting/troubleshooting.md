@@ -132,7 +132,7 @@ If you see an error with `certificate verify failed` and `self-signed certificat
 
 ### Remote Configuration loading errors
 
-The Worker uses [Remote Configuration][17] to load the pipelines you deploy in the Observability Pipelines UI. Most Remote Configuration errors don't stop data from flowing. When an error occurs, the Worker continues to run its last valid pipeline configuration and retries loading the new one.
+The Worker uses [Remote Configuration][17] to load the pipelines you deploy in the Observability Pipelines UI. If the Worker can't reach Remote Configuration, it continues to run its current pipeline and keeps retrying. If the Worker receives a new pipeline that fails to load, it stops the previous pipeline. No data flows through that Worker until a pipeline loads successfully.
 
 The Worker checks for configuration changes every five seconds, so a Worker that can't reach Datadog writes about 12 error logs a minute. That rate is expected for a retry loop and doesn't mean the issue is getting worse. To determine whether you need to take action, check which error the Worker is logging and how long the error persists.
 
@@ -143,24 +143,24 @@ The Worker checks for configuration changes every five seconds, so a Worker that
 Take the action listed for each of the following errors:
 
 `Fatal error, worker will now exit.`
-: **Description**: The configuration reload encountered an unrecoverable error.
+: **Description**: The configuration reload encountered an unrecoverable error. This message usually appears in the `errors` field of a `Failed to reload remote configuration.` log.
 : **Impact**: The Worker stops.
 : **Action**: Investigate immediately. Check the error details and whether the Worker is restarting.
 
 `Please ensure that the API key you are using is scoped for RC...` or `Please ensure your organisation is enabled for RC...`
 : **Description**: The API key doesn't have the Remote Configuration scope, or Remote Configuration isn't enabled for your organization.
-: **Impact**: The Worker doesn't load a pipeline.
-: **Action**: Make sure your Worker API key has [Remote Configuration enabled][17]. See [Security considerations][19] for information on safeguards implemented for Remote Configuration.
+: **Impact**: The Worker exits and doesn't retry.
+: **Action**: Make sure your Worker API key has [Remote Configuration enabled][17], then restart the Worker. See [Security considerations][19] for information on safeguards implemented for Remote Configuration.
 
 `Configuration is invalid.`
 : **Description**: The deployed pipeline failed validation.
-: **Impact**: The previous pipeline continues to run. The Worker reports `status:errored`.
-: **Action**: Check the `errors` field in the log for details, then fix the pipeline in the Observability Pipelines UI. If the issue persists, contact [Datadog support][1].
+: **Impact**: The previous pipeline stops, and no data flows through that Worker. The Worker reports `status:errored`.
+: **Action**: Check the `errors` field in the log for details, then fix and redeploy the pipeline in the Observability Pipelines UI. The Worker doesn't retry the invalid version, but it loads the next valid version it receives. If the issue persists, contact [Datadog support][1].
 
 `Failed to reload remote configuration.`
 : **Description**: The new pipeline was built but failed to start. For example, a port is already in use or a destination setting is invalid. This message often appears with `Old configuration rolled back.`
-: **Impact**: The previous pipeline continues to run. The Worker reports `status:errored`.
-: **Action**: Check the `errors` field in the log for details, then fix and redeploy the pipeline. If the issue persists, contact [Datadog support][1].
+: **Impact**: The previous pipeline stops, and no data flows through that Worker. The Worker reports `status:errored`.
+: **Action**: Check the `errors` field in the log for details. The Worker retries the same pipeline every five seconds, so a temporary issue, such as a port that becomes available, resolves on its own. Otherwise, fix and redeploy the pipeline. If the issue persists, contact [Datadog support][1].
 
 `RC client wasn't initialized, will retry.`
 : **Description**: The Worker can't reach Remote Configuration at startup. The Worker retries every 30 seconds.
@@ -176,7 +176,7 @@ Take the action listed for each of the following errors:
 
 Investigate the following errors only if they persist:
 
-`Failed to update remote configuration.` or `Failed to fetch remote configuration target(s).`
+`Failed to update remote configuration.` or `Failed to fetch remote configuration target.`
 : **Description**: A single request to Remote Configuration failed because of a network issue, timeout, or server error.
 : **Impact**: None. The current pipeline continues to run.
 : **When to investigate**: When the error persists for more than 15 minutes or occurs on all Workers at the same time. In that case, the Workers don't receive pipeline changes you make in the UI. Check that your firewall and proxy settings allow outbound traffic from the Workers to your [Datadog site][32]. See [Add domains to firewall allowlist][21] for the list of domains to allow.
