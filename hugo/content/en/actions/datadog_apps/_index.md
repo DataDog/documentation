@@ -90,6 +90,7 @@ The `skills` CLI supports Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and 
 - `Set up CI/CD for this Datadog App.`
 - `Troubleshoot this Datadog App authentication error.`
 - `Add a table component to this Datadog App using DRUIDS.`
+- `Add a timeseries chart of average CPU usage by host to this Datadog App.`
 
 ## Develop your app locally
 
@@ -195,10 +196,12 @@ Use the `DatadogVisualization` component from [`@datadog/apps-frontend`][25] to 
 
 #### Requirements
 
-- `@datadog/apps-frontend` version 0.0.12 or later, with `@datadog/action-catalog` installed alongside it.
-- `@datadog/vite-plugin` version 3.4.0 or later. With older versions, charts display an error instead of data.
-- The DRUIDS stylesheet and environment. Import `@datadog/druids/styles.css` once in your app's entry file, and render charts inside `DruidsEnvironmentWithThemeInput` from `@datadog/apps-frontend/druids/react`. The default app template includes this setup.
-- A Content Security Policy that allows scripts and styles from `https://static.datadoghq.com`. The chart renderer loads from this domain at runtime.
+Apps scaffolded from the default template include the required packages and DRUIDS setup. If you add charts to an existing app, check that it has:
+
+- [`@datadog/apps-frontend`][25] version 0.0.12 or later, with [`@datadog/action-catalog`][10] installed alongside it.
+- [`@datadog/vite-plugin`][9] version 3.4.0 or later. With older versions, charts display an error instead of data.
+- The [DRUIDS][23] stylesheet and environment. Import `@datadog/druids/styles.css` once in your app's entry file, and render charts inside `DruidsEnvironmentWithThemeInput` from `@datadog/apps-frontend/druids/react`.
+- A Content Security Policy that allows scripts and styles from `https://static.datadoghq.com`, if your app sets one. The chart renderer loads from this domain at runtime.
 
 #### Render a chart
 
@@ -221,7 +224,7 @@ import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/reac
 />
 ```
 
-Because definitions use the public widget format, you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][27] and the [widget documentation][28].
+Definitions use the public widget format, so you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][27] and the [widget documentation][28].
 
 #### Supported widgets and data sources
 
