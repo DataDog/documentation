@@ -236,7 +236,7 @@ Ensure your Execution role configured for your Amazon MWAA Environment has the r
 
 If DAGs run but no job runs appear in Datadog:
 
-* **Check that `requirements.txt` installed.** MWAA reports an environment update as successful even when pip fails to install `requirements.txt`, and then installs none of its packages. In CloudWatch, open the `requirements_install_*` log stream in your environment's worker (or scheduler) log group, and search for `ERROR` lines, such as a pip `ResolutionImpossible` error. For causes and fixes, see [Troubleshooting](/data_observability/jobs_monitoring/airflow_mwaa_upgrade/#troubleshooting) in the MWAA upgrade guide.
+* **Check that `requirements.txt` installed.** MWAA reports an environment update as successful even when pip fails to install `requirements.txt`, and then installs none of its packages. In CloudWatch, open the `requirements_install_*` log stream in your environment's worker (or scheduler) log group, and search for `ERROR` lines, such as a pip `ResolutionImpossible` error. For causes and fixes, see [Troubleshooting][13] in the MWAA upgrade guide.
 * **Check the intake URL and API key.** If `OPENLINEAGE_URL` points to the wrong Datadog site or the API key is invalid, the intake rejects events with a `401` error. The OpenLineage listener doesn't log this at the default log level, and DAG runs still succeed. Verify that `OPENLINEAGE_URL` is `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}} and that the API key belongs to the Datadog organization on that site.
 * **Check for an `AIRFLOW__OPENLINEAGE__TRANSPORT` variable.** If your startup script sets this variable, or your environment's Airflow configuration options set `openlineage.transport`, that transport setting takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`.
 
@@ -245,6 +245,7 @@ Set `OPENLINEAGE_CLIENT_LOGGING` to `DEBUG` in the [Amazon MWAA start script][3]
 To run an automated check of your OpenLineage setup, see [Troubleshoot Airflow Setup with the OpenLineage Validation DAG][12].
 
 [12]: /data_observability/jobs_monitoring/airflow_troubleshooting_dag/
+[13]: /data_observability/jobs_monitoring/airflow_mwaa_upgrade/#troubleshooting
 
 {{% /tab %}}
 
