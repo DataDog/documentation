@@ -36,18 +36,19 @@ Run the following command to configure the sidecar container and install the APM
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
 export DD_SITE=<DATADOG_SITE>
-npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
 Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging, or run `--help` for all options.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracer automatically, so you can skip [Set up APM tracing](#set-up-apm-tracing). Supported runtimes: .NET 8-11, Java 8-23, Node.js 22/24/26, PHP 8.2-8.5, and Python 3.10-3.14. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install the SDK manually in that section.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracer automatically, so you can skip [Set up APM tracing](#set-up-apm-tracing). See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install the SDK manually in that section.
 
 `datadog-ci aas instrument` only needs to run once and persists across deployments. Re-run it without `--apm-enabled` to disable automatic tracer injection, or run `datadog-ci aas uninstrument` to remove Datadog instrumentation.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 [203]: https://portal.azure.com/#cloudshell/
+[204]: /tracing/trace_collection/single-step-apm/compatibility/
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
@@ -462,7 +463,7 @@ az webapp deployment slot list --query '[].name' -o tsv -g <resource-group> -n <
 ```
 
 ```shell
-npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
   --slot <slot-name> \
   --service <service-name> --env <slot-env> --version <app-version> \
   --apm-enabled
@@ -471,7 +472,7 @@ npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-n
 Alternatively, provide the full slot resource ID with the `--resource-id` flag:
 
 ```shell
-npx @datadog/datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
+npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
   --service <service-name> --env <slot-env> --version <app-version> \
   --apm-enabled
 ```
