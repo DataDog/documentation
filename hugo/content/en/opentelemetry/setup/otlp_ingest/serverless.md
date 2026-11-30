@@ -140,7 +140,7 @@ If you run an OpenTelemetry Collector as a sidecar, you can use the Azure Contai
 
 ### Web Apps (App Service)
 
-Use the Azure resource detector for the [Java][101], [.NET][102], [Node.js][103], or [Python][104] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
+Use the Azure App Service Resource Detector for the [Java][101], [.NET][102], [Node.js][103], or [Python][104] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -154,7 +154,7 @@ If you run an OpenTelemetry Collector as a sidecar, you can use the Azure App Se
 
 ### Azure Functions
 
-Use the Azure resource detector for the [Node.js][103], [Python][104], or [Java][101] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
+Use the Azure Functions Resource Detector for the [Node.js][103], [Python][104], or [Java][101] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
