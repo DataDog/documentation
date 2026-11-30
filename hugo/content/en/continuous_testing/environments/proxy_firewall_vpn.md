@@ -72,9 +72,9 @@ Allow **Outbound connections** for the following Datadog endpoints:
 
 {{< /site-region >}}
 
-### Restrict the hosts the tunnel can reach
+### Allowed tunnel hosts
 
-By default, tests that run through the testing tunnel can reach any host that the machine running `datadog-ci` can reach. `datadog-ci` prints a warning at tunnel startup when no allowlist is set. To limit the tunnel to specific hosts, list them in the [`tunnelAllowedDomains`][5] option, available in versions `>=v5.29.0` of the package. The tunnel blocks connections to any other host and logs a warning for each blocked host.
+The testing tunnel connects to the hosts that the machine running `datadog-ci` can reach. To limit the tunnel to specific hosts, list them in the [`tunnelAllowedDomains`][5] option, available in versions `>=v5.29.0` of the package. With this option set, the tunnel connects only to the listed hosts. It logs a message for each other host that a test requests. When no list is set, `datadog-ci` prints a message at tunnel startup.
 
 You can set the option in three places. The CLI parameter takes precedence over the environment variable, which takes precedence over the global configuration file.
 
@@ -90,7 +90,7 @@ Entries follow these matching rules:
 
 Each entry must be a host name, a `*.` wildcard, or an IP address. URLs such as `https://example.com`, paths, and a `*` anywhere other than the `*.` prefix are invalid, and `datadog-ci` exits with an `INVALID_CONFIG` error before it runs any test.
 
-Browser tests also load resources such as scripts, fonts, and images through the tunnel. Add the hosts that serve these resources to the list, or the tunnel blocks them.
+Browser tests also load resources such as scripts, fonts, and images through the tunnel. Add the hosts that serve these resources to the list so that the tunnel allows them.
 
 For example, to allow a local application and the hosts of an internal staging environment, add the following to your global configuration file:
 
