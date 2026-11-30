@@ -31,7 +31,7 @@ Some monitors follow different rules:
 
 - **Freshness**: The monitor stays in training until it observes at least one table update. If it has observed only one update, it continues training until the time since last refresh is triple the refresh time from the observed update.
 - **Row Count**: If the row count has stayed flat since before Monday, the monitor stays in training until the count changes or Monday ends (UTC).
-- **Custom SQL (Default)**: The monitor stays in training until it has at least 7 days of history.
+- **Custom SQL (Default model type)**: The monitor stays in training until it has at least 7 days of history.
 - **Job duration**: Each job stays in training until it has at least five completed runs over at least 1 day. It also needs a full weekday (Monday through Friday) of runs, or more than 7 days of history. It doesn't wait for a weekend.
 
 After training completes, the monitor can alert. The chart shows the observed values over time, with bounds above and below the line as a shaded area showing expected values. The color shows the current state:
