@@ -154,7 +154,7 @@ Lanes on the top are runtime activities that may add extra latency to your reque
 {{< /programming-lang >}}
 
 {{< programming-lang lang="full_host" >}}
-Timeline view is currently not supported for Full Host profiling
+The Full Host Profiler doesn't support timeline view.
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
