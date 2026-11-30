@@ -241,7 +241,7 @@ The following model configuration settings are in Preview. If they are unavailab
 
 For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, expand the collapsed {{< ui >}}Model configuration{{< /ui >}} section to refine how the model behaves. Model configuration is part of the monitor definition, so to change it on an existing monitor, edit the monitor. Model configuration is separate from bound annotations, which you add from the monitor's status page. See the [Annotate bounds](#annotate-bounds) section.
 
-Minimum bound sizes use the metric's units, such as percentage points for Nullness, rows for Row Count, or the returned value for Custom SQL. The model can set wider bounds. Freshness monitors may ignore minimum bound sizes, even when the settings are visible.
+Minimum bound sizes use the metric's units. For example, Freshness uses seconds, Nullness uses percentage points, and Row Count uses rows. Custom SQL uses the returned value. The model can set wider bounds. For Freshness monitors, the minimum lower bound size does not control the lower bound.
 
 | Setting | Description |
 |---|---|
