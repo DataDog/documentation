@@ -16,10 +16,10 @@ A private location worker can reach any endpoint that its underlying host can re
 
 The `enableDefaultBlockedIpRanges` option blocks reserved and private IP ranges. Its default depends on the worker version:
 
-- **1.76.0 and later**: `true` (default), including when the configuration file doesn't set the option.
+- **1.76.0 and later**: `true` (default), unless you set the option yourself.
 - **Earlier than 1.76.0**: `false`.
 
-If your configuration file sets `enableDefaultBlockedIpRanges` to `false`, the worker keeps that value after an upgrade and doesn't block these ranges.
+You can set `enableDefaultBlockedIpRanges` in the configuration file, with the `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES` environment variable, or with the `--enableDefaultBlockedIpRanges` command-line option. If you set it to `false` in any of these places, the worker keeps that value after an upgrade and doesn't block these ranges.
 
 To reduce this risk:
 
@@ -95,7 +95,7 @@ To let tests reach these services, set [`allowCriticalInfraRequests`][1] to `tru
 
 Datadog recommends the following configuration:
 
-- Keep `enableDefaultBlockedIpRanges` set to `true`. In worker version 1.76.0 and later, the worker uses `true` when the configuration file omits the setting. For earlier worker versions, set it to `true` in the configuration file.
+- Keep `enableDefaultBlockedIpRanges` set to `true`. In worker version 1.76.0 and later, the worker uses `true` if no configuration file, environment variable, or command-line option sets it. For earlier worker versions, set it to `true`.
 - Keep `allowCriticalInfraRequests` set to `false` unless your tests need to reach the services listed in [Critical infrastructure blocking](#critical-infrastructure-blocking).
 - Add only the ranges that your tests need to `allowedIPRanges`. Use the smallest range possible, and use `/32` (IPv4) or `/128` (IPv6) for single hosts.
 - Use `allowedDomainNames` only for hostnames whose DNS records you control.

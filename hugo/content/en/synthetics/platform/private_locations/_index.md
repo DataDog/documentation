@@ -157,7 +157,7 @@ If the traffic between your private location and Datadog has to go through a pro
 
 New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]).
 
-<div class="alert alert-info">In worker version 1.76.0 and later, the worker also blocks reserved IP ranges when the configuration file omits <code>enableDefaultBlockedIpRanges</code>. To disable the block, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set <code>enableDefaultBlockedIpRanges</code> to <code>false</code> in your configuration file.</div>
+<div class="alert alert-info">In worker version 1.76.0 and later, the worker also blocks reserved IP ranges by default. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>. To disable the block, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set <code>enableDefaultBlockedIpRanges</code> to <code>false</code> in your configuration file.</div>
 
 Some of the endpoints you want to test might be in the blocked reserved IP ranges. To allow access to them, add their IPs, CIDRs, or domain names. This adds the associated `allowedIPRanges` parameters to your generated configuration file. You can also enter domain names in the {{< ui >}}Allowed domain names{{< /ui >}} input to add the associated `allowedDomainNames` parameter. Domain names match the full hostname and support the `*` wildcard (for example, `*.example.com`). Requests to an allowed domain name bypass the reserved IP block.
 
