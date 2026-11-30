@@ -112,7 +112,7 @@ Fortinet logs include an `eventtime` key in the log message, such as `eventtime=
 
 The script:
 - Extracts the 19-digit `eventtime` value from the message and converts it to a timestamp.
-- Leaves logs without `eventtime` unchanged. FortiAnalyzer often relays logs from other devices, such as Cisco ASA or F5, and those logs keep their original timestamp.
+- Uses the `if err == null` check to skip logs that don't contain `eventtime`. FortiAnalyzer often relays logs from other devices, such as Cisco ASA or F5. These logs don't have `eventtime` and must keep their original timestamp, so don't remove this check.
 
 **Note**: The script assumes `eventtime` is in epoch nanoseconds. If your FortiOS version reports `eventtime` in a different unit, change the `\d{19}` pattern and the `unit` value to match.
 
