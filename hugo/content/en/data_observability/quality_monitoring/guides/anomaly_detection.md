@@ -109,7 +109,7 @@ The [model configuration settings][3] change how the model sets bounds:
 
 ## AI review of flagged points
 
-Monitors that use the {{< ui >}}Anomalies{{< /ui >}} detection method send each newly flagged outlier to an AI reviewer before they alert.
+Monitors that use the {{< ui >}}Anomalies{{< /ui >}} detection method send each newly flagged point to an AI reviewer before they alert.
 
 The reviewer re-analyzes the metric's history. It compares the flagged value with earlier behavior in the same context, such as the same hour or day of the week. The review has one of the following outcomes:
 
