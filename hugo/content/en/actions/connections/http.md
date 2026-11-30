@@ -165,16 +165,14 @@ Private Actions are in Preview. Use this form to request access today.
 
 You can use a private HTTP action to interact with services hosted on your private network without exposing your services to the public internet. Deploy a private action runner in the Datadog Agent or as a standalone container. For more information, see [Private Actions][5].
 
-If you use runner credentials, define them in the Agent configuration before you create the connection. See [Credentials in the Datadog Agent][7]. Then, in the authentication fields, set {{< ui >}}Credential source{{< /ui >}} to {{< ui >}}Runner credential{{< /ui >}} and enter the credential's key.
-
 To configure a private HTTP request:
 1. Add an HTTP action to your app.
 1. In the {{< ui >}}Connection{{< /ui >}} section, click the plus icon ({{< ui >}}\+{{< /ui >}}).
 1. Select {{< ui >}}HTTP{{< /ui >}}.
 1. Enter a {{< ui >}}Connection Name{{< /ui >}}.
 1. Enter the {{< ui >}}Base URL{{< /ui >}} for the host in your private network.
-1. For {{< ui >}}Type{{< /ui >}}, ensure that {{< ui >}}Private Action Runner{{< /ui >}} is selected.
-1. From the {{< ui >}}Private Action Runner{{< /ui >}} dropdown, select your [private action runner][5].
+1. For {{< ui >}}Execution{{< /ui >}}, ensure that {{< ui >}}Use a Private Action Runner{{< /ui >}} is selected.
+1. Optionally from the {{< ui >}}Private Action Runner{{< /ui >}} dropdown, select your [private action runner][5].
 1. From the {{< ui >}}Authentication Type{{< /ui >}} dropdown, select an Authentication type and fill in the required fields. Private HTTP requests support the following authentication types:
    - No authentication
    - [Basic authentication](#create-an-http-basic-authentication-connection)

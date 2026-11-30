@@ -76,7 +76,7 @@ For a connection attached to a runner, select the runner configured with the cre
 
 For a credential-only connection, select a **Test target** to test credential resolution on an Agent. Testing does not bind the connection to that runner. Every target Agent that uses the connection needs the referenced credential keys configured locally; values can differ between Agents.
 
-If credential resolution fails, check that the target Agent defines the referenced key and that its secret backend can read the secret. Check that the credential's action and HTTP domain restrictions allow the request. For MongoDB TLS failures, check the runner's CA trust configuration.
+If credential resolution fails, check that the target Agent defines the referenced key and that its secret backend can read the secret.
 
 ## Credential files
 
