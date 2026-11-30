@@ -57,7 +57,7 @@ The OpenTelemetry paths deploy the Full-Host Profiler as its own OpenTelemetry C
 
 The Full-Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
 
-The profiler runs as a non-root user by default. Running as non-root limits write access to root-owned files on the host while preserving the permissions the profiler needs to read process memory. See the deployment guide for your setup to enable optional AppArmor restrictions.
+The profiler runs as a non-root user in the deployment examples. Running as non-root limits write access to root-owned files on the host while preserving the permissions the profiler needs to read process memory. See the deployment guide for your setup to enable optional AppArmor restrictions.
 
 ## Relationship to OpenTelemetry
 
@@ -76,7 +76,7 @@ The Datadog Full-Host Profiler distribution packages upstream OpenTelemetry prof
 This includes:
 - **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
 - **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
-- **Limited container privileges**: By default, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full-Host Profiler security requirements][2].
+- **Limited container privileges**: In the deployment examples, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full-Host Profiler security requirements][2].
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
 
