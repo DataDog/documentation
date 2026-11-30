@@ -60,7 +60,7 @@ Set up subject authorization in this order:
 
 Generate a signing key pair, or select an existing pair that meets the following requirements. Keep private keys on your backend.
 
-Publish up to three public signing keys at a JSON Web Key Set (JWKS) endpoint. Each key must use RSA-2048 with exponent 65537, support PS256 signatures, and have a unique, nonempty `kid`. If present, `alg` must be `PS256`, `use` must be `sig`, and `key_ops` must contain only `verify`.
+Publish your public signing keys at a JSON Web Key Set (JWKS) endpoint, with no more than three PS256-compatible signing keys. Each signing key must use RSA-2048 with exponent 65537 and a unique `kid` of 1 to 128 bytes. If present, `alg` must be `PS256`, `use` must be `sig`, and `key_ops` must be `["verify"]`. Other key types and algorithms are not used.
 
 The JWKS URL must use a public DNS hostname and HTTPS on port 443, without URL credentials, query strings, or fragments. The endpoint must return the keys directly, without redirects.
 
@@ -74,7 +74,7 @@ Register a dedicated custom OIDC provider in the same Datadog organization and s
 - **JWKS URL:** The HTTPS endpoint that serves your public signing keys, such as `https://auth.example.com/.well-known/jwks.json`.
 - **Org routing:** Select **Org UUID in the token audience**.
 - **Audiences:** A single value, `datadog/<ORG_UUID>`. Find the organization UUID on **Organization Settings > Workload Identity Federation**.
-- Use the default `sub` identity claim.
+- Use the default `sub` identity claim. Custom identity claim mappings are not supported.
 - **Required claims:** Add exactly one claim matcher:
   - **Claim name:** `feature_flags`
   - **Match:** **Exact**
@@ -82,14 +82,18 @@ Register a dedicated custom OIDC provider in the same Datadog organization and s
 
 The issuer URL must use a public DNS hostname and HTTPS on port 443, without URL credentials, query strings, or fragments.
 
+Use an issuer dedicated to your organization. Shared issuers that require additional claims to identify your organization are not supported.
+
 After creating the provider, retrieve and save its UUID:
 
-- **Created in the UI:** Use the [List providers API][10], find the provider matching your issuer URL, and copy its `id`.
+- **Created in the UI:** Use the [List providers API][10], find the provider matching your issuer URL, and copy its `id`. This request requires **Workload Identity Federation Read** permission.
 - **Created through the API:** Copy `data.id` from the [provider creation response][9].
 
 This flow uses the provider registration directly; it does not require a WIF identity mapping, intake mapping, or token exchange.
 
 After registering the provider, allow at least 15 minutes for signing keys to propagate before enabling subject authorization.
+
+Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh client tokens before enabling authorization with the new provider UUID.
 
 ### Issue subject tokens
 
@@ -124,9 +128,9 @@ Replace the example values as follows:
 - `iss` must exactly match the registered issuer URL.
 - `aud` must match the provider's audience.
 - `sub` must exactly match the SDK's `targetingKey` and must not be empty.
-- `environment_id` must be the Feature Flags environment's UUID, not its name or the SDK's environment setting.
+- `environment_id` must be the environment UUID in lowercase, hyphenated form, as returned by the List environments API, not its name or the SDK's environment setting.
 - `feature_flags` must be Boolean `true`.
-- `iat` and `exp` must be UNIX timestamps in seconds. Set `iat` to the issue time and `exp` to a later expiration time. Replace the example timestamps when issuing a token. Datadog also validates `nbf` if present, with a 30-second clock tolerance for timestamp checks.
+- `iat` and `exp` are required integer UNIX timestamps in seconds. Set `iat` to the issue time and `exp` to a later expiration time. If present, `nbf` must be an integer earlier than `exp`. Tokens must not be expired, and `iat` and `nbf` must not be in the future, allowing a 30-second clock tolerance.
 
 Return the signed token to the authenticated application through your existing session or bootstrap flow. Keep the signing private key on your backend. A JWT is signed, not encrypted; omit secrets and unnecessary personal data.
 
@@ -165,7 +169,7 @@ Use the [Update environment API][5] to associate one registered OIDC provider wi
 
    Updates require `name` and `queries`. Include the current `is_production` and `require_feature_flag_approval` values to preserve them; omitting either resets it to `false`.
 
-Configure the provider and environment policy independently in each Datadog site. These settings are not copied between sites.
+Configure the provider and environment policy separately for each Datadog site. Use that site's organization and environment UUIDs in the token's `aud` and `environment_id` claims.
 
 To disable authorization, repeat the read and update process with `subject_authorization_state` set to `disabled`. Disabling retains the provider association. To also clear the association, set `subject_authorization_oidc_provider_id` to `null` in that update.
 
@@ -181,28 +185,32 @@ After enabling authorization, send new assignment requests with the configured S
 
 The rejection checks confirm that authorization is enforced. Inspect the assignment request's network response rather than evaluated flag values, which can come from previously downloaded assignments. Saving the environment policy does not verify that signing keys have propagated.
 
+If assignment requests return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`, including requests without a subject token, Datadog cannot access usable signing keys for the provider. Check the provider settings and JWKS and allow time for key propagation.
+
 For authorization errors, see [Troubleshoot assignment downloads](#troubleshoot-assignment-downloads).
 
 ## Rotate signing keys
 
-Your JWKS can contain up to three keys, such as the previous, current, and next signing keys. Datadog uses all published keys to validate tokens.
+Your JWKS can contain up to three compatible signing keys, such as the previous, current, and next signing keys. Datadog uses all published keys to validate tokens.
 
 1. Add the new public key to your JWKS, retaining existing keys. Use a new `kid`.
 2. Allow at least 15 minutes for key changes to propagate.
 3. Verify assignment downloads with a token signed by the new key, then start issuing replacement tokens with it.
 4. Keep old public keys published until tokens signed with them expire. Remove keys after they are no longer needed.
 
-Key changes take time to propagate. Removing a key does not immediately invalidate it everywhere. If Datadog cannot refresh the JWKS, previously published keys can remain usable. Contact your Datadog representative if you need help revoking a compromised key.
+During rotation, an invalid JWKS update can leave previously published keys in use. Tokens signed with an unpublished new key return `401 ASSIGNMENT_AUTHORIZATION_FAILED`. Correct the JWKS, allow time for propagation, and verify assignment downloads with the new key.
+
+Removing a key does not immediately invalidate tokens signed with it everywhere. If Datadog cannot refresh the JWKS, previously published keys can remain usable. Contact your Datadog representative if you need help revoking a compromised key.
 
 ## Troubleshoot assignment downloads
 
 - **`401 ASSIGNMENT_AUTHORIZATION_FAILED`:** The token is missing or invalid. Check its signature, `kid`, issuer, audience, subject, environment UUID, `feature_flags` Boolean, and timestamps.
 - **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** Verification configuration is unavailable. Check the selected provider and supported settings, allow time for keys to propagate, and contact your Datadog representative if failures persist.
-- **Environment API errors:** A new provider ID must be registered in the same organization and site. Invalid or unknown provider IDs return `400`; an unavailable registry returns `503`. A concurrent policy change returns `409`; retrieve the environment again before retrying.
+- **Environment API errors:** The environment API checks provider registration, not compatibility with subject authorization. Unknown or malformed provider IDs return `400`; an unavailable provider registry returns `503`. Unsupported provider settings can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. For `409`, check the response details: reload and retry authorization-policy conflicts, or resolve duplicate environment names or queries.
 
 ### Authorization failures and recovery
 
-Authorization controls new downloads; token expiration alone does not clear previously downloaded assignments. After a `401 ASSIGNMENT_AUTHORIZATION_FAILED` response, the supported SDKs handle cached assignments as follows:
+Authorization controls new downloads; token expiration alone does not clear previously downloaded assignments. After a `401 ASSIGNMENT_AUTHORIZATION_FAILED` response, or any other failed download of a request that included a token, the supported SDKs handle cached assignments as follows:
 
 | Available assignments | SDK behavior |
 |-----------------------|--------------|

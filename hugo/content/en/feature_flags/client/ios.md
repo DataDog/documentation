@@ -163,40 +163,56 @@ do {
 
 Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][3] to register an OIDC provider and configure the environment.
 
-In `dd-sdk-ios` version `3.23.0` or later, pass a JWT from your backend in the reserved `dd_assignment_token` attribute of `FlagsEvaluationContext`:
+In `dd-sdk-ios` version `3.23.0` or later, pass a JWT from your backend in the reserved `dd_assignment_token` attribute of `FlagsEvaluationContext`.
+
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
 
 {{< code-block lang="swift" >}}
 // Obtain this token from your authenticated backend session.
 let assignmentToken = "<SUBJECT_JWT>"
 let flagsClient = FlagsClient.shared()
 
-try await flagsClient.setEvaluationContext(
-    FlagsEvaluationContext(
-        targetingKey: "user-123",
-        attributes: [
-            "country": .string("US"),
-            "dd_assignment_token": .string(assignmentToken)
-        ]
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string(assignmentToken)
+            ]
+        )
     )
-)
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
 {{< /code-block >}}
 
 The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `Datadog.Configuration.env`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, `setEvaluationContext` throws `FlagsError.assignmentAuthorizationFailed`. See [Troubleshoot assignment downloads][5] for token and provider checks.
 
 ### Refresh tokens and change subjects
 
 Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
 
 {{< code-block lang="swift" >}}
-try await flagsClient.setEvaluationContext(
-    FlagsEvaluationContext(
-        targetingKey: "user-123",
-        attributes: [
-            "country": .string("US"),
-            "dd_assignment_token": .string("<REPLACEMENT_SUBJECT_JWT>")
-        ]
+do {
+    try await flagsClient.setEvaluationContext(
+        FlagsEvaluationContext(
+            targetingKey: "user-123",
+            attributes: [
+                "country": .string("US"),
+                "dd_assignment_token": .string("<REPLACEMENT_SUBJECT_JWT>")
+            ]
+        )
     )
-)
+} catch FlagsError.assignmentAuthorizationFailed {
+    print("Assignment authorization failed.")
+} catch {
+    print("Failed to set context: \(error)")
+}
 {{< /code-block >}}
 
 For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Omitting `dd_assignment_token`, or setting it to `.null` or an empty string, removes the credential. Removing a token does not disable authorization on the environment.
@@ -617,3 +633,4 @@ final class CheckoutFlagTests: XCTestCase {
 [2]: /account_management/api-app-keys/#client-tokens
 [3]: /feature_flags/concepts/subject_authorization/
 [4]: /feature_flags/guide/proxy_sdk_traffic/
+[5]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads

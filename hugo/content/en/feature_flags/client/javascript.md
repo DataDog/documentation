@@ -112,6 +112,8 @@ Use subject authorization to restrict assignment downloads to authenticated user
 
 In `@datadog/openfeature-browser` version `2.4.0` or later, pass a backend-issued JWT in the reserved `dd_assignment_token` evaluation context field.
 
+The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
 Register the provider in a dedicated OpenFeature domain so other providers do not share the token-bearing context. Use that domain for context updates and flag evaluations:
 
 {{< code-block lang="javascript" >}}
@@ -160,11 +162,13 @@ Token expiration or removal does not clear assignments already downloaded by the
 
 The SDK excludes `dd_assignment_token` from Datadog targeting attributes, telemetry, and assignment-cache data. Keep tokens out of application logs.
 
-**Note**: Application hooks and other OpenFeature providers that share the original context can still access the token. Use a dedicated OpenFeature domain for the Datadog provider.
+**Note**: Use a dedicated OpenFeature domain to avoid sharing the token with other providers. Application hooks, including global hooks, can still read it. Do not log or forward `dd_assignment_token` from hooks.
 
 If you use a [proxy][8], forward `DD-Assignment-Token`, allow it in CORS preflight responses, and include CORS headers on error responses. Otherwise, the browser can block the request or prevent the SDK from recognizing an authorization rejection. Set the credential through the evaluation context; custom headers and RUM attributes cannot supply it.
 
 ## Evaluate flags
+
+With a dedicated domain, use `OpenFeature.getClient(domain)` and `OpenFeature.setContext(domain, context)`. The general examples below use the default domain.
 
 After the provider is initialized, you can evaluate flags anywhere in your application. Flag evaluation is _local and instantaneous_—the SDK uses locally cached data, so no network requests occur when evaluating flags.
 
