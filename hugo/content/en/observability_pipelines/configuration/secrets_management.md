@@ -167,7 +167,7 @@ secret:
   backend_config:
     keyvaulturl: <key_vault_url>
     azure_session:
-      azure_client_id: <client_id>  # User-assigned managed identity client ID; omit this field for system-assigned
+      azure_client_id: <client_id>  # Client ID of a user-assigned Managed Identity. Omit for a system-assigned Managed Identity.
 ```
 
 [1]: /observability_pipelines/configuration/install_the_worker/?interface=ui&platform=docker&secrets_source=secrets_management
@@ -452,4 +452,4 @@ kubectl exec <pod_name> -- kill -HUP 1
 [5]: https://developer.hashicorp.com/
 [6]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables
 [7]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
-[8]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
+[8]: https://learn.microsoft.com/en-us/azure/developer/go/sdk/authentication/authentication-overview
