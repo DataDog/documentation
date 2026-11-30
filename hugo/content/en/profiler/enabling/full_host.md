@@ -94,6 +94,8 @@ The Full Host Profiler uploads debug symbols to Datadog when they are available 
 
 ## What's next?
 
+Profiles appear on the [Datadog Profiler](https://app.datadoghq.com/profiling) page within a few minutes after deployment. Otherwise, see [Troubleshooting][12]. If you have any questions, checkout the [FAQ page][13].
+
 After deploying the Full Host Profiler, see [Getting Started with Profiler][9] to learn how to use Continuous Profiler to identify and fix performance problems.
 
 ## Further reading
@@ -110,3 +112,5 @@ After deploying the Full Host Profiler, see [Getting Started with Profiler][9] t
 [9]: /getting_started/profiler/
 [10]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#how-does-the-host-profiler-name-services
 [11]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#do-i-need-debug-symbols
+[12]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/troubleshooting.md
+[13]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md
