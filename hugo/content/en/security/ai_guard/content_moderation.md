@@ -23,14 +23,14 @@ Content moderation is off by default. To enable it, see [Configure content moder
 
 ## Supported SDK versions
 
-Recording content moderation attributes (`@ai_guard.content_moderation.*`) on AI Guard spans requires one of these Datadog SDK versions:
+All Datadog SDKs that support AI Guard can evaluate and block requests based on content moderation policies. Recording content moderation attributes (`@ai_guard.content_moderation.*`) on AI Guard spans—including which categories were detected or triggered a block—requires one of these Datadog SDK versions:
 
 | Language | Datadog SDK | Minimum version |
 | --- | --- | --- |
 | Python | `dd-trace-py` | 4.17.0 |
 | Node.js | `dd-trace-js` | 5.134.0 or 6.23.0 |
 
-Earlier SDK versions and other languages don't attach content moderation attributes to AI Guard spans.
+Earlier SDK versions and other languages enforce content moderation blocking, but don't attach content moderation attributes to AI Guard spans.
 
 ## How content moderation works
 
