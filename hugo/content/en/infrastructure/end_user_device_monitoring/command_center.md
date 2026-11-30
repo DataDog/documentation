@@ -44,7 +44,7 @@ Command Center is built on [Work Management][1] and uses a dedicated **End User 
 
 ## Get started
 
-1. Request access to the Preview using the **Request Access** button above.
+1. Request access to the Preview.
 2. After your request is accepted, follow the steps in [Use Command Center](#use-command-center) to set up notifications and review issues.
 
 ## Use Command Center
