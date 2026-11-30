@@ -112,4 +112,25 @@ describe("findParamRedirect", () => {
       "?database=aurora&host=aws&os=linux",
     );
   });
+
+  it("keeps an invalid value for a filter that's hidden and has no default", () => {
+    // Only Cosmos DB has OS options, so the default database leaves `os` with
+    // no default. Dropping the value would loop, the same as for a valid one.
+    const noDefaultFilters: CdocContentFilter[] = [
+      { trait_id: "host", option_group_id: "host_options" },
+      { trait_id: "database", option_group_id: "<HOST>_database_options" },
+      {
+        trait_id: "os",
+        option_group_id: "<DATABASE>_os_options",
+        show_if: [{ database: ["cosmos_db"] }],
+      },
+    ];
+    expect(
+      redirectFor(
+        "host=aws&database=aurora&os=beos",
+        noDefaultFilters,
+        dependentFiltersConfig,
+      ),
+    ).toBeNull();
+  });
 });

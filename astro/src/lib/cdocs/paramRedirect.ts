@@ -47,11 +47,7 @@ export function findParamRedirect(
     if (urlVals.length === 1 && urlVals[0] === validVal) continue;
 
     hasInvalidParam = true;
-    if (validVal === undefined) {
-      redirectParams.delete(traitId);
-    } else {
-      redirectParams.set(traitId, validVal);
-    }
+    redirectParams.set(traitId, validVal);
   }
 
   if (!hasInvalidParam) return null;
@@ -65,14 +61,15 @@ export function findParamRedirect(
 /**
  * A hidden filter's value doesn't change the content. The URL keeps any value
  * the filter offers, so it's there if the filter shows again, and gets the
- * default for any other.
+ * default for any other. A conditional filter can have no default, and then
+ * the URL keeps its value, since dropping it would loop.
  */
 function hiddenFilterVal(
   filtersManifest: FiltersManifest,
   traitId: string,
   urlVal: string,
-): string | undefined {
+): string {
   const possibleVals = filtersManifest.filtersByTraitId[traitId]?.possibleVals;
   if (possibleVals?.includes(urlVal)) return urlVal;
-  return filtersManifest.defaultValsByTraitId[traitId];
+  return filtersManifest.defaultValsByTraitId[traitId] ?? urlVal;
 }
