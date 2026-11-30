@@ -14,6 +14,26 @@ The database filter hides when the language is Java. While it's hidden, none of 
 
 ## Selected filters
 
+{% if equals($prog_lang, "javascript") %}
+The selected language is JavaScript.
+{% /if %}
+
+{% if equals($prog_lang, "python") %}
+The selected language is Python.
+{% /if %}
+
+{% if equals($prog_lang, "ruby") %}
+The selected language is Ruby.
+{% /if %}
+
+{% if equals($prog_lang, "go") %}
+The selected language is Go.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}
+
 {% if equals($database, "postgres") %}
 The selected database is Postgres.
 {% /if %}

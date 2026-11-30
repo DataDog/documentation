@@ -14,6 +14,22 @@ The package manager filter's option group is `dd_e2e_<PLATFORM>_<API_TYPE>_packa
 
 ## Selected filters
 
+{% if equals($platform, "ios") %}
+The selected platform is iOS.
+{% /if %}
+
+{% if equals($platform, "android") %}
+The selected platform is Android.
+{% /if %}
+
+{% if equals($api_type, "otel_api") %}
+The selected API is OpenTelemetry.
+{% /if %}
+
+{% if equals($api_type, "dd_api") %}
+The selected API is Datadog.
+{% /if %}
+
 {% if equals($package_manager, "spm") %}
 The selected package manager is Swift Package Manager.
 {% /if %}
