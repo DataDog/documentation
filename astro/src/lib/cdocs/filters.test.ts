@@ -95,4 +95,27 @@ describe("resolvePageFilterValues (backed by cdocs-data)", () => {
       database: "cosmos_db",
     });
   });
+
+  it("uses the group default for a conditional filter the page's defaults hide", () => {
+    // JavaScript, the default language, hides `runtime` and has no runtime
+    // option group, so the manifest has no default for `runtime`.
+    const conditionalFilters: CdocContentFilter[] = [
+      {
+        trait_id: "prog_lang",
+        option_group_id: "dd_e2e_backend_prog_lang_options",
+      },
+      {
+        trait_id: "runtime",
+        option_group_id: "dd_e2e_<PROG_LANG>_runtime_options",
+        show_if: [{ prog_lang: ["java", "python"] }],
+      },
+    ];
+    const valsByTraitId = resolvePageFilterValues({
+      contentFilters: conditionalFilters,
+      filtersManifest: buildPageFiltersManifest(conditionalFilters),
+      searchParams: new URLSearchParams("prog_lang=java"),
+    });
+
+    expect(valsByTraitId).toEqual({ prog_lang: "java", runtime: "openjdk" });
+  });
 });

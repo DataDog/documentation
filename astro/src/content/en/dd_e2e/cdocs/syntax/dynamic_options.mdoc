@@ -1,0 +1,37 @@
+---
+title: "Cdocs syntax: A placeholder in option_group_id"
+description: "Test page for a filter whose options depend on another filter's value."
+content_filters:
+  - trait_id: platform
+    option_group_id: dd_e2e_platform_options
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_<PLATFORM>_prog_lang_options
+---
+
+The language filter's option group is `dd_e2e_<PLATFORM>_prog_lang_options`, so its options depend on the selected platform. Changing the platform selects the new group's default language.
+
+## Selected filters
+
+{% if equals($platform, "ios") %}
+The selected platform is iOS.
+{% /if %}
+
+{% if equals($platform, "android") %}
+The selected platform is Android.
+{% /if %}
+
+{% if equals($prog_lang, "swift") %}
+The selected language is Swift.
+{% /if %}
+
+{% if equals($prog_lang, "objective_c") %}
+The selected language is Objective-C.
+{% /if %}
+
+{% if equals($prog_lang, "kotlin") %}
+The selected language is Kotlin.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}

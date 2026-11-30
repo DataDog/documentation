@@ -1,0 +1,24 @@
+---
+title: "Cdocs syntax: The default_value field"
+description: "Test page for a filter default that replaces its option group's default."
+content_filters:
+  - trait_id: database
+    option_group_id: dd_e2e_database_options
+    default_value: mysql
+---
+
+The database option group's default is Postgres, but this filter's `default_value` is MySQL, so the bare URL shows MySQL.
+
+## Selected filters
+
+{% if equals($database, "postgres") %}
+The selected database is Postgres.
+{% /if %}
+
+{% if equals($database, "mysql") %}
+The selected database is MySQL.
+{% /if %}
+
+{% if equals($database, "mongo_db") %}
+The selected database is MongoDB.
+{% /if %}

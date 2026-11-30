@@ -256,10 +256,14 @@ describe("getCdocsPages", () => {
       (page) => page.id === "dd_e2e/cdocs/custom_instrumentation",
     );
 
-    expect(pages.map((page) => page.id)).toEqual([
-      "dd_e2e/cdocs/api_support",
-      "dd_e2e/cdocs/custom_instrumentation",
-    ]);
+    expect(pages.map((page) => page.id)).toEqual(
+      expect.arrayContaining([
+        "dd_e2e/cdocs/api_support",
+        "dd_e2e/cdocs/custom_instrumentation",
+        "dd_e2e/cdocs/syntax/single_filter",
+      ]),
+    );
+    expect(pages.map((page) => page.id)).not.toContain("dd_e2e/cdocs/links");
     expect(customInstrumentation?.traitIds).toEqual(["api_type", "prog_lang"]);
     // Four languages, two APIs.
     expect(customInstrumentation?.variants).toHaveLength(8);
@@ -271,13 +275,27 @@ describe("getCdocsPages", () => {
 
 describe("the traits list file", () => {
   it("covers every cdocs page and the traits it accepts", async () => {
-    expect(JSON.parse(await getCdocsTraitsListJson())).toEqual({
-      traits: ["api_type", "platform", "prog_lang"],
-      pages: {
-        "dd_e2e/cdocs/api_support": [1, 2],
-        "dd_e2e/cdocs/custom_instrumentation": [0, 2],
-      },
-    });
+    const traitsList: { traits: string[]; pages: Record<string, number[]> } =
+      JSON.parse(await getCdocsTraitsListJson());
+    const traitIdsByPageId = Object.fromEntries(
+      Object.entries(traitsList.pages).map(([pageId, traitIndices]) => [
+        pageId,
+        traitIndices.map((traitIndex) => traitsList.traits[traitIndex]),
+      ]),
+    );
+    const cdocsPages = await getCdocsPages();
+
+    expect(Object.keys(traitIdsByPageId).sort()).toEqual(
+      cdocsPages.map((page) => page.id).sort(),
+    );
+    expect(traitIdsByPageId["dd_e2e/cdocs/api_support"]).toEqual([
+      "platform",
+      "prog_lang",
+    ]);
+    expect(traitIdsByPageId["dd_e2e/cdocs/custom_instrumentation"]).toEqual([
+      "api_type",
+      "prog_lang",
+    ]);
   });
 
   it("is what the intermediate file's route serves, byte for byte", async () => {

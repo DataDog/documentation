@@ -62,5 +62,9 @@ export async function buildPageIndex(
     );
   }
 
-  return [...entriesByKey.values()].sort((a, b) => a.key.localeCompare(b.key));
+  // Code-unit order, not `localeCompare`, which sorts `show_if.md` after
+  // `show_if_all_traits.md`.
+  return [...entriesByKey.values()].sort((a, b) =>
+    a.key === b.key ? 0 : a.key < b.key ? -1 : 1,
+  );
 }

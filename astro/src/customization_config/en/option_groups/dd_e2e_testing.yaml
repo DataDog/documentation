@@ -1,0 +1,69 @@
+# Option groups for the Cdocs syntax test pages in `dd_e2e/cdocs/syntax/`.
+# The first several mirror Hugo's
+# customization_config/en/option_groups/dd_e2e_testing.yaml.
+dd_e2e_backend_prog_lang_options:
+  - id: javascript
+    default: true
+  - id: python
+  - id: ruby
+  - id: go
+  - id: java
+
+dd_e2e_database_options:
+  - id: postgres
+    default: true
+  - id: mysql
+  - id: mongo_db
+
+dd_e2e_platform_options:
+  - id: ios
+    default: true
+  - id: android
+
+dd_e2e_ios_prog_lang_options:
+  - id: swift
+    default: true
+  - id: objective_c
+
+dd_e2e_android_prog_lang_options:
+  - id: kotlin
+    default: true
+  - id: java
+
+dd_e2e_api_type_options:
+  - id: otel_api
+    default: true
+  - id: dd_api
+
+# Two placeholders: `dd_e2e_<PLATFORM>_<API_TYPE>_package_manager_options`.
+dd_e2e_ios_otel_api_package_manager_options:
+  - id: spm
+    default: true
+  - id: cocoapods
+
+dd_e2e_ios_dd_api_package_manager_options:
+  - id: cocoapods
+    default: true
+  - id: carthage
+
+dd_e2e_android_otel_api_package_manager_options:
+  - id: gradle_kts
+    default: true
+  - id: gradle_groovy
+
+dd_e2e_android_dd_api_package_manager_options:
+  - id: gradle_groovy
+    default: true
+  - id: maven
+
+# `dd_e2e_<PROG_LANG>_runtime_options`, shown only for Java and Python, so the
+# other languages have no group.
+dd_e2e_java_runtime_options:
+  - id: openjdk
+    default: true
+  - id: graalvm
+
+dd_e2e_python_runtime_options:
+  - id: cpython
+    default: true
+  - id: pypy

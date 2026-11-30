@@ -1,0 +1,15 @@
+---
+title: "Cdocs syntax: The and function"
+description: "Test page for content shown when every condition in an and function is true."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+  - trait_id: database
+    option_group_id: dd_e2e_database_options
+---
+
+Select Go and MySQL to show the line below.
+
+{% if and(equals($prog_lang, "go"), equals($database, "mysql")) %}
+The `and` function returned true: the language is Go, and the database is MySQL.
+{% /if %}

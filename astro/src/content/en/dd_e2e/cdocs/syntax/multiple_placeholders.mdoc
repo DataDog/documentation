@@ -1,0 +1,39 @@
+---
+title: "Cdocs syntax: Two placeholders in one option_group_id"
+description: "Test page for a filter whose options depend on two other filters' values."
+content_filters:
+  - trait_id: platform
+    option_group_id: dd_e2e_platform_options
+  - trait_id: api_type
+    option_group_id: dd_e2e_api_type_options
+  - trait_id: package_manager
+    option_group_id: dd_e2e_<PLATFORM>_<API_TYPE>_package_manager_options
+---
+
+The package manager filter's option group is `dd_e2e_<PLATFORM>_<API_TYPE>_package_manager_options`, so its options depend on both the platform and the API.
+
+## Selected filters
+
+{% if equals($package_manager, "spm") %}
+The selected package manager is Swift Package Manager.
+{% /if %}
+
+{% if equals($package_manager, "cocoapods") %}
+The selected package manager is CocoaPods.
+{% /if %}
+
+{% if equals($package_manager, "carthage") %}
+The selected package manager is Carthage.
+{% /if %}
+
+{% if equals($package_manager, "gradle_kts") %}
+The selected package manager is Gradle (Kotlin DSL).
+{% /if %}
+
+{% if equals($package_manager, "gradle_groovy") %}
+The selected package manager is Gradle (Groovy).
+{% /if %}
+
+{% if equals($package_manager, "maven") %}
+The selected package manager is Maven.
+{% /if %}

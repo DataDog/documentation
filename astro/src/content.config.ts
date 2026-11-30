@@ -6,9 +6,7 @@ import { glob } from "astro/loaders";
 import { z } from "zod";
 
 // A single filter entry from a cdoc's `content_filters` frontmatter. Mirrors
-// the shape cdocs-data validates (RawFilterConfig), trimmed to the fields the
-// Astro port currently uses. `show_if`/`hide_if` are preserved so authored docs
-// validate, but conditional-display resolution is not implemented in the PoC.
+// the shape cdocs-data validates (RawFilterConfig).
 const contentFilterSchema = z.object({
   trait_id: z.string(),
   option_group_id: z.string(),
