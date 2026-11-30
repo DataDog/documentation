@@ -122,7 +122,7 @@ export OTEL_RESOURCE_ATTRIBUTES="aws.ecs.task.arn=arn:aws:ecs:us-east-1:12345678
 {{% /tab %}}
 {{% tab "Azure" %}}
 
-<div class="alert alert-warning">The OpenTelemetry Collector's Azure resource detection processor only supports VMs. SDK-level Azure resource detectors support some platforms (Web Apps, Functions), but coverage varies by language SDK. Set <code>cloud.provider</code>, <code>cloud.platform</code>, and <code>cloud.resource_id</code> manually as the reliable path for all Azure serverless platforms.</div>
+<div class="alert alert-warning">Setups using the OpenTelemetry Collector can use the <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">Azure resource detection processor</a> to populate resource attributes. For direct OTLP intake without a Collector, set the attributes listed in the following sections manually, or use an SDK-level Azure resource detector where one is available (coverage varies by language SDK).</div>
 
 ### Container Apps
 
@@ -136,9 +136,11 @@ export OTEL_SERVICE_NAME="my-container-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.container_apps,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}"
 ```
 
+If you run an OpenTelemetry Collector as a sidecar, you can use the Azure Container Apps detector of the `resourcedetection` processor (Collector Contrib v0.159.0 or later) instead. The detector cannot read the subscription ID or resource group from the Container Apps environment, so set `cloud.account.id={subscriptionId}` and `azure.resource_group.name={resourceGroup}` as resource attributes. Everything else will be automatically set by the detector.
+
 ### Web Apps (App Service)
 
-Use the Azure resource detector SDK package (coverage varies by language SDK) or set `OTEL_RESOURCE_ATTRIBUTES` manually:
+Use the Azure resource detector for the [Java][101], [.NET][102], [Node.js][103], or [Python][104] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -148,9 +150,11 @@ export OTEL_SERVICE_NAME="my-web-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.app_service,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{appName}"
 ```
 
+If you run an OpenTelemetry Collector as a sidecar, you can use the Azure App Service detector (`azureappservice`) of the `resourcedetection` processor (Collector Contrib v0.160.0 or later) instead of setting these resource attributes manually.
+
 ### Azure Functions
 
-Use the Azure resource detector SDK package (coverage varies by language SDK) or set `OTEL_RESOURCE_ATTRIBUTES` manually:
+Use the Azure resource detector for the [Node.js][103], [Python][104], or [Java][101] SDK, or set `OTEL_RESOURCE_ATTRIBUTES` manually:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -167,6 +171,11 @@ export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.funct
 | Container Apps | `azure` | `azure.container_apps` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}` |
 | Web Apps | `azure` | `azure.app_service` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{appName}` |
 | Azure Functions | `azure` | `azure.functions` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{functionAppName}` |
+
+[101]: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/azure-resources/README.md
+[102]: https://github.com/open-telemetry/opentelemetry-dotnet-contrib/blob/main/src/OpenTelemetry.Resources.Azure/README.md
+[103]: https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/packages/resource-detector-azure/README.md
+[104]: https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/resource/opentelemetry-resource-detector-azure/README.rst
 
 {{% /tab %}}
 {{% tab "GCP" %}}
