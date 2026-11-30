@@ -103,7 +103,7 @@ Make sure your role has the **End User Devices Read**, **Work Items Read**, and 
 [1]: /incident_response/work_management/
 [2]: /bits_ai/bits_investigation/
 [3]: /incident_response/work_management/notifications_integrations/#jira
-[4]: /incident_response/incident_management/setup_and_configuration/integrations/servicenow/
+[4]: /incident_response/work_management/notifications_integrations/#servicenow
 [5]: /infrastructure/end_user_device_monitoring/setup/
 [6]: /infrastructure/end_user_device_monitoring/setup/#permissions
 [7]: https://app.datadoghq.com/end-user-devices/summary
