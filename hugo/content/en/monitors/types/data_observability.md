@@ -193,7 +193,7 @@ If validation fails, the error describes the problem:
 | `The query result must be numeric` | The `dd_value` column contains a value that can't be read as a number. |
 | `No rows were returned` | The query returned no rows. |
 | `Custom SQL monitors can't group by timestamp values` | A group column contains timestamp values. |
-| `More groups were returned than are allowed` | The query returned more groups than the group limit allows. For the limit, see [Group by](#group-by). |
+| `More groups were returned than are allowed` | The query returned more groups than the group limit allows. For the limit, see the [Group by](#group-by) section. |
 
 <div class="alert alert-warning">Datadog stores the <code>dd_value</code> result and the value of each grouped column. Avoid grouping by columns that contain sensitive data. For details, see <a href="/data_observability/quality_monitoring/#data-sent-to-datadog">Data sent to Datadog</a>.</div>
 
@@ -392,7 +392,7 @@ Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and C
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Schema Change{{< /ui >}}][11].
 2. Under {{< ui >}}Choose data to monitor{{< /ui >}}, select the warehouse to watch.
-3. Optionally, enter a search to limit the changes that the monitor alerts on. See [Filter schema changes](#filter-schema-changes).
+3. Optionally, enter a search to limit the changes that the monitor alerts on. See the [Filter schema changes](#filter-schema-changes) section.
 4. Configure notifications as described in [Configure monitor](#configure-monitor).
 
 A schema change monitor does not take a metric type or a detection method because it alerts on a structural change rather than on a measured value crossing a bound.
@@ -410,7 +410,7 @@ The schema change search accepts the following fields:
 | `change_type` | The kind of change: `added`, `removed`, `renamed`, or `type_changed`. |
 | `entity_type` | The kind of object that changed: `database`, `database_schema`, `database_table`, or `database_column`. |
 
-Combine fields with `AND` or `OR`, and prefix a field with `-` to exclude it. Searches with invalid syntax, unsupported fields, or text without a field name match no changes, so the monitor doesn't alert. To match by name, use the `table` or `column` field.
+Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. Searches with invalid syntax, unsupported fields, or text without a field name match no changes, so the monitor doesn't alert. To match by name, use the `table` or `column` field.
 
 To alert on a single kind of change, filter on `change_type`. For example:
 
@@ -482,7 +482,7 @@ The monitor recovers automatically when a later run succeeds.
 
 ### Job duration
 
-The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For some technologies, the check also evaluates runs that are still in progress, so an alert can fire before the run finishes. See [How job duration is evaluated](#how-job-duration-is-evaluated). Use it to catch a pipeline that is stuck or running late while there is still time to act, even if the run eventually succeeds.
+The {{< ui >}}Job duration{{< /ui >}} check alerts when a run takes too long. For some technologies, the check also evaluates runs that are still in progress, so an alert can fire before the run finishes. See the [How job duration is evaluated](#how-job-duration-is-evaluated) section. Use it to catch a pipeline that is stuck or running late while there is still time to act, even if the run eventually succeeds.
 
 Choose a {{< ui >}}Detection method{{< /ui >}}:
 
@@ -491,7 +491,7 @@ Choose a {{< ui >}}Detection method{{< /ui >}}:
 
 {{< ui >}}Anomalies{{< /ui >}} is the default and recommended method because it reduces false positives and the configuration overhead of these monitors. The monitor learns how long each job usually takes from its recent successful runs, and alerts when a run takes unusually long for that job. You don't set a threshold, so this method suits a monitor that covers many jobs with different run times.
 
-- Each job starts in a training period and isn't evaluated until it has at least five completed runs over at least 1 day. It also needs a full weekday (Monday through Friday) of runs, or more than 7 days of history. Job duration monitors don't wait for a weekend. See [Training period][20].
+- Each job starts in a training period and isn't evaluated until it has at least five completed runs over at least 1 day. It also needs a full weekday (Monday through Friday) of runs, or more than 7 days of history. Job duration monitors don't wait for a weekend. See the [Training period][20] section of the Anomaly Detection for Data Observability Monitors guide.
 - To give the model feedback on its bounds, see [Annotate bounds](#annotate-bounds).
 
 {{< img src="monitors/monitor_types/data_observability/job_monitor_duration_anomalies.png" alt="A Job duration check using the Anomalies detection method, with a graph of recent run durations." style="width:100%;" >}}
@@ -516,7 +516,7 @@ The preview graph shows the durations of recent completed runs for the selected 
 
 #### How job duration is evaluated
 
-- **Runs in progress**: Airflow DAGs and non-deferrable tasks, AWS Glue jobs, and custom OpenLineage jobs are evaluated while they run. dbt Cloud jobs are also evaluated while they run if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See [Configure webhooks][21]. dbt Core jobs that send OpenLineage events are evaluated while they run. For custom OpenLineage jobs, send a `START` event when each run begins. Evaluation starts after the job platform reports that the run has started. The monitor compares the elapsed time against the threshold or the learned bound. If an alert fires during a run, the monitor's status page shows how long the run has been in progress.
+- **Runs in progress**: Airflow DAGs and non-deferrable tasks, AWS Glue jobs, and custom OpenLineage jobs are evaluated while they run. dbt Cloud jobs are also evaluated while they run if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See the [Configure webhooks][21] section of the dbt page. dbt Core jobs that send OpenLineage events are evaluated while they run. For custom OpenLineage jobs, send a `START` event when each run begins. Evaluation starts after the job platform reports that the run has started. The monitor compares the elapsed time against the threshold or the learned bound. If an alert fires during a run, the monitor's status page shows how long the run has been in progress.
 - **Evaluated at completion**: Deferrable Airflow tasks, Azure Data Factory pipelines, and Databricks jobs are evaluated when they complete. The same applies to dbt Cloud models and tests, and Spark batch jobs.
 - **Completed runs**: When a run finishes, its final duration replaces the in-progress value. The monitor evaluates runs from the past 10 days.
 - **Recovery**: The monitor recovers when a later run finishes within the threshold or the learned bound.
