@@ -32,14 +32,20 @@ Database Monitoring Workbench is a temporary PostgreSQL copy of a monitored data
 
 Datadog never copies or transmits the data in your tables. Workbench populates each Workbench with synthetic data generated from the column and table statistics that Database Monitoring collects. If you prefer, you can load your own data. Unlike cloning or copy-on-write, a Workbench never holds a copy of your production rows, so you can use it without a privacy review. For details, see [How Workbench builds a database without your data][11].
 
-You can use a Workbench from several places:
+### Use Workbench in Datadog
 
-| Use Workbench from | To |
+| Use | To |
 | --- | --- |
-| [Datadog][1] | Run SQL, compare plans, and test recommendations, migrations, partitioning, and replayed production traffic. |
+| [The Workbench page][1] | Run SQL, compare plans, and test recommendations, migrations, partitioning, and replayed production traffic. |
 | [Bits AI][2] | Describe what you want to test, and let Bits run the statements and explain the results. |
+
+### Connect to Workbench
+
+| Connect with | To |
+| --- | --- |
 | [MCP and coding agents][3] | Work in a Workbench from Claude Code, Cursor, or any MCP client. |
-| [The API][4] | Create Workbenches from scripts and CI jobs, and connect with any PostgreSQL client. |
+| [The API][4] | Create, check, and delete Workbenches from scripts and CI jobs, and run statements without a database client. |
+| [A PostgreSQL client][12] | Connect with `psql`, a GUI, or your ORM's test harness, using the Workbench's connection string. |
 
 ## Requirements
 
@@ -101,7 +107,7 @@ Workbench answers questions about schema, query plans, and relative cost. It doe
 - **Workbench runs on smaller hardware than production.** Compare plan shape, row estimates, index usage, and before-and-after results, not absolute timings such as "this query takes 40ms." **Optimizations**, **Migration Test**, and **Replay** compare plans, plan cost, and latency against production for you. To benchmark a rewrite or index, use [Bits Database Optimization][10].
 - **Generated data is approximate.** By default, Workbench generates rows from collected statistics. Skew, column correlation, and value distributions can differ, which can change plans that depend on them. Loading your own data avoids this.
 - **Some indexes and foreign keys may be missing.** Workbench may skip an index or foreign key, or drop an expression that calls an unavailable function.
-- **Workbench rebuilds tables, columns, indexes, and foreign keys.** Views, functions, triggers, roles, and grants stay out of it, so test changes that depend on them elsewhere.
+- **Workbench rebuilds tables, columns, indexes, and foreign keys.** Views, functions, triggers, roles, and grants are not rebuilt, so test changes that depend on them elsewhere.
 - **Generated data is capped at 2,000,000 rows per table**, so larger tables have fewer rows than production. Row estimates in plans reflect the Workbench's tables. <!-- TODO(backend) -->
 - **Statements are limited to 30 seconds.** Index builds and migrations on large tables can exceed the limit. <!-- TODO(backend) -->
 - **Schemas over <N> tables are not fully built.** <!-- TODO(backend): the number and what happens to the rest -->
@@ -123,3 +129,4 @@ Workbench answers questions about schema, query plans, and relative cost. It doe
 [9]: /database_monitoring/database_monitoring_workbench/mcp/#open-a-workbench-by-id
 [10]: /database_monitoring/bits_database_optimization/
 [11]: /database_monitoring/database_monitoring_workbench/data_and_privacy/
+[12]: /database_monitoring/database_monitoring_workbench/api/#connect-with-a-postgresql-client
