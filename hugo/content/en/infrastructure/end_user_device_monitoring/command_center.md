@@ -88,7 +88,7 @@ Optionally, sync your work items to Jira or ServiceNow. Follow the steps for you
 
 If Datadog finds a similar open issue, it updates that issue instead of creating a new one. If you see issues that look alike, Datadog might have identified a different root cause for each. Compare the root cause analysis in the Bits Investigation of each work item.
 
-### An issue on your devices is not detected
+### An issue on your devices isn't detected
 
 Command Center detects a set of issue types, and Datadog continues to add more. If a problem affecting your devices does not appear as an issue, Command Center might not detect that type of problem. Use the other End User Device Monitoring data, such as the device metrics, logs, and events, to investigate it.
 
