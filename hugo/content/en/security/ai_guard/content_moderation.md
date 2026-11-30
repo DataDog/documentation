@@ -21,6 +21,17 @@ AI Guard content moderation screens user prompts and assistant responses for har
 
 Content moderation is off by default. To enable it, see [Configure content moderation](#configure-content-moderation).
 
+## Supported SDK versions
+
+Recording content moderation attributes (`@ai_guard.content_moderation.*`) on AI Guard spans requires one of these Datadog SDK versions:
+
+| Language | Datadog SDK | Minimum version |
+| --- | --- | --- |
+| Python | `dd-trace-py` | 4.17.0 |
+| Node.js | `dd-trace-js` | 5.134.0 or 6.23.0 |
+
+Earlier SDK versions and other languages don't attach content moderation attributes to AI Guard spans.
+
 ## How content moderation works
 
 When content moderation is enabled for a policy scope, AI Guard runs a content moderation classifier in addition to its standard threat evaluation.
