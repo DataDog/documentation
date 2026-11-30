@@ -53,6 +53,26 @@ If the Datadog Agent is already installed, use one of the Datadog Agent deployme
 
 The OpenTelemetry paths deploy the Full Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
+## Relationship to OpenTelemetry
+
+The Full Host Profiler is an OpenTelemetry Collector distribution that uses the [OpenTelemetry eBPF Profiler][1] to collect host-wide profiles. It sends profiles to Datadog using the OpenTelemetry Protocol (OTLP) Profiles signal.
+
+### OpenTelemetry profiling status
+
+The OpenTelemetry Profiles signal and the OpenTelemetry eBPF Profiler are both in active development. The Profiles signal is in [Alpha][5]. As the signal and profiler evolve, new upstream releases can introduce breaking changes or affect performance.
+
+Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTelemetry specifications for [process][7] and [thread][8] context sharing. These specifications lay the groundwork for trace-to-profile correlation.
+
+### The Datadog distribution
+
+The Datadog Full Host Profiler distribution packages upstream OpenTelemetry profiling components.
+
+This includes:
+- **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
+- **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
+
+The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
+
 ## Service naming
 
 <div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. This gives you accurate attribution and more actionable profiling data.</div>
@@ -102,35 +122,6 @@ The Full Host Profiler doesn't run as a privileged container. In Kubernetes, it 
 - **AppArmor** is optional where available. The provided profile restricts which binaries the profiler can run: only `objcopy`, used for symbol extraction, is permitted.
 
 See [Full Host Profiler deployment instructions][2] for the settings that apply to each deployment path.
-
-## Relationship to OpenTelemetry
-
-The Full Host Profiler is built as an OpenTelemetry Collector distribution for host-wide eBPF-based profiling. It uses the [OpenTelemetry eBPF Profiler][1] and exports profile data to Datadog through OTLP HTTP.
-
-### Deployment with the Datadog Agent or as a standalone Collector
-
-The Full Host Profiler is supported in two ways:
-
-- **With the Datadog Agent, including with the Agent's Collector**: The Full Host Profiler runs as a sidecar in the Datadog Agent DaemonSet, deployed with the Datadog Helm chart or the Datadog Operator. It infers its configuration from the Agent, and the Agent enriches profiles with Datadog infrastructure metadata.
-- **Standalone**: The Full Host Profiler runs as its own OpenTelemetry Collector DaemonSet, deployed with the OpenTelemetry Helm chart or the OpenTelemetry Operator, and sends profiles directly to Datadog. No Datadog Agent or DDOT Collector is required.
-
-In both cases, the Full Host Profiler runs in its own profiling-focused container rather than inside the Agent's Collector or the DDOT Collector. Host-wide eBPF profiling requires elevated host access, such as `hostPID: true`, host kernel mounts, and eBPF-related Linux capabilities. Keeping the profiler separate avoids granting that access to a larger general-purpose Collector distribution, and reduces the amount of code running with host-level privileges.
-
-Running the profiler separately follows the upstream OpenTelemetry approach: the eBPF profiler is packaged as a dedicated distribution rather than being included directly in `otelcol-contrib`.
-
-For instructions for each option, see [Full Host Profiler deployment instructions][2].
-
-### How the Full Host Profiler differs from the upstream eBPF profiler
-
-The Full Host Profiler packages the upstream [OpenTelemetry eBPF Profiler][1] with components and defaults for sending profiles to Datadog. Compared to running the upstream profiler yourself, the Full Host Profiler:
-
-- **Uploads debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
-- **Exports to Datadog with container tags**: Includes the Datadog export configuration and container tagging, so you don't need to configure these Collector components yourself.
-- **Uses defaults tested at scale**: Datadog tests the default configuration for overhead and stability across thousands of hosts.
-
-### OpenTelemetry profiling maturity
-
-The OTLP Profiles signal isn't stable in OpenTelemetry. For its maturity status, see the [OpenTelemetry profiles announcement][5]. Datadog contributes to the OTLP Profiles signal, the OpenTelemetry eBPF Profiler, and the OpenTelemetry specification for [process][7] and [thread][8] context sharing, which supports trace-to-profile correlation.
 
 ## What's next?
 
