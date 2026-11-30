@@ -230,8 +230,8 @@ Keep the standard exposure mappings and enable {{< ui >}}Add holdouts{{< /ui >}}
 | --- | --- | --- |
 | Holdout key column | `holdout_key` | The holdout key recorded in the exposure events. |
 | Holdout assignment group column | `holdout_assignment_group` | `status_quo` or `all_shipped`. Convert your system's group names to these values in the query if needed. |
-| Include in holdout analysis column | `should_include_in_holdout_analysis` | For Datadog Feature Flags. A Boolean value: `true` after a covered experiment ships a non-control variant; `false` before that point. Apply the same rule to both groups. |
-| Allocation key column | `allocation_key` | For Datadog Feature Flags. The allocation key from the exposure event. |
+| Include in holdout analysis column | `should_include_in_holdout_analysis` | Required for Datadog Feature Flags. A Boolean value: `true` after a covered experiment ships a non-control variant; `false` before that point. Apply the same rule to both groups. |
+| Allocation key column | `allocation_key` | Required for Datadog Feature Flags. The allocation key from the exposure event. |
 
 Datadog uses the holdout key and assignment group to identify the exposure records for each holdout group.
 
