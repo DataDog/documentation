@@ -141532,6 +141532,8 @@ components:
           description: "The channel ID."
           example: CHANNEL
           type: string
+        customizable_content:
+          $ref: "#/components/schemas/SendSlackMessageActionCustomizableContent"
         type:
           $ref: "#/components/schemas/SendSlackMessageActionType"
         workspace:
@@ -141542,6 +141544,26 @@ components:
         - type
         - channel
         - workspace
+      type: object
+    SendSlackMessageActionCustomizableContent:
+      description: "Options that customize the content of the Slack message sent for a Page."
+      properties:
+        include_description:
+          description: "Whether to include the Page description in the Slack message."
+          example: true
+          type: boolean
+        include_source:
+          description: "Whether to include the source that triggered the Page in the Slack message."
+          example: true
+          type: boolean
+        mirror_replies:
+          description: "Whether to mirror replies posted in the Slack message thread to the Page timeline."
+          example: false
+          type: boolean
+        thread_timeline:
+          description: "Whether to post Page timeline updates as replies in the Slack message thread."
+          example: false
+          type: boolean
       type: object
     SendSlackMessageActionType:
       default: send_slack_message
@@ -256086,9 +256108,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: |-
         Create a teams ownership mapping for your organization.
@@ -256149,9 +256168,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/config/teams-ownership/mappings/operations:
     post:
       description: |-
@@ -256249,9 +256265,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/config/teams-ownership/mappings/{id}:
     delete:
       description: Delete a specific teams ownership mapping from your organization.
@@ -256275,9 +256288,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_write
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Get a specific teams ownership mapping from your organization.
       operationId: GetTeamsOwnershipMapping
@@ -256319,9 +256329,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/config/teams-ownership/rules:
     get:
       description: |-
@@ -256369,9 +256376,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/events:
     get:
       description: |-
