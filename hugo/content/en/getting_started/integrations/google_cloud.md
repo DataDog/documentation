@@ -261,7 +261,7 @@ To use the Quick Start method, your Datadog user role must be able to create API
 5. Click the service account link under the {{< ui >}}Email{{< /ui >}} column.
 6. Copy the {{< ui >}}Email{{< /ui >}} value.
 7. In Datadog, paste the service account email in the {{< ui >}}Add Service Account Email{{< /ui >}} section.
-8. Configure {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional). Add project ID or project label filters to monitor only some of the projects the service account can access. See [Limit monitored projects](#limit-monitored-projects) for the filter syntax. You can edit the filters later in the {{< ui >}}Projects{{< /ui >}} tab.
+8. Configure {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional). Add project ID or project label filters to monitor only some of the projects the service account can access. For the filter syntax, see the [Limit monitored projects](#limit-monitored-projects) section. You can edit the filters later in the {{< ui >}}Projects{{< /ui >}} tab.
 9. Configure {{< ui >}}Metric Collection{{< /ui >}} (optional).
    1. Choose whether to disable the option for silencing monitors for expected GCE instance shutdowns and autoscaling events.
    2. Choose whether to apply tags to the metrics associated with the created service account.
