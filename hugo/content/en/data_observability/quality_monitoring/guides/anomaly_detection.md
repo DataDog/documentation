@@ -113,7 +113,7 @@ Monitors that use the {{< ui >}}Anomalies{{< /ui >}} detection method send each 
 
 The reviewer re-analyzes the metric's history. It compares the flagged value with earlier behavior in the same context, such as the same hour or day of the week. The review has one of the following outcomes:
 
-- If the reviewer finds earlier periods that match the flagged value's pattern and timing, it prevents the alert. The monitor widens the bounds at that point to include the observed value.
+- If the reviewer finds earlier periods that match the flagged value's pattern and timing, it dismisses the point, and the monitor doesn't alert. The monitor widens the bounds at that point to include the observed value.
 - If the reviewer doesn't dismiss the point, the monitor alerts as usual. The reviewer doesn't review later points in the same anomaly.
 
 The reviewer can only dismiss flagged points. It doesn't narrow the bounds or create alerts. To get alerts on values that fall within the bounds, adjust {{< ui >}}Sensitivity{{< /ui >}} or annotate the bounds with {{< ui >}}Missed alert{{< /ui >}}.
