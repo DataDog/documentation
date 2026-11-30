@@ -17,7 +17,7 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">New private locations block reserved IP ranges by default. Private locations with older configuration files do not restrict outbound network access unless you configure it. To review and restrict access, see <a href="/synthetics/platform/private_locations/network_security">Private Location Network Security Hardening</a>.</div>
+<div class="alert alert-warning">From worker version 1.76.0, private locations block reserved IP ranges and critical infrastructure by default. This default also applies to private locations whose configuration files omit <code>enableDefaultBlockedIpRanges</code>. A configuration file that sets <code>enableDefaultBlockedIpRanges</code> to <code>false</code> keeps that value. After you upgrade, tests that target private or reserved addresses fail until you add those addresses to <code>allowedIPRanges</code>. To review and restrict access, see <a href="/synthetics/platform/private_locations/network_security">Private Location Network Security Hardening</a>.</div>
 
 Synthetic private locations come with a set of options you can configure to match your environment requirements. All options for the [private location worker][1] can be found by running the `help` command:
 
@@ -158,6 +158,8 @@ A private location can reach any network address that its host can reach, unless
 
 Datadog recommends that you keep `enableDefaultBlockedIpRanges` set to `true` and allow only the addresses that your tests need. For recommended settings and examples, see [Private Location Network Security Hardening][6].
 
+From worker version 1.76.0, the worker also blocks requests to critical infrastructure, such as Vault, the Kubernetes API, and Docker Engine. This block takes precedence over `allowedIPRanges` and `allowedDomainNames`. To let tests reach these services, set `allowCriticalInfraRequests` to `true`. For details, see [Critical infrastructure blocking][7].
+
 ## All configuration options
 
 `--accessKey`
@@ -266,6 +268,11 @@ All variables imported this way are obfuscated.
 **Default**: `false`<br>
 Retry any error in API tests
 
+`--allowCriticalInfraRequests`
+: **Type**: Boolean <br>
+**Default**: `false`<br>
+Allow tests to send requests to critical infrastructure: Vault, Consul, Nomad, the Kubernetes API, kubelet, etcd, and Docker Engine. From worker version 1.76.0, private locations block these requests by default. The block takes precedence over `--allowedIPRanges` and `--allowedDomainNames`. See [Critical infrastructure blocking][7].
+
 `--allowedIPRanges`
 : **Type**: Array of Strings <br>
 **Default**: `none`<br>
@@ -325,7 +332,7 @@ Show the output for the help command.
 ## Environment variables
 Command options can also be set using environment variables such as `DATADOG_API_KEY="...", DATADOG_WORKER_CONCURRENCY="15", DATADOG_TESTS_DNS_USE_HOST="true"`. For options that accept multiple arguments, use JSON string array notation (`DATADOG_TESTS_DNS_SERVER='["8.8.8.8", "1.1.1.1"]'`)
 ### Supported environment variables:
-`DATADOG_ACCESS_KEY`, `DATADOG_API_KEY`, `DATADOG_PRIVATE_KEY`, `DATADOG_PUBLIC_KEY_PEM`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_SITE`, `DATADOG_WORKER_CONCURRENCY`, `DATADOG_WORKER_LOG_FORMAT`, `DATADOG_WORKER_LOG_VERBOSITY`, `DATADOG_WORKER_MAX_NUMBER_MESSAGES_TO_FETCH`, `DATADOG_WORKER_PROXY`, `DATADOG_TESTS_DNS_SERVER`, `DATADOG_TESTS_DNS_USE_HOST`, `DATADOG_TESTS_PROXY`, `DATADOG_TESTS_PROXY_ENABLE_CONNECT_TUNNEL`, `DATADOG_TESTS_PROXY_IGNORE_SSL_ERRORS`, `DATADOG_ALLOWED_IP_RANGES_4`, `DATADOG_ALLOWED_IP_RANGES_6`, `DATADOG_BLOCKED_IP_RANGES_4`, `DATADOG_BLOCKED_IP_RANGES_6`, `DATADOG_ENABLE_DEFAULT_WINDOWS_FIREWALL_RULES`, `DATADOG_ALLOWED_DOMAIN_NAMES`, `DATADOG_BLOCKED_DOMAIN_NAMES`, `DATADOG_WORKER_ENABLE_STATUS_PROBES`, `DATADOG_WORKER_STATUS_PROBES_PORT`
+`DATADOG_ACCESS_KEY`, `DATADOG_API_KEY`, `DATADOG_PRIVATE_KEY`, `DATADOG_PUBLIC_KEY_PEM`, `DATADOG_SECRET_ACCESS_KEY`, `DATADOG_SITE`, `DATADOG_WORKER_CONCURRENCY`, `DATADOG_WORKER_LOG_FORMAT`, `DATADOG_WORKER_LOG_VERBOSITY`, `DATADOG_WORKER_MAX_NUMBER_MESSAGES_TO_FETCH`, `DATADOG_WORKER_PROXY`, `DATADOG_TESTS_DNS_SERVER`, `DATADOG_TESTS_DNS_USE_HOST`, `DATADOG_TESTS_PROXY`, `DATADOG_TESTS_PROXY_ENABLE_CONNECT_TUNNEL`, `DATADOG_TESTS_PROXY_IGNORE_SSL_ERRORS`, `DATADOG_ALLOWED_IP_RANGES_4`, `DATADOG_ALLOWED_IP_RANGES_6`, `DATADOG_BLOCKED_IP_RANGES_4`, `DATADOG_BLOCKED_IP_RANGES_6`, `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES`, `DATADOG_ENABLE_DEFAULT_WINDOWS_FIREWALL_RULES`, `DATADOG_ALLOWED_DOMAIN_NAMES`, `DATADOG_BLOCKED_DOMAIN_NAMES`, `DATADOG_ALLOW_CRITICAL_INFRA_REQUESTS`, `DATADOG_WORKER_ENABLE_STATUS_PROBES`, `DATADOG_WORKER_STATUS_PROBES_PORT`
 
 ## Further Reading
 
@@ -337,3 +344,4 @@ Command options can also be set using environment variables such as `DATADOG_API
 [4]: https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
 [5]: https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml
 [6]: /synthetics/platform/private_locations/network_security
+[7]: /synthetics/platform/private_locations/network_security#critical-infrastructure-blocking

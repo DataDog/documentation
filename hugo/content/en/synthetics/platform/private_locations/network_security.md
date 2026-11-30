@@ -17,6 +17,7 @@ A private location worker can reach any endpoint that its underlying host can re
 To reduce this risk:
 
 - [Restrict egress with allow and block lists](#restrict-egress-with-allow-and-block-lists) in the worker configuration.
+- Keep [critical infrastructure blocking](#critical-infrastructure-blocking) turned on.
 - [Apply the recommended defaults](#recommended-defaults).
 
 The allow and block lists apply to all test types that run on the private location.
@@ -54,11 +55,41 @@ It also blocks IPv6 special-purpose ranges, including `::1/128`, `fc00::/7`, `fe
 
 **Note**: The default list includes the private ranges `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. If your private location tests internal applications, add their address ranges to `allowedIPRanges`.
 
+## Critical infrastructure blocking
+
+From worker version 1.76.0, the worker blocks requests to critical infrastructure by default. This block applies to the following services:
+
+- HashiCorp Vault
+- HashiCorp Consul
+- HashiCorp Nomad
+- The Kubernetes API
+- kubelet
+- etcd
+- Docker Engine
+
+The worker identifies these requests in two ways:
+
+- **Request path and headers**: In HTTP, multistep, WebSocket, and browser tests, the worker blocks requests that match a service's signature. For example, it blocks an `X-Vault-Token` header or a `/v1/kv/data/` path.
+- **Kubernetes API address**: When the private location runs in Kubernetes, the worker also blocks the cluster's Kubernetes API address. This block applies to every test type and to `kubernetes.default` hostnames.
+
+This block takes precedence over `allowedIPRanges` and `allowedDomainNames`, so an allow list entry does not let tests reach these services. A blocked request fails the test with an error that names the service:
+
+```text
+Request denied because it matches a <SERVICE_NAME> signature (<SIGNATURE>). A private location administrator can allow it with the allowCriticalInfraRequests option.
+```
+
+To let tests reach these services, set [`allowCriticalInfraRequests`][1] to `true` in one of the following places:
+
+- The configuration file: `"allowCriticalInfraRequests": true`
+- The command line: `--allowCriticalInfraRequests`
+- The environment: `DATADOG_ALLOW_CRITICAL_INFRA_REQUESTS=true`
+
 ## Recommended defaults
 
 Datadog recommends the following configuration:
 
-- Keep `enableDefaultBlockedIpRanges` set to `true`. Configuration files generated for new private locations set it to `true`. For older private locations, set it to `true` in the configuration file.
+- Keep `enableDefaultBlockedIpRanges` set to `true`. From worker version 1.76.0, the worker uses `true` when the configuration file omits the setting. For earlier worker versions, set it to `true` in the configuration file.
+- Keep `allowCriticalInfraRequests` set to `false` unless your tests need to reach the services listed in [Critical infrastructure blocking](#critical-infrastructure-blocking).
 - Add only the ranges that your tests need to `allowedIPRanges`. Use the smallest range possible, and use `/32` (IPv4) or `/128` (IPv6) for single hosts.
 - Use `allowedDomainNames` only for hostnames whose DNS records you control.
 - Optionally, to restrict tests to a known set of hostnames, set `blockedDomainNames` to `*` and list the hostnames that tests need in `allowedDomainNames`. A `*` entry matches every hostname, so the worker blocks every hostname that is not explicitly allowed.
