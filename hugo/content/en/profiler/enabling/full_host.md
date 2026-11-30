@@ -59,7 +59,7 @@ The OpenTelemetry paths deploy the Host Profiler as its own OpenTelemetry Collec
 
 ## Service naming
 
-<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. This gives you accurate attribution and more actionable profiling data.</div>
+<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
 
 For example, set `OTEL_SERVICE_NAME` on the workload:
 
@@ -69,7 +69,7 @@ env:
     value: my-service
 ```
 
-For service-name precedence and fallback behavior, see [How does the Host Profiler name services?][10].
+For more about service naming, including how the profiler infers a name, see [How does the Host Profiler name services?][10].
 
 Set `DD_ENV` and `DD_VERSION` on your workloads for richer filtering in the [Datadog Profiler][3] UI.
 
