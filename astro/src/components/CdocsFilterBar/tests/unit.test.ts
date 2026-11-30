@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { render, cleanup } from "@testing-library/preact";
+import { render, cleanup, fireEvent } from "@testing-library/preact";
 import userEvent from "@testing-library/user-event";
 import { h } from "preact";
 
@@ -11,7 +11,14 @@ vi.mock("astro:transitions/client", () => ({
   navigate: (...args: unknown[]) => navigate(...args),
 }));
 
-import CdocsFilterBar from "../CdocsFilterBar";
+// Stub Astro's prefetch so we can assert which variant URL a hovered pill
+// prefetches, and when.
+const prefetch = vi.fn();
+vi.mock("astro/virtual-modules/prefetch.js", () => ({
+  prefetch: (...args: unknown[]) => prefetch(...args),
+}));
+
+import CdocsFilterBar, { PREFETCH_DELAY_MS } from "../CdocsFilterBar";
 import { pruneManifestForClient } from "cdocs-data";
 import type { CdocContentFilter } from "@lib/cdocs/filters";
 import { buildPageFiltersManifest } from "@lib/cdocs/pageFiltersManifest";
@@ -60,6 +67,7 @@ const isSelected = (label: string) =>
 
 beforeEach(() => {
   navigate.mockReset();
+  prefetch.mockReset();
   localStorage.clear();
   window.history.replaceState({}, "", BARE_URL);
 });
@@ -174,6 +182,100 @@ describe("CdocsFilterBar", () => {
 
     // The database resets to Cosmos DB, which the reader didn't pick.
     expect(readPreferences()).toEqual({ host: "azure" });
+  });
+
+  describe("prefetching a pill's variant", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("prefetches a hovered pill's URL after the delay", () => {
+      mount();
+      fireEvent.mouseEnter(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS - 1);
+      expect(prefetch).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+      expect(prefetch).toHaveBeenCalledTimes(1);
+      expect(prefetch).toHaveBeenCalledWith(
+        `${BARE_URL}?database=aurora&host=aws&os=windows`,
+      );
+    });
+
+    it("prefetches a keyboard-focused pill's URL after the delay", () => {
+      mount();
+      fireEvent.focus(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).toHaveBeenCalledWith(
+        `${BARE_URL}?database=aurora&host=aws&os=windows`,
+      );
+    });
+
+    it("cancels the prefetch when the pointer leaves before the delay ends", () => {
+      mount();
+      fireEvent.mouseEnter(pill("Windows"));
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS - 1);
+      fireEvent.mouseLeave(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).not.toHaveBeenCalled();
+    });
+
+    it("cancels the prefetch when focus leaves before the delay ends", () => {
+      mount();
+      fireEvent.focus(pill("Windows"));
+      fireEvent.blur(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).not.toHaveBeenCalled();
+    });
+
+    it("prefetches only the last pill when the pointer sweeps across the bar", () => {
+      mount();
+      fireEvent.mouseEnter(pill("Azure"));
+      fireEvent.mouseLeave(pill("Azure"));
+      fireEvent.mouseEnter(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).toHaveBeenCalledTimes(1);
+      expect(prefetch).toHaveBeenCalledWith(
+        `${BARE_URL}?database=aurora&host=aws&os=windows`,
+      );
+    });
+
+    it("doesn't prefetch the selected pill", () => {
+      mount();
+      fireEvent.mouseEnter(pill("Linux"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).not.toHaveBeenCalled();
+    });
+
+    it("prefetches the URL that includes picks that haven't loaded yet", () => {
+      mount();
+      fireEvent.click(pill("Windows"));
+      fireEvent.mouseEnter(pill("Postgres"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).toHaveBeenCalledWith(
+        `${BARE_URL}?database=postgres&host=aws&os=windows`,
+      );
+    });
+
+    it("cancels a pending prefetch when the pill is clicked", () => {
+      mount();
+      fireEvent.mouseEnter(pill("Windows"));
+      fireEvent.click(pill("Windows"));
+
+      vi.advanceTimersByTime(PREFETCH_DELAY_MS);
+      expect(prefetch).not.toHaveBeenCalled();
+    });
   });
 
   it("renders nothing when there are no filters", () => {

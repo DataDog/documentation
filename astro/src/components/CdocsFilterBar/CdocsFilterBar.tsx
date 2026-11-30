@@ -1,4 +1,8 @@
 import { navigate } from "astro:transitions/client";
+// `astro:prefetch` requires the `prefetch` Astro config, which would add
+// Astro's prefetch script to every page. Import the module behind it instead,
+// as Astro's own <ClientRouter /> does.
+import { prefetch } from "astro/virtual-modules/prefetch.js";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import styles from "./CdocsFilterBar.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
@@ -13,6 +17,10 @@ import {
 } from "@lib/cdocs/filterOptionLinks";
 
 const cl = classListFactory(styles);
+
+/** How long a pill is hovered or focused before its variant is prefetched.
+ * Matches the delay of Astro's `hover` prefetch strategy. */
+export const PREFETCH_DELAY_MS = 80;
 
 interface Props {
   /** The page path, without params. */
@@ -38,6 +46,10 @@ interface Props {
  * reader can pick several filters before the page arrives, and the last
  * navigation carries all of them.
  *
+ * Hovering or focusing a pill prefetches its variant, so a click on a CDN cache
+ * miss doesn't wait for the full server render. The pills are buttons rather
+ * than links, so Astro's link prefetching doesn't cover them.
+ *
  * The clicked value is stored as the reader's preference. The bar is the only
  * place that stores one, so a value the reader didn't pick, such as a default
  * or a value from a loaded URL, isn't stored.
@@ -49,6 +61,7 @@ export default function CdocsFilterBar({
   valsByTraitId,
 }: Props) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const variantPrefetch = useDelayedPrefetch();
   const [pickedValsByTraitId, setPickedValsByTraitId] = useState(valsByTraitId);
   const filterLinks = useMemo(
     () =>
@@ -70,6 +83,7 @@ export default function CdocsFilterBar({
   if (filterLinks.length === 0) return null;
 
   const selectOption = (traitId: string, option: CdocsFilterOptionLink) => {
+    variantPrefetch.cancel();
     writePreferences({ [traitId]: option.id });
     setPickedValsByTraitId(valsOf(option));
     navigate(option.url);
@@ -82,10 +96,38 @@ export default function CdocsFilterBar({
           key={filter.traitId}
           filter={filter}
           onSelect={selectOption}
+          onIntent={variantPrefetch.schedule}
+          onIntentEnd={variantPrefetch.cancel}
         />
       ))}
     </div>
   );
+}
+
+/**
+ * Prefetches a URL after the reader has hovered or focused its pill for
+ * PREFETCH_DELAY_MS, so a pointer sweeping across the bar doesn't fetch every
+ * variant. Scheduling a new URL replaces the pending one.
+ *
+ * Astro's `prefetch` skips slow connections and Data Saver, and skips a URL
+ * it has already prefetched.
+ */
+function useDelayedPrefetch() {
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>();
+
+  const cancel = () => {
+    clearTimeout(timeoutRef.current);
+    timeoutRef.current = undefined;
+  };
+
+  const schedule = (url: string) => {
+    cancel();
+    timeoutRef.current = setTimeout(() => prefetch(url), PREFETCH_DELAY_MS);
+  };
+
+  useEffect(() => cancel, []);
+
+  return { schedule, cancel };
 }
 
 /** Every shown value of the option's variant. */
@@ -98,10 +140,19 @@ function valsOf(option: CdocsFilterOptionLink): Record<string, string> {
 interface FilterPillGroupProps {
   filter: CdocsFilterLinks;
   onSelect: (traitId: string, option: CdocsFilterOptionLink) => void;
+  /** The reader hovered or focused a pill that would change the page. */
+  onIntent: (url: string) => void;
+  /** The reader stopped hovering or focusing a pill. */
+  onIntentEnd: () => void;
 }
 
 /** A single filter rendered as a labeled radiogroup of pill buttons. */
-function FilterPillGroup({ filter, onSelect }: FilterPillGroupProps) {
+function FilterPillGroup({
+  filter,
+  onSelect,
+  onIntent,
+  onIntentEnd,
+}: FilterPillGroupProps) {
   const labelId = `cdocs-filter-${filter.traitId}-label`;
 
   return (
@@ -114,23 +165,33 @@ function FilterPillGroup({ filter, onSelect }: FilterPillGroupProps) {
         role="radiogroup"
         aria-labelledby={labelId}
       >
-        {filter.options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={option.isSelected}
-            data-trait-id={filter.traitId}
-            data-option-id={option.id}
-            class={cl(
-              "cdocs-filter-bar__pill",
-              option.isSelected && "cdocs-filter-bar__pill--selected",
-            )}
-            onClick={() => onSelect(filter.traitId, option)}
-          >
-            {option.label}
-          </button>
-        ))}
+        {filter.options.map((option) => {
+          // The selected pill points at the current page.
+          const showIntent = () => {
+            if (!option.isSelected) onIntent(option.url);
+          };
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={option.isSelected}
+              data-trait-id={filter.traitId}
+              data-option-id={option.id}
+              class={cl(
+                "cdocs-filter-bar__pill",
+                option.isSelected && "cdocs-filter-bar__pill--selected",
+              )}
+              onClick={() => onSelect(filter.traitId, option)}
+              onMouseEnter={showIntent}
+              onMouseLeave={onIntentEnd}
+              onFocus={showIntent}
+              onBlur={onIntentEnd}
+            >
+              {option.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
