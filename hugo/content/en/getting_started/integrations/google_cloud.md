@@ -331,7 +331,9 @@ For deep dives into monitoring many of the more popular services, check out the 
 
 ### Limit monitored projects
 
-By default, Datadog monitors every project the service account can access, including projects it gains access to later. To monitor only some of these projects, add filters under {{< ui >}}Limit Monitored Projects{{< /ui >}} in the {{< ui >}}Projects{{< /ui >}} tab of the [Google Cloud integration page][11]. You can filter by project ID, by project label, or both.
+By default, Datadog monitors every project the service account can access, including projects it gains access to later. To monitor only some of these projects, add filters under {{< ui >}}Limit Monitored Projects{{< /ui >}} in the {{< ui >}}Projects{{< /ui >}} tab of the [Google Cloud integration page][11].
+
+You can filter by project ID, by project label, or both. If you set both, Datadog monitors only projects that match both the ID filters and the label filters. Datadog adds new projects that match the filters, and stops monitoring projects that no longer match.
 
 {{% collapse-content title="Limit monitored projects by project ID" level="h4" %}}
 
