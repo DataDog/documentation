@@ -184,19 +184,19 @@ To use the Quick Start method, your Datadog user role must be able to create API
 4. Click {{< ui >}}Open Google Cloud Shell{{< /ui >}}, or go to [Google Cloud Shell][204].
 5. Paste the script into the shell prompt and run it.
 6. Select any folders and projects to be monitored. You can only see projects and folders that you have the required access and permissions for.
-7. Under {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional), choose whether to monitor every project the service account can access, or only the selected projects. By default, Datadog also monitors projects the service account gains access to later. If you limit monitoring to the selected projects, then projects the service account gains access to later are not monitored. To change this later, see [Limit monitored projects](#limit-monitored-projects).
-8. Under {{< ui >}}Provide Service Account Details{{< /ui >}}:
+   1. Under {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional), choose whether to monitor every project the service account can access, or only the selected projects. By default, Datadog also monitors projects the service account gains access to later. If you limit monitoring to the selected projects, then projects the service account gains access to later are not monitored. To change this later, see [Limit monitored projects](#limit-monitored-projects).
+7. Under {{< ui >}}Provide Service Account Details{{< /ui >}}:
    1. Give the service account a name.
    2. Select the project to contain the service account.
-9. Configure {{< ui >}}Metric Collection{{< /ui >}} (optional).
+8. Configure {{< ui >}}Metric Collection{{< /ui >}} (optional).
    1. Choose whether to disable the option for silencing monitors for expected GCE instance shutdowns and autoscaling events.
    2. Choose whether to apply tags to the metrics associated with the created service account.
    3. Choose whether to disable metric collection for specific Google Cloud services to help control Google Cloud Monitoring costs.
    4. Choose whether to apply granular metric filters for any Google Cloud services enabled for metric collection.
    5. Choose whether to filter metrics by tags for GCP resource types `Cloud Run Revision`, `VM Instance`, or `Cloud Function` to help control Datadog costs.
    **Note**: `VM Instance` filtering does not impact related `gcp.logging.*` metrics and does not cause any billing impact for those metrics.
-10. Configure {{< ui >}}Resource Collection{{< /ui >}} (attributes and configuration information of the resources in your Google Cloud environment, optional).
-11. A summary of the changes to be made is displayed. If confirmed, the script:
+9. Configure {{< ui >}}Resource Collection{{< /ui >}} (attributes and configuration information of the resources in your Google Cloud environment, optional).
+10. A summary of the changes to be made is displayed. If confirmed, the script:
     - Enables the required APIs
     - Assigns the necessary permissions to monitor each selected project and folder
     - Completes the integration setup in Datadog
