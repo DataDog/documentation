@@ -344,13 +344,13 @@ Each filter is a project ID or a project ID pattern. Use `*` to match any number
 **Example filters**:
 
 `prod-*` `shared-*`
-: Monitor projects with IDs **matching either** `prod-*` **or** `shared-*`
+: Monitor projects with IDs matching either `prod-*` or `shared-*`
 
 `!*-sandbox` `!*-test`
-: Monitor projects with IDs **matching neither** `*-sandbox` **nor** `*-test`
+: Monitor projects with IDs matching neither `*-sandbox` nor `*-test`
 
 `prod-*` `!prod-legacy`
-: Monitor projects with IDs **matching** `prod-*` **but not** `prod-legacy`
+: Monitor projects with IDs matching `prod-*` but not `prod-legacy`
 
 `team-?-prod`
 : Monitor projects with IDs such as `team-a-prod` and `team-b-prod`
@@ -366,13 +366,13 @@ Each filter is a Google Cloud [project label][69] in the form `key:value`. Keys 
 **Example filters**:
 
 `datadog:monitored` `env:prod*`
-: Monitor projects that have **either** label
+: Monitor projects that have either label
 
 `!env:staging` `!team:testing`
-: Monitor projects that have **neither** label
+: Monitor projects that have neither label
 
 `datadog:monitored` `!region:us-east-?`
-: Monitor projects that have `datadog:monitored` **but not** `region:us-east-?`
+: Monitor projects that have `datadog:monitored` but not `region:us-east-?`
 
 {{% /collapse-content %}}
 
