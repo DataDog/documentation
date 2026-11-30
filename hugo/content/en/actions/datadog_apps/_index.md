@@ -189,6 +189,75 @@ DRUIDS requires React 18 or 19 as a peer dependency. For the set of available co
 DRUIDS components are for use in Datadog Apps and App Builder only. See the package's license for details.
 </div>
 
+### Datadog visualizations
+
+Use the `DatadogVisualization` component from [`@datadog/apps-frontend`][25] to render native Datadog charts in your app. You can use it to replace a dashboard with an app, or to build an app that combines charts with your own UI and actions.
+
+#### Requirements
+
+- `@datadog/apps-frontend` version 0.0.12 or later, with `@datadog/action-catalog` installed alongside it.
+- `@datadog/vite-plugin` version 3.4.0 or later. With older versions, charts display an error instead of data.
+- The DRUIDS stylesheet and environment. Import `@datadog/druids/styles.css` once in your app's entry file, and render charts inside `DruidsEnvironmentWithThemeInput` from `@datadog/apps-frontend/druids/react`. The default app template includes this setup.
+- A Content Security Policy that allows scripts and styles from `https://static.datadoghq.com`. The chart renderer loads from this domain at runtime.
+
+#### Render a chart
+
+Pass a widget definition in the same JSON format as the [Dashboards API][26]. For example, to render a timeseries of CPU usage by host:
+
+```tsx
+import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/react';
+
+<DatadogVisualization
+  height={320}
+  definition={{
+    type: 'timeseries',
+    title: 'System CPU by host',
+    requests: [{
+      response_format: 'timeseries',
+      formulas: [{ formula: 'q1' }],
+      queries: [{ name: 'q1', data_source: 'metrics', query: 'avg:system.cpu.user{*} by {host}' }],
+    }],
+  }}
+/>
+```
+
+Because definitions use the public widget format, you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][27] and the [widget documentation][28].
+
+#### Supported widgets and data sources
+
+Charts query data through Datadog's public query actions, so they support:
+
+- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][29] and [query value][30] widgets.
+- Queries on the `metrics` and `cloud_cost` data sources, and on `logs`, `rum`, and `dora` events.
+
+A widget that needs any other data, such as APM spans or security signals, displays an error in the chart. The following limitations also apply:
+
+- Scalar queries support sorting by a single formula. Sorting a query table by a group column is not supported.
+- The `minimum_interval` parameter and heatmap pushdown parameters are not supported. For these requests, Datadog selects the rollup interval.
+
+#### Time frame
+
+By default, charts follow your app's shared time frame, which you can read and set with `useDatadogAppTimeFrame` from `@datadog/apps-frontend/timeframe/react`:
+
+- When the app is embedded in a dashboard, notebook, APM service page, or other surface with a time frame, charts sync with that time frame.
+- When the app runs on its own, charts show a live view of the past hour.
+- When a viewer brushes a timeseries chart, all charts that use the shared time frame update.
+
+To pin a chart to its own range, pass the `timeFrame` prop.
+
+#### Props
+
+| Prop | Description |
+|------|-------------|
+| `definition` | Required. The widget definition, in the Dashboards API widget format. |
+| `timeFrame` | An absolute time range as `{ start, end, isLive }`, in milliseconds. If omitted, the chart follows the app's shared time frame. |
+| `onTimeFrameChange` | Called with the new range when a viewer brushes a timeseries chart. If you pass `timeFrame`, brushing is enabled only when you also pass this handler. |
+| `height` | Chart height, in pixels or as a CSS length. Defaults to 300 pixels. CSS lengths need a parent element with a set size. |
+| `theme` | `'light'` or `'dark'`. Defaults to `'light'`. |
+| `title` | The chart's accessible name, used as its ARIA label. Defaults to `Datadog visualization`. |
+| `className` | A CSS class for the chart container. |
+| `onError` | Called when the inputs are invalid, the renderer can't load, or the renderer can't display the definition. Query failures, such as timeouts or rate limits, display inside the chart, as they do on dashboards. |
+
 ## Build and upload your app
 
 Use `npm run build` to build the app locally without uploading it. This is the recommended default for local development, where you typically don't want to upload every build.
@@ -374,3 +443,8 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [23]: https://www.npmjs.com/package/@datadog/druids
 [24]: https://www.npmjs.com/package/@datadog/apps-backend
 [25]: https://www.npmjs.com/package/@datadog/apps-frontend
+[26]: /api/latest/dashboards/
+[27]: /dashboards/guide/graphing_json/
+[28]: /dashboards/widgets/
+[29]: /dashboards/widgets/timeseries/
+[30]: /dashboards/widgets/query_value/
