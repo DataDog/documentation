@@ -15,7 +15,7 @@ site_support_id: kubernetes_actions
 Kubernetes Actions is in Preview. To sign up, click <strong>Request Access</strong> and complete the form.
 {{< /callout >}}
 
-Kubernetes Actions lets you run actions on your Kubernetes resources from [Kubernetes Explorer][1]. Use these actions to fix an issue from the same page where you find it, without switching to `kubectl`.
+Kubernetes Actions lets you run actions on your Kubernetes resources from [Kubernetes Explorer][4]. Use these actions to fix an issue from the same page where you find it, without switching to `kubectl`.
 
 You can run the following actions:
 
@@ -26,6 +26,19 @@ You can run the following actions:
 
 The Datadog Cluster Agent in your cluster runs each action. Datadog delivers actions to the Cluster Agent through two delivery channels: the Cluster Agent's [Private Action Runner][2], which receives each action as a signed task, and [Remote Configuration][3].
 
+Kubernetes Actions doesn't run actions on resources in the following protected namespaces:
+
+- `kube-system`
+- `kube-public`
+- `kube-node-lease`
+- `datadog`
+- `datadog-agent`
+- `cert-manager`
+- `kyverno`
+- `gatekeeper-system`
+- `istio-system`
+- `linkerd`
+
 ## Prerequisites
 
 - Datadog Cluster Agent 7.84.0 or later.
@@ -35,12 +48,6 @@ The Datadog Cluster Agent in your cluster runs each action. Datadog delivers act
 - The Datadog Agent running on your nodes. The Agent reports your pods to Datadog. Without it, actions on pods fail because Datadog can't find the pod.
 - [Kubernetes Explorer][4] enabled. Datadog uses it to find each resource and its `team` tag. Kubernetes Explorer is enabled by default in the Helm chart and the Operator.
 - A Datadog [API key][5]. Use the API key that your Agent uses. You don't need an application key.
-
-### Cluster Agent versions
-
-- **7.84.x and 7.85.x**: Remote Configuration is always enabled as a second delivery channel, and you can't disable it.
-- **7.86.0 or later**: You can disable the Remote Configuration delivery channel. This option requires Helm chart 3.265.0 or later, or Operator 1.32.0 or later. See the [Disable the Remote Configuration delivery channel](#disable-the-remote-configuration-delivery-channel) section.
-- **Earlier than 7.84.0**: Not supported. The Cluster Agent ignores the Kubernetes Actions configuration.
 
 ## Give users access to Kubernetes Actions
 
@@ -55,19 +62,13 @@ To run an action, a user needs both permissions and must be a member of the team
 
 If a user doesn't have the required permissions or team membership, the action is unavailable in Kubernetes Explorer. Hover over the action to see the permissions that it requires.
 
-The Datadog managed roles don't include Kubernetes Actions Write. To give users this permission, create a [custom role][6]:
-
-1. In Datadog, go to {{< ui >}}Organization Settings{{< /ui >}} > [{{< ui >}}Roles{{< /ui >}}][7] and click {{< ui >}}New Role{{< /ui >}}.
-1. Enter a name for the role, for example, `Kubernetes Actions Operator`.
-1. In the permissions list, search for `Kubernetes Actions` and enable {{< ui >}}Kubernetes Actions Read{{< /ui >}} and {{< ui >}}Kubernetes Actions Write{{< /ui >}}.
-1. Click {{< ui >}}Save{{< /ui >}}.
-1. Assign the role to each user who runs actions. Users keep their existing roles, and the new role adds permissions. For instructions, see [Manage users][8].
+The Datadog managed roles don't include Kubernetes Actions Write. To give users this permission, create a [custom role][6] with the {{< ui >}}Kubernetes Actions Read{{< /ui >}} and {{< ui >}}Kubernetes Actions Write{{< /ui >}} permissions. Then [assign the role][7] to each user who runs actions. Users keep their existing roles, and the new role adds permissions.
 
 ### Tag your resources with a team
 
-Users can run actions only on resources that belong to one of their [Datadog teams][9]. Before an action runs, Datadog reads the `team` tag of the target resource and checks whether the user is a member of that team. If the resource has no `team` tag, or if the user isn't a member of the team, Datadog rejects the action.
+Users can run actions only on resources that belong to one of their [Datadog teams][8]. Before an action runs, Datadog reads the `team` tag of the target resource and checks whether the user is a member of that team. If the resource has no `team` tag, or if the user isn't a member of the team, Datadog rejects the action.
 
-To assign a resource to a team, add a `team` label set to the team handle (for example, `my-team`), not the team's display name. The Cluster Agent adds the `team` tag from the label.
+To assign a resource to a team, add a `team` label set to the team handle, not the team's display name. For example, for a team with the display name `My Team` and the handle `my-team`, use `team: my-team`. The Cluster Agent adds the `team` tag from the label.
 
 | Action | Resource that needs the `team` label |
 | --- | --- |
@@ -92,11 +93,11 @@ spec:
         team: my-team      # Delete pods
 ```
 
-The following rules apply to team assignment:
+When you assign resources to teams, follow these rules:
 
-- **More than one team**: Label values can't contain commas. To assign a resource to more than one team, use a `team` annotation with a comma-separated list of handles instead of the label, for example, `team: "my-team,other-team"`.
-- **Delay**: Datadog uses the resource data that it received in the last 15 minutes. A new label can take a few minutes to take effect.
-- **Organizations**: Team membership applies to one Datadog organization. Users must be members of the team in the organization where they run the action.
+- **Use an annotation for more than one team**: Label values can't contain commas. To assign a resource to more than one team, use a `team` annotation with a comma-separated list of handles instead of the label, for example, `team: "my-team,other-team"`.
+- **Wait for new labels to take effect**: Datadog uses the resource data that it received in the last 15 minutes. A new label can take a few minutes to take effect.
+- **Add users to the team in the correct organization**: Team membership applies to one Datadog organization. Users must be members of the team in the organization where they run the action.
 
 ## Enable Kubernetes Actions on the Cluster Agent
 
@@ -182,7 +183,7 @@ These Operator versions enable the Private Action Runner delivery channel only t
    kubectl apply -f datadog-agent.yaml
    ```
 
-1. To let users roll back deployments, follow the steps in the [Grant the rollback permission](#grant-the-rollback-permission-earlier-versions-only) section.
+1. To let users roll back deployments, follow the steps in the [Grant the rollback permission](#grant-the-rollback-permission-earlier-versions-only) section. These Operator versions don't grant the Cluster Agent permission to read ReplicaSets, which rollbacks need.
 
 {{% /tab %}}
 {{% tab "Helm" %}}
@@ -245,14 +246,14 @@ This chart version grants the Cluster Agent all the Kubernetes permissions that 
      -f values.yaml
    ```
 
-1. To let users roll back deployments, follow the steps in the [Grant the rollback permission](#grant-the-rollback-permission-earlier-versions-only) section.
+1. To let users roll back deployments, follow the steps in the [Grant the rollback permission](#grant-the-rollback-permission-earlier-versions-only) section. These chart versions don't grant the Cluster Agent permission to read ReplicaSets, which rollbacks need.
 
 {{% /tab %}}
 {{< /tabs >}}
 
 ### Grant the rollback permission (earlier versions only)
 
-Complete these steps only if you use Helm chart 3.228.0 to 3.264.x, or Operator 1.29.0 to 1.31.x. These versions let the Cluster Agent delete pods and restart deployments. To roll back deployments, the Cluster Agent also needs to read ReplicaSets.
+Complete these steps only if you use Helm chart 3.228.0 to 3.264.x, or Operator 1.29.0 to 1.31.x. These versions let the Cluster Agent delete pods and restart deployments. To roll back deployments, the Cluster Agent also needs to read ReplicaSets. Helm chart 3.265.0 or later and Operator 1.32.0 or later grant this permission, so you don't need these steps.
 
 1. Find the name of the Cluster Agent service account:
 
@@ -295,9 +296,9 @@ Complete these steps only if you use Helm chart 3.228.0 to 3.264.x, or Operator 
    kubectl apply -f datadog-kubernetes-actions-extra.yaml
    ```
 
-### Upgrade from an earlier version
+### Remove configuration for earlier versions
 
-Complete these steps after you upgrade to Helm chart 3.265.0 or later, or to Operator 1.32.0 or later:
+Helm chart 3.228.0 to 3.264.x and Operator 1.29.0 to 1.31.x need settings that later versions don't need. After you upgrade to Helm chart 3.265.0 or later, or to Operator 1.32.0 or later, complete these steps:
 
 1. Update your `values.yaml` file or `DatadogAgent` manifest to match the instructions for your new version.
 1. Remove the configuration that the new version doesn't need:
@@ -312,9 +313,13 @@ Complete these steps after you upgrade to Helm chart 3.265.0 or later, or to Ope
 
 The Cluster Agent keeps its `datadog-private-action-runner-identity` secret, so it doesn't need to enroll again.
 
+## Optional configuration
+
 ### Disable the Remote Configuration delivery channel
 
-You can stop sending actions through Remote Configuration. This option requires Cluster Agent 7.86.0 or later, and Helm chart 3.265.0 or later or Operator 1.32.0 or later. Actions then use only the Private Action Runner. Remote Configuration stays enabled for the Cluster Agent.
+You can stop sending actions through Remote Configuration. Actions then use only the Private Action Runner. Remote Configuration stays enabled for the Cluster Agent.
+
+This option requires Cluster Agent 7.86.0 or later, and Helm chart 3.265.0 or later or Operator 1.32.0 or later. In Cluster Agent 7.84.x and 7.85.x, Remote Configuration is always a second delivery channel, and you can't disable it.
 
 - **Helm**: Set `datadog.kubernetesActions.communication.remoteConfiguration.enabled: false`.
 - **Operator**: Set `spec.features.kubernetesActions.communication.remoteConfiguration.enabled: false`.
@@ -385,7 +390,7 @@ To let users view the full manifest of a ConfigMap, the Cluster Agent needs to r
 
    The output includes `Starting kubeactions component`.
 
-1. (Optional) In Datadog, go to [{{< ui >}}Private Action Runners{{< /ui >}}][10] and find your cluster. Its runner name has the format `<CLUSTER_NAME>-<DATE><TIME>`, for example, `prod-us1-20261026132607`.
+1. (Optional) In Datadog, go to [{{< ui >}}Private Action Runners{{< /ui >}}][9] and find your cluster. Its runner name has the format `<CLUSTER_NAME>-<DATE><TIME>`, for example, `prod-us1-20261026132607`.
 
 1. Run a test action. In [Kubernetes Explorer][1], delete a disposable pod that has a `team` label for one of your teams.
 
@@ -396,8 +401,6 @@ To let users view the full manifest of a ConfigMap, the Cluster Agent needs to r
 1. In [Kubernetes Explorer][1], click a resource to open its side panel.
 1. Click the action that you want to run.
 1. Review the action status. It changes from **Pending** to **Received** to **Completed**.
-
-Kubernetes Actions doesn't run actions on protected system namespaces, such as `kube-system`.
 
 ### View the full manifest of a ConfigMap
 
@@ -418,7 +421,7 @@ If {{< ui >}}View Full Manifest{{< /ui >}} is unavailable, hover over it to see 
 | Issue | Cause | Solution |
 | --- | --- | --- |
 | An action is unavailable in Kubernetes Explorer. | The user doesn't have the required permissions, or isn't a member of the team that owns the resource. | Hover over the action to see the permissions that it requires. See the [Create a role with the Kubernetes Actions permissions](#create-a-role-with-the-kubernetes-actions-permissions) section. |
-| The Kubernetes Actions permissions don't appear in the role editor. | Kubernetes Actions isn't enabled for your organization. | [Sign up for the Preview][11]. |
+| The Kubernetes Actions permissions don't appear in the role editor. | Kubernetes Actions isn't enabled for your organization. | [Sign up for the Preview][10]. |
 | An action fails with `permission denied: failed to retrieve resource team tag: no pod found matching query` or `no deployment found`. | Datadog hasn't received the resource. The Datadog Agent isn't running on that node, or the resource is new. | Check that the Datadog Agent runs on each node. Wait a few minutes and run the action again. |
 | An action fails with `permission denied: resource has no team tags`. | The resource has no `team` label. | Add a `team` label and wait a few minutes. See the [Tag your resources with a team](#tag-your-resources-with-a-team) section. |
 | An action fails with `permission denied: user is not a member of team(s)`. | The user isn't a member of the team on the resource. | Add the user to the team in the organization where they run the action, or correct the `team` label on the resource. |
@@ -428,7 +431,7 @@ If {{< ui >}}View Full Manifest{{< /ui >}} is unavailable, hover over it to see 
 | Actions stay in the **Pending** status. | The Cluster Agent isn't enrolled. | Complete steps 1 and 2 in the [Verify the setup](#verify-the-setup) section. |
 | A rollback fails with `forbidden`. | The Cluster Agent can't read ReplicaSets. | Upgrade the Helm chart or the Operator, or follow the steps in the [Grant the rollback permission](#grant-the-rollback-permission-earlier-versions-only) section. |
 | Viewing the full manifest of a ConfigMap fails with `forbidden`. | The Cluster Agent can't read ConfigMaps. | Follow the steps in the [Grant permission to view ConfigMap manifests](#grant-permission-to-view-configmap-manifests) section. |
-| Datadog rejects an action in a namespace such as `kube-system`. | Kubernetes Actions doesn't run actions on protected system namespaces. | This behavior is expected. |
+| Datadog rejects an action in a namespace such as `kube-system`. | Kubernetes Actions doesn't run actions on resources in protected namespaces. | This behavior is expected. |
 
 ## Further reading
 
@@ -440,8 +443,7 @@ If {{< ui >}}View Full Manifest{{< /ui >}} is unavailable, hover over it to see 
 [4]: /containers/monitoring/kubernetes_explorer/
 [5]: /account_management/api-app-keys/#api-keys
 [6]: /account_management/rbac/?tab=datadogapplication#custom-roles
-[7]: https://app.datadoghq.com/organization-settings/roles
-[8]: /account_management/users/
-[9]: /account_management/teams/
-[10]: https://app.datadoghq.com/actions/private-action-runners
-[11]: https://www.datadoghq.com/product-preview/kubernetes-actions/
+[7]: /account_management/users/
+[8]: /account_management/teams/
+[9]: https://app.datadoghq.com/actions/private-action-runners
+[10]: https://www.datadoghq.com/product-preview/kubernetes-actions/
