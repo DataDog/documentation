@@ -75,7 +75,7 @@ The **traffic allocation** is the total share of subjects set aside for both gro
 
 For example, a 10% holdout assigns about 5% of eligible subjects to each group. The remaining 90% follows the experiment's normal rules. Holdout subjects are excluded from the individual experiment's comparison.
 
-A smaller traffic allocation leaves more subjects available for individual experiments and fewer subjects in each holdout group. Choose the allocation and analysis duration together to allow enough subjects and time to measure the selected outcomes.
+A smaller traffic allocation leaves more subjects available for individual experiments and fewer subjects in each holdout group. Choose the allocation and analysis duration together so the holdout has enough subjects and time to measure the selected metrics.
 
 Within each holdout, a subject keeps the same group across covered experiments. Each experiment's targeting and traffic rules still apply.
 
