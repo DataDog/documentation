@@ -17,3 +17,7 @@ os_options:
   - id: linux
     default: true
   - id: windows
+
+cosmos_db_os_options:
+  - id: windows
+    default: true
