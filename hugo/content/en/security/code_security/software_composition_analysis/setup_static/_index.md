@@ -40,6 +40,7 @@ Datadog SCA scans libraries in the following languages using dependency manifest
 | Ruby       | bundler           | `Gemfile.lock`                           |
 | Rust       | Cargo             | `cargo.lock`                             |
 | Swift      | SwiftPM           | `Package.swift`, `Package.resolved`      |
+| YAML       | GitHub Actions    | `.yml` and `.yaml` files in `.github/workflows/` and `.github/workflow-templates/`, `action.yml`, `action.yaml` |
 
 Static SCA detects vulnerabilities in the libraries listed in supported dependency manifests and lockfiles. Static SCA doesn't detect vulnerabilities in language runtimes other than Go and .NET, such as the PHP interpreter or the JVM. For coverage of language runtimes, see [Detection coverage by component type][28].
 
