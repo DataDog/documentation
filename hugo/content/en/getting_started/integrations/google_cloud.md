@@ -361,7 +361,7 @@ Each filter is a project ID or a project ID pattern. Use `*` to match any number
 
 Each filter is a Google Cloud [project label][69] in the form `key:value`. Keys must match exactly. The `*` and `?` wildcards apply only to values, so `key:*` matches any value of that label, including an empty one. Start a filter with `!` to exclude matching projects. Every filter needs both a key and a value, so a key on its own (such as `!testing`) is not valid.
 
-{{< img src="integrations/google_cloud_platform/project_label_filter.png" alt="The Limit Monitored Projects section of the Projects tab in the Datadog Google Cloud integration page, with the project label filter env:prod entered in the Filter by Project Label field" style="width:80%;" >}}
+{{< img src="integrations/google_cloud_platform/project_label_filter.png" alt="The Limit Monitored Projects section of the Google Cloud integration Projects tab, with env:prod in the Filter by Project Label field." style="width:80%;" >}}
 
 **Example filters**:
 
