@@ -1,29 +1,29 @@
 ---
-title: Enabling the Full Host Profiler
+title: Enabling the Full-Host Profiler
 further_reading:
     - link: 'https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy'
       tag: 'Source Code'
-      text: 'Full Host Profiler deployment instructions'
+      text: 'Full-Host Profiler deployment instructions'
     - link: 'profiler/profiler_troubleshooting/full_host'
       tag: 'Documentation'
-      text: 'Full Host Profiler Troubleshooting'
+      text: 'Full-Host Profiler Troubleshooting'
     - link: 'getting_started/profiler'
       tag: 'Documentation'
       text: 'Getting Started with Profiler'
 ---
 
-The Full Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].
+The Full-Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].
 
 ### Use cases
 
-The Full Host Profiler is valuable for:
+The Full-Host Profiler is valuable for:
 
 - Profiling software that doesn't use Datadog SDKs, such as open source components and third-party binaries.
 - Analyzing performance across multi-language processes and runtimes.
 
 ## Supported environments
 
-The Full Host Profiler is supported in Kubernetes environments that meet these requirements:
+The Full-Host Profiler is supported in Kubernetes environments that meet these requirements:
 
 | Requirement              | Supported values                          |
 |---------------------------|--------------------------------------------|
@@ -36,7 +36,7 @@ Common supported setups include self-managed Kubernetes clusters, Amazon EKS wit
 
 The standalone OpenTelemetry Helm and Operator examples require Kubernetes 1.30 or later.
 
-The Full Host Profiler does not support direct host or VM installation, Docker without Kubernetes, or serverless runtimes. It also does not support Kubernetes modes that can't run host-level DaemonSets. Examples of these modes include Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
+The Full-Host Profiler does not support direct host or VM installation, Docker without Kubernetes, or serverless runtimes. It also does not support Kubernetes modes that can't run host-level DaemonSets. Examples of these modes include Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
 
 ## Deployment
 
@@ -51,17 +51,17 @@ Choose a deployment path based on how your Kubernetes cluster is managed:
 
 If the Datadog Agent is already installed, use one of the Datadog Agent deployment paths so the Agent can enrich profiles with infrastructure metadata.
 
-The OpenTelemetry paths deploy the Full Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
+The OpenTelemetry paths deploy the Full-Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
 ## Security
 
-The Full Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
+The Full-Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
 
 The profiler runs as a non-root user by default. Running as non-root limits write access to root-owned files on the host while preserving the permissions the profiler needs to read process memory. See the deployment guide for your setup to enable optional AppArmor restrictions.
 
 ## Relationship to OpenTelemetry
 
-The Full Host Profiler is an OpenTelemetry Collector distribution that uses the [OpenTelemetry eBPF Profiler][1] to collect host-wide profiles. It sends profiles to Datadog using the OpenTelemetry Protocol (OTLP) Profiles signal.
+The Full-Host Profiler is an OpenTelemetry Collector distribution that uses the [OpenTelemetry eBPF Profiler][1] to collect host-wide profiles. It sends profiles to Datadog using the OpenTelemetry Protocol (OTLP) Profiles signal.
 
 ### OpenTelemetry profiling status
 
@@ -71,12 +71,12 @@ Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTele
 
 ### The Datadog distribution
 
-The Datadog Full Host Profiler distribution packages upstream OpenTelemetry profiling components.
+The Datadog Full-Host Profiler distribution packages upstream OpenTelemetry profiling components.
 
 This includes:
 - **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
 - **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
-- **Limited container privileges**: By default, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full Host Profiler security requirements][2].
+- **Limited container privileges**: By default, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full-Host Profiler security requirements][2].
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
 
@@ -84,19 +84,19 @@ The long-term goal is to make these features available with upstream OpenTelemet
 
 <div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
 
-For more information about service naming, see [How does the Full Host Profiler name services?][10].
+For more information about service naming, see [How does the Full-Host Profiler name services?][10].
 
 ## Debug symbols
 
 For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
 
-The Full Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][11].
+The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][11].
 
 ## What's next?
 
 Profiles appear on the [Datadog Profiler](https://app.datadoghq.com/profiling) page within a few minutes after deployment. Otherwise, see [Troubleshooting][12]. If you have any questions, checkout the [FAQ page][13].
 
-After deploying the Full Host Profiler, see [Getting Started with Profiler][9] to learn how to use Continuous Profiler to identify and fix performance problems.
+After deploying the Full-Host Profiler, see [Getting Started with Profiler][9] to learn how to use Continuous Profiler to identify and fix performance problems.
 
 ## Further reading
 
