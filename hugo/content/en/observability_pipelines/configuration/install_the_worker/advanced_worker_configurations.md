@@ -103,6 +103,8 @@ The following is a list of bootstrap options, their related pipeline environment
 
 Use the `VECTOR_HOSTNAME` environment variable to assign a unique hostname and help you identify the Worker.
 
+Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how long the Worker attempts to drain buffered events during a graceful shutdown before it stops its components. The default is 60 seconds. See [Graceful shutdown and draining][14] for more information. **Note**: This option is available for Worker versions 2.19.0 and later.
+
 ## Enable the health check endpoint and the liveness and readiness probes
 
 Configure your load balancer's health check with the `/health` endpoint to check that the Worker is up and running. See [Load balancer configurations][13] for more recommendations on setting up a load balancer in front of the Worker.
@@ -134,3 +136,4 @@ api:
 [11]: /remote_configuration/#security-considerations
 [12]: /observability_pipelines/configuration/secrets_management/
 [13]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
