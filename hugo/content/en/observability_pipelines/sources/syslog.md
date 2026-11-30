@@ -59,7 +59,15 @@ If your logs use a format that the Syslog source doesn't support, or parsing fai
 1. Use the [Socket source][13] instead of the Syslog source to receive the logs.
 1. Add a [Custom Processor][14] to the pipeline to parse the logs with VRL. For example:
     - Use `parse_regex` to write your own parsing rules.
-    - Use `parse_syslog` and handle parsing errors yourself.
+    - Use `parse_syslog` and handle parsing errors yourself. The following script keeps logs that fail to parse and adds the error to a `parse_error` field, so you can find them instead of losing them:
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## Secret defaults
 
@@ -117,6 +125,22 @@ The script:
 **Note**: The script assumes `eventtime` is in epoch nanoseconds. If your FortiOS version reports `eventtime` in a different unit, change the `\d{19}` pattern and the `unit` value to match.
 
 If you can't modify your pipeline, you can use a [Grok Parser][16] and a [Date Remapper][17] on `eventtime` in [Log Pipelines][15] instead.
+
+#### FortiAnalyzer timestamps that the Worker can't parse
+
+Some FortiAnalyzer 7.6 versions forwarding in RFC 5424 format send a header timestamp with a colon before the milliseconds, such as `2026-11-18T11:36:36:000Z`. The Syslog source can't parse this timestamp, so it drops these logs.
+
+To fix this, use the [Socket source][13] instead of the Syslog source, and add a [Custom Processor][14] that corrects the timestamp before parsing the log:
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
 
 ### Palo Alto Networks
 - [Configure log forwarding][4]
