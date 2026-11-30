@@ -82,43 +82,15 @@ The long-term goal is to make these features available with upstream OpenTelemet
 
 ## Service naming
 
-<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. This gives you accurate attribution and more actionable profiling data.</div>
+<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
 
-The Full Host Profiler determines each process's service name from the `OTEL_SERVICE_NAME` or `DD_SERVICE` environment variable:
-
-```yaml
-env:
-  - name: OTEL_SERVICE_NAME
-    value: my-service
-```
-
-If neither variable is set, the profiler infers the service name from the binary name. For interpreted languages, this is the interpreter name, such as `java` or `python`.
-
-{{< img src="profiler/inferred_service_example.png" alt="Example of an inferred service within Profiling." style="width:50%;">}}
-
-If multiple services share the same interpreter and don't set a service name, their profiles are grouped under the same inferred name. Datadog can't distinguish between them unless you provide a unique service name.
-
-Set `DD_ENV` and `DD_VERSION` on your workloads for richer filtering in the [Datadog Profiler][3] UI.
+For more information about service naming, see [How does the Full Host Profiler name services?][10].
 
 ## Debug symbols
 
 For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
 
-The Full Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, upload symbols from your build artifacts separately:
-
-1. Install the [datadog-ci][4] CLI.
-2. Set your API key and site:
-
-   ```shell
-   export DD_API_KEY=<DATADOG_API_KEY>
-   export DD_SITE=<DATADOG_SITE>
-   ```
-
-3. Upload symbols:
-
-   ```shell
-   DD_BETA_COMMANDS_ENABLED=1 datadog-ci elf-symbols upload /path/to/build/symbols/
-   ```
+The Full Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][11].
 
 ## What's next?
 
@@ -136,3 +108,5 @@ After deploying the Full Host Profiler, see [Getting Started with Profiler][9] t
 [7]: https://github.com/open-telemetry/opentelemetry-specification/pull/4719
 [8]: https://github.com/open-telemetry/opentelemetry-specification/pull/4947
 [9]: /getting_started/profiler/
+[10]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#how-does-the-host-profiler-name-services
+[11]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#do-i-need-debug-symbols
