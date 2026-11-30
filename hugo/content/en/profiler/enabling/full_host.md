@@ -57,6 +57,8 @@ If the Datadog Agent is already installed, use one of the Datadog Agent deployme
 
 The OpenTelemetry paths deploy the Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require a pre-existing Datadog Agent, DDOT Collector, or other Agent-side Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
+The Host Profiler container isn't privileged. Deployment paths configure the Linux capabilities required for host profiling and apply seccomp by default to restrict system calls. See the [Host Profiler deployment instructions][2] for details and additional security settings, including optional AppArmor.
+
 ## Service naming
 
 <div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
@@ -92,15 +94,6 @@ The Host Profiler uploads debug symbols to Datadog when they are available local
    ```shell
    DD_BETA_COMMANDS_ENABLED=1 datadog-ci elf-symbols upload /path/to/build/symbols/
    ```
-
-## Security privileges
-
-The Host Profiler doesn't run as a privileged container. In Kubernetes, it runs as a host-level DaemonSet with `hostPID: true` so it can observe processes on the node. The deployment manifests add only the Linux capabilities required for eBPF-based host profiling.
-
-- **SELinux** is configured with the `spc_t` super-privileged container type so that SELinux doesn't block the host and process access the Host Profiler requires. This type doesn't provide additional SELinux confinement. If `spc_t` isn't available, replace it with an equivalent type supported by your distribution and security policy.
-- **AppArmor** is optional where available. The provided profile restricts which binaries the profiler can run: only `objcopy`, used for symbol extraction, is permitted.
-
-See [Host Profiler deployment instructions][2] for the settings that apply to each deployment path.
 
 ## Relationship to OpenTelemetry
 
