@@ -224,7 +224,7 @@ FROM analytics.holdout_exposures
 Keep the standard exposure mappings and enable {{< ui >}}Add holdouts{{< /ui >}}. Under {{< ui >}}Where are these experiments randomized?{{< /ui >}}, select:
 
 - {{< ui >}}Datadog Feature Flags{{< /ui >}}: Map all four holdout columns in the following table.
-- {{< ui >}}Another provider{{< /ui >}}: Map {{< ui >}}Holdout key column{{< /ui >}} and {{< ui >}}Holdout assignment group column{{< /ui >}}. The query must return [qualifying exposures](#exposure-criteria) only.
+- {{< ui >}}Another provider{{< /ui >}}: Map {{< ui >}}Holdout key column{{< /ui >}} and {{< ui >}}Holdout assignment group column{{< /ui >}}. The query must return only [qualifying exposures](#exposure-criteria).
 
 | Field | Example column | Value |
 | --- | --- | --- |
