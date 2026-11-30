@@ -248,6 +248,7 @@ Minimum bound sizes use the metric's units, such as percentage points for Nullne
 | {{< ui >}}Alert after N consecutive anomalies{{< /ui >}} | The number of consecutive failed evaluations before the monitor alerts. Configure this setting to suppress isolated spikes. |
 | {{< ui >}}Minimum upper bound size{{< /ui >}} | The minimum distance between the predicted value and the upper bound. For example, `1000` on a Row Count monitor keeps the upper bound at least 1,000 rows above the predicted value. |
 | {{< ui >}}Minimum lower bound size{{< /ui >}} | The minimum distance between the predicted value and the lower bound. For example, `1000` on a Row Count monitor keeps the lower bound at least 1,000 rows below the predicted value. |
+| {{< ui >}}Alert direction{{< /ui >}} | Select whether to alert above the upper bound, below the lower bound, or both. The default is {{< ui >}}Above or below{{< /ui >}}. |
 | {{< ui >}}Sensitivity{{< /ui >}} | Controls the width of the expected bounds, relative to the metric's normal variation. Move the slider toward {{< ui >}}Fewer alerts{{< /ui >}} for wider bounds, or toward {{< ui >}}More alerts{{< /ui >}} for narrower bounds. The slider sets a bound-width multiplier whose values roughly correspond to numbers of standard deviations. The default is `3`, and the range is `0.1` (narrowest bounds) to `6` (widest bounds). In the API, set this value with the `sensitivity` option. Configured minimum bound sizes still apply. |
 | {{< ui >}}Model Instructions{{< /ui >}} | Provides plain-language context, up to 500 characters, about metric behavior you expect and don't want alerts for. For example: `Don't alert on large increases during US holidays`. |
 
@@ -256,7 +257,7 @@ Use the following guidelines to tune a monitor:
 - To get more or fewer alerts across the whole series, adjust {{< ui >}}Sensitivity{{< /ui >}}. Bounds scale with how much the metric normally varies.
 - To avoid alerts on deviations smaller than a fixed amount, such as fewer than 1,000 rows from the predicted value, set a minimum bound size.
 - To correct how the model handled specific points, such as a missed alert or a false alert, annotate the bounds. See the [Annotate bounds](#annotate-bounds) section.
-- To alert on only one side of the expected bounds, define the monitor with the [Monitors API][19] or Terraform. In `monitor_options.model_configuration`, set `model_bounds_override` to `UPPER_ONLY` to alert above the bounds or `LOWER_ONLY` to alert below them. Leave it unset to alert on both sides.
+- To alert on only one side of the expected bounds, select an {{< ui >}}Alert direction{{< /ui >}}. For monitors defined with the [Monitors API][19] or Terraform, set `model_bounds_override` in `monitor_options.model_configuration` to `UPPER_ONLY` or `LOWER_ONLY`. Leave it unset to alert on both sides.
 
 ### Monitor schedule
 
@@ -341,13 +342,14 @@ Source to target monitors are available in all regions except GovCloud.
 ### Create a source to target monitor
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][6] and select {{< ui >}}Source to Target{{< /ui >}}.
-2. Under {{< ui >}}Choose source{{< /ui >}}, select the warehouse that holds the source data, then select the data to compare.
-3. Under {{< ui >}}Choose target{{< /ui >}}, do the same for the destination. The source and the target can be in different data warehouses or in the same one.
-4. Under {{< ui >}}Select your metric type{{< /ui >}}, choose the metric to compare. Source to target monitors support the same metric types as other Data Observability monitors, including row count, freshness, nullness, uniqueness, cardinality, and {{< ui >}}Custom SQL{{< /ui >}}.
-5. Set {{< ui >}}Format{{< /ui >}} to control how the comparison is expressed:
+2. Under {{< ui >}}Define the pair{{< /ui >}}, select {{< ui >}}Table level{{< /ui >}} or {{< ui >}}Column level{{< /ui >}} under {{< ui >}}Compare at{{< /ui >}}.
+3. Under {{< ui >}}Source{{< /ui >}}, select the data source and the asset to compare.
+4. Under {{< ui >}}Target{{< /ui >}}, select the data source and the asset to monitor. The source and target can be in different data sources or the same one.
+5. Under {{< ui >}}Select your metric type{{< /ui >}}, choose the metric to compare. Source to target monitors support the same metric types as other Data Observability monitors, including row count, freshness, nullness, uniqueness, cardinality, and {{< ui >}}Custom SQL{{< /ui >}}.
+6. Set {{< ui >}}Format{{< /ui >}} to control how the comparison is expressed:
     - {{< ui >}}Difference{{< /ui >}}: the target value minus the source value. A negative value means the target has less than the source.
     - {{< ui >}}Percent Difference{{< /ui >}}: the same difference as a percentage of the source value.
-6. Configure the detection method, schedule, and notifications as described in [Configure monitor](#configure-monitor).
+7. Configure the detection method, schedule, and notifications as described in [Configure monitor](#configure-monitor).
 
 The source and the target each have their own optional {{< ui >}}WHERE{{< /ui >}} clause under {{< ui >}}Filter & group{{< /ui >}}. If you filter by date, use the same date filter on both sides so that the two values cover the same period.
 
