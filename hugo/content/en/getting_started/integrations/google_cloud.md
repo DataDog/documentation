@@ -221,7 +221,7 @@ To use the Quick Start method, your Datadog user role must be able to create API
 1. In the [Google Cloud integration page][500], select {{< ui >}}\+ Add GCP Account{{< /ui >}}.
 2. Select {{< ui >}}Terraform{{< /ui >}}.
 3. Under {{< ui >}}Provide GCP Resources{{< /ui >}}, add any project IDs and folder IDs to be monitored.
-   1. Under {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional), choose whether to monitor every project the service account can access, or only the project IDs you entered. If you limit monitoring to the entered projects, then projects the service account gains access to later are not monitored, and folder IDs are ignored, because permissions on a folder cover every project inside it. The generated Terraform code sets these projects in the `project_filter_configs` attribute of the `datadog_integration_gcp_sts` resource. To change this later, see [Limit monitored projects](#limit-monitored-projects).
+   1. Under {{< ui >}}Limit Monitored Projects{{< /ui >}} (optional), choose whether to monitor every project the service account can access, or only the project IDs you entered. To change this later, see [Limit monitored projects](#limit-monitored-projects).
 4. Select any folders and projects to be monitored.
 5. Under {{< ui >}}Provide Service Account Details{{< /ui >}}:
    1. Give the service account a name.
