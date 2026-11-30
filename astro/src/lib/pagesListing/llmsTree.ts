@@ -131,10 +131,11 @@ interface FolderListing {
  * as `html-to-mdoc`.
  *
  * Splitting is folder-first: pages in a subfolder of the file's folder move to
- * that subfolder's own detail file, which splits the same way. The folder's
- * file keeps its own pages and links to each subfolder's file. When there's no
- * subfolder left to split on, or the folder's file is still too long, its own
- * pages move to numbered `part_N` files instead.
+ * that subfolder's own detail file, which splits the same way, even when it's
+ * the only subfolder. The folder's file keeps its own pages and links to each
+ * subfolder's file. When there's no subfolder left to split on, or the
+ * folder's file is still too long, its own pages move to numbered `part_N`
+ * files instead.
  */
 function addFolderFiles(
   folder: FolderListing,
@@ -150,9 +151,7 @@ function addFolderFiles(
 
   const { ownPages, pagesBySubfolder } = groupBySubfolder(folder);
   const subfolders = [...pagesBySubfolder.keys()].sort();
-  const canSplitByFolder =
-    subfolders.length > 1 || (subfolders.length === 1 && ownPages.length > 0);
-  if (!canSplitByFolder) {
+  if (subfolders.length === 0) {
     addPartFiles(folder, folder.pages, [], site, hardCharLimit, detailFiles);
     return;
   }

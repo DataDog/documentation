@@ -54,8 +54,20 @@ async function listSections(): Promise<PlaintextSection[]> {
     }));
 }
 
-/** Every variant's page, keyed by its page's top folder, or "" for none. */
-async function listPagesByTopFolder(): Promise<Map<string, PlaintextPage[]>> {
+let pagesByTopFolderPromise: Promise<Map<string, PlaintextPage[]>> | null =
+  null;
+
+/**
+ * Every variant's page, keyed by its page's top folder, or "" for none.
+ * Computed once per server process, since hashing parses every page and
+ * partial, and both pages.json and llms.txt list the root pages and sections.
+ */
+function listPagesByTopFolder(): Promise<Map<string, PlaintextPage[]>> {
+  pagesByTopFolderPromise ??= groupPagesByTopFolder();
+  return pagesByTopFolderPromise;
+}
+
+async function groupPagesByTopFolder(): Promise<Map<string, PlaintextPage[]>> {
   const pagesByTopFolder = new Map<string, PlaintextPage[]>();
   for (const page of await listVariantPages()) {
     const pathSegments = page.urlPath.split("?")[0].split("/").slice(1);

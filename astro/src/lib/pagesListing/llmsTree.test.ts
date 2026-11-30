@@ -249,12 +249,29 @@ describe("buildLlmsTree", () => {
       expectAllWithinLimit(detailFiles);
     });
 
-    it("falls back to part files when every page is in one subfolder", () => {
+    it("splits by the deeper folders when every page is in one subfolder", () => {
+      const detailFiles = treeFor([
+        ...pagesIn("/guides/setup/aws/", 8),
+        ...pagesIn("/guides/setup/azure/", 8),
+      ]);
+
+      expect(detailFiles.has("/guides/part_1/llms.txt")).toBe(false);
+      expect(detailFiles.get("/guides/llms.txt")).toContain(
+        `${SITE}/guides/setup/llms.txt`,
+      );
+      expect(detailFiles.has("/guides/setup/aws/llms.txt")).toBe(true);
+      expect(detailFiles.has("/guides/setup/azure/llms.txt")).toBe(true);
+      expectAllWithinLimit(detailFiles);
+    });
+
+    it("falls back to part files in the deepest folder when there's no folder left to split on", () => {
       const detailFiles = treeFor(pagesIn("/guides/setup/", 16));
 
-      expect(detailFiles.has("/guides/setup/llms.txt")).toBe(false);
-      expect(detailFiles.has("/guides/part_1/llms.txt")).toBe(true);
-      expect(detailFiles.has("/guides/part_2/llms.txt")).toBe(true);
+      expect(detailFiles.get("/guides/llms.txt")).toContain(
+        `${SITE}/guides/setup/llms.txt`,
+      );
+      expect(detailFiles.has("/guides/setup/part_1/llms.txt")).toBe(true);
+      expect(detailFiles.has("/guides/setup/part_2/llms.txt")).toBe(true);
       expectAllWithinLimit(detailFiles);
     });
 
