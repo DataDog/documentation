@@ -1,0 +1,47 @@
+---
+title: "Cdocs syntax: hide_if"
+description: "Test page for a filter that hides when a condition matches."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+  - trait_id: database
+    option_group_id: dd_e2e_database_options
+    hide_if:
+      - prog_lang: ["java"]
+---
+
+The database filter hides when the language is Java. While it's hidden, none of the database lines below render.
+
+## Selected filters
+
+{% if equals($prog_lang, "javascript") %}
+The selected language is JavaScript.
+{% /if %}
+
+{% if equals($prog_lang, "python") %}
+The selected language is Python.
+{% /if %}
+
+{% if equals($prog_lang, "ruby") %}
+The selected language is Ruby.
+{% /if %}
+
+{% if equals($prog_lang, "go") %}
+The selected language is Go.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}
+
+{% if equals($database, "postgres") %}
+The selected database is Postgres.
+{% /if %}
+
+{% if equals($database, "mysql") %}
+The selected database is MySQL.
+{% /if %}
+
+{% if equals($database, "mongo_db") %}
+The selected database is MongoDB.
+{% /if %}

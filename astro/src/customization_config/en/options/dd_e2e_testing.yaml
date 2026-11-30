@@ -1,0 +1,40 @@
+# Options used only by the Cdocs syntax test pages in `dd_e2e/cdocs/syntax/`.
+options:
+  - id: javascript
+    label: JavaScript
+  - id: swift
+    label: Swift
+  - id: kotlin
+    label: Kotlin
+  - id: objective_c
+    label: Objective-C
+  - id: postgres
+    label: Postgres
+  - id: mysql
+    label: MySQL
+  - id: mongo_db
+    label: MongoDB
+  - id: ios
+    label: iOS
+  - id: android
+    label: Android
+  - id: spm
+    label: Swift Package Manager
+  - id: cocoapods
+    label: CocoaPods
+  - id: carthage
+    label: Carthage
+  - id: gradle_kts
+    label: Gradle (Kotlin DSL)
+  - id: gradle_groovy
+    label: Gradle (Groovy)
+  - id: maven
+    label: Maven
+  - id: openjdk
+    label: OpenJDK
+  - id: graalvm
+    label: GraalVM
+  - id: cpython
+    label: CPython
+  - id: pypy
+    label: PyPy

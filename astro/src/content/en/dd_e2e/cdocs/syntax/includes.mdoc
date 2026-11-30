@@ -1,0 +1,13 @@
+---
+title: "Cdocs syntax: The includes function"
+description: "Test page for content shown when a filter's value is in a list."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+---
+
+Select Go, Ruby, or Python to show the line below.
+
+{% if includes($prog_lang, ["go", "ruby", "python"]) %}
+The `includes` function returned true: the language is Go, Ruby, or Python.
+{% /if %}

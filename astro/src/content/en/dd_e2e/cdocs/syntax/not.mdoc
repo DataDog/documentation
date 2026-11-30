@@ -1,0 +1,13 @@
+---
+title: "Cdocs syntax: The not function"
+description: "Test page for content shown when the condition in a not function is false."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+---
+
+Select any language but JavaScript to show the line below.
+
+{% if not(equals($prog_lang, "javascript")) %}
+The `not` function returned true: the language isn't JavaScript.
+{% /if %}

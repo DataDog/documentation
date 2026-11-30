@@ -1,0 +1,17 @@
+---
+title: "Cdocs syntax: else tags"
+description: "Test page for if, else-if, and else branches."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+---
+
+Exactly one of the lines below renders: the `if` branch for Python, the `else` branch with a condition for Go, or the `else` branch for any other language.
+
+{% if equals($prog_lang, "python") %}
+The if branch rendered: the language is Python.
+{% else equals($prog_lang, "go") /%}
+The else-if branch rendered: the language is Go.
+{% else /%}
+The else branch rendered: the language is neither Python nor Go.
+{% /if %}

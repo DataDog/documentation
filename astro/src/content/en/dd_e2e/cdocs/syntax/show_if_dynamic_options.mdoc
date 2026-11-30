@@ -1,0 +1,51 @@
+---
+title: "Cdocs syntax: show_if on a filter with a placeholder"
+description: "Test page for a conditional filter whose option group only exists for the values that show it."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+  - trait_id: runtime
+    option_group_id: dd_e2e_<PROG_LANG>_runtime_options
+    show_if:
+      - prog_lang: ["java", "python"]
+---
+
+The runtime filter's option group is `dd_e2e_<PROG_LANG>_runtime_options`, and it only shows for Java and Python. The other languages have no runtime option group.
+
+## Selected filters
+
+{% if equals($prog_lang, "javascript") %}
+The selected language is JavaScript.
+{% /if %}
+
+{% if equals($prog_lang, "python") %}
+The selected language is Python.
+{% /if %}
+
+{% if equals($prog_lang, "ruby") %}
+The selected language is Ruby.
+{% /if %}
+
+{% if equals($prog_lang, "go") %}
+The selected language is Go.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}
+
+{% if equals($runtime, "openjdk") %}
+The selected runtime is OpenJDK.
+{% /if %}
+
+{% if equals($runtime, "graalvm") %}
+The selected runtime is GraalVM.
+{% /if %}
+
+{% if equals($runtime, "cpython") %}
+The selected runtime is CPython.
+{% /if %}
+
+{% if equals($runtime, "pypy") %}
+The selected runtime is PyPy.
+{% /if %}

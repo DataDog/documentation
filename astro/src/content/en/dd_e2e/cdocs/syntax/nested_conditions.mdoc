@@ -1,0 +1,19 @@
+---
+title: "Cdocs syntax: Nested conditions"
+description: "Test page for an if tag inside another if tag."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+  - trait_id: database
+    option_group_id: dd_e2e_database_options
+---
+
+The inner block below only renders when both the outer condition (Java) and the inner condition (MySQL) are true.
+
+{% if equals($prog_lang, "java") %}
+The outer condition is true: the language is Java.
+
+{% if equals($database, "mysql") %}
+The inner condition is true: the language is Java, and the database is MySQL.
+{% /if %}
+{% /if %}

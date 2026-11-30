@@ -121,7 +121,13 @@ export function settleValues(
   );
 }
 
-/** The value of every shown filter, in frontmatter order. */
+/**
+ * The value of every shown filter, in frontmatter order.
+ *
+ * A conditional filter that the page's defaults hide can have no value, since
+ * the manifest only has defaults for the filters the defaults show. It gets
+ * its option group's default instead.
+ */
 export function shownValues(
   combination: ValueCombination,
 ): Record<string, string> {
@@ -129,7 +135,10 @@ export function shownValues(
   for (const filter of combination.contentFilters) {
     const resolvedFilter = combination.resolvedFilters[filter.trait_id];
     if (resolvedFilter.isShown) {
-      valsByTraitId[filter.trait_id] = resolvedFilter.currentValue;
+      // cdocs-data types `currentValue` as a string, but leaves it unset then.
+      const currentValue = resolvedFilter.currentValue as string | undefined;
+      valsByTraitId[filter.trait_id] =
+        currentValue ?? resolvedFilter.defaultValue;
     }
   }
   return valsByTraitId;

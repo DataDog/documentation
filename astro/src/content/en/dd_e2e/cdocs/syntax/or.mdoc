@@ -1,0 +1,13 @@
+---
+title: "Cdocs syntax: The or function"
+description: "Test page for content shown when any condition in an or function is true."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+---
+
+Select Go, Ruby, or Python to show the line below.
+
+{% if or(equals($prog_lang, "go"), equals($prog_lang, "ruby"), equals($prog_lang, "python")) %}
+The `or` function returned true: the language is Go, Ruby, or Python.
+{% /if %}

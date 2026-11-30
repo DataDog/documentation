@@ -1,0 +1,31 @@
+---
+title: "Cdocs syntax: A single filter"
+description: "Test page for a Cdocs page with one filter."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+---
+
+This page has one filter. Each language shows its own line below.
+
+## Selected filters
+
+{% if equals($prog_lang, "javascript") %}
+The selected language is JavaScript.
+{% /if %}
+
+{% if equals($prog_lang, "python") %}
+The selected language is Python.
+{% /if %}
+
+{% if equals($prog_lang, "ruby") %}
+The selected language is Ruby.
+{% /if %}
+
+{% if equals($prog_lang, "go") %}
+The selected language is Go.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}

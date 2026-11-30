@@ -1,0 +1,45 @@
+---
+title: "Cdocs syntax: Multiple filters"
+description: "Test page for a Cdocs page with two independent filters."
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: dd_e2e_backend_prog_lang_options
+  - trait_id: database
+    option_group_id: dd_e2e_database_options
+---
+
+This page has two filters that don't depend on each other. Changing one keeps the other's value.
+
+## Selected filters
+
+{% if equals($prog_lang, "javascript") %}
+The selected language is JavaScript.
+{% /if %}
+
+{% if equals($prog_lang, "python") %}
+The selected language is Python.
+{% /if %}
+
+{% if equals($prog_lang, "ruby") %}
+The selected language is Ruby.
+{% /if %}
+
+{% if equals($prog_lang, "go") %}
+The selected language is Go.
+{% /if %}
+
+{% if equals($prog_lang, "java") %}
+The selected language is Java.
+{% /if %}
+
+{% if equals($database, "postgres") %}
+The selected database is Postgres.
+{% /if %}
+
+{% if equals($database, "mysql") %}
+The selected database is MySQL.
+{% /if %}
+
+{% if equals($database, "mongo_db") %}
+The selected database is MongoDB.
+{% /if %}

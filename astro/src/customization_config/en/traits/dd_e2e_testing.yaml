@@ -1,0 +1,11 @@
+# Traits used only by the Cdocs syntax test pages in `dd_e2e/cdocs/syntax/`.
+traits:
+  - id: database
+    label: Database
+    type: text
+  - id: package_manager
+    label: Package manager
+    type: text
+  - id: runtime
+    label: Runtime
+    type: text
