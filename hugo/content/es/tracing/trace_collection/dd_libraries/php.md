@@ -40,6 +40,8 @@ Para obtener una lista completa de la compatibilidad de versiones y frameworks d
 
 ## Primeros pasos {#getting-started}
 
+<div class="alert alert-tip">Datadog recomienda <a href="/tracing/trace_collection/single-step-apm/">Single Step Instrumentation</a> (SSI), que instala el SDK de PHP y gestiona su versión desde la configuración de su Datadog Agent, sin realizar cambios en el código de su aplicación. Utilice la configuración manual en esta página si <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI no es compatible con su entorno</a> o si necesita gestionar el SDK en el código de su aplicación.</div>
+
 Antes de comenzar, asegúrese de haber [instalado y configurado el Agent][14].
 
 ### Instale la extensión {#install-the-extension}
@@ -83,7 +85,7 @@ Reinicie PHP (PHP-FPM o el SAPI de Apache) y visite un punto de conexión de su 
 Cuando no especifica `--enable-appsec`, la extensión AppSec se carga brevemente al inicio y no está habilitada de forma predeterminada. Se cortocircuita inmediatamente, lo que causa una sobrecarga de rendimiento insignificante.
 
 <div class="alert alert-info">
-Puede tomar unos minutos antes de que las trazas aparezcan en la interfaz de usuario. Si las trazas aún no aparecen después de unos minutos, cree una incidencia <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info">.<code>phpinfo()</code></a> página desde el equipo servidor y desplácese hacia abajo hasta la <code>ddtrace</code>. Las verificaciones de diagnóstico fallidas aparecen en esta sección para ayudar a identificar cualquier problema.
+Puede tomar unos minutos antes de que las trazas aparezcan en la interfaz de usuario. Si las trazas aún no aparecen después de unos minutos, cree una incidencia <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info">.<code>phpinfo()</code></a> página desde la máquina del servidor y desplácese hacia abajo hasta la <code>ddtrace</code>. Las verificaciones de diagnóstico fallidas aparecen en esta sección para ayudar a identificar cualquier problema.
 </div>
 
 <div class="alert alert-danger">
