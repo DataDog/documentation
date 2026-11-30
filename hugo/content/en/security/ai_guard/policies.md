@@ -152,14 +152,12 @@ There are two kinds of custom rules:
 
 ### Content moderation
 
-Content moderation screens user prompts and assistant responses without tool calls for harmful content across 16 built-in categories, such as hate, violence, self-harm, and fraud.
+Content moderation screens user prompts and assistant responses without tool calls for harmful content across a series of built-in categories, such as hate, violence, self-harm, and fraud.
 
 Content moderation is off by default. When you enable content moderation in a policy:
 
 - With no blocking categories selected, AI Guard detects and reports harmful categories on the AI Guard span without blocking requests.
 - With one or more blocking categories selected, AI Guard returns `DENY` with blocking enabled when a message matches a selected category at its blocking threshold.
-
-Content moderation evaluates only the last message in each evaluation call. Overriding content moderation in a custom policy replaces the parent policy's content moderation setting as a whole rather than merging category lists.
 
 For the full list of categories, evaluation behavior, and span attributes, see [Content Moderation][9].
 

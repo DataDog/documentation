@@ -65,7 +65,10 @@ Each evaluation takes up to two passes:
 
 Images skip the classifier and always go to the second pass, so image evaluation has higher latency than text evaluation.
 
-Custom rules, sensitive data scanning, and content moderation work differently. Custom rules flag messages that match a keyword or regular expression. Sensitive data scanning uses Sensitive Data Scanner rules to find personally identifiable information and secrets. Content moderation uses a dedicated classifier to detect and optionally block harmful content across 16 categories in user prompts and assistant responses. See [Content Moderation][18].
+Custom rules, sensitive data scanning, and content moderation work differently:
+- Custom rules flag messages that match a keyword or regular expression.
+- Sensitive data scanning uses Sensitive Data Scanner rules to find personally identifiable information and secrets.
+- Content moderation uses a dedicated classifier to detect and optionally block harmful content in user prompts and assistant responses. For more information, see [Content Moderation][18].
 
 ### Key concepts: Traces, spans, and signals
 
