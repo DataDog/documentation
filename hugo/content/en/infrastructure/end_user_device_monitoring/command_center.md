@@ -94,7 +94,7 @@ Command Center detects a set of issue types, and Datadog continues to add more. 
 
 ### You can't see Command Center or the End User Devices project
 
-Make sure your role has the **End User Devices Read**, **Work Items Read**, and **Work Items Write** permissions. For details, see [Permissions][6]. If you have the right permissions and still cannot see Command Center, confirm that your organization has access to the Preview.
+Make sure your role has the **End User Devices Read**, **Work Items Read**, and **Work Items Write** permissions. For details, see [Permissions][6]. If you have the right permissions and still can't see Command Center, confirm that your organization has access to the Preview.
 
 ## Further reading
 
