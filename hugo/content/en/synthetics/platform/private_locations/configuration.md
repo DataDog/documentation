@@ -17,7 +17,7 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">From worker version 1.76.0, private locations block reserved IP ranges and critical infrastructure by default. This default also applies to private locations whose configuration files omit <code>enableDefaultBlockedIpRanges</code>. A configuration file that sets <code>enableDefaultBlockedIpRanges</code> to <code>false</code> keeps that value. After you upgrade, tests that target private or reserved addresses fail until you add those addresses to <code>allowedIPRanges</code>. To review and restrict access, see <a href="/synthetics/platform/private_locations/network_security">Private Location Network Security Hardening</a>.</div>
+<div class="alert alert-warning">In worker version 1.76.0 and later, private locations block requests to reserved IP ranges and critical infrastructure by default. This default also applies to private locations whose configuration files omit <code>enableDefaultBlockedIpRanges</code>. A configuration file that sets <code>enableDefaultBlockedIpRanges</code> to <code>false</code> keeps that value. After you upgrade, tests that target private or reserved addresses fail until you add those addresses to <code>allowedIPRanges</code>. To review and restrict access, see <a href="/synthetics/platform/private_locations/network_security">Private Location Network Security Hardening</a>.</div>
 
 Synthetic private locations come with a set of options you can configure to match your environment requirements. All options for the [private location worker][1] can be found by running the `help` command:
 
@@ -152,13 +152,13 @@ Maximum duration for API test execution, in milliseconds. Default is one minute 
 
 ### Network security configuration
 
-A private location can reach any network address that its host can reach, unless its configuration restricts egress. By default, the worker blocks reserved and private IP ranges (`enableDefaultBlockedIpRanges` is `true`). This default applies from worker version 1.76.0; earlier versions default to `false`. Restrict egress with the following options:
+A private location can reach any network address that its host can reach, unless its configuration restricts egress. By default, the worker blocks reserved and private IP ranges (`enableDefaultBlockedIpRanges` is `true`). This default applies in worker version 1.76.0 and later; earlier versions default to `false`. Restrict egress with the following options:
 
 `allowedIPRanges`, `blockedIPRanges`, `enableDefaultBlockedIpRanges`, `allowedDomainNames`, `blockedDomainNames`
 
 Datadog recommends that you keep `enableDefaultBlockedIpRanges` set to `true` and allow only the addresses that your tests need. For recommended settings and examples, see [Private Location Network Security Hardening][6].
 
-From worker version 1.76.0, the worker also blocks requests to critical infrastructure, such as Vault, the Kubernetes API, and Docker Engine. This block takes precedence over `allowedIPRanges` and `allowedDomainNames`. To let tests reach these services, set `allowCriticalInfraRequests` to `true`. For details, see [Critical infrastructure blocking][7].
+In worker version 1.76.0 and later, the worker also blocks requests to critical infrastructure, such as Vault, the Kubernetes API, and Docker Engine. This block takes precedence over `allowedIPRanges` and `allowedDomainNames`. To let tests reach these services, set `allowCriticalInfraRequests` to `true`. For details, see [Critical infrastructure blocking][7].
 
 ## All configuration options
 
@@ -271,7 +271,7 @@ Retry any error in API tests
 `--allowCriticalInfraRequests`
 : **Type**: Boolean <br>
 **Default**: `false`<br>
-Allow tests to send requests to critical infrastructure: Vault, Consul, Nomad, the Kubernetes API, kubelet, etcd, and Docker Engine. From worker version 1.76.0, private locations block these requests by default. The block takes precedence over `--allowedIPRanges` and `--allowedDomainNames`. See [Critical infrastructure blocking][7].
+Allow tests to send requests to critical infrastructure: Vault, Consul, Nomad, the Kubernetes API, kubelet, etcd, and Docker Engine. In worker version 1.76.0 and later, private locations block these requests by default. The block takes precedence over `--allowedIPRanges` and `--allowedDomainNames`. See [Critical infrastructure blocking][7].
 
 `--allowedIPRanges`
 : **Type**: Array of Strings <br>
@@ -285,7 +285,7 @@ Block access to specific IPs and/or CIDR in addition, or not, to the IP ranges b
 
 `--enableDefaultBlockedIpRanges`
 : **Type**: Boolean <br>
-**Default**: `true` (from worker version 1.76.0; `false` in earlier versions)<br>
+**Default**: `true` (in worker version 1.76.0 and later; `false` in earlier versions)<br>
 Prevent users from creating Synthetic tests on endpoints that are using reserved IP ranges (IANA [IPv4][4] and [IPv6][5] Special-Purpose Address Registries), except for those explicitly set with the `--allowedIPRanges` or `--allowedDomainNames` parameters. See [Private Location Network Security Hardening][6].
 
 `--allowedDomainNames`

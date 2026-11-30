@@ -12,7 +12,14 @@ further_reading:
 
 ## Overview
 
-A private location worker can reach any endpoint that its underlying host can reach, unless its configuration restricts outbound (egress) network access. By default, the worker blocks reserved and private IP ranges (`enableDefaultBlockedIpRanges` is `true`). This default applies from worker version 1.76.0, including for a private location whose configuration omits the setting. A private location that sets `enableDefaultBlockedIpRanges` to `false` keeps that value and does not restrict egress. Worker versions earlier than 1.76.0 default to `false`. Without restrictions, any user who can create a test on the private location can point that test at any reachable address.
+A private location worker can reach any endpoint that its underlying host can reach, unless its configuration restricts outbound (egress) network access. Without restrictions, any user who can create a test on the private location can point that test at any reachable address.
+
+The `enableDefaultBlockedIpRanges` option blocks reserved and private IP ranges. Its default depends on the worker version:
+
+- **1.76.0 and later**: `true` (default), including when the configuration file doesn't set the option.
+- **Earlier than 1.76.0**: `false`.
+
+If your configuration file sets `enableDefaultBlockedIpRanges` to `false`, the worker keeps that value after an upgrade and doesn't block these ranges.
 
 To reduce this risk:
 
@@ -28,7 +35,7 @@ The worker supports five options to control which addresses and hostnames tests 
 
 | Option | Type | Default | Effect |
 |--------|------|---------|--------|
-| [`enableDefaultBlockedIpRanges`][1] | Boolean | `true` (from worker version 1.76.0; `false` in earlier versions) | Blocks reserved and private IP ranges (see [Default blocked ranges](#default-blocked-ranges)). |
+| [`enableDefaultBlockedIpRanges`][1] | Boolean | `true` (in worker version 1.76.0 and later; `false` in earlier versions) | Blocks reserved and private IP ranges (see [Default blocked ranges](#default-blocked-ranges)). |
 | [`blockedIPRanges`][1] | Array of strings, per IP family | none | Blocks additional IP addresses or CIDR ranges. |
 | [`allowedIPRanges`][1] | Array of strings, per IP family | none | Allows IP addresses or CIDR ranges that a block list otherwise blocks. |
 | [`blockedDomainNames`][1] | Array of strings | none | Blocks hostnames. Accepts wildcards such as `*.example.com`. |
@@ -57,7 +64,7 @@ It also blocks IPv6 special-purpose ranges, including `::1/128`, `fc00::/7`, `fe
 
 ## Critical infrastructure blocking
 
-From worker version 1.76.0, the worker blocks requests to critical infrastructure by default. This block applies to the following services:
+In worker version 1.76.0 and later, the worker blocks requests to critical infrastructure by default. This block applies to the following services:
 
 - HashiCorp Vault
 - HashiCorp Consul
@@ -88,7 +95,7 @@ To let tests reach these services, set [`allowCriticalInfraRequests`][1] to `tru
 
 Datadog recommends the following configuration:
 
-- Keep `enableDefaultBlockedIpRanges` set to `true`. From worker version 1.76.0, the worker uses `true` when the configuration file omits the setting. For earlier worker versions, set it to `true` in the configuration file.
+- Keep `enableDefaultBlockedIpRanges` set to `true`. In worker version 1.76.0 and later, the worker uses `true` when the configuration file omits the setting. For earlier worker versions, set it to `true` in the configuration file.
 - Keep `allowCriticalInfraRequests` set to `false` unless your tests need to reach the services listed in [Critical infrastructure blocking](#critical-infrastructure-blocking).
 - Add only the ranges that your tests need to `allowedIPRanges`. Use the smallest range possible, and use `/32` (IPv4) or `/128` (IPv6) for single hosts.
 - Use `allowedDomainNames` only for hostnames whose DNS records you control.
