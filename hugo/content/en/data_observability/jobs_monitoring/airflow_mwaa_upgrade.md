@@ -16,7 +16,7 @@ For these Airflow versions, the Apache Airflow constraints files pin older `apac
 To use provider versions that include these fixes, pin the upgraded versions in a constraints file and in `requirements.txt`. Which constraints file you use depends on your Airflow version and your current `requirements.txt`:
 
 - **Airflow 2.7.2 or 2.9.2, with no `--constraint` line in `requirements.txt`**: Download the Apache Airflow constraints file for your version and update the OpenLineage pins in it. MWAA already applies this file when `requirements.txt` doesn't specify one, so your other packages keep the same versions.
-- **Airflow 2.8.1, with no `--constraint` line in `requirements.txt`**: Create a `constraints.txt` file that contains only the OpenLineage pins. MWAA doesn't apply a constraints file on 2.8.1, so this file doesn't change how your other packages resolve. MWAA pins `apache-airflow` to your environment's version during the install, so Airflow itself is not upgraded.
+- **Airflow 2.8.1, with no `--constraint` line in `requirements.txt`**: Create a `constraints.txt` file that contains only the OpenLineage pins. MWAA doesn't apply a constraints file on 2.8.1 (the `requirements_install_*` log shows none, although the AWS documentation says MWAA applies one for Airflow 2.7.2 and later), so this file doesn't change how your other packages resolve. Its `--constraint` line also stops MWAA from applying the Apache Airflow 2.8.1 constraints file, which pins the older provider, if that behavior changes. MWAA pins `apache-airflow` to your environment's version during the install, so Airflow itself is not upgraded.
 - **Any version, with a `--constraint` line in `requirements.txt`**: Update the OpenLineage pins in that constraints file.
 
 <div class="alert alert-warning">Use the constraints file that matches your Airflow version. On 2.7.2 and 2.9.2, a file with only the OpenLineage pins replaces the constraints MWAA applies. Unpinned packages such as <code>pandas</code> and <code>numpy</code> can then upgrade to new major versions. On 2.8.1, the full Apache Airflow constraints file can conflict with your other packages, such as a newer <code>boto3</code>. When pip can't resolve the requirements, MWAA installs none of the packages in <code>requirements.txt</code>, and the environment update still reports success.</div>
@@ -268,5 +268,5 @@ If your team manages package versions through a custom Airflow image, update pac
 [5]: https://docs.aws.amazon.com/mwaa/latest/userguide/mwaa-create-role.html
 [6]: /resources/whl/apache_airflow_providers_openlineage-1.14.0-py3-none-any.whl
 [7]: /resources/whl/apache_airflow_providers_common_compat-1.2.2-py3-none-any.whl
-[8]: /data_observability/jobs_monitoring/airflow/#openlineage-provider-compatibility
+[8]: /data_observability/jobs_monitoring/airflow/#openlineage-provider-version-reference
 [9]: https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/changelog.html
