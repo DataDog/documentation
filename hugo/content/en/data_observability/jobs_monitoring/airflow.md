@@ -195,7 +195,7 @@ To get started, follow the instructions below.
    * Replace `<DD_DATA_OBSERVABILITY_INTAKE>` fully with `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}}.
    * Replace `<DD_API_KEY>` fully with your valid [Datadog API key][5].
    * If your startup script already sets `AIRFLOW__OPENLINEAGE__NAMESPACE`, keep its value. The namespace is part of each job's identity in Datadog, so changing it starts a new job history.
-   * If your startup script sets `AIRFLOW__OPENLINEAGE__TRANSPORT`, or your environment's Airflow configuration options set `openlineage.transport` (for example, from an earlier OpenLineage setup), it takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`. MWAA exports `openlineage.transport` as `AIRFLOW__OPENLINEAGE__TRANSPORT`. Remove it, or set its URL and API key to the Datadog intake and API key for your site.
+   * If your startup script sets `AIRFLOW__OPENLINEAGE__TRANSPORT`, or your environment's Airflow configuration options set `openlineage.transport`, that transport setting takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`. This can happen after an earlier OpenLineage setup. MWAA exports `openlineage.transport` as `AIRFLOW__OPENLINEAGE__TRANSPORT`. Remove the setting, or set its URL and API key to the Datadog intake and API key for your site.
    * If you're using **Airflow v2.7 or v2.8**, also add these two environment variables to the startup script. This fixes an OpenLineage config issue fixed at `apache-airflow-providers-openlineage` v1.7, while Airflow v2.7 and v2.8 use previous versions.
       ```shell
       #!/bin/sh
@@ -206,9 +206,9 @@ To get started, follow the instructions below.
 
    Check official documentation [configuration-openlineage][4] for other supported configurations of `openlineage` provider.
 
-   On most Airflow versions, when `requirements.txt` has no `--constraint` line, MWAA applies the Apache Airflow constraints file for that version, so the unpinned provider installs the version that file pins. Pinning a newer provider in `requirements.txt` alone then fails to install. To use a newer release, follow the constraints pattern in the [MWAA upgrade guide][11].
+   When `requirements.txt` has no `--constraint` line, MWAA applies the Apache Airflow constraints file for your Airflow version (except on 2.8.1). The unpinned provider then installs the version that file pins, so pinning a newer provider in `requirements.txt` alone fails to install. To use a newer release, follow the constraints pattern in the [MWAA upgrade guide][11].
 
-1. Upload your updated `requirements.txt` and [Amazon MWAA startup script][3] to the Amazon S3 bucket configured for your Amazon MWAA environment. Then, in the Amazon MWAA console, edit the environment and select the new object versions of `requirements.txt` and the startup script. If the environment doesn't have a startup script yet, set its S3 path first. Save the changes. The environment update takes 20 to 30 minutes.
+1. Upload your updated `requirements.txt` and [Amazon MWAA startup script][3] to the Amazon S3 bucket configured for your Amazon MWAA environment. Then, in the Amazon MWAA console, edit the environment and select the new object versions of `requirements.txt` and the startup script. If the environment doesn't have a startup script yet, set its S3 path first. Save the changes. The environment update usually takes 20 to 30 minutes.
 
 1. Optionally, set up Log Collection for correlating task logs to DAG run executions in Jobs Monitoring:
    1. Configure Amazon MWAA to [send logs to CloudWatch][9].
@@ -236,9 +236,9 @@ Ensure your Execution role configured for your Amazon MWAA Environment has the r
 
 If DAGs run but no job runs appear in Datadog:
 
-* **Check that `requirements.txt` installed.** MWAA reports an environment update as successful even when pip fails to install `requirements.txt`. In that case, MWAA installs none of the packages in the file, including your own packages. In CloudWatch, open the `requirements_install_*` log stream in your environment's worker (or scheduler) log group, and search for `ERROR` lines, such as a pip `ResolutionImpossible` error. The usual cause is a pin that conflicts with the constraints in use. These are your constraints file or, depending on the Airflow version, constraints that MWAA applies when you don't specify any. To avoid common conflicts on Airflow 2.7.2, 2.8.1, and 2.9.2, see the [MWAA upgrade guide][11].
+* **Check that `requirements.txt` installed.** MWAA reports an environment update as successful even when pip fails to install `requirements.txt`, and then installs none of its packages. In CloudWatch, open the `requirements_install_*` log stream in your environment's worker (or scheduler) log group, and search for `ERROR` lines, such as a pip `ResolutionImpossible` error. For causes and fixes, see [Troubleshooting](/data_observability/jobs_monitoring/airflow_mwaa_upgrade/#troubleshooting) in the MWAA upgrade guide.
 * **Check the intake URL and API key.** If `OPENLINEAGE_URL` points to the wrong Datadog site or the API key is invalid, the intake rejects events with a `401` error. The OpenLineage listener doesn't log this at the default log level, and DAG runs still succeed. Verify that `OPENLINEAGE_URL` is `https://data-obs-intake.`{{< region-param key="dd_site" code="true" >}} and that the API key belongs to the Datadog organization on that site.
-* **Check for an `AIRFLOW__OPENLINEAGE__TRANSPORT` variable.** If your startup script sets it, or your environment's Airflow configuration options set `openlineage.transport`, it takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`.
+* **Check for an `AIRFLOW__OPENLINEAGE__TRANSPORT` variable.** If your startup script sets this variable, or your environment's Airflow configuration options set `openlineage.transport`, that transport setting takes precedence over `OPENLINEAGE_URL` and `OPENLINEAGE_API_KEY`.
 
 Set `OPENLINEAGE_CLIENT_LOGGING` to `DEBUG` in the [Amazon MWAA start script][3] for OpenLineage client and its child modules. This can be useful in troubleshooting during the configuration of `openlineage` provider.
 

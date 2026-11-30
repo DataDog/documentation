@@ -15,11 +15,11 @@ For these Airflow versions, the Apache Airflow constraints files pin older `apac
 
 To use provider versions that include these fixes, pin the upgraded versions in a constraints file and in `requirements.txt`. Which constraints file you use depends on your Airflow version and your current `requirements.txt`:
 
-- **Airflow 2.7.2 or 2.9.2, with no `--constraint` line in `requirements.txt`**: Download the Apache Airflow constraints file for your version and update the OpenLineage pins in it. MWAA already applies this file when `requirements.txt` doesn't specify one, so your other packages keep the same versions.
-- **Airflow 2.8.1, with no `--constraint` line in `requirements.txt`**: Create a `constraints.txt` file that contains only the OpenLineage pins. MWAA doesn't apply a constraints file on 2.8.1 (the `requirements_install_*` log shows none, although the AWS documentation says MWAA applies one for Airflow 2.7.2 and later), so this file doesn't change how your other packages resolve. Its `--constraint` line also stops MWAA from applying the Apache Airflow 2.8.1 constraints file, which pins the older provider, if that behavior changes. MWAA pins `apache-airflow` to your environment's version during the install, so Airflow itself is not upgraded.
+- **Airflow 2.7.2 or 2.9.2, with no `--constraint` line in `requirements.txt`**: Download the Apache Airflow constraints file for your version and update the OpenLineage pins in it.
+- **Airflow 2.8.1, with no `--constraint` line in `requirements.txt`**: Create a `constraints.txt` file that contains only the OpenLineage pins. MWAA doesn't apply the Apache Airflow constraints file on 2.8.1, so this file leaves your other packages unchanged. MWAA pins `apache-airflow` to your environment's version during the install, so Airflow itself is not upgraded.
 - **Any version, with a `--constraint` line in `requirements.txt`**: Update the OpenLineage pins in that constraints file.
 
-<div class="alert alert-warning">Use the constraints file that matches your Airflow version. On 2.7.2 and 2.9.2, a file with only the OpenLineage pins replaces the constraints MWAA applies. Unpinned packages such as <code>pandas</code> and <code>numpy</code> can then upgrade to new major versions. On 2.8.1, the full Apache Airflow constraints file can conflict with your other packages, such as a newer <code>boto3</code>. When pip can't resolve the requirements, MWAA installs none of the packages in <code>requirements.txt</code>, and the environment update still reports success.</div>
+<div class="alert alert-warning">Use the constraints file that matches your Airflow version. A mismatched file can upgrade unpinned packages such as <code>pandas</code> and <code>numpy</code> to new major versions (2.7.2 and 2.9.2), or conflict with your other packages (2.8.1).</div>
 
 For details about MWAA dependency and constraints behavior, see AWS documentation on [Python dependencies][3]. To review provider compatibility and requirements, see [OpenLineage provider documentation][4].
 
@@ -29,11 +29,11 @@ For base setup steps, see [Enable Data Observability: Jobs Monitoring for Apache
 
 If your MWAA environment runs an Airflow version that is not listed in this guide, Datadog recommends using the newest `apache-airflow-providers-openlineage` release that is compatible with your Airflow version. Use the [Airflow OpenLineage provider compatibility table][8] to choose that release, then follow the same constraints pattern:
 
-1. Update the OpenLineage provider pin and any required OpenLineage dependency pins in a constraints file. If `requirements.txt` already references a constraints file, edit that file. Otherwise, download the Apache Airflow constraints file for your Airflow and Python versions and edit it.
+1. Update the OpenLineage provider pin and any required OpenLineage dependency pins in a constraints file. If `requirements.txt` already references a constraints file, edit that file. Otherwise, download the Apache Airflow constraints file for your Airflow and Python versions and edit it. MWAA uses Python 3.11 for Airflow 2.7.2 through 2.10.3, and Python 3.12 for Airflow 2.11 and later, including Airflow 3.
 2. Pin the same versions in `requirements.txt`, and make sure its first line references the constraints file.
 3. Upload both files to your MWAA S3 bucket and update the MWAA environment.
 
-Depending on the Airflow version, MWAA applies the Apache Airflow constraints file for your version when `requirements.txt` doesn't specify a constraints file. Starting from that file keeps your other packages at the versions MWAA installs. MWAA uses Python 3.11 for Airflow 2.7.2 through 2.10.3, and Python 3.12 for Airflow 2.11 and later, including Airflow 3.
+Depending on the Airflow version, MWAA applies the Apache Airflow constraints file for your version when `requirements.txt` doesn't specify a constraints file. Starting from that file keeps your other packages at the versions MWAA installs.
 
 Datadog recommends using the newest compatible provider release available for your Airflow version. Review the [OpenLineage provider changelog][9] before updating, because provider releases can change the minimum supported Airflow version or required dependency versions.
 
@@ -90,7 +90,7 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
    && echo "apache-airflow-providers-common-compat==1.2.2" >> constraints.txt
    ```
 
-   The resulting `constraints.txt` pins these versions.
+   The resulting `constraints.txt` pins these versions:
 
    ```text
    apache-airflow-providers-openlineage==1.14.0
@@ -111,7 +111,10 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
    aws s3 cp constraints.txt "s3://${MWAA_BUCKET}/dags/constraints.txt"
    ```
 
-4. Update `requirements.txt` to reference the patched wheels and constraints. Make the `--constraint` line the first line, replacing any existing `--constraint` line. Replace any existing lines for the packages in the following block with these lines, including version pins for `apache-airflow-providers-openlineage` and `apache-airflow-providers-common-compat`, which the wheel paths replace. Keep your other packages.
+4. Update `requirements.txt` to reference the patched wheels and constraints:
+   - Make the `--constraint` line the first line, replacing any existing `--constraint` line.
+   - Replace any existing lines for the packages in the following block, including the version pins for `apache-airflow-providers-openlineage` and `apache-airflow-providers-common-compat`. The wheel paths replace those pins.
+   - Keep your other packages.
 
    ```text
    --constraint /usr/local/airflow/dags/constraints.txt
@@ -156,7 +159,10 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
    aws s3 cp constraints.txt "s3://${MWAA_BUCKET}/dags/constraints.txt"
    ```
 
-3. Update `requirements.txt` to reference the constraints file and pin the upgraded package versions. Make the `--constraint` line the first line, replacing any existing `--constraint` line. Replace any existing lines for the packages in the following block with these lines, and keep your other packages.
+3. Update `requirements.txt` to reference the constraints file and pin the upgraded package versions:
+   - Make the `--constraint` line the first line, replacing any existing `--constraint` line.
+   - Replace any existing lines for the packages in the following block.
+   - Keep your other packages.
 
    ```text
    --constraint /usr/local/airflow/dags/constraints.txt
@@ -195,7 +201,7 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
    && echo "apache-airflow-providers-common-compat==1.4.0" >> constraints.txt
    ```
 
-   The resulting `constraints.txt` pins these versions. It also sets `sqlparse==0.5.1`, which `apache-airflow-providers-common-sql` 1.21.0 requires.
+   The resulting `constraints.txt` pins these versions. It also sets `sqlparse==0.5.1`, which `apache-airflow-providers-common-sql` 1.21.0 requires:
 
    ```text
    apache-airflow-providers-openlineage==2.2.0
@@ -218,7 +224,10 @@ Airflow 2.7.2 is not compatible with the upstream `apache-airflow-providers-open
    aws s3 cp constraints.txt "s3://${MWAA_BUCKET}/dags/constraints.txt"
    ```
 
-3. Update `requirements.txt` to reference the constraints file and pin the upgraded package versions. Make the `--constraint` line the first line, replacing any existing `--constraint` line. Replace any existing lines for the packages in the following block with these lines, and keep your other packages.
+3. Update `requirements.txt` to reference the constraints file and pin the upgraded package versions:
+   - Make the `--constraint` line the first line, replacing any existing `--constraint` line.
+   - Replace any existing lines for the packages in the following block.
+   - Keep your other packages.
 
    ```text
    --constraint /usr/local/airflow/dags/constraints.txt
