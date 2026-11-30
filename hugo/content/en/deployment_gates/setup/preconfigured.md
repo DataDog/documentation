@@ -34,7 +34,7 @@ Looking to define rules in your deployment configuration? See [Inline Deployment
 
 ### Gates for all environments
 
-A gate for all environments applies the same rules to every environment of a service. Use it when you want one gate per service, instead of one gate per service in each environment.
+You can use a gate to apply same rules to every environment of a service. Use it when you want one gate per service, instead of one gate per service in each environment.
 
 To create it, leave the {{< ui >}}Environment{{< /ui >}} field empty. With the [API][4] or [Terraform][9], set `env` to `*`.
 
