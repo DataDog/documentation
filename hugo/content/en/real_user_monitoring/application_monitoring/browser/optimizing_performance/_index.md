@@ -42,7 +42,7 @@ To optimize your application, ensure you are using:
 
 ## Selecting a vital
 
-Navigate to the [Optimization page][5] at {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Investigate{{< /ui >}} > {{< ui >}}Vitals{{< /ui >}}.
+Navigate to the [Vitals page][5] at {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Investigate{{< /ui >}} > {{< ui >}}Vitals{{< /ui >}}.
 
 {{< img src="real_user_monitoring/browser/optimizing_performance/page-selectors.png" alt="You can check the Optimization page for the top most visited pages or specific pages." style="width:100%;" >}}
 
@@ -135,7 +135,7 @@ You can enable Lighthouse audits from a RUM application or from Synthetic Monito
 
 ### View Lighthouse results
 
-After the test runs, Lighthouse results appear in two places under {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}}: the Optimization page and the [{{< ui >}}Summary{{< /ui >}}][6] page. The Lighthouse panel and table are scoped only by application, view, and time frame. Other page filters, such as browser, country, or team, do not apply.
+After the test runs, Lighthouse results appear in two places under {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}}. You can find them on the Optimization page and on the [{{< ui >}}Summary{{< /ui >}}][6] page. The Lighthouse panel and table are scoped only by application, view, and time frame. Other page filters, such as browser, country, or team, do not apply.
 
 On the **Optimization page**, when a single view is selected, the {{< ui >}}Lighthouse{{< /ui >}} panel shows the view's most recent audit in the selected time frame:
 

@@ -199,7 +199,7 @@ Select an application from the top navigation, or follow the setup instructions 
 
 ## RUM summary
 
-| Browser Summary | Mobile Summary |
+| Browser summary | Mobile summary |
 |---------|---------|
 | {{< img src="real_user_monitoring/performance-summary-browser.png" alt="RUM Summary page for a browser application" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="RUM Summary page for a mobile application" >}} | 
 
