@@ -35,7 +35,7 @@ See [Track Feature Flag Changes][6] for setup and advanced options.
 
 | Change type | Comes from | How to enable |
 | --- | --- | --- |
-| Cloud resource and configuration changes (AWS) | Infrastructure Monitoring | Enable [Resource Collection][12], and optionally cloud provider event forwarding. |
+| Cloud resource and configuration changes (AWS) {{< tooltip text="in Preview" tooltip="This feature is in Preview and limited to a small sample of cloud resource changes." >}} | Infrastructure Monitoring | Enable [Resource Collection][12], and optionally cloud provider event forwarding. |
 | Kubernetes deployment scale events | Kubernetes integration | Enable [Kubernetes audit logging][13]. |
 | CrashLoopBackOff pod crashes | Kubernetes integration | Add a `service` label to your Kubernetes YAML where possible. |
 
