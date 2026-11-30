@@ -19,7 +19,9 @@ The `enableDefaultBlockedIpRanges` option blocks reserved and private IP ranges.
 - **1.76.0 and later**: `true` (default), unless you set the option yourself.
 - **Earlier than 1.76.0**: `false`.
 
-You can set `enableDefaultBlockedIpRanges` in the configuration file, with the `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES` environment variable, or with the `--enableDefaultBlockedIpRanges` command-line option. If you set it to `false` in any of these places, the worker keeps that value after an upgrade and doesn't block these ranges.
+You can set `enableDefaultBlockedIpRanges` in the configuration file, with the `DATADOG_ENABLE_DEFAULT_BLOCKED_IP_RANGES` environment variable, or with the `--enableDefaultBlockedIpRanges` command-line option. If you set it to `false` in any of these places, the new default doesn't apply, and the worker doesn't block these ranges.
+
+**Action required**: If you upgrade to worker version 1.76.0 or later without setting `enableDefaultBlockedIpRanges`, tests that target private or reserved IP addresses fail. To keep these tests passing, add the addresses to `allowedIPRanges`. For tests that target critical infrastructure, see [Critical infrastructure blocking](#critical-infrastructure-blocking).
 
 To reduce this risk:
 
