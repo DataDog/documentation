@@ -91,6 +91,8 @@ Profiling your service to visualize all your stack traces in one place takes jus
 
 ### Deploy to the entire host
 
+The Full-Host Profiler collects CPU profiles from every process on a Kubernetes host, regardless of language or runtime, without instrumenting each application. Use it to profile software that doesn't use Datadog SDKs, such as open source components and third-party binaries. The Full-Host Profiler is in Limited Availability.
+
 {{< card-grid image_width="400" >}}
   {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
