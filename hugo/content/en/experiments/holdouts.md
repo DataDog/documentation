@@ -35,9 +35,9 @@ Attach multiple selective holdouts to an experiment to measure changes at differ
 
 For example, the same experiment can contribute to three separate impact measurements:
 
-- **Organization:** A global holdout measures the combined impact of all eligible released changes across the organization.
-- **Department:** A selective holdout covers experiments from one department.
-- **Team:** Another selective holdout covers experiments from a team within that department.
+- **Organization**: A global holdout measures the combined impact of all eligible released changes across the organization.
+- **Department**: A selective holdout covers experiments from one department.
+- **Team**: Another selective holdout covers experiments from a team within that department.
 
 On the experiment's setup page, add the department and team selective holdouts. The organization's global holdout applies automatically when the experiment is eligible.
 
