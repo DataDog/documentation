@@ -129,7 +129,7 @@ The allow and block lists apply to test traffic. The following table shows which
 
 HTTP tests can send requests through a proxy with the [{{< ui >}}Proxy URL{{< /ui >}}][5] advanced option (`request.proxy.url`). HTTP tests that do not set a {{< ui >}}Proxy URL{{< /ui >}} use the proxy set in [`proxyTestRequests`][4], unless the target matches `proxyTestRequestsBypassList`. For both proxy sources, the worker applies the allow and block lists to the target URL and the proxy URL before the request. With an HTTP or HTTPS proxy, the proxy resolves the target hostname. The domain lists apply to the target hostname. The IP lists apply to the proxy address, not to the address that the proxy resolves for the target.
 
-For a proxy URL that uses an IP address, such as `http://203.0.113.10:3128`, the worker applies the IP lists. The domain lists, including a `*` entry in `blockedDomainNames`, apply to hostnames only. For a `proxyTestRequests` URL that uses an IP address, the IP lists apply from worker version 1.76.0. Earlier versions apply the lists to HTTP and HTTPS `proxyTestRequests` hostnames only, through the DNS lookup.
+For a proxy URL that uses an IP address, such as `http://203.0.113.10:3128`, the worker applies the IP lists. The domain lists, including a `*` entry in `blockedDomainNames`, apply to hostnames only. For a `proxyTestRequests` URL that uses an IP address, the IP lists apply in worker version 1.76.0 and later. Earlier versions apply the lists to HTTP and HTTPS `proxyTestRequests` hostnames only, through the DNS lookup.
 
 If your HTTP or HTTPS proxy is in a default blocked range, such as `10.0.0.0/8`, add its address to `allowedIPRanges` or its hostname to `allowedDomainNames`. Proxied HTTP tests need this entry to connect to the proxy.
 
