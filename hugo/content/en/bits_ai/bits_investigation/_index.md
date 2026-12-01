@@ -24,12 +24,6 @@ cascade:
 
 Bits Investigation is part of [Bits Autonomous Operations][1] and investigates production issues end to end. It iteratively forms hypotheses, gathers relevant telemetry, and uses data-based reasoning to help on-call engineers pinpoint root causes. By reducing manual effort and cognitive load, Bits Investigation makes on-call operations smoother and more efficient.
 
-## Investigation workflow
-
-{{< img src="bits_ai/autonomous_ops_workflow.svg" alt="Bits triages production alerts, investigates issues that need attention, and recommends next steps. A human can approve an action for Bits to run within guardrails, or defer or decline it." style="width:100%;" >}}
-
-In Autonomous Ops, Bits triages production alerts before investigating issues that need attention. It can combine an alert with an existing run, dismiss it, watch for changes, or request human input. Investigations identify a likely cause and supporting evidence, then recommend next steps for review. For the full workflow and remediation options, see [Autonomous Ops workflow](/bits_ai/bits_autonomous_operations/#workflow).
-
 ## Get started
 
 To set up automatic investigations, create a scope in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][2]. Scopes define the resources, monitor alerts, or Slack channels that Bits watches. For instructions, see [Create a scope][3].
