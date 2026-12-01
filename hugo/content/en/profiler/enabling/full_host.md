@@ -18,7 +18,7 @@ Full-Host Profiler is in Limited Availability. Try it free for 14 days, starting
 
 The Full-Host Profiler collects CPU profiles across all processes on a Kubernetes node without modifying or restarting your applications. It runs as a DaemonSet and is built on the [OpenTelemetry eBPF Profiler][1].
 
-### Use cases
+## Use cases
 
 Use the Full-Host Profiler to:
 
@@ -85,7 +85,7 @@ For full precedence details, see [How does the Full-Host Profiler name services?
 
 For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
 
-The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][8].
+The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading debug symbols][8].
 
 ## Security
 
@@ -93,7 +93,7 @@ To profile every process on a node, the Full-Host Profiler needs host-level proc
 
 - **Minimal privileges**: Runs with `hostPID: true`, drops default Linux capabilities, and adds only what is needed for eBPF profiling (no `CAP_SYS_ADMIN`).
 - **Hardened container**: Uses a read-only root filesystem, applies a deny-by-default seccomp profile, and runs as a non-root user in the deployment examples.
-- **Optional AppArmor**: Includes an optional AppArmor profile in the deployment guides to restrict binary execution.
+- **Optional AppArmor**: Provides a profile to restrict binary execution.
 
 For the full list of Linux capabilities, SELinux notes, and network policies, see [What security privileges does the Full-Host Profiler require?][9].
 
@@ -112,8 +112,9 @@ Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTele
 The Datadog Full-Host Profiler distribution packages upstream OpenTelemetry profiling components.
 
 This includes:
+
 - **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
-- **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
+- **Automatic debug symbol upload**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
 - **Hardened container setup**: Ships with non-root support, a seccomp profile, and an optional AppArmor profile. See [Security](#security).
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
