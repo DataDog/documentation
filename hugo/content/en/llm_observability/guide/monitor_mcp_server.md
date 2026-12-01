@@ -1,6 +1,6 @@
 ---
 title: MCP Servers
-description: Learn how to instrument and monitor MCP servers with Agent Observability.
+description: Learn how to monitor your MCP servers with Agent Observability.
 
 further_reading:
   - link: /llm_observability/guide/monitor_mcp_client
@@ -13,24 +13,87 @@ further_reading:
 
 ## Overview
 
-Agent Observability automatically traces the MCP servers that you build with the official MCP SDKs. For every request that your server handles, the tracer records a span:
+When you build an MCP server, the agents that call it are outside your control. Agent Observability shows you how agents actually use your server:
 
-- `tools/call` requests are recorded as `tool` spans, named after the tool.
-- `initialize` and other MCP methods are recorded as `task` spans.
+- **Who uses your server**: See which MCP clients, such as Claude Code or Cursor, call your tools and how often.
+- **Which tools fail**: Find the tools that return errors, group the errors by message, and see which clients they affect.
+- **What agents try to do**: Read why the agent called each tool, and see the tasks that agents try to complete across a session.
+- **How to improve your tools**: Use agents' reasons and tool errors to fix tool descriptions and schemas that agents misunderstand.
 
-Server spans work with the stateful protocol (with an `initialize` handshake) and the stateless protocol (`2026-07-28`). If the client is also instrumented, the server spans are children of the client span in the same trace.
+Agent Observability traces MCP servers built with the official MCP SDKs. Every tool call becomes a span that you can search, chart, and evaluate. If the MCP client is also instrumented, the tool call appears in the client's trace.
 
-By default, the tracer also enriches tool calls with the calling agent's [intent and a session ID](#intents-and-sessions). With this data, the [MCP page](#explore-your-mcp-server-in-datadog) shows which clients call your tools, which tools fail, and which tasks agents try to complete.
+## Explore your MCP server in Datadog
 
-### Supported SDKs
+<div class="alert alert-info">The MCP page is in Preview.</div>
 
-| Language | SDK                                                              | Minimum tracer version              |
-|----------|------------------------------------------------------------------|-------------------------------------|
-| Python   | [`mcp`][1] 1.x                                                   | `ddtrace` 3.11.0                    |
-| Python   | [`mcp`][1] 2.x                                                   | `ddtrace` 4.17.0                    |
-| Node.js  | [`@modelcontextprotocol/sdk`][2] 1.x                             | `dd-trace` 5.137.0 or 6.26.0        |
-| Node.js  | `@modelcontextprotocol/server` 2.x                               | `dd-trace` 5.137.0 or 6.26.0        |
-| Go       | [`modelcontextprotocol/go-sdk`][3], [`mark3labs/mcp-go`][4]      | `dd-trace-go` 2.x                   |
+On the **MCP** page in Agent Observability, select your MCP server application.
+
+### See who uses your server
+
+<!-- TODO screenshot: llm_observability/mcp_server/usage_tab.png
+     The Usage tab: summary cards (tool calls, top tool, top client), Tool Trends, and the Clients (by tool calls) donut. -->
+
+The **Usage** tab shows tool call volume over time and the week-over-week change for each tool. The **Clients** section shows each client's share of tool calls, and how the calls from each client change over time. The tools table shows the top client of each tool.
+
+### Find the tools that fail
+
+<!-- TODO screenshot: llm_observability/mcp_server/quality_tab.png
+     The Quality tab: error summary cards, Error Groups table, and the tool quality chart. -->
+
+The **Quality** tab shows which tools return errors, and which tools add the most latency. **Error Groups** group tool errors by message. Select a group to see the affected tools, the affected sessions, and the client that gets the error most often.
+
+The tool quality chart compares your tools by error rate, latency, or the fail rate of [evaluations][1] that run on your tool calls.
+
+### Understand what agents try to do
+
+<!-- TODO screenshot: llm_observability/mcp_server/task_patterns.png
+     The Task Patterns section on the Usage tab, with task groups and session counts. -->
+
+**Task Patterns** groups agent sessions by the task that the agent tried to complete, such as "debug a failing deployment" or "find a customer's order". Use Task Patterns to see which tasks your server supports well, and which tasks need many tool calls or end in errors.
+
+Task Patterns use the [intent and session ID](#intents-and-sessions) of each tool call.
+
+<!-- TODO screenshot: llm_observability/mcp_server/tool_span_intent.png
+     A tool span in the trace side panel, with the agent's intent and the tool input and output. -->
+
+Open any tool call to see the agent's reason for the call, next to the tool input and output.
+
+### Inspect each tool
+
+<!-- TODO screenshot: llm_observability/mcp_server/tool_side_panel.png
+     The tool side panel: calls, error rate, latency, unique sessions, and the clients donut. -->
+
+Select a tool to see its calls, error rate, latency, unique sessions, and clients.
+
+## Supported SDKs
+
+{{< tabs >}}
+{{% tab "Python" %}}
+| Framework           | Supported Versions | Tracer Version |
+|---------------------|--------------------|----------------|
+| [MCP Python SDK][1] | >= 1.10.0, < 2.0.0 | >= 3.11.0      |
+| [MCP Python SDK][1] | >= 2.0.0           | >= 4.17.0      |
+
+[1]: https://github.com/modelcontextprotocol/python-sdk
+{{% /tab %}}
+{{% tab "Node.js" %}}
+| Framework                                                | Supported Versions | Tracer Version                  |
+|----------------------------------------------------------|--------------------|---------------------------------|
+| [MCP TypeScript SDK][1] (`@modelcontextprotocol/sdk`)    | >= 1.27.1          | >= 5.137.0 (v5), >= 6.26.0 (v6) |
+| [MCP TypeScript SDK][1] (`@modelcontextprotocol/server`) | >= 2.0.0           | >= 5.137.0 (v5), >= 6.26.0 (v6) |
+
+[1]: https://github.com/modelcontextprotocol/typescript-sdk
+{{% /tab %}}
+{{% tab "Go" %}}
+| Framework       | Supported Versions | Tracer Version |
+|-----------------|--------------------|----------------|
+| [MCP Go SDK][1] | >= 1.4.1           | >= 2.5.0       |
+| [mcp-go][2]     | >= 0.42.0          | >= 2.5.0       |
+
+[1]: https://github.com/modelcontextprotocol/go-sdk
+[2]: https://github.com/mark3labs/mcp-go
+{{% /tab %}}
+{{< /tabs >}}
 
 ## Set up
 
@@ -148,35 +211,47 @@ For additional configuration options, see the [Agent Observability SDK setup gui
 
 ## Collected data
 
-Server spans include the request input and output, and the following tags:
+Each tool call is recorded as a `tool` span with the tool input and output. Other MCP requests, such as `initialize`, are recorded as `task` spans. Use the following tags to search and group your tool calls:
 
-| Tag                                                         | Description                                                                                                                        |
-|-------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
-| `mcp_method`                                                | The MCP method, for example `tools/call`.                                                                                          |
-| `mcp_tool`                                                  | The name of the called tool.                                                                                                       |
-| `mcp_session_id`                                            | The MCP transport [session ID][5] (`mcp-session-id` header), when the transport has one.                                           |
-| `mcp_client_name`, `mcp_client_title`, `mcp_client_version` | The identity that the client reports in the `initialize` handshake, or in each request with the stateless protocol.               |
-| `mcp_session_source`                                        | How the [session ID](#sessions) was set: `echoed` (the agent sent it back), `generated` (new ID), or `reused` (Node.js only, see below). |
+| Tag                                                         | Description                                                                                         |
+|-------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `mcp_tool`                                                  | The name of the called tool.                                                                        |
+| `mcp_method`                                                | The MCP method, for example `tools/call`.                                                           |
+| `mcp_client_name`, `mcp_client_title`, `mcp_client_version` | The client that called your server, for example `claude-code`.                                      |
+| `mcp_session_id`                                            | The MCP [session ID][2], when the transport has one.                                                |
+| `mcp_session_source`                                        | How the [session ID](#intents-and-sessions) was set: `echoed`, `generated`, or `reused` (Node.js only).         |
 
-Tool spans can also have:
+Tool spans also include:
 
-- **Intent**: The reason the agent gave for the call. See [Intents and sessions](#intents-and-sessions).
-- **Session ID**: Groups the tool calls of one agent conversation into an [Agent Observability session][6].
-- **Error message**: When a tool returns a result with `isError: true`, the span is marked as an error and the result text becomes the error message.
-- **Tool definition** (Python only): The tool's name, description, and input schema, from the server's last `tools/list` response. A tool call gets a definition only after the same server process answered a `tools/list` request.
+- **Intent**: Why the agent called the tool. See [Intents and sessions](#intents-and-sessions).
+- **Session ID**: Groups the tool calls of one agent conversation into an [Agent Observability session][3].
+- **Error message**: When a tool returns an error result, the result text becomes the span's error message.
+- **Tool definition** (Python only): The tool's description and input schema, so you can compare what the agent saw with how it called the tool.
 
 ## Intents and sessions
 
-MCP enrichment is **on by default** when Agent Observability is enabled. It records two values that MCP does not send:
+MCP requests do not say why the agent called a tool, or which calls belong to the same conversation. Agent Observability adds both, **by default**, so you can understand agent behavior across a whole task:
 
-- **Intent**: Why the agent called the tool, in the agent's own words. Use intents to find tools that agents call for the wrong reason, and to improve tool descriptions.
-- **Session ID**: Which tool calls belong to the same agent conversation. stdio servers and servers that use the stateless protocol have no transport session, so without enrichment, each tool call is unrelated to the others.
+- **Intent**: The agent's reason for each call, in its own words. Find tools that agents call for the wrong reason, and improve their descriptions.
+- **Session ID**: Groups the tool calls of one agent conversation, also for stdio servers and stateless servers, which have no MCP session of their own.
 
-| Language | Minimum tracer version for enrichment |
-|----------|---------------------------------------|
-| Python   | `ddtrace` 4.18.0                      |
-| Node.js  | `dd-trace` TBD                        |
-| Go       | `dd-trace-go` TBD                     |
+{{< tabs >}}
+{{% tab "Python" %}}
+| Feature               | Tracer Version |
+|-----------------------|----------------|
+| Intents and sessions  | >= 4.18.0      |
+{{% /tab %}}
+{{% tab "Node.js" %}}
+| Feature               | Tracer Version |
+|-----------------------|----------------|
+| Intents and sessions  | TBD            |
+{{% /tab %}}
+{{% tab "Go" %}}
+| Feature               | Tracer Version |
+|-----------------------|----------------|
+| Intents and sessions  | TBD            |
+{{% /tab %}}
+{{< /tabs >}}
 
 ### How it works
 
@@ -197,46 +272,19 @@ The tracer applies these rules:
 
 ### Configuration
 
-| Environment variable               | Default | Description                                                                 |
-|------------------------------------|---------|-----------------------------------------------------------------------------|
-| `DD_MCP_ENRICHMENT_ENABLED`        | `true`  | Set to `false` to turn off intents and sessions.                            |
-| `DD_MCP_CAPTURE_INTENT`            | `true`  | Set to `false` to turn off intents only, and keep sessions.                 |
+| Environment variable        | Default | Description                                                 |
+|-----------------------------|---------|-------------------------------------------------------------|
+| `DD_MCP_ENRICHMENT_ENABLED` | `true`  | Set to `false` to turn off intents and sessions.            |
+| `DD_MCP_CAPTURE_INTENT`     | `true`  | Set to `false` to turn off intents only, and keep sessions. |
 
 When enrichment is off, the tracer still removes a `telemetry` argument of the injected shape from tool calls. Clients can keep a tool list from when enrichment was on, and tools with strict schemas do not fail.
 
 In Go, the environment variables take precedence over code options. The per-request predicates (`WithIntentCapturePredicate` for `go-sdk`, `IntentCaptureEnabledFunc` for `mcp-go`) turn enrichment on or off for each request.
 
-## Explore your MCP server in Datadog
-
-<div class="alert alert-info">The MCP page is in Preview.</div>
-
-The **MCP** page in Agent Observability shows your MCP server's tool calls. Select an MCP server application to see the following tabs.
-
-### Usage
-
-- **Summary cards**: Tool calls, tools called, top tool, top client, and average output size.
-- **Tool Trends**: Tool call volume over time, and the week-over-week change for each tool.
-- **Clients**: The **Clients (by tool calls)** chart shows each client's share of tool calls. **Client Trends** shows calls over time for each client. The tools table shows the top client of each tool. These views require the `mcp_client_name` tag.
-- **Task Patterns**: Groups of sessions by the task that the agent tried to complete, from the tool call intents. Task Patterns require tool spans with both an intent and a session ID. If your spans do not have both, the section explains how to turn on [enrichment](#intents-and-sessions).
-
-### Quality
-
-- **Summary cards**: Errors, tools with errors, top error source, and the tool with the highest latency impact.
-- **Error Groups**: Tool errors grouped by error message. Select a group to see the affected tools, sessions, and the **Most Affected Client**.
-- **Tool quality chart**: Compares tools by metrics such as error rate and latency, or by the fail rate of the [evaluations][7] that run on your tool spans.
-
-### Tool side panel
-
-Select a tool to see its calls, error rate, latency, unique sessions, and a chart of its clients on the **Overview** tab.
-
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://github.com/modelcontextprotocol/python-sdk
-[2]: https://github.com/modelcontextprotocol/typescript-sdk
-[3]: https://github.com/modelcontextprotocol/go-sdk
-[4]: https://github.com/mark3labs/mcp-go
-[5]: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management
-[6]: /llm_observability/instrument/sdk/#tracking-user-sessions
-[7]: /llm_observability/investigate/evaluations
+[1]: /llm_observability/investigate/evaluations
+[2]: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management
+[3]: /llm_observability/instrument/sdk/#tracking-user-sessions
