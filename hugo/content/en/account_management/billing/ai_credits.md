@@ -82,9 +82,9 @@ All AI Credits products are enabled by default with the Datadog Standard Role. T
 | [Bits Investigation][3] | Bits Investigations Write |
 | [Bits Code][2] | Bits Code Write |
 | [Bits Agent Builder][4] | Bits Agent Builder Write, Bits Agent Builder Run |
-| [Bits Testing][12] | `synthetics_write` |
+| [Bits Testing][12] | Synthetics Write\* |
 
-**Note**: Removing `synthetics_write` also blocks the user from creating, editing, or deleting Synthetic tests.
+\***Note**: Removing Synthetics Write also blocks the user from creating, editing, or deleting Synthetic tests.
 
 To manage permissions, go to [**Organization Settings > Roles**][7], select a role, and toggle the relevant permission.
 
