@@ -29,26 +29,21 @@ Use the Full-Host Profiler to:
 
 ## Supported environments
 
-The Full-Host Profiler is supported in Kubernetes environments that meet these requirements:
+| Requirement | Supported |
+|---|---|
+| Operating system | Linux |
+| Kernel | 5.10 or later |
+| CPU architecture | `amd64` or `arm64` |
+| Kubernetes workload | Host-level DaemonSet with `hostPID: true` (self-managed Kubernetes, EKS on EC2, GKE Standard, AKS VM node pools) |
+| Kubernetes version | 1.30 or later for standalone OpenTelemetry examples |
 
-| Requirement              | Supported values                          |
-|---------------------------|--------------------------------------------|
-| Operating system          | Linux                                      |
-| Kernel                    | 5.10 or later                              |
-| CPU architecture          | `amd64` or `arm64`                         |
-| Kubernetes workload type  | Host-level DaemonSet with `hostPID: true`  |
-
-Common supported setups include self-managed Kubernetes clusters, Amazon EKS with EC2 nodes, GKE Standard, and AKS VM node pools.
-
-The standalone OpenTelemetry Helm and Operator examples require Kubernetes 1.30 or later.
-
-The Full-Host Profiler does not support direct host or VM installation, Docker without Kubernetes, or serverless runtimes. It also does not support Kubernetes modes that can't run host-level DaemonSets. Examples of these modes include Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
+**Not supported**: Direct host or VM installations, Docker without Kubernetes, serverless runtimes, and Kubernetes modes without host-level DaemonSets (such as EKS on Fargate, GKE Autopilot, and AKS virtual nodes).
 
 ### Supported languages and runtimes
 
-The Full-Host Profiler profiles compiled binaries and managed or interpreted runtimes out of the box, without changing application code, runtime configuration, or compiler flags:
+The Full-Host Profiler profiles compiled binaries and managed or interpreted runtimes out of the box, without code changes or compiler flags:
 
-- **Compiled and native**: C, C++, Rust, Go, and Zig, plus Linux kernel and system libraries. See [Debug symbols](#debug-symbols) for readable function names.
+- **Compiled and native**: C, C++, Rust, Go, and Zig, plus Linux kernel and system libraries (see [Debug symbols](#debug-symbols)).
 - **Managed and interpreted**: JVM (HotSpot), Python, Ruby, PHP, Node.js (V8), .NET, Perl, and Erlang.
 
 ## Deployment
