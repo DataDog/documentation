@@ -38,7 +38,7 @@ You can configure a single gate to apply to every environment of a service. This
 
 To create a gate that applies to all environments of a service, leave the {{< ui >}}Environment{{< /ui >}} field empty. If you are using the [API][4] or [Terraform][9], set `env` to `*`.
 
-When you request an evaluation for the gate, pass the environment you are deploying to. Datadog runs the gate rules for only that environment, and displays the environment on the {{< ui >}}[Evaluations][7]{{< /ui >}} page.
+When you request an evaluation for the gate, pass the environment you are deploying to. Datadog runs the gate rules for only that environment, and displays the environment on the [{{< ui >}}Evaluations{{< /ui >}}][7] page.
 
 You cannot create both a gate for all environments and an environment-specific gate with the same service and identifier. To use both for one service, give them different identifiers.
 
