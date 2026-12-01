@@ -13,14 +13,15 @@ further_reading:
 Full-Host Profiler is in Limited Availability. Try it free for 14 days, starting when the profiler first sends data. To keep using it after the trial ends, contact your Datadog account team.
 {{< /callout >}}
 
-The Full-Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].
+The Full-Host Profiler collects CPU profiles across all processes on a Kubernetes node without modifying or restarting your applications. It runs as a DaemonSet and is built on the [OpenTelemetry eBPF Profiler][1].
 
 ### Use cases
 
-The Full-Host Profiler is valuable for:
+Use the Full-Host Profiler to:
 
-- Profiling software that doesn't use Datadog SDKs, such as open source components and third-party binaries.
-- Analyzing performance across multi-language processes and runtimes.
+- **Get fleet-wide CPU visibility**: Deploy once per cluster to profile every running process, without instrumenting each service individually.
+- **Profile native and third-party workloads**: Profile C, C++, and Rust services, as well as third-party or open source components (such as proxies, databases, or sidecars) that you can't easily instrument.
+- **Debug across runtime boundaries**: Follow CPU usage from managed or interpreted code (such as Python, Java, or Node.js) into native libraries and the Linux kernel.
 
 ## Supported environments
 
@@ -38,6 +39,13 @@ Common supported setups include self-managed Kubernetes clusters, Amazon EKS wit
 The standalone OpenTelemetry Helm and Operator examples require Kubernetes 1.30 or later.
 
 The Full-Host Profiler does not support direct host or VM installation, Docker without Kubernetes, or serverless runtimes. It also does not support Kubernetes modes that can't run host-level DaemonSets. Examples of these modes include Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
+
+### Supported languages and runtimes
+
+The Full-Host Profiler profiles compiled binaries and managed or interpreted runtimes out of the box, without changing application code, runtime configuration, or compiler flags:
+
+- **Compiled and native**: C, C++, Rust, Go, and Zig, plus Linux kernel and system libraries. See [Debug symbols](#debug-symbols) for readable function names.
+- **Managed and interpreted**: JVM (HotSpot), Python, Ruby, PHP, Node.js (V8), .NET, Perl, and Erlang.
 
 ## Deployment
 
