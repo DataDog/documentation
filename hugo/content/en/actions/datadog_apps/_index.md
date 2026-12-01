@@ -198,7 +198,7 @@ Use the `DatadogVisualization` component from [`@datadog/apps-frontend`][25] to 
 
 Apps scaffolded from the default template include the required packages and DRUIDS setup. If you add charts to an existing app, check that it has:
 
-- [`@datadog/apps-frontend`][25] version 0.0.12 or later, with [`@datadog/action-catalog`][10] installed alongside it.
+- [`@datadog/apps-frontend`][25] version 0.0.13 or later, with [`@datadog/action-catalog`][10] installed alongside it.
 - [`@datadog/vite-plugin`][9] version 3.4.0 or later. With older versions, charts display an error instead of data.
 - The [DRUIDS][23] stylesheet and environment. Import `@datadog/druids/styles.css` once in your app's entry file, and render charts inside `DruidsEnvironmentWithThemeInput` from `@datadog/apps-frontend/druids/react`.
 - A Content Security Policy that allows scripts and styles from `https://static.datadoghq.com`, if your app sets one. The chart renderer loads from this domain at runtime.
@@ -230,13 +230,15 @@ Definitions use the public widget format, so you can reuse widget JSON from an e
 
 Charts query data through Datadog's public query actions, so they support:
 
-- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][29] and [query value][30] widgets.
+- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][29], [query value][30], top list, change, table, treemap, sunburst, scatterplot, and geomap widgets.
 - Queries on the `metrics` and `cloud_cost` data sources, and on `logs`, `rum`, and `dora` events.
 
 A widget that needs any other data, such as APM spans or security signals, displays an error in the chart. The following limitations also apply:
 
 - Scalar queries support sorting by a single formula. Sorting a query table by a group column is not supported.
 - The `minimum_interval` parameter and heatmap pushdown parameters are not supported. For these requests, Datadog selects the rollup interval.
+
+Charts run queries with your app's execution identity: the viewing user's permissions by default, or the app's configured **Run as** identity. Charts don't require a connection. If the identity lacks permission to read the queried data, such as `logs_read_data`, the chart displays a permission error.
 
 #### Time frame
 
