@@ -8,7 +8,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Limited Availability" >}}
-Full-Host Profiler is in Limited Availability. To try it, start a free trial from <a href="/account_management/plan_and_usage/#trial-management">Trial Management</a>. To keep using it after the trial ends, contact your Datadog account team.
+Full-Host Profiler is in Limited Availability. Try it free for 14 days, starting when the profiler first sends data. To keep using it after the trial ends, contact your Datadog account team.
 {{< /callout >}}
 
 Before you continue, review the [supported environments][1] for the Full-Host Profiler.

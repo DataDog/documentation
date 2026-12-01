@@ -10,7 +10,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Limited Availability" >}}
-Full-Host Profiler is in Limited Availability. Start a free trial today, and contact your Datadog account team to continue using it after your trial.
+Full-Host Profiler is in Limited Availability. Try it free for 14 days, starting when the profiler first sends data. To keep using it after the trial ends, contact your Datadog account team.
 {{< /callout >}}
 
 The Full-Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].
