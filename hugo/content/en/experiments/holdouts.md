@@ -165,7 +165,7 @@ An **exposure record** identifies the experience served to a subject.
 
 For the primary analysis, an exposure qualifies when treatment and control can first give a subject different experiences. Counting subjects before that point includes people whose outcomes the change could not yet affect. This can dilute the measured effect and make a difference harder to detect.
 
-For the primary analysis, an exposure qualifies after an experiment included in the holdout ships a non-control variant. A subject's first interaction with the affected component then qualifies as a holdout exposure. Datadog records this exposure for both groups. The shipped-changes group receives the change, while the control group receives control.
+An exposure qualifies for the primary analysis when its associated experiment has concluded and shipped a non-control variant. A subject's first interaction with the affected component then qualifies as a holdout exposure. Datadog records this exposure for both groups. The shipped-changes group receives the change, while the control group receives control.
 
 For example, a holdout includes an experiment that changes checkout. A subject can open checkout while the experiment is still running. Both holdout groups receive the old checkout, so that exposure does not qualify for the primary analysis. After the new checkout rolls out, the subject's next checkout exposure qualifies. The holdout groups can receive different experiences.
 
@@ -173,10 +173,10 @@ For example, a holdout includes an experiment that changes checkout. A subject c
 
 Datadog still logs holdout exposures for running experiments. These records help confirm that data is flowing and support early checks for assignment or logging problems.
 
-The exposure property `holdout.should_include_in_holdout_analysis` distinguishes these records:
+The exposure property `holdout.should_include_in_holdout_analysis` is set for each exposure based on the associated experiment's state at that time:
 
-- **`false`**: The experiment included in the holdout has not shipped a non-control variant. Both groups receive control.
-- **`true`**: A non-control variant has shipped. The groups can receive different experiences. This value applies to both groups, including subjects who remain on control.
+- **`true`**: The associated experiment had concluded and shipped a non-control variant. This value applies to both groups, including subjects who remain on control.
+- **`false`**: The associated experiment did not meet these conditions when the exposure occurred. Both groups received its control experience.
 
 The preliminary analysis uses all holdout exposures during inclusion, including those marked `false`.
 
@@ -246,7 +246,7 @@ Keep the standard exposure mappings and enable {{< ui >}}Add holdouts{{< /ui >}}
 | --- | --- | --- |
 | Holdout key column | `holdout_key` | The holdout key recorded in the exposure events. |
 | Holdout assignment group column | `holdout_assignment_group` | `status_quo` or `all_shipped`. Convert your system's group names to these values in the query if needed. |
-| Include in holdout analysis column | `should_include_in_holdout_analysis` | Required for Datadog Feature Flags. A Boolean value: `true` after an experiment included in the holdout ships a non-control variant; `false` before that point. Apply the same rule to both groups. |
+| Include in holdout analysis column | `should_include_in_holdout_analysis` | Required for Datadog Feature Flags. A Boolean value: `true` if the exposure was associated with a concluded experiment that shipped a non-control variant; `false` otherwise. Apply the same rule to both groups. |
 | Allocation key column | `allocation_key` | Required for Datadog Feature Flags. The allocation key from the exposure event. |
 
 Datadog uses the holdout key and assignment group to identify the exposure records for each holdout group.
