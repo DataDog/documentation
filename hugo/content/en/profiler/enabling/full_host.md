@@ -22,10 +22,10 @@ The Full-Host Profiler collects CPU profiles across all processes on a Kubernete
 
 Use the Full-Host Profiler to:
 
-- **Get fleet-wide CPU visibility**: Deploy once per cluster to profile every running process, without instrumenting each service individually.
-- **Profile native and third-party workloads**: Profile C, C++, and Rust services, as well as third-party or open source components (such as proxies, databases, or sidecars) that you can't easily instrument.
-- **Debug across runtime boundaries**: Follow CPU usage from managed or interpreted code (such as Python, Java, or Node.js) into native libraries and the Linux kernel.
-- **Use OpenTelemetry-based profiling**: Collect and export profiles over OTLP, either alongside an existing Datadog Agent or standalone with the OpenTelemetry Helm chart or Operator.
+- **Get fleet-wide CPU visibility**: Profile every process across a cluster without instrumenting each service.
+- **Profile native and third-party workloads**: Profile C, C++, and Rust services, plus third-party or open source components like proxies and databases.
+- **Debug across runtime boundaries**: Follow CPU usage from Python, Java, or Node.js into native libraries and the kernel.
+- **Use OpenTelemetry-based profiling**: Export profiles over OTLP alongside the Datadog Agent or standalone with OpenTelemetry Helm or Operator.
 
 ## Supported environments
 
