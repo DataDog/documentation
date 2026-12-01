@@ -35,7 +35,7 @@ Before you begin, make sure you have:
 
 PostgreSQL metadata reaches Data Observability only after you turn on the integration for your organization.
 
-1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][15] and expand the {{< ui >}}PostgreSQL{{< /ui >}} row.
+1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] and expand the {{< ui >}}PostgreSQL{{< /ui >}} row.
 2. Turn on {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}.
 
 Turning the toggle off stops new PostgreSQL metadata from reaching Data Observability. Data already collected is not deleted.
