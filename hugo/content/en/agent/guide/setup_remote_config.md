@@ -56,7 +56,9 @@ To remotely upgrade or configure Agents on Linux or Windows VMs, enable Remote C
 
 Starting with Agent version 7.73.0, `remote_updates` defaults to `true`. On earlier supported versions, explicitly set it to `true`.
 
-Agents that report to US1-FED or US2-FED, or run in FIPS mode, require explicit Remote Configuration enablement. Set `remote_configuration.enabled` to `true` using the following steps. Enabling `remote_updates` alone does not enable Remote Configuration.
+Agents that report to US1-FED or US2-FED, or run in [FIPS mode][17], require explicit Remote Configuration enablement. Set `remote_configuration.enabled` to `true` using the following steps. Enabling `remote_updates` alone does not enable Remote Configuration.
+
+**Note**: Running the Agent in FIPS mode requires a FIPS-compliant operating system and host file system storage. Deploy the Agent in a FIPS-compliant region and Datadog environment (US1-FED or US2-FED). For platform-specific requirements, see [FIPS Compliance][17].
 
 1. Enable Remote Configuration for your organization and [on the Agent's API key](#enable-remote-configuration-on-the-api-key).
 1. In the Agent's [configuration file][16], enable the following settings. `remote_updates` is a top-level setting:
@@ -184,6 +186,7 @@ To authenticate and authorize the Agent to receive configuration, enable Remote 
 [13]: /agent/fleet_automation/configure_agents/
 [14]: /agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 [16]: /agent/configuration/agent-configuration-files/#main-configuration-file
+[17]: /agent/configuration/fips-compliance/#compliance-guidelines
 
 ## Further reading
 
