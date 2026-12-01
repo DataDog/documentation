@@ -221,7 +221,7 @@ First, [configure the Databricks integration][14] with an account and [grant it 
 
 To limit data transfer and query costs, use a [view][23] that selects only the rows and columns you need. For expensive queries, consider a materialized view or precomputed table.
 
-After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}}, {{< ui >}}Databricks Table Name{{< /ui >}}, and {{< ui >}}Primary Key{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name cannot be changed.
+After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}} and {{< ui >}}Databricks Table Name{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name and primary key cannot be changed.
 
 #### Troubleshooting {#databricks-troubleshooting}
 
