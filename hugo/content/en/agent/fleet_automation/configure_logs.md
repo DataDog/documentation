@@ -26,13 +26,7 @@ Use [Fleet Automation][2] to manage [custom log collection][4] settings on your 
 
 ## Prerequisites
 
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-info">
-On US1-FED and US2-FED, Remote Configuration is not enabled by default. Enable it for your organization, for the API key your Agents use, and on each target Agent (<code>remote_configuration.enabled: true</code>). See <a href="/agent/guide/setup_remote_config/#enable-remote-agent-management">Remote Configuration for Fleet Automation</a>.
-</div>
-{{< /site-region >}}
-
-- [Remote Configuration][1] enabled for your organization and for the API key your Agents use. Both are enabled by default on most sites.
+- [Remote Configuration][1] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
 - Agent version 7.76 or later. To upgrade your Agents, see [Upgrade Agents][5].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
 - Log collection enabled on the target Agents (`logs_enabled: true` in `datadog.yaml`). Fleet Automation deploys the configuration file either way, but the Agent does not start collecting logs until log collection is enabled. See [Host Agent Log Collection][8].
