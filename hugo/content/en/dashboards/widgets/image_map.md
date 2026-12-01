@@ -59,7 +59,11 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 
 ### Place points on the image
 
-After you define a query, the editor lists one point for each result group. The list sorts points into tabs, such as {{< ui >}}Placed{{< /ui >}} and {{< ui >}}Not placed{{< /ui >}}.
+After you define a query, the editor lists one point for each result group. The list sorts points into three tabs:
+
+- {{< ui >}}Placed{{< /ui >}}: Points that are on the image.
+- {{< ui >}}Not placed{{< /ui >}}: Points that aren't on the image yet. These points don't appear on the widget.
+- {{< ui >}}Unresolved{{< /ui >}}: Points whose underlying data has changed since they were placed.
 
 To place points on the image:
 
@@ -67,8 +71,6 @@ To place points on the image:
 2. Drag the point onto the image at the entity's location, such as the device's position on a floor plan.
 3. Repeat for each point that you want to show.
 4. To move a point that is already placed, drag it to a new position on the image.
-
-**Note**: Points in the {{< ui >}}Not placed{{< /ui >}} list don't appear on the widget.
 
 ### Options
 
