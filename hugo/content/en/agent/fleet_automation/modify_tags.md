@@ -11,9 +11,15 @@ further_reading:
 
 ## Prerequisites
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-info">
+On US1-FED and US2-FED, Remote Configuration is not enabled by default. Enable it for your organization, for the API key your Agents use, and on each target Agent (<code>remote_configuration.enabled: true</code>). See <a href="/agent/guide/setup_remote_config/#enable-remote-agent-management">Remote Configuration for Fleet Automation</a>.
+</div>
+{{< /site-region >}}
+
 - Agent version 7.82 or later. To upgrade your Agents, see [Upgrade Agents][4].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
-- [Remote Configuration][3] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- [Remote Configuration][3] enabled for your organization and for the API key your Agents use. Both are enabled by default on most sites.
 
 ## Modify tags across multiple Agents
 
