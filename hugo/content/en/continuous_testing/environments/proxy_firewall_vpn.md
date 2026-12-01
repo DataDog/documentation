@@ -90,8 +90,6 @@ Entries follow these matching rules:
 
 Each entry must be a host name, a `*.` wildcard, or an IP address. URLs such as `https://example.com`, paths, and a `*` anywhere other than the `*.` prefix are invalid, and `datadog-ci` exits with an `INVALID_CONFIG` error before it runs any test.
 
-Browser tests also load resources such as scripts, fonts, and images through the tunnel. Add the hosts that serve these resources to the list so that the tunnel allows them.
-
 For example, to allow a local application and the hosts of an internal staging environment, add the following to your global configuration file:
 
 ```json
