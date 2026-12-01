@@ -69,7 +69,7 @@ Select your product for step-by-step instructions:
    Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
 1. Set up the report as described in [Set up the report](#set-up-the-report).
 
-[1]: https://app.datadoghq.com/security/code-security
+[1]: https://app.datadoghq.com/security/code-security/summary
 
 {{% /tab %}}
 {{% tab "App and API Protection" %}}
@@ -91,10 +91,10 @@ Select your product for step-by-step instructions:
 
 Open the dashboard and use either path:
 
-- Click {{< ui >}}Configure{{< /ui >}}, then select {{< ui >}}Schedule a report{{< /ui >}}. If the dashboard already has reports, this item reads {{< ui >}}Manage reports{{< /ui >}}. From there, you can add a report or edit existing ones.
+- Click {{< ui >}}Configure{{< /ui >}}, then select {{< ui >}}Schedule a report{{< /ui >}}. If the dashboard already has reports, this item reads {{< ui >}}Manage reports{{< /ui >}}, followed by the number of reports.
 - Click {{< ui >}}Share{{< /ui >}}, then select {{< ui >}}Schedule report{{< /ui >}}.
 
-Both paths open the {{< ui >}}Schedule Report{{< /ui >}} dialog.
+Both paths open the {{< ui >}}Schedule Report{{< /ui >}} dialog. If the dashboard already has reports, {{< ui >}}Manage reports{{< /ui >}} lists them first. From there, add a new report or select one to edit.
 
 ### Set up the report
 
@@ -110,7 +110,7 @@ For more details on each setting, see [Scheduled Reports][2].
 
 ### Manage your reports
 
-To review, pause, edit, or delete the reports on a dashboard, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, and select {{< ui >}}Manage reports{{< /ui >}}. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
+To review, pause, edit, or delete the reports on a dashboard, open the dashboard and click {{< ui >}}Configure{{< /ui >}}. Then select {{< ui >}}Manage reports{{< /ui >}}, which shows the number of reports. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
 
 ## Build your own dashboard with Bits AI
 
@@ -121,7 +121,7 @@ To report on data that the out-of-the-box dashboards don't cover, build your own
    - `Build me a dashboard that shows open critical vulnerabilities by service and by team`
 1. Review the dashboard that Bits AI creates, and edit its widgets as needed. Reports don't support some widget types, such as iframe and image widgets. For the full list, see [Unsupported widget types][9].
 1. Save the dashboard if prompted.
-1. On the dashboard, click {{< ui >}}Configure{{< /ui >}}, then select {{< ui >}}Schedule a report{{< /ui >}}. Then follow the steps in [Set up the report](#set-up-the-report).
+1. On the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Schedule a report{{< /ui >}}, and follow the steps in [Set up the report](#set-up-the-report).
 
 ## Further reading
 
