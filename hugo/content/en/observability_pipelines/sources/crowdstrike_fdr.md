@@ -37,7 +37,7 @@ An FDR feed stores data in either a CrowdStrike hosted storage bucket or an S3 b
 | If FDR stores data in          | Use this Observability Pipelines source | Source authenticates with           |
 |-----------------------------------|-----------------------------------------|-------------------------------------|
 | Your own bucket                   | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
-| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | Feed client ID and secret           |
+| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret           |
 
 The rest of this page covers the CrowdStrike hosted storage bucket. For a customer-owned bucket, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
 
