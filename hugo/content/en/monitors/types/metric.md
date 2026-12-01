@@ -31,7 +31,7 @@ To create a metric monitor in Datadog, navigate to [{{< ui >}}Monitors{{< /ui >}
 {{< tabs >}}
 {{% tab "Threshold" %}}
 
-A threshold alert compares metric values to a static threshold or a relative threshold (Preview). A static threshold is a fixed number. A relative threshold adapts to a historical baseline from the same query.
+A threshold alert compares metric values to a static threshold or a relative threshold. A static threshold is a fixed number. A relative threshold adapts to a historical baseline from the same query.
 
 On each alert evaluation, Datadog calculates the average, minimum, maximum, or sum over the selected period and checks if it is above, below, equal to, or not equal to the threshold. This is for standard alert cases where you know the expected values. The [distribution metric type][1] offers the additional threshold option of calculating percentiles over the selected period.
 
@@ -172,7 +172,7 @@ Trigger when the metric is one of the following:
 
 If the value is between zero and one, a leading zero is required. For example, `0.3`.
 
-For static and relative threshold (Preview) settings, see [Thresholds in monitor configuration][9].
+For static and relative threshold settings, see [Thresholds in monitor configuration][9].
 
 ### Advanced alert conditions
 

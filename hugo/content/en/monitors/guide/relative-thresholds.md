@@ -19,8 +19,8 @@ Relative thresholds are useful for metrics whose normal values vary between serv
 
 A relative threshold compares two values:
 
-- **Current value:** The metric value calculated over the monitor's evaluation window, such as the average over the last 5 minutes.
-- **Historical threshold:** A threshold calculated from historical metric data, optionally multiplied by a factor.
+- **Current value**: The metric value calculated over the monitor's evaluation window, such as the average over the last 5 minutes.
+- **Historical threshold**: A threshold calculated from historical metric data, optionally multiplied by a factor.
 
 For example, configure a monitor to alert when:
 
@@ -36,7 +36,7 @@ The historical threshold is calculated using an aggregation over a longer time w
 
 Relative thresholds support historical windows from 1 week to 6 months.
 
-**Historical thresholds are recalculated daily at midnight UTC.** The calculated threshold remains constant between updates, while the monitor continues evaluating current metric values at its configured evaluation frequency.
+Historical thresholds are recalculated daily at midnight UTC. The calculated threshold remains constant between updates, while the monitor continues evaluating current metric values at its configured evaluation frequency.
 
 Daily recalculation provides a stable baseline that adjusts to longer-term changes without reacting immediately to every short-term fluctuation.
 
@@ -50,7 +50,7 @@ For example, a monitor grouped by `service` might have the following values:
 |---|---:|---:|---:|
 | Service A | 100 ms | `1.5x` | 150 ms |
 | Service B | 400 ms | `1.5x` | 600 ms |
-| Service C | 800 ms | `1.5x` | 1200 ms |
+| Service C | 800 ms | `1.5x` | 1,200 ms |
 
 Each service is evaluated independently against its own threshold.
 
@@ -143,7 +143,7 @@ Relative thresholds support percentile aggregations on [distribution metrics][6]
 
 For a metric variable such as `p95:example.request.duration{env:prod} by {service}`:
 
-- The `p95:` prefix selects the 95th percentile. The percentile rank comes from the metric variable.
+- The `p95:` prefix in the metric variable sets the percentile rank, in this case the 95th percentile.
 - `.rollup("percentile")` calculates that percentile across the distribution data in the window specified by `.last(...)`.
 - `.rollup("avg")` averages the query's timeseries values over that window. With a `p95:` variable, this is the average of the p95 values in the timeseries.
 
@@ -162,7 +162,7 @@ Replace `example.request.duration` with a distribution metric that has percentil
 {{< tabs >}}
 {{% tab "Percentile vs. percentile" %}}
 
-Alert when the p95 request duration over five minutes exceeds `1.5x` the historical weekly p95.
+Alert when the p95 request duration over 5 minutes exceeds `1.5x` the historical weekly p95.
 
 ```json
 {
@@ -188,7 +188,7 @@ Alert when the p95 request duration over five minutes exceeds `1.5x` the histori
 {{% /tab %}}
 {{% tab "Percentile vs. average" %}}
 
-Alert when the p95 request duration over five minutes exceeds `1.5x` the average of the p95 timeseries values over the last week.
+Alert when the p95 request duration over 5 minutes exceeds `1.5x` the average of the p95 timeseries values over the last week.
 
 ```json
 {
@@ -214,7 +214,7 @@ Alert when the p95 request duration over five minutes exceeds `1.5x` the average
 {{% /tab %}}
 {{% tab "Average vs. percentile" %}}
 
-Alert when the average of the p95 request-duration timeseries values over five minutes exceeds `1.5x` the historical weekly p95.
+Alert when the average of the p95 request-duration timeseries values over 5 minutes exceeds `1.5x` the historical weekly p95.
 
 ```json
 {
@@ -256,7 +256,7 @@ Relative thresholds have the following restrictions:
 
 The monitor and historical queries must produce compatible results for comparison. If Datadog cannot calculate a historical threshold for a group, the monitor cannot perform the comparison for that group. For example, a group might have no matching historical data.
 
-When historical data is unavailable, the monitor's [missing-data behavior][3] determines how the absence of an evaluable result is handled.
+When historical data is unavailable, the monitor's [No data settings][3] determine how the absence of an evaluable result is handled.
 
 ## When to use relative thresholds
 
@@ -266,7 +266,7 @@ Use relative thresholds to detect a meaningful change from an established baseli
 
 Monitor metrics such as request latency, processing duration, or queue processing time.
 
-For example, alert when a job's execution time exceeds `1.5x` its historical average. This allows you to detect regressions even if different jobs have different execution times.
+For example, alert when a job's execution time exceeds `1.5x` its historical average. A single grouped monitor detects regressions across jobs with different execution times.
 
 {{% /collapse-content %}}
 
@@ -282,7 +282,7 @@ For example, one service might normally consume 10% CPU while another consumes 6
 
 Monitor metrics where the expected value increases or decreases gradually as a business or service evolves.
 
-For example, alert when the duration of a regularly scheduled data processing job increases significantly compared to its historical average.
+For example, alert when the duration of a regularly scheduled data processing job exceeds `1.5x` its historical average.
 
 Because the threshold adapts over time, you don't need to repeatedly adjust a static threshold as normal operating conditions change.
 
@@ -290,7 +290,7 @@ Because the threshold adapts over time, you don't need to repeatedly adjust a st
 
 ## When not to use relative thresholds
 
-Relative thresholds are not appropriate for every monitoring scenario.
+A relative threshold compares current values to an aggregated historical baseline that updates once a day. This approach works poorly when a metric has a fixed failure point, a baseline near zero, strong recurring patterns, limited history, or an expected range that changes faster than daily. The following sections describe each case and recommend an alternative.
 
 {{% collapse-content title="When there is a known absolute limit" level="h3" expanded=false %}}
 

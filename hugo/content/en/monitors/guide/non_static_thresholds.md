@@ -1,6 +1,6 @@
 ---
 title: How to monitor non-static thresholds
-description: "Monitor variable thresholds using relative thresholds (Preview), seasonal patterns, reference metrics, and composite monitors."
+description: "Monitor variable thresholds using relative thresholds, seasonal patterns, reference metrics, and composite monitors."
 further_reading:
 - link: "/monitors/types/composite/"
   tag: "Documentation"
@@ -29,7 +29,7 @@ Relative thresholds are in Preview for metric monitors.
 
 A relative threshold compares the evaluated value of a metric monitor to a historical baseline from the same query. Datadog calculates a separate threshold for each group, so one monitor can cover resources with different normal values.
 
-For example, alert when the average job duration over five minutes exceeds `1.5x` its average over the last week.
+For example, alert when the average job duration over 5 minutes exceeds `1.5x` its average over the last week.
 
 The current value and historical baseline can use different aggregations. For distribution metrics, compare a percentile to a historical percentile or to a historical average. With a `p95:` metric variable, an `avg` rollup averages the p95 timeseries values. See [Percentile queries in the Relative Thresholds guide][7] for all three comparison examples.
 
