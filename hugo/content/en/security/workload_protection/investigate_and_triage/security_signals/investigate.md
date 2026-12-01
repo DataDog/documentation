@@ -77,6 +77,8 @@ When a correlated signal qualifies:
 
 Correlated signals that don't meet these conditions stay visible for investigation, but don't change the Workload Protection signal's severity. This prevents correlations that aren't evidence of an attack from escalating signals and triggering unnecessary notifications.
 
+To adjust severity based on the criticality of the affected asset instead, see [Dynamic Severity][7].
+
 ## Context
 
 The {{< ui >}}Context{{< /ui >}} tab summarizes the key attributes of the host where the signal was triggered and links to related metrics, processes, and other information to help you assess the affected resource.
@@ -99,3 +101,4 @@ Use Signal JSON when you need to:
 [4]: /api/latest/security-monitoring/
 [5]: /security/workload_protection/detect_and_monitor/threat_intelligence
 [6]: /security/application_security/how-it-works/#attack-attempt-qualification
+[7]: /security/cloud_siem/detect_and_monitor/dynamic_severity/
