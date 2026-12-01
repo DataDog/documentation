@@ -26,7 +26,7 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 - Track the status of each step in a business process or application flow.
 - Show overall system status on a command center or TV dashboard.
 
-{{< img src="dashboards/widgets/image_map/image_map_overview.gif" alt="Image Map widget showing colored status points on a floor plan" style="width:100%;" >}}
+{{< img src="dashboards/widgets/image_map/image_map_overview.mp4" alt="Image Map widget showing colored status points on a floor plan" video=true >}}
 
 ## Setup
 
