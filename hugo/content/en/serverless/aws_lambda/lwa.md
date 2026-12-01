@@ -127,12 +127,13 @@ tracer.use('http', {
 
 **Python**
 
-```python 
-import ddtrace
+Start your application with `ddtrace-run` (for example, `ddtrace-run uvicorn app:app --port 8080`) or `import ddtrace.auto` instead of calling the deprecated `ddtrace.patch_all()`, so that products such as App and API Protection (`DD_APPSEC_ENABLED=true`) initialize properly. Then register a `TraceFilter` to drop readiness checks:
 
-ddtrace.patch_all()
+```python
+import re
 from ddtrace.trace import tracer, TraceFilter
-...
+
+
 class IgnoreEndpointFilter(TraceFilter):
     def __init__(self, pattern, method):
         self.pattern = re.compile(pattern)
@@ -151,7 +152,7 @@ class IgnoreEndpointFilter(TraceFilter):
 
 
 tracer.configure(
-    trace_processors=[IgnoreEndpointFilter(r"http://127.0.0.1:8080/", "GET")]
+    trace_processors=[IgnoreEndpointFilter(r"http://127\.0\.0\.1:8080/$", "GET")]
 )
 ```
 [1]: https://github.com/awslabs/aws-lambda-web-adapter
@@ -176,12 +177,13 @@ tracer.use('http', {
 
 **Python**
 
-```python
-import ddtrace
+Start your application with `ddtrace-run` (for example, `ddtrace-run uvicorn app:app --port 8080`) or `import ddtrace.auto` instead of calling the deprecated `ddtrace.patch_all()`, so that products such as App and API Protection (`DD_APPSEC_ENABLED=true`) initialize properly. Then register a `TraceFilter` to drop readiness checks:
 
-ddtrace.patch_all()
+```python
+import re
 from ddtrace.trace import tracer, TraceFilter
-...
+
+
 class IgnoreEndpointFilter(TraceFilter):
     def __init__(self, pattern, method):
         self.pattern = re.compile(pattern)
@@ -200,9 +202,8 @@ class IgnoreEndpointFilter(TraceFilter):
 
 
 tracer.configure(
-    trace_processors=[IgnoreEndpointFilter(r"http://127.0.0.1:8080/", "GET")]
+    trace_processors=[IgnoreEndpointFilter(r"http://127\.0\.0\.1:8080/$", "GET")]
 )
-
 ```
 [1]: https://github.com/awslabs/aws-lambda-web-adapter
 [2]: https://github.com/awslabs/aws-lambda-web-adapter/tree/main/examples/datadog
