@@ -491,7 +491,7 @@ Leave self-profiling disabled unless Datadog Support asks you to enable it.
 
 ## After deployment
 
-Profiles appear on the [Datadog Profiler][5] page within a few minutes after deployment.
+Profiles appear on the [Datadog Profiler][5] page within a few minutes after deployment. If profiles don't appear, contact [Datadog Support][6].
 
 ## Further reading
 
