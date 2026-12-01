@@ -52,14 +52,30 @@ Each event in the timeline includes contextual details and links to correlated m
 
 ## Severity escalation from correlated signals
 
-Workload Protection can correlate a signal with App and API Protection (AAP) and Cloud SIEM signals. A correlated signal raises the Workload Protection signal's severity only when the correlated signal is evidence of an attack:
+Workload Protection can correlate a signal with App and API Protection (AAP) and Cloud SIEM signals. A correlated signal raises the Workload Protection signal's severity only when the correlated signal is evidence of an attack. The correlated signal must meet all of the conditions for its product:
 
-| Correlated signal | Raises severity when the signal |
-|-------------------|---------------------------------|
-| App and API Protection | Comes from an attack attempt or a vulnerability trigger, isn't [qualified as safe][6], and has a severity of medium or higher. |
-| Cloud SIEM | Comes from a default detection rule that detects an attack, and has a severity of medium or higher. |
+| Correlated signal | Condition | Signal query |
+|-------------------|-----------|--------------|
+| App and API Protection | Is an attack attempt or a vulnerability trigger | `@appsec.category:(vulnerability_trigger OR attack_attempt)` |
+| | Isn't [qualified as safe][6] | `NOT @_dd.appsec.qualifications.conclusion:safe` |
+| | Has a severity of medium or higher | `status:(critical OR high OR medium)` |
+| Cloud SIEM | Comes from a detection rule tagged as an attack | `security:attack` |
+| | Comes from a default detection rule | `@workflow.rule.isDefaultRule:true` |
+| | Has a severity of medium or higher | `status:(critical OR high OR medium)` |
 
-Correlated signals that don't meet these conditions, such as AAP attack attempts qualified as safe or low-severity Cloud SIEM signals, don't change the Workload Protection signal's severity. This prevents correlations that aren't evidence of an attack from escalating signals and triggering unnecessary notifications.
+To see which correlated signals qualify, combine a product's queries in a signal search. For example, for Cloud SIEM:
+
+```text
+security:attack @workflow.rule.isDefaultRule:true status:(critical OR high OR medium)
+```
+
+When a correlated signal qualifies:
+
+- The Workload Protection signal's severity increases by one level, up to a maximum of high. Correlation alone doesn't raise a signal to critical.
+- Multiple qualifying correlated signals raise the severity only once.
+- The severity doesn't decrease automatically if the correlated signal is later closed or marked as a false positive.
+
+Correlated signals that don't meet these conditions stay visible for investigation, but don't change the Workload Protection signal's severity. This prevents correlations that aren't evidence of an attack from escalating signals and triggering unnecessary notifications.
 
 To adjust severity based on the criticality of the affected asset instead, see [Dynamic Severity][7].
 
