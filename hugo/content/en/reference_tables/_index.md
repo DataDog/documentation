@@ -246,6 +246,8 @@ First, [configure the Salesforce integration][17] with an account and [grant it 
    - {{< ui >}}Salesforce Query{{< /ui >}}: The SOQL query to execute, for example, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Select fields directly on the object, such as `Name` or `CustomField__c`. Relationship fields such as `Account.Name` are not supported. To check the query before saving, run it in the [Salesforce Developer Console][19].
 3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
 
+After creation, you can edit {{< ui >}}Salesforce Query{{< /ui >}} and {{< ui >}}Primary Key{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name and Salesforce org cannot be changed.
+
 #### Troubleshooting {#salesforce-troubleshooting}
 
 Allow several minutes for the initial sync to complete.
@@ -276,6 +278,8 @@ First, [configure the ServiceNow integration][18] with an account, then [configu
 3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
 
 Additional fields must use paths supported by the ServiceNow Table API. The column name combines the root table name with the last two parts of the path. For example, `vendor.manufacturer.name` with root table `cmdb_ci_server` creates `cmdb_ci_server_manufacturer_name`.
+
+After creation, you can edit {{< ui >}}Query{{< /ui >}}, {{< ui >}}Primary Key{{< /ui >}}, and {{< ui >}}Additional Fields{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The table name and ServiceNow instance cannot be changed.
 
 #### Troubleshooting {#servicenow-troubleshooting}
 
