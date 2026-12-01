@@ -67,6 +67,10 @@ The analysis phase starts when or after the inclusion phase ends. Subjects remai
 
 The primary analysis uses metric data from the analysis phase to measure the combined effect of the shipped changes.
 
+<a id="run-the-experiments"></a>
+
+Keep the flags and exposure logging active through the analysis end. The control group must keep receiving the original experiences.
+
 After a holdout's analysis ends, traffic previously assigned to that holdout follows the experiment's evaluation rules. For example, if the experiment rolled out variant B to 100% of users, the traffic previously assigned to the holdout receives variant B. Concluding the holdout does not move traffic previously assigned to the holdout into active holdouts later in the experiment's evaluation order.
 
 ## Subject assignment
@@ -151,13 +155,6 @@ Holdout settings follow these rules:
 
 - An eligible global holdout stays first. You cannot remove or reorder it from experiment setup.
 - Add, remove, and reorder selective holdouts while the experiment is a draft. Make these changes before requesting approval to start it.
-
-### Run the experiments
-
-1. Check whether the experiment belongs to a holdout before [starting it][4]. Start experiments for a global holdout during its inclusion period.
-1. Review each experiment's results and select a winner.
-1. Complete the winner's rollout.
-1. Keep the flags and exposure logging active through the analysis end. The control group must keep receiving the original experiences.
 
 ## Exposure criteria
 
@@ -254,7 +251,6 @@ Datadog uses the holdout key and assignment group to identify the exposure recor
 [1]: /experiments/concepts/subject_types/
 [2]: /experiments/statistics/analysis_methods/
 [3]: /experiments/concepts/exposure_sql/
-[4]: /experiments/plan_and_launch_experiments/
 [5]: /experiments/reading_results/
 [6]: /experiments/diagnostics/
 [7]: /experiments/statistics/cuped/
