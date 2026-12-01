@@ -223,7 +223,7 @@ To delete a connection group:
 <br>Do you have questions or feedback? Join the **#workflows** or **#app-builder** channel on the [Datadog Community Slack][11].
 
 [2]: https://app.datadoghq.com/workflow
-[3]: https://app.datadoghq.com/workflow/connections
+[3]: https://app.datadoghq.com/actions/connections
 [6]: /integrations/
 [8]: /actions/workflows/actions/
 [9]: https://app.datadoghq.com/workflow
