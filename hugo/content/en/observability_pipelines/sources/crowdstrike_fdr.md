@@ -23,7 +23,7 @@ CrowdStrike Falcon Data Replicator (FDR) exports raw event data from the CrowdSt
 
 To use the CrowdStrike FDR source:
 
-1. [Create a CrowdStrike FDR](#create-a-crowdstrike-fdr-feed).
+1. [Create a CrowdStrike FDR feed](#create-a-crowdstrike-fdr-feed).
 1. [Set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
 
 **Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
@@ -34,29 +34,32 @@ To use the CrowdStrike FDR source:
 
 An FDR feed stores data in either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The Observability Pipelines source you use depends on which storage the feed uses.
 
-| If FDR stores data in          | Use this Observability Pipelines source | Source authenticates with           |
-|-----------------------------------|-----------------------------------------|-------------------------------------|
-| Your own bucket                   | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
-| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret           |
+| If FDR stores data in               | Use this Observability Pipelines source | Source authenticates with           |
+|-------------------------------------|-----------------------------------------|-------------------------------------|
+| An S3 bucket that you own           | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
+| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret |
 
-The rest of this page covers the CrowdStrike hosted storage bucket. For a customer-owned bucket, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
+The rest of this page covers the CrowdStrike hosted storage bucket. For an S3 bucket that you own, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
 
 ## Create a CrowdStrike FDR feed
 
 To use Observability Pipelines' CrowdStrike FDR source, you need an FDR feed that uses a CrowdStrike hosted storage bucket. The source authenticates with the feed's client ID and secret. Because CrowdStrike manages the bucket and queue, assuming an IAM role is not supported.
 
 To create the feed:
-1. In the CrowdStrike Falcon console, navigate to **Support and resources** > **Resources and tools** > **Falcon data replicator**.
+
+1. In the CrowdStrike Falcon console, navigate to {{< ui >}}Support and resources{{< /ui >}} > {{< ui >}}Resources and tools{{< /ui >}} > {{< ui >}}Falcon data replicator{{< /ui >}}.
 1. Follow CrowdStrike's [Create an FDR feed][2] instructions to create a feed.
-    1.  For {{< ui >}}Storage{{< /ui >}}, choose {{< ui >}}CrowdStrike hosted storage bucket{{< /ui >}} then select the events to include in the feed.
+    1. For {{< ui >}}Storage{{< /ui >}}, choose {{< ui >}}CrowdStrike hosted storage bucket{{< /ui >}}, then select the events to include in the feed.
     1. On the {{< ui >}}Copy feed credentials{{< /ui >}} page, copy the values in the following table. You need them when you [set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
-      | CrowdStrike value | Observability Pipelines setting                | Default secret identifier                      |
-      |-------------------|------------------------------------------------|------------------------------------------------|
-      | Client ID         | {{< ui >}}AWS Access Key ID Key{{< /ui >}}     | `SOURCE_CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID`     |
-      | Storage region    | {{< ui >}}AWS Region{{< /ui >}}                | Not applicable. Select the region in the UI.   |
-      | Secret            | {{< ui >}}AWS Secret Access Key Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY` |
-      | Notifications URL | {{< ui >}}SQS Queue URL Key{{< /ui >}}         | `SOURCE_CROWDSTRIKE_FDR_SQS_URL`               |
-      <div class="alert alert-warning">CrowdStrike shows the feed secret only once. Copy it before you close the page. To get a new secret, you must reset the feed credentials.</div>
+
+       <div class="alert alert-warning">CrowdStrike shows the feed secret only once. Copy it before you close the page. To get a new secret, you must reset the feed credentials.</div>
+
+       | CrowdStrike value | Observability Pipelines setting                | Default secret identifier                      |
+       |-------------------|------------------------------------------------|------------------------------------------------|
+       | Notifications URL | {{< ui >}}SQS Queue URL Key{{< /ui >}}         | `SOURCE_CROWDSTRIKE_FDR_SQS_URL`               |
+       | Client ID         | {{< ui >}}AWS Access Key ID Key{{< /ui >}}     | `SOURCE_CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID`     |
+       | Secret            | {{< ui >}}AWS Secret Access Key Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY` |
+       | Storage region    | {{< ui >}}AWS Region{{< /ui >}}                | Not applicable. Select the region in the UI.   |
 
 ## Set up the CrowdStrike FDR source in Observability Pipelines
 
