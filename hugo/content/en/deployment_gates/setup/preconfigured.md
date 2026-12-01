@@ -25,7 +25,7 @@ Looking to define rules in your deployment configuration? See [Inline Deployment
 2. Click {{< ui >}}Create Gate{{< /ui >}}.
 3. Configure the following settings:
    - {{< ui >}}Service{{< /ui >}}: The service name (example: `transaction-backend`).
-   - {{< ui >}}Environment{{< /ui >}}: The target environment (example: `dev`). Leave it empty to apply the gate to all environments. See [Gates for all environments](#gates-for-all-environments).
+   - {{< ui >}}Environment{{< /ui >}}: The target environment (example: `dev`). Leave the value empty to apply the gate to all environments. Learn more in [Gates for all environments](#gates-for-all-environments).
    - {{< ui >}}Identifier{{< /ui >}} (optional, default value is `default`): Unique name for multiple gates on the same service/environment. Use this to:
      - Allow different deployment strategies (example: `fast-deploy` vs `default`)
      - Distinguish deployment phases (example: `pre-deploy` vs `post-deploy`)
@@ -34,13 +34,13 @@ Looking to define rules in your deployment configuration? See [Inline Deployment
 
 ### Gates for all environments
 
-You can use a gate to apply same rules to every environment of a service. Use it when you want one gate per service, instead of one gate per service in each environment.
+You can configure a single gate to apply to every environment of a service. This may be useful when you want to apply the same rules to all of a service's environments without creating a separate gate for each one.
 
-To create it, leave the {{< ui >}}Environment{{< /ui >}} field empty. With the [API][4] or [Terraform][9], set `env` to `*`.
+To create a gate that applies to all environments of a service, leave the {{< ui >}}Environment{{< /ui >}} field empty. If you are using the [API][4] or [Terraform][9], set `env` to `*`.
 
-When you evaluate the gate, pass the environment you are deploying to. Datadog runs the gate rules for that environment, and the evaluation shows that environment on the [Evaluations][7] page.
+When you request an evaluation for the gate, pass the environment you are deploying to. Datadog runs the gate rules for only that environment, and displays the environment on the {{< ui >}}[Evaluations][7]{{< /ui >}} page.
 
-For the same service and identifier, a gate for all environments can't coexist with environment-specific gates.
+You cannot create both a gate for all environments and an environment-specific gate with the same service and identifier. To use both for one service, give them different identifiers.
 
 ## Add rules to a gate
 
