@@ -449,7 +449,7 @@ The parent job's run also records the clusters that its child jobs run on. This 
 
 The clusters that child jobs run on need the Datadog Agent too. The Agent on each cluster sends that cluster's utilization metrics and logs. The [Datadog managed global init script][36] installs the Agent on every cluster in the workspace at startup, except clusters in **Standard** access mode. If you install the Agent with a cluster policy or on specific clusters, apply the same setup to the child jobs' clusters.
 
-The user or service principal that connects Datadog to the workspace needs `CAN VIEW` on each child job. Without it, Datadog leaves that job's clusters out of the parent run. The Databricks integration tile then shows a warning that lists the affected parent jobs. See [Workspace permissions](#workspace-permissions).
+The user or service principal that connects Datadog to the workspace needs `CAN VIEW` on each child job. Without it, Datadog leaves that job's clusters out of the parent run. The Databricks integration tile then shows a warning that lists the affected parent jobs. For details, see the [Workspace permissions](#workspace-permissions) section.
 
 ## Troubleshooting
 

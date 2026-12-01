@@ -43,19 +43,6 @@ See [Lineage][1] for more detail on how Datadog builds and navigates lineage gra
 
 Drift Detection compares the data produced by your models before and after your changes using a series of statistical checks. Use it to confirm that a model change produces the expected output, or to catch unintended side effects such as significant row-count changes, null-rate shifts, or cardinality changes in a column's values.
 
-## Pull requests without checks
-
-Datadog doesn't run checks or post a comment on a pull request in the following cases:
-
-- The pull request is closed or merged.
-- The pull request is a draft, and `Run on Draft Pull/Merge Requests` is disabled. This setting applies to each check separately.
-- None of the changed files are inside the configured dbt project folder.
-- The directories filter is set, and none of the changed files are inside a listed directory.
-- None of the changed files map to a dbt model in the Data Catalog. For example, the pull request changes only YAML files, macros, or documentation.
-- The dbt model filter excludes every changed model.
-
-Checks support dbt models and seeds. If a pull request changes only dbt snapshots, the check result says that snapshots aren't supported.
-
 ## Setup
 
 ### 1. Connect your source control provider and dbt project
@@ -69,7 +56,7 @@ Checks support dbt models and seeds. If a pull request changes only dbt snapshot
 1. In the CI/CD settings, find the dbt project you want to add checks for and click {{< ui >}}Configure checks{{< /ui >}}. The {{< ui >}}Project{{< /ui >}} field shows the selected project.
 2. Under {{< ui >}}Source Control{{< /ui >}}, check the {{< ui >}}Repository{{< /ui >}} field. Datadog fills it in when it detects the repository from the selected dbt project. Otherwise, select the repository.
 
-{{< img src="data_observability/cicd/cicd-connection.png" alt="The CI/CD checks configuration form for a dbt project, showing the Project and Repository fields, the dbt project folder field marked Detected, and the dbt model filter and Directories filter under Trigger Settings." style="width:100%;" >}}
+{{< img src="data_observability/cicd/cicd-configure-checks.png" alt="The CI/CD checks configuration form for a dbt project, showing the Project and Repository fields, the dbt project folder field marked Detected, and the dbt model filter and Directories filter under Trigger Settings." style="width:100%;" >}}
 
 #### dbt project folder
 
@@ -82,7 +69,7 @@ Datadog can detect the folder from the dbt metadata it receives for the project 
 By default, a change to any dbt model in the project can trigger checks. To narrow this, use the fields under {{< ui >}}Trigger Settings{{< /ui >}}:
 
 - {{< ui >}}dbt model filter{{< /ui >}}: Only models that match the filter can trigger checks. Enter a search query for the project's dbt models, for example `name:*prod*`. The form shows how many dbt models match.
-- {{< ui >}}Directories filter{{< /ui >}}: Only changes to files under the listed directories can trigger checks. Enter each path relative to the dbt project folder and click {{< ui >}}Add path{{< /ui >}}. A directory matches the files inside it and its subdirectories, and paths are case-sensitive.
+- {{< ui >}}Directories filter{{< /ui >}}: Only changes to files under the listed directories can trigger checks. Enter each path relative to the dbt project folder and click {{< ui >}}Add Path{{< /ui >}}. A directory matches the files inside it and its subdirectories, and paths are case-sensitive.
 
 For example, if the dbt project folder is `analytics` and the directories filter lists `models/marts`:
 
@@ -296,6 +283,19 @@ REPO_URL="$SYSTEM_PULLREQUEST_SOURCEREPOSITORYURI"
 
 {{% /tab %}}
 {{< /tabs >}}
+
+## Pull requests without checks
+
+Datadog doesn't run checks or post a comment on a pull request in the following cases:
+
+- The pull request is closed or merged.
+- The pull request is a draft, and {{< ui >}}Run on Draft Pull/Merge Requests{{< /ui >}} is disabled. This setting applies to each check separately.
+- None of the changed files are inside the configured dbt project folder.
+- The directories filter is set, and none of the changed files are inside a listed directory.
+- None of the changed files map to a dbt model in the Data Catalog. For example, the pull request changes only YAML files, macros, or documentation.
+- The dbt model filter excludes every changed model.
+
+Checks support dbt models and seeds. If a pull request changes only dbt snapshots, the check result says that snapshots aren't supported.
 
 ## Further reading
 

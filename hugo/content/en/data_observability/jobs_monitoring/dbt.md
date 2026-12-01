@@ -112,6 +112,8 @@ Follow the steps below to connect dbt Core to Datadog.
    pip3 install "openlineage-dbt>=1.39.0"
    ```
 
+   Version 1.39.0 is the minimum for job runs and lineage. CI/CD Drift Detection requires 1.46.0 or later, and [exposures](#exposures) require 1.52.0 or later.
+
 ## Set the environment variables
 
 1. Set the following environment variables. Replace `datadoghq.com` with the relevant [Datadog site][4] for your organization. For more information on predefined Datadog sites, see the [OpenLineage documentation][5].
@@ -190,7 +192,7 @@ Job duration monitors can alert on a dbt job while it's still running. See [How 
 Datadog shows [dbt exposures][1] in lineage, downstream of the tables they depend on. Where Datadog reads exposures depends on how you run dbt:
 
 - **dbt Cloud**: Datadog reads exposures from the manifest of each successful run. Runs triggered by pull requests, such as the CI job that [CI/CD checks][3] use, don't update exposures.
-- **dbt Core**: Datadog reads exposures from the `dbt_exposures` facet that `openlineage-dbt` 1.52.0 and later add to the datasets of models that complete. Earlier versions don't send exposures. To upgrade, run `pip3 install --upgrade "openlineage-dbt>=1.52.0"`.
+- **dbt Core**: Datadog reads exposures from the `dbt_exposures` facet that `openlineage-dbt` 1.52.0 and later add to the datasets of models that finish successfully. Earlier versions don't send exposures. To upgrade, run `pip3 install --upgrade "openlineage-dbt>=1.52.0"`.
 
 ## Further reading
 
