@@ -32,33 +32,31 @@ To keep receiving a recurring summary of your security activity, schedule a repo
 
 ## Schedule a report from a security dashboard
 
-You can open a dashboard's report scheduling in two ways:
+You can open the {{< ui >}}Schedule Report{{< /ui >}} dialog from the product homepage or from the dashboard itself. Both work for out-of-the-box and custom dashboards.
 
-- **From the product homepage**: On the product homepage, open the menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The report scheduling modal opens directly.
-- **From the dashboard**: Open the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report.
+### From the product homepage
 
 Select your product for step-by-step instructions:
 
 {{< tabs >}}
 {{% tab "Cloud SIEM" %}}
 
-1. Go to the [Cloud SIEM Overview page][1].
-1. Open the menu for the dashboard you want to send, such as the [Cloud SIEM Overview dashboard][2], and select {{< ui >}}Schedule a report{{< /ui >}}. The report scheduling modal opens.
+1. Go to the [Cloud SIEM homepage][1].
+1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report.
-1. Configure the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
+1. Set up the report as described in [Set up the report](#set-up-the-report).
 
 [1]: https://app.datadoghq.com/security/siem/home
-[2]: https://app.datadoghq.com/dash/integration/30378/cloud-siem-overview
 
 {{% /tab %}}
 {{% tab "Cloud Security" %}}
 
 1. Go to the [Cloud Security homepage][1].
-1. In the {{< ui >}}Dashboards{{< /ui >}} section, click the {{< ui >}}More Options{{< /ui >}} icon {{< img src="icons/kebab.png" inline="true" style="height:1em" >}} next to the dashboard you want to send, such as the Misconfigurations, Vulnerabilities, or Identity Risks dashboard, and select {{< ui >}}Schedule a report{{< /ui >}}. The report scheduling modal opens.
+1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report.
-1. Configure the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
+1. Set up the report as described in [Set up the report](#set-up-the-report).
 
 [1]: https://app.datadoghq.com/security/csm
 
@@ -66,10 +64,10 @@ Select your product for step-by-step instructions:
 {{% tab "Code Security" %}}
 
 1. Go to the [Code Security homepage][1].
-1. Open the menu for the dashboard you want to send and select {{< ui >}}Schedule a report{{< /ui >}}. The report scheduling modal opens.
+1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report.
-1. Configure the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
+1. Set up the report as described in [Set up the report](#set-up-the-report).
 
 [1]: https://app.datadoghq.com/security/code-security
 
@@ -77,31 +75,42 @@ Select your product for step-by-step instructions:
 {{% tab "App and API Protection" %}}
 
 1. Go to the [App and API Protection homepage][1].
-1. Open the menu for the dashboard you want to send and select {{< ui >}}Schedule a report{{< /ui >}}. The report scheduling modal opens.
+1. In the side navigation, find the dashboard you want to send in the {{< ui >}}Dashboards{{< /ui >}} section. Open the actions menu for the dashboard and select {{< ui >}}Schedule a report{{< /ui >}}. The dashboard opens in a new tab with the {{< ui >}}Schedule Report{{< /ui >}} dialog open.
 
-   Alternatively, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report.
-1. Configure the report as described in [Set up the report](#set-up-the-report).
+   Alternatively, open the dashboard and use one of the [dashboard entry points](#from-the-dashboard).
+1. Set up the report as described in [Set up the report](#set-up-the-report).
 
 [1]: https://app.datadoghq.com/security/appsec/landing
 
 {{% /tab %}}
 {{< /tabs >}}
 
+**Note**: Some dashboards open as built-in product pages instead of standard dashboards, such as Workload Protection dashboards. For these, click the {{< ui >}}Schedule Report{{< /ui >}} button on the page.
+
+### From the dashboard
+
+Open the dashboard and use either path:
+
+- Click {{< ui >}}Configure{{< /ui >}}, then select {{< ui >}}Schedule a report{{< /ui >}}. If the dashboard already has reports, this item reads {{< ui >}}Manage reports{{< /ui >}}. From there, you can add a report or edit existing ones.
+- Click {{< ui >}}Share{{< /ui >}}, then select {{< ui >}}Schedule report{{< /ui >}}.
+
+Both paths open the {{< ui >}}Schedule Report{{< /ui >}} dialog.
+
 ### Set up the report
 
-In the report scheduling modal:
+The {{< ui >}}Schedule Report{{< /ui >}} dialog has three steps:
 
-1. **Set the schedule**: Choose how often and at what time the report is sent. The schedule preview lists the next dates the report is sent.
-1. **Choose the content**: Enter a report title and select the time frame the report covers. This time frame can differ from the dashboard's time frame. To filter the report, click {{< ui >}}Edit Variables{{< /ui >}} and set template variable values. These values don't change the dashboard's defaults.
+1. **Set a schedule**: Choose how often and at what time the report is sent. The schedule preview lists the next dates the report is sent.
+1. **Configure report**: Enter a {{< ui >}}Report Name{{< /ui >}} and select the {{< ui >}}Time Frame{{< /ui >}} the report covers. This time frame can differ from the dashboard's time frame. To filter the report, click {{< ui >}}Edit Variables{{< /ui >}} under {{< ui >}}Variables{{< /ui >}} and set template variable values. These values don't change the dashboard's defaults.
 1. **Add recipients**: Enter email addresses, or select Slack or Microsoft Teams channels. Your own email address is added by default, and you can remove it.
-1. Optionally, click {{< ui >}}Send Test Email{{< /ui >}} or {{< ui >}}Send Test Message{{< /ui >}} to preview the report.
-1. Save the report.
+
+Optionally, click {{< ui >}}Send Test Email{{< /ui >}} or {{< ui >}}Send Test Message{{< /ui >}} to preview the report, then save it.
 
 For more details on each setting, see [Scheduled Reports][2].
 
 ### Manage your reports
 
-To review, pause, edit, or delete the reports on a dashboard, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, and select {{< ui >}}Manage Reports{{< /ui >}}. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
+To review, pause, edit, or delete the reports on a dashboard, open the dashboard, click {{< ui >}}Configure{{< /ui >}}, and select {{< ui >}}Manage reports{{< /ui >}}. A dashboard can have several reports, each with its own schedule, time frame, and recipients. For more information, see [Managing reports][7].
 
 ## Build your own dashboard with Bits AI
 
@@ -112,7 +121,7 @@ To report on data that the out-of-the-box dashboards don't cover, build your own
    - `Build me a dashboard that shows open critical vulnerabilities by service and by team`
 1. Review the dashboard that Bits AI creates, and edit its widgets as needed. Reports don't support some widget types, such as iframe and image widgets. For the full list, see [Unsupported widget types][9].
 1. Save the dashboard if prompted.
-1. On the dashboard, click {{< ui >}}Configure{{< /ui >}}, select {{< ui >}}Manage Reports{{< /ui >}}, and create a report. Then follow the steps in [Set up the report](#set-up-the-report).
+1. On the dashboard, click {{< ui >}}Configure{{< /ui >}}, then select {{< ui >}}Schedule a report{{< /ui >}}. Then follow the steps in [Set up the report](#set-up-the-report).
 
 ## Further reading
 
