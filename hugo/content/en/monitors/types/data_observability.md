@@ -516,7 +516,7 @@ Alert when a nightly job runs past its expected window, while the job is still r
 
 ## Annotate bounds
 
-For monitors using the **Anomaly** detection method, you can annotate bound ranges to provide feedback and improve the model over time. Unlike infrastructure metrics, data quality metrics are often business-specific, so use annotations to teach the model what behavior is normal for your data. For Job duration monitors, use annotations to teach the model which job run durations are expected.
+For monitors using the {{< ui >}}Anomalies{{< /ui >}} detection method, you can annotate bound ranges to provide feedback and improve the model over time. Unlike infrastructure metrics, data quality metrics are often business-specific, so use annotations to teach the model what behavior is normal for your data. For Job duration monitors, use annotations to teach the model which job run durations are expected.
 
 {{< img src="/monitors/monitor_types/data_observability/annotate_bounds.png" alt="Hover menu for annotating a monitor bound." style="width:90%;" >}}
 
