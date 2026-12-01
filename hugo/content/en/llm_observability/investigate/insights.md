@@ -83,7 +83,7 @@ Datadog checks the shutdown dates that OpenAI and Anthropic announce. A coverage
 
 Severity is based on the earliest shutdown date relative to the end of the analysis window: **High** if a model has already shut down or shuts down within 30 days, **Medium** if it shuts down within 90 days, and **Low** otherwise.
 
-This insight type does not include an impact assessment. When it includes a recommended fix, the fix lists the call sites to change for each deprecated model and, when the provider names one, the replacement model.
+Model deprecation insights do not include an impact assessment. When an insight includes a recommended fix, the fix lists the call sites to change for each deprecated model. If the provider names a replacement model, the fix also includes it.
 
 Migrate each call site to a supported model before the deprecated model's shutdown date, and validate quality, latency, and cost on the replacement model.
 
