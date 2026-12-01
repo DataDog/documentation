@@ -415,6 +415,10 @@ The following constraints apply to Live Debugger usage and configuration:
 
 {% if equals($prog_lang, "node_js") %}
 
+- **Bundling**:
+   - Live Debugger doesn't work if `dd-trace` is bundled into your application, for example with esbuild or Webpack. Live Debugger runs in a worker thread that loads its code from the `dd-trace` files on disk.
+   - For more information, see [Bundling][40].
+
 - **TypeScript imports**:
    - When TypeScript compiles named or default imports to CommonJS, expressions using imported names can fail with `ReferenceError`, even with source maps. This affects logpoint messages, conditions, and variable capture expressions.
    - To reference the imported value without redeploying, inspect the JavaScript from the deployed build or captured variables to find the generated module name. For example, if `import { LIMIT } from './limits'` compiles to `const limits_1 = require('./limits')`, replace `count > LIMIT` with `count > limits_1.LIMIT`.
@@ -459,3 +463,4 @@ If expected logs or variable values are missing from a logpoint, check that:
 [37]: /agent/configuration/agent-configuration-files/?tab=agentv6v7#agent-main-configuration-file
 [38]: /dynamic_instrumentation/
 [39]: /mcp_server/
+[40]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/#bundling

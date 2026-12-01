@@ -280,7 +280,7 @@ export default nextConfig;
 
 The following features are turned off by default in the Node.js tracer. They do not support bundling and cannot be used if your application is bundled.
 
-- APM: Dynamic Instrumentation
+- APM: [Live Debugger][15]
 
 #### General bundling remarks
 
@@ -325,3 +325,4 @@ Read [tracer settings][3] for a list of initialization options.
 [11]: /tracing/trace_collection/library_injection_local/
 [13]: /tracing/trace_collection/automatic_instrumentation/?tab=datadoglibraries#install-and-configure-the-agent
 [14]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=dd_api&prog_lang=node_js
+[15]: /tracing/live_debugger/?prog_lang=node_js
