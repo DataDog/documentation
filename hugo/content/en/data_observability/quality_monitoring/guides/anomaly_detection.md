@@ -16,7 +16,7 @@ further_reading:
 
 By default, [Data Observability monitors][1] use an anomaly detection model tailored to common patterns in data quality metrics such as table freshness and row count.
 
-The model learns from the metric's history to set expected bounds. When an observed value moves outside those bounds, an [AI reviewer](#ai-review-of-flagged-points) checks the point. The monitor alerts unless the reviewer finds that the value matches the metric's normal behavior.
+The model learns from the metric's history to set expected bounds. When an observed value moves outside those bounds, an AI reviewer checks the point. The monitor alerts unless the reviewer finds that the value matches the metric's normal behavior. For details, see the [AI review of flagged points](#ai-review-of-flagged-points) section.
 
 ## Training period
 
