@@ -70,9 +70,13 @@ The deployment examples set default container limits of `500m` CPU and `1Gi` mem
 
 ## Service naming
 
-<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
+<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> on each workload you want to identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>.</div>
 
-For more information about service naming, see [How does the Full-Host Profiler name services?][10].
+If you don't set a service name, the profiler falls back to the binary name. For interpreted languages, this is the interpreter name (such as `java` or `python`), so multiple services using the same runtime are grouped together.
+
+You can also set `DD_ENV` and `DD_VERSION`, or `deployment.environment.name` and `service.version` in `OTEL_RESOURCE_ATTRIBUTES`, to filter profiles by environment and version.
+
+For full precedence details, see [How does the Full-Host Profiler name services?][10].
 
 ## Debug symbols
 
