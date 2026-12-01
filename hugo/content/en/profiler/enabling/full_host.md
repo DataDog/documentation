@@ -107,25 +107,17 @@ For the full list of Linux capabilities, SELinux notes, and network policies, se
 
 ## Relationship to OpenTelemetry
 
-The Full-Host Profiler is an OpenTelemetry Collector distribution that uses the [OpenTelemetry eBPF Profiler][1] to collect host-wide profiles. It sends profiles to Datadog using the OpenTelemetry Protocol (OTLP) Profiles signal.
+The Full-Host Profiler is an OpenTelemetry Collector distribution built on the [OpenTelemetry eBPF Profiler][1] that exports profiles over the OpenTelemetry Protocol (OTLP).
 
-### OpenTelemetry profiling status
+The OTLP Profiles signal is in [Alpha][10], and both the signal and upstream eBPF Profiler remain in active development, so upstream releases can introduce breaking or performance changes. Datadog contributes to the signal, the eBPF Profiler, and the [process][11] and [thread][12] context-sharing specifications that lay the groundwork for trace-to-profile correlation.
 
-The OpenTelemetry Profiles signal and the OpenTelemetry eBPF Profiler are both in active development. The Profiles signal is in [Alpha][10]. As the signal and profiler evolve, new upstream releases can introduce breaking changes or affect performance.
+Building on these upstream components, the Datadog distribution provides a production-ready setup with:
 
-Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTelemetry specifications for [process][11] and [thread][12] context sharing. These specifications lay the groundwork for trace-to-profile correlation.
+- **Defaults tested at scale**: Curated configuration tested for overhead and stability across thousands of hosts.
+- **Automatic debug symbol upload**: Uploads local debug symbols for C, C++, Go, and Rust binaries without a separate CI step (see [Debug symbols](#debug-symbols)).
+- **Hardened container setup**: Non-root support, a seccomp profile, and an optional AppArmor profile (see [Security](#security)).
 
-### The Datadog distribution
-
-The Datadog Full-Host Profiler distribution packages upstream OpenTelemetry profiling components.
-
-This includes:
-
-- **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
-- **Automatic debug symbol upload**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
-- **Hardened container setup**: Ships with non-root support, a seccomp profile, and an optional AppArmor profile. See [Security](#security).
-
-The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
+The long-term goal is to bring these features directly to upstream OpenTelemetry distributions.
 
 ## Further reading
 
