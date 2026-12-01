@@ -221,6 +221,8 @@ First, [configure the Databricks integration][14] with an account and [grant it 
 
 To limit data transfer and query costs, use a [view][23] that selects only the rows and columns you need. For expensive queries, consider a materialized view or precomputed table.
 
+After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}}, {{< ui >}}Databricks Table Name{{< /ui >}}, and {{< ui >}}Primary Key{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name cannot be changed.
+
 #### Troubleshooting {#databricks-troubleshooting}
 
 Allow several minutes for the initial sync to complete.
@@ -250,6 +252,8 @@ First, [configure the Snowflake integration][15] with an account and [grant it r
 3. Click {{< ui >}}Save{{< /ui >}}. You're redirected to the table's details page. Allow several minutes for the initial sync to complete.
 
 To limit data transfer and query costs, restrict your query to the rows and columns you need.
+
+After creation, you can edit {{< ui >}}Snowflake Account{{< /ui >}} and {{< ui >}}Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name and primary key cannot be changed.
 
 [15]: /integrations/snowflake-web/#connect-your-snowflake-account
 [16]: https://app.datadoghq.com/reference-tables
