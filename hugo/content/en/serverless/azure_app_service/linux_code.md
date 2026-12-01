@@ -31,7 +31,7 @@ If you haven't already, install the [Datadog-Azure integration][10] to collect m
 
 Use the latest [Datadog CLI][201] from a shell authenticated with Azure (such as [Azure Cloud Shell][203] or locally after running `az login` with the [Azure CLI][202]).
 
-Run the following command to configure the sidecar container and install the Datadog tracing library with Single Step Instrumentation (Preview):
+Run the following command to configure the sidecar container and install the Datadog SDK with Single Step Instrumentation (Preview):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -41,7 +41,7 @@ npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resour
 
 Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. For all options, add `--help` to the command.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracing library automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the Datadog SDK automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the SDK yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 
 The `aas instrument` command needs to run only once, and its configuration persists across deployments. To disable automatic instrumentation, re-run it without `--apm-enabled`. To remove Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same `-s`, `-g`, and `-n` flags.
 
@@ -359,7 +359,7 @@ Path to the instrumentation library loaded by the .NET runtime.<br>
 
 ### Set up APM tracing
 
-Install the Datadog tracing library for your language:
+Install the Datadog SDK for your language:
 
 {{< tabs >}}
 {{% tab "Java" %}}
@@ -442,7 +442,7 @@ This bash script is intended to run as the startup command, which installs the t
 {{% /tab %}}
 {{< /tabs >}}
 
-After adding the tracing library, redeploy your application.
+After adding the SDK, redeploy your application.
 
 ### Deployment slots
 
@@ -479,7 +479,7 @@ npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<s
   --apm-enabled
 ```
 
-**Note**: When you pass `--env`, the CLI marks `DD_ENV` as a sticky setting, so your `env` tag persists across slot swaps. With `--apm-enabled`, the CLI also marks the tracing library injection environment variables as sticky settings. This keeps a slot swap from copying one slot's tracing configuration to another slot.
+**Note**: When you pass `--env`, the CLI marks `DD_ENV` as a sticky setting, so your `env` tag persists across slot swaps. With `--apm-enabled`, the CLI also marks the SDK injection environment variables as sticky settings. This keeps a slot swap from copying one slot's SDK configuration to another slot.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
