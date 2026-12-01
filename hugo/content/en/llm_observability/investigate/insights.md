@@ -19,7 +19,7 @@ Agent Observability Insights automatically analyzes the traces Agent Observabili
 
 Each insight includes a root cause that describes the recurring behavior, and trace and span evidence that supports the finding. Depending on the insight type, an insight can also include:
 
-- An impact assessment, such as recoverable spend or affected calls or sessions
+- An impact assessment, such as recoverable spend or the number of affected calls or sessions
 - A recommended fix, with a way to validate it
 
 <div class="alert alert-info">Insights require no additional configuration. Datadog analyzes traces that your application already sent to Agent Observability.</div>
