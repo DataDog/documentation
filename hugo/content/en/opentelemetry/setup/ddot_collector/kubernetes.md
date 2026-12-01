@@ -15,7 +15,9 @@ The DDOT Collector is in Preview.
 
 ## Overview
 
-Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with the OpenTelemetry Operator or the OpenTelemetry Collector Helm chart. When you finish, a Collector runs on each node, receives OTLP from your applications, and sends your telemetry to Datadog. You don't need the Datadog Agent.
+Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with the OpenTelemetry Operator or the OpenTelemetry Collector Helm chart. When you finish, a Collector runs on each node, receives OTLP from your applications, and sends your telemetry to Datadog. Datadog recommends that you also [add the Datadog Agent](#install-the-core-datadog-agent-alongside-ddot).
+
+To install the Collector and instrument an application with Datadog's installer script, see the [Kubernetes quickstart][73].
 
 Already run the upstream OpenTelemetry Collector? To switch it to the DDOT Collector by changing its image, see [Migrate to the DDOT Collector][72].
 
@@ -70,15 +72,15 @@ Install the OpenTelemetry Operator with the [OpenTelemetry Operator Helm chart][
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
 helm repo update
 helm install opentelemetry-operator open-telemetry/opentelemetry-operator   \
-     --version 0.127.0                                                      \
+     --version {{< version key="otel_operator_chart_version" >}}                                                      \
      --set "manager.createRbacPermissions=true"                             \
      --set "manager.collectorImage.repository=datadog/ddot-collector"       \
-     --set "manager.collectorImage.tag=7.85.3"
+     --set "manager.collectorImage.tag={{< version key="ddot_version" >}}"
 ```
 
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-info">
-For FED, set the tag to <code>7.85.3-fips</code> to use the FIPS-compliant DDOT image.
+For FED, set the tag to <code>{{% version key="ddot_version" %}}-fips</code> to use the FIPS-compliant DDOT image.
 See <a href="/agent/configuration/fips-compliance/">FIPS compliance</a>.
 </div>
 {{% /site-region %}}
@@ -157,10 +159,18 @@ spec:
         sending_queue:
           batch:
             flush_timeout: 10s
+    extensions:
+      datadog:
+        api:
+          key: ${env:DD_API_KEY}
+          site: ${env:DD_SITE}
+        deployment_type: daemonset
+        hostname: ${env:DD_HOSTNAME}
     service:
       telemetry:
         resource:
           k8s.cluster.name: ${env:K8S_CLUSTER_NAME}
+      extensions: ['datadog']
   env:
     - name: DD_API_KEY
       valueFrom:
@@ -173,7 +183,7 @@ spec:
           key: site
           name: datadog-secret
     - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
-      value: datadog,pprof,zpages,prometheus,infraattributes
+      value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
     - name: K8S_CLUSTER_NAME
       value: <CLUSTER_NAME>
     - name: K8S_NODE_NAME
@@ -185,6 +195,10 @@ spec:
 {{< /code-block >}}
 
 Replace `<CLUSTER_NAME>` with your cluster's name.
+
+The [Datadog Extension][74] reports the Collector to Fleet Automation. Its `hostname` matches `DD_HOSTNAME`, so the Collector and its telemetry appear under the same host.
+
+This configuration sends telemetry with the Datadog Exporter, which Datadog recommends for the DDOT Collector. To keep an existing OTLP HTTP pipeline, see [Migrate to the DDOT Collector](/opentelemetry/migrate/upstream_to_ddot_collector/).
 
 2. Add an OTLP receiver, the Datadog Connector, and the cluster-name processor, and define a pipeline for each signal. Publish the OTLP ports on the node with `hostPort` so that application pods can reach the Collector instance running on the same node.
 
@@ -275,7 +289,8 @@ spec:
     # [...]
     service:
       # [...]
-      extensions: ['health_check']
+      # datadog is declared in step 1
+      extensions: ['datadog', 'health_check']
       pipelines:
         metrics:
           receivers: ['host_metrics', 'otlp', 'kubelet_stats', 'datadog/connector']
@@ -421,13 +436,19 @@ spec:
           batch:
             flush_timeout: 10s
     extensions:
+      datadog:
+        api:
+          key: ${env:DD_API_KEY}
+          site: ${env:DD_SITE}
+        deployment_type: daemonset
+        hostname: ${env:DD_HOSTNAME}
       health_check:
         endpoint: "${env:K8S_POD_IP}:13133"
     service:
       telemetry:
         resource:
           k8s.cluster.name: ${env:K8S_CLUSTER_NAME}
-      extensions: ['health_check']
+      extensions: ['datadog', 'health_check']
       pipelines:
         logs:
           receivers: ['otlp', 'filelog']
@@ -453,7 +474,7 @@ spec:
           key: site
           name: datadog-secret
     - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
-      value: datadog,pprof,zpages,prometheus,infraattributes
+      value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
     - name: K8S_CLUSTER_NAME
       value: <CLUSTER_NAME>
     - name: K8S_NODE_NAME
@@ -488,6 +509,8 @@ Replace `<CLUSTER_NAME>` with your cluster's name.
 
 {{% /collapse-content %}}
 
+[74]: /opentelemetry/integrations/datadog_extension/
+
 {{% /tab %}}
 {{% tab "Helm" %}}
 Use a YAML file to specify the Helm chart parameters for the [Collector chart][1].
@@ -506,7 +529,7 @@ touch node-collector-values.yaml
 mode: daemonset
 image:
   repository: datadog/ddot-collector
-  tag: 7.85.3
+  tag: {{< version key="ddot_version" >}}
 ports:
   jaeger-compact:
     enabled: false
@@ -519,7 +542,7 @@ ports:
 {{< /code-block >}}
 
 {{% site-region region="gov,gov2" %}}
-<div class="alert alert-info">For FED, set <code>tag: 7.85.3-fips</code> to use the FIPS-compliant DDOT image. See <a href="/agent/configuration/fips-compliance/">FIPS compliance</a>.</div>
+<div class="alert alert-info">For FED, set <code>tag: {{% version key="ddot_version" %}}-fips</code> to use the FIPS-compliant DDOT image. See <a href="/agent/configuration/fips-compliance/">FIPS compliance</a>.</div>
 {{% /site-region %}}
 
 <div class="alert alert-info">The Collector Helm chart publishes the OTLP ports on each node by default (<code>hostPort: 4317</code> for gRPC and <code>hostPort: 4318</code> for HTTP), so application pods can reach the Collector instance running on the same node. See <a href="#instrument-your-application">Instrument your application</a>.</div>
@@ -536,6 +559,16 @@ config:
       sending_queue:
         batch:
           flush_timeout: 10s
+  extensions:
+    datadog:
+      api:
+        key: ${env:DD_API_KEY}
+        site: ${env:DD_SITE}
+      deployment_type: daemonset
+      hostname: ${env:DD_HOSTNAME}
+  service:
+    # Keep the chart's default health_check extension
+    extensions: ['health_check', 'datadog']
 extraEnvs:
   - name: DD_API_KEY
     valueFrom:
@@ -548,13 +581,15 @@ extraEnvs:
         key: site
         name: datadog-secret
   - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
-    value: datadog,pprof,zpages,prometheus,infraattributes
+    value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
   - name: K8S_CLUSTER_NAME
     value: <CLUSTER_NAME>
   # The chart defines OTEL_K8S_NODE_NAME before extraEnvs
   - name: DD_HOSTNAME
     value: $(OTEL_K8S_NODE_NAME)-$(K8S_CLUSTER_NAME)
 {{< /code-block >}}
+
+This configuration sends telemetry with the Datadog Exporter, which Datadog recommends for the DDOT Collector. To keep an existing OTLP HTTP pipeline, see [Migrate to the DDOT Collector](/opentelemetry/migrate/upstream_to_ddot_collector/).
 
 Replace `<CLUSTER_NAME>` with your cluster's name.
 
@@ -643,7 +678,7 @@ Your `node-collector-values.yaml` file should look something like this:
 mode: daemonset
 image:
   repository: datadog/ddot-collector
-  tag: 7.85.3
+  tag: {{< version key="ddot_version" >}}
 presets:
   hostMetrics: # Add an hostmetrics receiver to the metrics pipeline
     enabled: true
@@ -667,6 +702,13 @@ config:
       sending_queue:
         batch:
           flush_timeout: 10s
+  extensions:
+    datadog:
+      api:
+        key: ${env:DD_API_KEY}
+        site: ${env:DD_SITE}
+      deployment_type: daemonset
+      hostname: ${env:DD_HOSTNAME}
   processors:
     infraattributes:
       cardinality: 2
@@ -685,6 +727,7 @@ config:
   service:
     extensions:
       - health_check
+      - datadog
     pipelines:
       logs:
         receivers:
@@ -727,7 +770,7 @@ extraEnvs:
         key: site
         name: datadog-secret
   - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
-    value: datadog,pprof,zpages,prometheus,infraattributes
+    value: datadog,ddflare,pprof,zpages,prometheus,infraattributes
   - name: K8S_CLUSTER_NAME
     value: <CLUSTER_NAME>
   # The chart defines OTEL_K8S_NODE_NAME before extraEnvs
@@ -747,8 +790,6 @@ ports:
 {{% /collapse-content %}}
 
 [1]: https://github.com/open-telemetry/opentelemetry-helm-charts/blob/main/charts/opentelemetry-collector/README.md
-[2]: /getting_started/site/
-[3]: /containers/guide/changing_container_registry/
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -772,7 +813,7 @@ kubectl rollout status daemonset/node-collector-collector --timeout=5m
 Install the OpenTelemetry Collector chart with your values file:
 
 ```shell
-helm install node-collector open-telemetry/opentelemetry-collector --version 0.177.0 -f node-collector-values.yaml
+helm install node-collector open-telemetry/opentelemetry-collector --version {{< version key="otel_collector_chart_version" >}} -f node-collector-values.yaml
 ```
 
 Wait for the Collector to run on every node:
@@ -781,21 +822,21 @@ Wait for the Collector to run on every node:
 kubectl rollout status daemonset/node-collector-opentelemetry-collector-agent --timeout=5m
 ```
 
-To apply later changes, run `helm upgrade node-collector open-telemetry/opentelemetry-collector --version 0.177.0 -f node-collector-values.yaml`.
+To apply later changes, run `helm upgrade node-collector open-telemetry/opentelemetry-collector --version {{% version key="otel_collector_chart_version" %}} -f node-collector-values.yaml`.
 {{% /tab %}}
 {{< /tabs >}}
 
 ## Instrument your application
 
-Instrument your application with a Datadog SDK or an OpenTelemetry SDK. Either one sends OTLP to the Collector on the application's node, which publishes the OTLP ports on the node.
+Instrument your application with a DDOT SDK or an upstream OpenTelemetry SDK. Either one sends OTLP to the Collector on the application's node, which publishes the OTLP ports on the node.
 
-### Datadog SDK
+### DDOT SDK
 
-Turn on OTLP export in the Datadog SDK for your language, as described in [Export Traces from Datadog SDKs in OTLP Format][66]. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to the Collector on the node, as in the [OpenTelemetry SDK](#opentelemetry-sdk) example. Then continue to [Verify the setup](#verify-the-setup).
+Activate OpenTelemetry mode in the DDOT SDK for your language, as described in [Activate OpenTelemetry mode][66]. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to the Collector on the node, as in the [upstream OpenTelemetry SDK](#upstream-opentelemetry-sdk) example. Then continue to [Verify the setup](#verify-the-setup).
 
-### OpenTelemetry SDK
+### Upstream OpenTelemetry SDK
 
-Instrument your application with an [OpenTelemetry SDK][12]. Add these variables to your application container's `env` list. If your application already sets `OTEL_EXPORTER_OTLP_ENDPOINT`, update it to point to this Collector. The variables send OTLP over HTTP to the Collector on the node, and set the `service`, `env`, and `version` tags on your data:
+Instrument your application with an [upstream OpenTelemetry SDK][12]. Add these variables to your application container's `env` list. If your application already sets `OTEL_EXPORTER_OTLP_ENDPOINT`, update it to point to this Collector. The variables send OTLP over HTTP to the Collector on the node, and set the `service`, `env`, and `version` tags on your data:
 
 {{< code-block lang="yaml" filename="deployment.yaml" collapsible="true" >}}
 env:
@@ -832,46 +873,46 @@ After your application sends telemetry, check for it in Datadog. Data can take u
 | Logs from your application | [Log Explorer][62]: search for `service:<SERVICE> env:<ENV>`. | If your application sends logs over OTLP: your service's logs. |
 | Container logs | [Log Explorer][62]: search for `kube_namespace:<NAMESPACE>`, where `<NAMESPACE>` is your application's namespace. | If you turned on container log collection (the `filelog` receiver or the `logsCollection` preset): the logs of the containers in that namespace. With the example configurations, these logs don't have the `service` and `env` tags. |
 
-## Add the Datadog Agent (optional) {#install-the-core-datadog-agent-alongside-ddot}
+## Add the Datadog Agent (recommended) {#install-the-core-datadog-agent-alongside-ddot}
 
-Some Datadog features need the Datadog Agent alongside the DDOT Collector. For which ones, see [Feature Compatibility][68]. To add the Agent, install it separately with the [Datadog Operator][57].
+Datadog recommends running the Datadog Agent alongside the DDOT Collector. Some Datadog features need it. For which ones, see [Feature Compatibility][68]. To add the Datadog Agent, install it separately with the [Datadog Operator][57].
 
-The DDOT Collector already collects some of the data the Agent can collect, and it uses host ports on every node. Before you deploy the Agent, check these settings in the `DatadogAgent` resource:
+The DDOT Collector already collects some of the data the Datadog Agent can collect, and it uses host ports on every node. Before you deploy the Datadog Agent, check these settings in the `DatadogAgent` resource:
 
-- **Container logs**: If the Collector collects container logs, as the example configurations do, leave container log collection off in the Agent. If both collect them, Datadog receives each container log twice, and you pay for both copies. To collect container logs with the Agent instead, remove the `filelog` receiver (Operator) or turn off the `logsCollection` preset (Helm).
-- **OTLP ports**: Don't turn on the Agent's OTLP endpoint, or the Agent's Collector, on host ports `4317` or `4318`. The DDOT Collector uses those host ports on every node. Kubernetes can't schedule two pods that use the same host port on one node, so the Agent pod stays `Pending`.
-- **Cluster name**: Set `spec.global.clusterName` to the same `<CLUSTER_NAME>` you use for the Collector. When a cluster name is set, the Agent reports `<NODE_NAME>-<CLUSTER_NAME>` as a host alias for the node. That's the same host name the Collector uses.
+- **Container logs**: If the Collector collects container logs, as the example configurations do, leave container log collection off in the Datadog Agent. If both collect them, Datadog receives each container log twice, and you pay for both copies. To collect container logs with the Datadog Agent instead, remove the `filelog` receiver (OpenTelemetry Operator) or turn off the `logsCollection` preset (Helm).
+- **OTLP ports**: Don't turn on the Datadog Agent's OTLP endpoint, or the Agent's Collector, on host ports `4317` or `4318`. The DDOT Collector uses those host ports on every node. Kubernetes can't schedule two pods that use the same host port on one node, so the Datadog Agent pod stays `Pending`.
+- **Cluster name**: Set `spec.global.clusterName` to the same `<CLUSTER_NAME>` you use for the Collector. When a cluster name is set, the Datadog Agent reports `<NODE_NAME>-<CLUSTER_NAME>` as a host alias for the node. That's the same host name the Collector uses.
 
-By default, the Datadog Operator Helm chart watches `DatadogAgent` resources only in the namespace where the Operator is installed (`watchNamespaces: []`). You can create the `DatadogAgent` resource in a different namespace, such as to keep it separate from the `OpenTelemetryCollector` resource. If you do, set `watchNamespaces` to list both namespaces. The list replaces the default, so include the Operator's own namespace:
+By default, the Datadog Operator Helm chart watches `DatadogAgent` resources only in the namespace where the Datadog Operator is installed (`watchNamespaces: []`). You can create the `DatadogAgent` resource in a different namespace, such as to keep it separate from the `OpenTelemetryCollector` resource. If you do, set `watchNamespaces` to list both namespaces. The list replaces the default, so include the Datadog Operator's own namespace:
 
 ```shell
 helm upgrade datadog-operator datadog/datadog-operator \
-  -n <OPERATOR_NAMESPACE> \
+  -n <DATADOG_OPERATOR_NAMESPACE> \
   --reuse-values \
-  --set 'watchNamespaces={<OPERATOR_NAMESPACE>,<DATADOG_AGENT_NAMESPACE>}'
+  --set 'watchNamespaces={<DATADOG_OPERATOR_NAMESPACE>,<DATADOG_AGENT_NAMESPACE>}'
 ```
 
-If the Operator doesn't watch the namespace where you create the `DatadogAgent` resource, the Operator ignores the resource.
+If the Datadog Operator doesn't watch the namespace where you create the `DatadogAgent` resource, it ignores the resource.
 
 ## Troubleshooting
 
-### The Operator install fails with `no matches for kind "Certificate"`
+### The OpenTelemetry Operator install fails with `no matches for kind "Certificate"`
 
-Check that cert-manager and its custom resource definitions are installed. Then install the Operator again.
+Check that cert-manager and its custom resource definitions are installed. Then install the OpenTelemetry Operator again.
 
 ### `kubectl apply -f node-collector.yaml` fails with `failed calling webhook`
 
-Check that the Operator is ready with `kubectl rollout status deployment/opentelemetry-operator --timeout=5m`, then apply the file again. If it still fails, check the Operator's webhook certificate and the network path to the webhook.
+Check that the OpenTelemetry Operator is ready with `kubectl rollout status deployment/opentelemetry-operator --timeout=5m`, then apply the file again. If it still fails, check the OpenTelemetry Operator's webhook certificate and the network path to the webhook.
 
-### The Collector pod shows `CreateContainerConfigError`
+### The OpenTelemetry Collector pod shows `CreateContainerConfigError`
 
-This error usually means the Collector can't read its API key secret. Check that `datadog-secret` exists in the same namespace as the Collector, with the keys `api-key` and `site`:
+This error usually means the OpenTelemetry Collector can't read its API key secret. Check that `datadog-secret` exists in the same namespace as the Collector, with the keys `api-key` and `site`:
 
 ```shell
 kubectl describe secret datadog-secret
 ```
 
-### The Collector pod exits with `unable to reliably determine the host name`
+### The OpenTelemetry Collector pod exits with `unable to reliably determine the host name`
 
 Check that `DD_HOSTNAME` is set, as described in [Configure the Collector](#configure-the-collector). The Collector exits with this error when it can't detect a hostname, such as on a node without cloud provider metadata.
 
@@ -890,9 +931,9 @@ Remove the Collector and the components you installed for it:
 {{< tabs >}}
 {{% tab "Operator" %}}
 
-<div class="alert alert-warning">Uninstalling the Operator also deletes its custom resource definitions. That removes every <code>OpenTelemetryCollector</code> and <code>Instrumentation</code> resource in the cluster, not only the ones from this guide. If other teams use the Operator in this cluster, check with them before you uninstall it.</div>
+<div class="alert alert-warning">Uninstalling the OpenTelemetry Operator also deletes its custom resource definitions. That removes every <code>OpenTelemetryCollector</code> and <code>Instrumentation</code> resource in the cluster, not only the ones from this guide. If other teams use the OpenTelemetry Operator in this cluster, check with them before you uninstall it.</div>
 
-Delete the `OpenTelemetryCollector` resource, then uninstall the Operator:
+Delete the `OpenTelemetryCollector` resource, then uninstall the OpenTelemetry Operator:
 
 ```shell
 kubectl delete -f node-collector.yaml
@@ -930,7 +971,7 @@ If you also installed the Datadog Agent, remove the `DatadogAgent` resource and 
 
 ## Next steps
 
-- **Instrument more applications**: [OpenTelemetry SDKs][12] or [Datadog SDKs with OTLP export][66].
+- **Instrument more applications**: [DDOT SDKs][66] or [upstream OpenTelemetry SDKs][12].
 - **Check host names and tags**: [Hostnames and Tagging][67].
 - **Compare setups**: [Feature Compatibility][68].
 
@@ -940,10 +981,9 @@ If you also installed the Datadog Agent, remove the `DatadogAgent` resource and 
 
 [1]: https://www.datadoghq.com/free-datadog-trial/
 [2]: https://app.datadoghq.com/organization-settings/api-keys/
-[3]: https://app.datadoghq.com/organization-settings/application-keys
 [4]: https://opentelemetry.io/docs/platforms/kubernetes/helm/collector/
 [5]: https://kubernetes.io/docs/tasks/tools/#kubectl
-[12]: /opentelemetry/instrument/otel_sdks/
+[12]: /opentelemetry/instrument/upstream_otel_sdks/
 [14]: /getting_started/tagging/unified_service_tagging
 [52]: /getting_started/site/
 [54]: https://helm.sh
@@ -954,8 +994,9 @@ If you also installed the Datadog Agent, remove the `DatadogAgent` resource and 
 [60]: https://app.datadoghq.com/infrastructure
 [61]: https://app.datadoghq.com/metric/explorer
 [62]: https://app.datadoghq.com/logs
-[66]: /opentelemetry/instrument/dd_sdks/otlp_trace_export/
+[66]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
 [67]: /opentelemetry/config/hostname_tagging/
 [68]: /opentelemetry/compatibility/
 [70]: https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline
 [72]: /opentelemetry/migrate/upstream_to_ddot_collector/
+[73]: /opentelemetry/getting_started/kubernetes/?tab=ddot
