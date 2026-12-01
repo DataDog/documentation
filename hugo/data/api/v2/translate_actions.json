@@ -9002,6 +9002,24 @@
     "description": "Get a specific GitHub cloud authentication persona mapping by ID. This endpoint retrieves a single configured persona mapping that associates a GitHub Actions OIDC principal with a Datadog user. The mapped principal can request an impersonation token.",
     "summary": "Get a GitHub cloud authentication persona mapping"
   },
+  "ListOIDCCloudAuthIntakeMappings": {
+    "description": "List all Custom OIDC intake mappings in the organization.",
+    "summary": "List all Custom OIDC intake mappings"
+  },
+  "CreateOIDCCloudAuthIntakeMapping": {
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
+    "summary": "Create a Custom OIDC intake mapping",
+    "request_description": "",
+    "request_schema_description": "Request to create a Custom OIDC intake mapping."
+  },
+  "DeleteOIDCCloudAuthIntakeMapping": {
+    "description": "Delete a Custom OIDC intake mapping.",
+    "summary": "Delete a Custom OIDC intake mapping"
+  },
+  "GetOIDCCloudAuthIntakeMapping": {
+    "description": "Get a Custom OIDC intake mapping by UUID.",
+    "summary": "Get a Custom OIDC intake mapping"
+  },
   "ListOIDCCloudAuthPersonaMappings": {
     "description": "List all Custom OIDC persona mappings in the organization.",
     "summary": "List all Custom OIDC persona mappings"
