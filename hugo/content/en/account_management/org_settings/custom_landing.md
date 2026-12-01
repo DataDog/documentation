@@ -7,7 +7,7 @@ description: Set a dashboard, Datadog App, or another page as your organization'
 
 The Datadog organization landing page is the first page your users see when they log on to Datadog or navigate to the Datadog root page. Datadog sets a default landing page for your organization. If you use APM, Datadog sets the APM root as the landing page. If you don't use APM, then the list of dashboards is the default landing page.
 
-As an alternative to the default page, Datadog allows administrators to set a dashboard, a [Datadog App][5], or another eligible page as the landing page for the organization.
+As an alternative to the default page, Datadog allows administrators to set a dashboard, a Datadog App, or another eligible page as the landing page for the organization.
 
 Only users with the Datadog Admin Role or the Org Management (`org_management`) permission can set the custom landing page for an organization. Custom landing pages are not available during free trial periods.
 
@@ -30,7 +30,7 @@ Any user can set a personal landing page that applies only to their own account.
 
 To set a personal landing page:
 
-1. Navigate to [**Personal Settings > Home Page**][4].
+1. Navigate to [**Personal Settings > Home Page**][3].
 2. Select one of the available options or a specific product page from the Product Page card.
 3. Click the {{< ui >}}Save{{< /ui >}} button.
 
@@ -38,13 +38,12 @@ To restore the organization landing page, select {{< ui >}}Org Default{{< /ui >}
 
 ### Use a Datadog App as the landing page
 
-To use a [Datadog App][5] as an org-wide or personal landing page, select {{< ui >}}App{{< /ui >}}, then search for and select the app. The {{< ui >}}App{{< /ui >}} option requires the Apps View (`apps_run`) permission, and the list includes only published apps that you have access to.
+To use a [Datadog App][4] as an org-wide or personal landing page, select {{< ui >}}App{{< /ui >}}, then search for and select the app. The {{< ui >}}App{{< /ui >}} option requires the Apps View (`apps_run`) permission, and the list includes only published apps that you have access to.
 
-Setting an app as the landing page does not grant access to the app or its [connections][6]. Users who can't access the app, or whose landing page app is deleted or unpublished, can't use it as their landing page. If your selected app becomes unavailable, the settings page shows a message. Select another app or a different landing page option.
+Setting an app as the landing page does not grant access to the app or its [connections][5]. Users who can't access the app, or whose landing page app is deleted or unpublished, can't use it as their landing page. If your selected app becomes unavailable, the settings page shows a message. Select another app or a different landing page option.
 
 [1]: https://app.datadoghq.com/organization-settings/
 [2]: https://app.datadoghq.com/organization-settings/preferences
-[3]: https://app.datadoghq.com/personal-settings/
-[4]: https://app.datadoghq.com/personal-settings/home-page
-[5]: /actions/datadog_apps/
-[6]: /actions/connections/
+[3]: https://app.datadoghq.com/personal-settings/home-page
+[4]: /actions/datadog_apps/
+[5]: /actions/connections/
