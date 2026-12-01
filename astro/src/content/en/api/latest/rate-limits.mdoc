@@ -46,6 +46,8 @@ The list above is not comprehensive of all rate limits on Datadog APIs. If you a
 
 All Datadog APIs have a usage limit for a given period of time. APIs can have unique, distinct rate limit buckets or be grouped together into a single bucket depending on the resource(s) being used. For example, the monitor status API has a rate limit that allows a human or automation script to query only so many times per minute. The endpoint rejects excess requests with a 429 response code and a hint to back off until a reset period has expired. API usage metrics allow Datadog users to self-service and audit API rate limit consumption for API endpoints (excluding metrics, logs, and event submission endpoints). Use the following dashboard, metrics, and tags to view allowed and blocked requests.
 
+These metrics cover API route rate limits only. They don't include global IP rate limits, backend-specific rate limits, or other enforcement mechanisms. Requests rejected by those limits don't appear in these metrics.
+
 See the [Datadog API Rate Limit Visibility dashboard][5] for a prebuilt view of these metrics. Select your Datadog site in the site selector on this page before opening the dashboard.
 
 #### Rate limit visibility metrics
@@ -63,6 +65,11 @@ The rate limit visibility metrics use the `datadog.apis.rate_limit.usage.*` name
 * `datadog.apis.rate_limit.usage.per_org_blocked_count`
 * `datadog.apis.rate_limit.usage.per_org_pct`
 ---
+* Organization total
+* N/A
+* N/A
+* `datadog.apis.rate_limit.usage.per_org_total_pct`
+---
 * User
 * `datadog.apis.rate_limit.usage.per_user_count`
 * `datadog.apis.rate_limit.usage.per_user_blocked_count`
@@ -75,9 +82,11 @@ The rate limit visibility metrics use the `datadog.apis.rate_limit.usage.*` name
 ---
 {% /table %}
 
-The allowed-request metrics count requests that the API allowed. The blocked-request metrics count requests that the API rejected because they exceeded a rate limit. The `*_pct` metrics report total attempted requests (allowed plus blocked) as a percentage of the configured limit, where `100` represents full utilization. Values above `100` indicate that requests were blocked because the limit was exceeded.
+The allowed-request metrics count requests that the API allowed. The blocked-request metrics count requests that the API rejected because they exceeded a rate limit. The `*_pct` metrics report total attempted requests (allowed plus blocked) in a rate limit window as a percentage of the configured limit, where `100` represents full utilization. A value above `100` means that demand exceeded the limit in that window. The blocked-request metrics confirm whether requests were blocked.
 
-For dashboard widgets, use a minute-level `sum(60s)` rollup for the allowed-request and blocked-request metrics to show requests per minute. Use the maximum `*_pct` value for the interval to show peak utilization. Wrap each term in `default_zero()` when combining metrics with `+`, as shown in the query examples below.
+The `per_org_total_pct` metric reports the utilization of each organization-wide rate limit by all users and application keys together. It has one series for each rate limit, so it needs no `sum`. The other `*_pct` metrics have one series for each user and application key. A `per_org_pct` series reports that user and key's share of the organization-wide limit. A `sum` of `*_pct` series can read above the real utilization, and a sum of `per_org_pct` series can exceed `100` with no blocked requests. A `max` or `avg` of `per_org_pct` series reads below the organization's utilization. To graph or monitor an organization-wide rate limit, use `per_org_total_pct`. This metric isn't backfilled, so it has no data from before it was introduced.
+
+For dashboard widgets, use a minute-level `sum(60s)` rollup for the allowed-request and blocked-request metrics to show requests per minute. To show peak utilization of an organization-wide rate limit, aggregate `per_org_total_pct` with `max` across series and with a `max` rollup. Use `max`, not `sum`: a configuration change can briefly produce two series for one rate limit, with different `limit_count` values. For the user and API key scopes, use the maximum `*_pct` value for the interval. Wrap each term in `default_zero()` when combining metrics with `+`, as shown in the query examples below.
 
 The following gauges report the configured request limit for each rate limit name. The metric name identifies the scope:
 
@@ -105,7 +114,7 @@ The following gauges report the configured request limit for each rate limit nam
 ---
 * `app_key_id`
 * Application key ID associated with the request. The tag is present with an empty value when the request does not use an application key.
-* Count, blocked count, and utilization metrics
+* Count, blocked count, and utilization metrics, except `per_org_total_pct`
 ---
 * `child_org_name`
 * Display name of the child organization represented by a copied metric.
@@ -129,7 +138,7 @@ The following gauges report the configured request limit for each rate limit nam
 ---
 * `user_uuid`
 * UUID of the user associated with the request.
-* Count, blocked count, and utilization metrics
+* Count, blocked count, and utilization metrics, except `per_org_total_pct`
 ---
 {% /table %}
 
@@ -157,6 +166,22 @@ Graph the sum of the three `*_blocked_count` metrics by `limit_name`. For exampl
 ```
 default_zero(sum:datadog.apis.rate_limit.usage.per_org_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_blocked_count{*} by {limit_name})
 ```
+
+###### Utilization of organization-wide rate limits
+
+Graph `per_org_total_pct` with `max` by `limit_name`. For example:
+
+```text
+max:datadog.apis.rate_limit.usage.per_org_total_pct{org_scope:current_org} by {limit_name}.rollup(max)
+```
+
+To alert when an organization-wide rate limit exceeds 80% of its limit in a window, use a monitor query such as:
+
+```text
+max(last_5m):max:datadog.apis.rate_limit.usage.per_org_total_pct{org_scope:current_org} by {limit_name} > 80
+```
+
+A value above `100` means that demand exceeded the limit. To check whether requests were blocked, graph `per_org_blocked_count` with the same `org_scope`, `limit_name`, and time range, without filtering on `user_uuid` or `app_key_id`.
 
 ###### Configured requests per rate limit window
 
