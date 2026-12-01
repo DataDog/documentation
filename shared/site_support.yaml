@@ -115,6 +115,10 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /containers/bits_remediation/**
+  byoc-apm:
+    regions: [gov, gov2]
+    url_paths:
+      - /byoc-apm/**
   byoc-logs:
     regions: [gov, gov2]
     url_paths:
@@ -137,6 +141,8 @@ site_support_ids:
   cicd_optimization:
     regions: [gov, gov2]
   cloudcraft_apm_overlay:
+    regions: [gov, gov2]
+  cloudcraft_logs_overlay:
     regions: [gov, gov2]
   cloudcraft_monitors_overlay:
     regions: [gov, gov2]
@@ -348,6 +354,8 @@ site_support_ids:
     regions: [gov, gov2]
     url_paths:
       - /journey_monitoring/**
+  kubernetes_actions:
+    regions: [gov, gov2]
   lambda_microvm:
     regions: [gov, gov2]
     url_paths:

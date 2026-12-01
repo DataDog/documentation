@@ -1956,11 +1956,21 @@ menu:
       parent: notebooks_advanced_analysis
       identifier: notebooks_advanced_analysis_getting_started
       weight: 101
+    - name: Markdown Format
+      url: notebooks/notebooks_flavored_markdown/
+      parent: notebooks
+      identifier: notebooks_markdown
+      weight: 2
+    - name: API Guide
+      url: notebooks/guide/notebooks_api/
+      parent: notebooks
+      identifier: notebooks_api
+      weight: 3
     - name: Guides
       url: notebooks/guide
       parent: notebooks
       identifier: notebooks_guide
-      weight: 2
+      weight: 4
     - name: DDSQL Editor
       url: ddsql_editor/
       pre: ddsql
@@ -3481,6 +3491,11 @@ menu:
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_apm
       weight: 106
+    - name: Logs
+      url: datadog_cloudcraft/overlays/logs/
+      parent: datadog_cloudcraft_overlays
+      identifier: datadog_cloudcraft_overlays_logs
+      weight: 107
     - name: Resource Catalog
       url: infrastructure/resource_catalog/
       pre: resource-catalog
@@ -3596,6 +3611,11 @@ menu:
       parent: infrastructure_livecontainers_explorer
       identifier: infrastructure_livecontainers_remediation
       weight: 10304
+    - name: Kubernetes Actions
+      url: containers/monitoring/kubernetes_actions
+      parent: infrastructure_livecontainers_explorer
+      identifier: infrastructure_livecontainers_kubernetes_actions
+      weight: 10305
     - name: Amazon ECS Explorer
       url: containers/monitoring/amazon_elastic_container_explorer
       parent: infrastructure_livecontainers
@@ -4204,6 +4224,11 @@ menu:
       parent: cnm_analytics
       identifier: cnm_analytics_tags_reference
       weight: 10401
+    - name: Packet Capture
+      url: network_monitoring/cloud_network_monitoring/packet_capture/
+      parent: cnm_analytics
+      identifier: cnm_analytics_packet_capture
+      weight: 10402
     - name: Network Map
       url: network_monitoring/cloud_network_monitoring/network_map/
       parent: cnm
@@ -6214,16 +6239,21 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_inference
       weight: 6
+    - name: Benchmarks
+      url: gpu_monitoring/benchmarks/
+      parent: gpu_monitoring
+      identifier: gpu_monitoring_benchmarks
+      weight: 7
     - name: Continuous Tracing
       url: gpu_monitoring/tracing/
       parent: gpu_monitoring
       identifier: gpu_monitoring_tracing
-      weight: 7
+      weight: 8
     - name: MCP Tools
       url: gpu_monitoring/mcp_tools/
       parent: gpu_monitoring
       identifier: gpu_monitoring_mcp_tools
-      weight: 8
+      weight: 9
     - name: Agent Console
       url: ai_agents_console/
       pre: llm-observability
@@ -6251,15 +6281,15 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_providers
       weight: 2
-    - name: Connect Applications
-      url: ai_gateway/applications/
-      parent: ai_gateway
-      identifier: ai_gateway_applications
-      weight: 3
     - name: Send Requests
       url: ai_gateway/requests/
       parent: ai_gateway
       identifier: ai_gateway_requests
+      weight: 3
+    - name: Connect Applications
+      url: ai_gateway/applications/
+      parent: ai_gateway
+      identifier: ai_gateway_applications
       weight: 4
     - name: Route Requests
       url: ai_gateway/routing/
@@ -6286,11 +6316,16 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_observability
       weight: 9
+    - name: Best practices
+      url: ai_gateway/best_practices/
+      parent: ai_gateway
+      identifier: ai_gateway_best_practices
+      weight: 10
     - name: Troubleshooting
       url: ai_gateway/troubleshooting/
       parent: ai_gateway
       identifier: ai_gateway_troubleshooting
-      weight: 10
+      weight: 11
     - name: CI/CD Optimization
       url: cicd/
       pre: ci
@@ -7466,40 +7501,40 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_grok_parser
       weight: 311
-    - name: Integration Pipelines
-      url: observability_pipelines/processors/integration_pipelines
-      parent: observability_pipelines_processors
-      identifier: observability_pipelines_processors_integration_pipelines
-      weight: 312
     - name: Parse JSON
       url: observability_pipelines/processors/parse_json
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_json
-      weight: 313
+      weight: 312
     - name: Parse XML
       url: observability_pipelines/processors/parse_xml
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_xml
-      weight: 314
+      weight: 313
     - name: Quota
       url: observability_pipelines/processors/quota
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_quota
-      weight: 315
+      weight: 314
     - name: Reduce
       url: observability_pipelines/processors/reduce
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_reduce
-      weight: 316
+      weight: 315
     - name: Remap to OCSF
       url: observability_pipelines/processors/remap_ocsf
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_remap_ocsf
-      weight: 317
+      weight: 316
     - name: Sample
       url: observability_pipelines/processors/sample
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_sample
+      weight: 317
+    - name: Sawmill
+      url: observability_pipelines/processors/sawmill
+      parent: observability_pipelines_processors
+      identifier: observability_pipelines_processors_integration_pipelines
       weight: 318
     - name: Sensitive Data Scanner
       url: observability_pipelines/processors/sensitive_data_scanner

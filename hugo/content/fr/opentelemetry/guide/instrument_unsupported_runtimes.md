@@ -20,12 +20,12 @@ Ce guide explique comment instrumenter une application [Bun][2] à titre d'exemp
 ## Niveau de support {#support-level}
 
 <div class="alert alert-info">
-Ce guide relève de <strong>Composants personnalisés</strong> <a href="/opentelemetry/compatibility/#support-levels">niveau de support</a>. Datadog fournit cette documentation comme point de départ, mais ne prend pas directement en charge les fonctionnalités du runtime ou le comportement du SDK OpenTelemetry en son sein. Pour les problèmes spécifiques au runtime, adressez-vous à la <a href="https://opentelemetry.io/community/">communauté OpenTelemetry</a> ou aux responsables du runtime.
+Ce guide relève de la catégorie <strong>Custom</strong> du <a href="/opentelemetry/compatibility/#support-levels">niveau de support</a>. Datadog fournit cette documentation comme point de départ, mais ne prend pas directement en charge les fonctionnalités du runtime ou le comportement du SDK OpenTelemetry en son sein. Pour les problèmes spécifiques au runtime, adressez-vous à la <a href="https://opentelemetry.io/community/">communauté OpenTelemetry</a> ou aux responsables du runtime.
 </div>
 
 ## Prérequis {#prerequisites}
 
-- Un backend compatible OpenTelemetry configuré pour envoyer des données à Datadog. Consultez [Envoyer des données OpenTelemetry à Datadog][4] pour connaître les options de configuration, notamment le DDOT Collector, l'OpenTelemetry Collector ou l'ingestion OTLP directe.
+- Un backend compatible OpenTelemetry configuré pour envoyer des données à Datadog. Consultez [Envoyer des données OpenTelemetry à Datadog][4] pour connaître les options de configuration, notamment DDOT Collector, OpenTelemetry Collector ou l'ingestion OTLP directe.
 - [Bun][2] installé (v1.0 ou version ultérieure).
 - Une application Bun que vous souhaitez instrumenter.
 
