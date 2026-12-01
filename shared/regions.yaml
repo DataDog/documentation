@@ -1,8 +1,7 @@
 # Datadog region (data center) definitions — single source of truth.
 #
-# Consumed by Astro via the `@shared` alias. Hugo will mount this as data
-# after the Astro API docs ship; until then Hugo keeps its own copy in
-# hugo/config/_default/params.yaml and hugo/assets/scripts/config/regions.config.js.
+# Consumed by Astro via the `@shared` alias, and by Hugo as `site.Data.regions`
+# (mounted in hugo/config/_default/config.yaml).
 #
 # To add a data center, add one block below. Nothing else in Astro should
 # need editing — see astro/src/config/regions.ts and the generated CSS in
@@ -16,7 +15,7 @@
 #   exact_domains fully-qualified hosts that map to this region (oncall,
 #                 browser-intake). Used when a spec enum lists whole hostnames
 #                 instead of bare site domains.
-#   values        per-region substitution values (was regions.config.js)
+#   values        per-region substitution values
 
 regions:
   - key: us
@@ -86,6 +85,7 @@ regions:
       metrics_endpoint: metrics.agent.datadoghq.com
       metrics_endpoint_private_link: metrics.agent.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.datadoghq.com/v1/metrics"
@@ -177,6 +177,7 @@ regions:
       metrics_endpoint: metrics.agent.us3.datadoghq.com
       metrics_endpoint_private_link: metrics.agent.us3.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.us3.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.us3.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.us3.datadoghq.com/v1/metrics"
@@ -192,9 +193,7 @@ regions:
       synthetics_intake_endpoint: intake.synthetics.us3.datadoghq.com
       synthetics_tunnel_endpoint: tunnel-us3.synthetics.datadoghq.com
       tcp_endpoint: The US3 TCP endpoint is not supported.
-      # filled: absent from regions.config.js; see FILL note in the region plan
       tcp_endpoint_port: The US3 TCP endpoint port is not supported.
-      # filled: absent from regions.config.js; see FILL note in the region plan
       tcp_endpoint_port_ssl: The US3 TCP endpoint port is not supported.
       traces_endpoint: trace.agent.us3.datadoghq.com
       traces_endpoint_private_link: trace.agent.us3.datadoghq.com
@@ -270,6 +269,7 @@ regions:
       metrics_endpoint: metrics.agent.us5.datadoghq.com
       metrics_endpoint_private_link: metrics.agent.us5.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.us5.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.us5.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.us5.datadoghq.com/v1/metrics"
@@ -361,6 +361,7 @@ regions:
       metrics_endpoint: metrics.agent.datadoghq.eu
       metrics_endpoint_private_link: metrics.agent.datadoghq.eu
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.datadoghq.eu/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.datadoghq.eu/v1/logs"
       otlp_metrics_endpoint: "https://otlp.datadoghq.eu/v1/metrics"
@@ -452,6 +453,7 @@ regions:
       metrics_endpoint: metrics.agent.ap1.datadoghq.com
       metrics_endpoint_private_link: beige.intake.ap1.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.ap1.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.ap1.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.ap1.datadoghq.com/v1/metrics"
@@ -543,6 +545,7 @@ regions:
       metrics_endpoint: metrics.agent.ap2.datadoghq.com
       metrics_endpoint_private_link: beige.intake.ap2.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.ap2.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.ap2.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.ap2.datadoghq.com/v1/metrics"
@@ -634,6 +637,7 @@ regions:
       metrics_endpoint: metrics.agent.uk1.datadoghq.com
       metrics_endpoint_private_link: beige.intake.uk1.datadoghq.com
       microsoft_teams_app_name: Datadog
+      opamp_endpoint: "https://opamp.uk1.datadoghq.com/v1/opamp"
       org_management_max_session_duration: "720 hours (30 days)"
       otlp_logs_endpoint: "https://otlp.uk1.datadoghq.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.uk1.datadoghq.com/v1/metrics"
@@ -724,6 +728,7 @@ regions:
       metrics_endpoint: metrics.agent.ddog-gov.com
       metrics_endpoint_private_link: metrics.agent.ddog-gov.com
       microsoft_teams_app_name: Datadog for Government
+      opamp_endpoint: ""
       org_management_max_session_duration: "12 hours"
       otlp_logs_endpoint: "https://otlp.ddog-gov.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.ddog-gov.com/v1/metrics"
@@ -792,7 +797,6 @@ regions:
       flutter_web_rum_cdn_path: datadog-rum-slim-v6.js
       functions_endpoint: The US2-FED functions endpoint is not supported.
       functions_port: The US2-FED functions endpoint port is not supported.
-      # filled: absent from regions.config.js; see FILL note in the region plan
       goose_mcp_install_deeplink: N/A
       hipaa_logs_legacy: N/A
       http_endpoint: http-intake.logs.us2.ddog-gov.com
@@ -815,6 +819,7 @@ regions:
       metrics_endpoint: metrics.agent.us2.ddog-gov.com
       metrics_endpoint_private_link: metrics.agent.us2.ddog-gov.com
       microsoft_teams_app_name: Datadog for Government
+      opamp_endpoint: ""
       org_management_max_session_duration: "12 hours"
       otlp_logs_endpoint: "https://otlp.us2.ddog-gov.com/v1/logs"
       otlp_metrics_endpoint: "https://otlp.us2.ddog-gov.com/v1/metrics"

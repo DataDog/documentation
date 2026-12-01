@@ -50,12 +50,12 @@ Si une source de télémétrie pour un type de signal est manquante et que Datad
 | Champs sensibles dans les logs | Sensitive Data Scanner sur les logs | Un service avec des numéros de carte de crédit, des e-mails ou des identifiants détectés dans les événements de log |
 | Noms de colonnes sensibles | Sensitive Data Scanner sur APM | Une base de données avec des colonnes nommées `password`, `ssn`, `email`, etc. |
 | Données sensibles au repos | Agentless Scanning + Sensitive Data Scanner | Un bucket S3 contenant des PII, des identifiants ou tout autre contenu sensible |
-| Fan-in de dépendance de service | Carte des services APM | Un service à fort fan-in avec une large dépendance a un rayon d'impact majeur s'il est compromis.|
+| Dépendances entrantes d’un service | Carte des services APM | Un service dont dépendent de nombreux autres services et qui possède lui-même de nombreuses dépendances a un rayon d’impact important s’il est compromis |
 | Données sensibles dans le trafic API | App and API Protection | Un service exposant des endpoints avec des données sensibles comme des PII |
 
 ## Utilisez la liste pour filtrer les résultats {#use-the-list-to-filter-findings}
 
-Chaque résultat de la liste Crown Jewels est marqué avec `@risk.is_crown_jewel:true`. Le tag se propage aux résultats associés à cette ressource via le modèle de données de sécurité de Datadog. Tous les éléments suivants seraient marqués comme des résultats Crown Jewels :
+Le modèle de données de sécurité de Datadog propage le tag `@risk.is_crown_jewel:true` à chaque résultat lié à une ressource figurant sur la liste des joyaux de la couronne. Tous les éléments suivants sont des résultats concernant des joyaux de la couronne :
 
 - Une mauvaise configuration sur une machine virtuelle attachée à un service Crown Jewels
 - Une vulnérabilité dans une image de conteneur utilisée par un service Crown Jewels
@@ -77,7 +77,7 @@ Pour afficher vos Crown Jewels, accédez à **Security** > **Settings** > **Clou
 - Le signal de détection qui a déclenché l'inclusion.
 - Un résumé des preuves sous-jacentes.
 
-Considérez la liste générée automatiquement comme un brouillon que vous pouvez organiser afin qu'elle reflète ce qui est réellement critique pour votre entreprise. Vous pouvez effectuer les opérations suivantes :
+Considérez la liste générée automatiquement comme un brouillon que vous pouvez organiser afin qu'elle reflète ce qui est réellement critique pour votre entreprise. Vous pouvez effectuer les opérations suivantes :
 
 - **Supprimez** les entrées qui ne correspondent pas à votre compréhension de ce qui est critique (par exemple, un service signalé en raison d'une chaîne d'URL de faible valeur).
 - **Ajoutez** les ressources que Datadog n'a pas détectées automatiquement mais que vous savez être critiques pour votre entreprise.
