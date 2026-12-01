@@ -41,7 +41,7 @@ npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resour
 
 Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. For all options, add `--help` to the command.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracing library automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install it manually in that section.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracing library automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 
 The `aas instrument` command needs to run only once, and its configuration persists across deployments. To disable automatic instrumentation, re-run it without `--apm-enabled`. To remove Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same `-s`, `-g`, and `-n` flags.
 
