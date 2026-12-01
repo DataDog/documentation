@@ -74,21 +74,21 @@ Allow **Outbound connections** for the following Datadog endpoints:
 
 ### Allowed tunnel hosts
 
-The testing tunnel connects to the hosts that the machine running `datadog-ci` can reach. To limit the tunnel to specific hosts, list them in the [`tunnelAllowedDomains`][5] option, available in versions `>=v5.29.0` of the package. With this option set, the tunnel connects only to the listed hosts. It logs a message for each other host that a test requests. When no list is set, `datadog-ci` prints a message at tunnel startup.
+The testing tunnel connects to the hosts that the machine running `datadog-ci` can reach. To limit the tunnel to specific hosts, list them in the [`tunnelAllowedDomains`][5] option, available in `datadog-ci` v5.29.0 and later. With this option set, the tunnel connects only to the listed hosts, and `datadog-ci` logs a message for each other host that a test requests. When no list is set, `datadog-ci` prints a warning at tunnel startup.
 
 You can set the option in three places. The CLI parameter takes precedence over the environment variable, which takes precedence over the global configuration file.
 
-- Global configuration file: the `tunnelAllowedDomains` array.
-- Environment variable: `DATADOG_SYNTHETICS_TUNNEL_ALLOWED_DOMAINS`, with entries separated by `;`.
-- CLI parameter: `--tunnelAllowedDomains`, repeated for each entry.
+- **Global configuration file**: The `tunnelAllowedDomains` array
+- **Environment variable**: `DATADOG_SYNTHETICS_TUNNEL_ALLOWED_DOMAINS`, with entries separated by `;`
+- **CLI parameter**: `--tunnelAllowedDomains`, repeated for each entry
 
 Entries follow these matching rules:
 
-- `example.com` matches the `example.com` host only. Matching ignores case and a trailing dot.
+- `example.com` matches only the `example.com` host. Matching ignores case and a trailing dot.
 - `*.example.com` matches any subdomain, such as `api.example.com`, but not `example.com`. To allow both, list both entries.
 - An IP address matches only when you list that IP address.
 
-Each entry must be a host name, a `*.` wildcard, or an IP address. URLs such as `https://example.com`, paths, and a `*` anywhere other than the `*.` prefix are invalid, and `datadog-ci` exits with an `INVALID_CONFIG` error before it runs any test.
+Each entry must be a host name, a `*.` wildcard, or an IP address. URLs such as `https://example.com`, paths, and a `*` anywhere other than the `*.` prefix are invalid. If any entry is invalid, `datadog-ci` exits with an `INVALID_CONFIG` error before it runs any test.
 
 For example, to allow a local application and the hosts of an internal staging environment, add the following to your global configuration file:
 
