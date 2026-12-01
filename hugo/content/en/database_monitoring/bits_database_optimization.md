@@ -64,7 +64,7 @@ In addition to the [prerequisites](#prerequisites), SQL Server requires:
 - **Schema collection** enabled on each SQL Server instance. Schema collection is off by default for SQL Server. Set `collect_schemas.enabled: true` in the instance configuration. See [Exploring Database Schemas][8].
 - **Continuous optimizations** turned on. See [Enable continuous optimizations](#enable-continuous-optimizations). SQL Server optimizations come only from continuous optimizations.
 
-If continuous optimizations are already turned on for your organization, SQL Server instances that meet these requirements are included automatically, and their optimizations use AI credits. To exclude SQL Server instances, remove them from the included instances in the **Configure** panel. See [Enable continuous optimizations](#enable-continuous-optimizations).
+If continuous optimizations are already on, eligible SQL Server instances are included automatically and use AI credits. To exclude them, remove them from the included instances in the **Configure** panel.
 
 ### Recommended
 
