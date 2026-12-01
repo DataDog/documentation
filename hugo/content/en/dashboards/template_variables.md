@@ -30,9 +30,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/template-variable-available-values/"
   tag: "Blog"
   text: "Filter dashboards faster with template variable available values"
-- link: "https://www.datadoghq.com/blog/datadog-apps/"
-  tag: "Blog"
-  text: "Build the Datadog experience your team needs with Datadog Apps"
 ---
 
 ## Overview

@@ -1,10 +1,6 @@
 ---
 title: Custom Time Frames
 description: Use custom time frame syntaxes including fixed dates, relative dates, and calendar-aligned periods in Datadog dashboards.
-further_reading:
-- link: "https://www.datadoghq.com/blog/datadog-apps/"
-  tag: "Blog"
-  text: "Build the Datadog experience your team needs with Datadog Apps"
 ---
 
 ## Overview
@@ -114,7 +110,3 @@ https://app.datadoghq.com/dash/host/<DASHBOARD_ID>?from_ts=<QUERY_START>&to_ts=<
 - The `from_ts` parameter is the Unix milliseconds timestamp of the query starting time. For example, `1683518770980`.
 - The `to_ts` parameter is the Unix milliseconds timestamp of the query ending time. For example, `1683605233205`.
 - `live=true` indicates that relative time specifications are retained when a query is saved or shared. You can also use `live=false`.
-
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}

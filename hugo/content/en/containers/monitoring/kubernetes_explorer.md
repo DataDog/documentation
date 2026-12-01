@@ -4,15 +4,12 @@ description: Using Datadog's Kubernetes Explorer page to monitor your Kubernetes
 aliases:
   - /infrastructure/containers/orchestrator_explorer
 further_reading:
-- link: "https://learn.datadoghq.com/courses/getting-started-k8s"
-  tag: "Learning Center"
-  text: "Getting Started with Kubernetes Observability"
 - link: https://www.datadoghq.com/blog/kubernetes-operator-performance
   tag: Blog
   text: Monitor your Kubernetes operators to keep applications running smoothly
-- link: "https://www.datadoghq.com/blog/kubernetes-actions/"
-  tag: "Blog"
-  text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
+- link: "https://learn.datadoghq.com/courses/getting-started-k8s"
+  tag: "Learning Center"
+  text: "Getting Started with Kubernetes Observability"
 ---
 
 {{< img src="infrastructure/livecontainers/orch_ex.png" alt="Kubernetes Explorer, showing Kubernetes Pods." style="width:80%;">}}

@@ -24,9 +24,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/remote-configuration-for-datadog/"
   tag: "Blog"
   text: "Apply real-time updates to Datadog components with Remote Configuration"
-- link: "https://www.datadoghq.com/blog/kubernetes-actions/"
-  tag: "Blog"
-  text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
 algolia:
   tags: ['remote config', 'remote configuration']
 ---

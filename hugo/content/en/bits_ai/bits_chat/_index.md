@@ -26,12 +26,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/bits-chat-slack-incident-response/"
   tag: "Blog"
   text: "From alert to resolution: Manage incidents with Bits Chat in Slack"
-- link: "https://www.datadoghq.com/blog/flex-logs-bring-your-own-bucket/"
-  tag: "Blog"
-  text: "Retain more logs for longer with Flex Logs BYOBucket"
-- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
-  tag: "Blog"
-  text: "Find and fix production issues autonomously with Bits AI"
 aliases:
 - /bits_ai/getting_started/
 - /bits_ai/chat_with_bits_ai

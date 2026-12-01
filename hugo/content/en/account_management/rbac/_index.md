@@ -23,15 +23,12 @@ further_reading:
     - link: '/account_management/saml/'
       tag: 'Documentation'
       text: 'Enable single sign on with SAML'
-    - link: '/account_management/delete_data/'
-      tag: 'Documentation'
-      text: 'Delete data from Datadog'
     - link: "https://www.datadoghq.com/blog/compliance-governance-transparency-with-datadog-audit-trail/"
       tag: "Blog"
       text: "Build compliance, governance, and transparency across your teams with Datadog Audit Trail"
-    - link: "https://www.datadoghq.com/blog/kubernetes-actions/"
-      tag: "Blog"
-      text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
+    - link: '/account_management/delete_data/'
+      tag: 'Documentation'
+      text: 'Delete data from Datadog'
 algolia:
   tags: ["rbac"]
 ---

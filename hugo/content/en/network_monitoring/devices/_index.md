@@ -28,12 +28,6 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/velocloud-sdwan-integration"
       tag: "Blog"
       text: "Monitor Arista VeloCloud SD-WAN performance with Datadog"
-    - link: "https://www.datadoghq.com/blog/investigate-network-device-issues-with-dependency-maps/"
-      tag: "Blog"
-      text: "Investigate network device issues with dependency maps"
-    - link: "https://www.datadoghq.com/blog/datadog-l1-to-l7-map/"
-      tag: "Blog"
-      text: "Map service dependencies and pinpoint degradation with Datadog’s L1 to L7 Map"
 algolia:
   tags: ['network device monitoring']
 ---

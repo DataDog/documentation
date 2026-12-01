@@ -21,9 +21,6 @@ further_reading:
 - link: "/actions/private_actions/authorize_private_actions/"
   tag: "Documentation"
   text: "Authorize Private Actions"
-- link: "https://www.datadoghq.com/blog/kubernetes-actions/"
-  tag: "Blog"
-  text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
 ---
 
 ## Overview

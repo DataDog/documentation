@@ -7,9 +7,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/bitbucket-cloud-source-code-integration/"
   tag: "Blog"
   text: "Troubleshoot and secure your code faster with Datadog’s Bitbucket Cloud Source Code integration"
-- link: "https://www.datadoghq.com/blog/opentelemetry-semantic-equivalence/"
-  tag: "Blog"
-  text: "Use OpenTelemetry and Datadog semantics in the same queries"
 ---
 
 Datadog's Source Code Integration allows you to connect your Git repositories to Datadog to enable various source code-related features across the Datadog platform. It allows debugging stack traces, slow profiles, and other issues by accessing the relevant lines of your source code.

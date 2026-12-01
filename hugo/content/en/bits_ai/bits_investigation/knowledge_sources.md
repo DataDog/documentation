@@ -8,9 +8,6 @@ further_reading:
 - link: "/bits_ai/bits_investigation/improve_accuracy/"
   tag: "Documentation"
   text: "Improve Bits Investigation Accuracy"
-- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
-  tag: "Blog"
-  text: "Find and fix production issues autonomously with Bits AI"
 ---
 
 Bits Investigation improves over time by combining the following knowledge sources:

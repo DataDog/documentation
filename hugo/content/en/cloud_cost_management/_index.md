@@ -49,12 +49,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/flexible-sheets-cloud-cost-management/"
     tag: "Blog"
     text: "Analyze cloud costs with flexible spreadsheets in Datadog Sheets"
-  - link: "https://www.datadoghq.com/blog/find-ec2-spot-savings-with-datadog/"
-    tag: "Blog"
-    text: "Find EC2 Spot savings with Datadog"
-  - link: "https://www.datadoghq.com/blog/control-ai-costs-evaluate-ai-roi/"
-    tag: "Blog"
-    text: "Control AI costs and evaluate AI ROI with Datadog Cloud Cost Management"
 cascade:
     algolia:
       subcategory: 'Cloud Cost Management'

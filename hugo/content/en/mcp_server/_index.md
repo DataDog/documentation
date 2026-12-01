@@ -34,15 +34,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/openai-datadog-ai-devops-agent/"
   tag: "Blog"
   text: "Datadog + OpenAI: Codex CLI integration for AI‑assisted DevOps"
-- link: "https://www.datadoghq.com/blog/datadog-byoc-minio-aistor/"
-  tag: "Blog"
-  text: "Bring Datadog BYOC to your on-premises data with MinIO AIStor"
-- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
-  tag: "Blog"
-  text: "Find and fix production issues autonomously with Bits AI"
-- link: "https://www.datadoghq.com/blog/investigate-hosts-without-ssh-datadog-agent-mcp/"
-  tag: "Blog"
-  text: "Investigate hosts without SSH using Datadog Agent MCP"
 algolia:
   tags: ["mcp", "mcp server"]
   rank: 90
