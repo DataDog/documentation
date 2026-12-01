@@ -109,9 +109,9 @@ Each holdout's traffic exposure applies to the eligible traffic that reaches tha
 Actual counts vary with random assignment. Each holdout share includes both holdout groups. The experiment's variant split applies to the remaining eligible traffic.
 
 <a id="holdout-requirements"></a>
-<a id="requirements-for-datadog-feature-flags"></a>
+<a id="experiment-requirements"></a>
 
-## Experiment requirements
+## Requirements for Datadog Feature Flags
 
 For holdouts that use Datadog Feature Flags, included experiments must:
 
