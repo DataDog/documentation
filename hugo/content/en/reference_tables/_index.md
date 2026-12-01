@@ -319,7 +319,7 @@ First, [configure the Google Cloud integration][21] with a service account and [
 1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}BigQuery{{< /ui >}}.
 2. Complete the configuration:
    - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
-   - {{< ui >}}Service Account Email{{< /ui >}}: Select the service account configured above. If it isn't listed, click "Add GCP Account with BigQuery Access".
+   - {{< ui >}}Service Account Email{{< /ui >}}: Select the service account you registered in the Google Cloud integration. If it isn't listed, click {{< ui >}}Add GCP Account with BigQuery Access{{< /ui >}}.
    - {{< ui >}}Project ID{{< /ui >}}: The project to run the query in. The available projects depend on the selected service account.
    - {{< ui >}}Location{{< /ui >}}: The BigQuery dataset location, such as `US`, `EU`, or `us-east1`.
    - {{< ui >}}SQL Query{{< /ui >}}: The BigQuery SQL to execute. Use backticks around fully qualified table names, for example, ``SELECT customer_id, tier FROM `project_id.dataset_id.customers` ``.
@@ -328,10 +328,11 @@ First, [configure the Google Cloud integration][21] with a service account and [
 
 Queries executed by Datadog incur BigQuery charges. Select only the rows and columns you need.
 
+After creation, you can edit {{< ui >}}Location{{< /ui >}} and {{< ui >}}SQL Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name, service account, project, and primary key cannot be changed.
+
 #### Troubleshooting {#bigquery-troubleshooting}
 
-- If no projects are available, add the project to the service account's Google Cloud integration configuration.
-- To edit {{< ui >}}Location{{< /ui >}} or {{< ui >}}SQL Query{{< /ui >}}, open the table and click {{< ui >}}Update Config{{< /ui >}}. The table name, service account, project, and primary key cannot be changed after creation.
+If no projects are available, add the project to the service account's Google Cloud integration configuration.
 
 [5]: /help/
 [16]: https://app.datadoghq.com/reference-tables
