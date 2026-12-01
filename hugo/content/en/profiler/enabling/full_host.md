@@ -54,6 +54,18 @@ If the Datadog Agent is already installed, use one of the Datadog Agent deployme
 
 The OpenTelemetry paths deploy the Full-Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
+## Service naming
+
+<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
+
+For more information about service naming, see [How does the Full-Host Profiler name services?][10].
+
+## Debug symbols
+
+For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
+
+The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][11].
+
 ## Security
 
 The Full-Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
@@ -80,18 +92,6 @@ This includes:
 - **Limited container privileges**: In the deployment examples, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full-Host Profiler security requirements][2].
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
-
-## Service naming
-
-<div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
-
-For more information about service naming, see [How does the Full-Host Profiler name services?][10].
-
-## Debug symbols
-
-For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
-
-The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading Debug Symbols][11].
 
 ## What's next?
 
