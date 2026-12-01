@@ -110,7 +110,7 @@ The [model configuration settings][3] change how the model sets bounds:
 
 Monitors that use the {{< ui >}}Anomalies{{< /ui >}} detection method send each newly flagged point to an AI reviewer before they alert.
 
-The reviewer re-analyzes the metric's history. It compares the flagged value with earlier behavior in the same context, such as the same hour or day of the week. The review has one of the following outcomes:
+The reviewer reanalyzes the metric's history. It compares the flagged value with earlier behavior in the same context, such as the same hour or day of the week. The review has one of the following outcomes:
 
 - If the reviewer finds earlier periods that match the flagged value's pattern and timing, it dismisses the point, and the monitor doesn't alert. The monitor widens the bounds at that point to include the observed value.
 - If the reviewer doesn't dismiss the point, the monitor alerts as usual. The reviewer doesn't review later points in the same anomaly.
