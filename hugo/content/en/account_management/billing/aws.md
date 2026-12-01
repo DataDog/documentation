@@ -24,7 +24,7 @@ In a filter expression, join tags with `AND` or `OR`, exclude with `!`, group wi
 
 **Note**: If using exclusion notation (`!`), verify that the resource doesn't have the specified tag.
 
-{{< img src="account_management/billing/aws-resource-exclusion.png" alt="The Metric Collection tab of an AWS account in the Datadog AWS integration page, showing the option to limit metric collection to specific resources by selecting an AWS service, a resource type, and a filter expression" >}}
+{{< img src="account_management/billing/aws-resource-exclusion.png" alt="The Metric Collection tab of an AWS account in the Datadog AWS integration page, showing the option to limit metric collection to specific resources by selecting an AWS service, a resource type, and a filter expression." >}}
 
 You can also limit AWS metrics with the [v2 AWS Integration API][4] using the `resource_type_tag_filters` field. For details on how resource-type filtering replaces namespace-based filtering, see [Changes to AWS Metric Tag Filtering][10].
 
@@ -34,11 +34,11 @@ You can also limit AWS metrics with the [v2 AWS Integration API][4] using the `r
 
 To filter EC2 metrics, select `ec2` as the AWS service and either `instance` or `* (all resource types)` as the resource type, then enter your filter expression. For EC2, both options apply to the same resources: EC2 instances and the EBS volumes attached to them. EBS volumes can't be selected as a separate resource type.
 
-{{< img src="account_management/billing/aws-resource-exclusion-ec2.png" alt="An AWS resource filter with ec2 selected as the AWS service, instance as the resource type, and the filter expression env:prod AND team:web" >}}
+{{< img src="account_management/billing/aws-resource-exclusion-ec2.png" alt="An AWS resource filter with ec2 selected as the AWS service, instance as the resource type, and the filter expression env:prod AND team:web." >}}
 
-When you add limits to an existing AWS account, previously discovered instances can stay in the [Infrastructure List][5] for up to two hours. During the transition period, EC2 instances display a status of `???`. This does not count toward your billing.
+When you add limits to an existing AWS account, previously discovered instances can stay in the [Infrastructure List][5] for up to two hours. During the transition period, EC2 instances display a status of `???`. Instances with the `???` status don't count toward your billing.
 
-Hosts with a running Agent still display and are included in billing. Use an EC2 filter to restrict `aws.ec2.*` metrics collection from AWS and restrict the AWS resource EC2 instance hosts.
+Hosts with a running Agent still display and are included in billing. Use an EC2 filter to restrict `aws.ec2.*` metrics collection from AWS and to limit which EC2 instances the AWS integration reports as hosts.
 
 #### Examples
 
