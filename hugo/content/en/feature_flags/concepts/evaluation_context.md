@@ -42,7 +42,7 @@ Datadog applies the following limits to evaluation context attributes. Flag eval
 |---|---|---|
 | Attributes per context | 256 | Datadog keeps 256 attributes and drops the rest from exposure and evaluation data. |
 | String attribute value length | 256 characters | Datadog drops the attribute from evaluation data. Exposure data keeps it. |
-| Event size, including the evaluation context | 1 MB (512 KB on Android) | The SDK or Datadog drops the event. |
+| Event size, including the evaluation context | 256 KB | The SDK or Datadog can drop the event. |
 
 To stay within these limits, include only the attributes you reference in targeting rules or need for analysis, and avoid long free-form strings.
 
