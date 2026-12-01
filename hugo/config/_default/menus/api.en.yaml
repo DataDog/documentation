@@ -16931,6 +16931,18 @@ menu:
           - GetFeatureFlag
         unstable: []
         order: 17
+    - name: Archive a saved filter
+      url: /api/latest/feature-flags/archive-a-saved-filter/
+      identifier: feature-flags-archive-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ArchiveSavedFilter
+        unstable: []
+        order: 28
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
@@ -16955,6 +16967,18 @@ menu:
           - GetSavedFilter
         unstable: []
         order: 23
+    - name: Create a saved filter
+      url: /api/latest/feature-flags/create-a-saved-filter/
+      identifier: feature-flags-create-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSavedFilter
+        unstable: []
+        order: 27
     - name: Export feature flag change history
       url: /api/latest/feature-flags/export-feature-flag-change-history/
       identifier: feature-flags-export-feature-flag-change-history

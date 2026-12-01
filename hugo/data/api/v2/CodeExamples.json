@@ -1042,6 +1042,43 @@
       "description": "Create a feature flag returns \"Created\" response"
     }
   ],
+  "CreateSavedFilter": [
+    {
+      "group": "feature_flags",
+      "suffix": "_2063537558",
+      "description": "Create a saved filter accepts JSON array migration metadata"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_3420066405",
+      "description": "Create a saved filter accepts a null creation type"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_2824933842",
+      "description": "Create a saved filter accepts a null description"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_4089516871",
+      "description": "Create a saved filter accepts an empty creation type"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_1759907967",
+      "description": "Create a saved filter accepts explicit rules"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "",
+      "description": "Create a saved filter returns \"Created\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_4077590429",
+      "description": "Create a saved filter stores a saved list and migration metadata"
+    }
+  ],
   "CreateAllocationsForFeatureFlagInEnvironment": [
     {
       "group": "feature_flags",

@@ -35596,6 +35596,63 @@ components:
       type: string
       x-enum-varnames:
         - CREATE_RULESET
+    CreateSavedFilterAttributes:
+      description: Attributes for creating a saved filter.
+      properties:
+        creation_type:
+          $ref: "#/components/schemas/CreateSavedFilterCreationType"
+        description:
+          description: A description to store with the saved filter. Omit or send null to leave the description unset. An empty string is stored as an empty description.
+          example: Users included in early access.
+          nullable: true
+          type: string
+        migration_metadata:
+          description: Optional JSON metadata for client-side migration tracking. The decoded JSON representation must not exceed 4096 bytes. This metadata does not make create requests idempotent.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+        name:
+          description: The name of the saved filter. Must be nonempty and unique among non-deleted saved filters in the organization. Archived saved filters still reserve their names.
+          example: Early access users
+          minLength: 1
+          type: string
+        targeting_rules:
+          description: Targeting rules combined with OR. Conditions within each rule are combined with AND. Both LIST and RULES use this structure. Saved filters cannot reference other saved filters.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          type: array
+      required:
+        - name
+        - targeting_rules
+      type: object
+    CreateSavedFilterCreationType:
+      description: How the saved filter was authored. RULES indicates rule-based authoring and LIST indicates list import. Omitted, null, and empty values default to RULES. Both types use targeting rules and conditions.
+      example: RULES
+      oneOf:
+        - $ref: "#/components/schemas/SavedFilterCreationType"
+        - maxLength: 0
+          nullable: true
+          type: string
+    CreateSavedFilterData:
+      description: The saved filter to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateSavedFilterAttributes"
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    CreateSavedFilterRequest:
+      description: Request to create a saved filter.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateSavedFilterData"
+      required:
+        - data
+      type: object
     CreateServiceNowTicketRequestArray:
       description: List of requests to create ServiceNow tickets for security findings.
       properties:
@@ -131252,6 +131309,12 @@ components:
           type: string
         operator:
           $ref: "#/components/schemas/SavedFilterConditionOperator"
+        saved_filter_id:
+          description: >-
+            Nested saved-filter references are not supported. Omit this field or send null. All non-null values are rejected.
+          nullable: true
+          pattern: '[^\s\S]'
+          type: string
         value:
           description: >-
             Values used by the condition operator. Values must satisfy the selected operator and the organization targeting limits.
@@ -131412,7 +131475,7 @@ components:
         - conditions
       type: object
     SavedFilterTargetingRuleRequest:
-      description: A replacement saved filter targeting rule.
+      description: A saved filter targeting rule to create or replace.
       properties:
         conditions:
           description: Inline conditions combined with AND. Must contain at least one condition.
@@ -202766,6 +202829,145 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_read
+  /api/v2/feature-flags/saved-filters:
+    post:
+      description: |-
+        Creates a reusable saved filter with targeting rules and inline conditions.
+        Both saved lists (LIST) and saved rules (RULES) use the same targeting-rule structure.
+        If creation_type is omitted, null, or empty, the saved filter is created as RULES.
+
+        Targeting values must satisfy the selected operator and organization targeting limits.
+        For EQUALS, ONE_OF, and NOT_ONE_OF conditions, values must satisfy a matching saved attribute's number or semantic version type.
+        Values for a STRICT saved attribute must also match its saved choices exactly.
+        Saved filters cannot reference other saved filters.
+
+        The response includes server-generated identifiers and audit timestamps. Targeting rules can be returned in a different order from the request.
+        Optional migration_metadata is stored for client-side tracking and does not provide server-side deduplication.
+      operationId: CreateSavedFilter
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                summary: Create a rules filter using the default creation type
+                value:
+                  data:
+                    attributes:
+                      description: Users included in early access.
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: user_id
+                              operator: ONE_OF
+                              value:
+                                - test-user-1
+                                - test-user-2
+                    type: saved-filters
+              saved_list:
+                summary: Create a saved list with migration metadata
+                value:
+                  data:
+                    attributes:
+                      creation_type: LIST
+                      migration_metadata:
+                        provider: launchdarkly
+                        segment_key: early-access-users
+                      name: Migrated early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: user_id
+                              operator: ONE_OF
+                              value:
+                                - test-user-1
+                    type: saved-filters
+            schema:
+              $ref: "#/components/schemas/CreateSavedFilterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created saved filter with generated identifiers
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-01-01T12:00:00Z"
+                        created_by: 550e8400-e29b-41d4-a716-446655440091
+                        creation_type: RULES
+                        description: Users included in early access.
+                        name: Early access users
+                        targeting_rules:
+                          - conditions:
+                              - attribute: user_id
+                                id: 550e8400-e29b-41d4-a716-446655440093
+                                operator: ONE_OF
+                                value:
+                                  - test-user-1
+                                  - test-user-2
+                            id: 550e8400-e29b-41d4-a716-446655440092
+                        updated_at: "2026-01-01T12:00:00Z"
+                      id: 550e8400-e29b-41d4-a716-446655440090
+                      type: saved-filters
+              schema:
+                $ref: "#/components/schemas/SavedFilterResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              examples:
+                metadata_too_large:
+                  summary: Migration metadata exceeds the size limit
+                  value:
+                    errors:
+                      - detail: migration_metadata exceeds maximum size of 4096 bytes
+                        status: "400"
+                        title: Bad Request
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - Forbidden
+                      - Failed permission authorization checks
+              schema:
+                $ref: "#/components/schemas/SavedFilterAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Another saved filter already uses this name
+                  value:
+                    errors:
+                      - detail: "a saved filter with this name already exists: conflict occurred"
+                        status: "409"
+                        title: Conflict
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Create a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 27
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/saved-filters/{saved_filter_id}:
     get:
       description: >-
@@ -202993,6 +203195,61 @@ paths:
       tags:
         - Feature Flags
       x-menu-order: 24
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
+  /api/v2/feature-flags/saved-filters/{saved_filter_id}/archive:
+    post:
+      description: |-
+        Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.
+        Feature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.
+
+        Archiving an already archived saved filter succeeds without changing its original archive timestamp.
+        Saved filters that are deleted or belong to another organization return a not found error.
+        No request body is required. A successful request returns no response body.
+      operationId: ArchiveSavedFilter
+      parameters:
+        - description: The ID of the saved filter to archive.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          in: path
+          name: saved_filter_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilterAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Archive a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 28
       x-permission:
         operator: AND
         permissions:

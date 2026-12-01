@@ -136,3 +136,16 @@ entries:
       - UpdateFeatureFlag
       - UpdateFeatureFlagsEnvironment
     title: Add subject authorization settings to Feature Flag environments
+  - change_type: added
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42292
+    operations:
+      - ArchiveSavedFilter
+      - CreateSavedFilter
+    title: Publish saved-filter create and archive APIs
+  - change_type: modified
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42292
+    operations:
+      - UpdateSavedFilterAttributes
+    title: Publish saved-filter create and archive APIs

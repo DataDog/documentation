@@ -2426,6 +2426,12 @@
     "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts, the response is a JSON:API error. Large exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
     "summary": "Export feature flag change history"
   },
+  "CreateSavedFilter": {
+    "description": "Creates a reusable saved filter with targeting rules and inline conditions.\nBoth saved lists (LIST) and saved rules (RULES) use the same targeting-rule structure.\nIf creation_type is omitted, null, or empty, the saved filter is created as RULES.\n\nTargeting values must satisfy the selected operator and organization targeting limits.\nFor EQUALS, ONE_OF, and NOT_ONE_OF conditions, values must satisfy a matching saved attribute's number or semantic version type.\nValues for a STRICT saved attribute must also match its saved choices exactly.\nSaved filters cannot reference other saved filters.\n\nThe response includes server-generated identifiers and audit timestamps. Targeting rules can be returned in a different order from the request.\nOptional migration_metadata is stored for client-side tracking and does not provide server-side deduplication.",
+    "summary": "Create a saved filter",
+    "request_description": "",
+    "request_schema_description": "Request to create a saved filter."
+  },
   "GetSavedFilter": {
     "description": "Returns a saved filter by ID, including its full targeting rules, conditions, and values.\nSupports both saved lists and saved rules. Targeting rules are combined with OR,\nand conditions within each rule are combined with AND.\nReturns the stored filter definition rather than evaluating it against users or organizations.\nArchived filters can be retrieved. Filters that are deleted or belong to another organization return a not found error.",
     "summary": "Get a saved filter"
@@ -2435,6 +2441,10 @@
     "summary": "Patch a saved filter",
     "request_description": "",
     "request_schema_description": "Request to partially update a saved filter."
+  },
+  "ArchiveSavedFilter": {
+    "description": "Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.\nFeature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.\n\nArchiving an already archived saved filter succeeds without changing its original archive timestamp.\nSaved filters that are deleted or belong to another organization return a not found error.\nNo request body is required. A successful request returns no response body.",
+    "summary": "Archive a saved filter"
   },
   "GetFeatureFlag": {
     "description": "Returns the details of a specific feature flag\nincluding variants and environment status.",
