@@ -216,7 +216,7 @@ First, [configure the Databricks integration][14] with an account and [grant it 
 
 To limit data transfer and query costs, use a [view][23] that selects only the rows and columns you need. For expensive queries, consider a materialized view or precomputed table.
 
-After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}}, {{< ui >}}Databricks Table Name{{< /ui >}}, and {{< ui >}}Primary Key{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name cannot be changed.
+After creation, you can edit {{< ui >}}Databricks Account{{< /ui >}} and {{< ui >}}Databricks Table Name{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The Reference Table name and primary key cannot be changed.
 
 #### Troubleshooting {#databricks-troubleshooting}
 
@@ -246,7 +246,7 @@ First, [configure the Salesforce integration][17] with an account and [grant it 
    - {{< ui >}}Salesforce Query{{< /ui >}}: The SOQL query to execute, for example, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Select fields directly on the object, such as `Name` or `CustomField__c`. Relationship fields such as `Account.Name` are not supported. To check the query before saving, run it in the [Salesforce Developer Console][19].
 3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
 
-After creation, you can edit {{< ui >}}Salesforce Query{{< /ui >}} and {{< ui >}}Primary Key{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name and Salesforce org cannot be changed.
+After creation, you can edit {{< ui >}}Salesforce Query{{< /ui >}} by opening the table and clicking {{< ui >}}Update Config{{< /ui >}}. The table name, Salesforce org, and primary key cannot be changed.
 
 #### Troubleshooting {#salesforce-troubleshooting}
 
@@ -279,7 +279,7 @@ First, [configure the ServiceNow integration][18] with an account, then [configu
 
 Additional fields must use paths supported by the ServiceNow Table API. The column name combines the root table name with the last two parts of the path. For example, `vendor.manufacturer.name` with root table `cmdb_ci_server` creates `cmdb_ci_server_manufacturer_name`.
 
-After creation, you can edit {{< ui >}}Query{{< /ui >}}, {{< ui >}}Primary Key{{< /ui >}}, and {{< ui >}}Additional Fields{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The table name and ServiceNow instance cannot be changed.
+After creation, you can edit {{< ui >}}Query{{< /ui >}} and {{< ui >}}Additional Fields{{< /ui >}}. Open the table and click {{< ui >}}Update Config{{< /ui >}}. The table name, ServiceNow instance, and primary key cannot be changed.
 
 #### Troubleshooting {#servicenow-troubleshooting}
 
