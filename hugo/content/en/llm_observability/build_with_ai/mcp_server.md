@@ -22,6 +22,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/bits-evals/"
   tag: "Blog"
   text: "Improve AI agent quality with Bits Evals"
+- link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
+  tag: "Blog"
+  text: "Automate the agent improvement loop in Datadog Agent Observability"
 ---
 
 ## Overview

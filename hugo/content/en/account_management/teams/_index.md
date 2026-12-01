@@ -6,6 +6,9 @@ further_reading:
   - link: https://www.datadoghq.com/blog/datadog-teams-github-integration
     tag: Blog
     text: Keep service ownership up to date with Datadog Teams' GitHub integration
+  - link: "https://www.datadoghq.com/blog/kubernetes-actions/"
+    tag: "Blog"
+    text: "Fix Kubernetes workloads in Datadog with Kubernetes Actions"
 
 ---
 
@@ -230,3 +233,7 @@ To customize your team, see [Team Management][3].
 [38]: https://app.datadoghq.com/workflow
 [39]: /account_management/teams/manage/#team-hierarchies
 [40]: /dashboards/template_variables/#team-filter
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

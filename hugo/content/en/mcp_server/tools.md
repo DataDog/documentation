@@ -25,6 +25,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/observability-pipelines-mcp-server-ai-agents/"
   tag: "Blog"
   text: "Build and troubleshoot Observability Pipelines with AI agents"
+- link: "https://www.datadoghq.com/blog/investigate-hosts-without-ssh-datadog-agent-mcp/"
+  tag: "Blog"
+  text: "Investigate hosts without SSH using Datadog Agent MCP"
 ---
 
 ## Overview

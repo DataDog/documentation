@@ -9,6 +9,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/bits-ai-sre-deeper-reasoning"
   tag: "Blog"
   text: "Meet the new Bits Investigation: Deeper reasoning, twice as fast"
+- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+  tag: "Blog"
+  text: "Find and fix production issues autonomously with Bits AI"
 ---
 
 ## Start a Bits investigation

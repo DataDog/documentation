@@ -11,6 +11,9 @@ further_reading:
 - link: "/llm_observability/"
   tag: "Documentation"
   text: "Agent Observability"
+- link: "https://www.datadoghq.com/blog/control-ai-costs-evaluate-ai-roi/"
+  tag: "Blog"
+  text: "Control AI costs and evaluate AI ROI with Datadog Cloud Cost Management"
 ---
 
 <div class="alert alert-info">Custom AI gateway allocation is in Preview.</div>

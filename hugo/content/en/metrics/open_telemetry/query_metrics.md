@@ -7,6 +7,9 @@ further_reading:
 - link: "opentelemetry/"
   tag: "Documentation"
   text: "OpenTelemetry"
+- link: "https://www.datadoghq.com/blog/opentelemetry-semantic-equivalence/"
+  tag: "Blog"
+  text: "Use OpenTelemetry and Datadog semantics in the same queries"
 ---
 
 Many organizations use OpenTelemetry (OTel) alongside Datadog, creating hybrid environments where some hosts emit OTel metrics and others emit Datadog metrics. Because OTel and Datadog metrics often use different naming conventions and semantic definitions, creating a unified view of your infrastructure in these environments can be challenging.

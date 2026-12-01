@@ -21,6 +21,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/datadog-iac-security/"
     tag: "Blog"
     text: "Prevent cloud misconfigurations from reaching production with Datadog IaC Security"
+  - link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
+    tag: "Blog"
+    text: "Prioritize security findings with Datadog Crown Jewels"
 algolia:
   tags: ["automation pipelines", "findings automation", "findings pipelines", "finding automation"]
 ---

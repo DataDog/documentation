@@ -57,6 +57,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/how-we-replaced-our-host-vulnerability-scanner-with-the-datadog-agent/"
     tag: "Blog"
     text: "How we replaced our host vulnerability scanner with the Datadog Agent"
+  - link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
+    tag: "Blog"
+    text: "Prioritize security findings with Datadog Crown Jewels"
 algolia:
   tags: ['csm', 'cloud security management', 'inbox']
 cascade:

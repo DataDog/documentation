@@ -12,6 +12,9 @@ further_reading:
 - link: "/security/detection_rules/"
   tag: "Documentation"
   text: "Explore security detection rules"
+- link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
+  tag: "Blog"
+  text: "Prioritize security findings with Datadog Crown Jewels"
 products:
 - name: Cloud SIEM
   url: /security/cloud_siem/

@@ -20,6 +20,9 @@ further_reading:
 - link: "/actions/private_actions/set_up_standalone"
   tag: "Documentation"
   text: "Set up a standalone private action runner"
+- link: "https://www.datadoghq.com/blog/investigate-hosts-without-ssh-datadog-agent-mcp/"
+  tag: "Blog"
+  text: "Investigate hosts without SSH using Datadog Agent MCP"
 ---
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">The Datadog Agent runner is not supported for your <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
