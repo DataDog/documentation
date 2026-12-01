@@ -64,7 +64,7 @@ Before you begin, ensure you have the following:
 
 This guide shows how to configure the Agent's Collector as a gateway using either the Datadog Operator or Helm chart.
 
-<div class="alert alert-info">This installation is required for both DDOT SDK + Agent's Collector and upstream OpenTelemetry SDK + Agent's Collector configurations. In this route, the Agent's Collector receives and forwards OTLP metrics and logs.</div>
+<div class="alert alert-info">This installation is required for both Datadog SDK + Agent's Collector and upstream OpenTelemetry SDK + Agent's Collector configurations. In this route, the Agent's Collector receives and forwards OTLP metrics and logs.</div>
 
 Choose one of the following installation methods:
 
@@ -233,21 +233,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
@@ -562,7 +564,7 @@ spec:
       # Custom image (optional)
       image:
         name: ddot-collector
-        tag: "{{< version key="ddot_gateway_version" >}}"
+        tag: "{{< version key="agent_version" >}}"
         pullPolicy: IfNotPresent
 
       # Pod-level security context
@@ -868,8 +870,8 @@ To use a custom-built Collector image for your gateway, specify the image reposi
 <strong>Note:</strong> The Datadog Operator supports the following image name formats:
 <ul>
   <li><code>name</code> - The image name (for example, <code>ddot-collector</code>)</li>
-  <li><code>name:tag</code> - Image name with tag (for example, <code>ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
-  <li><code>registry/name:tag</code> - Full image reference (for example, <code>gcr.io/datadoghq/ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
+  <li><code>name:tag</code> - Image name with tag (for example, <code>ddot-collector:{{% version key="agent_version" %}}</code>)</li>
+  <li><code>registry/name:tag</code> - Full image reference (for example, <code>gcr.io/datadoghq/ddot-collector:{{% version key="agent_version" %}}</code>)</li>
 </ul>
 The <code>registry/name</code> format (without tag in the name field) is <strong>not supported</strong> when using a separate <code>tag</code> field. Either include the full image reference with tag in the <code>name</code> field, or use the image name with a separate <code>tag</code> field.
 </div>
