@@ -19,16 +19,16 @@ further_reading:
 
 ## Overview
 
-CrowdStrike Falcon Data Replicator (FDR) streams raw event data from the CrowdStrike Falcon platform through a FDR feed to either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The FDR feed's storage location determines which Observability Pipelines source to use:
+CrowdStrike Falcon Data Replicator (FDR) streams raw event data from the CrowdStrike Falcon platform through an FDR feed to either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The FDR feed's storage location determines which Observability Pipelines source to use:
 
 | If FDR stores data in               | Use this Observability Pipelines source | Source authenticates with           |
 |-------------------------------------|-----------------------------------------|-------------------------------------|
 | A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret |
 | An S3 bucket that you own           | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
 
-This document goes over how to set up the CrowdStrike FDR source to receive logs from an FDR feed that uses a CrowdStrike hosted storage bucket. For an FDR feed that uses an S3 bucket that you own, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
+This page explains how to set up the CrowdStrike FDR source for an FDR feed that uses a CrowdStrike hosted storage bucket. For an FDR feed that uses your own S3 bucket, set up the [Amazon S3 source][1] with the SQS queue that receives the S3 bucket's event notifications.
 
-When CrowdStrike stores FDR data in a CrowdStrike-managed Amazon S3 bucket, it sends a notification listing the new files to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for notifications. When there is a new notification, the Worker reads and processes the listed files, then deletes the message from the queue after processing succeeds.
+When an FDR feed uses a CrowdStrike hosted storage bucket, CrowdStrike sends a notification listing the new files to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for notifications. When there is a new notification, the Worker reads and processes the listed files, then deletes the message from the queue.
 
 To use the CrowdStrike FDR source:
 
@@ -37,7 +37,7 @@ To use the CrowdStrike FDR source:
 
 **Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
 
-<div class="alert alert-warning">An FDR feed supports only one consumer. The Worker deletes each SQS message after it is read and successfully processed. Messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
+<div class="alert alert-warning">An FDR feed supports only one consumer. The Worker deletes each SQS message after it successfully processes the files listed in the message. Messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
 
 ## Create a CrowdStrike FDR feed
 
@@ -46,7 +46,7 @@ To use Observability Pipelines' CrowdStrike FDR source, you need an FDR feed tha
 To create the feed:
 
 1. In the CrowdStrike Falcon console, navigate to {{< ui >}}Support and resources{{< /ui >}} > {{< ui >}}Resources and tools{{< /ui >}} > {{< ui >}}Falcon data replicator{{< /ui >}}.
-1. Follow CrowdStrike's [Create an FDR feed][2] instructions to create a feed.
+1. Follow CrowdStrike's [Create an FDR feed][2] instructions.
     1. For {{< ui >}}Storage{{< /ui >}}, choose {{< ui >}}CrowdStrike hosted storage bucket{{< /ui >}}, then select the events to include in the feed.
     1. On the {{< ui >}}Copy feed credentials{{< /ui >}} page, copy the values in the following table. You need them when you [set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
 
@@ -67,7 +67,7 @@ Set up this source when you [set up a pipeline][3]. You can set up a pipeline in
 
 After you select the CrowdStrike FDR source in the pipeline UI:
 
-1. Enter the identifier for your SQS queue URL in {{< ui >}}SQS Queue URL Key{{< /ui >}}. The identifier references your feed's notifications URL, such as `https://sqs.us-west-2.amazonaws.com/123456789012/cs-example-queue`. If you leave the identifier field blank, the [default][7] is used.
+1. Enter the identifier for your SQS queue URL in {{< ui >}}SQS Queue URL Key{{< /ui >}}. The identifier references your feed's notifications URL, such as `https://sqs.us-west-2.amazonaws.com/123456789012/cs-example-queue`. If you leave it blank, the [default][7] is used.
 1. Enter the identifier for your AWS access key ID in {{< ui >}}AWS Access Key ID Key{{< /ui >}}. If you leave it blank, the [default][7] is used.
 1. Enter the identifier for your AWS secret access key in {{< ui >}}AWS Secret Access Key Key{{< /ui >}}. If you leave it blank, the [default][7] is used.
 1. Select the {{< ui >}}AWS Region{{< /ui >}} of your FDR feed, such as `us-west-2`. Use the storage region from the {{< ui >}}Copy feed credentials{{< /ui >}} page.
@@ -80,7 +80,7 @@ After you select the CrowdStrike FDR source in the pipeline UI:
 
 #### SQS settings
 
-- {{< ui >}}Visibility timeout{{< /ui >}}: Enter the number of seconds a SQS message is hidden from other Workers when a Worker is processing the files listed in the message.
+- {{< ui >}}Visibility timeout{{< /ui >}}: Enter the number of seconds an SQS message is hidden from other Workers while a Worker processes the files listed in the message.
     - Minimum value is `0`. Maximum value is `43200` (12 hours). Default is `300` (5 minutes).
     - If the Worker takes longer than the timeout to process the files in a message, the message is delivered again, which can result in duplicate logs. Increase the visibility timeout value if your feed contains large files.
 - {{< ui >}}Number of receivers{{< /ui >}}: Enter the number of concurrent tasks polling the SQS queue.
