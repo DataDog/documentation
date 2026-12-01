@@ -77,21 +77,23 @@ Use this path to deploy with OpenTelemetry tooling, with no Datadog Agent requir
 
 In Datadog testing across dense Kubernetes clusters, the Full-Host Profiler averages about `15m` CPU and `350 MB` memory per node (actual usage depends on node density, process churn, and debug symbol processing). The deployment examples set default container limits of `500m` CPU and `1Gi` memory; see [What overhead should I expect?][2] for tuning guidance.
 
-## Service naming
+## After deploying
+
+Profiles appear on the [Datadog Profiler][3] page within a few minutes. If profiles don't appear, see [Troubleshooting][4] or the [FAQ][5]. To start investigating performance with Continuous Profiler, see [Getting Started with Profiler][6].
+
+### Service naming
 
 <div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> on each workload you want to identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>.</div>
 
 If you don't set a service name, the profiler falls back to the binary name. For interpreted languages, this is the interpreter name (such as `java` or `python`), so multiple services using the same runtime are grouped together.
 
-You can also set `DD_ENV` and `DD_VERSION`, or `deployment.environment.name` and `service.version` in `OTEL_RESOURCE_ATTRIBUTES`, to filter profiles by environment and version.
+You can also set `DD_ENV` and `DD_VERSION`, or `deployment.environment.name` and `service.version` in `OTEL_RESOURCE_ATTRIBUTES`, to filter profiles by environment and version. For full precedence details, see [How does the Full-Host Profiler name services?][7].
 
-For full precedence details, see [How does the Full-Host Profiler name services?][3].
-
-## Debug symbols
+### Debug symbols
 
 For compiled languages such as C, C++, Rust, and Go, debug symbols are required for function names to appear in profiles.
 
-The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading debug symbols][4].
+The Full-Host Profiler uploads debug symbols to Datadog when they are available locally. If your production binaries are stripped, see [Uploading debug symbols][8].
 
 ## Security
 
@@ -101,7 +103,7 @@ To profile every process on a node, the Full-Host Profiler needs host-level proc
 - **Hardened container**: Uses a read-only root filesystem, applies a deny-by-default seccomp profile, and runs as a non-root user in the deployment examples.
 - **Optional AppArmor**: Provides a profile to restrict binary execution.
 
-For the full list of Linux capabilities, SELinux notes, and network policies, see [What security privileges does the Full-Host Profiler require?][5].
+For the full list of Linux capabilities, SELinux notes, and network policies, see [What security privileges does the Full-Host Profiler require?][9].
 
 ## Relationship to OpenTelemetry
 
@@ -109,9 +111,9 @@ The Full-Host Profiler is an OpenTelemetry Collector distribution that uses the 
 
 ### OpenTelemetry profiling status
 
-The OpenTelemetry Profiles signal and the OpenTelemetry eBPF Profiler are both in active development. The Profiles signal is in [Alpha][6]. As the signal and profiler evolve, new upstream releases can introduce breaking changes or affect performance.
+The OpenTelemetry Profiles signal and the OpenTelemetry eBPF Profiler are both in active development. The Profiles signal is in [Alpha][10]. As the signal and profiler evolve, new upstream releases can introduce breaking changes or affect performance.
 
-Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTelemetry specifications for [process][7] and [thread][8] context sharing. These specifications lay the groundwork for trace-to-profile correlation.
+Datadog contributes to the signal, the OpenTelemetry eBPF Profiler, and OpenTelemetry specifications for [process][11] and [thread][12] context sharing. These specifications lay the groundwork for trace-to-profile correlation.
 
 ### The Datadog distribution
 
@@ -125,25 +127,19 @@ This includes:
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
 
-## What's next?
-
-Profiles appear on the [Datadog Profiler][9] page within a few minutes after deployment. Otherwise, see [Troubleshooting][10]. If you have any questions, check out the [FAQ page][11].
-
-After deploying the Full-Host Profiler, see [Getting Started with Profiler][12] to learn how to use Continuous Profiler to identify and fix performance problems.
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/open-telemetry/opentelemetry-ebpf-profiler
 [2]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#what-overhead-should-i-expect
-[3]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#how-does-the-host-profiler-name-services
-[4]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#do-i-need-debug-symbols
-[5]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#what-security-privileges-does-the-host-profiler-require
-[6]: https://opentelemetry.io/blog/2026/profiles-alpha/
-[7]: https://github.com/open-telemetry/opentelemetry-specification/pull/4719
-[8]: https://github.com/open-telemetry/opentelemetry-specification/pull/4947
-[9]: https://app.datadoghq.com/profiling
-[10]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/troubleshooting.md
-[11]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md
-[12]: /getting_started/profiler/
+[3]: https://app.datadoghq.com/profiling
+[4]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/troubleshooting.md
+[5]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md
+[6]: /getting_started/profiler/
+[7]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#how-does-the-host-profiler-name-services
+[8]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#do-i-need-debug-symbols
+[9]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#what-security-privileges-does-the-host-profiler-require
+[10]: https://opentelemetry.io/blog/2026/profiles-alpha/
+[11]: https://github.com/open-telemetry/opentelemetry-specification/pull/4719
+[12]: https://github.com/open-telemetry/opentelemetry-specification/pull/4947
