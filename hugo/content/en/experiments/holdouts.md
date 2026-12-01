@@ -97,7 +97,7 @@ The selective holdout order is saved separately for each experiment.
 
 Assignment to a holdout stops later holdout checks and the experiment allocation for that evaluation. This applies to the control group and the shipped-changes group. It does not exclude the subject from unrelated experiments.
 
-Each holdout's traffic exposure applies to the eligible traffic that reaches that step. For example, an experiment belongs to a 1% global holdout and two 1% selective holdouts. The expected shares of the original eligible traffic are:
+Each holdout's traffic exposure applies to the eligible traffic that reaches that step. For example, suppose an experiment belongs to a 1% global holdout and two 1% selective holdouts. The expected shares of the original eligible traffic are:
 
 | Step | Expected share of original eligible traffic |
 | --- | ---: |
