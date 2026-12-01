@@ -19,7 +19,16 @@ further_reading:
 
 ## Overview
 
-CrowdStrike Falcon Data Replicator (FDR) exports raw event data from the CrowdStrike Falcon platform. Use Observability Pipelines' CrowdStrike FDR source to receive logs directly from an FDR feed that uses a CrowdStrike hosted storage bucket. CrowdStrike stores FDR data in a CrowdStrike-managed Amazon S3 bucket. For each new batch of files, CrowdStrike sends a notification to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue, reads the files listed in each notification, and then deletes the message from the queue.
+CrowdStrike Falcon Data Replicator (FDR) streams raw event data from the CrowdStrike Falcon platform through a FDR feed to either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The FDR feed's storage location determines which Observability Pipelines source to use:
+
+| If FDR stores data in               | Use this Observability Pipelines source | Source authenticates with           |
+|-------------------------------------|-----------------------------------------|-------------------------------------|
+| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret |
+| An S3 bucket that you own           | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
+
+This document goes over how to set up the CrowdStrike FDR source to receive logs from an FDR feed that uses a CrowdStrike hosted storage bucket. For an FDR feed that uses an S3 bucket that you own, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
+
+When CrowdStrike stores FDR data in a CrowdStrike-managed Amazon S3 bucket, it sends a notification listing the new files to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for notifications. When there is a new notification, the Worker reads and processes the listed files, then deletes the message from the queue after processing succeeds.
 
 To use the CrowdStrike FDR source:
 
@@ -28,18 +37,7 @@ To use the CrowdStrike FDR source:
 
 **Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
 
-<div class="alert alert-warning">An FDR feed supports only one consumer. Each SQS message is deleted after it is read, and messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
-
-### Determine the source to use based on where FDR stores your data
-
-An FDR feed stores data in either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The Observability Pipelines source you use depends on which storage the feed uses.
-
-| If FDR stores data in               | Use this Observability Pipelines source | Source authenticates with           |
-|-------------------------------------|-----------------------------------------|-------------------------------------|
-| A CrowdStrike hosted storage bucket | CrowdStrike FDR source                  | The FDR feed's client ID and secret |
-| An S3 bucket that you own           | [Amazon S3 source][1]                   | Your AWS credentials or an IAM role |
-
-The rest of this page covers the CrowdStrike hosted storage bucket. For an S3 bucket that you own, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
+<div class="alert alert-warning">An FDR feed supports only one consumer. The Worker deletes each SQS message after it is read and successfully processed. Messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
 
 ## Create a CrowdStrike FDR feed
 
@@ -82,14 +80,13 @@ After you select the CrowdStrike FDR source in the pipeline UI:
 
 #### SQS settings
 
-- {{< ui >}}Visibility timeout{{< /ui >}}: Enter the number of seconds a received SQS message is hidden from other receivers while the Worker processes its files.
+- {{< ui >}}Visibility timeout{{< /ui >}}: Enter the number of seconds a SQS message is hidden from other Workers when a Worker is processing the files listed in the message.
     - Minimum value is `0`. Maximum value is `43200` (12 hours). Default is `300` (5 minutes).
     - If the Worker takes longer than the timeout to process the files in a message, the message is delivered again, which can result in duplicate logs. Increase the visibility timeout value if your feed contains large files.
 - {{< ui >}}Number of receivers{{< /ui >}}: Enter the number of concurrent tasks polling the SQS queue.
     - Minimum value is `1`. Default is the number of Worker threads.
-- {{< ui >}}Messages per poll{{< /ui >}}: Enter the maximum number of SQS messages to receive in each poll.
+- {{< ui >}}Messages per poll{{< /ui >}}: Enter the maximum number of SQS messages the Worker can receive per poll.
     - Minimum value is `1`. Maximum value is `10`. Default is `1`.
-    - SQS can return fewer messages than the maximum. This setting limits the number of notifications per request, not the number of files in each notification.
 
 #### Configure TLS
 
