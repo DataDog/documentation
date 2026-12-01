@@ -198,7 +198,7 @@ bootstrap:
 
 The following `azure_session` fields control how the Worker authenticates to Azure. All fields are optional. When none are set, the Worker falls back to [Default Azure Credential][8] (environment variables, Workload Identity, system-assigned Managed Identity, Azure CLI, and so on).
 
-{{% secrets-management/azure-session-options %}}
+{{% secrets-management/azure-session-options product="worker" %}}
 
 {{% /collapse-content %}}
 {{% collapse-content title="HashiCorp Vault" level="h3" expanded=false id="hashicorp-vault" %}}
