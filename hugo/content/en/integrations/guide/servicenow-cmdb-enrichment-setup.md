@@ -93,11 +93,7 @@ Before importing ServiceNow data into a Reference Table:
 2. Give the configured ServiceNow user the `cmdb_query_builder_read` role. Use the same user to create and execute the Query Builder query.
 3. Create and save a [Query Builder][8] query. Schedule it to run at the desired refresh interval.
 
-To select the query and create the table in Datadog, see [Create a Reference Table from ServiceNow][11].
-
-### Additional non-CMDB fields in Reference Tables
-
-For dot-walked field paths and column naming, see [ServiceNow Reference Table configuration][11].
+To select the query, add non-CMDB fields with dot-walked paths, and create the table in Datadog, see [Create a Reference Table from ServiceNow][11].
 
 ## Troubleshooting
 
