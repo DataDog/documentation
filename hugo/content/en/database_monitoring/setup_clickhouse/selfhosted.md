@@ -19,11 +19,9 @@ further_reading:
   text: "Upgrading the ClickHouse integration from Agent versions earlier than 7.84"
 ---
 
-<div class="alert alert-info">
-This feature is in preview and requires Datadog Agent v7.84 or later. If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Upgrading the ClickHouse integration</a> to grant the additional permissions before you upgrade. Customers who participate in the Datadog Database Monitoring for ClickHouse preview <strong>will not be charged</strong> for usage incurred during the preview period. No additional enablement is required; follow the setup instructions below to get started.
-</div>
-
 Datadog Database Monitoring (DBM) for ClickHouse provides deep visibility into your ClickHouse clusters by collecting query metrics, live query samples, and completed query records to help you resolve issues and optimize query performance across your entire fleet.
+
+If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see [Upgrading the ClickHouse integration](/database_monitoring/guide/clickhouse_agent_upgrade/) to grant the additional permissions before you upgrade.
 
 ## Before you begin
 
@@ -61,6 +59,8 @@ Database Monitoring collects the following data from ClickHouse:
 ## Setup
 
 ### Step 1: Grant Datadog Agent access
+
+Once permissions are granted, you must [restart the Agent](/agent/configuration/agent-commands/#restart-the-agent) for them to take effect. The Agent reads the cluster, hosting type, and node information when it starts and doesn't read it again until it restarts.
 
 Create a dedicated `datadog` user:
 

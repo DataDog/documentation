@@ -19,9 +19,9 @@ further_reading:
   text: "Upgrading the ClickHouse integration from Agent versions earlier than 7.84"
 ---
 
-This feature is in preview and requires Datadog Agent v7.84 or later. If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see [Upgrading the ClickHouse integration](/database_monitoring/guide/clickhouse_agent_upgrade/) to grant the additional permissions before you upgrade. Customers who participate in the Datadog Database Monitoring for ClickHouse preview **will not be charged** for usage incurred during the preview period. No additional enablement is required; follow the setup instructions below to get started.
-
 Datadog Database Monitoring (DBM) for ClickHouse provides deep visibility into your ClickHouse Cloud services by collecting query metrics, live query samples, and completed query records to help you resolve issues and optimize query performance across your entire fleet.
+
+If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see [Upgrading the ClickHouse integration](/database_monitoring/guide/clickhouse_agent_upgrade/) to grant the additional permissions before you upgrade.
 
 ## Before you begin
 
@@ -56,6 +56,8 @@ Database Monitoring collects the following data from ClickHouse:
 ## Setup
 
 ### Step 1: Grant Datadog Agent access
+
+Once permissions are granted, you must [restart the Agent](/agent/configuration/agent-commands/#restart-the-agent) for them to take effect. The Agent reads the cluster, hosting type, and node information when it starts and doesn't read it again until it restarts.
 
 Create a dedicated `datadog` user:
 
@@ -172,7 +174,7 @@ instances:
 
 `single_endpoint_mode: true` is required for ClickHouse Cloud. It enables `clusterAllReplicas()` queries to collect data across all nodes behind a single endpoint.
 
-When enabled, the Agent queries system-table metrics (from `system.events`, `system.metrics`, `system.asynchronous_metrics`, and `system.errors`) across all nodes behind the endpoint using `clusterAllReplicas()`. Each resulting series is tagged with `clickhouse_node` so you can distinguish per-node data. This per-node collection requires Agent version 7.83.0 or later.
+When enabled, the Agent queries system-table metrics (from `system.events`, `system.metrics`, `system.asynchronous_metrics`, and `system.errors`) across all nodes behind the endpoint using `clusterAllReplicas()`. Each resulting series is tagged with `clickhouse_node` so you can distinguish per-node data.
 
 Without this setting, the Agent might reach a different node on each collection cycle. For cumulative per-node counters like `clickhouse.query.failed.count`, that inconsistency produces inaccurate values because the counter isn't read from the same source each time.
 
@@ -242,7 +244,7 @@ With `env:production`, `server: xyz.us-east-2.aws.clickhouse.cloud`, and `port: 
 | Field                  | Type    | Default | Description                                                                                                                                                                                                                                                                                                                               |
 | ---------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `dbm`                  | Boolean | `false` | Enable Database Monitoring. Required for query metrics, samples, and completions collection.                                                                                                                                                                                                                                              |
-| `single_endpoint_mode` | Boolean | `false` | Required for ClickHouse Cloud. Enables `clusterAllReplicas()` queries to collect data across all nodes behind a single endpoint. Also collects standard system-table metrics per node (tagged with `clickhouse_node`) so cumulative counters report accurate per-node values. Per-node collection requires Agent version 7.83.0 or later. |
+| `single_endpoint_mode` | Boolean | `false` | Required for ClickHouse Cloud. Enables `clusterAllReplicas()` queries to collect data across all nodes behind a single endpoint. Also collects standard system-table metrics per node (tagged with `clickhouse_node`) so cumulative counters report accurate per-node values. |
 
 
 
