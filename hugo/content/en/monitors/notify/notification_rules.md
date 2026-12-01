@@ -104,14 +104,14 @@ Both Service-based and Team-based routing support Slack, email, PagerDuty, and M
 <div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-Group monitor alerts for an alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8] on all commercial Datadog sites. Threading is not supported on Datadog for Government sites (US1-FED and US2-FED).
+Group monitor alerts for an alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8].
 
-- {{< ui >}}Thread Notifications{{< /ui >}} (default for new rules): Updates the top-level message with the monitor's latest status. Each status transition posts as a reply in the thread. Monitor threading is a best-effort feature. If an error occurs, Datadog falls back to sending notifications individually.
+- {{< ui >}}Thread Notifications{{< /ui >}} (default for new rules): Updates the top-level message with the monitor's latest status. Each status transition posts as a reply in the thread.
 - {{< ui >}}Separate Notifications{{< /ui >}}: Sends each monitor notification individually.
 
 To enable threading on an existing rule, edit the rule, select {{< ui >}}Thread Notifications{{< /ui >}}, and save.
 
-Threading requires the following integration handle types:
+Threading requires one of the following integration handle types:
 
 - **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
 - **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.

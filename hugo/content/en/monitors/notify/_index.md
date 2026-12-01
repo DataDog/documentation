@@ -97,13 +97,13 @@ An @notification must have a space between it and the last line character:
 <div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26] on all commercial Datadog sites. Threading is not supported on Datadog for Government sites (US1-FED and US2-FED).
+Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26].
 
-When threading is enabled, monitor alerts for an alert cycle (from the first non-recovered state through recovery) group under a single thread. The top-level message updates to reflect the monitor's latest status. Each status transition posts as a reply in the thread. Monitor threading is a best-effort feature. If an error occurs, Datadog falls back to sending notifications individually.
+When threading is enabled, monitor alerts for an alert cycle (from the first non-recovered state through recovery) group under a single thread. The top-level message updates to reflect the monitor's latest status. Each status transition posts as a reply in the thread.
 
 New notification rules have {{< ui >}}Thread Notifications{{< /ui >}} selected by default. Select {{< ui >}}Separate Notifications{{< /ui >}} to send unthreaded messages. To enable threading on an existing rule, edit the rule in [{{< ui >}}Monitors > Settings > Notification Rules{{< /ui >}}][27]. Select {{< ui >}}Thread Notifications{{< /ui >}} and save.
 
-Threading requires the following integration handle types:
+Threading requires one of the following integration handle types:
 
 - **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
 - **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.
