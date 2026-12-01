@@ -239,12 +239,10 @@ First, [configure the Salesforce integration][17] with an account and [grant it 
 1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}Salesforce{{< /ui >}}.
 2. Complete the configuration:
    - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
-   - {{< ui >}}Salesforce Org{{< /ui >}}: Select the org configured above. If it isn't listed, click "Add Salesforce account".
+   - {{< ui >}}Salesforce Org{{< /ui >}}: Select the org you connected in the Salesforce integration. If it isn't listed, click {{< ui >}}Add Salesforce account{{< /ui >}}.
    - {{< ui >}}Primary Key{{< /ui >}}: A field returned by the query that uniquely identifies each row, such as `Id`.
-   - {{< ui >}}Salesforce Query{{< /ui >}}: The SOQL query to execute, for example, `SELECT Id, AccountId, OwnerId, Name FROM Contact`.
+   - {{< ui >}}Salesforce Query{{< /ui >}}: The SOQL query to execute, for example, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Select fields directly on the object, such as `Name` or `CustomField__c`. Relationship fields such as `Account.Name` are not supported. To check the query before saving, run it in the [Salesforce Developer Console][19].
 3. Click {{< ui >}}Save{{< /ui >}}. You return to the Reference Tables page.
-
-Test the query in the [Salesforce Developer Console][19]. Select fields directly on the object, such as `Name` or `CustomField__c`. Relationship fields such as `Account.Name` are not supported.
 
 #### Troubleshooting {#salesforce-troubleshooting}
 
@@ -269,7 +267,7 @@ First, [configure the ServiceNow integration][18] with an account, then [configu
 1. On the [Reference Tables page][16], click {{< ui >}}New Reference Table{{< /ui >}} and select {{< ui >}}ServiceNow{{< /ui >}}.
 2. Complete the configuration:
    - {{< ui >}}Table name{{< /ui >}}: A unique name for the Reference Table in Datadog.
-   - {{< ui >}}Instance{{< /ui >}}: Select the instance configured above. If it isn't listed, click "Add ServiceNow account".
+   - {{< ui >}}Instance{{< /ui >}}: Select the instance you connected in the ServiceNow integration. If it isn't listed, click {{< ui >}}Add ServiceNow account{{< /ui >}}.
    - {{< ui >}}Query{{< /ui >}}: The saved Query Builder query to ingest.
    - {{< ui >}}Primary Key{{< /ui >}}: A column from the query's root CI that uniquely identifies each row.
    - {{< ui >}}Additional Fields{{< /ui >}} (optional): Dot-walked field paths to include beyond the Query Builder fields, such as `vendor.manufacturer.name`.
