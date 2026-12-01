@@ -4,6 +4,9 @@ description: Build and deploy custom Apps locally using a code-based development
 aliases:
 - /internal_developer_portal/plugins/
 further_reading:
+- link: "/account_management/org_settings/custom_landing/#use-a-datadog-app-as-the-landing-page"
+  tag: "Documentation"
+  text: "Use an app as the landing page"
 - link: "https://www.datadoghq.com/blog/internal-applications-datadog-apps/"
   tag: "Blog"
   text: "Ship internal applications from your AI Agent with Datadog Apps"
