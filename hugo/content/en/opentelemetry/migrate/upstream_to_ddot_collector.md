@@ -26,7 +26,7 @@ To set up a new Collector instead, see [Install the DDOT Collector on Kubernetes
 
 1. Check that the DDOT Collector includes every component your configuration uses. Compare the receivers, processors, exporters, connectors, and extensions in your configuration with the [included components][4]. If your configuration uses a component that the DDOT Collector doesn't include, the Collector doesn't start.
 1. Store your Datadog API key in a Kubernetes secret, as described in [Store your Datadog API key][5]. The DDOT Collector sends data about itself and its host to Datadog, so it needs the API key even if your pipelines don't use the Datadog Exporter.
-1. Add these variables to the Collector's environment: `spec.env` for the Operator, `extraEnvs` for the Collector Helm chart, or `collectors.<COLLECTOR_NAME>.env` for kube-stack. You don't need to change your pipeline configuration:
+1. Add these variables to the Collector's environment: `spec.env` for the Operator, `extraEnvs` for the Collector Helm chart, or `collectors.<COLLECTOR_NAME>.env` for kube-stack. You don't need to change your pipelines:
 
    ```yaml
    - name: DD_API_KEY
@@ -43,19 +43,46 @@ To set up a new Collector instead, see [Install the DDOT Collector on Kubernetes
      valueFrom:
        fieldRef:
          fieldPath: spec.nodeName
-   - name: DD_HOSTNAME
-     value: $(K8S_NODE_NAME)-<CLUSTER_NAME>
+   - name: K8S_CLUSTER_NAME
+     value: <CLUSTER_NAME>
    ```
 
-   `DD_HOSTNAME` gives each node a consistent hostname. Without it, the Collector exits if it can't detect a hostname, such as on a node without cloud provider metadata. Keep `K8S_NODE_NAME` above `DD_HOSTNAME`, because Kubernetes expands `$(K8S_NODE_NAME)` only from variables defined earlier in the list. Replace `<CLUSTER_NAME>` with your cluster's name.
+   Replace `<CLUSTER_NAME>` with your cluster's name. With either Helm chart (Collector or kube-stack), leave out `K8S_NODE_NAME`. Both charts define `OTEL_K8S_NODE_NAME`, which the DDOT Collector also reads.
 
-   With either Helm chart (Collector or kube-stack), leave out `K8S_NODE_NAME` and set `DD_HOSTNAME` to `$(OTEL_K8S_NODE_NAME)-<CLUSTER_NAME>`. Both charts define `OTEL_K8S_NODE_NAME` before your entries.
+1. Add the cluster name to the `service.telemetry.resource` section of your Collector configuration:
+
+   ```yaml
+   service:
+     telemetry:
+       resource:
+         k8s.cluster.name: ${env:K8S_CLUSTER_NAME}
+   ```
+
+   The DDOT Collector names each node's host `<NODE_NAME>-<CLUSTER_NAME>`, so each node appears in Datadog as one host. With kube-stack, you can set the chart's `clusterName` value instead of `K8S_CLUSTER_NAME` and this section.
+
+   On Amazon EKS, Google Kubernetes Engine (GKE), and Azure Kubernetes Service (AKS), the DDOT Collector can detect the cluster name from the cloud provider. There, you can skip `K8S_CLUSTER_NAME` and this section. To also add the detected cluster name to your telemetry, add the `resource_detection` processor to your pipelines. Keep the detector for your cloud provider:
+
+   ```yaml
+   processors:
+     resource_detection:
+       detectors: [eks] # or gcp, or aks
+       eks:
+         resource_attributes:
+           k8s.cluster.name:
+             enabled: true
+       aks:
+         resource_attributes:
+           k8s.cluster.name:
+             enabled: true
+   ```
+
+   On EKS, the detector needs the `ec2:DescribeInstances` permission. On AKS, it can't detect cluster names that contain underscores, or clusters with a custom infrastructure resource group. With the Collector Helm chart, you can enable the `resourceDetection` preset instead, for example with `presets.resourceDetection.eks.enabled: true`.
 
 1. Choose an image tag, then replace `<DDOT_VERSION>` with it in the next steps. For available tags, see [datadog/ddot-collector][6] on Docker Hub.
 
    The latest release is `{{% version key="ddot_version" %}}`, which is based on OpenTelemetry Collector `v{{% version key="collector_version" %}}`. To keep the OpenTelemetry Collector version you already run, choose the matching DDOT version in [OpenTelemetry Collector versions][8].
 
-   Use version 7.84.0 or later. Earlier versions can fail to start when your configuration doesn't use the Datadog Exporter.
+   Use version 7.86.0 or later. Earlier versions can't build the host name from the variables above, and can exit when they can't detect a hostname.
 
 ## Change the image
 
@@ -158,7 +185,7 @@ The Operator restarts, then updates each Collector. This can take a minute.
 
 Restore the image you used before, and apply the change the same way: with `kubectl apply` for the Operator, or `helm upgrade` for a Helm chart. For the Operator, you can also remove `spec.image` to use the Operator's default image. If you removed `command.name` from Collector chart values, restore it.
 
-The variables you added for the DDOT Collector, such as `DD_HOSTNAME`, can stay. The upstream Collector ignores them.
+The variables and the `k8s.cluster.name` telemetry resource attribute you added for the DDOT Collector can stay. The upstream Collector ignores the variables and adds the attribute to its own telemetry.
 
 ## Troubleshooting
 
@@ -175,7 +202,7 @@ kubectl logs daemonset/<DAEMONSET_NAME>
 : The Collector can't find its API key. Check that `DD_API_KEY` is set from your secret, and that the secret is in the Collector's namespace.
 
 `unable to reliably determine the host name`
-: Set `DD_HOSTNAME`, as described in [Before you switch](#before-you-switch). If `DD_HOSTNAME` is set but the error continues, check that its value doesn't contain an unexpanded `$(K8S_NODE_NAME)` or `$(OTEL_K8S_NODE_NAME)`.
+: Check that the image tag is 7.86.0 or later, and that the Collector reads the node name, as described in [Before you switch](#before-you-switch). With the Operator, set `K8S_NODE_NAME` from `spec.nodeName`.
 
 `exec: "/otelcol-contrib": stat /otelcol-contrib: no such file or directory`
 : Your Collector chart values set `command.name`. Remove it.
