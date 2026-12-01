@@ -107,7 +107,7 @@ Datadog runs and pays for the scanner compute, and there is no additional Datado
 
 - Snapshot storage
 - AWS API requests
-- Data transfer for the scanned data. Scans run in your Datadog site's region, not in the region where your resources are located.
+- Data transfer for scanned data, including cross-region transfer when your resources are in a different region than your Datadog site. See [Datadog-hosted data residency](#datadog-hosted-data-residency).
 
 ### Datadog-hosted Cloud Storage scanning {#datadog-hosted-cloud-storage-scanning}
 
