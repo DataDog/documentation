@@ -38,6 +38,8 @@ PostgreSQL metadata reaches Data Observability only after you turn on the integr
 1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] and expand the {{< ui >}}PostgreSQL{{< /ui >}} row.
 2. Turn on {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}.
 
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="PostgreSQL row expanded on the Data Observability Settings Integrations page, showing the Sync PostgreSQL to Data Observability toggle" style="width:100%;" >}}
+
 Turning the toggle off stops new PostgreSQL metadata from reaching Data Observability. Data already collected is not deleted.
 
 Changing the setting requires the [`manage_integrations`][11] permission.
