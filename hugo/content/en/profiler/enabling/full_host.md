@@ -51,26 +51,26 @@ The Full-Host Profiler profiles compiled binaries and managed or interpreted run
 Choose the deployment path that matches your Kubernetes cluster:
 
 {{< tabs >}}
-{{% tab "Datadog Agent" %}}
+{{< tab "Datadog Agent" >}}
 
-Use this path if your cluster already runs the Datadog Agent (including with the Agent's Collector). The Full-Host Profiler runs as a sidecar in the Agent DaemonSet so the Agent enriches profiles with infrastructure metadata.
+<p>Use this path if your cluster already runs the Datadog Agent (including with the Agent's Collector). The Full-Host Profiler runs as a sidecar in the Agent DaemonSet so the Agent enriches profiles with infrastructure metadata.</p>
 
 {{< whatsnext desc=" " >}}
 {{< nextlink href="https://github.com/DataDog/datadog-agent/blob/821030c6b54100dc7aa7692eee95019866a22f33/cmd/host-profiler/deploy/bundled/helm.md" tag="GitHub" >}}Datadog Helm chart guide{{< /nextlink >}}
 {{< nextlink href="https://github.com/DataDog/datadog-agent/blob/821030c6b54100dc7aa7692eee95019866a22f33/cmd/host-profiler/deploy/bundled/operator.md" tag="GitHub" >}}Datadog Operator guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{% /tab %}}
-{{% tab "OpenTelemetry" %}}
+{{< /tab >}}
+{{< tab "OpenTelemetry" >}}
 
-Use this path to deploy with OpenTelemetry tooling, with no Datadog Agent required. The Full-Host Profiler runs as its own OpenTelemetry Collector DaemonSet and can run alongside other Collector distributions. The examples require Kubernetes 1.30 or later.
+<p>Use this path to deploy with OpenTelemetry tooling, with no Datadog Agent required. The Full-Host Profiler runs as its own OpenTelemetry Collector DaemonSet and can run alongside other Collector distributions. The examples require Kubernetes 1.30 or later.</p>
 
 {{< whatsnext desc=" " >}}
 {{< nextlink href="https://github.com/DataDog/datadog-agent/blob/821030c6b54100dc7aa7692eee95019866a22f33/cmd/host-profiler/deploy/standalone/helm.md" tag="GitHub" >}}OpenTelemetry Helm chart guide{{< /nextlink >}}
 {{< nextlink href="https://github.com/DataDog/datadog-agent/blob/821030c6b54100dc7aa7692eee95019866a22f33/cmd/host-profiler/deploy/standalone/operator.md" tag="GitHub" >}}OpenTelemetry Operator guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{% /tab %}}
+{{< /tab >}}
 {{< /tabs >}}
 
 ### Resource usage
