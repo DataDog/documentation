@@ -31,7 +31,7 @@ If you haven't already, install the [Datadog-Azure integration][10] to collect m
 
 Use the latest [Datadog CLI][201] from a shell authenticated with Azure (such as [Azure Cloud Shell][203] or locally after running `az login` with the [Azure CLI][202]).
 
-Run the following command to configure the sidecar container and install the APM tracer with Single Step Instrumentation (Preview):
+Run the following command to configure the sidecar container and install the Datadog tracing library with Single Step Instrumentation (Preview):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -39,11 +39,11 @@ export DD_SITE=<DATADOG_SITE>
 npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging, or run `--help` for all options.
+Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. For all options, add `--help` to the command.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracer automatically, so you can skip [Set up APM tracing](#set-up-apm-tracing). See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install the SDK manually in that section.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the tracing library automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the tracing library yourself, omit `--apm-enabled` and install it manually in that section.
 
-`datadog-ci aas instrument` only needs to run once and persists across deployments. Re-run it without `--apm-enabled` to disable automatic tracer injection, or run `datadog-ci aas uninstrument` to remove Datadog instrumentation.
+The `aas instrument` command needs to run only once, and its configuration persists across deployments. To disable automatic instrumentation, re-run it without `--apm-enabled`. To remove Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same `-s`, `-g`, and `-n` flags.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -457,7 +457,7 @@ To instrument a [deployment slot][801] instead of the main web app, use one of t
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-Using the latest [Datadog CLI][1], add the `--slot` flag. Use `--service`, `--env`, and `--version` to set distinct unified service tagging values for the slot, and add `--apm-enabled` to use Single Step Instrumentation (Preview).
+With the latest [Datadog CLI][1], add the `--slot` flag. Use `--service`, `--env`, and `--version` to set distinct unified service tagging values for the slot, and add `--apm-enabled` to use Single Step Instrumentation (Preview).
 
 To find the names of your deployment slots, run:
 ```shell
@@ -479,7 +479,7 @@ npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<s
   --apm-enabled
 ```
 
-**Note**: When you pass `--env`, the CLI marks `DD_ENV` as a sticky setting so your `env` tag persists across slot swaps. With `--apm-enabled`, the CLI also marks the tracer injection environment variables as sticky settings so slot swaps do not copy staged tracer paths to another slot.
+**Note**: When you pass `--env`, the CLI marks `DD_ENV` as a sticky setting, so your `env` tag persists across slot swaps. With `--apm-enabled`, the CLI also marks the tracing library injection environment variables as sticky settings. This keeps a slot swap from copying one slot's tracing configuration to another slot.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
