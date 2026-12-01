@@ -262,19 +262,23 @@ When historical data is unavailable, the monitor's [missing-data behavior][3] de
 
 Use relative thresholds to detect a meaningful change from an established baseline. The expected change should be expressible as a ratio.
 
-### Detect gradual performance degradation
+{{% collapse-content title="Detect gradual performance degradation" level="h3" expanded=false %}}
 
 Monitor metrics such as request latency, processing duration, or queue processing time.
 
 For example, alert when a job's execution time exceeds `1.5x` its historical average. This allows you to detect regressions even if different jobs have different execution times.
 
-### Monitor resources with different baselines
+{{% /collapse-content %}}
+
+{{% collapse-content title="Monitor resources with different baselines" level="h3" expanded=false %}}
 
 Monitor a fleet of services or hosts without choosing individual thresholds for each resource.
 
 For example, one service might normally consume 10% CPU while another consumes 60%. A relative threshold can identify increases from each service's normal behavior using a single grouped monitor.
 
-### Detect changes in workloads that grow over time
+{{% /collapse-content %}}
+
+{{% collapse-content title="Detect changes in workloads that grow over time" level="h3" expanded=false %}}
 
 Monitor metrics where the expected value increases or decreases gradually as a business or service evolves.
 
@@ -282,11 +286,13 @@ For example, alert when the duration of a regularly scheduled data processing jo
 
 Because the threshold adapts over time, you don't need to repeatedly adjust a static threshold as normal operating conditions change.
 
+{{% /collapse-content %}}
+
 ## When not to use relative thresholds
 
 Relative thresholds are not appropriate for every monitoring scenario.
 
-### When there is a known absolute limit
+{{% collapse-content title="When there is a known absolute limit" level="h3" expanded=false %}}
 
 If a metric has a clear failure boundary, use a static threshold.
 
@@ -294,7 +300,9 @@ For example, alerting when disk usage exceeds 90% is usually more appropriate th
 
 A relative threshold can rise alongside sustained degradation, potentially allowing an unhealthy value to become part of the baseline.
 
-### When the historical baseline is near zero
+{{% /collapse-content %}}
+
+{{% collapse-content title="When the historical baseline is near zero" level="h3" expanded=false %}}
 
 Relative comparisons can be misleading when historical values are zero or small.
 
@@ -302,7 +310,9 @@ For example, increasing from one error per hour to three errors per hour is a 20
 
 Consider using an absolute threshold when small changes in low-volume metrics should not trigger alerts.
 
-### When data has strong daily or weekly seasonality
+{{% /collapse-content %}}
+
+{{% collapse-content title="When data has strong daily or weekly seasonality" level="h3" expanded=false %}}
 
 Relative thresholds aggregate historical data over a longer period rather than modeling expected behavior for a particular time of day or day of week.
 
@@ -310,7 +320,9 @@ For example, request volume might consistently be lower overnight than during bu
 
 For metrics with strong recurring patterns, consider an [anomaly detection monitor][4] or a [change alert][5].
 
-### When groups are short-lived or data is extremely sparse
+{{% /collapse-content %}}
+
+{{% collapse-content title="When groups are short-lived or data is extremely sparse" level="h3" expanded=false %}}
 
 Relative thresholds require sufficient historical data to calculate a meaningful baseline.
 
@@ -318,11 +330,15 @@ New services, temporary resources, or infrequently reporting metrics might not h
 
 For these cases, consider a static threshold or a monitor designed around the expected frequency of the data.
 
-### When you need immediate adaptation
+{{% /collapse-content %}}
+
+{{% collapse-content title="When you need immediate adaptation" level="h3" expanded=false %}}
 
 Historical thresholds update daily and are intended to detect deviations from longer-term behavior.
 
 If the expected range needs to adapt continuously to changing conditions, consider another detection method, such as anomaly detection.
+
+{{% /collapse-content %}}
 
 [1]: /monitors/types/metric/
 [2]: /api/latest/monitors/#create-a-monitor
