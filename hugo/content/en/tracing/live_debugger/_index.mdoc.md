@@ -416,7 +416,7 @@ The following constraints apply to Live Debugger usage and configuration:
 {% if equals($prog_lang, "node_js") %}
 
 - **Bundling**:
-   - Live Debugger doesn't work if `dd-trace` is bundled into your application, for example with esbuild or Webpack. Live Debugger runs in a worker thread that loads its code from the `dd-trace` files on disk.
+   - Live Debugger doesn't work if `dd-trace` is bundled into your application (for example, with esbuild or Webpack). Live Debugger uses a worker thread that loads its code from the `dd-trace` files on disk.
    - For more information, see [Bundling][40].
 
 - **TypeScript imports**:
