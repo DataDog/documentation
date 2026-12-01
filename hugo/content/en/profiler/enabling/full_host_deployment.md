@@ -502,3 +502,4 @@ Profiles appear on the [Datadog Profiler][5] page within a few minutes after dep
 [3]: /agent/configuration/infrastructure-modes/
 [4]: https://pkg.go.dev/go.opentelemetry.io/collector/exporter/debugexporter#readme-verbosity-levels
 [5]: https://app.datadoghq.com/profiling
+[6]: /help/
