@@ -150,8 +150,7 @@ Before starting the experiment:
 Holdout settings follow these rules:
 
 - An eligible global holdout stays first. You cannot remove or reorder it from experiment setup.
-- You can add, remove, and reorder selective holdouts only while the experiment is a draft and an approval does not lock its configuration.
-- Holdout controls are unavailable while a holdout update is pending.
+- Add, remove, and reorder selective holdouts while the experiment is a draft. Make these changes before requesting approval to start it.
 
 ### Run the experiments
 
