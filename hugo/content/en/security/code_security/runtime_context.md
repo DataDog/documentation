@@ -33,7 +33,7 @@ Runtime context comes from the services that each finding maps to. Findings from
 - **Findings mapped to more than one service**: A runtime risk applies if any of the mapped services has it.
 - **Unmapped findings**: Findings show no risk badges and keep their current severity. Datadog never treats unmapped findings as low risk.
 
-For SCA findings, runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score.
+For SCA findings, most runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score.
 
 ## Runtime risks
 
@@ -71,7 +71,7 @@ The finding side panel shows the services that a finding maps to and the runtime
 - **{{< ui >}}Related To{{< /ui >}}**: For SAST, Secret Scanning, and IaC Security findings, the services that the finding maps to. Hover over the label to see how Datadog maps findings to services and how to fix an incorrect mapping. If a finding maps to no service, SAST and Secret Scanning findings show {{< ui >}}Missing Service{{< /ui >}}, and IaC Security findings hide this row.
 - **{{< ui >}}Repositories{{< /ui >}} and {{< ui >}}Impacted services{{< /ui >}}**: For SCA findings, the {{< ui >}}Repositories{{< /ui >}} section shows the services mapped to each finding from a repository scan, and the {{< ui >}}Impacted services{{< /ui >}} section lists the services where Runtime SCA detected the library. For details, see [View vulnerability details][10].
 - **Risk badges**: For SAST, Secret Scanning, and IaC Security findings, the panel header shows the runtime risks that apply to the product.
-- **{{< ui >}}Severity Breakdown{{< /ui >}}**: The base score, followed by one sentence for each runtime risk, for example: "This vulnerability has associated service(s) running in a production environment." For SCA findings, expand a row in the {{< ui >}}Repositories{{< /ui >}} section to see its severity breakdown.
+- **{{< ui >}}Severity Breakdown{{< /ui >}}**: The base score, a card for each risk factor that shows whether the factor lowered, raised, or didn't change the score, and the final Datadog Severity Score. For SCA findings, expand a row in the {{< ui >}}Repositories{{< /ui >}} section to see its severity breakdown.
 
 {{< img src="code_security/runtime_context/side-panel-related-to.png" alt="The Detected In and Related To sections of a finding side panel, with two mapped services" style="width:70%;" >}}
 
