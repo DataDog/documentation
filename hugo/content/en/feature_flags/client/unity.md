@@ -227,6 +227,89 @@ DdFlags.Enable(new FlagsConfiguration(
 `customEvaluationEndpoint`
 : Configures a custom server URL for sending flags evaluation telemetry.
 
+`flagSelection`
+: Loads only the flags that match a set of tags or key patterns. See [Load a subset of flags](#load-a-subset-of-flags).
+
+### Load a subset of flags
+
+<!-- TODO: minimum version once released -->
+In the Datadog Unity SDK X.Y.Z and later, use `flagSelection` to load only the flags your application needs instead of every flag in the environment. Loading a subset reduces the size of the flag configuration that the SDK downloads, which helps when an environment contains flags for many applications.
+
+Pass a `FlagSelection` to the `FlagsConfiguration` constructor and pass the configuration to `DdFlags.Enable()`. The selection is fixed when `DdFlags.Enable()` runs and applies to every client.
+
+`FlagSelection` accepts two optional string arrays:
+
+`tags`
+: Flag tags to match, such as `app:checkout-game`. A flag matches if it has any of the listed tags. Tags match exactly and are case-sensitive.
+
+`keyPatterns`
+: Patterns to match against the whole flag key. `*` matches any sequence of characters, including none, anywhere in the pattern. Every other character, including `?`, `[`, `]`, `{`, and `}`, matches only itself. For example, `checkout-*` matches `checkout-banner` but not `new-checkout-banner`, and `*-checkout-*` matches `new-checkout-banner`.
+
+A flag loads if it matches any listed tag **or** any key pattern. In the following example, the SDK loads every flag tagged `app:checkout-game` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="csharp" >}}
+using Datadog.Unity.Flags;
+
+DdFlags.Enable(new FlagsConfiguration(
+    flagSelection: new FlagSelection(
+        tags: new[] { "app:checkout-game" },
+        keyPatterns: new[] { "checkout-*" }
+    )
+));
+{{< /code-block >}}
+
+<div class="alert alert-info">To control which flags your application loads, add tags to your flags specifically for selection, such as <code>app:checkout-game</code>, instead of reusing tags that serve another purpose.</div>
+
+#### Limits and validation
+
+Before sending the selection, the SDK trims leading and trailing whitespace from each value, removes empty values and duplicates, and sorts each list. After this processing, the selection must meet these limits:
+
+- `tags` contains at most 31 values.
+- `keyPatterns` contains at most 31 values.
+- Each tag is at most 200 bytes (UTF-8).
+- Each key pattern is at most 200 bytes (UTF-8).
+
+A selection cannot include a tag longer than 200 bytes, so keep the tags you add to flags for selection at 200 bytes or less.
+
+If both arrays are `null` or empty after this processing, the SDK sends no selection and loads the full flag configuration without logging an error.
+
+If the selection is malformed, for example because an array contains a `null` value, or exceeds a limit, the SDK does not send it in the flag configuration request, logs an error, and loads the full flag configuration.
+
+Because the SDK checks these limits first, selections that fail them never reach Datadog. Datadog can still ignore a selection that passes these checks, for example when the selection is too large. In that case, Datadog returns the full flag configuration with a `DD-Flag-Selection-Ignored` header that gives one of the following reasons, and the SDK logs an error:
+
+| Reason | Meaning |
+| --- | --- |
+| `too_many_values` | A list contains more than 31 values, or the selection is too large. |
+| `invalid_tag` | A tag is longer than 200 bytes. |
+| `invalid_key_pattern` | A key pattern is longer than 200 bytes. |
+| `malformed_selection` | The selection could not be parsed. |
+| `tag_load_failed` | Flag tags could not be loaded for this request. The full configuration is returned so that evaluation can continue. |
+
+If the header contains any other value, the SDK logs the reason as `unknown`.
+
+The SDK logs these errors:
+
+| Message | Cause |
+| --- | --- |
+| `` flagSelection was not sent (<REASON>: <DETAIL>). Loading the full flag configuration. `` | The selection is malformed or exceeds a limit. |
+| `` flagSelection was ignored by the server (<REASON>). Loaded the full flag configuration. `` | Datadog ignored the selection. See the reasons in the previous table. |
+
+The SDK writes these errors to Unity's `Debug` logger with the `Datadog` tag, so they appear in the Unity Console. The SDK verbosity setting does not filter them.
+
+If you route flag configuration requests through a proxy with `customFlagsEndpoint`, your proxy must return the `DD-Flag-Selection-Ignored` response header to the app unchanged. On WebGL, the proxy must also expose the header to the browser with the `Access-Control-Expose-Headers` response header. If your proxy drops the header, the full configuration still loads, but the SDK cannot report that the selection was ignored.
+
+#### Evaluate flags outside the selection
+
+Flags outside the selection are not loaded. After the client's evaluation context is set, evaluating one of these flags returns the default value you supply, with the error `FlagEvaluationError.FlagNotFound`:
+
+{{< code-block lang="csharp" >}}
+// "search-ranking" has no app:checkout-game tag and does not match checkout-*
+var details = client.GetBooleanDetails("search-ranking", false);
+
+Debug.Log(details.Value);                                     // False (the supplied default)
+Debug.Log(details.Error == FlagEvaluationError.FlagNotFound); // True
+{{< /code-block >}}
+
 ## Testing
 
 You can test against a dedicated Datadog test environment with the real `IFlagsClient`, or isolate game logic behind a small application interface and substitute a fake implementation in unit tests. This section shows the fake approach, which keeps tests hermetic and offline.
