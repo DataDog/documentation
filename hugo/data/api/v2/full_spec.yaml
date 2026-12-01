@@ -30751,6 +30751,7 @@ components:
             For GitHub teams, this is `@<organization>/<team-slug>`.
             For ServiceNow groups, this is `<instance_name>/<sys_id>`.
           example: "@GitHubOrg/team-handle"
+          maxLength: 256
           type: string
         type:
           $ref: "#/components/schemas/ConnectedTeamRefDataType"
@@ -155397,13 +155398,15 @@ components:
       description: Team attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         created_at:
@@ -155412,10 +155415,11 @@ components:
           type: string
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           nullable: true
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
@@ -155428,10 +155432,11 @@ components:
           readOnly: true
           type: array
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
         is_managed:
@@ -155452,7 +155457,7 @@ components:
           format: date-time
           type: string
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
@@ -155475,10 +155480,11 @@ components:
           readOnly: true
           type: integer
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
       required:
@@ -155508,6 +155514,7 @@ components:
         managed_by:
           description: The entity that manages this team connection.
           example: "github_sync"
+          maxLength: 255
           type: string
         source:
           description: The name of the external source, such as `github` or `servicenow`.
@@ -155606,39 +155613,44 @@ components:
       description: Team creation attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -155687,6 +155699,7 @@ components:
         provisioned_by:
           description: The provisioner of the team hierarchy link
           example: "system"
+          maxLength: 255
           type: string
       required:
         - provisioned_by
@@ -155786,16 +155799,19 @@ components:
       description: Team hierarchy links connect different teams. This represents attributes from teams that are connected by the team hierarchy link.
       properties:
         avatar:
-          description: The team's avatar
+          description: The team's avatar, a single grapheme of at most 64 bytes.
           nullable: true
           type: string
         banner:
           description: The team's banner
           format: int64
+          maximum: 15
+          minimum: 0
           type: integer
         handle:
-          description: The team's handle
+          description: The team's handle. Limited to 195 bytes.
           example: team-handle
+          maxLength: 195
           type: string
         is_managed:
           description: Whether the team is managed
@@ -155808,8 +155824,9 @@ components:
           format: int64
           type: integer
         name:
-          description: The team's name
+          description: The team's name. Can't be blank.
           example: Team Name
+          maxLength: 200
           type: string
         summary:
           description: The team's summary
@@ -156235,10 +156252,10 @@ components:
         - type
       type: object
     TeamLinkAttributes:
-      description: Team link attributes
+      description: Team link attributes. A team can have at most 15 links.
       properties:
         label:
-          description: The link's label
+          description: The link's label. Can't be blank.
           example: Link label
           maxLength: 256
           type: string
@@ -156252,8 +156269,9 @@ components:
           readOnly: true
           type: string
         url:
-          description: The URL for the link
+          description: The URL for the link. Must use the `http`, `https`, `ftp`, or `ftps` scheme.
           example: "https://example.com"
+          maxLength: 8192
           type: string
       required:
         - label
@@ -157216,39 +157234,44 @@ components:
       description: Team update attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
