@@ -297,7 +297,7 @@ After you enable profiling, the profiler collects the following profile type for
 CPU Time (eBPF)
 : Time each method or function spent running on the CPU. In multi-threaded programs, CPU time can be greater than elapsed time: if 2 threads are running during 45s each, you'd see "eBPF CPU Time, 1m 30s per minute".
 
-[1]: https://github.com/DataDog/opentelemetry-ebpf-profiler/blob/datadog/README.md#core-features-and-strengths
+[1]: /profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
