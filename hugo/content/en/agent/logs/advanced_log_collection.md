@@ -869,7 +869,7 @@ Starting with Agent v7.84.0, the Agent status reports files that match a log sou
 
 ### Collect logs from SMB/CIFS and Azure Files mounts
 
-The `unreliable_mount` profile requires Agent v7.84.4 or later and Linux kernel 7.0 or later.
+The `unreliable_mount` profile requires Agent v7.84.4 or later and is intended for Linux, where it reads fingerprints directly from the file share. On other platforms it still changes the fingerprint defaults and the rotation handoff, but doesn't bypass the cache. To detect rotation by content on Windows or macOS, use `fingerprint_config` instead. The SMB/CIFS setup on this page was validated on Linux kernel 7.0.
 
 On Linux, the SMB/CIFS client can return cached content for a file after the file was rotated on the file share. On these mounts, file fingerprinting alone can read the previous file's content, miss the rotation, and send the same logs again. For log files on SMB/CIFS mounts, including Azure Files, enable the `unreliable_mount` profile.
 
