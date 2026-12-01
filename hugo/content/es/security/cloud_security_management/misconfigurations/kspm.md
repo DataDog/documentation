@@ -4,70 +4,69 @@ aliases:
 further_reading:
 - link: security/default_rules
   tag: Documentación
-  text: Explora las reglas de detección de configuración en la nube predeterminadas
+  text: Explore las reglas predeterminadas de detección de configuraciones de nube
     de Cloud Security Misconfigurations
-- link: /security/misconfigurations/custom_rules
+- link: /security/cloud_security_management/misconfigurations/custom_rules
   tag: Documentación
   text: Crear reglas personalizadas
-title: Gestión de la posición de seguridad de Kubernetes
+title: Gestión de la postura de Security de Kubernetes
 ---
+Kubernetes Security Posture Management (KSPM) para Cloud Security le ayuda a fortalecer de manera proactiva la postura de seguridad de sus implementaciones de Kubernetes mediante la evaluación comparativa de su entorno con respecto a las mejores prácticas establecidas de la industria, como las definidas por [CIS][1], o sus propias [políticas de detección personalizadas](#create-your-own-kubernetes-detection-rules).
 
-Kubernetes Security Posture Management (KSPM) para Cloud Security te ayuda a reforzar de forma proactiva la postura de seguridad de tus despliegues de Kubernetes comparando tu entorno con las mejores prácticas establecidas del sector, como las definidas por [CIS][1], o tus propias [políticas de detección personalizadas](#create-your-own-kubernetes-detection-rules).
+## Configuración de KSPM {#setting-up-kspm}
 
-## Configuración de KSPM
+Para aprovechar al máximo KSPM, debe instalar tanto el Datadog Agent como las integraciones en la nube. Para obtener instrucciones detalladas, consulte los siguientes artículos:
 
-Para sacar el máximo partido de KSPM, debes instalar tanto el Datadog Agent como las integraciones en la nube. Para obtener instrucciones detalladas, consulta los siguientes artículos:
+- [Implementación de Cloud Security en el Agent][12]
+- [Implementación de Cloud Security mediante Cloud Integrations][13]
 
-- [Despliegue de Cloud Security en el Agent][12]
-- [Despliegue de Cloud Security mediante integraciones en la nube][13]
+Esto permite a Datadog detectar riesgos en sus implementaciones de Kubernetes para cada uno de los siguientes tipos de recursos:
 
-Esto permite a Datadog detectar riesgos en tus despliegues de Kubernetes para cada uno de los siguientes tipos de recursos:
-
-| Tipo de recurso                     | Método de instalación    | Framework        |
+| Tipo de recurso                     | Método de instalación    | Marco de trabajo        |
 |-----------------------------------|-------------------|------------------|
-| `aws_eks_cluster`                 | Integración en la nube | `cis-eks`        |
+| `aws_eks_cluster`                 | Integración con la nube | `cis-eks`        |
 | `aws_eks_worker_node`             | Agent             | `cis-eks`        |
-| `azure_aks_cluster`               | Integración en la nube | `cis-aks`        |
+| `azure_aks_cluster`               | Integración con la nube | `cis-aks`        |
 | `azure_aks_worker_node`           | Agent             | `cis-aks`        |
-| `gcp_kubernetes_engine_cluster`   | Integración en la nube | `cis-gke`        |
-| `gcp_kubernetes_engine_node_pool` | Integración en la nube | `cis-gke`        |
+| `gcp_kubernetes_engine_cluster`   | Integración con la nube | `cis-gke`        |
+| `gcp_kubernetes_engine_node_pool` | Integración con la nube | `cis-gke`        |
 | `gcp_gke_worker_node`             | Agent             | `cis-gke`        |
 | `kubernetes_master_node`          | Agent             | `cis-kubernetes` |
 | `kubernetes_worker_node`          | Agent             | `cis-kubernetes` |
 
-## Monitorizar el riesgo en todos los despliegues de Kubernetes 
+## Monitoree el riesgo en todas las implementaciones de Kubernetes {#monitor-risk-across-kubernetes-deployments}
 
-Con KSPM, Datadog analiza tu entorno en busca de riesgos definidos por más de 50 reglas de detección predefinidas de Kubernetes. Cuando al menos un caso definido en una regla coincide durante un periodo determinado, [se envía una alerta de notificación ][6] y se genera un hallazgo en el [Misconfigurations Explorer][11].
+Con KSPM, Datadog analiza su entorno en busca de riesgos definidos por más de 50 reglas de detección de Kubernetes listas para usar. Cuando al menos un caso definido en una regla coincide durante un período de tiempo determinado, [se envía una alerta de notificación][6] y se genera un hallazgo en [Misconfigurations explorer][11].
 
-Cada hallazgo contiene el contexto que necesitas para identificar el impacto del problema, como la configuración completa del recurso, las etiquetas (tags) a nivel de recurso y un mapa de las relaciones del recurso con otros componentes de tu infraestructura. Después de comprender el problema y su impacto, puedes empezar a solucionar el problema [creando un tique][7] desde Cloud Security o [ejecutando un proceso predefinido][8].
+Cada hallazgo contiene el contexto que necesita para identificar el impacto del problema, como la configuración completa del recurso, las etiquetas a nivel de recurso y un mapa de las relaciones del recurso con otros componentes de su infraestructura. Después de comprender el problema y su impacto, puede comenzar a remediarlo [creando un ticket][7] desde Cloud Security o [ejecutando un flujo de trabajo predefinido][8].
 
-**Nota**: También puedes utilizar la [API para interactuar mediante programación con los hallazgos][10].
+**Nota**: También puede usar la [API para interactuar mediante programación con los hallazgos][10].
 
-{{< img src="security/csm/kspm_finding_1.png" alt="El panel de detalles para un hallazgo de gravedad media para el clúster de EKS debería tener una regla limitada de acceso público" width="80%">}}
+{{< img src="security/csm/kspm_finding_1.png" alt="El panel de detalles de un hallazgo de gravedad media correspondiente a la regla EKS Cluster should have public access limited" width="80%">}}
 
-## Evalúa tu postura de seguridad en Kubernetes con respecto a los frameworks estándar del sector.
+## Evalúe su postura de seguridad de Kubernetes frente a marcos de trabajo estándar de la industria {#assess-your-kubernetes-security-posture-against-industry-standard-frameworks}
 
-Cloud Security proporciona una [puntuación de la posición de seguridad][2] que te ayuda a comprender tu estado de seguridad y cumplimiento utilizando una única métrica. La puntuación representa el porcentaje de tu entorno que satisface todas tus reglas activas de detección en la nube e infraestructura. Puedes obtener la puntuación para toda tu organización o para equipos, cuentas y entornos específicos, incluidos los despliegues de Kubernetes.
+Cloud Security proporciona una [puntuación de postura de seguridad][2] que le ayuda a comprender su estado de seguridad y cumplimiento mediante una única métrica. La puntuación representa el porcentaje de su entorno que satisface todas sus reglas de detección de infraestructura y nube listas para usar activas. Puede obtener la puntuación para toda su organización, o para equipos, cuentas y entornos específicos, incluidas las implementaciones de Kubernetes.
 
-Para obtener una explicación detallada sobre el funcionamiento de la puntuación de la posición de seguridad, consulta [Puntuación de la posición de seguridad][3].
+Para obtener una explicación detallada sobre cómo funciona la puntuación de postura de seguridad, consulte [Puntuación de postura de seguridad][3].
 
-### Ver la puntuación de la posición de seguridad de los despliegues de Kubernetes 
+### Ver la puntuación de postura de seguridad para implementaciones de Kubernetes {#view-security-posture-score-for-kubernetes-deployments}
 
-Para ver la puntuación de la posición de seguridad de tus despliegues de Kubernetes, navega a la página [**Security** > **Compliance**][9] (Seguridad > Cumplimiento) y localiza los informes de frameworks de CIS Kubernetes.
+Para ver la puntuación de postura de seguridad de sus implementaciones de Kubernetes, navegue a la página [**Security** > **Compliance**][9] y localice los informes de marcos de trabajo de CIS Kubernetes.
 
-### Ver informes detallados de los frameworks de Kubernetes
+### Ver informes detallados para marcos de trabajo de Kubernetes {#view-detailed-reports-for-kubernetes-frameworks}
 
-Haz clic en un framework para ver un informe detallado que te ofrece información sobre tu puntuación con respecto a los requisitos y reglas del framework. En la página del framework, puedes descargar una copia del informe en formato PDF o exportarlo como CSV.
+Haga clic en un marco de trabajo para ver un informe detallado que le brinda información sobre la puntuación que obtiene con respecto a los requisitos y las reglas del marco de trabajo. En la página del marco de trabajo, puede descargar una copia del informe como PDF o exportarlo como CSV.
 
-{{< img src="security/csm/kubernetes_posture_score_3.png" alt="La página de informes de conformidad de CIS Kubernetes que muestra una puntuación general de la postura del 64 porciento" width="100%">}}
+{{< img src="security/csm/kubernetes_posture_score_3.png" alt="La página del informe de cumplimiento de CIS Kubernetes que muestra una puntuación de postura general del 64 %" width="100%">}}
 
-## Crea tus propias reglas de detección en Kubernetes 
+## Cree sus propias reglas de detección de Kubernetes {#create-your-own-kubernetes-detection-rules}
 
-Además de las reglas de detección predefinidas, también puedes crear tus propias reglas de detección en Kubernetes clonando una regla existente o creando una nueva desde cero. Las reglas se escriben en el [lenguaje de política Rego][4], un lenguaje flexible similar a Python que sirve como estándar de la industria para reglas de detección. Para más información, consulta [Escribir reglas personalizadas con Rego][5].
+Además de las reglas de detección listas para usar, también puede crear sus propias reglas de detección de Kubernetes clonando una regla existente o creando una nueva desde cero. Las reglas están escritas en el [lenguaje de políticas Rego][4], un lenguaje flexible similar a Python que sirve como estándar de la industria para las reglas de detección. Para obtener más información, consulte [Escritura de reglas personalizadas con Rego][5].
 
-Después de crear la regla de detección, puedes personalizar su gravedad (`Critical`, `High`, `Medium`, `Low` o `Info`) y [establecer alertas para notificaciones en tiempo real][6] para que te notifique cuando se detecte un nuevo hallazgo.
+Después de crear la regla de detección, puede personalizar su gravedad (`Critical`, `High`, `Medium`, `Low` o `Info`) y [configurar alertas para notificaciones en tiempo real][6] para que le avisen cuando se detecte un nuevo hallazgo.
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -76,11 +75,11 @@ Después de crear la regla de detección, puedes personalizar su gravedad (`Crit
 [3]: /es/glossary/#security-posture-score
 [4]: https://www.openpolicyagent.org/docs/latest/policy-language/
 [5]: /es/security/cloud_security_management/guide/writing_rego_rules/
-[6]: /es/security/misconfigurations/compliance_rules#set-notification-targets-for-compliance-rules
+[6]: /es/security/notifications/rules/
 [7]: /es/security/ticketing_integrations
 [8]: /es/security/cloud_security_management/review_remediate/workflows
 [9]: https://app.datadoghq.com/security/compliance/home
-[10]: /es/api/latest/security-monitoring/#list-findings
+[10]: /es/api/latest/security-monitoring/#search-security-findings
 [11]: https://app.datadoghq.com/security/compliance
 [12]: /es/security/cloud_security_management/setup/agent/
 [13]: /es/security/cloud_security_management/setup/cloud_integrations/
