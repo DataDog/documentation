@@ -32,7 +32,7 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 
 ### Configuration
 
-1. Upload an image. Supported formats are PNG, JPEG, and JPG.
+1. Upload an image. Supported formats are PNG, JPEG, JPG, and GIF.
 2. Choose the data to graph. Each group in the query results becomes one point that you can place on the image.
 
    | Data source | Notes |
@@ -59,11 +59,11 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 
 ### Place points on the image
 
-After you define a query, the editor lists one point for each result group. The list sorts points into {{< ui >}}Placed{{< /ui >}} and {{< ui >}}Not placed{{< /ui >}}.
+After you define a query, the editor lists one point for each result group. The list sorts points into tabs, such as {{< ui >}}Placed{{< /ui >}} and {{< ui >}}Not placed{{< /ui >}}.
 
 To place points on the image:
 
-1. In the {{< ui >}}Not placed{{< /ui >}} list, find the point that you want to place.
+1. Find the point that you want to place. You can drag points from any tab except {{< ui >}}Unresolved{{< /ui >}}.
 2. Drag the point onto the image at the entity's location, such as the device's position on a floor plan.
 3. Repeat for each point that you want to show.
 4. To move a point that is already placed, drag it to a new position on the image.
@@ -78,7 +78,7 @@ Customize the color of points in your Image Map widget with conditional rules. F
 
 #### Point labels
 
-Each placed point shows its name on the image. Hover over a point to see its value.
+Each placed point shows a label and the value that drives its color. The label uses the first group by value only. Hover over a point to see all of its group by values.
 
 ## Further Reading
 
