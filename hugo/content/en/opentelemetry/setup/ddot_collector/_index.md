@@ -168,7 +168,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 | DDOT version | Beta version | Stable core version | Stable contrib version |
 |--------------|--------------|---------------------|------------------------|
-| 7.86.x       | v0.163.0     | v1.69.0             | 1.2.0                  |
+| 7.86.x       | v0.163.0     | v1.69.0             | v1.2.0                 |
 | 7.85.x       | v0.159.0     | v1.65.0             | -                      |
 | 7.84.x       | v0.159.0     | v1.65.0             | -                      |
 

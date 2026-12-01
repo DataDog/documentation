@@ -289,6 +289,7 @@ spec:
     # [...]
     service:
       # [...]
+      # datadog is declared in step 1
       extensions: ['datadog', 'health_check']
       pipelines:
         metrics:
@@ -507,6 +508,8 @@ spec:
 Replace `<CLUSTER_NAME>` with your cluster's name.
 
 {{% /collapse-content %}}
+
+[74]: /opentelemetry/integrations/datadog_extension/
 
 {{% /tab %}}
 {{% tab "Helm" %}}
@@ -997,4 +1000,3 @@ If you also installed the Datadog Agent, remove the `DatadogAgent` resource and 
 [70]: https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline
 [72]: /opentelemetry/migrate/upstream_to_ddot_collector/
 [73]: /opentelemetry/getting_started/kubernetes/?tab=ddot
-[74]: /opentelemetry/integrations/datadog_extension/
