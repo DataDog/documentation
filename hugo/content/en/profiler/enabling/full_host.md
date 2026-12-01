@@ -62,6 +62,12 @@ If the Datadog Agent is already installed, use one of the Datadog Agent deployme
 
 The OpenTelemetry paths deploy the Full-Host Profiler as its own OpenTelemetry Collector DaemonSet. They don't require any pre-existing Datadog component on the host, and you can run the DaemonSet alongside other Collector distributions.
 
+### Resource usage
+
+In Datadog testing across dense Kubernetes clusters, the Full-Host Profiler averages about `15m` CPU and `350 MB` memory per node. Actual usage depends on node density, process churn, and debug symbol processing.
+
+The deployment examples set default container limits of `500m` CPU and `1Gi` memory to cap usage while leaving headroom for spikes. For tuning guidance, see [What overhead should I expect?][14].
+
 ## Service naming
 
 <div class="alert alert-info">Set <b>OTEL_SERVICE_NAME</b> or <b>DD_SERVICE</b> for each service you want to profile and identify separately. If both are set, Datadog uses <b>DD_SERVICE</b>. This gives you accurate attribution and more actionable profiling data.</div>
@@ -123,3 +129,4 @@ After deploying the Full-Host Profiler, see [Getting Started with Profiler][9] t
 [11]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#do-i-need-debug-symbols
 [12]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/troubleshooting.md
 [13]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md
+[14]: https://github.com/DataDog/datadog-agent/blob/main/cmd/host-profiler/deploy/faq.md#what-overhead-should-i-expect
