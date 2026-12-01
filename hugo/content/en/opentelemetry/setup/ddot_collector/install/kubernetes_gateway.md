@@ -233,21 +233,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
