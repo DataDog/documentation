@@ -29,7 +29,7 @@ Training typically takes 3 to 7 days for a monitor that runs more than once a da
 
 Some monitors follow different rules:
 
-- **Freshness**: The monitor stays in training until it observes at least one table update. If it has observed only one update, it continues training until the time since last refresh is triple the max freshness from before that update.
+- **Freshness**: The monitor stays in training until it observes at least one table update. If it has observed only one update, it continues training until the time since the last refresh reaches three times the maximum freshness observed before that update.
 - **Row Count**: If the monitor would exit training on Monday but the row count is flat, the monitor stays in training until the count changes or Monday ends (UTC). This avoids false alerts for tables that do not update over the weekend.
 - **Custom SQL (Default model type)**: The monitor stays in training until it has at least 7 days of history.
 - **Job duration**: Each job stays in training until it has at least five completed runs over at least 1 day. It also needs a full day of runs on any weekday (Monday through Friday), or more than 7 days of history. It doesn't wait for a weekend.
