@@ -5323,11 +5323,6 @@ menu:
       parent: profiler_troubleshooting
       identifier: profiler_troubleshooting_php
       weight: 707
-    - name: C/C++/Rust
-      url: profiler/profiler_troubleshooting/ddprof/
-      parent: profiler_troubleshooting
-      identifier: profiler_troubleshooting_linux
-      weight: 708
     - name: Guides
       url: profiler/guide/
       parent: profiler
