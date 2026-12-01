@@ -101,9 +101,15 @@ The following is a list of bootstrap options, their related pipeline environment
 
 ## Other Worker configuration options
 
+### Assign a hostname
+
 Use the `VECTOR_HOSTNAME` environment variable to assign a unique hostname and help you identify the Worker.
 
-Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how long the Worker attempts to drain buffered events during a graceful shutdown before it stops its components. The default is 60 seconds. See [Graceful shutdown and draining][14] for more information. **Note**: This option is available for Worker versions 2.19.0 and later.
+### Set the graceful shutdown time limit
+
+Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how long the Worker attempts to drain buffered events during a graceful shutdown before it stops its components. The default is 60 seconds. See [Graceful shutdown and draining][14] for more information.
+
+**Note**: The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
 ## Enable the health check endpoint and the liveness and readiness probes
 

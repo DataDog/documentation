@@ -65,7 +65,7 @@ This table compares the differences between the memory and disk buffer.
 | Performance                                              | Higher                    | Lower                                |
 | Durability through an unexpected Worker restart or crash | None                      | Events flushed to disk latest every 500 ms        |
 | Data loss due to an unexpected restart or crash          | Buffered data may be lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
-| Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown deadline](#graceful-shutdown-and-draining) may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
+| Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
 
 **Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Kubernetes persistent volumes](#kubernetes-persistent-volumes) for more information.
 
@@ -79,11 +79,13 @@ When the Worker receives a `SIGTERM` signal, it stops accepting new events and a
 1. Destinations flush their buffers to the destination.
 1. The Worker exits.
 
-The Worker has an internal graceful shutdown deadline, which you can configure with the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable. The default is 60 seconds. Components that have not finished draining by the deadline are stopped. Events remaining in memory buffers may be lost, and events remaining in disk buffers stay on disk until the Worker restarts. **Note**: `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` is available for Worker versions 2.19.0 and later.
+The Worker has an internal graceful shutdown time limit, which you can configure with the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable. The default is 60 seconds. Components that have not finished draining by the deadline are stopped. Events remaining in memory buffers may be lost, and events remaining in disk buffers stay on disk until the Worker restarts.
 
 If the Worker receives a second `SIGTERM` signal during graceful shutdown, it exits immediately without further draining.
 
-**Note**: On Kubernetes, set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds. Otherwise, Kubernetes can stop the pod before draining finishes. Large buffers can take longer than the default 60 seconds to drain, so size both values according to your buffer size and drain rate.
+**Notes**:
+- On Kubernetes, set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds. Otherwise, Kubernetes can stop the pod before draining finishes. Large buffers can take longer than the default 60 seconds to drain, so size both values according to your buffer size and drain rate.
+- The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
 ### Using buffers with multiple destinations
 
