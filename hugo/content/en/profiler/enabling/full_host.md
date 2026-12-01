@@ -86,9 +86,13 @@ The Full-Host Profiler uploads debug symbols to Datadog when they are available 
 
 ## Security
 
-The Full-Host Profiler needs access to processes on each node it profiles, but it doesn't run as a privileged container. It uses a read-only root file system. The deployment configurations grant only the Linux capabilities the profiler needs and apply a seccomp profile by default to limit system calls.
+To profile every process on a node, the Full-Host Profiler needs host-level process visibility, but it does not run as a privileged container. The deployment guides limit its access with:
 
-The profiler runs as a non-root user in the deployment examples. Running as non-root limits write access to root-owned files on the host while preserving the permissions the profiler needs to read process memory. See the deployment guide for your setup to enable optional AppArmor restrictions.
+- **Minimal privileges**: Runs with `hostPID: true`, drops default Linux capabilities, and adds only what is needed for eBPF profiling (no `CAP_SYS_ADMIN`).
+- **Hardened container**: Uses a read-only root filesystem, applies a deny-by-default seccomp profile, and runs as a non-root user in the deployment examples.
+- **Optional AppArmor**: Includes an optional AppArmor profile in the deployment guides to restrict binary execution.
+
+For the full list of Linux capabilities, SELinux notes, and network policies, see [What security privileges does the Full-Host Profiler require?][2].
 
 ## Relationship to OpenTelemetry
 
@@ -107,7 +111,7 @@ The Datadog Full-Host Profiler distribution packages upstream OpenTelemetry prof
 This includes:
 - **Defaults tested at scale**: Datadog tests the bundled eBPF Profiler and its curated default configuration for overhead and stability across thousands of hosts.
 - **Uploading debug symbols automatically**: When symbols are available locally, the profiler uploads them to Datadog. Native frames in languages such as C, C++, Go, and Rust are symbolized without a separate CI upload step. For stripped binaries, see [Debug symbols](#debug-symbols).
-- **Limited container privileges**: In the deployment examples, the profiler runs as a non-root user and uses seccomp to limit system calls. It doesn't require privileged mode. See [Full-Host Profiler security requirements][2].
+- **Hardened container setup**: Ships with non-root support, a seccomp profile, and an optional AppArmor profile. See [Security](#security).
 
 The long-term goal is to make these features available with upstream OpenTelemetry distributions directly.
 
