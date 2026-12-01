@@ -21,7 +21,7 @@ Database Monitoring Workbench is in preview. Use this form to request access.
 
 A Workbench never contains a copy of the rows in your tables. Workbench builds each one from metadata that Database Monitoring already collects about your database: its schema, its statistics, its planner settings, and its busiest queries. It then fills the tables with synthetic rows generated from those statistics.
 
-Because no production rows are copied, a Workbench is safe to share with any developer who has access to Workbench, and you can use it without a privacy review.
+Because no production rows are copied, you can share a Workbench with any developer who has access to Workbench, and it doesn't need the data-access review that a copy of production usually does.
 
 ## What Workbench uses
 
@@ -62,7 +62,7 @@ Database cloning and copy-on-write branching give you a full copy of production,
 | | Cloning or copy-on-write | Workbench |
 | --- | --- | --- |
 | Customer data | A copy of every production row. | None. All rows are synthetic. |
-| Privacy and compliance | The copy inherits production's data handling rules, so access usually needs a review. | No customer data, so no review is needed. |
+| Privacy and compliance | The copy inherits production's data handling rules, so access usually needs a review. | No customer data, so it doesn't inherit production's data handling rules. |
 | Who can use it | Usually limited to people cleared for production data. | Anyone with access to Workbench. See [Requirements][8]. |
 | Start time | Grows with the size of the database. | A minute or two, whatever the size of the database. |
 | Production impact | Some approaches read from production storage or replicas. | None. Workbench is built from data already in Datadog. |
@@ -82,7 +82,7 @@ Data that you load stays in that Workbench, and is discarded when the Workbench 
 
 ## What still reaches Datadog
 
-Workbench adds no new data collection, but uses data that Database Monitoring already sends to Datadog. Database Monitoring obfuscates query parameters, but doesn't obfuscate schema object names, such as table, column, and index names. If your schema names contain sensitive information, see [Data collected by Database Monitoring][3].
+Workbench does not collect any new data on its own, but uses data that Database Monitoring already sends to Datadog. Database Monitoring obfuscates query parameters, but doesn't obfuscate schema object names, such as table, column, and index names. If your schema names contain sensitive information, see [Data collected by Database Monitoring][3].
 
 ## Further reading
 

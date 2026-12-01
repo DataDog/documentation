@@ -19,7 +19,7 @@ Database Monitoring Workbench is in preview. Use this form to request access.
 
 ## Overview
 
-Every Workbench page has a **With Bits** tab, with suggestions built from your schema. Bits gets the Workbench's connection, tables, and busiest queries, and runs statements in the Workbench. Bits asks before it runs each statement, unless you turn on **Auto-approve**.
+Every Workbench page has a **With Bits** tab, with suggestions built from your schema. Bits gets the Workbench's connection, tables, and busiest queries, and runs statements in the Workbench. Bits asks for confirmation before it runs each statement, unless you turn on **Auto-approve**.
 
 You can work with Bits in the side panel, or continue on the full Bits page.
 
@@ -27,7 +27,7 @@ To use Bits in Workbench, [Bits Chat][1] and DBM AI must be enabled for your org
 
 ## Start in Bits
 
-Click **Use Workbench in Bits**, next to **View instance**, to open a chat that knows the Workbench, its tables, and the page you're on. Bits suggests what to try. Before each statement, click **Accept** or **Reject**.
+Click **Use Workbench in Bits**, next to **View instance**, to open a chat that knows the Workbench, its tables, and the page you're on. Bits suggests changes and optimizations to try. Before each statement, click **Accept** or **Reject**.
 
 <!-- TODO(media): re-capture without internal details. {{</* img src="database_monitoring/database_monitoring_workbench/bits_fullscreen_start_flow.mp4" alt="Starting Bits from a Workbench and continuing on the full Bits page" video="true" */>}} -->
 

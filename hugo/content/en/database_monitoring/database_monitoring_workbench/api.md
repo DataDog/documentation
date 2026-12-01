@@ -83,7 +83,7 @@ curl -X POST "{{< region-param key="dd_api" >}}/api/unstable/databases/workbench
   -d '{"sql": "SELECT * FROM public.inventory_items LIMIT 100;"}'
 ```
 
-The response includes `columns`, `rows`, `row_count`, `duration_ms`, and `truncated` when the rows were cut short.
+The response includes `columns`, `rows`, `row_count`, and `duration_ms`. If rows are cut short, `truncated` is included.
 
 In the SQL Editor, **Copy as curl** copies this request for the statement in the editor. The copied request reads your keys from the `DD_API_KEY` and `DD_APP_KEY` environment variables.
 
