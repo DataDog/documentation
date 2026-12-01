@@ -122,7 +122,7 @@ export OTEL_RESOURCE_ATTRIBUTES="aws.ecs.task.arn=arn:aws:ecs:us-east-1:12345678
 {{% /tab %}}
 {{% tab "Azure" %}}
 
-<div class="alert alert-warning">Setups using the OpenTelemetry Collector can use the <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">Azure resource detection processor</a> to populate resource attributes. For direct OTLP intake without a Collector, set the attributes listed in the following sections manually, or use an SDK-level Azure resource detector where one is available (coverage varies by language SDK).</div>
+<div class="alert alert-info">Setups using the OpenTelemetry Collector can use the <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">Azure resource detection processor</a> to populate resource attributes. For direct OTLP intake without a Collector, set the attributes listed in the following sections manually, or use an SDK-level Azure resource detector where one is available (coverage varies by language SDK).</div>
 
 ### Container Apps
 
