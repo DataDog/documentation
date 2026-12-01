@@ -106,6 +106,7 @@ Worker version 2.26.0 gives you access to the following:
 
 #### New features
 
+- The [Sawmill processor][74] is now available.
 - The [Spike Protection processor][70] is now available.
 - The Custom Processor now includes a `range` function that creates an array of integers from an inclusive start to an exclusive end, with an optional step.
 - The Datadog Agent source now accepts the v3 series metrics intake format used by Datadog Agent 7.81.0 and newer.
@@ -1211,3 +1212,4 @@ Worker version 2.7.0 gives you access to the following:
 [71]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.1
 [72]: /observability_pipelines/log_anomaly_detection/
 [73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
+[74]: /observability_pipelines/processors/sawmill/
