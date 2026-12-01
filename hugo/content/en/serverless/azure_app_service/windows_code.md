@@ -940,7 +940,7 @@ It is likely that you do not have the Azure integration configured to monitor yo
 
 3. If not resolved, try uninstalling the extension and re-installing (this also ensures you are running the latest version).
 
-**Note**: To expedite the process of investigating application errors with the support team, set `DD_TRACE_DEBUG:true` and add the content of the Datadog logs directory (`%AzureAppServiceHomeDirectory%\LogFiles\datadog`) to your email. For Azure Functions on small plans (for example, S1 or B1), `DD_TRACE_DEBUG:true` can add startup time and cause the app to fail to start. Before you enable it, see [Function App fails to start or starts slowly on a small plan](/serverless/azure_functions/dotnet_extension/#function-app-fails-to-start-or-starts-slowly-on-a-small-plan).
+**Note**: To expedite the process of investigating application errors with the support team, set `DD_TRACE_DEBUG:true` and add the content of the Datadog logs directory (`%AzureAppServiceHomeDirectory%\LogFiles\datadog`) to your email.
 
 Still need help? Contact [Datadog support][4].
 
