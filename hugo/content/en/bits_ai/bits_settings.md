@@ -81,6 +81,10 @@ From the [credit usage settings][17], you can:
 
 To get notified before users reach a limit, create a metric monitor on the AI Credits usage metrics. For more information, see [Monitor usage][14].
 
+### Legacy monitor investigations
+
+Manage monitors already enrolled in automatic investigations in [{{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19]. To set up new automatic investigations, [create an Autonomous Ops scope][20].
+
 ### Advanced
 
 Use the Advanced settings to set rate limits for Bits Investigation. For more information, see [Configure rate limits][8].
@@ -105,3 +109,5 @@ Use the Advanced settings to set rate limits for Bits Investigation. For more in
 [16]: https://app.datadoghq.com/bits/settings
 [17]: https://app.datadoghq.com/bits/settings/usage
 [18]: https://app.datadoghq.com/bits/settings/usage?tab=enrichment
+[19]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
+[20]: /bits_ai/bits_autonomous_operations/#create-a-scope

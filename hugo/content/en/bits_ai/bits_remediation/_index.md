@@ -43,7 +43,7 @@ To manually generate code fixes instead:
 
 To review and approve code fixes from an investigation:
 
-1. Go to {{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Investigations{{< /ui >}} and open the target investigation.
+1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][10] and open the target run.
 1. In the investigation, under {{< ui >}}Next Steps{{< /ui >}}, review the suggested code fix:
    {{< img src="bits_ai/bits_remediation/code_fix.png" alt="A suggested code fix in Next Steps with a summary of the changes, a diff of login_controller.rb, and buttons to create a pull request or view the session in Bits Code" style="width:100%;" >}}
 1. (Optional) Chat with Bits within the code session to update the suggested code fix.
@@ -67,7 +67,7 @@ Supported triage actions include:
 ### Run triage actions
 
 To run triage actions from an investigation:
-1. Go to {{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Investigations{{< /ui >}} and open the target investigation.
+1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][10] and open the target run.
 1. In the investigation, under {{< ui >}}Next Steps{{< /ui >}}, review and run the triage action.
 
 ## Infrastructure actions
@@ -112,8 +112,9 @@ If you verify right after an action runs, the status might show **Not resolved y
 [2]: /bits_ai/bits_code/
 [3]: /bits_ai/bits_code/setup/
 [4]: /bits_ai/bits_code/setup/#enable-auto-push
-[5]: https://app.datadoghq.com/bits-ai/settings/source-code-integration
+[5]: https://app.datadoghq.com/bits/settings/integrations
 [6]: /actions/actions_catalog/
 [7]: /bits_ai/bits_remediation/infrastructure_actions/
-[8]: https://app.datadoghq.com/bits-ai/settings/action-history
+[8]: https://app.datadoghq.com/bits/settings/action-history
 [9]: /bits_ai/bits_remediation/guardrails/
+[10]: https://app.datadoghq.com/bits/autonomous-ops/activity

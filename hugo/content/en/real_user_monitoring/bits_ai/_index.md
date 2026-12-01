@@ -19,7 +19,7 @@ further_reading:
 
 Real User Monitoring (RUM) is integrated with [Bits AI][1]. You can start [Bits Investigations][2] from RUM, and use [Bits Chat][3] on any RUM page. RUM provides Bits with frontend-specific context, such as Core Web Vitals, view load timelines, operation health, and session-level signals. Bits correlates that context with the rest of your telemetry, including APM traces, logs, profiles, and source code, to identify root causes.
 
-Because these investigations run on Bits Investigation, every investigation you start from RUM is saved in the [Bits Investigations list][4], can be shared with your team, takes your past feedback into account, and can be sent to [Bits Code][5] to generate a fix.
+Every investigation you start from RUM is saved in [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][4]. You can share it with your team or send it to [Bits Code][5] to generate a fix. Investigations also take your past feedback into account.
 
 You can use Bits in RUM in three ways:
 
@@ -43,7 +43,7 @@ You can use Bits in RUM in three ways:
 [1]: /bits_ai/
 [2]: /bits_ai/bits_investigation/
 [3]: /bits_ai/bits_chat/
-[4]: https://app.datadoghq.com/bits-ai/investigations
+[4]: https://app.datadoghq.com/bits/autonomous-ops/activity
 [5]: /bits_ai/bits_code/
 [6]: /real_user_monitoring/bits_ai/optimize_performance/
 [7]: /real_user_monitoring/bits_ai/investigate_regressions/

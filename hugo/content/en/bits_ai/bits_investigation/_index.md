@@ -22,9 +22,13 @@ cascade:
 
 ## Overview
 
-Bits Investigation is an autonomous AI agent that investigates production issues end to end. It iteratively forms hypotheses, gathers relevant telemetry, and uses data-based reasoning to help on-call engineers pinpoint root causes. By reducing manual effort and cognitive load, Bits Investigation makes on-call operations smoother and more efficient.
+Bits Investigation is part of [Bits Autonomous Operations][1] and investigates production issues end to end. It iteratively forms hypotheses, gathers relevant telemetry, and uses data-based reasoning to help on-call engineers pinpoint root causes. By reducing manual effort and cognitive load, Bits Investigation makes on-call operations smoother and more efficient.
 
-{{< img src="bits_ai/overview_2.png" alt="Bits AI analysis on a monitor alert" style="width:100%;" >}}
+## Get started
+
+To set up automatic investigations, create a scope in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][2]. Scopes define the resources, monitor alerts, or Slack channels that Bits watches. For instructions, see [Create a scope][3].
+
+Review investigations in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][4]. To manage monitors already enrolled in automatic investigations, use [Legacy Monitor Investigations][5] in Bits AI Settings.
 
 ## Features
 
@@ -40,3 +44,9 @@ Bits Investigation is an autonomous AI agent that investigates production issues
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /bits_ai/bits_autonomous_operations/
+[2]: https://app.datadoghq.com/bits/autonomous-ops/scopes
+[3]: /bits_ai/bits_autonomous_operations/#create-a-scope
+[4]: https://app.datadoghq.com/bits/autonomous-ops/activity
+[5]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
