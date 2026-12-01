@@ -463,4 +463,4 @@ If expected logs or variable values are missing from a logpoint, check that:
 [37]: /agent/configuration/agent-configuration-files/?tab=agentv6v7#agent-main-configuration-file
 [38]: /dynamic_instrumentation/
 [39]: /mcp_server/
-[40]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/#bundling
+[40]: /tracing/trace_collection/dd_libraries/nodejs/#bundling
