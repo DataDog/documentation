@@ -24,6 +24,20 @@ Autonomous Ops connects [Bits Detection][1], [Bits Investigation][2], and [Bits 
 
 You can work with Autonomous Ops in Datadog, in Slack, or through the [Datadog MCP Server][4]. 
 
+## Workflow
+
+{{< img src="bits_ai/autonomous_ops_workflow.svg" alt="Bits triages production alerts, investigates issues that need attention, and recommends next steps. A human can approve an action for Bits to run within guardrails, or defer or decline it." style="width:100%;" >}}
+
+Bits triages production alerts and chooses an outcome:
+
+- **Combine**: Attach the alert to an existing run.
+- **Dismiss**: No action is needed.
+- **Investigate**: Find the likely cause and supporting evidence, then recommend next steps.
+- **Inconclusive**: Request human input.
+- **Watch**: Reassess as conditions change.
+
+The diagram shows human-reviewed remediation. When you approve a supported action, Bits runs it within configured guardrails. If you defer or decline, Bits does not execute the action. For other remediation modes, including autonomous remediation in Preview, see [Remediation modes](/bits_ai/bits_remediation/#remediation-modes).
+
 ## Prerequisites
 
 - [Create monitors][7] that alert when your systems might be unhealthy.
@@ -69,7 +83,7 @@ To create a scope:
    | {{< ui >}}Watch&nbsp;a&nbsp;Slack&nbsp;channel{{< /ui >}} | Select the Slack channel for Bits to join. Optionally, exclude monitors by tag. |
 
 1. Describe in natural language which alerts are most important to your team. You can also add specific runbook steps for Bits to follow.
-1. Configure Bits to post to one or more Slack channels when there is activity in this scope.
+1. Configure Bits to post to one or more Slack channels when Bits runs in this scope.
 1. Click {{< ui >}}Create Scope{{< /ui >}}.
 
    After you create a scope, Bits watches the monitors or Slack channel in the scope for issues. Bits triages and investigates issues, then creates a remediation plan. Bits can apply the remediation plan within the [guardrails][18] that you set.
@@ -78,15 +92,15 @@ For information about how to add a quote for AI credit usage to your scopes, see
 
 ### View and manage scopes
 
-To view your scopes, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][24]. For each scope, the list shows its status, what it covers, its most recent Bits activity, and how many runs Bits has for it. From the list, you can search, filter, and pin scopes, and open a scope to review its recent Bits activity.
+To view your scopes, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][24]. For each scope, the list shows its status, what it covers, its most recent run, and how many runs Bits has for it. From the list, you can search, filter, and pin scopes, and open a scope to review its recent runs.
 
-The page for each scope lists recent Bits activity in the scope, with the triage verdict or remediation steps for each item. It also shows the scope's configuration. To change a scope's settings, click {{< ui >}}Edit scope{{< /ui >}}.
+The page for each scope lists recent runs in the scope, with the triage verdict or remediation steps for each run. It also shows the scope's configuration. To change a scope's settings, click {{< ui >}}Edit scope{{< /ui >}}.
 
 <div class="alert alert-info">After you create a scope, you can't change its type. For example, if you create a scope that watches monitor alerts, you can't edit that scope to watch parts of your system instead. To cover other services, monitors, or Slack channels, create additional scopes.</div>
 
 ## Manage credit usage
 
-Autonomous Ops activity consumes [AI Credits][22].
+Autonomous Ops runs consume [AI Credits][22].
 
 To control how many AI Credits your scopes can use, set quotas in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Credit Usage{{< /ui >}}][23].
 
@@ -94,17 +108,19 @@ You can set:
 
 - A default quota that applies to each scope
 - A quota for an individual scope
-- A total quota for all Autonomous Ops activity
+- A total quota for all Autonomous Ops runs
 
-## Review Bits activity
+<a id="review-bits-activity"></a>
 
-The Autonomous Ops {{< ui >}}Issues{{< /ui >}} view shows Bits activity across your scopes.
+## Review runs
 
-To review Bits activity:
+The Autonomous Ops {{< ui >}}Runs{{< /ui >}} view shows runs across your scopes.
 
-1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Issues{{< /ui >}}][25]. You can also click {{< ui >}}Review issues{{< /ui >}} on a scope in the {{< ui >}}Scopes{{< /ui >}} view.
-1. Find the issue that you want to review. To narrow the list, edit the search query, click {{< ui >}}Filters{{< /ui >}}, or change the time range.
-1. Click the issue to open the investigation. Review the triage decision, the hypotheses that Bits tested, and the conclusion, which includes the root cause and impact.
+To review runs:
+
+1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][25]. You can also open a scope from the {{< ui >}}Scopes{{< /ui >}} view to review its runs.
+1. Find the run that you want to review. To narrow the list, edit the search query, click {{< ui >}}Filters{{< /ui >}}, or change the time range.
+1. Click the run to open its details. Review the triage decision, the hypotheses that Bits tested, and the conclusion, which includes the root cause and impact.
 1. Under {{< ui >}}Remediation{{< /ui >}}, review the next steps from Bits. For each step, either approve the action or follow the provided steps to resolve the issue yourself.
 1. After the fixes are applied, click the {{< ui >}}Verify resolution{{< /ui >}} next step. Bits checks whether the issue is resolved. For more information, see [Validate that issues are resolved][12].
 1. (Recommended) Use the thumbs-up or thumbs-down buttons on the conclusion and the next steps to give Bits feedback on the investigation.
@@ -135,7 +151,7 @@ Yes. You can use investigations and recommendations without enabling one-click i
 
 ### How does this differ from automatic investigations on individual monitors?
 
-[Scopes](#scopes) let you manage automated work across resources, monitor queries, or Slack channels, with shared guidance for the scope. Define coverage around your team's operational responsibilities instead of configuring automated work monitor by monitor.
+[Scopes](#scopes) let you manage automated work across resources, monitor queries, or Slack channels, with shared guidance for the scope. Define coverage around your team's operational responsibilities. To manage monitors already enrolled individually in automatic investigations, use [Legacy Monitor Investigations][28] in Bits AI Settings.
 
 ### What happens when a scope reaches its credit limit?
 
@@ -143,7 +159,7 @@ The scope completes work already in progress and pauses new runs until the appli
 
 ### What if Bits dismisses an important alert or recommends an inappropriate action?
 
-Review the alert and relevant telemetry using your team's response procedures, and update scope guidance with missing context. For investigations, give feedback using the [review workflow](#review-bits-activity). If a proposed action is inappropriate, do not approve it; follow your team's procedures to resolve the issue.
+Review the alert and relevant telemetry using your team's response procedures, and update scope guidance with missing context. For investigations, give feedback using the [review workflow](#review-runs). If a proposed action is inappropriate, do not approve it; follow your team's procedures to resolve the issue.
 
 ## Further reading
 
@@ -168,3 +184,4 @@ Review the alert and relevant telemetry using your team's response procedures, a
 [25]: https://app.datadoghq.com/bits/autonomous-ops/activity
 [26]: /bits_ai/bits_chat/usage/#slack
 [27]: /bits_ai/bits_remediation/infrastructure_actions/
+[28]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations

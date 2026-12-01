@@ -24,7 +24,7 @@ Bits Investigation in Error Tracking is in Preview.
 
 [Bits Investigation][1] is an autonomous AI agent that investigates production issues. When you start an investigation from an Error Tracking issue, Bits analyzes the error, including its stack trace and related telemetry. If you set up [Source Code Integration][3], Bits also analyzes your source code. It then reports the likely root cause and the impact of the issue.
 
-To list all investigations triggered from Error Tracking, open [Investigations][9] and filter on {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
+To list investigations triggered from Error Tracking, open [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][9]. Filter on {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
 
 ## Prerequisites
 
@@ -90,4 +90,4 @@ Bits Code never merges changes automatically. Review and test generated code bef
 [6]: /bits_ai/bits_investigation/chat_bits_investigation/
 [7]: /bits_ai/bits_code/
 [8]: /bits_ai/bits_code/setup/
-[9]: https://app.datadoghq.com/bits-ai/investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/activity

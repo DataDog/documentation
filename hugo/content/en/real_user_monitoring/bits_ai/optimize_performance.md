@@ -86,7 +86,7 @@ Bits adapts its analysis to the type of problem on the card:
 
 Investigations started from RUM are standard Bits Investigations. You can:
 
-- Find them later in the [Bits Investigations list][6] and share them with your team.
+- Find them later in the [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][6] and share them with your team.
 - [Give feedback][7] that Bits takes into account in future investigations.
 - Send the investigation to [Bits Code][8] to generate a suggested code change or open a pull request.
 
@@ -99,6 +99,6 @@ Investigations started from RUM are standard Bits Investigations. You can:
 [3]: /real_user_monitoring/correlate_with_other_telemetry/apm/
 [4]: /source_code/
 [5]: /real_user_monitoring/operations_monitoring/
-[6]: https://app.datadoghq.com/bits-ai/investigations
+[6]: https://app.datadoghq.com/bits/autonomous-ops/activity
 [7]: /bits_ai/bits_investigation/improve_accuracy/
 [8]: /bits_ai/bits_code/
