@@ -1,5 +1,5 @@
 ---
-title: Integrations
+title: Integration Actions
 description: Integration-specific setup, access controls, and behavior for actions that work with third-party services.
 disable_toc: false
 further_reading:
@@ -26,7 +26,7 @@ Authentication
 : The credentials an action uses to sign in to the service. Credentials come from the integration tile, a [connection][1], or an [integration connection][2], which pairs the integration tile's credentials with a connection's access controls.
 
 Authorization
-: Which Datadog users can run which actions, against which targets. When an action uses integration tile credentials, anyone who can use that integration's actions in Workflows or App Builder can run it. A connection restricts use to people with access to the connection. Some integrations also support [Execution Policies][3]. An execution policy stores no credentials. Instead, it names exactly which users can run which actions on which targets, such as specific private Slack channels.
+: Which Datadog users can run which actions, against which targets. When an action uses integration tile credentials, anyone who can use that integration's actions in Workflows or App Builder can run it. Some integrations also support [Execution Policies][3] for finer control, such as limiting actions to specific private Slack channels.
 
 ## Available integrations
 

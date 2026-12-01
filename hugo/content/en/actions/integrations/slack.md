@@ -25,7 +25,7 @@ further_reading:
 
 ## Overview
 
-Slack actions let you send messages, read channel history, manage channels, and more from [Workflow Automation][1], [App Builder][2], and the [Action Catalog][3].
+Slack actions let you send messages, read channel history, manage channels, and more. Slack actions are available in [Workflow Automation][1], [App Builder][2], and the [Action Catalog][3].
 
 - **Public channels**: Slack actions work without extra setup.
 - **Private channels**: An admin authorizes access with a **Slack execution policy**. The policy names the actions, workspaces, and channels it covers, and the users it applies to.
@@ -36,12 +36,12 @@ Slack actions run in the Datadog cloud, not on a private action runner. Slack ex
 
 Slack actions use the credentials from the [Slack integration tile][5], so you don't need to create a separate connection.
 
-Slack execution policies don't change how actions authenticate. They control which users can run which actions on which private channels.
+Slack execution policies don't change how actions authenticate. Slack execution policies control which users can run which actions on which private channels.
 
 ## Prerequisites
 
 - The [Slack integration][5] installed for your Slack workspace.
-- The Datadog app invited to each private channel that your actions target. In the channel, run `/invite @Datadog`. Slack doesn't let apps join private channels on their own. Without the app, actions on a private channel fail, even when a policy allows them. For more information, see [Configure which Slack channels can receive notifications][9].
+- The Datadog app invited to each private channel that your actions target. In the channel, run `/invite @Datadog`. For more information, see [Configure which Slack channels can receive notifications][9].
 - To create, update, or delete Slack execution policies: the **Execution Groups Write** (`ExecutionGroupWrite`) permission. The default **Datadog Admin** role includes this permission. To grant it to other users, add it to a [custom role][6].
 
 ## How Slack execution policies work
@@ -85,12 +85,13 @@ Slack execution policies apply only to private channels. Channel selectors match
 
 - Enter an exact channel name, such as `incident-response`.
 - Use `*` to match any sequence of characters, such as `incident-*`. `*` is the only wildcard. All other characters are matched literally.
-- Use Slack UserIDs to target Slack Users
 - Leave **Channels** empty to match all private channels in the selected workspaces.
+
+To target direct messages with a Slack user, enter the user's Slack member ID, such as `U0123ABCDEF`.
 
 Selectors follow these rules:
 
-- Matching is case-sensitive. Slack channel names are lowercase, so use lowercase selectors.
+- Matching is case-sensitive. Slack channel names are lowercase, so use lowercase selectors. Slack member IDs are uppercase.
 - Selectors can contain letters, numbers, `_`, `.`, `-`, and `*`. Don't include a leading `#`.
 - Each selector can be up to 80 characters. A policy can have up to 100 selectors.
 
@@ -135,7 +136,7 @@ To see only Slack policies on the Execution Policies page, select **Slack** in t
 ### From the Action Catalog
 
 1. In the [Action Catalog][3], search for and click an eligible Slack action, such as **Conversations history**.
-2. Select the **Workspace**, and enter a private channel name or ID in **Channel**. A Slack execution policy must allow you to use the channel.
+2. Select the **Workspace**, and enter a private channel name or ID in **Channel**. A Slack execution policy must allow you to run this action on the channel.
 3. Click **Run**. The output appears under **Run results**.
 
 ### In a workflow
@@ -143,7 +144,7 @@ To see only Slack policies on the Execution Policies page, select **Slack** in t
 Only the workflow owner can turn on execution policies for a workflow.
 
 1. Open a workflow that you own.
-1. Click the cog (**Settings**) icon, then click **Edit permissions**.
+1. Click the cog (Settings) icon, then click **Edit permissions**.
 1. Under **Execution Policies**, turn on **Enable actions to run using Execution Policies**.
 1. Click **Save**.
 
@@ -157,7 +158,7 @@ Execution policies don't control who can view action outputs. Anyone who can vie
 
 ## Default Slack execution policy
 
-Some Slack actions could reach private channels before Slack execution policies were available. To keep them working, your organization has a default policy named **Datadog Default Slack Policy**. It allows the following actions on all workspaces and all private channels:
+Some Slack actions were able to reach private channels before Slack execution policies were available. To keep them working, your organization has a default policy named **Datadog Default Slack Policy**. It allows the following actions on all workspaces and all private channels:
 
 - Send message
 - Make a decision
