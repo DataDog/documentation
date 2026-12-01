@@ -19,32 +19,38 @@ further_reading:
   text: "Troubleshooting Database Monitoring for SQL Server"
 ---
 
-By default, Database Monitoring collects the estimated execution plan of each SQL Server query, with estimated row counts and costs. A real execution plan is the actual plan of one slow execution. It shows what happened during that execution:
+This feature collects the actual execution plans of slow SQL Server queries using Extended Events (XE). By default, Database Monitoring collects estimated plans, which show how SQL Server planned to run a query. A real execution plan shows what happened during one specific execution, including:
 
-- the runtime parameter values, next to the values the plan was compiled for
-- the actual rows and executions of each operator
-- the memory grant, the degree of parallelism, and the elapsed and CPU time
+- The runtime parameter values, next to the values the plan was compiled for
+- The actual number of rows and executions of each operator
+- The memory grant, degree of parallelism, and elapsed and CPU time of the statement
 
-For example, a real plan can show that an execution was slow because its parameter values returned far more rows than expected.
+This data is useful for:
+
+- Understanding why a specific execution was slow
+- Finding parameter values that lead to a poor plan
+- Investigating memory grants and parallelism
 
 ## How it works
 
-You create an [Extended Events][2] (XE) session named `datadog_query_plans`. SQL Server writes to it the actual plan of each statement that runs longer than a duration you choose. The Agent reads the session every 10 seconds and sends the plans to Datadog as plan events of the `real` type. The Agent never creates, changes, starts, or stops the session.
+You create an [Extended Events][2] session named `datadog_query_plans`. SQL Server writes the actual plan of each statement that runs longer than the duration you set in the session. The Agent reads the session every 10 seconds and sends the plans to Datadog.
 
-By default, the Agent collects up to 4 plans per hour for each query and plan shape, keeping the slowest execution.
+The Agent doesn't create, change, start, or stop the session. To limit the volume of plans, it collects up to 4 plans per hour for each query and plan shape, and keeps the slowest execution.
 
 ## Choose an event
+
+The session uses one of two events:
 
 | | Lightweight (default) | Detailed |
 |---|---|---|
 | Event | `query_post_execution_plan_profile` | `query_post_execution_showplan` |
 | SQL Server profiling | [Lightweight profiling][3] | Standard profiling |
-| Parameter values, actual rows, memory grant, parallelism, statement times | Yes | Yes |
+| Parameter values, actual rows, memory grant, parallelism, and statement times | Yes | Yes |
 | CPU time, elapsed time, and reads for each operator | No | Yes |
 | Wait statistics and spill warnings | No | Yes |
-| Overhead | Lower | Higher. See [Overhead](#overhead) |
+| Overhead | Lower | Higher (see [Overhead](#overhead)) |
 
-Datadog recommends the lightweight event. Use the detailed event to investigate a specific problem, for example, during a short time window.
+Datadog recommends the lightweight event. Use the detailed event when you need more detail to investigate a specific problem, for example, during a short time window.
 
 ## Before you begin
 
@@ -60,33 +66,35 @@ Supported Agent versions
 : TODO: add the first Agent version that includes real execution plan collection.
 
 Permissions
-: The Agent needs no permission beyond the Database Monitoring setup. Create the session with a login that has `ALTER ANY EVENT SESSION`, or `ALTER ANY DATABASE EVENT SESSION` on Azure SQL Database.
+: The Agent doesn't need any permissions beyond the ones in the Database Monitoring setup. To create the session, use a login with the `ALTER ANY EVENT SESSION` permission (`ALTER ANY DATABASE EVENT SESSION` on Azure SQL Database).
 
 ## Overhead
 
-While the session runs, SQL Server profiles **every statement** to produce its actual plan, whatever the session's `WHERE` clause. The duration filter only limits how many plans are captured.
+While the session is running, SQL Server profiles every statement on the server to produce its actual plan. The duration filter in the session limits how many plans are captured, but not the profiling cost.
 
-In Datadog's tests on SQL Server 2019, 2022, and 2025, the session added the following CPU time to each statement. Measure the overhead on your own workload.
+In Datadog's tests on SQL Server 2019, 2022, and 2025, the session added the following CPU time to each statement. Measure the overhead on your own workload before running the session in production.
 
-| Event | Small statements | Statements of 30 ms and more |
+| Event | Small statements | Statements of 30 ms or more |
 |---|---|---|
-| Lightweight | About 0.25 ms, for example, 2 to 2.5 CPU cores at 10,000 statements per second | 0 to 1% |
+| Lightweight | About 0.25 ms, or 2 to 2.5 CPU cores at 10,000 statements per second | 0 to 1% |
 | Detailed | About 0.35 ms | 2 to 4% |
 
-<div class="alert alert-warning">If any session on the server uses <code>query_post_execution_showplan</code>, for example, from another monitoring tool, SQL Server uses standard profiling for the lightweight event too.</div>
+<div class="alert alert-warning">Another tool's session can increase the overhead. If any session on the server uses <code>query_post_execution_showplan</code>, SQL Server uses standard profiling for the lightweight event as well.</div>
 
-On busy OLTP servers with many short statements, [run the session in time windows](#run-the-session-in-time-windows).
+On busy OLTP servers with many short statements, Datadog recommends [running the session in time windows](#run-the-session-in-time-windows).
 
 ## Setup
 
 ### Create the session
 
-Run the script for your deployment as an administrator. Datadog requires the session name `datadog_query_plans` and the actions in the script. Adjust the `WHERE` clause:
+Run the script for your deployment as an administrator. The session must be named `datadog_query_plans`, and it must include the actions in the script. In the `WHERE` clause:
 
-- `duration > 1000000` keeps the statements that run longer than 1 second (in microseconds).
+- `duration > 1000000` captures statements that run longer than 1 second. The duration is in microseconds.
 - `sqlserver.username <> N'datadog'` excludes the Agent's own queries. Replace `datadog` with the Agent's login.
 
-To use the detailed event, replace `query_post_execution_plan_profile` with `query_post_execution_showplan`. `TRACK_CAUSALITY = ON` links each plan to the [query completion event][5] of the same request, if that session also uses it.
+To use the detailed event, replace `query_post_execution_plan_profile` with `query_post_execution_showplan` in the script.
+
+**Note**: `TRACK_CAUSALITY = ON` links each plan to the [query completion event][5] of the same request, if your `datadog_query_completions` session also uses it.
 
 {{< tabs >}}
 {{% tab "Self-hosted" %}}
@@ -111,7 +119,7 @@ ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
 {{% /tab %}}
 {{% tab "Amazon RDS" %}}
 
-Extended events are available on the Enterprise and Standard editions. RDS only allows file targets in `D:\rdsdbdata\log`, and limits the session memory to the `xe_session_max_memory` parameter (4 MB by default). See [Using extended events with Amazon RDS for Microsoft SQL Server][1].
+Extended Events are available on the Enterprise and Standard editions of Amazon RDS for SQL Server. RDS only allows file targets in the `D:\rdsdbdata\log` directory, and limits the session memory to the `xe_session_max_memory` parameter, which defaults to 4 MB. For more information, see [Using extended events with Amazon RDS for Microsoft SQL Server][1].
 
 ```sql
 CREATE EVENT SESSION datadog_query_plans ON SERVER
@@ -129,13 +137,13 @@ GO
 ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
 ```
 
-On Multi-AZ deployments, the session isn't copied to the standby. After a failover, start the session on the new primary, creating it there if needed.
+**Note**: On Multi-AZ deployments, RDS doesn't copy the session to the standby replica. After a failover, start the session on the new primary, and create it first if it doesn't exist there.
 
 [1]: https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.ExtendedEvents.html
 {{% /tab %}}
 {{% tab "Google Cloud SQL" %}}
 
-Cloud SQL only allows file targets in `/var/opt/mssql/xevents/`, and limits the session's memory, file size, and dispatch latency. See [Analyze database performance with Extended Events][1].
+Cloud SQL for SQL Server only allows file targets in the `/var/opt/mssql/xevents/` directory, and limits the session's memory, file size, and dispatch latency. For more information, see [Analyze database performance with Extended Events][1].
 
 ```sql
 CREATE EVENT SESSION datadog_query_plans ON SERVER
@@ -153,24 +161,28 @@ GO
 ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
 ```
 
-The session isn't copied to existing read replicas. To collect plans on a replica, create the session there.
+**Note**: Cloud SQL doesn't copy the session to existing read replicas. To collect plans on a read replica, create the session on the replica.
 
 [1]: https://cloud.google.com/sql/docs/sqlserver/extended-events
 {{% /tab %}}
 {{% tab "Azure SQL Database" %}}
 
-The session is scoped to a database: create it in each database the Agent connects to. It can write the plans to Azure Blob Storage, which holds more plans, or keep them in memory.
+On Azure SQL Database, the session is scoped to a database. Create it in each database the Agent connects to.
+
+The session can write the plans to Azure Blob Storage, or keep them in memory. Blob Storage can hold more plans, and is the recommended option.
 
 #### Write the plans to Azure Blob Storage
 
-1. Create a storage account and a container dedicated to this session, as described in [Create an event session with event_file target in Azure Storage][1]. The Agent reads every blob in the container whose name starts with `datadog_query_plans`.
+1. Create a storage account and a container for this session, as described in [Create an event session with event_file target in Azure Storage][1]. Use a dedicated container, because the Agent reads every blob in it whose name starts with `datadog_query_plans`.
 
-2. In the database, create a credential named after the container URL, without a trailing slash. Use either a SAS token with the `Read`, `Write`, `Delete`, and `List` permissions, no IP restriction, and an expiry after the session ends, or the server's managed identity with the **Storage Blob Data Contributor** role on the container:
+2. In the database, create a credential for the container. The credential name must be the container URL, without a trailing slash. You can use a SAS token or the server's managed identity:
+   - The SAS token needs the `Read`, `Write`, `Delete`, and `List` permissions, no IP address restrictions, and an expiry date after the end of the session.
+   - The managed identity needs the **Storage Blob Data Contributor** role on the container.
 
    ```sql
    CREATE DATABASE SCOPED CREDENTIAL [https://<STORAGE_ACCOUNT>.blob.core.windows.net/<CONTAINER>]
    WITH IDENTITY = 'SHARED ACCESS SIGNATURE', SECRET = '<SAS_TOKEN>';
-   -- or: WITH IDENTITY = 'MANAGED IDENTITY';
+   -- With the managed identity, use: WITH IDENTITY = 'MANAGED IDENTITY';
    ```
 
 3. Create and start the session:
@@ -192,30 +204,32 @@ The session is scoped to a database: create it in each database the Agent connec
    ALTER EVENT SESSION datadog_query_plans ON DATABASE STATE = START;
    ```
 
-Old blobs aren't deleted. Use an [Azure Storage management policy][2] to remove them.
+**Note**: SQL Server doesn't delete old blobs. To remove them, use an [Azure Storage management policy][2].
 
 #### Keep the plans in memory
 
-Use the script above with this target instead:
+Use the script above with a `ring_buffer` target instead of the `event_file` target:
 
 ```sql
 ADD TARGET package0.ring_buffer (SET MAX_MEMORY = 4096)
 ```
 
-The ring buffer holds about 120 small plans. Plans captured beyond that between two Agent reads are lost: if that happens, increase the duration in the `WHERE` clause or lower `collection_interval`.
+A ring buffer holds about 120 small plans. If the session captures more plans than that between two reads of the Agent, the oldest plans are lost. In that case, increase the duration in the `WHERE` clause or lower `collection_interval` in the Agent configuration.
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/targets-for-extended-events-in-sql-server#create-an-event-session-with-event_file-target-in-azure-storage
 [2]: https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview
 {{% /tab %}}
 {{% tab "Azure SQL Managed Instance" %}}
 
-The session can write the plans to Azure Blob Storage, which holds more plans, or keep them in memory.
+The session can write the plans to Azure Blob Storage, or keep them in memory. Blob Storage can hold more plans, and is the recommended option.
 
 #### Write the plans to Azure Blob Storage
 
-1. Create a storage account and a container dedicated to this session, as described in [Create an event session with event_file target in Azure Storage][1]. The Agent reads every blob in the container whose name starts with `datadog_query_plans`.
+1. Create a storage account and a container for this session, as described in [Create an event session with event_file target in Azure Storage][1]. Use a dedicated container, because the Agent reads every blob in it whose name starts with `datadog_query_plans`.
 
-2. In `master`, create a credential named after the container URL, without a trailing slash. Use either a SAS token with the `Read`, `Write`, `Delete`, and `List` permissions, no IP restriction, and an expiry after the session ends, or the instance's managed identity with the **Storage Blob Data Contributor** role on the container:
+2. In the `master` database, create a credential for the container. The credential name must be the container URL, without a trailing slash. You can use a SAS token or the managed instance's managed identity:
+   - The SAS token needs the `Read`, `Write`, `Delete`, and `List` permissions, no IP address restrictions, and an expiry date after the end of the session.
+   - The managed identity needs the **Storage Blob Data Contributor** role on the container.
 
    ```sql
    USE master;
@@ -223,7 +237,7 @@ The session can write the plans to Azure Blob Storage, which holds more plans, o
        CREATE MASTER KEY ENCRYPTION BY PASSWORD = '<PASSWORD>';
    CREATE CREDENTIAL [https://<STORAGE_ACCOUNT>.blob.core.windows.net/<CONTAINER>]
    WITH IDENTITY = 'SHARED ACCESS SIGNATURE', SECRET = '<SAS_TOKEN>';
-   -- or: WITH IDENTITY = 'MANAGED IDENTITY';
+   -- With the managed identity, use: WITH IDENTITY = 'MANAGED IDENTITY';
    ```
 
 3. Create and start the session:
@@ -245,17 +259,17 @@ The session can write the plans to Azure Blob Storage, which holds more plans, o
    ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
    ```
 
-Old blobs aren't deleted. Use an [Azure Storage management policy][2] to remove them.
+**Note**: SQL Server doesn't delete old blobs. To remove them, use an [Azure Storage management policy][2].
 
 #### Keep the plans in memory
 
-Use the script above with this target instead:
+Use the script above with a `ring_buffer` target instead of the `event_file` target:
 
 ```sql
 ADD TARGET package0.ring_buffer (SET MAX_MEMORY = 4096)
 ```
 
-The ring buffer holds about 120 small plans. Plans captured beyond that between two Agent reads are lost: if that happens, increase the duration in the `WHERE` clause or lower `collection_interval`.
+A ring buffer holds about 120 small plans. If the session captures more plans than that between two reads of the Agent, the oldest plans are lost. In that case, increase the duration in the `WHERE` clause or lower `collection_interval` in the Agent configuration.
 
 [1]: https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/targets-for-extended-events-in-sql-server#create-an-event-session-with-event_file-target-in-azure-storage
 [2]: https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview
@@ -264,7 +278,7 @@ The ring buffer holds about 120 small plans. Plans captured beyond that between 
 
 ### Configure the Agent
 
-In `sqlserver.d/conf.yaml`, turn on `query_plans` under `collect_xe`, then [restart the Agent][7]:
+In the Datadog Agent configuration, enable `query_plans` under `collect_xe` in `sqlserver.d/conf.yaml`, then [restart the Agent][7]. See the [sample conf.yaml.example][6] for all available configuration options.
 
 ```yaml
 instances:
@@ -276,70 +290,77 @@ instances:
         enabled: true
 ```
 
-Other options under `collect_xe.query_plans` (see the [sample conf.yaml.example][6]):
+You can also set the following options under `collect_xe.query_plans`:
 
 | Option | Description | Default |
 |---|---|---|
-| `collection_interval` | How often the Agent reads the session, in seconds | `10` |
-| `max_events` | Maximum number of events read on each collection | `1000` |
-| `samples_per_hour_per_query` | Maximum plans per hour for each query and plan shape | `4` |
-| `max_plan_size_bytes` | Larger plans are skipped | `1000000` |
+| `collection_interval` | How often the Agent reads the session, in seconds. | `10` |
+| `max_events` | The maximum number of events the Agent reads on each collection. | `1000` |
+| `samples_per_hour_per_query` | The maximum number of plans collected per hour for each query and plan shape. | `4` |
+| `max_plan_size_bytes` | Plans larger than this size are skipped. | `1000000` |
 
-On its first collection, the Agent starts from the newest plans in the session. It doesn't send plans captured before.
+**Note**: On its first collection, the Agent starts from the newest plans in the session. Plans captured before the Agent started are not sent.
 
 ### Run the session in time windows
 
-To limit the overhead, run the session only during chosen windows, for example, while you investigate a problem. Create it with `STARTUP_STATE = OFF`, and schedule these commands, for example, with SQL Server Agent jobs:
+To limit the overhead, you can run the session only at certain times, for example, while you investigate a problem or during off-peak hours. Create the session with `STARTUP_STATE = OFF`, and start and stop it with the following commands. You can schedule them with SQL Server Agent jobs.
 
 ```sql
 ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = START;
 ALTER EVENT SESSION datadog_query_plans ON SERVER STATE = STOP;
 ```
 
-On Azure SQL Database, use `ON DATABASE`. Stopping a session discards the plans in a `ring_buffer` target. While the session is stopped, the Agent reports it as missing. On SQL Server 2017, if you start and stop the session often, turn on lightweight profiling server-wide with [trace flag 7412][8].
+On Azure SQL Database, replace `ON SERVER` with `ON DATABASE`. Stopping a session with a `ring_buffer` target discards the plans it holds. While the session is stopped, the Agent reports that the session is missing.
+
+**Note**: On SQL Server 2017, starting and stopping the session turns lightweight profiling on and off. If you do it often, Microsoft recommends [trace flag 7412][8] to keep it on for the whole server.
 
 To remove the session, run `DROP EVENT SESSION datadog_query_plans ON SERVER;`.
 
 ## Data privacy
 
-The Agent obfuscates the values in each plan, including the parameter values and the statement text. With [`collect_raw_query_statement`][9], it also sends a raw copy that only users with the **Database Monitoring Parameterized Queries Read** [permission][10] can see.
+The Agent obfuscates the values in each plan before sending it, including the parameter values and the statement text. If you enable [`collect_raw_query_statement`][9], the Agent also sends a raw copy of each plan. Only users with the **Database Monitoring Parameterized Queries Read** [permission][10] can see raw plans.
 
-The session's files and blobs hold the plans with their raw values. Restrict access to them.
+The session's files and blobs contain the plans with their raw values, so restrict access to them.
 
 ## Query real plans with the API
 
-Real plans are plan events with `@db.plan.type:real`. For example, to retrieve the real plans of a query, search for `dbm_type:plan @db.plan.type:real @db.query_signature:<QUERY_SIGNATURE>`. See [Building Applications with the Database Monitoring API][11].
+Real plans are plan events with the `@db.plan.type:real` attribute. For example, to retrieve the real plans of a query, search for `dbm_type:plan @db.plan.type:real @db.query_signature:<QUERY_SIGNATURE>`. For more information, see [Building Applications with the Database Monitoring API][11].
+
+The most useful attributes are:
 
 | Attribute | Description |
 |-----------|-------------|
-| `@db.plan.source` | `xe_query_post_execution_plan_profile` or `xe_query_post_execution_showplan` |
-| `@db.plan.definition` | The plan XML of the execution, obfuscated |
-| `@db.plan.signature` | The query plan hash, shared with estimated plans of the same shape |
-| `@db.query_signature`, `@db.statement` | The query signature, as in [query metrics][1], and the obfuscated statement |
-| `@db.plan.collection_errors` | `statement_text_unavailable` when the statement left the plan cache before the Agent read the plan |
-| `@sqlserver.query_start`, `@sqlserver.duration_ms`, `@sqlserver.cpu_time` | Start time, elapsed time (ms), and CPU time (**µs**) of the execution |
-| `@sqlserver.dop`, `@sqlserver.granted_memory_kb`, `@sqlserver.used_memory_kb` | Degree of parallelism and memory grant |
-| `@sqlserver.database_name`, `@sqlserver.username`, `@sqlserver.client_app_name` | Where the execution came from |
+| `@db.plan.source` | The XE event that captured the plan: `xe_query_post_execution_plan_profile` or `xe_query_post_execution_showplan`. |
+| `@db.plan.definition` | The obfuscated plan XML of the execution. |
+| `@db.plan.signature` | The query plan hash. Estimated plans of the same plan shape have the same signature. |
+| `@db.query_signature` | The query signature, the same as in [query metrics][1]. |
+| `@db.statement` | The obfuscated statement. |
+| `@db.plan.collection_errors` | `statement_text_unavailable` if the statement left the plan cache before the Agent read the plan. |
+| `@sqlserver.query_start`, `@sqlserver.duration_ms` | The start time and elapsed time (in milliseconds) of the execution. |
+| `@sqlserver.cpu_time` | The CPU time of the execution, in microseconds. |
+| `@sqlserver.dop` | The actual degree of parallelism. |
+| `@sqlserver.granted_memory_kb`, `@sqlserver.used_memory_kb` | The memory granted to and used by the statement. |
+| `@sqlserver.database_name`, `@sqlserver.username`, `@sqlserver.client_app_name` | The database, user, and application of the execution. |
 
 ## Troubleshooting
 
-The Agent checks the session on each collection, and the Agent's [`diagnose` command][12] checks it as `query-plans-xe-session`.
+The Agent checks the session on each collection. You can also run the Agent's [`diagnose` command][12], which checks the session as the `query-plans-xe-session` diagnosis.
 
-| Problem | Agent reports | Fix |
+| Issue | What the Agent reports | Resolution |
 |---|---|---|
-| The session doesn't exist or is stopped | `query_plans_xe_session_missing` health event, and a warning linking to this page | [Create the session](#create-the-session) or start it. On Azure SQL Database, create it in the database the Agent connects to. Expected while a [time-windowed](#run-the-session-in-time-windows) session is stopped |
-| The session has no `event_file` or `ring_buffer` target | `query_plans_xe_target_unsupported` health event | Drop the session and create it again with the script for your deployment |
-| The session has neither supported event | `diagnose` warning | Drop the session and create it again with one of the two events |
-| `CREATE EVENT SESSION` fails on an event or action | | Check the SQL Server version: the lightweight event requires SQL Server 2019, or 2017 CU14 and later |
+| The session doesn't exist or is stopped. | A warning in the Agent logs, with a link to this page, and a `query_plans_xe_session_missing` health event. | [Create the session](#create-the-session), or start it. On Azure SQL Database, create it in the database the Agent connects to. This warning is expected while a [time-windowed](#run-the-session-in-time-windows) session is stopped. |
+| The session has no `event_file` or `ring_buffer` target. | A `query_plans_xe_target_unsupported` health event. | Drop the session and create it again with the script for your deployment. |
+| The session doesn't use a supported event. | A warning from the `diagnose` command. | Drop the session and create it again with one of the two events. |
+| `CREATE EVENT SESSION` fails because an event or action doesn't exist. | | Check your SQL Server version. The lightweight event requires SQL Server 2019 or later, or SQL Server 2017 CU14 or later. |
 
 ### Plans are missing for some executions
 
-The session only captures executions that match its `WHERE` clause, and a `ring_buffer` target can lose plans between two Agent reads. The Agent also skips:
+The session only captures the executions that match its `WHERE` clause. With a `ring_buffer` target, it can also lose plans between two reads of the Agent. In addition, the Agent skips:
 
-- plans beyond `samples_per_hour_per_query` for a query and plan shape
-- plans larger than `max_plan_size_bytes`, or beyond about 64 MB of plans on one collection
-- plans without runtime statistics
-- the plans of the statistics updates SQL Server runs while it compiles a statement
+- Plans beyond the `samples_per_hour_per_query` limit for a query and plan shape
+- Plans larger than `max_plan_size_bytes`, or beyond about 64 MB of plans on a single collection
+- Plans without runtime statistics
+- Plans of the statistics updates that SQL Server runs while compiling a statement
 
 ## Further reading
 
