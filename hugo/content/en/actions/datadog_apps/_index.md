@@ -255,7 +255,7 @@ To pin a chart to its own range, pass the `timeFrame` prop.
 | Prop | Description |
 |------|-------------|
 | `definition` | Required. The widget definition, in the Dashboards API widget format. |
-| `timeFrame` | An absolute time range as `{ start, end, isLive }`, in milliseconds. If omitted, the chart follows the app's shared time frame. |
+| `timeFrame` | An absolute time range as `{ start, end, isLive }`, where `start` and `end` are in milliseconds and `isLive` is a Boolean. If omitted, the chart follows the app's shared time frame. |
 | `onTimeFrameChange` | Called with the new range when a viewer brushes a timeseries chart. If you pass `timeFrame`, brushing is enabled only when you also pass this handler. |
 | `height` | Chart height, in pixels or as a CSS length. Defaults to 300 pixels. CSS lengths need a parent element with a set size. |
 | `theme` | `'light'` or `'dark'`. Defaults to `'light'`. |
@@ -431,7 +431,7 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [6]: /account_management/api-app-keys/
 [7]: https://app.datadoghq.com/organization-settings/application-keys
 [8]: /actions/connections/
-[9]: https://github.com/DataDog/build-plugin
+[9]: https://www.npmjs.com/package/@datadog/vite-plugin
 [10]: https://www.npmjs.com/package/@datadog/action-catalog
 [11]: https://github.com/DataDog/apps-github-action
 [12]: https://app.datadoghq.com/app-builder/apps/list
