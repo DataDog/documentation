@@ -570,46 +570,56 @@ menu:
       url: agent/fleet_automation/fleet_view
       parent: agent_fleet_automation
       weight: 801
+    - name: Access Control
+      identifier: access_control
+      url: agent/fleet_automation/access_control
+      parent: agent_fleet_automation
+      weight: 802
     - name: Configure Agents
       identifier: configure_agents
       url: agent/fleet_automation/configure_agents
       parent: agent_fleet_automation
-      weight: 802
+      weight: 803
     - name: Supported datadog.yaml Fields
       identifier: supported_datadog_yaml_fields
       url: agent/fleet_automation/supported_datadog_yaml_fields
       parent: agent_fleet_automation
-      weight: 803
+      weight: 804
     - name: Configure Agent Integrations
       identifier: configure_integrations
       url: agent/fleet_automation/configure_integrations
       parent: agent_fleet_automation
-      weight: 804
+      weight: 805
     - name: Configure Custom Logs
       identifier: configure_logs
       url: agent/fleet_automation/configure_logs
       parent: agent_fleet_automation
-      weight: 805
+      weight: 806
     - name: Modify Tags
       identifier: modify_tags
       url: agent/fleet_automation/modify_tags
       parent: agent_fleet_automation
-      weight: 806
+      weight: 807
+    - name: Configuration Policies
+      identifier: configuration_policies
+      url: agent/fleet_automation/configuration_policies
+      parent: agent_fleet_automation
+      weight: 808
     - name: Upgrade Agents
       identifier: upgrade_agents
       url: agent/fleet_automation/upgrade_agents
       parent: agent_fleet_automation
-      weight: 807
+      weight: 809
     - name: Upgrade SDKs
       identifier: upgrade_sdks
       url: agent/fleet_automation/upgrade_sdks
       parent: agent_fleet_automation
-      weight: 808
+      weight: 810
     - name: OpenTelemetry Collectors
       identifier: fleet_otel_collectors
       url: agent/fleet_automation/otel_collectors
       parent: agent_fleet_automation
-      weight: 810
+      weight: 811
     - name: Troubleshooting
       url: agent/troubleshooting/
       parent: agent
@@ -708,20 +718,10 @@ menu:
       parent: essentials_heading
       weight: 70000
     - name: Getting Started
-      url: /opentelemetry/getting_started/
+      url: /opentelemetry/getting_started/kubernetes/
       identifier: otel_guides_getting_started
       parent: opentelemetry_top_level
       weight: 1
-    - name: Datadog Example Application
-      url: /opentelemetry/getting_started/datadog_example
-      parent: otel_guides_getting_started
-      weight: 101
-      identifier: otel_guides_getting_started_datadog_example
-    - name: OpenTelemetry Demo Application
-      url: /opentelemetry/getting_started/otel_demo_to_datadog
-      parent: otel_guides_getting_started
-      weight: 102
-      identifier: otel_guides_getting_started_otel_demo_to_datadog
     - name: Feature Compatibility
       url: opentelemetry/compatibility/
       identifier: otel_compatibility
@@ -1042,16 +1042,16 @@ menu:
       identifier: otel_guides
       parent: opentelemetry_top_level
       weight: 11
+    - name: OpenTelemetry Demo Application
+      url: /opentelemetry/guide/otel_demo_to_datadog/
+      parent: otel_guides
+      weight: 1000
+      identifier: otel_guides_otel_demo_to_datadog
     - name: Produce Delta Temporality Metrics
       url: /opentelemetry/guide/otlp_delta_temporality
       parent: otel_guides
       weight: 1001
       identifier: otel_guides_otlp_delta_temporality
-    - name: Visualize Histograms as Heatmaps
-      url: /opentelemetry/guide/otlp_histogram_heatmaps
-      parent: otel_guides
-      weight: 1002
-      identifier: otel_guides_otlp_histogram_heatmaps
     - name: Instrument Unsupported Runtimes
       url: /opentelemetry/guide/instrument_unsupported_runtimes
       parent: otel_guides
@@ -1719,31 +1719,51 @@ menu:
       identifier: bits_ai_live_debugger
       parent: bits_ai
       weight: 7
+    - name: Bits Maintenance
+      url: bits_ai/bits_maintenance
+      identifier: bits_maintenance
+      parent: bits_ai
+      weight: 8
+    - name: Setup
+      url: bits_ai/bits_maintenance/setup
+      identifier: bits_maintenance_setup
+      parent: bits_maintenance
+      weight: 801
+    - name: Campaigns and Plans
+      url: bits_ai/bits_maintenance/campaigns_plans
+      identifier: bits_maintenance_campaigns_plans
+      parent: bits_maintenance
+      weight: 802
+    - name: Upgrade Instructions and Memories
+      url: bits_ai/bits_maintenance/instructions_memories
+      identifier: bits_maintenance_instructions_memories
+      parent: bits_maintenance
+      weight: 803
     - name: Bits Release
       url: bits_release/
       identifier: bits_release
       parent: bits_ai
-      weight: 8
+      weight: 9
     - name: Bits Security Analyst
       url: bits_ai/bits_security_analyst
       identifier: bits_ai_bits_security_analyst
       parent: bits_ai
-      weight: 9
+      weight: 10
     - name: Bits AI Settings
       url: bits_ai/bits_settings
       identifier: bits_ai_settings
       parent: bits_ai
-      weight: 10
+      weight: 11
     - name: Skills Library
       url: bits_ai/skills_library
       identifier: bits_ai_skills_library
       parent: bits_ai_settings
-      weight: 1001
+      weight: 1101
     - name: AI Credit Limits
       url: account_management/billing/ai_credit_limits/
       identifier: bits_ai_settings_ai_credit_limits
       parent: bits_ai_settings
-      weight: 1002
+      weight: 1102
     - name: Dashboards
       url: dashboards/
       pre: dashboard
@@ -1936,11 +1956,21 @@ menu:
       parent: notebooks_advanced_analysis
       identifier: notebooks_advanced_analysis_getting_started
       weight: 101
+    - name: Markdown Format
+      url: notebooks/notebooks_flavored_markdown/
+      parent: notebooks
+      identifier: notebooks_markdown
+      weight: 2
+    - name: API Guide
+      url: notebooks/guide/notebooks_api/
+      parent: notebooks
+      identifier: notebooks_api
+      weight: 3
     - name: Guides
       url: notebooks/guide
       parent: notebooks
       identifier: notebooks_guide
-      weight: 2
+      weight: 4
     - name: DDSQL Editor
       url: ddsql_editor/
       pre: ddsql
@@ -3420,6 +3450,16 @@ menu:
       parent: private_actions
       identifier: private_actions_reference
       weight: 307
+    - name: Integrations
+      url: actions/integrations/
+      parent: action_catalog
+      identifier: actions_integrations
+      weight: 4
+    - name: Slack
+      url: actions/integrations/slack/
+      parent: actions_integrations
+      identifier: actions_integrations_slack
+      weight: 401
     - name: Cloudcraft
       url: datadog_cloudcraft/
       pre: cloudcraft
@@ -3461,6 +3501,11 @@ menu:
       parent: datadog_cloudcraft_overlays
       identifier: datadog_cloudcraft_overlays_apm
       weight: 106
+    - name: Logs
+      url: datadog_cloudcraft/overlays/logs/
+      parent: datadog_cloudcraft_overlays
+      identifier: datadog_cloudcraft_overlays_logs
+      weight: 107
     - name: Resource Catalog
       url: infrastructure/resource_catalog/
       pre: resource-catalog
@@ -3576,6 +3621,11 @@ menu:
       parent: infrastructure_livecontainers_explorer
       identifier: infrastructure_livecontainers_remediation
       weight: 10304
+    - name: Kubernetes Actions
+      url: containers/monitoring/kubernetes_actions
+      parent: infrastructure_livecontainers_explorer
+      identifier: infrastructure_livecontainers_kubernetes_actions
+      weight: 10305
     - name: Amazon ECS Explorer
       url: containers/monitoring/amazon_elastic_container_explorer
       parent: infrastructure_livecontainers
@@ -4184,6 +4234,11 @@ menu:
       parent: cnm_analytics
       identifier: cnm_analytics_tags_reference
       weight: 10401
+    - name: Packet Capture
+      url: network_monitoring/cloud_network_monitoring/packet_capture/
+      parent: cnm_analytics
+      identifier: cnm_analytics_packet_capture
+      weight: 10402
     - name: Network Map
       url: network_monitoring/cloud_network_monitoring/network_map/
       parent: cnm
@@ -6194,16 +6249,21 @@ menu:
       parent: gpu_monitoring
       identifier: gpu_monitoring_inference
       weight: 6
+    - name: Benchmarks
+      url: gpu_monitoring/benchmarks/
+      parent: gpu_monitoring
+      identifier: gpu_monitoring_benchmarks
+      weight: 7
     - name: Continuous Tracing
       url: gpu_monitoring/tracing/
       parent: gpu_monitoring
       identifier: gpu_monitoring_tracing
-      weight: 7
+      weight: 8
     - name: MCP Tools
       url: gpu_monitoring/mcp_tools/
       parent: gpu_monitoring
       identifier: gpu_monitoring_mcp_tools
-      weight: 8
+      weight: 9
     - name: Agent Console
       url: ai_agents_console/
       pre: llm-observability
@@ -6231,15 +6291,15 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_providers
       weight: 2
-    - name: Connect Applications
-      url: ai_gateway/applications/
-      parent: ai_gateway
-      identifier: ai_gateway_applications
-      weight: 3
     - name: Send Requests
       url: ai_gateway/requests/
       parent: ai_gateway
       identifier: ai_gateway_requests
+      weight: 3
+    - name: Connect Applications
+      url: ai_gateway/applications/
+      parent: ai_gateway
+      identifier: ai_gateway_applications
       weight: 4
     - name: Route Requests
       url: ai_gateway/routing/
@@ -6266,11 +6326,16 @@ menu:
       parent: ai_gateway
       identifier: ai_gateway_observability
       weight: 9
+    - name: Best practices
+      url: ai_gateway/best_practices/
+      parent: ai_gateway
+      identifier: ai_gateway_best_practices
+      weight: 10
     - name: Troubleshooting
       url: ai_gateway/troubleshooting/
       parent: ai_gateway
       identifier: ai_gateway_troubleshooting
-      weight: 10
+      weight: 11
     - name: CI/CD Optimization
       url: cicd/
       pre: ci
@@ -7446,40 +7511,40 @@ menu:
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_grok_parser
       weight: 311
-    - name: Integration Pipelines
-      url: observability_pipelines/processors/integration_pipelines
-      parent: observability_pipelines_processors
-      identifier: observability_pipelines_processors_integration_pipelines
-      weight: 312
     - name: Parse JSON
       url: observability_pipelines/processors/parse_json
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_json
-      weight: 313
+      weight: 312
     - name: Parse XML
       url: observability_pipelines/processors/parse_xml
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_parse_xml
-      weight: 314
+      weight: 313
     - name: Quota
       url: observability_pipelines/processors/quota
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_quota
-      weight: 315
+      weight: 314
     - name: Reduce
       url: observability_pipelines/processors/reduce
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_reduce
-      weight: 316
+      weight: 315
     - name: Remap to OCSF
       url: observability_pipelines/processors/remap_ocsf
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_remap_ocsf
-      weight: 317
+      weight: 316
     - name: Sample
       url: observability_pipelines/processors/sample
       parent: observability_pipelines_processors
       identifier: observability_pipelines_processors_sample
+      weight: 317
+    - name: Sawmill
+      url: observability_pipelines/processors/sawmill
+      parent: observability_pipelines_processors
+      identifier: observability_pipelines_processors_integration_pipelines
       weight: 318
     - name: Sensitive Data Scanner
       url: observability_pipelines/processors/sensitive_data_scanner
@@ -8751,11 +8816,16 @@ menu:
       url: /security/code_security/iac_security/custom_rules/guide/
       parent: code_security_iac_security
       weight: 100006
+    - name: Prioritize Findings with Runtime Context
+      identifier: sec_code_sec_runtime_context
+      url: /security/code_security/runtime_context/
+      parent: code_security
+      weight: 6
     - name: Developer Tool Integrations
       identifier: dev_tool_int
       url: /security/code_security/dev_tool_int/
       parent: code_security
-      weight: 6
+      weight: 7
     - name: Pull Request Comments
       identifier: dev_tool_int_github_pull_requests
       url: /security/code_security/dev_tool_int/pull_request_comments/
@@ -8800,12 +8870,12 @@ menu:
       identifier: sec_code_sec_tshoot
       url: /security/code_security/troubleshooting/
       parent: code_security
-      weight: 7
+      weight: 8
     - name: Guides
       identifier: code_security_guides
       url: /security/code_security/guides/
       parent: code_security
-      weight: 8
+      weight: 9
     - name: Cloud Security
       url: security/cloud_security_management
       parent: security_platform_heading
@@ -9461,6 +9531,37 @@ menu:
       identifier: sds_troubleshooting
       parent: sensitive_data_scanner
       weight: 4
+    - name: Data Security
+      url: /security/data_security/
+      pre: sensitive-data-scanner
+      identifier: security_data_security
+      parent: security_platform_heading
+      weight: 85000
+    - name: Setup
+      url: /security/data_security/setup/
+      identifier: security_data_security_setup
+      parent: security_data_security
+      weight: 1
+    - name: Snowflake
+      url: /security/data_security/setup/snowflake/
+      identifier: security_data_security_setup_snowflake
+      parent: security_data_security_setup
+      weight: 101
+    - name: PostgreSQL
+      url: /security/data_security/setup/postgres/
+      identifier: security_data_security_setup_postgres
+      parent: security_data_security_setup
+      weight: 102
+    - name: Amazon S3
+      url: /security/data_security/setup/amazon_s3/
+      identifier: security_data_security_setup_amazon_s3
+      parent: security_data_security_setup
+      weight: 103
+    - name: Findings
+      url: /security/data_security/findings/
+      identifier: security_data_security_findings
+      parent: security_data_security
+      weight: 2
     - name: Synthetic Testing and Monitoring
       url: synthetics/
       pre: synthetics

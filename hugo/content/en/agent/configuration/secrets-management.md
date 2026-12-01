@@ -144,6 +144,8 @@ secret_backend_config:
     aws_region: us-east-1
 ```
 
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
+
 {{% /tab %}}
 
 {{% tab "Helm" %}}
@@ -400,6 +402,8 @@ The following `aws_session` fields configure how the Agent authenticates to AWS.
 | `aws_profile` | Named profile from the shared AWS Config file (`~/.aws/config`). |
 | `aws_role_arn` | IAM role ARN to assume with `sts:AssumeRole`. |
 | `aws_external_id` | External ID to pass when assuming a cross-account role. |
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -667,6 +671,8 @@ Authentication is selected based on which fields are provided:
 - **Service principal with certificate**: `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
 - **User-assigned Managed Identity**: `azure_client_id` only
 - **Default Azure Credential** (recommended): omit all `azure_session` fields
+
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -2710,11 +2716,9 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets
