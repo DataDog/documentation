@@ -516,6 +516,29 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 );
 {{< /code-block >}}
 
+## Load a subset of flags
+
+Use `flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `dd-openfeature` X.Y.Z or later. <!-- TODO: minimum version once released --> Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Pass a `FlagSelection` to `Provider.Options` when you create the provider. `FlagSelection` has two optional lists, set with `tags()` and `keyPatterns()`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.FlagSelection;
+import com.datadog.openfeature.Provider;
+import dev.openfeature.sdk.OpenFeatureAPI;
+import java.util.List;
+
+Provider provider = new Provider(new Provider.Options()
+    .flagSelection(new FlagSelection()
+        .tags(List.of("app:checkout-service"))
+        .keyPatterns(List.of("checkout-*"))));
+OpenFeatureAPI.getInstance().setProviderAndWait(provider);
+{{< /code-block >}}
+
+No environment variable or system property sets the selection. The provider captures the selection when you create it, so later changes to the `FlagSelection` or `Provider.Options` objects have no effect. All Datadog providers in a class loader share one selection: the first provider to initialize sets it. To use a different selection, shut down every Datadog provider, then create a provider with the new selection.
+
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `flagSelection` as the option name, through your application's SLF4J backend.
+
 ## Evaluation events and privacy
 
 Use `dd-openfeature` and `dd-java-agent` 1.68.0 or later for targeting-key hashing and environment-controlled context collection in EVP flag evaluation events. These events are enabled by default. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable only this event path. See [Server-Side Evaluation Events and Privacy][23] for the data collected, opt-out scope, and delivery requirements.

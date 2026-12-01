@@ -219,6 +219,29 @@ Use [Server SDK Configuration Sources][6] as the canonical reference for source 
 
 With agentless delivery, Python sends experiment exposures and aggregated flag evaluation events through a compatible local relay when available. Otherwise, it uses direct HTTPS intake with the application API key. [`serverless-init`][11] is an optional relay.
 
+## Load a subset of flags
+
+Use `flag_selection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `ddtrace` X.Y.Z or later. <!-- TODO: minimum version once released --> Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Pass `flag_selection` to `DataDogProvider` as a keyword argument. It accepts a mapping with two optional keys, `tags` and `key_patterns`. The SDK ignores other keys, such as `keyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="python" >}}
+from ddtrace.openfeature import DataDogProvider
+from openfeature import api
+
+provider = DataDogProvider(
+    flag_selection={
+        "tags": ["app:checkout-service"],
+        "key_patterns": ["checkout-*"],
+    }
+)
+api.set_provider_and_wait(provider)
+{{< /code-block >}}
+
+No environment variable sets the selection. The selection is fixed when you create the provider. All Datadog providers in a process share one selection: the first provider to start loading flags sets it. To use a different selection, call `api.shutdown()`, then set a provider with the new selection.
+
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `flag_selection` as the option name. By default, these messages appear on stderr through the `ddtrace` logger.
+
 ## Evaluation events and privacy
 
 Python emits EVP flag evaluation events by default. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable this event path without disabling experiment exposures or the separate `feature_flag.evaluations` OTLP metric. Use `ddtrace` 4.16.0 or later for the privacy and direct-delivery behavior in [Server-Side Evaluation Events and Privacy][13].
