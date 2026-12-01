@@ -453,9 +453,9 @@ On small Windows plans (for example, S1 or B1 with 1 vCPU), the extension adds r
 
 To reduce startup time:
 
-- Set `DD_TRACE_DEBUG=false`.
 - Use a larger plan. This reduces the time the extension adds, but not the time `DD_TRACE_DEBUG=true` adds.
 - Trace only the worker with `DD_PROFILER_PROCESSES=dotnet.exe`. With this setting, the Functions host's spans and runtime metrics are not collected.
+- If you enabled `DD_TRACE_DEBUG` for troubleshooting, set `DD_TRACE_DEBUG=false` when you are done.
 
 If the app still fails to start, contact [Datadog support][4].
 
