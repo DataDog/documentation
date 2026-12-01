@@ -33,7 +33,7 @@ Runtime context comes from the services that each finding maps to. Findings from
 - **Findings mapped to more than one service**: A runtime risk applies if any of the mapped services has it.
 - **Unmapped findings**: Findings show no risk badges and keep their current severity. Datadog never treats unmapped findings as low risk.
 
-For SCA findings, runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score.
+For SCA findings, most runtime risks adjust the Datadog Severity Score. For details, see [how SCA calculates the Datadog Severity Score][9]. For SAST, Secret Scanning, and IaC Security findings, runtime risks are informational: they don't change the Datadog Severity Score.
 
 ## Runtime risks
 
