@@ -62,7 +62,7 @@ Options for inline monitor rules:
 
 - `query`: A monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with `monitor_ids`.
 - `monitor_ids`: A list of specific monitors. Each item contains a monitor `id` (the monitor's numeric ID, as a string) and a `groups` array of exact group names. Only the listed groups are evaluated, so alerts on other groups don't fail the rule. Pass an empty `groups` array to evaluate all groups for that monitor. Can't be used with `query`.
-- `duration`: The period of time (in seconds) for which the selected monitors are evaluated.
+- `duration`: The period of time (in seconds) for which the selected monitors are evaluated. See [Set the evaluation period based on service traffic][3].
 
 Example inline monitor rule with a [monitor query][2]:
 
@@ -95,6 +95,7 @@ Example inline monitor rule with specific monitor IDs:
 
 [1]: /deployment_gates/#monitor-rules
 [2]: /deployment_gates/#monitor-search-queries
+[3]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{% tab "Watchdog Faulty Deployment Detection" %}}
 For how Watchdog Faulty Deployment Detection (FDD) rules are evaluated, see [Watchdog Faulty Deployment Detection rules][1].
@@ -103,7 +104,7 @@ Options for inline FDD rules:
 
 - `allowed_resources`: A list of APM resources to include in the analysis. Can't be used with `excluded_resources`.
 - `excluded_resources`: A list of APM resources to exclude from the analysis. Can't be used with `allowed_resources`.
-- `duration`: The period of time (in seconds) for which the analysis runs.
+- `duration`: The period of time (in seconds) for which the analysis runs. Low-traffic services need a longer duration to collect enough data. For details, see [Set the evaluation period based on service traffic][2].
 
 Example inline FDD rule with excluded resources:
 
@@ -119,6 +120,7 @@ Example inline FDD rule with excluded resources:
 ```
 
 [1]: /deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 

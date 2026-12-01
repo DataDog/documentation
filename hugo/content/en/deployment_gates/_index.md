@@ -105,6 +105,16 @@ Use active mode when you're ready for your workflow to pause when a required che
 
 An active gate returns its true verdict (`pass` or `fail`) to your pipeline. An active rule's verdict counts toward the associated gate's verdict.
 
+## Best practices
+
+### Set the evaluation period based on service traffic
+
+Gates evaluate the telemetry your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. For a low-traffic service, use a longer evaluation period.
+
+### Change the version for every deployment
+
+[Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) use the `version` tag from [Unified Service Tagging][13] to compare the deployed version against previous versions of the same service. Set a new `version` for every deployment, including deployments that change only application configuration, so the rule can compare each deployment against the previous one.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
