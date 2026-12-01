@@ -81,7 +81,11 @@ The **Announced deprecations** table lists each deprecated model, sorted by shut
 
 Datadog checks the shutdown dates that OpenAI and Anthropic announce. A coverage note after the table describes how Datadog counted the calls and names any deprecated model that the table leaves out.
 
-Severity is based on the earliest shutdown date relative to the end of the analysis window: **High** if a model has already shut down or shuts down within 30 days, **Medium** if it shuts down within 90 days, and **Low** otherwise.
+Datadog sets severity based on the earliest shutdown date, relative to the end of the analysis window:
+
+- **High**: A model has already shut down or shuts down within 30 days
+- **Medium**: A model shuts down within 90 days
+- **Low**: The earliest shutdown date is more than 90 days away
 
 Model deprecation insights do not include an impact assessment. When an insight includes a recommended fix, the fix lists the call sites to change for each deprecated model. If the provider names a replacement model, the fix also includes it.
 
