@@ -41,7 +41,7 @@ Datadog groups findings with the same root cause into one insight. Later analyse
 | Reliability | Tool call errors | Recurring tool failures with a shared cause that block tasks, degrade results, or add recovery work. |
 | Reliability | Tool call retry loops | Repeated calls to the same tool that use nearly identical arguments and do not make progress. |
 | Reliability | Prompt rule violations | Agent behavior that breaks an explicit rule in a prompt, skill, or tool description. |
-| Reliability | Model deprecations | Models the application still calls whose provider has announced a shutdown date. |
+| Reliability | Model deprecations | Models that the application still calls after the model provider announced a shutdown date. |
 
 ### Frontier model sizing
 
