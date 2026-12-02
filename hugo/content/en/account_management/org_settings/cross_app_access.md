@@ -120,7 +120,7 @@ Start here, before you configure the issuer. Datadog rejects tokens for organiza
 
 Navigate to [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Cross-App Access{{< /ui >}}][1].
 
-{{< img src="account_management/cross_app_access/cross-app-access-settings.png" alt="Cross-App Access settings page showing the enablement status, Issuer URLs list, Org UUID, and Supported agents table." style="width:100%;">}}
+{{< img src="account_management/cross_app_access/cross-app-access-settings-2.png" alt="Cross-App Access settings page showing the enablement status, Allowed issuer URLs list, Org UUID, and Supported agents table." style="width:100%;">}}
 
 ### Enable Cross-App Access
 
