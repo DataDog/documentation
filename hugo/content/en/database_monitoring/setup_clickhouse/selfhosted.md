@@ -60,7 +60,7 @@ Database Monitoring collects the following data from ClickHouse:
 
 ### Step 1: Grant Datadog Agent access
 
-Once permissions are granted, you must [restart the Agent](/agent/configuration/agent-commands/#restart-the-agent) for them to take effect. The Agent reads the cluster, hosting type, and node information when it starts and doesn't read it again until it restarts.
+**Note**: After you grant these permissions, [restart the Agent][2] for them to take effect. The Agent reads the cluster, hosting type, and node information only when it starts.
 
 Create a dedicated `datadog` user:
 
