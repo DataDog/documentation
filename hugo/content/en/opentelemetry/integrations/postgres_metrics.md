@@ -18,7 +18,7 @@ The [PostgreSQL receiver][1] allows for collection of PostgreSQL metrics and acc
 For more information, see the OpenTelemetry project documentation for the [PostgreSQL receiver][1].
 
 {{< callout url="https://www.datadoghq.com/product-preview/opentelemetry-powered-apm-database-monitoring/" >}}
-Database Monitoring with OpenTelemetry for PostgreSQL is <strong>in Preview</strong>. It provides query-level and plan-level data from the OpenTelemetry Collector. Use this form to request access.
+Database Monitoring with OpenTelemetry is <strong>in Preview</strong>. Use it to analyze query performance, inspect live sessions, and correlate database activity with application traces, using data from an OpenTelemetry Collector. Use this form to request access.
 {{< /callout >}}
 
 ## Setup
