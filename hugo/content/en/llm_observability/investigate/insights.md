@@ -14,6 +14,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/improving-insights-agent-observability/"
   tag: "Blog"
   text: "How we use Insights to improve the agent behind Insights"
+- link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
+  tag: "Blog"
+  text: "Automate the agent improvement loop in Datadog Agent Observability"
 ---
 
 ## Overview

@@ -19,6 +19,12 @@ further_reading:
 - link: "/actions/agents/"
   tag: "Documentation"
   text: "Bits Agent Builder"
+- link: "/bits_ai/bits_remediation/"
+  tag: "Documentation"
+  text: "Bits Remediation"
+- link: "/synthetics/bits_testing/"
+  tag: "Documentation"
+  text: "Bits Testing"
 ---
 
 ## Overview
@@ -38,6 +44,8 @@ The following products consume AI Credits:
 | [Bits Code][2] | Turn Datadog context into faster fixes with AI-assisted code generation, review, and debugging. |
 | [Bits Agent Builder][4] | Build custom AI agents that automate high-value workflows like incident response and custom reporting. |
 | [Bits Database Optimization][11] | Review and implement database query optimizations identified by Bits AI. |
+| [Bits Remediation][12] | Fix issues directly from Datadog with automated remediation actions, governed by guardrails. |
+| [Bits Testing][13] | Explore your application to map critical user journeys and generate Synthetic tests that close coverage gaps. |
 
 ## Pricing
 
@@ -51,7 +59,7 @@ See the [Datadog pricing page][5] for current rates. AI Credits are available in
 
 ### Billing cycle
 
-AI Credits reset on the first day of each calendar month. Unused Commit credits do not roll over to the next month.
+AI Credits reset on the first day of each calendar month, at 00:00 UTC. Unused Commit credits do not roll over to the next month.
 
 ### Overages
 
@@ -68,9 +76,6 @@ Usage tracking and product access are managed in [**Plan & Usage > AI Credits**]
 
 To cap AI Credit consumption at the organization, role, per-user, or service account level, see [AI Credit Limits][8].
 
-<!-- TODO(reviewer): confirm together with the Turbo mode section on the Bits Chat page. -->
-Bits Chat [Turbo mode][12] turns consume more AI Credits than standard turns and count toward the same limits.
-
 ### Disable specific products
 
 All AI Credits products are enabled by default with the Datadog Standard Role. To disable specific products, remove the following permissions per user or role:
@@ -81,6 +86,9 @@ All AI Credits products are enabled by default with the Datadog Standard Role. T
 | [Bits Investigation][3] | Bits Investigations Write |
 | [Bits Code][2] | Bits Code Write |
 | [Bits Agent Builder][4] | Bits Agent Builder Write, Bits Agent Builder Run |
+| [Bits Testing][13] | Synthetics Write\* |
+
+\***Note**: Removing Synthetics Write also blocks the user from creating, editing, or deleting Synthetic tests.
 
 To manage permissions, go to [**Organization Settings > Roles**][7], select a role, and toggle the relevant permission.
 
@@ -104,6 +112,11 @@ Datadog adds tags from the reference table to usage it processes after you enabl
 | [Bits Investigation][3] | `datadog.estimated_usage.bits_investigation.ai_credits` | AI Credits consumed by Bits Investigation. |
 | [Bits Code][2] | `datadog.estimated_usage.bits_code.ai_credits` | AI Credits consumed by Bits Code. |
 | [Bits Agent Builder][4] | `datadog.estimated_usage.bits_agent_builder.ai_credits` | AI Credits consumed by Bits Agent Builder. |
+| [Bits Testing][13] | `datadog.estimated_usage.bits_testing.ai_credits` | AI Credits consumed by Bits Testing. |
+
+Each metric covers one product, while the [**AI Credits Management**][10] page shows the total for all products. These metrics are estimates. For billed usage, use [**Plan & Usage > AI Credits**][6].
+
+**Note:** The AI Credits Management page shows usage only for the organization you're logged in to. In a parent organization, the `datadog.estimated_usage.*.ai_credits` metrics also include usage from child organizations, tagged with `child_org_name`. To see metric usage for only the current organization, filter the metrics on `child_org_name:self`.
 
 ## Availability
 
@@ -127,4 +140,5 @@ AI Credits are available to all Datadog customers except:
 [9]: /reference_tables/
 [10]: https://app.datadoghq.com/bits-ai/ai-credits-management
 [11]: /database_monitoring/bits_database_optimization/
-[12]: /bits_ai/bits_chat/#turbo-mode
+[12]: /bits_ai/bits_remediation/
+[13]: /synthetics/bits_testing/

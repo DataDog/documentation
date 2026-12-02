@@ -527,6 +527,13 @@
       "description": "Create a case type returns \"CREATED\" response"
     }
   ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
+    }
+  ],
   "CreateOIDCCloudAuthPersonaMapping": [
     {
       "group": "cloud_authentication",
@@ -2097,6 +2104,11 @@
       "group": "observability_pipelines",
       "suffix": "_253109967",
       "description": "Validate an observability pipeline with ClickHouse destination with all fields set returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_989273865",
+      "description": "Validate an observability pipeline with CrowdStrike FDR source returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
