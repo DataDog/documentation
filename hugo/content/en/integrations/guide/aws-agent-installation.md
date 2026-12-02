@@ -323,11 +323,13 @@ A resource with too little data by the end of the 30 minutes passes the check. F
 
 ### What happens when a check fails
 
-**Lambda function, first installation**: Datadog [removes the instrumentation](#remove-datadog-instrumentation) and restores the function's original configuration. Datadog then holds the function: it doesn't instrument the function again, even though the rule still covers it. On the [AWS Install Agents page][8], the function appears as **Removed after a health check**.
+Every failed check counts toward stopping the rule's rollout. Only the Lambda failures marked **Rolled back** in the [table above](#what-datadog-checks), where a large share of invocations fail, also undo the change. After any other failure, the instrumentation stays in place.
 
-**Lambda function, upgrade**: An upgrade changes the instrumentation of a function that is already instrumented. Examples are new layer versions or a change to the rule's APM or Logs settings. When the check fails after an upgrade, Datadog restores the instrumentation the function had before. The function keeps its previous configuration, and Datadog doesn't apply the failed configuration to it again. When the rule's Lambda settings change, Datadog applies the new configuration and checks the function again.
+**Lambda function, first installation**: When Datadog rolls back a first installation, it [removes the instrumentation](#remove-datadog-instrumentation) and restores the function's original configuration. Datadog then holds the function: it doesn't instrument the function again, even though the rule still covers it. On the [AWS Install Agents page][8], the function appears as **Removed after a health check**.
 
-**EC2 instances and EKS clusters**: Datadog doesn't roll back installations or upgrades on EC2 instances or EKS clusters. A failed EC2 check leaves the Agent installed and counts toward stopping the rollout. Removing the Agent wouldn't remove the APM tracer from processes that single-step APM already instrumented, until those processes restart.
+**Lambda function, upgrade**: An upgrade changes the instrumentation of a function that is already instrumented. Examples are new layer versions or a change to the rule's APM or Logs settings. When Datadog rolls back an upgrade, it restores the instrumentation the function had before. The function keeps its previous configuration, and Datadog doesn't apply the failed configuration to it again. When the rule's Lambda settings change, Datadog applies the new configuration and checks the function again.
+
+**EC2 instances and EKS clusters**: Datadog doesn't roll back installations or upgrades on EC2 instances or EKS clusters. A failed EC2 check leaves the Agent installed. Removing the Agent wouldn't remove the APM tracer from processes that single-step APM already instrumented, until those processes restart.
 
 Datadog rolls back a Lambda function only when the change most likely caused the failure. In either of the following cases, Datadog keeps the instrumentation and counts the failure toward the rollout:
 
