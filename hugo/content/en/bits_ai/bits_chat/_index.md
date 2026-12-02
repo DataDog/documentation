@@ -78,7 +78,7 @@ Shared links expire automatically (see the expiration date in the {{< ui >}}Shar
 
 In the Datadog web application, Bits Chat has two modes, {{< ui >}}Standard{{< /ui >}} and {{< ui >}}Turbo{{< /ui >}}. Turbo mode returns faster responses of the same quality, and each response consumes more [AI Credits][6] than a Standard response. To switch modes, select {{< ui >}}Standard{{< /ui >}} or {{< ui >}}Turbo{{< /ui >}} in the chat input.
 
-Turbo usage counts as Bits Chat usage, toward the same [AI Credit limits][7] as Standard usage. No tag separates Turbo usage from Standard usage.
+Turbo usage counts as Bits Chat usage, toward the same [AI Credit limits][7] as Standard usage. The `datadog.estimated_usage.bits_chat.ai_credits` metric has no tag that separates Turbo usage from Standard usage.
 
 ## Reports
 
