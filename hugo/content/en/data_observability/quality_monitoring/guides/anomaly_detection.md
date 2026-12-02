@@ -64,7 +64,11 @@ Row count monitors alert not only when there is an unusual change, but also when
 
 Percentage metrics are scaled from 0 to 100. If the metric has never been 0 or 100, a change to these values triggers an alert.
 
+<!-- vale Datadog.headings = NO -->
+
 ### Custom SQL
+
+<!-- vale Datadog.headings = YES -->
 
 For Custom SQL monitors, select a model type for your metric: {{< ui >}}Freshness{{< /ui >}}, {{< ui >}}Percentage{{< /ui >}}, or {{< ui >}}Default{{< /ui >}}. The {{< ui >}}Default{{< /ui >}} model infers the range from the metric's history. For example, if a custom metric has never returned a negative value, the model constrains the lower bound to 0.
 
@@ -102,7 +106,7 @@ See [Annotate bounds][2] on the Data Observability Monitor page for available an
 The [model configuration settings][3] change how the model sets bounds:
 
 - {{< ui >}}Sensitivity{{< /ui >}} adjusts the width of the bounds that the model computes. The default value is `3`, and the range is `0.1` to `6`. Move the slider toward {{< ui >}}More alerts{{< /ui >}} to narrow the bounds, or toward {{< ui >}}Fewer alerts{{< /ui >}} to widen them.
-- {{< ui >}}Minimum upper bound size{{< /ui >}} and {{< ui >}}Minimum lower bound size{{< /ui >}} set the smallest distance between the predicted value and each bound. The model can still set wider bounds. Enter values in the metric's own units, such as rows for Row Count, percentage points for Nullness, or nanoseconds for Job duration. For integer metrics such as Row Count, the model rounds the value up to a whole number.
+- {{< ui >}}Minimum upper bound size{{< /ui >}} and {{< ui >}}Minimum lower bound size{{< /ui >}} set the smallest distance between the predicted value and each bound. The model can still set wider bounds. Enter values in the metric's own units, such as rows for Row Count, percentage points for Nullness, or nanoseconds for Job duration. For integer metrics such as Row Count, the model rounds the value up to a whole number. For Freshness monitors, the minimum lower bound size does not control the lower bound.
 - {{< ui >}}Model Instructions{{< /ui >}} inform the AI reviewer, which reads them when a value falls outside the bounds. See the [Model Instructions](#model-instructions) section.
 - {{< ui >}}Alert after N consecutive anomalies{{< /ui >}} sets how many flagged points in a row the monitor needs before it alerts.
 
