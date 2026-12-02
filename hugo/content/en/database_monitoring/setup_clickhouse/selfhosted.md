@@ -54,7 +54,7 @@ Database Monitoring collects the following data from ClickHouse:
 : Storage health data, including active parts, detached parts, background merges, pending mutations, and replication queue depth, collected from `system.parts`, `system.detached_parts`, `system.merges`, `system.mutations`, `system.replication_queue`, and `system.merge_tree_settings`. This helps identify storage and replication issues, such as stalled merges or a growing replication backlog.
 
 **Async inserts**
-: Asynchronous insert activity, available with Agent 7.83 or later and disabled by default. Pending buffer snapshots from `system.asynchronous_inserts` show how much data is waiting to be flushed and when each buffer is scheduled to flush. Flush records from `system.asynchronous_insert_log` show each flush, whether it succeeded, and how many bytes and rows it wrote. This helps identify failing flushes and buffers that are growing faster than they flush.
+: Asynchronous insert activity, disabled by default. Pending buffer snapshots from `system.asynchronous_inserts` show how much data is waiting to be flushed and when each buffer is scheduled to flush. Flush records from `system.asynchronous_insert_log` show each flush, whether it succeeded, and how many bytes and rows it wrote. This helps identify failing flushes and buffers that are growing faster than they flush.
 
 ## Setup
 
@@ -111,7 +111,7 @@ If this grant isn't provided, the Agent can't run `EXPLAIN` for queries against 
 
 #### Optional: Grant access for async insert monitoring
 
-If you enable async insert monitoring (Agent 7.83 or later), grant access to the async insert system tables:
+If you enable async insert monitoring, grant access to the async insert system tables:
 
 ```sql
 GRANT SELECT ON system.asynchronous_inserts TO datadog;
@@ -278,7 +278,7 @@ Collects records of individual completed queries from `system.query_log`.
 
 ### Pending async inserts
 
-Collects snapshots of pending asynchronous insert buffers from `system.asynchronous_inserts`. Requires Agent 7.83 or later.
+Collects snapshots of pending asynchronous insert buffers from `system.asynchronous_inserts`.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
@@ -288,7 +288,7 @@ Collects snapshots of pending asynchronous insert buffers from `system.asynchron
 
 ### Async insert flushes
 
-Collects records of individual asynchronous insert flushes from `system.asynchronous_insert_log`. Requires Agent 7.83 or later.
+Collects records of individual asynchronous insert flushes from `system.asynchronous_insert_log`.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
@@ -297,3 +297,6 @@ Collects records of individual asynchronous insert flushes from `system.asynchro
 | `collect_async_inserts.max_samples_per_collection` | integer | `1000` | Maximum number of flush records collected per run. |
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /database_monitoring/guide/clickhouse_agent_upgrade/
+[2]: /agent/configuration/agent-commands/#restart-the-agent
