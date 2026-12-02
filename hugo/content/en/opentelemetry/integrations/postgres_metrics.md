@@ -1,9 +1,12 @@
 ---
 title: PostgreSQL Metrics
 further_reading:
-- link: "/opentelemetry/collector_exporter/"
+- link: "/opentelemetry/setup/collector_exporter/"
   tag: "Documentation"
   text: "Setting Up the OpenTelemetry Collector"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "How OTel users can monitor databases natively in Datadog"
 ---
 
 ## Overview
