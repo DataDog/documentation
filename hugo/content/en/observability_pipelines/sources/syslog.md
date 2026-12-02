@@ -128,7 +128,7 @@ If you can't modify your pipeline, you can use a [Grok Parser][16] and a [Date R
 
 #### FortiAnalyzer timestamps that the Worker can't parse
 
-Some FortiAnalyzer 7.6 versions forwarding in RFC 5424 format send a header timestamp with a colon before the milliseconds, such as `2026-11-18T11:36:36:000Z`. The Syslog source can't parse this timestamp, so it drops these logs.
+Some FortiAnalyzer 7.6 versions forwarding in RFC 5424 format send a header timestamp with a colon before the milliseconds, such as `2026-11-18T11:36:36:000Z`. This timestamp format was seen with `fwd-syslog-transparent disable`. The Syslog source can't parse this timestamp, so it drops these logs.
 
 To fix this, use the [Socket source][13] instead of the Syslog source, and add a [Custom Processor][14] that corrects the timestamp before parsing the log:
 
