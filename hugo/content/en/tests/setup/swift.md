@@ -2,7 +2,7 @@
 title: Swift Tests
 code_lang: swift
 type: multi-code-lang
-code_lang_weight: 50
+code_lang_weight: 60
 aliases:
   - /continuous_integration/setup_tests/swift
   - /continuous_integration/tests/swift
@@ -11,7 +11,7 @@ further_reading:
     - link: "/tests"
       tag: "Documentation"
       text: "Explore Test Results and Performance"
-    - link: "/tests/test_impact_analysis/swift"
+    - link: "/tests/test_impact_analysis/setup/swift"
       tag: "Documentation"
       text: "Speed up your test jobs with Test Impact Analysis"
     - link: "/tests/troubleshooting/"

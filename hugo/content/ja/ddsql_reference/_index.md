@@ -4,18 +4,21 @@ aliases:
 - /ja/ddsql_reference/ddsql_default
 description: Datadog データを SQL でクエリするための DDSQL の構文、データ型、関数、演算子、ステートメントについての完全なリファレンスです。
 further_reading:
-- link: bits_ai/mcp_server
-  tag: よくあるご質問
-  text: Datadog MCP サーバー
+- link: mcp_server
+  tag: ドキュメント
+  text: Datadog MCP Server
 - link: /ddsql_editor/
-  tag: よくあるご質問
+  tag: ドキュメント
   text: DDSQL エディター
+- link: https://learn.datadoghq.com/courses/getting-started-ddsql-editor
+  tag: ラーニングセンター
+  text: DDSQL Editor の概要
 products:
 - icon: ddsql
   name: DDSQL エディター
   url: /ddsql_editor/
 - icon: notebook
-  name: ノートブック
+  name: Notebooks
   url: /notebooks/
 title: DDSQL リファレンス
 ---
@@ -25,7 +28,7 @@ title: DDSQL リファレンス
 
 DDSQL は Datadog データ用の SQL です。`SELECT` などの標準の SQL 操作をいくつか実装しており、非構造化データに対するクエリを可能にします。独自の `SELECT` ステートメントを記述して必要なデータを正確に取得する、タグを標準のテーブル列と同様にクエリするといったアクションを実行できます。
 
-DDSQL クエリは、[Datadog MCP サーバー][10] `ddsql` ツールセットを使用して、AI エージェントから実行できます (プレビュー)。
+DDSQL クエリは、[Datadog MCP Server][10] `ddsql` ツールセットを使用して、AI エージェントから実行できます (プレビュー)。
 
 このドキュメントでは、次のような利用可能な SQL サポートについて紹介します。
 - [PostgreSQL と互換性のある構文](#syntax)
@@ -39,6 +42,7 @@ DDSQL クエリは、[Datadog MCP サーバー][10] `ddsql` ツールセット�
 - [ネットワークアドレス関数](#network-address-functions-and-operators)
 - [テーブル関数](#table-functions)
 - [タグ](#tags)
+- [テンプレート変数](#template-variables)
 
 
 {{< img src="/logs/workspace/sql_reference/sql_syntax_analysis_cell.png" alt="SQL 構文が示されているワークスペースセルの例" style="width:100%;" >}}
@@ -124,7 +128,7 @@ FROM employees
 OFFSET 20 {{< /code-block >}}
 
 `ORDER BY`
-: クエリの結果セットを 1 つ以上の列でソートします。ソート順には ASC、DESC を使用できます。
+: クエリの結果セットを 1 つ以上の列でソートします。ソート順には、ASC、DESC を使用できます。
 
     {{< code-block lang="sql" >}}SELECT *
 FROM sales
@@ -186,7 +190,7 @@ DDSQL では、以下のデータ型がサポートされます。
 
 ### 配列型 {#array-types}
 
-すべてのデータ型で配列型がサポートされます。配列リテラル、要素アクセス、および配列関数については、[Arrays](#arrays) を参照してください。
+すべてのデータ型で配列型がサポートされます。配列リテラル、要素アクセス、および配列関数については、[配列](#arrays)を参照してください。
 
 ## 型リテラル {#type-literals}
 
@@ -203,7 +207,7 @@ DDSQL では、`[TYPE] [value]` 構文を使用して明示的な型リテラル
 | `TIMESTAMP` | `TIMESTAMP 'value'` | `TIMESTAMP '2023-12-25 10:30:00'` |
 | `VARCHAR` | `VARCHAR 'value'` | `VARCHAR 'hello world'` |
 
-型のプレフィックスは省略可能です。その場合、型は値から自動的に推測されます。たとえば、`'hello world'` は `VARCHAR` であると推測され、`123` は `BIGINT`、`true` は `BOOLEAN` であると推測されます。値が曖昧になる可能性がある場合は、明示的な型プレフィックスを使用してください。たとえば、`TIMESTAMP '2025-01-01'` はプレフィックスがない場合、`VARCHAR` であると推測されます。
+型のプレフィックスは省略可能です。その場合、型は値から自動的に推測されます。たとえば、`'hello world'` は `VARCHAR`、`123` は `BIGINT`、`true` は `BOOLEAN` であると推測されます。値が曖昧になる可能性がある場合は、明示的な型プレフィックスを使用してください。たとえば、`TIMESTAMP '2025-01-01'` はプレフィックスがない場合、`VARCHAR` であると推測されます。
 
 ### 例 {#example}
 
@@ -262,7 +266,7 @@ FROM emails
 | `ARRAY_AGG(expression e)` | 入力の配列の型 | 複数の行からの値を 1 つの配列に集約します。|
 | `UNNEST(array a [, array b...])` | [, b...] の行 | 1 つ以上の配列を行のセットに展開します。`FROM` 句内でのみ有効です。|
 
-{{% collapse-content title="例" level="h3" %}}
+{{% collapse-content title="例" level="h4" %}}
 
 ### `CARDINALITY` {#cardinality}
 {{< code-block lang="sql" >}}
@@ -318,7 +322,7 @@ FROM
 
 ## 関数 {#functions}
 
-次の SQL 関数がサポートされています。ウィンドウ関数については、このドキュメントの別の [Window function](#window-functions) セクションを参照してください。
+次の SQL 関数がサポートされています。ウィンドウ関数については、このドキュメントの別の [ウィンドウ関数](#window-functions)セクションを参照してください。
 
 | 関数                                         | 戻り値の型                           | 説明                                                                                                                                                                                       |
 |--------------------------------------------------|---------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -332,7 +336,7 @@ FROM
 | `CEIL(numeric n)` / `CEILING(numeric n)`         | 数値                               | 最も近い整数に切り上げられた値を返します。`CEIL` と `CEILING` はいずれもエイリアスとしてサポートされています。                                                                                        |
 | `FLOOR(numeric n)`                               | 数値                               | 最も近い整数に切り下げられた値を返します。                                                                                                                                           |
 | `ROUND(numeric n)`                               | 数値                               | 最も近い整数に丸められた値を返します。                                                                                                                                                |
-| `POWER(numeric base, numeric exponent)`          | 数値                               | 指数でべき乗する底の値を返します。                                                                                                                                       |
+| `POWER(numeric base, numeric exponent)`          | 数値                               | 指数で累乗する底の値を返します。                                                                                                                                       |
 | `LOWER(string s)`                                | 文字列                                | 小文字の文字列を返します。                                                                                                                                                                 |
 | `UPPER(string s)`                                | 文字列                                | 大文字の文字列を返します。                                                                                                                                                                 |
 | `ABS(numeric n)`                                 | 数値                               | 絶対値を返します。                                                                                                                                                                      |
@@ -538,7 +542,7 @@ SELECT
 | リテラル           | 入力型               | 説明                                  |
 | ------------------| ------------------------ | -------------------------------------------- |
 | `day`             | `timestamp` / `interval` | 月の日                             |
-| `dow`             | `timestamp`              | 曜日 `1`(月曜日) から `7`(日曜日) |
+| `dow`             | `timestamp`              | 曜日 `1` (月曜日) から `7` (日曜日) |
 | `doy`             | `timestamp`              | 年の日 (`1` - `366`)                |
 | `epoch`           | `timestamp` / `interval` | 1970 年 1 月 1 日 00:00:00 UTC からの秒数 (タイムスタンプの場合)、または合計秒数 (間隔の場合) |
 | `hour`            | `timestamp` / `interval` | 1 日の時間 (`0` - `23`)                 |
@@ -581,7 +585,7 @@ FROM
 
 ### `TO_TIMESTAMP` {#to-timestamp}
 
-`TO_TIMESTAMP` には 2 つの形式があります:
+`TO_TIMESTAMP` には 2 つの形式があります。
 
 **形式 1: 文字列をタイムスタンプに変換する形式**
 
@@ -727,12 +731,12 @@ GROUP BY
 
 ### フレーバー {#flavor}
 
-すべての正規表現 (regex) 関数は、ICU (International Components for Unicode) フレーバーを使用します。
+すべての正規表現 (regex) 関数は、International Components for Unicode (ICU) フレーバーを使用します。
 
 - [メタ文字][5]
 - [演算子][6]
 - [式を設定する (文字クラス)][7]
-- [インパターンフラグ用のフラグオプション][8]関数レベルのフラグについては、[下記のフラグセクション](#function-level-flags)を参照してください。
+- [インパターンフラグ用のフラグオプション][8]。関数レベルのフラグについては、[下記のフラグセクション](#function-level-flags)を参照してください。
 - [検索して置換 (キャプチャグループを使用)][9]
 
 ### 関数 {#functions-1}
@@ -744,7 +748,7 @@ GROUP BY
 | `REGEXP_REPLACE(string input, string pattern, string replacement [, string flags ])`                             | 文字列           | パターンに最初に一致する部分文字列を置き換えます。[オプションの `g` フラグ](#function-level-flags)を使用すると、すべての一致が置き換えられます。                                                                                                                             |
 | `REGEXP_REPLACE (string input, string pattern, string replacement, integer start, integer N [, string flags ] )` | 文字列           | パターンの N 番目の一致である部分文字列を置き換えます。`N` がゼロの場合は、`start` からのすべての一致が置き換えられます。                                                                                                                                                    |
 
-{{% collapse-content title="例" level="h3" %}}
+{{% collapse-content title="例" level="h4" %}}
 
 ### `REGEXP_LIKE` {#regexp-like}
 {{< code-block lang="sql" >}}
@@ -793,9 +797,9 @@ SELECT regexp_replace('INFO INFO INFO', 'INFO', 'DEBUG', 1, 2);
 : 改行を区別する一致
 
 `g`
-: グローバル。最初の一致のみではなく、_すべて_の一致部分文字列を置き換えます。
+: グローバル。最初の一致のみではなく、_すべて_の一致部分文字列を置き換えます
 
-{{% collapse-content title="例" level="h3" %}}
+{{% collapse-content title="例" level="h4" %}}
 
 ### `i` フラグ {#i-flag}
 
@@ -833,7 +837,7 @@ SELECT regexp_replace('Request id=12345 completed, id=67890 pending', 'id=\d+', 
 
 ## ウィンドウ関数 {#window-functions}
 
-次の表に、サポートされているウィンドウ関数の概要を示します。包括的な詳細と例は、[PostgreSQL のドキュメント][2] を参照してください。
+次の表に、サポートされているウィンドウ関数の概要を示します。包括的な詳細と例は、[PostgreSQL のドキュメント][2]を参照してください。
 
 | 関数                | 戻り値の型       | 説明                                                            |
 |-------------------------|-------------------|------------------------------------------------------------------------|
@@ -852,7 +856,7 @@ SELECT regexp_replace('Request id=12345 completed, id=67890 pending', 'id=\d+', 
 
 | 名前                                          | 戻り値の型  | 説明                                                                                                                                                                                                                                                                                                    |
 |-----------------------------------------------|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| json_extract_path_text(text json, text path…) | テキスト         | パスで定義されている JSON サブオブジェクトをテキストとして抽出します。動作は [同じ名前の Postgres 機能][3] と同等です。たとえば、`json_extract_path_text(col, ‘forest')`は `col` 内の各 JSON オブジェクトに対してキー `forest`の値を返します。JSON 配列構文については、以下の例を参照してください。|
+| json_extract_path_text(text json, text path…) | テキスト         | パスで定義されている JSON サブオブジェクトをテキストとして抽出します。動作は[同じ名前の Postgres 機能][3]と同等です。たとえば、`json_extract_path_text(col, ‘forest')` は `col` 内の各 JSON オブジェクトに対してキー `forest` の値を返します。JSON 配列構文については、以下の例を参照してください。|
 | json_extract_path(text json, text path…)      | JSON         | `json_extract_path_text` 機能は同じですが、テキスト型ではなく JSON 型の列を返します。                                                                                                                                                                                                       |
 | json_array_elements(text json)                | JSON の行 | JSON 配列を行のセットに展開します。この形式は FROM 句でのみ許可されます。                                                                                                                                                                                                                          |
 | json_array_elements_text(text json)           | テキストの行 | JSON 配列を行のセットに展開します。この形式は FROM 句でのみ許可されます。                                                                                                                                                                                                                          |
@@ -877,12 +881,12 @@ SELECT regexp_replace('Request id=12345 completed, id=67890 pending', 'id=\d+', 
 | 演算子 | 戻り値の型 | 説明 |
 |----------|-------------|-------------|
 | `inet a << inet b` | `BOOLEAN` | `a` が厳密に `b` 内に含まれている場合に `true` を返します。|
-| `inet a <<= inet b` | `BOOLEAN` | `a` が `b` 内に含まれているか、それと等しい場合に `true` を返します。|
+| `inet a <<= inet b` | `BOOLEAN` | `a` が `b` 内に含まれているかそれと等しい場合に `true` を返します。|
 | `inet a >> inet b` | `BOOLEAN` | `a` が厳密に `b` を含む場合に `true` を返します。|
-| `inet a >>= inet b` | `BOOLEAN` | `a` が `b` を含むか、それと等しい場合に `true` を返します。|
-| `inet a && inet b` | `BOOLEAN` | `a` と `b` のサブネットが重複する場合に | を返します。`true`
+| `inet a >>= inet b` | `BOOLEAN` | `a` が `b` を含むかそれと等しい場合に `true` を返します。|
+| `inet a && inet b` | `BOOLEAN` | `a` と `b` のサブネットが重複する場合に `true` を返します。|
 
-{{% collapse-content title="例" level="h3" %}}
+{{% collapse-content title="例" level="h4" %}}
 
 ### `host` {#host}
 {{< code-block lang="sql" >}}
@@ -980,7 +984,7 @@ dd.logs(
     to_timestamp ?=> timestamp
 ) AS (column_name type [, ...])</pre>
       </td>
-      <td>ログデータをテーブルとして返します。columns パラメーターは、抽出するログフィールドを指定します。ネストされたフィールドにはドット表記を使用してアクセスします。非コアフィールドには、 <code>@</code>の接頭辞を付ける必要があります。AS 句は返されるテーブルのスキーマを定義します。オプション: インデックスまたは時間範囲でフィルタリングします。時間が指定されていない場合、DDSQL はデフォルトでグローバル時間設定を使用します。DDSQL エディターでは、これは過去 1 時間に設定されています。オプション: 使用するストレージを指定します (たとえば、<code>hot</code>、<code>flex_tier</code>)。指定されていない場合のデフォルトは、ホットストレージです。</td>
+      <td>ログデータをテーブルとして返します。columns パラメーターは、抽出するログフィールドを指定します。ネストされたフィールドにはドット表記を使用してアクセスします。非コアフィールドには、 <code>@</code>の接頭辞を付ける必要があります。AS 句は返されるテーブルのスキーマを定義します。オプション: インデックスまたは時間範囲でフィルタリングします。時間が指定されていない場合、DDSQL はデフォルトでグローバル時間設定を使用します。DDSQL エディターでは、これは過去 1 時間に設定されています。オプション: 使用するストレージを指定します (例:<code>hot</code>、<code>flex_tier</code>)。指定されていない場合のデフォルトは、ホットストレージです。</td>
       <td>
         {{< code-block lang="sql" >}}
 SELECT timestamp, host, service, message, asset_id
@@ -1156,7 +1160,7 @@ FROM dd.logs(
 
 ## タグ {#tags}
 
-DDSQL は、タグを `hstore` 型として公開します。これは PostgreSQL から着想を得たものです。PostgreSQL の矢印演算子を使用して、特定のタグキーの値にアクセスできます。たとえば、次のようにします。
+DDSQL は、タグを `hstore` 型として公開します。これは PostgreSQL から着想を得たものです。PostgreSQL の矢印演算子を使用して、特定のタグキーの値にアクセスできます。例:
 
 ```sql
 SELECT instance_type, count(instance_type)
@@ -1165,7 +1169,7 @@ WHERE tags->'region' = 'us-east-1' -- region is a tag, not a column
 GROUP BY instance_type
 ```
 
-タグはキーと値のペアです。各キーには 0、1、またはそれに対応する複数のタグ値を割り当てることができます。アクセスされると、タグ値は対応する_すべて_の値を含む単一の文字列を返します。データで、同じタグキーに対して複数のタグ値がある場合、それらはソートされたカンマ区切りの文字列として表されます。たとえば、次のようになります。
+タグはキーと値のペアです。各キーには 0、1、またはそれに対応する複数のタグ値を割り当てることができます。アクセスされると、タグ値は対応する_すべて_の値を含む単一の文字列を返します。データで、同じタグキーに対して複数のタグ値がある場合、それらはソートされたカンマ区切りの文字列として表されます。例:
 
 ```sql
 SELECT tags->'team', instance_type, architecture, COUNT(*) as instance_count
@@ -1195,8 +1199,407 @@ FROM aws.ec2_instance
 | 名前                                          | 戻り値の型   | 説明                                                                                      |
 |-----------------------------------------------|---------------|---------------------------------------------------------------------------------------------------
 | tags -> 'text'                                  | テキスト          | 指定されたキーの値を取得します。キーが存在しない場合は `null` を返します。                            |
-| akeys(hstore tags)                            | テキストの配列 | HSTORE のキーを配列として取得します。                                                            |
-| avals(hstore tags)                            | テキストの配列 | HSTORE の値を配列として取得します。                                                          |
+| akeys(hstore tags)                            | テキストの配列 | HSTORE のキーを配列として取得します                                                            |
+| avals(hstore tags)                            | テキストの配列 | HSTORE の値を配列として取得します                                                          |
+
+## テンプレート変数 {#template-variables}
+
+<div class="alert alert-info">DDSQL エディターのテンプレート変数はプレビュー版のため、構文やサポートされている型は変更される可能性があります。変数は <code>dd.matches()</code>の第 2 引数としてのみ使用できます。クエリ内の他の場所における <code>$var</code> の参照はサポートされていません。アクセスをリクエストするには、<a href="/help/">Datadog サポート</a>にお問い合わせください。</div>
+
+テンプレート変数を使用すると、SQL を編集せずにクエリフィルターを変更できます。
+
+### `dd.matches` で行をフィルタリングする{#filter-rows-with-ddmatches}
+
+`dd.matches(column, $var)` を `WHERE` 句で使用して、列または式を選択された変数値と比較します。例: `env` という名前の変数の場合:
+
+{{< code-block lang="sql" >}}
+SELECT *
+FROM aws.ec2_instance
+WHERE dd.matches(tags->'env', $env);
+{{< /code-block >}}
+
+| 選択された値 | 一致 |
+|-----------------|---------|
+| `prod` | 大文字と小文字を区別する完全一致。|
+| `prod, staging` | いずれかの値。|
+| `*` | フィルターなし。選択が空白の場合も、フィルターは適用されません。|
+| `prod*` | `prod` で始まる値。|
+| `*prod` | `prod` で終わる値。|
+| `*prod*` | `prod` を含む値。|
+
+### 変数の構文 {#variable-syntax}
+
+`$env` を直接渡します。その際、単一引用符や `.value` は使用しないでください。列または式によってフィルタリング対象が決まります。変数のタグは追加されません。
+
+テキスト以外の列については、まず式を `VARCHAR` にキャストします (例: `dd.matches(CAST(status_code AS VARCHAR), $status)`)。
+
+小文字の変数名には `$env` を使用します。大文字、スペース、または句読点を含む名前は、二重引用符で囲みます (例:`$"aws-region"`)。
+
+## 効率的なクエリの記述 {#writing-efficient-queries}
+
+大量のデータを読み取るクエリや重い計算を実行するクエリは、低速になったりリソースエラーを返したりする可能性があります。以下は最も一般的な原因となるパターンであり、通常はそれぞれ書き直しを行うことで問題が解決します。
+
+**早期フィルタリングと早期集計**。クエリフィルターまたは `GROUP BY` サマリー内の計算は、インデックスに対して実行されます。`JOIN` または幅の広い `LIMIT` で行う計算にはメモリが使用されます。
+
+### チェックリスト {#checklist}
+
+低速なクエリを再度実行する前に以下の点を確認してください。
+
+- クエリフィルターに選択的なトークン (`service:*` や `env:*` のようなワイルドカードではないもの )が含まれていますか。
+- 時間範囲は調べたい内容に対して可能な限り短く設定されていますか。
+- 実際に使用する列のみを選択していますか。
+- 大きな `LIMIT` がある場合、`GROUP BY` サマリーで代用できますか。
+- 多くの `JOIN` 句がある場合、クエリを単一のスキャンとして書き直すことはできますか。
+- ソース間で結合を行う際、両方のソースにフィルターを適用していますか。
+- `JOIN` キーは高カーディナリティ (ユーザー/リクエスト/トレース ID) ですか。
+- 同じ正規表現が 1 行につき複数回実行されていますか。
+
+### フィルタリング {#filtering}
+
+#### データソースでフィルタリングする {#filter-on-the-data-source}
+
+`service:`、`host:`、`env:`、または任意の `@attribute:value` など、選択的なトークンをデータソースクエリに必ず含めてください。
+
+`service:*` や `env:*` のようなワイルドカードフィルターはすべてのイベントに一致するため、実際にはデータを絞り込めません。これらのフィルターは、フィルターを空白のままにするのと同じであると考えてください。
+
+**変更前**
+
+```sql
+-- No filter; scans all logs in the time range
+SELECT timestamp, service, host, message
+FROM dd.logs(
+    columns        => ARRAY['timestamp', 'service', 'host', 'message'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR,
+    message   VARCHAR
+)
+```
+
+**変更後**
+
+```sql
+-- filter => narrows the scan to matching events before any SQL runs
+SELECT timestamp, service, host, message
+FROM dd.logs(
+    filter         => 'service:checkout-api env:prod',
+    columns        => ARRAY['timestamp', 'service', 'host', 'message'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR,
+    message   VARCHAR
+)
+```
+
+#### 質問に合った時間範囲を選択する {#choose-a-time-range-that-fits-the-question}
+
+スキャン時間は時間範囲とともに増加します。質問をカバーする期間 (多くの場合、数時間または 1 日) から始め、必要な場合にのみ期間を広げることを検討してください。長期的な傾向については、実行のたびに生のイベントを再スキャンするよりも、事前集計されたメトリクスや日次サマリークエリの方が高速に実行されます。
+
+*目標: 先月の課金サービスからのログボリュームを把握します。*
+
+**変更前**
+
+```sql
+-- Scans 31 days of raw events
+SELECT timestamp, message
+FROM dd.logs(
+    filter         => 'service:billing',
+    columns        => ARRAY['timestamp', 'message'],
+    from_timestamp => NOW() - INTERVAL '31 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    message   VARCHAR
+)
+```
+
+**変更後**
+
+```sql
+-- Aggregate up front for trends; only fetch the timestamp column needed for grouping
+SELECT date_trunc('day', timestamp) AS day, count(*) AS events
+FROM dd.logs(
+    filter         => 'service:billing',
+    columns        => ARRAY['timestamp'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP
+)
+GROUP BY 1
+ORDER BY 1;
+```
+
+### 列の選択 {#column-selection}
+
+#### 使用する列のみを選択する {#project-only-the-columns-you-use}
+
+クエリ内の各列はストレージから取得されます。列リストをダウンストリームで使用するものだけに絞り込みます。生の `message` や完全な HTTP ヘッダーのような幅の広い属性は、クエリを大幅に遅くする可能性があります。
+
+**変更前**
+
+```sql
+-- columns array fetches every field, including the expensive raw message
+SELECT *
+FROM dd.logs(
+    filter         => 'service:checkout-api',
+    columns        => ARRAY['timestamp', 'service', 'host', 'message', '@http.url', '@http.status_code'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp   TIMESTAMP,
+    service     VARCHAR,
+    host        VARCHAR,
+    message     VARCHAR,
+    http_url    VARCHAR,
+    status_code VARCHAR
+)
+```
+
+**変更後**
+
+```sql
+-- Only declare the columns the analysis actually uses
+SELECT timestamp, service, host
+FROM dd.logs(
+    filter         => 'service:checkout-api',
+    columns        => ARRAY['timestamp', 'service', 'host'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp TIMESTAMP,
+    service   VARCHAR,
+    host      VARCHAR
+)
+```
+
+### 集計 {#aggregations}
+
+#### 生の行ではなくサマリーを返す {#return-summaries-not-raw-rows}
+
+データの理解 (トップ N、カテゴリごとのカウント、分布など) が目的の場合、`GROUP BY` を使用すると、数百万の生の行をスキャンするよりも高速に計算でき、扱いやすく目的に絞った結果が得られます。
+
+**変更前**
+
+```sql
+SELECT *
+FROM dd.logs(
+    filter         => 'service:orders-api',
+    columns        => ARRAY['timestamp', 'service', '@http.status_code', 'message'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    timestamp   TIMESTAMP,
+    service     VARCHAR,
+    status_code VARCHAR,
+    message     VARCHAR
+)
+LIMIT 5000000;
+```
+
+**変更後**
+
+```sql
+-- Returns ~10 rows (one per status_code), answers the actual question
+SELECT status_code, count(*) AS hits
+FROM dd.logs(
+    filter         => 'service:orders-api',
+    columns        => ARRAY['@http.status_code'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    status_code VARCHAR
+)
+GROUP BY status_code
+ORDER BY hits DESC
+LIMIT 100;
+```
+
+**注:** `GROUP BY` を使用してSQLで集計する方が、生の行を取得してダウンストリームステップで集計するよりも効率的です。エンジンはソースでデータをフィルタリングおよび要約します。
+
+#### 高カーディナリティ列で集計する前にスキャンを絞り込む {#narrow-the-scan-before-aggregating-on-a-high-cardinality-column}
+
+高カーディナリティ列 (メールアドレス、IP、リクエスト IDなど) を扱う場合:
+
+- `SELECT DISTINCT` または `GROUP BY` を使用して、ワーカー全体で重複しない値ごとに 1 つのエントリを返します。厳密なフィルターがないと、結果セットは無制限に増加します。
+- 集計対象の行数が少なくなるよう、最初にデータソースフィルターを絞り込みます。
+- カーディナリティが高い場合は、時間バケットとキーごとに 1 行に事前集計してから、バケット全体で個別の値をカウントします。
+
+*目標: 過去 7 日間のチェックアウトサービスのログから、重複しないユーザーのメールアドレスを特定します。*
+
+**変更前**
+
+```sql
+-- No service filter; unbounded distinct set across all logs
+SELECT DISTINCT user_email
+FROM dd.logs(
+    columns        => ARRAY['@usr.email'],
+    from_timestamp => NOW() - INTERVAL '7 days',
+    to_timestamp   => NOW()
+) AS (
+    user_email VARCHAR
+)
+```
+
+**変更後**
+
+```sql
+-- Pre-aggregate to one row per (day, email), then count distinct across days
+SELECT count(DISTINCT user_email) AS distinct_emails
+FROM (
+  SELECT date_trunc('day', timestamp) AS day, user_email
+  FROM dd.logs(
+      filter         => 'service:checkout-api',
+      columns        => ARRAY['timestamp', '@usr.email'],
+      from_timestamp => NOW() - INTERVAL '7 days',
+      to_timestamp   => NOW()
+  ) AS (
+      timestamp  TIMESTAMP,
+      user_email VARCHAR
+  )
+  GROUP BY 1, 2
+) daily;
+```
+
+### 結合 {#joins}
+
+#### 自己結合を単一のスキャンにまとめる {#combine-self-joins-into-a-single-scan}
+
+異なるイベントを関連付けるために 1 つのソースを何度も自己結合することは、クエリが遅くなる最も一般的な原因の 1 つです。ほとんどの自己結合は、`CASE` 式、ウィンドウ関数、または `GROUP BY ... HAVING` を使用して単一のスキャンに書き換えることができます。
+
+**修正前: 4 回の自己結合**
+
+```sql
+WITH a AS (
+    SELECT user_id FROM dd.logs(filter => 'service:checkout-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+b AS (
+    SELECT user_id FROM dd.logs(filter => 'service:payment-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+c AS (
+    SELECT user_id FROM dd.logs(filter => 'service:shipping-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+),
+d AS (
+    SELECT user_id FROM dd.logs(filter => 'service:orders-api',
+        columns => ARRAY['@usr.id'], from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp => NOW()) AS (user_id VARCHAR)
+)
+SELECT user_id
+FROM a JOIN b USING (user_id)
+       JOIN c USING (user_id)
+       JOIN d USING (user_id);
+```
+
+**修正後: 単一のスキャン**
+
+```sql
+SELECT user_id
+FROM dd.logs(
+    filter         => 'service:(checkout-api OR payment-api OR shipping-api OR orders-api)',
+    columns        => ARRAY['service', '@usr.id'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (
+    service VARCHAR,
+    user_id VARCHAR
+)
+GROUP BY user_id
+HAVING count(DISTINCT service) = 4;
+```
+
+#### 高カーディナリティの結合キーを使用する {#use-a-high-cardinality-join-key}
+
+結合を行う際は、`user_id`、`request_id`、または `trace_id` のような高カーディナリティのキーを優先します。`service`や `status` のような大まかなキーを使用すると、中程度の規模の入力でも中間行が数十億行に膨れ上がる可能性があります。大規模なデータセットの場合は、結合の両側でデータソースのフィルターと時間範囲も絞り込みます。
+
+#### クロスソース結合の両側をフィルタリングする {#filter-both-sides-of-a-cross-source-join}
+
+2 つのデータソース間で `JOIN` を行う場合は、それぞれの側に選択的なフィルターを適用します。例として、ログ + RUM、ログ + トレース、フィード + ログなどが挙げられます。フィルターが適用されていない側はフルスキャンとなり、結合のためにメモリ内に保持する必要があります。可能な限り、各ソースを個別に事前集計し、それらのサマリーを結合します。
+
+**変更前**
+
+```sql
+-- No filter on the logs side; full scan held in memory for the join
+SELECT logs.message, rum.user_id
+FROM (
+    SELECT message, trace_id
+    FROM dd.logs(
+        columns        => ARRAY['message', 'trace_id'],
+        from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp   => NOW()
+    ) AS (message VARCHAR, trace_id VARCHAR)
+) logs
+JOIN rum ON logs.trace_id = rum.trace_id
+WHERE rum.view_name = 'cart';
+```
+
+**変更後**
+
+```sql
+-- Both sides filtered before the join
+SELECT logs.message, rum.user_id
+FROM (
+    SELECT message, trace_id
+    FROM dd.logs(
+        filter         => 'service:checkout-api status:error',
+        columns        => ARRAY['message', 'trace_id'],
+        from_timestamp => NOW() - INTERVAL '1 day',
+        to_timestamp   => NOW()
+    ) AS (message VARCHAR, trace_id VARCHAR)
+) logs
+JOIN rum ON logs.trace_id = rum.trace_id
+WHERE rum.view_name = 'cart';
+```
+
+### 式 {#expressions}
+
+#### 正規表現を 1 行につき 1 回実行する {#run-regular-expressions-once-per-row}
+
+`REGEXP_MATCH` を出力列ごとに 1 回呼び出すと、同じパターンがすべての行に対して繰り返し `message` と照合されます。1 回実行して結果を配列に格納し、キャプチャを区切り文字でつないだ 1 つの文字列にしてから、ダウンストリームの `SELECT` で `SPLIT_PART` を使用して展開します。
+
+**変更前**
+
+```sql
+-- Same regex evaluated 3 times per row
+SELECT
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 1) AS user_id,
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 2) AS latency_ms,
+  SPLIT_PART(ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||'), '|||', 3) AS error_code
+FROM dd.logs(
+    columns        => ARRAY['message'],
+    from_timestamp => NOW() - INTERVAL '1 day',
+    to_timestamp   => NOW()
+) AS (message VARCHAR);
+```
+
+**変更後**
+
+```sql
+-- Regex runs once per row; captures unpacked in the outer SELECT
+SELECT
+  SPLIT_PART(matched, '|||', 1) AS user_id,
+  SPLIT_PART(matched, '|||', 2) AS latency_ms,
+  SPLIT_PART(matched, '|||', 3) AS error_code
+FROM (
+  SELECT ARRAY_TO_STRING(REGEXP_MATCH(message, 'user_id=(\S+) latency_ms=(\d+) error=(\S+)'), '|||') AS matched
+  FROM dd.logs(
+      columns        => ARRAY['message'],
+      from_timestamp => NOW() - INTERVAL '1 day',
+      to_timestamp   => NOW()
+  ) AS (message VARCHAR)
+) sub;
+```
 
 ## 参考資料 {#further-reading}
 
@@ -1211,4 +1614,4 @@ FROM aws.ec2_instance
 [7]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#set-expressions-character-classes
 [8]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#flag-options
 [9]: https://unicode-org.github.io/icu/userguide/strings/regexp.html#find-and-replace
-[10]: /ja/bits_ai/mcp_server/
+[10]: /ja/mcp_server/

@@ -4,11 +4,10 @@ aliases:
 further_reading:
 - link: /tracing/troubleshooting
   tag: 설명서
-  text: 애플리케이션 성능 모니터링(APM) 트러블슈팅
-title: 프로파일러 트러블슈팅
+  text: APM 문제 해결하기
+title: 프로파일러 문제 해결
 type: multi-code-lang
 ---
-
 {{< card-grid >}}
   {{< image-card href="go/" src="integrations_logos/go-metro.png" alt="go" >}}
   {{< image-card href="java/" src="integrations_logos/java.png" alt="Java" >}}
@@ -20,4 +19,5 @@ type: multi-code-lang
   {{< image-card href="ddprof/" src="integrations_logos/rust.png" alt="Rust" >}}
   {{< image-card href="ddprof/" src="integrations_logos/c.png" alt="C" >}}
   {{< image-card href="ddprof/" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
