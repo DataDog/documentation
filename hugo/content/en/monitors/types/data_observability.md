@@ -397,9 +397,11 @@ Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and C
 ### Create a schema change monitor
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Schema Change{{< /ui >}}][11].
-2. Under {{< ui >}}Warehouse{{< /ui >}}, select the warehouse to watch. Under {{< ui >}}Watch at{{< /ui >}}, select the schema, table, or column level.
-3. Optionally, enter a search to limit the changes that the monitor alerts on. Choose whether to watch all matching assets or only the assets you select. See the [Filter schema changes](#filter-schema-changes) section.
-4. Configure notifications as described in [Configure monitor](#configure-monitor).
+2. Under {{< ui >}}Warehouse{{< /ui >}}, select the warehouse to watch.
+3. Under {{< ui >}}Watch at{{< /ui >}}, select the schema, table, or column level.
+4. Optionally, enter a search to limit the changes that the monitor alerts on. See the [Filter schema changes](#filter-schema-changes) section.
+5. Choose whether to watch all matching assets or only the assets you select.
+6. Configure notifications as described in [Configure monitor](#configure-monitor).
 
 A schema change monitor does not take a metric type or a detection method because it alerts on a structural change rather than on a measured value crossing a bound.
 
