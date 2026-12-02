@@ -66,7 +66,7 @@ The scaffolded project includes:
 | `src/App.tsx` | Root UI component (React) |
 | `src/**/*.backend.ts` | Backend functions that run server-side with access to [Datadog connections][8] |
 | `vite.config.ts` | Build configuration with [`@datadog/vite-plugin`][9] pre-configured |
-| `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the [secret connections](#use-secrets-in-backend-functions) attached to the app |
+| `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the connections that store [the app's secrets](#use-secrets-in-backend-functions) |
 | `package.json` | Dependencies and scripts (`dev`, `build`, `upload`) |
 
 ## Use the `datadog-app` skill
@@ -181,15 +181,15 @@ Run the `secrets` commands from your app's project directory, where `datadog-app
 Add a secret and enter its value at the hidden prompt:
 
 ```shell
-npx @datadog/apps-cli secrets add --name STRIPE_API_KEY
+npx @datadog/apps-cli secrets add --name <SECRET_NAME>
 ```
 
-The secret name must be a valid environment variable name. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. Only connection IDs are stored in this file, never secret values.
+Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. Only connection IDs are stored in this file, never secret values.
 
-In scripts, read the value from an environment variable that is already set with `--value-env`:
+In scripts, use `--value-env` to read the value from an environment variable that's already set:
 
 ```shell
-npx @datadog/apps-cli secrets add --name STRIPE_API_KEY --value-env STRIPE_API_KEY
+npx @datadog/apps-cli secrets add --name <SECRET_NAME> --value-env <ENV_VAR_NAME>
 ```
 
 <div class="alert alert-warning">The <code>--value</code> option passes the secret value on the command line, where it can appear in shell history and process lists. Use the hidden prompt or <code>--value-env</code> instead.</div>
@@ -198,11 +198,11 @@ npx @datadog/apps-cli secrets add --name STRIPE_API_KEY --value-env STRIPE_API_K
 
 Read the secret from `process.env`:
 
-**src/charges.backend.ts**
+**src/externalApi.backend.ts**
 ```typescript
-export async function listCharges() {
-    const response = await fetch('https://api.stripe.com/v1/charges', {
-        headers: { Authorization: `Bearer ${process.env.STRIPE_API_KEY}` },
+export async function getItems() {
+    const response = await fetch('https://api.example.com/v1/items', {
+        headers: { Authorization: `Bearer ${process.env.<SECRET_NAME>}` },
     });
     return response.json();
 }
@@ -211,10 +211,10 @@ export async function listCharges() {
 When you run the app locally, set the variable in the shell that starts the dev server:
 
 ```shell
-STRIPE_API_KEY="<YOUR_LOCAL_KEY>" npx @datadog/apps-cli dev
+<SECRET_NAME>="<YOUR_LOCAL_VALUE>" npx @datadog/apps-cli dev
 ```
 
-Start the dev server in a trusted project, from a shell that only has the credentials you want the app's code to access.
+Start the dev server in a trusted project, from a shell that has only the credentials you want the app's code to access.
 
 In deployed apps, Datadog resolves your app's secrets with the permissions of the app's [run-as identity][27]. If your app runs as a service account, such as one used for CI/CD, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
 
@@ -223,8 +223,8 @@ In deployed apps, Datadog resolves your app's secrets with the permissions of th
 | Command | Description |
 |---|---|
 | `secrets list` | List your app's secret names and connection IDs. Secret values are never displayed. |
-| `secrets update --name <NAME>` | Change a secret's value. |
-| `secrets delete --name <NAME>` | Delete a secret. Run without `--name` to choose between deleting one secret and deleting all of the app's secrets. |
+| `secrets update --name <SECRET_NAME>` | Change a secret's value. |
+| `secrets delete --name <SECRET_NAME>` | Delete a secret. Run without `--name` to choose between deleting one secret and deleting the app's connection with all of its secrets. |
 
 Deleting a secret removes it from Datadog, not only from your app. If you delete the last secret in a connection, the CLI also deletes the connection.
 
@@ -232,12 +232,12 @@ Deleting a secret removes it from Datadog, not only from your app. If you delete
 
 Your app's secrets are stored in a Custom Credentials connection, which has its own [permissions][28]. A service account doesn't automatically get access to this connection. Your app runs as a service account if, for example, a CI/CD pipeline uploaded it for the first time. In that case, grant the service account access to the connection. Otherwise, backend functions that read secrets fail.
 
-To change a connection's permissions, you need Editor access to the connection.
+<div class="alert alert-info">To change a connection's permissions, you need <strong>Editor</strong> access to the connection.</div>
 
-1. Find the service account that your app runs as. In the [App list][12], open your app and click {{< ui >}}Manage app identity{{< /ui >}}.
-1. Run `npx @datadog/apps-cli secrets list` to get the name and ID of your app's connection.
-1. On the [Connections page][29], hover over the connection and click {{< ui >}}Permissions{{< /ui >}}.
-1. Give the service account {{< ui >}}Resolver{{< /ui >}} access, then save.
+1. In a terminal, from your app's project directory, run `npx @datadog/apps-cli secrets list`. Note the name of your app's connection.
+1. In Datadog, navigate to [**Actions > Connections**][29] and find your app's connection. Hover over it and click the padlock ({{< ui >}}Permissions{{< /ui >}}) icon.
+1. Add the service account that your app runs as and give it {{< ui >}}Resolver{{< /ui >}} access, then save.
+1. To verify, open your app from the [App list][12]. Click the cog ({{< ui >}}Settings{{< /ui >}}) icon, then click {{< ui >}}App Identity{{< /ui >}}. Confirm that the service account you added is listed under {{< ui >}}Run As{{< /ui >}}.
 
 ### UI components
 
@@ -345,7 +345,7 @@ To automatically upload your app on every push to the `main` branch, use the [`D
 
 CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key with [Actions API Access][5] enabled, then store them as GitHub secrets.
 
-If your app [uses secrets](#use-secrets-in-backend-functions) and runs as the service account that CI/CD uses, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
+If your app uses secrets and runs as the service account that CI/CD uses, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
 
 If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][15]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
 
@@ -449,4 +449,4 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [26]: https://www.npmjs.com/package/@datadog/apps-cli
 [27]: /actions/app_builder/access_and_auth/#app-execution-identity
 [28]: /actions/app_builder/access_and_auth/#restrict-access-on-a-specific-connection
-[29]: https://app.datadoghq.com/workflow/connections
+[29]: https://app.datadoghq.com/actions/connections
