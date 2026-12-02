@@ -17,6 +17,10 @@ The [PostgreSQL receiver][1] allows for collection of PostgreSQL metrics and acc
 
 For more information, see the OpenTelemetry project documentation for the [PostgreSQL receiver][1].
 
+{{< callout url="https://www.datadoghq.com/product-preview/opentelemetry-powered-apm-database-monitoring/" >}}
+Database Monitoring with OpenTelemetry for PostgreSQL is <strong>in Preview</strong>. It provides query-level and plan-level data from the OpenTelemetry Collector. Use this form to request access.
+{{< /callout >}}
+
 ## Setup
 
 To collect PostgreSQL metrics with OpenTelemetry for use with Datadog:
