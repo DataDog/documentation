@@ -64,7 +64,7 @@ This table compares the differences between the memory and disk buffer.
 | Default size                                             | Configurable<br>Minimum buffer size: 1 MB<br>Maximum buffer size: 128 GB | Configurable<br>Minimum buffer size: 256 MB<br> Maximum buffer size: 5 TB<br>**Note**: For Worker versions 2.20.x and older, the maximum buffer size is 500 GB.       |
 | Performance                                              | Higher                    | Lower                                |
 | Durability through an unexpected Worker restart or crash | None                      | Events flushed to disk latest every 500 ms        |
-| Data loss due to an unexpected restart or crash          | Buffered data may be lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
+| Data loss due to an unexpected restart or crash          | All buffered data is lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
 | Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
 
 **Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Kubernetes persistent volumes](#kubernetes-persistent-volumes) for more information.
