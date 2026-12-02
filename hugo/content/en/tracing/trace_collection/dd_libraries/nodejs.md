@@ -278,7 +278,7 @@ export default nextConfig;
 
 #### Unsupported Datadog features
 
-The following features are turned off by default in the Node.js tracer. They cannot be used if `dd-trace` is bundled into your application.
+The following feature is turned off by default in the Node.js tracer and can't be used if `dd-trace` is bundled into your application:
 
 - APM: [Live Debugger][15]
 
