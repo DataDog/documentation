@@ -35,7 +35,7 @@ The Full-Host Profiler is supported in Kubernetes environments that meet these r
 
 Common supported setups include self-managed Kubernetes clusters, Amazon EKS with EC2 nodes, GKE Standard, and AKS VM node pools.
 
-This preview does not support direct host or VM installation, Docker without Kubernetes, serverless runtimes, or Kubernetes modes that can't run host-level DaemonSets, such as Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
+During Limited Availability, the Full-Host Profiler does not support direct host or VM installation, Docker without Kubernetes, serverless runtimes, or Kubernetes modes that can't run host-level DaemonSets, such as Amazon EKS on Fargate, GKE Autopilot, and AKS virtual nodes.
 
 ## Deployment
 
