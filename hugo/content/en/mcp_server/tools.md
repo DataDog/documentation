@@ -2121,7 +2121,7 @@ Follows one GPU kernel of a training or inference workload over time, through th
 - Has this attention kernel gotten slower over the past day?
 - Show me the p99 duration of this kernel over time.
 
-## IDP
+## Internal Developer Portal
 
 Tools for the [Internal Developer Portal][151], including discovering the entity kinds in Datadog's Catalog and the attributes and relationships each kind supports.
 
