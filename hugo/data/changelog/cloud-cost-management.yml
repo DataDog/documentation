@@ -215,3 +215,13 @@ entries:
       - GetCommitmentsUtilizationScalar
       - GetCommitmentsUtilizationTimeseries
     title: Fix Cloud Cost Management commitments response schemas
+  - change_type: modified
+    date: '2026-12-01'
+    link: https://github.com/DataDog/documentation/pull/42328
+    operations:
+      - CreateCostGCPUsageCostConfig
+      - GetCostGCPUsageCostConfig
+      - ListCostGCPUsageCostConfigs
+      - UpdateCostGCPUsageCostConfig
+    title: Add `cud_metadata_config` to Google Cloud Usage Cost config create 
+      and update requests
