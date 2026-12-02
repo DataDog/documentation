@@ -5,33 +5,34 @@ further_reading:
   text: パイプラインを検索する
 - link: /continuous_integration/explorer/saved_views
   tag: ドキュメント
-  text: 保存ビューについて
+  text: Saved Views について
 - link: /monitors/types/ci
   tag: ドキュメント
   text: CI Pipeline Monitors について
 title: パイプライン実行のエクスポート
 ---
+## 概要 {#overview}
 
-## 概要
+CI Visibility の検索クエリと可視化グラフは、ダッシュボード、モニター、ノートブックで使用できます。また、[Search Pipeline Events エンドポイント][1] を使用して、プログラムからイベントを検索することもできます。
 
-CI Visibility 検索クエリと視覚化したグラフをダッシュボード、モニター、ノートブックで使用したり、[Search Pipeline Events エンドポイント][1]を使用してプログラムでイベントを検索することができます。
+## 検索クエリまたは可視化をエクスポートする {#export-the-search-query-or-visualization}
 
-## 検索クエリまたは視覚化をエクスポートする
+[CI Visibility Explorer][2] では、集計された検索クエリや可視化グラフをコピー、エクスポート、またはダウンロードできます。
 
-[CI Visibility Explorer][2] で集計した検索クエリや視覚化したグラフをコピー、エクスポート、ダウンロードすることが可能です。
+{{< img src="continuous_integration/explorer/pipeline_export_updated.png" alt="CI Visibility Explorer でパイプラインビューをエクスポートする" style="width:100%;">}}
 
-{{< img src="continuous_integration/explorer/pipeline_export.png" alt="CI Visibility Explorer でパイプラインビューをエクスポート" style="width:100%;">}}
+右上の {{< ui >}}Export{{< /ui >}} ボタンをクリックし、ドロップダウンメニューからオプションを選択します。
 
-右側の **Export** ボタンをクリックし、ドロップダウンメニューからオプションを選択します。
+- [CI Visibility Explorer][3] の [保存されたビュー][7] を共有します。
+-  検索結果を、定義済みのしきい値に基づいてアラートをトリガーする [CI パイプラインモニター][5] にエクスポートします。
+- 検索結果を[既存のノートブック][6]にエクスポートして、レポート作成や統合を行います。
+-  個別の CI Visibility テストやパイプラインイベント、および特定の集計に関する検索結果を CSV ファイルとしてダウンロードします。
+-  検索結果を [Datadog Sheets][8] にエクスポートして、より詳細なデータ探索や可視化を行います。
+-  検索結果を [DDSQL Editor][9] にエクスポートして、複雑な集計やカスタム分析を行います。
 
-- [CI Visibility Explorer][3] の[保存ビュー][7]を共有することができます。
-- 事前に設定したしきい値でアラートをトリガーする [CI Pipeline モニター][5]に検索結果をエクスポートすることができます。
-- 検索結果を[既存のノートブック][6]にエクスポートして、レポートや統合の目的に利用できます。
-- 個々の CI Visibility テストまたはパイプラインイベント、および特定の集計の検索結果を CSV ファイルとしてダウンロードします。
+一部の可視化タイプで利用可能なオプションは、他のタイプではサポートされていません。例えば、分布グラフを CSV ファイルにダウンロードすることはできません。
 
-ある視覚化タイプで利用可能なオプションは、他のタイプではサポートされていません。例えば、分布グラフを CSV ファイルにダウンロードすることはできません。
-
-## 参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -42,3 +43,5 @@ CI Visibility 検索クエリと視覚化したグラフをダッシュボード
 [5]: /ja/monitors/types/ci/
 [6]: /ja/notebooks/
 [7]: /ja/continuous_integration/explorer/saved_views/
+[8]: /ja/sheets
+[9]: /ja/ddsql_editor

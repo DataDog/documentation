@@ -1,9 +1,9 @@
 ---
-description: Observability Pipelines Worker를 사용하여 Logstash 에이전트에서 로그를 수집하는 방법을 알아보십시오.
+description: Observability Pipelines Worker를 사용하여 Logstash Agent에서 로그를 수집하는 방법을 알아보세요.
 disable_toc: false
 products:
 - icon: logs
-  name: 로그
+  name: Logs
   url: /observability_pipelines/configuration/?tab=logs#pipeline-types
 title: Logstash 소스
 ---
@@ -11,9 +11,9 @@ title: Logstash 소스
 
 ## 개요 {#overview}
 
-Observability Pipelines의 Logstash 소스를 사용하여 Logstash 에이전트로부터 로그를 수신하십시오.
+Observability Pipelines의 Logstash 소스를 사용하여 Logstash Agent로부터 로그를 수신하세요.
 
-Logstash 소스를 사용하여 [Filebeat를 통해 Observability Pipelines로 로그를 전송][2]할 수도 있습니다.
+Logstash 소스를 사용하여 [Filebeat로 Observability Pipelines에 로그를 전송][2]할 수도 있습니다.
 
 ## 전제 조건 {#prerequisites}
 
@@ -21,15 +21,15 @@ Logstash 소스를 사용하여 [Filebeat를 통해 Observability Pipelines로 �
 
 ## 설정 {#setup}
 
-<div class="alert alert-danger">시크릿 관리: Logstash 주소에 대한 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값은 <b>입력하지 마세요</b>.</div>
+<div class="alert alert-danger">시크릿 관리: Logstash 주소의 식별자와 해당하는 경우 TLS 키 암호만 입력하세요. 실제 값을 입력하지 <b>마세요</b>.</div>
 
-[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][4], [API][5] 또는 [Terraform][6]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하는 방법을 설명합니다.
+[파이프라인을 설정할 때][1] 이 소스를 설정하세요. 파이프라인은 [UI][4]에서 설정할 수 있으며, [API][5] 또는 [Terraform][6]을 사용하여 설정할 수 있습니다. 이 섹션의 지침은 UI에서 소스를 설정하기 위한 것입니다.
 
-파이프라인 UI에서 Logstash 소스를 선택한 후 Logstash 주소에 대한 식별자를 입력합니다. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
+pipeline UI에서 Logstash 소스를 선택한 후 Logstash 주소의 식별자를 입력하세요. 비워두면 [기본값](#secret-defaults)이 사용됩니다.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### 선택 사항 TLS 설정 {#optional-tls-settings}
+### 선택적 TLS 설정 {#optional-tls-settings}
 
 {{% observability_pipelines/tls_settings %}}
 
@@ -45,7 +45,7 @@ Logstash 소스를 사용하여 [Filebeat를 통해 Observability Pipelines로 �
 - Logstash 주소 식별자:
 	- Observability Pipelines Worker가 들어오는 로그 메시지를 수신하는 주소를 참조합니다.
 	- 기본 식별자는 `SOURCE_LOGSTASH_ADDRESS`입니다.
-- Logstash TLS 암호 식별자(TLS가 활성화된 경우):
+- Logstash TLS 키 암호 식별자(TLS가 활성화된 경우):
 	- 기본 식별자는 `SOURCE_LOGSTASH_KEY_PASS`입니다.
 
 {{% /tab %}}
