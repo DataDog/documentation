@@ -2125,6 +2125,8 @@ Follows one GPU kernel of a training or inference workload over time, through th
 
 Tools for discovering the entity kinds in Datadog's Catalog and the attributes and relationships each kind supports.
 
+`search_datadog_entities` is also available in this toolset. See [Core tools](#core-tools).
+
 ### `get_datadog_entity_schema`
 *Toolset: **idp***\
 *Permissions Required: `Service Catalog Read`*\
