@@ -191,7 +191,7 @@ The {{< ui >}}Custom SQL{{< /ui >}} metric type tracks a custom metric value ret
 2. Write a SQL query that returns a numeric value, for example: `SELECT COUNT(*) as dd_value FROM ANALYTICS_DB.PROD.ORDERS WHERE STATUS = 'FAILED'`. If the query returns multiple columns, alias the value column as `dd_value`.
 3. Click {{< ui >}}Validate{{< /ui >}}. For data warehouses, Datadog runs the query against your warehouse and checks the result. For databases that connect through the Datadog Agent, such as [PostgreSQL][24], Datadog checks the query's syntax without running it.
 
-To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each returned row is evaluated as a separate group. If validation returns rows, Datadog detects the group columns. For databases that connect through the Datadog Agent, or if no sample rows are returned, enter the group columns in the {{< ui >}}Group by{{< /ui >}} field, separated by commas (for example, `column_a, column_b`).
+To track a value for each group, return group columns alongside `dd_value`, for example with a `GROUP BY` clause. Each returned row is evaluated as a separate group. When validation runs the query and returns rows, Datadog detects the group columns. For databases that connect through the Datadog Agent, or if Datadog doesn't detect the group columns, enter them in the {{< ui >}}Group by{{< /ui >}} field, separated by commas (for example, `column_a, column_b`).
 
 When validation runs the query against a data warehouse, it can report the following errors:
 
@@ -281,7 +281,7 @@ To define your own cadence, select {{< ui >}}Custom schedule{{< /ui >}} and ente
 
 For the preset intervals, {{< ui >}}Starting from{{< /ui >}} sets the time of day of the runs in your Datadog time zone. Datadog converts that time to UTC with your time zone's current offset. Schedules are saved in UTC and don't adjust for daylight saving time. If your time zone observes daylight saving time, the local time of each run shifts by one hour when the clocks change.
 
-When you edit a monitor and switch it between {{< ui >}}Scheduled{{< /ui >}} and {{< ui >}}Manual{{< /ui >}}, the values collected on the previous schedule no longer appear after you save. Datadog keeps them, and they appear again if you switch back.
+If you edit a monitor and switch it between {{< ui >}}Scheduled{{< /ui >}} and {{< ui >}}Manual{{< /ui >}}, the monitor stops showing values from the previous schedule after you save. Datadog keeps those values and shows them again if you switch back.
 
 ### Set alert conditions
 
@@ -350,7 +350,7 @@ Source to target monitors are available in all regions except GovCloud.
 <!-- vale Datadog.words_case_insensitive = NO -->
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}}][6] and select {{< ui >}}Source to Target{{< /ui >}}.
-2. Under {{< ui >}}Define the pair{{< /ui >}}, select {{< ui >}}Table level{{< /ui >}} or {{< ui >}}Column level{{< /ui >}} under {{< ui >}}Compare at{{< /ui >}}.
+2. Under {{< ui >}}Define the pair{{< /ui >}}, set {{< ui >}}Compare at{{< /ui >}} to {{< ui >}}Table level{{< /ui >}} or {{< ui >}}Column level{{< /ui >}}.
 3. Under {{< ui >}}Source{{< /ui >}}, select the data source and the asset to compare.
 4. Under {{< ui >}}Target{{< /ui >}}, select the data source and the asset to monitor. The source and target can be in different data sources or the same one.
 5. Under {{< ui >}}Select your metric type{{< /ui >}}, choose the metric to compare. Source to target monitors support the same metric types as other Data Observability monitors, including row count, freshness, nullness, uniqueness, cardinality, and {{< ui >}}Custom SQL{{< /ui >}}.
@@ -417,7 +417,9 @@ The schema change search accepts the following fields:
 
 The available fields depend on the selected level. For example, `column` is available at the column level, and `table` is available at the table and column levels. To choose the level of change to watch, use the {{< ui >}}Watch at{{< /ui >}} setting.
 
-Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. Use `*` to match names, for example `table:orders*`. Invalid syntax, unsupported fields, or text without a field name can prevent the monitor from matching changes.
+Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. To match by name, use the `table` or `column` field. Use `*` as a wildcard, for example `table:orders*`.
+
+<div class="alert alert-warning">A search with invalid syntax, an unsupported field, or text without a field name matches no changes, so the monitor never alerts.</div>
 
 To alert on a single kind of change, filter on `change_type`. For example:
 
