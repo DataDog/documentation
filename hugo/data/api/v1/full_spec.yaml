@@ -37564,7 +37564,7 @@ paths:
         your current configuration with the new one sent to your Datadog organization.
       operationId: UpdateLogsPipeline
       parameters:
-        - description: ID of the pipeline to delete.
+        - description: ID of the pipeline to update.
           in: path
           name: pipeline_id
           required: true
