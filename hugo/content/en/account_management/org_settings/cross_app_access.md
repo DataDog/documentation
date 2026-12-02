@@ -197,8 +197,8 @@ Complete the following steps in the Okta Admin Console as a Super Administrator.
 
 1. **Connect the agent to the Okta application for Datadog.** On the AI agent's {{< ui >}}Resource connections{{< /ui >}} tab, click {{< ui >}}Add resource connection{{< /ui >}} and select the Okta application for Datadog as the {{< ui >}}Application instance{{< /ui >}}.
 
-    1. Set the agent's client ID registered in Datadog to the value from the [Copy the agent client ID](#copy-the-agent-client-id) section. Okta builds this field's label from the agent's name and the name of your Okta application for Datadog.
-    1. Set {{< ui >}}Scopes{{< /ui >}} to {{< ui >}}Allow any scope{{< /ui >}}. Okta does not filter scopes: Okta copies whatever the agent requests into the token, and Datadog decides what to grant. See the [Control scopes](#control-scopes) section.
+    1. In the client ID field, enter the value from the [Copy the agent client ID](#copy-the-agent-client-id) section. Okta builds this field's label from the agent's name and the name of your Okta application for Datadog.
+    1. Set {{< ui >}}Scopes{{< /ui >}} to {{< ui >}}Allow any scope{{< /ui >}}. With this setting, Okta copies whatever scopes the agent requests into the token, and Datadog decides what to grant. See the [Control scopes](#control-scopes) section.
     1. Click {{< ui >}}Add{{< /ui >}}.
 
     <div class="alert alert-warning">Do not use {{< ui >}}Allow specific scopes{{< /ui >}}. Okta rejects any token request that contains a scope outside the list. The integration then fails with an error instead of falling back to narrower access.</div>
@@ -213,7 +213,7 @@ Complete the following steps in the Okta Admin Console as a Super Administrator.
 
 - If token exchange fails while every value looks correct, confirm that the agent's credentials are active on the {{< ui >}}Client registration{{< /ui >}} tab. Okta issues no token until they are, and this is the most common cause of a failed first setup.
 - If Okta rejects the token request with a scope error, confirm that {{< ui >}}Scopes{{< /ui >}} is set to {{< ui >}}Allow any scope{{< /ui >}} rather than a list of scopes.
-- If Okta warns that the agent uses an outdated method for user sign-on, the agent was configured before Okta reorganized the Delegations tab into {{< ui >}}User access{{< /ui >}} and {{< ui >}}Machine access{{< /ui >}}. See [Okta's guidance on configuring AI agent-to-app with XAA][2]. An agent with a single SAML link keeps working without changes.
+- If Okta warns that the agent uses an outdated method for user sign-on, see [Okta's guidance on configuring AI agent-to-app with XAA][2]. An agent with a single SAML link keeps working without changes.
 - Okta limits XAA within Single Sign-On to 250 ID-JAG tokens per user, per resource app, per month. Contact your Okta account team if your usage exceeds this limit.
 - If a user signed in before you enabled Cross-App Access, have them sign out of the agent and sign back in. Sessions established earlier lack the identity token the agent needs.
 
@@ -268,7 +268,7 @@ The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude 
 
 {{% tab "Custom issuer" %}}
 
-A custom issuer is any identity provider other than Okta or Claude that issues ID-JAGs. It issues them for users who sign in to your organization through SAML. It is not a plain OIDC integration. Datadog uses the issuer's OpenID configuration only to find its signing keys. It identifies each user through the SAML identity in the token. An Okta org that issues tokens from a custom domain is a custom issuer.
+A custom issuer is any identity provider other than Okta or Claude that issues ID-JAGs for users who sign in to your organization through SAML. A custom issuer is not a plain OIDC integration: Datadog uses the issuer's OpenID configuration only to find its signing keys, and identifies each user through the SAML identity in the token. An Okta org that issues tokens from a custom domain is a custom issuer.
 
 #### Values you exchange
 
