@@ -93,21 +93,9 @@ An @notification must have a space between it and the last line character:
 
 ### Threading notifications
 
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
-{{< /site-region >}}
+Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26]. Notifications sent to `@-handles` directly in the monitor message are not threaded.
 
-Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26].
-
-When threading is enabled, monitor alerts for an alert cycle (from the first non-recovered state through recovery) group under a single thread. The top-level message updates to reflect the monitor's latest status. Each status transition posts as a reply in the thread.
-
-New notification rules have {{< ui >}}Thread Notifications{{< /ui >}} selected by default. Select {{< ui >}}Separate Notifications{{< /ui >}} to send unthreaded messages. To enable threading on an existing rule, edit the rule in [{{< ui >}}Monitors > Settings > Notification Rules{{< /ui >}}][27]. Select {{< ui >}}Thread Notifications{{< /ui >}} and save.
-
-Threading requires one of the following integration handle types:
-
-- **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
-- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.
-- **Google Chat**: Google Organization handles in named spaces. Spaces connected without a Google Organization and direct messages are not supported.
+For setup instructions, supported handle types, and site availability, see [Notification threading][27].
 
 ### Bulk editing monitor @-handles
 Datadog supports editing alert message recipients across multiple monitors at once. Use this feature to efficiently add, remove, or replace `@-handles` in the monitor message body. Use cases include:
@@ -268,4 +256,4 @@ Message variables auto-populate with a randomly selected group based on the scop
 [24]: /integrations/slack/
 [25]: /integrations/microsoft-teams/
 [26]: /integrations/google-hangouts-chat/
-[27]: https://app.datadoghq.com/monitors/settings/notifications
+[27]: /monitors/notify/notification_rules/#notification-threading

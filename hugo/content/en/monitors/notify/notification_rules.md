@@ -98,13 +98,13 @@ Dynamic routing automatically routes monitor alerts to the right team based on y
 
 Both Service-based and Team-based routing support Slack, email, PagerDuty, and Microsoft Teams. Teams can configure their notification channels in [Teams settings][4].
 
-#### Thread notifications
+#### Notification threading
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-Group monitor alerts for an alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8].
+Notification threading groups monitor alerts for one alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8].
 
 - {{< ui >}}Thread Notifications{{< /ui >}} (default for new rules): Updates the top-level message with the monitor's latest status. Each status transition posts as a reply in the thread.
 - {{< ui >}}Separate Notifications{{< /ui >}}: Sends each monitor notification individually.
@@ -114,10 +114,8 @@ To enable threading on an existing rule, edit the rule, select {{< ui >}}Thread 
 Threading requires one of the following integration handle types:
 
 - **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
-- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 Connectors are not supported.
-- **Google Chat**: Google Organization handles in named spaces. Spaces connected without a Google Organization and direct messages are not supported.
-
-For more information, see [Threading notifications][9].
+- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 connectors are not supported.
+- **Google Chat**: Google Organization handles in named spaces. Direct messages and spaces connected without a Google Organization are not supported.
 
 ## Managing notification rules
 
@@ -255,4 +253,3 @@ The following table demonstrates how monitors with different tag combinations ma
 [6]: /integrations/slack/
 [7]: /integrations/microsoft-teams/
 [8]: /integrations/google-hangouts-chat/
-[9]: /monitors/notify/#threading-notifications
