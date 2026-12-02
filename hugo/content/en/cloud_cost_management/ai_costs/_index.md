@@ -46,7 +46,7 @@ further_reading:
   text: "Beyond the $1 AI era: How federal agencies can build the evidence for FY27 renewals"
 - link: "https://www.datadoghq.com/blog/cursor-cloud-cost-management/"
   tag: "Blog"
-  text: "Manage Cursor costs with Datadog Cloud Cost Management"
+  text: "Manage Grok Build costs with Datadog Cloud Cost Management"
 - link: "https://www.datadoghq.com/blog/control-ai-costs-evaluate-ai-roi/"
   tag: "Blog"
   text: "Control AI costs and evaluate AI ROI with Datadog Cloud Cost Management"
@@ -55,7 +55,7 @@ further_reading:
 
 ## Overview
 
-AI Costs in Cloud Cost Management gives FinOps and engineering teams a unified destination for analyzing AI spend across providers, including Amazon Bedrock, Amazon SageMaker, Anthropic, Azure Foundry, ChatGPT Enterprise, Cursor, Databricks Mosaic AI, GitHub Copilot, Google Gemini, Kiro, OpenAI, Snowflake AI, and Vertex AI. View total AI spend alongside your existing cloud infrastructure costs, analyze it with normalized tags, track cost anomalies, identify optimization opportunities, and attribute usage to the specific users and API keys driving it.
+AI Costs in Cloud Cost Management gives FinOps and engineering teams a unified destination for analyzing AI spend across providers, including Amazon Bedrock, Amazon SageMaker, Anthropic, Azure Foundry, ChatGPT Enterprise, Databricks Mosaic AI, GitHub Copilot, Google Gemini, Grok Build, Kiro, OpenAI, Snowflake AI, and Vertex AI. View total AI spend alongside your existing cloud infrastructure costs, analyze it with normalized tags, track cost anomalies, identify optimization opportunities, and attribute usage to the specific users and API keys driving it.
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ To use AI Costs, you must have at least one of the following supported providers
 | OpenAI (Platform only)     | [SaaS integration][5] |
 | Vertex AI  | [Google Cloud integration][4] |
 | GitHub Copilot | [GitHub Copilot][15] |
-| Cursor | [Cursor][16] |
+| Grok Build | [Grok Build][16] |
 | Databricks Mosaic AI     | [SaaS integration][19] |
 | Snowflake AI | [SaaS integration][21] |
 
@@ -237,15 +237,15 @@ The following ChatGPT Enterprise tags aren't shown on the AI cost summary page, 
 | `user_id` | The unique identifier of the user who generated the cost. |
 
 {{% /tab %}}
-{{% tab "Cursor" %}}
+{{% tab "Cursor" "Grok Build" %}}
 
 | Tag | Label | Description |
 |---|---|---|
 | `model_name` | Model | The model that generated the cost. |
 | `user_email` | User | The email address of the user who generated the cost. |
-| `max_mode` | Max Mode | Whether the request used Cursor's Max Mode. |
-| `is_headless` | Headless Mode | Whether the request ran in headless mode, without the Cursor editor. |
-| `billing_group` | Billing Group | The Cursor billing group that the user belongs to. |
+| `max_mode` | Max Mode | Whether the request used Grok Build's Max Mode. |
+| `is_headless` | Headless Mode | Whether the request ran in headless mode, without the Grok Build editor. |
+| `billing_group` | Billing Group | The Grok Build billing group that the user belongs to. |
 
 {{% /tab %}}
 {{% tab "Databricks Mosaic AI" %}}
