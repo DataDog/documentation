@@ -219,81 +219,297 @@ With `env:production`, `server: clickhouse-01`, and `port: 8123`, this produces:
 
 ### Connection settings
 
-| Field | Type | Required | Default | Description |
-|-------|------|----------|---------|-------------|
-| `server` | string | Yes | - | Hostname or IP address of the ClickHouse server. |
-| `port` | integer | No | `8123` | HTTP port. Use `8443` for HTTPS/TLS. The Agent uses the HTTP interface, not the native TCP protocol (port 9000). |
-| `username` | string | No | `default` | ClickHouse user account the Agent authenticates as. Datadog recommends a dedicated `datadog` user with limited permissions. |
-| `password` | string | No | - | Password for the specified user. |
-| `db` | string | No | `default` | Database to connect to. Most metrics come from system tables, so `default` is usually appropriate. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 9%;">Required</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>server</code></td>
+      <td>string</td>
+      <td>Yes</td>
+      <td>-</td>
+      <td>Hostname or IP address of the ClickHouse server.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>port</code></td>
+      <td>integer</td>
+      <td>No</td>
+      <td><code>8123</code></td>
+      <td>HTTP port. Use <code>8443</code> for HTTPS/TLS. The Agent uses the HTTP interface, not the native TCP protocol (port 9000).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>username</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td><code>default</code></td>
+      <td>ClickHouse user account the Agent authenticates as. Datadog recommends a dedicated <code>datadog</code> user with limited permissions.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>password</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td>-</td>
+      <td>Password for the specified user.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>db</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td><code>default</code></td>
+      <td>Database to connect to. Most metrics come from system tables, so <code>default</code> is usually appropriate.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### TLS settings
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `tls_verify` | Boolean | `false` | Enable TLS. Set to `true` when using HTTPS (port 8443). |
-| `verify` | Boolean | `true` | Validate the server's SSL certificate. Setting `false` in production is a security risk. |
-| `tls_ca_cert` | string | - | Path to a custom CA certificate file. Use when ClickHouse is configured with an internal or self-signed certificate. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>tls_verify</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable TLS. Set to <code>true</code> when using HTTPS (port 8443).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>verify</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Validate the server's SSL certificate. Setting <code>false</code> in production is a security risk.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>tls_ca_cert</code></td>
+      <td>string</td>
+      <td>-</td>
+      <td>Path to a custom CA certificate file. Use when ClickHouse is configured with an internal or self-signed certificate.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### DBM settings
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `dbm` | Boolean | `false` | Enable Database Monitoring. Required for query metrics, samples, and completions collection. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>dbm</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable Database Monitoring. Required for query metrics, samples, and completions collection.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Database identifier
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `database_identifier.template` | string | `$server:$port` | Template for the unique database identifier. Supports variables: `$server`, `$port`, and any custom tag keys (for example, `$env`, `$region`). Use custom tags to distinguish instances across environments: `$env-$server:$port`. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>database_identifier.template</code></td>
+      <td>string</td>
+      <td><code>$server:$port</code></td>
+      <td>Template for the unique database identifier. Supports variables: <code>$server</code>, <code>$port</code>, and any custom tag keys (for example, <code>$env</code>, <code>$region</code>). Use custom tags to distinguish instances across environments: <code>$env-$server:$port</code>.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query metrics
 
 Collects aggregated query statistics from `system.query_log`.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `query_metrics.enabled` | Boolean | `true` | Enable query metrics collection. Requires `dbm: true`. |
-| `query_metrics.collection_interval` | number | `10` | Collection interval in seconds. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_metrics.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query metrics collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_metrics.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query samples
 
 Collects currently running queries from `system.processes`.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `query_samples.enabled` | Boolean | `true` | Enable query samples collection. Requires `dbm: true`. |
-| `query_samples.collection_interval` | number | `1` | Collection interval in seconds. |
-| `query_samples.payload_row_limit` | integer | `1000` | Maximum number of active queries per snapshot. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query samples collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.collection_interval</code></td>
+      <td>number</td>
+      <td><code>1</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.payload_row_limit</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of active queries per snapshot.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query completions
 
 Collects records of individual completed queries from `system.query_log`.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `query_completions.enabled` | Boolean | `true` | Enable query completions collection. Requires `dbm: true`. |
-| `query_completions.collection_interval` | number | `10` | Collection interval in seconds. |
-| `query_completions.samples_per_hour_per_query` | number | `15` | Maximum samples collected per hour per unique query signature. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query completions collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.samples_per_hour_per_query</code></td>
+      <td>number</td>
+      <td><code>15</code></td>
+      <td>Maximum samples collected per hour per unique query signature.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Pending async inserts
 
 Collects snapshots of pending asynchronous insert buffers from `system.asynchronous_inserts`. Requires Agent 7.83 or later.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `collect_pending_async_inserts.enabled` | Boolean | `false` | Enable pending async insert buffer collection. Requires `dbm: true`. |
-| `collect_pending_async_inserts.collection_interval` | number | `10` | Collection interval in seconds. |
-| `collect_pending_async_inserts.max_samples_per_collection` | integer | `1000` | Maximum number of buffers collected per run. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable pending async insert buffer collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.max_samples_per_collection</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of buffers collected per run.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Async insert flushes
 
 Collects records of individual asynchronous insert flushes from `system.asynchronous_insert_log`. Requires Agent 7.83 or later.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `collect_async_inserts.enabled` | Boolean | `false` | Enable async insert flush collection. Requires `dbm: true`. |
-| `collect_async_inserts.collection_interval` | number | `60` | Collection interval in seconds. |
-| `collect_async_inserts.max_samples_per_collection` | integer | `1000` | Maximum number of flush records collected per run. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable async insert flush collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.collection_interval</code></td>
+      <td>number</td>
+      <td><code>60</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.max_samples_per_collection</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of flush records collected per run.</td>
+    </tr>
+  </tbody>
+</table>
 
 {{< partial name="whats-next/whats-next.html" >}}
