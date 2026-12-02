@@ -4,9 +4,6 @@ description: Build and deploy custom Apps as code with React and backend functio
 aliases:
 - /internal_developer_portal/plugins/
 further_reading:
-- link: "https://www.datadoghq.com/blog/internal-applications-datadog-apps/"
-  tag: "Blog"
-  text: "Ship internal applications from your AI Agent with Datadog Apps"
 - link: "https://www.youtube.com/watch?v=HEDjpMyqkSE"
   tag: "Video"
   text: "Datadog Apps Demo"
@@ -16,14 +13,19 @@ further_reading:
 - link: "/actions/app_builder/embedded_apps/"
   tag: "Documentation"
   text: "Embed App Builder Apps"
+- link: "/account_management/org_settings/custom_landing/#use-a-datadog-app-as-the-landing-page"
+  tag: "Documentation"
+  text: "Use an app as the landing page"
 - link: "/actions/app_builder/access_and_auth/"
   tag: "Documentation"
   text: "Access and Authentication"
+- link: "https://www.datadoghq.com/blog/internal-applications-datadog-apps/"
+  tag: "Blog"
+  text: "Ship internal applications from your AI Agent with Datadog Apps"
+- link: "https://www.datadoghq.com/blog/datadog-apps/"
+  tag: "Blog"
+  text: "Build the Datadog experience your team needs with Datadog Apps"
 ---
-
-{{< callout url="https://www.datadoghq.com/product-preview/apps/" btn_hidden="false" header="Join the Preview!">}}
-Datadog Apps is in Preview. Use this form to request access.
-{{< /callout >}}
 
 ## Overview
 

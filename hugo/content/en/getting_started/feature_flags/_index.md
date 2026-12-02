@@ -100,7 +100,7 @@ yarn add @datadog/openfeature-browser @openfeature/web-sdk @openfeature/core
 
 Use `DatadogProvider` for most browser applications, as shown below. It fetches updated assignments when the evaluation context changes, adding to [Monthly Flag Configuration Requests (MFCR)][2]. For repeated context changes during a session, use `fetchRulesConfiguration()` with `DatadogCoreProvider` to [load rules once and evaluate across changing contexts][1]. The initial rules fetch and later refreshes count toward MFCR; local context changes do not.
 
-Add the following to your project to initialize the SDK:
+Add the following to your project to initialize the SDK. Replace `<YOUR_DD_SITE>` with your Datadog site: {{< region-param key="dd_site" code="true" >}}.
 
 {{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Browser Feature Flags are not supported for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>{{< /site-region >}}
 
@@ -113,7 +113,7 @@ const provider = new DatadogProvider({
     // Required client-side Datadog credentials
     applicationId: '<APPLICATION_ID>',
     clientToken: '<CLIENT_TOKEN>',
-    site: '{{< region-param key="dd_site" code="true" >}}',
+    site: '<YOUR_DD_SITE>',
     env: '<YOUR_ENV>', // Same environment normally passed to the RUM SDK
     service: '<SERVICE_NAME>',
     version: '1.0.0',
@@ -127,7 +127,7 @@ const provider = new DatadogProvider({
 await OpenFeature.setProviderAndWait(provider);
 {{< /code-block >}}
 
-<div class="alert alert-info">The browser SDK emits three independent telemetry streams, all enabled by default. <code>enableExposureLogging</code> sends per-evaluation exposure events to the exposures intake. <code>enableFlagEvaluationTracking</code> sends aggregated evaluation telemetry to the flag-evaluation intake. <code>enableRumFeatureFlagTracking</code> attaches flag evaluations to RUM events and is the setting that can affect RUM usage. Disable only the stream you do not need.</div>
+<div class="alert alert-info">The browser SDK emits three independent telemetry streams, all enabled by default. <code>trackExposures</code> (<code>enableExposureLogging</code> before version 2.3.0) sends per-evaluation exposure events to the exposures intake. <code>enableFlagEvaluationTracking</code> sends aggregated evaluation telemetry to the flag-evaluation intake. <code>enableRumFeatureFlagTracking</code> attaches flag evaluations to RUM events and is the setting that can affect RUM usage. Disable only the stream you do not need.</div>
 
 [1]: /feature_flags/implementation_patterns/browser_rules_based_evaluation/#getting-started
 [2]: /feature_flags/concepts/monthly_flag_configuration_requests/
@@ -261,6 +261,8 @@ Do not put API keys in browser, mobile, or game applications.
 More information about OpenFeature SDK configuration options can be found in its [documentation][1]. For more information on creating client tokens and application IDs, see [API and Application Keys][3].
 
 ### Step 2: Create a feature flag
+
+To reuse an existing flag's configuration, [clone the flag][11].
 
 Go to [{{< ui >}}Create Feature Flag{{< /ui >}}][2] in Datadog and configure the following:
 
@@ -408,3 +410,4 @@ For server-side applications, you can also enable flag evaluation metrics to tra
 [8]: /feature_flags/concepts/traffic_splitting/
 [9]: /feature_flags/guide/server_flag_evaluation_metrics/
 [10]: /feature_flags/guide/apm_trace_enrichment/
+[11]: /feature_flags/concepts/cloning/

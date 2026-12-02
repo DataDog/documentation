@@ -30,6 +30,8 @@ Test Impact Analysis works by analyzing your test suite to identify the code eac
 
 By minimizing the number of tests run per commit, Test Impact Analysis reduces the frequency of [flaky tests][2] disrupting your pipelines. This can be particularly frustrating when the test flaking is unrelated to the code change being tested. After enabling Test Impact Analysis for your test services, you can limit each commit to its relevant tests to ensure that flaky tests unrelated to your code change don't end up arbitrarily breaking your build.
 
+Tests skipped by Test Impact Analysis are not billed as test spans. For details, see [CI/CD Optimization Billing][13].
+
 ### Out-of-the-box configuration limitations
 
 With the default configuration, there are known situations that can cause Test Impact Analysis to skip tests that should have been run. Specifically, Test Impact Analysis is not able to automatically detect changes in:
@@ -59,7 +61,7 @@ Test Impact Analysis decides which tests to skip by matching the files each test
 
 Test Impact Analysis applies the following size limits:
 
-- Datadog analyzes up to the 100 most recent commits for a change. On large changesets, some older commits may not be analyzed, so slightly fewer tests are skipped.
+- Datadog analyzes only recent commit history for a change. Tests covered by older changes may run instead of being skipped.
 - If a single commit changes more than 5,000 files, that commit is not analyzed for impact, and its tests are run rather than skipped.
 - If a single test or suite covers more than 16,000 files, it is not skipped.
 
@@ -135,7 +137,7 @@ Backfilling is best effort. For large test suites, the coverage of some tests sk
 
 ### Java, .NET, and Go
 
-With `dd-trace-java`, `dd-trace-dotnet`, and `dd-trace-go`, no extra configuration is required for backfilling. These libraries automatically detect when tests run with a code coverage engine and backfill code coverage data from tests skipped by Test Impact Analysis.
+With `dd-trace-java`, `dd-trace-dotnet`, and `ddtest instrument`, no extra configuration is required for backfilling. These libraries automatically detect when tests run with a code coverage engine and backfill code coverage data from tests skipped by Test Impact Analysis.
 
 ### JavaScript
 
@@ -177,3 +179,4 @@ The dashboard also tracks adoption of Test Impact Analysis throughout your organ
 [10]: /code_coverage/
 [11]: https://app.datadoghq.com/ci/settings/ci-cd/repositories?tab=organization
 [12]: /tests/test_impact_analysis/troubleshooting/
+[13]: /account_management/billing/ci_visibility/#test-spans-generated-by-test-optimization-features

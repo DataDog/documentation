@@ -40,6 +40,8 @@ For a full list of Datadog's PHP version and framework support (including legacy
 
 ## Getting started
 
+<div class="alert alert-tip">Datadog recommends <a href="/tracing/trace_collection/single-step-apm/">Single Step Instrumentation</a> (SSI), which installs the PHP SDK and manages its version from your Datadog Agent configuration, without changes to your application code. Use the manual setup on this page if <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI doesn't support your environment</a> or you need to manage the SDK in your application code.</div>
+
 Before you begin, make sure you've already [installed and configured the Agent][14].
 
 ### Install the extension
@@ -83,7 +85,7 @@ Restart PHP (PHP-FPM or the Apache SAPI) and visit a tracing-enabled endpoint of
 When you do not specify `--enable-appsec`, the AppSec extension loads shortly at startup, and is not enabled by default. It immediately short-circuits, causing negligible performance overhead.
 
 <div class="alert alert-info">
-It may take a few minutes before traces appear in the UI. If traces still do not appear after a few minutes, create a <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info"><code>phpinfo()</code></a> page from the host machine and scroll down to the `ddtrace`. Failed diagnostic checks appear in this section to help identify any issues.
+It may take a few minutes before traces appear in the UI. If traces still do not appear after a few minutes, create a <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info"><code>phpinfo()</code></a> page from the host machine and scroll down to the <code>ddtrace</code>. Failed diagnostic checks appear in this section to help identify any issues.
 </div>
 
 <div class="alert alert-danger">

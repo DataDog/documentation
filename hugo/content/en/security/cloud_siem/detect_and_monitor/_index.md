@@ -50,7 +50,9 @@ Rule health insights are in Preview.
 
 Rules may become less effective as your business needs change over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch.
 
-In the [Detection Rules explorer][8], and the side panel that appears when you click an out-of-the-box rule in that explorer, you can view information about the health of the rule:
+In the [Detection Rules explorer][8], you can use the **Health Status** facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
+
+In the Detection Rules explorer and the side panel that appears when you click an out-of-the-box rule in that explorer, you can view information about the health of the rule:
 - {{< ui >}}Health Insights{{< /ui >}}: Provides information on whether the fields that are part of a rule appear properly in the logs Cloud SIEM ingests. Datadog categorizes supported rules as either {{< ui >}}Monitoring{{< /ui >}} or {{< ui >}}Needs attention{{< /ui >}}.
 - {{< ui >}}Signal activity{{< /ui >}}: A graph of how many signals the rule has created over the past 30 days.
 
@@ -89,6 +91,12 @@ OOTB detection rules cover the majority of threat scenarios, but you can also cr
 For logs that match the query, you can set conditions to determine whether it's a threat and if a security signal should be generated, as well as indicate the severity of the threat. Security signals provide details about the threat and include a customizable playbook, which provides information such as security policies and remediation steps.
 
 See [Custom Detection Rules][2] for more information.
+
+### Migrate detection rules to Datadog
+
+Translate detection rules from a third-party SIEM, such as Splunk, into Cloud SIEM detection rules. Translate a single rule in the rule editor, or migrate rules in bulk and review a proposal for each one before you publish it.
+
+See [Migrate Detection Rules to Datadog][9] for more information.
 
 ### Rule deprecation
 
@@ -136,3 +144,4 @@ After setting up your detection rules, use the Cloud SIEM [MITRE ATT&CK Map][5] 
 [6]: /security/cloud_siem/guide/determine-cloud-siem-product/
 [7]: /security/cloud_siem/detect_and_monitor/dynamic_severity
 [8]: https://app.datadoghq.com/security/siem/rules
+[9]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/

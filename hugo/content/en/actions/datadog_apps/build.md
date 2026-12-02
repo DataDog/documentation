@@ -83,6 +83,7 @@ After you install the skill, describe what you want your agent to do. For exampl
 - `Set up CI/CD for this Datadog App.`
 - `Troubleshoot this Datadog App authentication error.`
 - `Add a table component to this Datadog App using DRUIDS.`
+- `Add a timeseries chart of average CPU usage by host to this Datadog App.`
 
 ## Build an app with the CLI
 
@@ -217,6 +218,79 @@ DRUIDS requires React 18 or 19 as a peer dependency. For the set of available co
 DRUIDS components are for use in Datadog Apps and App Builder only. See the package's license for details.
 </div>
 
+#### Datadog visualizations
+
+Use the `DatadogVisualization` component from [`@datadog/apps-frontend`][18] to render native Datadog charts in your app. You can use it to replace a dashboard with an app, or to build an app that combines charts with your own UI and actions.
+
+##### Requirements
+
+Apps scaffolded from the default template include the required packages and DRUIDS setup. If you add charts to an existing app, check that it has:
+
+- [`@datadog/apps-frontend`][18] version 0.0.13 or later, with [`@datadog/action-catalog`][15] installed alongside it.
+- [`@datadog/vite-plugin`][13] version 3.4.0 or later. With older versions, charts display an error instead of data.
+- The [DRUIDS][17] stylesheet and environment. Import `@datadog/druids/styles.css` once in your app's entry file, and render charts inside `DruidsEnvironmentWithThemeInput` from `@datadog/apps-frontend/druids/react`.
+- A Content Security Policy that allows scripts and styles from `https://static.datadoghq.com`, if your app sets one. The chart renderer loads from this domain at runtime.
+
+##### Render a chart
+
+Pass a widget definition in the same JSON format as the [Dashboards API][19]. For example, to render a timeseries of CPU usage by host:
+
+```tsx
+import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/react';
+
+<DatadogVisualization
+  height={320}
+  definition={{
+    type: 'timeseries',
+    title: 'System CPU by host',
+    requests: [{
+      response_format: 'timeseries',
+      formulas: [{ formula: 'q1' }],
+      queries: [{ name: 'q1', data_source: 'metrics', query: 'avg:system.cpu.user{*} by {host}' }],
+    }],
+  }}
+/>
+```
+
+Definitions use the public widget format, so you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][20] and the [widget documentation][21].
+
+##### Supported widgets and data sources
+
+Charts query data through Datadog's public query actions, so they support:
+
+- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][22], [query value][23], top list, change, table, treemap, sunburst, scatterplot, and geomap widgets.
+- Queries on the `metrics` and `cloud_cost` data sources, and on `logs`, `rum`, and `dora` events.
+
+A widget that needs any other data, such as APM spans or security signals, displays an error in the chart. The following limitations also apply:
+
+- Scalar queries support sorting by a single formula. Sorting a query table by a group column is not supported.
+- The `minimum_interval` parameter and heatmap pushdown parameters are not supported. For these requests, Datadog selects the rollup interval.
+
+Charts run queries with your app's execution identity: the viewing user's permissions by default, or the app's configured **Run as** identity. Charts don't require a connection. If the identity lacks permission to read the queried data, such as `logs_read_data`, the chart displays a permission error.
+
+##### Time frame
+
+By default, charts follow your app's shared time frame, which you can read and set with `useDatadogAppTimeFrame` from `@datadog/apps-frontend/timeframe/react`:
+
+- When the app is embedded in a dashboard, notebook, APM service page, or other surface with a time frame, charts sync with that time frame.
+- When the app runs on its own, charts show a live view of the past hour.
+- When a viewer brushes a timeseries chart, all charts that use the shared time frame update.
+
+To pin a chart to its own range, pass the `timeFrame` prop.
+
+##### Props
+
+| Prop | Description |
+|------|-------------|
+| `definition` | Required. The widget definition, in the Dashboards API widget format. |
+| `timeFrame` | An absolute time range as `{ start, end, isLive }`, where `start` and `end` are in milliseconds and `isLive` is a Boolean. If omitted, the chart follows the app's shared time frame. |
+| `onTimeFrameChange` | Called with the new range when a viewer brushes a timeseries chart. If you pass `timeFrame`, brushing is enabled only when you also pass this handler. |
+| `height` | Chart height, in pixels or as a CSS length. Defaults to 300 pixels. CSS lengths need a parent element with a set size. |
+| `theme` | `'light'` or `'dark'`. Defaults to `'light'`. |
+| `title` | The chart's accessible name, used as its ARIA label. Defaults to `Datadog visualization`. |
+| `className` | A CSS class for the chart container. |
+| `onError` | Called when the inputs are invalid, the renderer can't load, or the renderer can't display the definition. Query failures, such as timeouts or rate limits, display inside the chart, as they do on dashboards. |
+
 ### Build and upload your app
 
 Use `npm run build` to build the app locally without uploading it. This is the recommended default for local development, where you typically don't want to upload every build.
@@ -239,17 +313,17 @@ The following environment variables are available:
 | `DD_APPS_VERSION_NAME` | Optional. The version name for the uploaded app version. Must be a unique string per app. If unset, Datadog assigns a version name. |
 | `DD_APPS_UPLOAD_ASSETS` | If set, uploads built assets to Datadog. Set automatically by `npm run upload`. |
 
-For production deployments, [set up CI/CD with GitHub Actions](#set-up-cicd-with-github-actions). [`DataDog/apps-github-action`][18] handles the upload step for you.
+For production deployments, [set up CI/CD with GitHub Actions](#set-up-cicd-with-github-actions). [`DataDog/apps-github-action`][24] handles the upload step for you.
 
 After a successful upload, the build output displays a URL where your app is accessible in Datadog.
 
 ### Set up CI/CD with GitHub Actions
 
-To automatically upload your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][18] GitHub Action. This action builds your app and uploads it to Datadog.
+To automatically upload your app on every push to the `main` branch, use the [`DataDog/apps-github-action`][24] GitHub Action. This action builds your app and uploads it to Datadog.
 
 CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key with [Actions API Access][7] enabled, then store them as GitHub secrets.
 
-If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][19]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
+If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][25]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
 
 {{< site-region region="us3,us5,eu,ap1,ap2,uk1" >}}
 
@@ -299,9 +373,9 @@ jobs:
 
 ## Share embedded app state with deep links
 
-When an app is [embedded][20], its URL state mirrors into the host page's URL. This includes routes, tabs, hash values, and query parameters. Copying and sharing that host URL opens the app to the same in-app state.
+When an app is [embedded][26], its URL state mirrors into the host page's URL. This includes routes, tabs, hash values, and query parameters. Copying and sharing that host URL opens the app to the same in-app state.
 
-Deep links are automatically supported with the `DatadogAppProvider` wrapper. If deep links don't work in your app, install [`@datadog/apps-frontend`][21] and wrap the app in `DatadogAppProvider` in `main.tsx`:
+Deep links are automatically supported with the `DatadogAppProvider` wrapper. If deep links don't work in your app, install [`@datadog/apps-frontend`][18] and wrap the app in `DatadogAppProvider` in `main.tsx`:
 
 ```shell
 npm install @datadog/apps-frontend@latest
@@ -353,7 +427,7 @@ Make sure you ran `npm run upload` (not `npm run build`), and that `dryRun` in `
 
 ### Node.js version errors during scaffolding
 
-The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even on a supported version, upgrade to v22. Use a version manager such as [nvm][22], [Volta][23], or [fnm][24], or download from the [Node.js website][25].
+The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even on a supported version, upgrade to v22. Use a version manager such as [nvm][27], [Volta][28], or [fnm][29], or download from the [Node.js website][30].
 
 ## Further reading
 
@@ -371,16 +445,21 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [10]: https://github.com/datadog-labs/agent-skills/blob/main/README.md
 [11]: https://github.com/vercel-labs/skills
 [12]: /actions/connections/
-[13]: https://github.com/DataDog/build-plugin
+[13]: https://www.npmjs.com/package/@datadog/vite-plugin
 [14]: /actions/actions_catalog/
 [15]: https://www.npmjs.com/package/@datadog/action-catalog
 [16]: https://www.npmjs.com/package/@datadog/apps-backend
 [17]: https://www.npmjs.com/package/@datadog/druids
-[18]: https://github.com/DataDog/apps-github-action
-[19]: /getting_started/site/
-[20]: /actions/datadog_apps/embed_apps/
-[21]: https://www.npmjs.com/package/@datadog/apps-frontend
-[22]: https://github.com/nvm-sh/nvm
-[23]: https://volta.sh
-[24]: https://github.com/Schniz/fnm
-[25]: https://nodejs.org
+[18]: https://www.npmjs.com/package/@datadog/apps-frontend
+[19]: /api/latest/dashboards/
+[20]: /dashboards/guide/graphing_json/
+[21]: /dashboards/widgets/
+[22]: /dashboards/widgets/timeseries/
+[23]: /dashboards/widgets/query_value/
+[24]: https://github.com/DataDog/apps-github-action
+[25]: /getting_started/site/
+[26]: /actions/datadog_apps/embed_apps/
+[27]: https://github.com/nvm-sh/nvm
+[28]: https://volta.sh
+[29]: https://github.com/Schniz/fnm
+[30]: https://nodejs.org

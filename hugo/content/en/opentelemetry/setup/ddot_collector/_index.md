@@ -1,11 +1,12 @@
 ---
-title: Datadog Distribution of OpenTelemetry Collector
+title: DDOT Collector
+description: The DDOT Collector is an OpenTelemetry Collector that Datadog builds and supports. Deploy it on Kubernetes with OpenTelemetry tooling, with or without the Datadog Agent.
 aliases:
 - "/opentelemetry/agent/"
 further_reading:
 - link: "https://learn.datadoghq.com/courses/using-ddot"
   tag: "Learning Center"
-  text: "Using the Datadog Distribution of OpenTelemetry Collector"
+  text: "Using the DDOT Collector"
 - link: "https://www.datadoghq.com/blog/boomi-observability-opentelemetry-datadog/"
   tag: "Blog"
   text: "Instrument and monitor Boomi integration flows with OpenTelemetry and Datadog"
@@ -20,57 +21,162 @@ further_reading:
   text: "Unify OpenTelemetry and Datadog with the DDOT Collector"
 - link: "https://www.datadoghq.com/architecture/monitoring-kubernetes-with-datadog-distribution/"
   tag: "Architecture Center"
-  text: "Monitoring Kubernetes with Datadog Distribution of the OpenTelemetry (DDOT) Collector"
+  text: "Monitoring Kubernetes with the DDOT Collector"
 
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/remote-configuration-for-datadogs-distribution-of-opentelemetry-collector-ddot/" >}}
-Remote Configuration for the DDOT Collector is <strong>in Preview</strong>. Use this form to request access.
+{{< callout header="false" btn_hidden="true" >}}
+The DDOT Collector is in Preview.
 {{< /callout >}}
 
 ## Overview
 
-The Datadog distribution of OpenTelemetry (DDOT) Collector is an open source solution that combines the flexibility of OpenTelemetry (OTel) with the comprehensive observability capabilities of Datadog. This integrated solution includes:
+The Datadog OpenTelemetry (DDOT) Collector is Datadog's version of the OpenTelemetry Collector. It's open source, and Datadog builds and maintains it. Use it to collect, process, and route telemetry with standard OpenTelemetry configuration.
 
-- A curated set of [OpenTelemetry components](#included-components) optimized for performance and reliability with Datadog, with ability to add additional components of your choosing
-- Full data collection and processing capabilities of the Datadog Agent for seamless integration and robust monitoring, including [Datadog Fleet Automation][9] support for the DDOT Collector (see [Key benefits](#key-benefits))
-- [Custom Datadog components](#custom-datadog-components) designed to deliver the best onboarding experience
+{{< img src="/opentelemetry/setup/otel-ddot-collector.png" alt="An OpenTelemetry SDK sends OTLP to the DDOT Collector, which exports to Datadog. A recommended Datadog Agent provides Remote Configuration." style="width:100%;" >}}
 
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Architecture overview for DDOT Collector, which is embedded in the Datadog Agent." style="width:100%;" >}}
+- **Use OpenTelemetry tooling**: Deploy the Collector on Kubernetes with the OpenTelemetry Operator or Helm charts.
+- **Configure your pipelines**: Receive telemetry from [DDOT SDKs][67], upstream OpenTelemetry SDKs, and other sources. Process it, and route it to Datadog and to other destinations.
+- **Start with included components**: Use the curated set of [OpenTelemetry](#opentelemetry-collector-components) and [Datadog components](#datadog-components) on this page.
+- **Get troubleshooting support**: Datadog Support troubleshoots Datadog-supported components. For coverage of community and custom components, see [Support levels][57].
 
-## Key benefits
+The DDOT Collector sends telemetry with the Datadog Exporter, which compresses data and reduces egress. Pipelines that use the OTLP HTTP exporter also work.
 
-The DDOT Collector offers:
+Datadog recommends running the Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs and for Datadog Agent-based features, such as Cloud Network Monitoring. Traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility][77]. For the OpenTelemetry Collector that runs alongside the Datadog Agent, see [Agent's Collector][69]. On platforms other than Kubernetes, use the [upstream OpenTelemetry Collector][68] or the [Datadog Agent][64].
 
-### Comprehensive observability
+## Get started
 
-- Access {{< translate key="integration_count" >}} Datadog integrations, [Live Container Monitoring][3], [Cloud Network Monitoring][7], and [Universal Service Monitoring][5] (with eBPF) and more
-- Leverage OpenTelemetry community-contributed integrations to collect telemetry in OpenTelemetry Protocol (OTLP) native format
-- Control your OTLP data with the Collector's processing and routing capabilities
-
-### Simplified fleet management
-
-- Remotely manage fleets of DDOT Collectors with [Datadog Fleet Automation][9]
-- Gain visibility into your entire configuration, dependencies, and runtime environment
-- Onboard faster with out-of-the-box tagging enrichment for OTLP data, automatically enabling [unified service tagging][1]
-
-### Enterprise reliability and resources
-
-- Benefit from Datadog's robust security practices, including regular vulnerability scans and analysis
-- Access Datadog's global support team for assistance with onboarding and troubleshooting
+{{< whatsnext desc=" " >}}
+    {{< nextlink href="/opentelemetry/getting_started/kubernetes/?tab=ddot" >}}
+    <h3>Kubernetes quickstart</h3>
+    Install the DDOT Collector and instrument an application with Datadog's installer script.
+    {{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/kubernetes/" >}}
+    <h3>Install the DDOT Collector on Kubernetes</h3>
+    Deploy and configure the Collector yourself, with the OpenTelemetry Operator or the Collector Helm chart.
+    {{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/migrate/upstream_to_ddot_collector/" >}}
+    <h3>Migrate from the upstream Collector</h3>
+    Already run the upstream OpenTelemetry Collector? Switch it to the DDOT Collector by changing its image.
+    {{< /nextlink >}}
+{{< /whatsnext >}}
 
 ## Included components
 
-<div class="alert alert-info">
-  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/ddot_collector/custom_components">Use Custom OpenTelemetry Components</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see the following  <a href="#opentelemetry-collector-components">OpenTelemetry Collector components</a> section.
-</div>
+The DDOT Collector includes the OpenTelemetry Collector components listed in this section. To build the Agent's Collector with other components, see [Add Components to the Agent's Collector][2].
 
-### OpenTelemetry Collector versions
+### Support levels
 
-The following table shows which OpenTelemetry Collector versions are included in each DDOT release:
+For details on Datadog, community, and custom component support, see [Support levels][57] on the Compatibility page.
+
+### OpenTelemetry Collector components
+
+By default, the DDOT Collector includes these components. This list matches DDOT 7.86. The upstream components are also listed in the [DDOT {{% version key="ddot_version" %}} manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
+
+{{% collapse-content title="Receivers" level="p" %}}
+
+- [dockerstatsreceiver][58] (available since version 7.81.0)
+- [filelogreceiver][16]
+- [fluentforwardreceiver][17]
+- [hostmetricsreceiver][18]
+- [httpcheckreceiver][73] (available since version 7.85.0)
+- [jaegerreceiver][19]
+- [k8sclusterreceiver][70] (available since version 7.83.0)
+- [k8seventsreceiver][74] (available since version 7.85.0)
+- [k8sobjectsreceiver][59] (available since version 7.80.0)
+- [kafkareceiver][75] (available since version 7.85.0)
+- [kubeletstatsreceiver][60] (available since version 7.81.0)
+- [otlpreceiver][20]
+- [podmanreceiver][61] (available since version 7.81.0)
+- [prometheusreceiver][21]
+- [receivercreator][22]
+- [zipkinreceiver][23]
+- [nopreceiver][24]
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Processors" level="p" %}}
+
+- [attributesprocessor][25]
+- [batchprocessor][26]
+- [cumulativetodeltaprocessor][27]
+- [deltatorateprocessor][76] (available since version 7.85.0)
+- [filterprocessor][28]
+- [groupbyattrsprocessor][29]
+- [k8sattributesprocessor][30]
+- [memorylimiterprocessor][31]
+- [probabilisticsamplerprocessor][32]
+- [resourcedetectionprocessor][33]
+- [resourceprocessor][34]
+- [tailsamplingprocessor][36]
+- [transformprocessor][37]
+
+The `routingprocessor` was removed in version 7.71.0. Use the [routingconnector][56] instead.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Exporters" level="p" %}}
+
+- [datadogexporter][38]
+- [debugexporter][39]
+- [loadbalancingexporter][55]
+- [otlpexporter][40]
+- [otlphttpexporter][41]
+- [nopexporter][43]
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Connectors" level="p" %}}
+
+- [countconnector][71] (available since version 7.83.0)
+- [datadogconnector][44]
+- [routingconnector][56]
+- [spanmetricsconnector][45]
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Extensions" level="p" %}}
+
+- [datadogextension][62]
+- [healthcheckextension][46]
+- [k8sleaderelector][72] (available since version 7.83.0)
+- [observer][47]
+- [opampextension][78] (available since version 7.86.0)
+- [pprofextension][48]
+- [storage/filestorage][63]
+- [zpagesextension][49]
+
+{{% /collapse-content %}}
+
+### Datadog components
+
+In addition to standard OpenTelemetry components, Datadog provides and maintains the following custom components:
+
+{{% collapse-content title="Datadog components" level="p" %}}
+
+- [Infrastructure Attribute Processor][50]: An OpenTelemetry processor component that assigns [Kubernetes tags][53] to OTLP telemetry (metrics, traces, and logs) from a pod or a container in a pod. Datadog uses these tags to correlate your telemetry with your Kubernetes infrastructure. For how `service`, `env`, and `version` are set, see [unified service tagging][54].
+
+- [Converter][51]: An OpenTelemetry converter component that enhances user-provided configurations. It offers an API to return both the original and enhanced configurations, automatically checking for known misconfigurations to reduce errors.
+
+{{% /collapse-content %}}
+
+The DDOT Collector and the Agent's Collector both include the [DD Flare Extension][52]. With the Agent's Collector, the extension adds the Collector's diagnostic information to a Datadog Agent flare.
+
+## OpenTelemetry Collector versions
+
+Each DDOT release includes these OpenTelemetry Collector versions:
+
+| DDOT version | Beta version | Stable core version | Stable contrib version |
+|--------------|--------------|---------------------|------------------------|
+| 7.86.x       | v0.163.0     | v1.69.0             | v1.2.0                 |
+| 7.85.x       | v0.159.0     | v1.65.0             | -                      |
+| 7.84.x       | v0.159.0     | v1.65.0             | -                      |
+
+{{% collapse-content title="Earlier versions" level="p" %}}
 
 | DDOT version | Beta version | Stable version |
 |--------------|--------------|----------------|
+| 7.83.x       | v0.158.0     | v1.64.0        |
 | 7.82.x       | v0.155.0     | v1.61.0        |
 | 7.81.x       | v0.154.0     | v1.60.0        |
 | 7.80.x       | v0.152.0     | v1.58.0        |
@@ -86,136 +192,14 @@ The following table shows which OpenTelemetry Collector versions are included in
 | 7.70.x       | v0.131.0     | v1.37.0        |
 | 7.69.x       | v0.129.0     | v1.35.0        |
 
-### Support levels
-
-For details on Datadog, community, and custom component support, see [Support levels][57] on the Compatibility page.
-
-### OpenTelemetry Collector components
-
-By default, the DDOT Collector ships with the following Collector components. You can also see the list in [YAML format][11].
-
-{{% collapse-content title="Receivers" level="p" %}}
-
-- [dockerstatsreceiver][58] (available since version 7.56.0)
-- [filelogreceiver][16]
-- [fluentforwardreceiver][17]
-- [hostmetricsreceiver][18]
-- [jaegerreceiver][19]
-- [k8sobjectsreceiver][59] (available since version 7.56.0)
-- [kubeletstatsreceiver][60] (available since version 7.56.0)
-- [otlpreceiver][20]
-- [podmanreceiver][61] (available since version 7.56.0)
-- [prometheusreceiver][21]
-- [receivercreator][22]
-- [zipkinreceiver][23]
-- [nopreceiver][24]
-
 {{% /collapse-content %}}
-
-{{% collapse-content title="Processors" level="p" %}}
-
-- [attributesprocessor][25]
-- [batchprocessor][26]
-- [cumulativetodeltaprocessor][27]
-- [filterprocessor][28]
-- [groupbyattributeprocessor][29]
-- [k8sattributesprocessor][30]
-- [memorylimiterprocessor][31]
-- [probabilisticsamplerprocessor][32]
-- [resourcedetectionprocessor][33]
-- [resourceprocessor][34]
-- routingprocessor (deprecated and removed in v7.71.0; use the [routingconnector][56] instead)
-- [tailsamplingprocessor][36]
-- [transformprocessor][37]
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Exporters" level="p" %}}
-
-- [datadogexporter][38]
-- [debugexporter][39]
-- [loadbalancingexporter][55]
-- [otlpexporter][40]
-- [otlphttpexporter][41]
-- [sapmexporter][42]
-- [nopexporter][43]
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Connectors" level="p" %}}
-
-- [datadogconnector][44]
-- [routingconnector][56] (available since version 7.68.0)
-- [spanmetricsconnector][45]
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Extensions" level="p" %}}
-
-- [datadogextension][62] (available since version 7.72.0)
-- [healthcheckextension][46]
-- [observer][47]
-- [pprofextension][48]
-- [storage/filestorage][63] (available since version 7.56.0)
-- [zpagesextension][49]
-
-{{% /collapse-content %}}
-
-### Custom Datadog components
-
-In addition to standard OpenTelemetry components, Datadog provides and maintains the following custom components:
-
-{{% collapse-content title="Datadog components" level="p" %}}
-
-- [Infrastructure Attribute Processor][50]: An OpenTelemetry processor component that automatically assigns [Kubernetes tags][53] to OTLP telemetry (metrics, traces, and logs) emitted by a pod or an individual container within a pod. This component enables [unified service tagging][54] and telemetry correlation for monitoring Kubernetes environments.
-
-- [Converter][51]: An OpenTelemetry converter component that enhances user-provided configurations. It offers an API to return both the original and enhanced configurations, automatically checking for known misconfigurations to reduce errors. This ensures seamless integration of existing OpenTelemetry Collector configurations with the Agent.
-
-- [DD Flare Extension][52]: An OpenTelemetry extension component for generating Agent Flare, which contains diagnostic information from both the DDOT Collector and the Agent for troubleshooting purposes.
-
-{{% /collapse-content %}}
-
-## Get started
-
-Whether you're new to Datadog or already familiar with OpenTelemetry, the following guides help you get started according to your specific situation.
-
-### Quick start with the default Agent package
-
-The default Datadog Agent package includes a DDOT Collector with a [curated set of included OpenTelemetry components](#included-components) designed to meet most needs out of the box. This guide is suitable if you're:
-
-- Setting up monitoring from scratch without needing OpenTelemetry components outside the [included components](#included-components)
-- Using the Datadog Agent and want to test OpenTelemetry functionality with included components
-- Transitioning from OpenTelemetry Collector to Datadog Agent without requiring components beyond those included by default
-- (Optional) If you need OpenTelemetry components beyond what's provided in the default package, follow [Use Custom OpenTelemetry Components][2] to extend the Datadog Agent's capabilities.
-
-{{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/kubernetes" >}}Quick start with the default Agent package{{< /nextlink >}}
-{{< /whatsnext >}}
-
-### Migrate from OpenTelemetry Collector to Datadog Agent
-
-This guide helps you migrate from an existing OpenTelemetry Collector setup to the Datadog Agent, including scenarios where you need additional OpenTelemetry components. This guide is suitable if you're:
-
-- Transitioning from OpenTelemetry Collector while preserving your existing setup
-- Migrating your existing OpenTelemetry configurations to maintain continuity
-- (Optional) If you need OpenTelemetry components beyond what's provided in the default package, follow [Use Custom OpenTelemetry Components][2] to extend the Datadog Agent's capabilities
-
-{{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/guide/migrate/ddot_collector" >}}Migrate from OpenTelemetry Collector to Datadog Agent{{< /nextlink >}}
-{{< /whatsnext >}}
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /getting_started/tagging/unified_service_tagging/
 [2]: /opentelemetry/setup/ddot_collector/custom_components
-[3]: /containers/
-[4]: /security/sensitive_data_scanner/
-[5]: /universal_service_monitoring/
-[7]: /network_monitoring/cloud_network_monitoring/
-[9]: /agent/fleet_automation/
-[11]: https://github.com/DataDog/datadog-agent/blob/main/comp/otelcol/collector-contrib/impl/manifest.yaml
+[11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md
 [18]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md
@@ -241,7 +225,6 @@ This guide helps you migrate from an existing OpenTelemetry Collector setup to t
 [39]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/debugexporter/README.md
 [40]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/otlpexporter/README.md
 [41]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/otlphttpexporter/README.md
-[42]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/sapmexporter/README.md
 [43]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/nopexporter/README.md
 [44]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/datadogconnector/README.md
 [45]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/spanmetricsconnector/README.md
@@ -263,3 +246,16 @@ This guide helps you migrate from an existing OpenTelemetry Collector setup to t
 [61]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/podmanreceiver/README.md
 [62]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/datadogextension/README.md
 [63]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/storage/filestorage/README.md
+[64]: /opentelemetry/setup/agent/
+[67]: /opentelemetry/instrument/ddot_sdks/
+[68]: /opentelemetry/setup/collector_exporter/
+[69]: /opentelemetry/setup/agent/#agents-collector
+[70]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8sclusterreceiver/README.md
+[71]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/connector/countconnector/README.md
+[72]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/k8sleaderelector/README.md
+[73]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/httpcheckreceiver/README.md
+[74]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/k8seventsreceiver/README.md
+[75]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kafkareceiver/README.md
+[76]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/deltatorateprocessor/README.md
+[77]: /opentelemetry/compatibility/#feature-compatibility
+[78]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/opampextension/README.md
