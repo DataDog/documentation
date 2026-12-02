@@ -38,7 +38,7 @@ To open the catalog, go to [{{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}
 - **Monitor Status**: displays the state of any active [Data Observability monitors][3] on the asset
 - **Lineage**: upstream and downstream dependencies, where supported by the integration. To explore lineage across assets, see [Lineage][4].
 
-Use the left sidebar to filter assets by type: {{< ui >}}All assets{{< /ui >}}, {{< ui >}}Databases{{< /ui >}}, {{< ui >}}Schemas{{< /ui >}}, or {{< ui >}}Tables{{< /ui >}}. Connected integrations (such as Snowflake, dbt, and BigQuery) are also listed individually in the sidebar. Under {{< ui >}}Changes{{< /ui >}}, select {{< ui >}}Schema changes{{< /ui >}} to see the schema changes detected across your assets.
+You can narrow the catalog to an asset type, such as databases, schemas, or tables, or to a single connected integration, such as Snowflake, dbt, or BigQuery. To see the schema changes detected across your assets, see [Browse detected schema changes][5].
 
 ## Search & filtering
 
@@ -62,12 +62,12 @@ Use the facets panel next to the results to filter the list without typing a que
 
 - **Platform**: The integration the asset comes from. This facet appears when you haven't selected an integration.
 - **Asset type**: The kind of asset, shown with a readable name such as {{< ui >}}Table{{< /ui >}} or {{< ui >}}Metabase question{{< /ui >}}.
-- **Attributes**: Facets such as {{< ui >}}Account{{< /ui >}}, {{< ui >}}Database{{< /ui >}}, and {{< ui >}}Schema{{< /ui >}}. The attributes listed depend on the integrations you have connected.
+- {{< ui >}}Account{{< /ui >}}, {{< ui >}}Database{{< /ui >}}, {{< ui >}}Schema{{< /ui >}}, and other facets that depend on the integrations you have connected.
 - **Tags**: Tag keys, grouped by source. Tags added in Datadog are listed under {{< ui >}}Custom tags{{< /ui >}}.
 
 ## Asset pages
 
-Select an asset to open its page. The tabs on an asset page depend on the asset type. For example, a table page has {{< ui >}}Summary{{< /ui >}}, {{< ui >}}Monitors{{< /ui >}}, {{< ui >}}Lineage{{< /ui >}}, and {{< ui >}}Schema Changes{{< /ui >}} tabs. It also has a {{< ui >}}dbt{{< /ui >}} tab when a dbt model builds the table. The {{< ui >}}Summary{{< /ui >}} tab of a table page also lists the table's columns. Snowflake account, database, schema, table, and column pages have a {{< ui >}}Data Diff{{< /ui >}} tab, which is in Preview.
+Select an asset to open its page. The tabs on an asset page depend on the asset type. For example, a table page has {{< ui >}}Summary{{< /ui >}}, {{< ui >}}Monitors{{< /ui >}}, {{< ui >}}Lineage{{< /ui >}}, and {{< ui >}}Schema Changes{{< /ui >}} tabs. It also has a {{< ui >}}dbt{{< /ui >}} tab when a dbt model builds the table. The {{< ui >}}Summary{{< /ui >}} tab of a table page also lists the table's columns.
 
 <!-- SCREENSHOT: Data Catalog table page, a sample table with monitors and downstream dependencies, showing the Summary, Monitors, Lineage, and Schema Changes tabs, the column list on the Summary tab, and the navigation tree sidebar with red and gray monitor counts and lineage indicators. -->
 
