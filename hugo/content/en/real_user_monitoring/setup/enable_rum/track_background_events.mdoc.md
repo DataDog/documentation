@@ -84,6 +84,3 @@ Background events are events that occur while your application is in the backgro
 {% partial file="sdk/track_background_events/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Advanced Configuration](/real_user_monitoring/setup/enable_rum/advanced_configuration/).

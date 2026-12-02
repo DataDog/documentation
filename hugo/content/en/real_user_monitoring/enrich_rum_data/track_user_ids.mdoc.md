@@ -70,6 +70,3 @@ Add user and account information to your RUM sessions to:
 {% partial file="sdk/track_user_ids/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Modify or Drop RUM Events Client-Side](/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/).

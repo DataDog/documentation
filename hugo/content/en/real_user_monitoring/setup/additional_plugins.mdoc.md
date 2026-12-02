@@ -133,7 +133,3 @@ Extend the Datadog SDK with additional plugins and integrations:
 {% partial file="sdk/additional_plugins/unavailable.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Data Collected](/real_user_monitoring/setup/data_collected/).
-

@@ -1,1 +1,1 @@
-Frustration signals aren't available for this SDK yet.
+Frustration signals are not available for this SDK.

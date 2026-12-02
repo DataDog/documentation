@@ -24,9 +24,5 @@ Changes take effect within a few minutes. Events that Datadog already stored are
 
 To keep end-user devices from communicating with Datadog directly, you can also send RUM events through your own [proxy server][2].
 
-## Next step
-
-Continue to [Measure Health with Metrics](/real_user_monitoring/measure_health_with_metrics/).
-
 [1]: /real_user_monitoring/setup/create_application/
 [2]: /real_user_monitoring/guide/proxy-rum-data/

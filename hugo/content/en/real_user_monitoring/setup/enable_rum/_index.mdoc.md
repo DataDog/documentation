@@ -187,7 +187,7 @@ The SDK collects some data automatically. Some features need an extra step to tu
 
 ## Start monitoring
 
-{% if equals($platform, "browser") %}
+{% if includes($platform, ["browser", "flutter", "react_native", "kotlin_multiplatform", "cpp", "electron", "roku", "unity", "maui"]) %}
 Your application appears as pending on the Applications page until Datadog starts receiving data.
 
 Run your application, then open the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see its sessions.
@@ -223,55 +223,9 @@ After running your app, navigate to the [RUM Explorer](/real_user_monitoring/inv
 
 To view crash reports and iOS errors, navigate to [Error Tracking](/error_tracking/). For more details on crash analysis with symbolicated stack traces, see [iOS Crash Reporting and Error Tracking](/error_tracking/frontend/mobile/ios).
 {% /if %}
-{% if equals($platform, "kotlin_multiplatform") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After running your app, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "maui") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After running your app, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "flutter") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "react_native") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "cpp") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-
-<!-- Electron -->
-{% if equals($platform, "electron") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "roku") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "unity") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
 
 ### Configure retention filters
 
 To control which sessions RUM without Limits retains, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/).
-
-## Next step
-
-Continue to [Manage Sessions](/real_user_monitoring/setup/enable_rum/manage_sessions/).
 
 [1]: /real_user_monitoring/setup/install/

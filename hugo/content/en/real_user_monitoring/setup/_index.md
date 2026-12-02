@@ -41,9 +41,9 @@ Real User Monitoring (RUM) collects data about how real users experience your we
     {{< /nextlink >}}
 {{< /whatsnext >}}
 
-## Choose your platform
+## Install the SDK for your platform
 
-Select an application type to start collecting RUM data:
+After you [create a RUM application](/real_user_monitoring/setup/create_application/), select your platform to go to its installation instructions:
 
 {{< card-grid card_width="210" >}}
   {{< image-card href="/real_user_monitoring/setup/install/?platform=browser" src="integrations_logos/javascript_large.svg" alt="Browser" title="Browser" >}}

@@ -903,7 +903,7 @@ See [Privacy Options][2].
 ### Connect Session Replay to your third-party tools
 
 You can access the Session Replay URL to use in integrations, live from the browser where the session is taking place.
-See [Connect Session Replay to your third-party tools][30].
+See [Connect Session Replay to your third-party tools][27].
 {% /if %}
 <!-- end Browser -->
 
@@ -935,7 +935,7 @@ See [Connect Session Replay to your third-party tools][30].
 [26]: /session_replay/setup_and_configuration/?platform=browser#setup
 [28]: https://docs.datadoghq.com/real_user_monitoring/setup/install/?platform=flutter
 [29]: https://pub.dev/packages/datadog_session_replay
-[30]: /real_user_monitoring/guide/connect-session-replay-to-your-third-party-tools
+[27]: /real_user_monitoring/guide/connect-session-replay-to-your-third-party-tools
 [30]: /real_user_monitoring/setup/install/?platform=browser
 [31]: /real_user_monitoring/guide/sampling-browser-plans/
 [32]: https://datadoghq.dev/browser-sdk/interfaces/_datadog_browser-rum.DatadogRum.html#startsessionreplayrecording

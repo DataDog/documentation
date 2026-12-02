@@ -2,7 +2,7 @@
 This partial contains instructions for enabling RUM with the .NET MAUI SDK.
 -->
 
-Call `DdRum.Enable` (or use the `UseDatadogRum` builder extension) after the SDK is initialized:
+After you [initialize the .NET MAUI SDK](/real_user_monitoring/setup/install/), call `DdRum.Enable` (or use the `UseDatadogRum` builder extension) to enable the RUM module and start sending data:
 
 ```csharp
 DdRum.Enable(new DdRumConfiguration { ApplicationId = "<APPLICATION_ID>" });

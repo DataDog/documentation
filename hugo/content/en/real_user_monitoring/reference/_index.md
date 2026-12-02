@@ -30,10 +30,6 @@ This section contains reference documentation for Real User Monitoring, includin
     {{< /nextlink >}}
 {{< /whatsnext >}}
 
-## Next step
-
-For use cases, best practices, and step-by-step tutorials, see the [RUM guides][1].
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

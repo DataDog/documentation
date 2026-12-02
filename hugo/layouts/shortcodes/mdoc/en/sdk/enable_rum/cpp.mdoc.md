@@ -2,7 +2,7 @@
 This partial contains instructions for enabling RUM with the C++ SDK.
 -->
 
-After the core is configured, register the RUM feature and call `Start()`:
+After you [initialize the C++ SDK](/real_user_monitoring/setup/install/), register the RUM feature and call `Start()` to enable the RUM module and start sending data:
 
 {% tabs %}
 {% tab label="C++" %}

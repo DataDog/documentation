@@ -136,10 +136,6 @@ To learn more, see [Enrich RUM Data][12].
 
 Datadog rejects intake requests larger than 5 MB with an HTTP 413 error. Events that exceed the other event limits are truncated or dropped during processing. For example, events larger than 1 MB are truncated. The SDK applies the session limits and starts a new session when a limit is reached.
 
-## Next step
-
-Continue to [Set Up RUM](/real_user_monitoring/setup/).
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

@@ -158,6 +158,3 @@ Select your SDK in the **SDK** filter to see its instructions.
 {% partial file="sdk/data_collected/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Enrich RUM Data](/real_user_monitoring/enrich_rum_data/).

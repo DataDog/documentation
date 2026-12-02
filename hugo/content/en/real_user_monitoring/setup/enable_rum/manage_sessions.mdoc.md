@@ -68,6 +68,3 @@ The session sample rate is a client-side, head-based control: sessions that aren
 {% partial file="sdk/manage_sessions/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Manage Data Collection](/real_user_monitoring/setup/enable_rum/manage_data_collection/).
