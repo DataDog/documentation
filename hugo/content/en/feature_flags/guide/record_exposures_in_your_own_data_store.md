@@ -329,20 +329,17 @@ Evaluation
 Evaluation details
 : The OpenFeature evaluation details, including the flag metadata. Available in the SDKs that list a member in the table.
 
-Split serial ID
-: The serial ID of the selected split. Datadog includes it in the exposures that it records, so you can store it with your own records. Empty when the split has none. Available in the SDKs that list a member in the table.
-
 The member names for each SDK:
 
-| SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation | Evaluation details | Split serial ID |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` | Not available |
-| Node.js and browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` | Not available |
-| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` | `SplitSerialID()` |
-| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` | `split_serial_id` |
-| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` | Not available |
-| .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, and `Context` | Not available | `SplitSerialId` |
-| Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available | Not available |
+| SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation | Evaluation details |
+| --- | --- | --- | --- | --- | --- | --- |
+| Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
+| Node.js and browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
+| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
+| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` |
+| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` |
+| .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, and `Context` | Not available |
+| Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 
 In Java, `getFlagKey()`, `getVariant()`, `getAllocationKey()`, and `getTargetingKey()` require version 1.69.0 or later.
 
