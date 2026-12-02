@@ -123,8 +123,6 @@ To build the widget with the Dashboards API or Terraform, set the event query `d
 
 To search and filter spans and traces by feedback, use the Trace Explorer. See [Feedback queries][6].
 
-{{< img src="llm_observability/evaluations/feedback_widget_query.png" alt="The Datadog widget editor showing a count of all feedback." style="width:100%;" >}}
-
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
