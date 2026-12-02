@@ -136,3 +136,9 @@ entries:
       - UpdateFeatureFlag
       - UpdateFeatureFlagsEnvironment
     title: Add subject authorization settings to Feature Flag environments
+  - change_type: modified
+    date: '2026-11-19'
+    link: https://github.com/DataDog/documentation/pull/41996
+    operations:
+      - UpdateSavedFilterAttributes
+    title: Document denied_environments in the saved-filter 403

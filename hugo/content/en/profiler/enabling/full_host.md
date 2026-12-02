@@ -4,16 +4,13 @@ further_reading:
     - link: 'https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy'
       tag: 'Source Code'
       text: 'Full-Host Profiler deployment instructions'
-    - link: 'profiler/profiler_troubleshooting/full_host'
-      tag: 'Documentation'
-      text: 'Full-Host Profiler Troubleshooting'
     - link: 'getting_started/profiler'
       tag: 'Documentation'
       text: 'Getting Started with Profiler'
 ---
 
-{{< callout url="https://www.datadoghq.com/product-preview/full-host-profiler/" btn_hidden="false" header="Join the Preview!" >}}
-Full-Host Profiler is in Preview.
+{{< callout url="#" btn_hidden="true" header="Limited Availability" >}}
+Full-Host Profiler is in Limited Availability. Try it free for 14 days, starting when the profiler first sends data. To keep using it after the trial ends, contact your Datadog account team.
 {{< /callout >}}
 
 The Full-Host Profiler collects CPU profiles across all processes on a host, regardless of language or runtime. It runs as a DaemonSet on your Kubernetes nodes and is built on the [OpenTelemetry eBPF Profiler][1].
@@ -111,14 +108,14 @@ See [Full-Host Profiler deployment instructions][2] for the settings that apply 
 
 The Full-Host Profiler is built as an OpenTelemetry Collector distribution for host-wide eBPF-based profiling. It uses the [OpenTelemetry eBPF Profiler][1] and exports profile data to Datadog through OTLP HTTP.
 
-### Deployment with DDOT or as a standalone Collector
+### Deployment with the Datadog Agent or as a standalone Collector
 
 The Full-Host Profiler is supported in two ways:
 
 - **With the Datadog Agent, including with the Agent's Collector**: The Full-Host Profiler runs as a sidecar in the Datadog Agent DaemonSet, deployed with the Datadog Helm chart or the Datadog Operator. It infers its configuration from the Agent, and the Agent enriches profiles with Datadog infrastructure metadata.
 - **Standalone**: The Full-Host Profiler runs as its own OpenTelemetry Collector DaemonSet, deployed with the OpenTelemetry Helm chart or the OpenTelemetry Operator, and sends profiles directly to Datadog. No Datadog Agent or DDOT Collector is required.
 
-In both cases, the Full-Host Profiler runs in its own profiling-focused container rather than inside the DDOT Collector. Host-wide eBPF profiling requires elevated host access, such as `hostPID: true`, host kernel mounts, and eBPF-related Linux capabilities. Keeping the profiler separate avoids granting that access to a larger general-purpose Collector distribution, and reduces the amount of code running with host-level privileges.
+In both cases, the Full-Host Profiler runs in its own profiling-focused container rather than inside the Agent's Collector or the DDOT Collector. Host-wide eBPF profiling requires elevated host access, such as `hostPID: true`, host kernel mounts, and eBPF-related Linux capabilities. Keeping the profiler separate avoids granting that access to a larger general-purpose Collector distribution, and reduces the amount of code running with host-level privileges.
 
 Running the profiler separately follows the upstream OpenTelemetry approach: the eBPF profiler is packaged as a dedicated distribution rather than being included directly in `otelcol-contrib`.
 
