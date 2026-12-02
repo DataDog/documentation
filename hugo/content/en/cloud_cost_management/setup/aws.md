@@ -246,13 +246,13 @@ Attach the new S3 policy to the Datadog integration role.
 
 {{% tab "AI Agent" %}}
 
-The **Set up with AI Agent** flow creates or imports a Cost and Usage Report and generates Terraform for you to review before applying. Datadog provides a setup prompt that you run in your own coding agent, such as Claude Code or Grok Build.
+The **Set up with AI Agent** flow creates or imports a Cost and Usage Report and generates Terraform for you to review before applying. Datadog provides a setup prompt that you run in your own coding agent, such as Claude Code or Cursor.
 
 ### Prerequisites
 
 - An AWS account already connected to Datadog through a role-based integration. Accounts that authenticate with an access key pair are not supported, because the report read policy must attach to an IAM role.
 - The **AWS Configurations Manage** permission.
-- A coding agent installed locally. Datadog provides instructions for Claude Code and Grok Build.
+- A coding agent installed locally. Datadog provides instructions for Claude Code and Cursor.
 
 ### Start the flow in Datadog
 
@@ -260,7 +260,7 @@ The **Set up with AI Agent** flow creates or imports a Cost and Usage Report and
 2. Select {{< ui >}}Set up with AI agent{{< /ui >}}. Datadog generates a managed API key and application key for the session.
 3. Start your agent:
     - **Claude Code**: Copy the generated command and run it in your terminal.
-    - **Grok Build**: Click {{< ui >}}Open in Grok Build{{< /ui >}} to download your credentials and open Grok Build with the prompt prefilled.
+    - **Cursor**: Click {{< ui >}}Open in Cursor{{< /ui >}} to download your credentials and open Cursor with the prompt prefilled.
 4. Leave the Datadog setup page open while the agent works. After Datadog detects your new configuration, the {{< ui >}}Waiting for agent{{< /ui >}} button changes to {{< ui >}}Setup complete{{< /ui >}}. Click it to finish.
 
 ### Complete the setup with the agent

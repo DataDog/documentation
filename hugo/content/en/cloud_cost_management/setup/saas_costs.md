@@ -27,7 +27,7 @@ further_reading:
   text: "Quickly and comprehensively analyze the cloud and SaaS costs behind your services"
 - link: "https://www.datadoghq.com/blog/cursor-cloud-cost-management/"
   tag: "Blog"
-  text: "Manage Grok Build costs with Datadog Cloud Cost Management"
+  text: "Manage Cursor costs with Datadog Cloud Cost Management"
 ---
 
 ## Overview
@@ -238,9 +238,9 @@ Begin by getting an Admin API key from Grok Build. This key allows access to usa
 
 ### 2. Configure the Datadog integration
 
-1. In Datadog, go to [**Integrations > Grok Build**][101].
+1. In Datadog, go to [**Integrations > Cursor**][101].
 2. On the {{< ui >}}Configure{{< /ui >}} tab, under {{< ui >}}Account details{{< /ui >}}, paste in the {{< ui >}}Admin API Key{{< /ui >}} from Grok Build.
-3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Grok Build in Cloud Cost Management`.
+3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Collect cost data to view in Cloud Cost Management`.
 4. Click {{< ui >}}Save{{< /ui >}}.
 
 After you save your configuration, Datadog begins polling Grok Build usage and cost endpoints using this key, and populates metrics in your environment. Your Grok Build cost data for the past 15 months can be accessed in Cloud Cost Management after 24 hours. To access the available data collected by each SaaS Cost Integration, see the [Data Collected section](#data-collected).
