@@ -304,6 +304,10 @@ For the DDOT Collector and the Agent's Collector, support depends on who maintai
 | **Community Supported** | Upstream OpenTelemetry components [included by default in the DDOT Collector][42] or the Agent's Collector. | Datadog tests them in each release and ships security fixes. The OpenTelemetry community handles behavior fixes upstream on a best-effort basis. | Helps you configure them. |
 | **Custom** | Components not included by default, such as ones you add to the DDOT Collector or [the Agent's Collector][43]. | Limited. Datadog provides setup documentation as a starting point. | Provides basic troubleshooting only. For more help, contact the [OpenTelemetry community][45] or the component maintainers. |
 
+### Profiler
+
+- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort, outside standard support SLAs.
+
 <!-- Only the upstream OpenTelemetry Collector has platform limits to list. Remove the condition if you add one for another destination. -->
 {% if equals($otel_destination, "upstream_otel_collector") %}
 
@@ -376,3 +380,4 @@ Follow these practices when using Datadog with OpenTelemetry:
 [58]: /opentelemetry/instrument/ddot_sdks/api_support/
 [59]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=rust&platform=traces
 [60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
+[61]: /profiler/enabling/full_host/
