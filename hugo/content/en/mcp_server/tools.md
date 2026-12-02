@@ -203,7 +203,7 @@ Lists available metrics, with options for filtering and metadata.
 - Find metrics tagged with `service:api`.
 
 ### `search_datadog_entities`
-*Toolset: **core***\
+*Toolsets: **core**, **idp***\
 *Permissions Required: `Service Catalog Read`*\
 Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
 
