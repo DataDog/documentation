@@ -45,7 +45,7 @@ For each of those settings, choose the option that best aligns with your logging
 
 **In-memory buffers** prioritize throughput over durability. They can handle significant bandwidth, but memory buffers do not persist between Worker restarts.
 
-Use an in-memory buffer if you want to prevent backpressure from propagating, and it's acceptable that logs in the buffer may be lost on restart.
+Use an in-memory buffer if you want to prevent backpressure from propagating and can accept losing buffered logs on restart.
 
 **Disk buffers** prioritize durability over throughput. Disk buffers write to the page cache first, then flush to disk if the destination doesn't send the data immediately. Disk buffers wait at most 500 ms before calling fsync and flushing a data file to disk. A disk buffer flushes more frequently if a data file fills up to its maximum 128 MB size before the 500 ms has elapsed since the last flush. Disk buffers are ordered, meaning events are sent downstream in the order they were written to the buffer (first in, first out).
 
@@ -76,7 +76,7 @@ When the Worker receives a `SIGTERM` signal, it stops accepting new events and a
 1. The Worker reports that it is not ready, so it stops receiving new traffic.
 1. Sources stop accepting new connections. In-flight requests are completed.
 1. Processors finish processing their events.
-1. Destinations flush their buffers to the destination.
+1. Destinations flush their buffered events downstream.
 1. The Worker exits.
 
 The Worker has an internal graceful shutdown time limit, which you can configure with the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable. The default is 60 seconds. Components that have not finished draining by the deadline are stopped. Events remaining in memory buffers may be lost, and events remaining in disk buffers stay on disk until the Worker restarts.
