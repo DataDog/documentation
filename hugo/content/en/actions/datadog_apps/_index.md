@@ -4,12 +4,21 @@ description: Build and deploy custom Apps locally using a code-based development
 aliases:
 - /internal_developer_portal/plugins/
 further_reading:
+- link: "https://www.datadoghq.com/blog/internal-applications-datadog-apps/"
+  tag: "Blog"
+  text: "Ship internal applications from your AI Agent with Datadog Apps"
+- link: "https://www.youtube.com/watch?v=HEDjpMyqkSE"
+  tag: "Video"
+  text: "Datadog Apps Demo"
 - link: "/actions/app_builder/"
   tag: "Documentation"
   text: "App Builder"
 - link: "/actions/app_builder/embedded_apps/"
   tag: "Documentation"
   text: "Embed App Builder Apps"
+- link: "/account_management/org_settings/custom_landing/#use-a-datadog-app-as-the-landing-page"
+  tag: "Documentation"
+  text: "Use an app as the landing page"
 - link: "/actions/app_builder/access_and_auth/"
   tag: "Documentation"
   text: "Access and Authentication"
@@ -19,9 +28,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-apps/"
   tag: "Blog"
   text: "Build the Datadog experience your team needs with Datadog Apps"
-- link: "https://www.youtube.com/watch?v=HEDjpMyqkSE"
-  tag: "Video"
-  text: "Datadog Apps Demo"
 ---
 
 ## Overview
