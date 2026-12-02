@@ -401,8 +401,8 @@ Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and C
 ### Create a schema change monitor
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Schema Change{{< /ui >}}][11].
-2. Under {{< ui >}}Choose data to monitor{{< /ui >}}, select the warehouse to watch.
-3. Optionally, enter a search to limit the changes that the monitor alerts on. See the [Filter schema changes](#filter-schema-changes) section.
+2. Under {{< ui >}}Warehouse{{< /ui >}}, select the warehouse to watch. Under {{< ui >}}Watch at{{< /ui >}}, select the schema, table, or column level.
+3. Optionally, enter a search to limit the changes that the monitor alerts on. Choose whether to watch all matching assets or only the assets you select. See [Filter schema changes](#filter-schema-changes).
 4. Configure notifications as described in [Configure monitor](#configure-monitor).
 
 A schema change monitor does not take a metric type or a detection method because it alerts on a structural change rather than on a measured value crossing a bound.
@@ -418,16 +418,17 @@ The schema change search accepts the following fields:
 | `table` | The name of the table. |
 | `column` | The name of the column. |
 | `change_type` | The kind of change: `added`, `removed`, `renamed`, or `type_changed`. |
-| `entity_type` | The kind of object that changed: `database`, `database_schema`, `database_table`, or `database_column`. |
 
-Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. Searches with invalid syntax, unsupported fields, or text without a field name match no changes, so the monitor doesn't alert. To match by name, use the `table` or `column` field.
+The available fields depend on the selected level. For example, `column` is available at the column level, and `table` is available at the table and column levels. Select the level under {{< ui >}}Watch at{{< /ui >}} rather than filtering by `entity_type`.
+
+Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. Use `*` to match names, for example `table:orders*`. Invalid syntax, unsupported fields, or text without a field name can prevent the monitor from matching changes.
 
 To alert on a single kind of change, filter on `change_type`. For example:
 
 | Goal | Search |
 |---|---|
 | Alert only when an object is removed | `change_type:removed` |
-| Alert on removed columns, including the columns of a dropped table | `change_type:removed AND entity_type:database_column` |
+| Alert on changes to tables whose names start with `orders` | `table:orders*` |
 | Alert on every change except additions | `-change_type:added` |
 
 ### Browse detected schema changes
