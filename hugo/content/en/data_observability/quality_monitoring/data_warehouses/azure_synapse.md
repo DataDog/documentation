@@ -81,7 +81,7 @@ Workspaces that only allow private endpoints are not supported.
    - `<WORKSPACE_NAME>/<POOL_NAME>`: Matches one dedicated SQL pool.
 6. Click {{< ui >}}Save{{< /ui >}}.
 
-To check the setup, click {{< ui >}}Test{{< /ui >}} on the Azure Synapse account card in the [Data Observability Catalog][4]. If your pool filters list several workspaces or pools, choose one in {{< ui >}}Pools to test{{< /ui >}}, or test all allowed pools. The test checks each pool that is online. It skips paused pools and lists them in a note on the result.
+To check the setup, click {{< ui >}}Test{{< /ui >}} on the Azure Synapse account card in the [Data Observability Catalog][4]. If your pool filters list several workspaces or pools, choose one in {{< ui >}}Pools to test{{< /ui >}}, or choose {{< ui >}}All allowed pools{{< /ui >}}. The test checks each pool that is online. It skips paused pools and lists them in a note on the result.
 
 ## What Datadog collects
 
@@ -118,13 +118,6 @@ If tables are missing or the connection test fails, verify the following:
 | A serverless endpoint isn't supported | The host ends in `-ondemand.sql.azuresynapse.net`, which is the serverless SQL pool. Only dedicated SQL pools are supported. |
 | Invalid credentials | The client ID, tenant ID, or client secret in the Datadog Azure integration is wrong, or the secret has expired. Update the app registration in the [Datadog Azure integration][1]. |
 | A pool is never discovered | The app registration doesn't have the Reader role on the subscription or workspace, or the pool doesn't match your pool filters. |
-
-## Migrate from Metaplane
-
-If you monitored Azure Synapse with Metaplane, Metaplane connected with a SQL login. Datadog connects with the Datadog Azure integration's app registration instead. To migrate:
-
-1. Create a database user for the app registration in each pool, as described in [Create a database user in each pool](#step-2-create-a-database-user-in-each-pool).
-2. After Datadog collects your tables, you can drop the Metaplane SQL login and its database users.
 
 ## Limitations
 
