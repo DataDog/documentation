@@ -187,7 +187,8 @@ point the frontmatter at them, and update each row.
 - [Continuous Profiler][23]
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Enable profiling in the DDOT SDK and configure it to send profiles to the Datadog Agent." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the DDOT Collector. The Datadog Agent transports the profiles to Datadog." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the upstream OpenTelemetry Collector. The Datadog Agent transports the profiles to Datadog." %}With Agent{% /tooltip %}{% /if %}
 ---
 - [Data Observability: Jobs Monitoring][24] (DJM)
 -
@@ -240,7 +241,7 @@ DDOT SDKs export traces, metrics, and logs over standard OTLP. These signals don
 Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marked **With Agent** need it:
 
 - **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration and transports add-on data, such as Live Debugger snapshots. The Datadog Agent collects no core OpenTelemetry telemetry and doesn't change how your OTLP telemetry flows.
-- **Continuous Profiler**: Enable profiling in the DDOT SDK and send profiles to the Datadog Agent. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
+- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
 - **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
 - **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
