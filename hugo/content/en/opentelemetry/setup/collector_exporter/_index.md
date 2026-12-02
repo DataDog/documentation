@@ -63,21 +63,18 @@ You need:
 
 For supported Datadog features, see [Feature Compatibility][7] for the upstream OpenTelemetry SDK and upstream OpenTelemetry Collector.
 
-### Serverless and task-based runtimes
+The configuration on this page doesn't support serverless or task-based container runtimes such as ECS Fargate, EKS Fargate, or AWS Lambda.
 
-The configuration on this page sets `host.name`, so Datadog bills each task or function as a host. It doesn't support serverless or task-based container runtimes such as ECS Fargate, EKS Fargate, or AWS Lambda. Instead:
+{{% collapse-content title="Options for ECS Fargate, EKS Fargate, and AWS Lambda" level="h4" id="serverless-and-task-based-runtimes" %}}
 
-- **ECS Fargate**: Use the [Agent's Collector on ECS Fargate][15], or adapt this configuration with the following steps.
+This configuration sets `host.name`, so Datadog would bill each task or function as a host. Use these options instead:
+
+- **ECS Fargate**: Use the [Agent's Collector on ECS Fargate][15]. To run the upstream Collector as a sidecar in your ECS task instead, start from the **Docker** configuration and make these changes:
+  - Set the resource detection processor's detectors to `[env, ecs]`. The `ecs` detector sets `aws.ecs.task.arn` and `aws.ecs.launchtype`, which Datadog uses to identify the task.
+  - Remove the `host_metrics` receiver from the `receivers` section and the metrics pipeline. ECS Fargate doesn't support host volumes, and host metrics add the task to the Infrastructure Host List.
+  - Don't set `host.name` in `OTEL_RESOURCE_ATTRIBUTES`.
 - **EKS Fargate**: Use the [Agent's Collector on EKS Fargate][16]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
 - **AWS Lambda and other serverless platforms**: Send data directly to the [OTLP intake][17].
-
-{{% collapse-content title="Adapt this configuration for ECS Fargate" level="h4" %}}
-
-To run the upstream Collector as a sidecar in your ECS task, start from the **Docker** configuration and make these changes:
-
-- Set the resource detection processor's detectors to `[env, ecs]`. The `ecs` detector sets `aws.ecs.task.arn` and `aws.ecs.launchtype`, which Datadog uses to identify the task.
-- Remove the `host_metrics` receiver from the `receivers` section and the metrics pipeline. ECS Fargate doesn't support host volumes, and host metrics add the task to the Infrastructure Host List.
-- Don't set `host.name` in `OTEL_RESOURCE_ATTRIBUTES`.
 
 {{% /collapse-content %}}
 
