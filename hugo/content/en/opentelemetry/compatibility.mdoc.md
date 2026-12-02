@@ -1,6 +1,7 @@
 ---
 title: Datadog and OpenTelemetry Compatibility
 disable_sidebar: false
+filter_style: dropdown
 content_filters:
   - trait_id: otel_sdk
     option_group_id: otel_compatibility_sdk_options
