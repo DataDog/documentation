@@ -441,7 +441,7 @@ const seen = OpenFeature.getClient().getStringValue('notification-copy', 'contro
 Both options default to `true` and apply only to the provider that you create with them, including through the shared hooks from `createDatadogExposureLoggingHook`, `createDatadogEvaluationLoggingHook`, and `createDatadogRumTrackingHook`. They can only narrow the other tracking options, and never turn tracking back on. Neither option changes flag values or assignment.
 
 - `recordExposures: false` differs from `trackExposures: false`. With `trackExposures: false`, the provider keeps recording exposures and stops only sending them to Datadog.
-- Each provider fetches its own assignments. Pass the same evaluation context to both providers so that they return the same variant.
+- Each provider fetches its own assignments. Pass the same evaluation context to both providers so that they return the same variant. If assignments change between the two fetches, the providers can return different variants.
 - Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default provider, the subject is missing from the results. Use the second provider only for evaluations that come before an evaluation that records the exposure.
 
 ## Control flag evaluation telemetry and experiment participation

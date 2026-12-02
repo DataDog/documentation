@@ -439,7 +439,7 @@ val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", default
 Both options default to `true` and apply only to the client that you build with them. They can only narrow the global `trackExposures()`, `trackEvaluations()`, and `rumIntegrationEnabled()` settings, and never turn tracking back on. Neither option changes flag values or assignment.
 
 - The example uses `FlagsClient` directly because the OpenFeature Kotlin SDK uses a single global provider. See [Direct FlagsClient integration](#direct-flagsclient-integration-advanced).
-- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant.
+- Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant. If assignments change between the two fetches, the clients can return different variants.
 - Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
 
 ## Advanced configuration
