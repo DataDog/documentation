@@ -84,7 +84,7 @@ The recommended setup's `span_metrics` connector uses host attributes as dimensi
 
 The recommended configurations set `host.name`, so they don't support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate as written:
 
-- **ECS Fargate**: Use the [Agent's Collector][16], or adapt the upstream Collector configuration as described in the [setup prerequisites][25].
+- **ECS Fargate**: Use the [Agent's Collector][16], or [adapt the upstream Collector configuration][25].
 - **EKS Fargate**: Use the [Agent's Collector][17]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
 - **AWS Lambda and other serverless platforms**: See [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
 
@@ -619,4 +619,4 @@ processors:
 [21]: /opentelemetry/setup/collector_exporter/
 [22]: /opentelemetry/setup/otlp_ingest/
 [24]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
-[25]: /opentelemetry/setup/collector_exporter/#prerequisites
+[25]: /opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes
