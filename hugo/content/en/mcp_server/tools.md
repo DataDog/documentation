@@ -1305,7 +1305,9 @@ Retrieves full details of a specific Data Observability recommendation by ID, in
 
 ## Data Streams Monitoring
 
-Tools for [Data Streams Monitoring][151], including Kafka topic, broker, and client configuration, Schema Registry schemas, message reads, and topic creation, updates, and deletion.
+Tools for [Data Streams Monitoring][151], including inspecting Kafka topic, broker, and client configurations; browsing Schema Registry schemas; reading messages; and creating, updating, and deleting topics.
+
+To use these tools, set up [Kafka Console](/data_streams/kafka/setup/). The `read_kafka_messages`, `create_kafka_topic`, `update_kafka_topic_config`, and `delete_kafka_topic` tools run actions on your Kafka cluster through the Datadog Agent. To use them, follow the steps in [Enable Kafka actions](/data_streams/kafka/setup/#enable-kafka-actions).
 
 ### `list_kafka_topic_configs`
 *Toolset: **data-streams***\
@@ -1337,7 +1339,7 @@ Returns Kafka client (producer and consumer) configurations for a cluster, inclu
 ### `list_all_kafka_schemas`
 *Toolset: **data-streams***\
 *Permissions Required: `APM Read`*\
-Lists all subjects for a cluster's schema registry. Use this when you don't know which subject name to inspect.
+Lists all subjects for a cluster's Schema Registry. Use this when you don't know which subject name to inspect.
 
 - List all Schema Registry subjects.
 - What schemas are registered for the orders topic?
@@ -1354,7 +1356,7 @@ Returns all schema versions for a single Schema Registry subject (schema body, I
 ### `read_kafka_messages`
 *Toolset: **data-streams***\
 *Permissions Required: `APM Read` and `Data Streams Monitoring Capture Messages`*\
-Reads messages from a Kafka cluster and topic, optionally from a single partition, through the Datadog Agent. The tool dispatches a Remote Config action and waits for the Agent's response. This tool is rate-limited to 10 calls per minute per user, and is useful for inspecting message payloads when investigating poison messages or stuck consumer offsets.
+Reads messages from a Kafka cluster and topic, optionally from a single partition, through the Datadog Agent. The tool sends the request to the Agent through Remote Configuration and waits for the response. This tool is rate-limited to 10 calls per minute per user. Use this to inspect message payloads when investigating poison messages or stuck consumer offsets.
 
 - What are the last messages on topic `checkout-orders`?
 - Show me the most recent payloads produced to the orders Kafka topic.
@@ -1363,7 +1365,7 @@ Reads messages from a Kafka cluster and topic, optionally from a single partitio
 ### `create_kafka_topic`
 *Toolset: **data-streams***\
 *Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Create Topic`*\
-Creates a Kafka topic on a cluster through the Datadog Agent, with a number of partitions, a replication factor, and optional topic-level settings such as retention and cleanup policy. Settings you don't specify use the broker defaults. The tool summarizes the request and requires explicit confirmation before it creates the topic. Requires Datadog Agent 7.78 or later.
+Creates a Kafka topic on a cluster through the Datadog Agent, with the partition count, replication factor, and optional topic-level settings that you specify, such as retention and cleanup policy. Settings you don't specify use the broker defaults. The tool summarizes the request and requires explicit confirmation before it creates the topic. Requires Datadog Agent 7.78 or later.
 
 - Create a topic named `orders-v2` on the payments cluster with 6 partitions and replication factor 3.
 - Create a compacted topic `user-profiles` with 7-day retention.
@@ -1371,7 +1373,7 @@ Creates a Kafka topic on a cluster through the Datadog Agent, with a number of p
 ### `update_kafka_topic_config`
 *Toolset: **data-streams***\
 *Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Configure Topic`*\
-Changes topic-level settings on an existing Kafka topic through the Datadog Agent, such as `retention.ms`, `cleanup.policy`, and `max.message.bytes`. Only the settings you specify change; all others keep their current values. Lowering retention or changing the cleanup policy can delete messages. The tool requires explicit confirmation before it applies the change. Requires Datadog Agent 7.84 or later.
+Changes topic-level settings on an existing Kafka topic through the Datadog Agent, such as `retention.ms`, `cleanup.policy`, and `max.message.bytes`. Settings you don't specify keep their current values. Lowering retention or changing the cleanup policy can delete messages. The tool requires explicit confirmation before it applies the change. Requires Datadog Agent 7.84 or later.
 
 - Set the retention on `checkout-orders` to 7 days.
 - Change the cleanup policy of `user-profiles` to `compact`.
