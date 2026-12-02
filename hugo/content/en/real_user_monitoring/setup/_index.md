@@ -22,7 +22,7 @@ further_reading:
 
 ## Overview
 
-Real User Monitoring (RUM) collects data about how real users experience your web and mobile applications. Set up RUM in three steps: create an application, install the Datadog SDK, and enable the RUM module to start collecting data.
+Real User Monitoring (RUM) collects data about how real users experience your web and mobile applications. Set up RUM in three steps: create an application, install and initialize the Datadog SDK, and enable the RUM module to start collecting data.
 
 ## Setup steps
 
@@ -32,8 +32,8 @@ Real User Monitoring (RUM) collects data about how real users experience your we
     Create a RUM application in Datadog to generate the application ID and client token your SDK uses to send data.
     {{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/setup/install/" >}}
-    <h3>2. Install the Datadog SDK</h3>
-    Add and initialize the Datadog SDK for your platform.
+    <h3>2. Install and initialize the Datadog SDK</h3>
+    Add the Datadog SDK to your application and initialize it.
     {{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/setup/enable_rum/" >}}
     <h3>3. Enable the Datadog RUM Module</h3>
@@ -59,9 +59,9 @@ Select an application type to start collecting RUM data:
   {{< image-card href="/real_user_monitoring/setup/install/?platform=maui" src="integrations_logos/maui_large.svg" alt=".NET MAUI" title=".NET MAUI" >}}
 {{< /card-grid >}}
 
-The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, tvOS, watchOS, and visionOS.
+## Capabilities and platform support
 
-### Capabilities and platform support
+The Android SDK supports the Android ecosystem, including Android TV, Android Automotive OS, and Amazon Fire OS. The iOS SDK supports the Apple ecosystem, including iOS, iPadOS, tvOS, watchOS, and visionOS.
 
 **Note**: The Datadog Flutter SDK is not supported for macOS, Windows, or Linux.
 
@@ -76,7 +76,7 @@ The following table shows which RUM capabilities are supported on each platform:
 | Error tracking and source mapping | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |
 | Crash tracking, symbolication, and deobfuscation | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |
 | Stop sessions (kiosk monitoring) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  | {{< X >}} | {{< X >}} |  |
-| Track events in web views |  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |  |  |  |  | **Apple ecosystem**: Not available on tvOS or watchOS. |
+| Track events in web views |  | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  |  |  |  |  | - **Apple ecosystem**: Not available on tvOS or watchOS.<br> - **Browser**: Install the Browser SDK on the web pages that your mobile app displays in web views. |
 | Monitor platform-specific vitals | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  | {{< X >}} |  | {{< X >}} | {{< X >}} |  |
 | Global context and attribute tracking in logs | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |  | {{< X >}} |  | {{< X >}} | {{< X >}} | **Electron** attaches user and account attributes to renderer logs. Global context set in the main process applies to RUM events only. To add global context to logs, set it with the Browser Logs SDK in each renderer. |
 | Client-side tracing |  | {{< X >}} | {{< X >}} |  |  |  |  |  |  |  |  |  |
@@ -135,10 +135,6 @@ When [Browser Profiling][1] is enabled, the SDK also contacts a quota API to det
 | UK1  | `https://quota.browser-intake-uk1-datadoghq.com`         |
 
 If you use a [proxy][2] or have a [Content Security Policy (CSP)][3], allow these `quota.` domains as well. See the [Browser Profiling setup][1] page for details.
-
-## Next step
-
-Continue to [Create a RUM Application](/real_user_monitoring/setup/create_application/).
 
 ## Further reading
 

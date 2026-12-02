@@ -49,3 +49,7 @@ Select your SDK for platform-specific instructions on collecting frontend profil
 {% if equals($platform, "ios") %}
 {% partial file="sdk/collect_frontend_profiles/ios.mdoc.md" /%}
 {% /if %}
+
+## Next step
+
+Continue to [Track Feature Flags](/real_user_monitoring/enrich_rum_data/track_feature_flags/).
