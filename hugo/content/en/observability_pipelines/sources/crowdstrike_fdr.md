@@ -48,18 +48,22 @@ To use Observability Pipelines' CrowdStrike FDR source, you need an FDR feed tha
 To create the feed:
 
 1. In the CrowdStrike Falcon console, navigate to {{< ui >}}Support and resources{{< /ui >}} > {{< ui >}}Resources and tools{{< /ui >}} > {{< ui >}}Falcon data replicator{{< /ui >}}.
-1. Follow CrowdStrike's [Create an FDR feed][2] instructions.
-    1. For {{< ui >}}Storage{{< /ui >}}, choose {{< ui >}}CrowdStrike-hosted storage bucket{{< /ui >}}, then select the events to include in the feed.
-    1. On the {{< ui >}}Copy feed credentials{{< /ui >}} page, copy the values in the following table. You need them when you [set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
+1. Click {{< ui >}}Create feed{{< /ui >}}.
+1. Enter a feed name and select a feed status. You can turn the feed on later from the FDR feeds page.
+1. For {{< ui >}}Storage{{< /ui >}}, choose {{< ui >}}CrowdStrike-hosted storage bucket{{< /ui >}}, then select the events to include in the feed.
+1. Click {{< ui >}}Create feed{{< /ui >}}.
+1. On the {{< ui >}}Review{{< /ui >}} page, click {{< ui >}}Create feed{{< /ui >}}.
+1. On the {{< ui >}}Copy feed credentials{{< /ui >}} page, copy the values in the following table. You need them when you [set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
+    <div class="alert alert-warning">CrowdStrike shows the feed secret only once. Copy it before you close the page. To get a new secret, you must reset the feed credentials.</div>
 
-       <div class="alert alert-warning">CrowdStrike shows the feed secret only once. Copy it before you close the page. To get a new secret, you must reset the feed credentials.</div>
+    | CrowdStrike value | Observability Pipelines setting                | Default secret identifier                      |
+    |-------------------|------------------------------------------------|------------------------------------------------|
+    | Notifications URL | {{< ui >}}SQS Queue URL Key{{< /ui >}}         | `SOURCE_CROWDSTRIKE_FDR_SQS_URL`               |
+    | Client ID         | {{< ui >}}AWS Access Key ID Key{{< /ui >}}     | `SOURCE_CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID`     |
+    | Secret            | {{< ui >}}AWS Secret Access Key Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY` |
+    | Storage region    | {{< ui >}}AWS Region{{< /ui >}}                | Not applicable. Select the region in the UI.   |
 
-       | CrowdStrike value | Observability Pipelines setting                | Default secret identifier                      |
-       |-------------------|------------------------------------------------|------------------------------------------------|
-       | Notifications URL | {{< ui >}}SQS Queue URL Key{{< /ui >}}         | `SOURCE_CROWDSTRIKE_FDR_SQS_URL`               |
-       | Client ID         | {{< ui >}}AWS Access Key ID Key{{< /ui >}}     | `SOURCE_CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID`     |
-       | Secret            | {{< ui >}}AWS Secret Access Key Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY` |
-       | Storage region    | {{< ui >}}AWS Region{{< /ui >}}                | Not applicable. Select the region in the UI.   |
+See CrowdStrike's [Create an FDR feed][2] for more information.
 
 ## Set up the CrowdStrike FDR source in Observability Pipelines
 
