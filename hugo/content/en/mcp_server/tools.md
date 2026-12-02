@@ -3458,10 +3458,10 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 
 ### `get_signals_for_scope`
 *Toolset: **signals***\
-*Permissions Required: `events_read`, `timeseries_query`, and `monitors_read`*\
+*Permissions Required: `Events Read`, `Timeseries Query`, and `Monitors Read`*\
 Retrieves Watchdog stories and monitor alert histories for one service. Results cover only the requested scope, not upstream or downstream services. Specify `service`; optionally filter by `env` and additional `tags`.
 
-Availability is restricted to enabled organizations and sites. Adding `signals` to the `toolsets` parameter does not grant access.
+The `signals` toolset is generally available on the US1 site.
 
 - Show Watchdog stories and monitor alert histories for the checkout service in prod over the last hour.
 - Investigate the payments service from 09:00 to 10:00 UTC today, filtered by `team:payments`.
