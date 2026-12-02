@@ -29,7 +29,7 @@ title: タグの使用
 
 複数のタグのいずれかに一致するイベントを検索するには、各タグを OR で区切ってください: `tags:(service:coffee-house OR host:coffeehouseprod)`。複数のタグすべてに一致するイベントを検索するには、各タグを AND で区切ってください: `tags:(service:coffee-house AND host:coffeehouseprod)`。
 
-## ダッシュボード {#dashboards}
+## Dashboards {#dashboards}
 
 {{< tabs >}}
 {{% tab "割り当て" %}}
@@ -40,8 +40,8 @@ title: タグの使用
 
 ブールフィルターを使用した高度なタグ値のフィルタリングも利用可能です。以下のブール構文がサポートされています。
 
-* `NOT`, `!`
-* `AND`, `,`
+* `NOT`、`!`
+* `AND`、`,`
 * `OR`
 * `key IN (tag_value1, tag_value2,...)`
 * `key NOT IN (tag_value1, tag_value2,...)`
@@ -95,7 +95,7 @@ title: タグの使用
 [ホストマップ][4]、[インフラストラクチャーリスト][5]、[Containers][6]、および[プロセス][7]をフィルタリングするには、ページ上部の {{< ui >}}Filter by{{< /ui >}} テキストボックスにタグを入力します。ホストと Containers は、{{< ui >}}Group by{{< /ui >}} テキストボックスを使用してタグキーでグループ化できます。グループボックスに `service` と入力すると、各サービスがグループ見出しとして表示されます。
 
 {{< tabs >}}
-{{% tab "ホストマップ" %}}
+{{% tab "Host Map (ホストマップ)" %}}
 
 このセクションでは、タグを使用してホストをフィルタリングまたはグループ化します。
 
@@ -106,7 +106,7 @@ title: タグの使用
 {{< img src="tagging/using_tags/containermaptags.png" alt="Container Map タグ" style="width:80%;">}}
 {{% /tab %}}
 
-{{% tab "インフラストラクチャーリスト" %}}
+{{% tab "Infrastructure List (インフラストラクチャーリスト)" %}}
 
 以下は、Infrastructure List ページのテキストボックスによるフィルタリングおよびグループ化です。
 
@@ -406,7 +406,7 @@ SLO タグは、SLO の基礎となるメトリクスまたはモニターで使
 [20]: /ja/api/v1/hosts/
 [21]: /ja/api/v1/aws-integration/
 [22]: /ja/api/v1/gcp-integration/
-[23]: /ja/api/v1/metrics/#query-timeseries-points
+[23]: /ja/api/latest/metrics/#query-timeseries-points
 [24]: /ja/api/v1/monitors/#get-all-monitor-details
 [25]: /ja/api/v1/monitors/#mute-a-monitor
 [26]: /ja/api/v1/dashboards/#create-a-new-dashboard

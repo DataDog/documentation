@@ -63,6 +63,7 @@ To create a Restricted Dataset:
 - Custom metrics
     - **Note:** Standard metrics are not supported.
 - Error Tracking issues
+- Event Management
 - Logs
 - RUM sessions
 - Security signals (Cloud SIEM and Workload Protection signals )
