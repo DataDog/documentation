@@ -398,7 +398,7 @@ Schema changes are detected for Snowflake, BigQuery, Databricks, Redshift, and C
 
 1. Navigate to [{{< ui >}}Monitors{{< /ui >}} > {{< ui >}}New Monitor{{< /ui >}} > {{< ui >}}Schema Change{{< /ui >}}][11].
 2. Under {{< ui >}}Warehouse{{< /ui >}}, select the warehouse to watch. Under {{< ui >}}Watch at{{< /ui >}}, select the schema, table, or column level.
-3. Optionally, enter a search to limit the changes that the monitor alerts on. Choose whether to watch all matching assets or only the assets you select. See [Filter schema changes](#filter-schema-changes).
+3. Optionally, enter a search to limit the changes that the monitor alerts on. Choose whether to watch all matching assets or only the assets you select. See the [Filter schema changes](#filter-schema-changes) section.
 4. Configure notifications as described in [Configure monitor](#configure-monitor).
 
 A schema change monitor does not take a metric type or a detection method because it alerts on a structural change rather than on a measured value crossing a bound.
@@ -415,7 +415,7 @@ The schema change search accepts the following fields:
 | `column` | The name of the column. |
 | `change_type` | The kind of change: `added`, `removed`, `renamed`, or `type_changed`. |
 
-The available fields depend on the selected level. For example, `column` is available at the column level, and `table` is available at the table and column levels. Select the level under {{< ui >}}Watch at{{< /ui >}} rather than filtering by `entity_type`.
+The available fields depend on the selected level. For example, `column` is available at the column level, and `table` is available at the table and column levels. To choose the level of change to watch, use the {{< ui >}}Watch at{{< /ui >}} setting.
 
 Combine fields with `AND` or `OR`, and prefix a term with `-` to exclude changes that match it. Use `*` to match names, for example `table:orders*`. Invalid syntax, unsupported fields, or text without a field name can prevent the monitor from matching changes.
 
@@ -526,7 +526,7 @@ The preview graph shows the durations of recent completed runs for the selected 
 - **Runs in progress**: The monitor can evaluate a run after the job platform reports that it has started. It compares the elapsed time against the threshold or learned bound. If an alert fires during a run, the monitor's status page shows how long the run has been in progress. The following jobs can be evaluated while they run:
     - Airflow DAGs and non-deferrable tasks
     - AWS Glue jobs
-    - dbt Cloud jobs, if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See [Configure webhooks][21].
+    - dbt Cloud jobs, if the dbt Cloud webhook sends the {{< ui >}}Run started{{< /ui >}} event. See the [Configure webhooks][21] section of the dbt page.
     - dbt Core jobs that send OpenLineage events
     - Custom OpenLineage jobs that send a `START` event when each run begins
 - **Completed runs**: The monitor evaluates the final duration when a run finishes. This includes deferrable Airflow tasks, Azure Data Factory pipelines, Databricks jobs, dbt Cloud models and tests, and Spark batch jobs. dbt Cloud jobs without a {{< ui >}}Run started{{< /ui >}} event are evaluated at completion if the webhook sends the {{< ui >}}Run completed{{< /ui >}} event.
