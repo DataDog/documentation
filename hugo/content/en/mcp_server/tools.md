@@ -2121,6 +2121,19 @@ Follows one GPU kernel of a training or inference workload over time, through th
 - Has this attention kernel gotten slower over the past day?
 - Show me the p99 duration of this kernel over time.
 
+## IDP
+
+Tools for discovering the entity kinds in Datadog's Catalog and the attributes and relationships each kind supports.
+
+### `get_datadog_entity_schema`
+*Toolset: **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Lists the entity kinds in Datadog's Catalog that you can search, or describes one kind's attributes, relationships, and supported filters. Use it before `search_datadog_entities` to find the exact field and relationship names to query.
+
+- What kinds of entities can I search in the catalog?
+- What attributes and relationships does the service kind have?
+- Which fields can I filter on for the team kind?
+
 ## Investigations
 
 Tools for triggering, searching, and steering [Bits Investigation][76] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][111] scopes that triage and investigate alerts automatically.
