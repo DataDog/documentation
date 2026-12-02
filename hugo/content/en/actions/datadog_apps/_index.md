@@ -31,13 +31,13 @@ further_reading:
 
 With Apps, you build applications as code with React and TypeScript (or JavaScript). You can build an app in App Builder with Bits AI, or locally with your standard development workflow. You can embed published apps in other Datadog products, such as [dashboards and the Internal Developer Portal][3].
 
-Apps use the same [permissions model][1] as [App Builder apps][2]. However, you can't edit these apps in the Classic drag-and-drop editor or convert them to Classic apps. To change an app, prompt Bits Code again or edit the code in your repository.
+Apps use the same [permissions model][1] as [App Builder apps][2].
 
 Choose Apps when you need:
 
 - **Team collaboration**: Multiple engineers contributing to the same app, with code review and version history through your existing source control.
 - **Source control and CI/CD**: Store your app in GitHub and deploy automatically on merge.
-- **AI-assisted development**: Prompt Bits AI in App Builder, or use your preferred local tooling (such as Cursor, GitHub Copilot, or Claude) to generate and refine code.
+- **AI-assisted development**: Prompt Bits Code in App Builder, or use your preferred local tooling (such as Cursor, GitHub Copilot, or Claude) to generate and refine code.
 - **Custom cloud providers and APIs**: Integrate with services beyond the [Action Catalog][4] using your own backend code.
 - **Complex UI and logic**: Full React and TypeScript control over components, state, and rendering.
 
@@ -57,7 +57,7 @@ All three workflows produce the same kind of app. After you upload or publish an
 
 ## Publish and manage your apps
 
-After you upload an app, it appears in your [App list][8]. From the App list, you can:
+After you upload an app or merge a Bits Code pull request, the app appears in your [App list][8]. From the App list, you can:
 
 - [Publish your app][9]
 - [Edit the app name and description][9]
