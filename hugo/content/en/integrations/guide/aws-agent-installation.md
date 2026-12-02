@@ -124,12 +124,15 @@ Datadog marks any function that doesn't meet these conditions as ineligible in t
 ### Amazon EKS clusters
 
 - **AWS partition**: The cluster must be in the commercial `aws` partition. Clusters in AWS GovCloud or the AWS China partitions are not supported.
+- **Kubernetes version**: The cluster must run Amazon EKS Kubernetes 1.27 or later.
 - **AWS Marketplace access**: The AWS account must be able to accept the agreement for the Datadog Operator EKS add-on. The CloudFormation setup handles this one-time, account-level agreement.
-- **Supported add-on version**: Datadog Operator EKS add-on version 0.1.31 or later must be available for the cluster's AWS region and Kubernetes version.
+- **Supported add-on version**: Datadog Operator EKS add-on version `v0.1.31-eksbuild.1` or later must be available for the cluster's AWS Region, Kubernetes version, and EKS platform version.
 - **Existing Datadog Operator add-on**: The cluster must not have a `datadog_operator` add-on that Datadog did not install.
 - **Existing AWS Secrets Store CSI Driver Provider add-on**: If the `aws-secrets-store-csi-driver-provider` add-on is already installed, its configuration must set `secrets-store-csi-driver.syncSecret.enabled` to `true`. Datadog doesn't modify the configuration of an existing add-on.
 - **Existing Pod Identity association**: The `datadog-agent/datadog-ascp-sync` service account must not have an existing Pod Identity association unless it matches an association Datadog previously created.
 - **Supported clusters**: The cluster must be in the `ACTIVE` state, all workloads must run on Amazon EC2-backed nodes, and at least one node must run Linux. Other EC2 nodes can run Linux or Windows. Clusters with EKS Fargate profiles are not supported.
+
+Datadog marks clusters that run Kubernetes versions earlier than 1.27 as ineligible in the rule preview.
 
 ## Required AWS permissions
 
@@ -180,6 +183,7 @@ Datadog uses the following permissions for EKS instrumentation:
 | Permission | Why Datadog needs it |
 |---|---|
 | `eks:DescribeCluster`, `eks:ListFargateProfiles` | Read the selected cluster's status and exclude clusters with Fargate profiles |
+| `eks:DescribeAddonVersions` | Select a Datadog Operator add-on version that supports the cluster's Kubernetes and EKS platform versions |
 | `eks:CreateAddon`, `eks:DescribeAddon`, `eks:UpdateAddon`, `eks:DescribeUpdate`, `eks:DeleteAddon`, `eks:TagResource` | Install and manage the Datadog Operator, AWS Secrets Store CSI Driver Provider, and EKS Pod Identity Agent add-ons |
 | `eks:CreatePodIdentityAssociation`, `eks:DescribePodIdentityAssociation`, `eks:ListPodIdentityAssociations`, `eks:DeletePodIdentityAssociation` | Give the credential synchronization service account access to its scoped IAM role |
 | `secretsmanager:DescribeSecret`, `secretsmanager:CreateSecret`, `secretsmanager:TagResource`, `secretsmanager:DeleteSecret` | Create the cluster-specific API key and Service Access Token secrets, reuse existing ones that Datadog created, and delete Datadog-owned copies during uninstall |
