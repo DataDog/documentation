@@ -100,10 +100,6 @@ Datadog collects the following metrics for each table:
 
 Row count and size require the `VIEW DATABASE STATE` permission. Views and external tables have no row count or size.
 
-## Create data quality monitors
-
-Data quality monitors on Azure Synapse tables, including custom SQL and column-level monitors, are not yet available for this Preview. Contact your Datadog representative for updates.
-
 ## Troubleshooting
 
 If tables are missing or the connection test fails, verify the following:
@@ -124,7 +120,6 @@ If tables are missing or the connection test fails, verify the following:
 - Only dedicated SQL pools are supported. Serverless SQL pools, Spark pools, and Data Explorer pools are not supported.
 - Workspaces that only allow private endpoints are not supported.
 - Datadog never resumes a paused pool, so paused pools are not collected until you resume them.
-- Freshness requires a timestamp column; Datadog doesn't read table freshness from Synapse metadata.
 
 ## Further reading
 
