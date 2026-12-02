@@ -11,7 +11,7 @@ To get started, enable browser profiling in your RUM SDK configuration. After en
 #### Step 1 - Set up RUM
 
 {% alert %}
-Browser SDK version 6.12 or later is required.
+Browser SDK version 7.17 or later is *recommended* (version 6.12 or later is required).
 {% /alert %}
 
 To start collecting data, set up [RUM Browser Monitoring][2].
