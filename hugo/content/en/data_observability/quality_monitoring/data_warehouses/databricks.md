@@ -30,7 +30,14 @@ If your Databricks workspace restricts network access by IP, add the Datadog web
 
 1. Complete the installation instructions in the [Databricks integration documentation][2] using Datadog's integration tile. Take note of the service principal's application ID and save it somewhere safe, because it will be referenced later.
 
-   **Note**: Workspace Admin permissions are not required for Quality Monitoring. Each Databricks workspace supports one service principal for Data Observability, so you can't assign separate service principals to different monitor types in the same workspace.
+   When creating the service principal and OAuth secret for Quality Monitoring:
+
+   - **Workspace entitlements**: Grant **Workspace access** and **Databricks SQL access**. Workspace Admin permissions are **not** required for Quality Monitoring (and granting Workspace Admin exposes all catalogs in the workspace to the service principal).
+   - **OAuth secret scope**: Select the `all-apis` scope when generating the service principal's OAuth secret. The `all-apis` scope is required for Databricks API access (including running SQL statements) and does not grant workspace permissions on its own—effective access is still limited to the permissions granted to the service principal.
+   - **SQL Warehouse**: Grant `CAN USE` permission on a Pro or Serverless SQL Warehouse and enter its Warehouse ID.
+   - **Workspace Name**: Enter any display name for the workspace in Datadog; it does not need to match your Databricks workspace name.
+
+   **Note**: Each Databricks workspace supports one service principal for Data Observability, so you can't assign separate service principals to different monitor types in the same workspace.
 
 2. When configuring the integration, turn on the {{< ui >}}Data Observability{{< /ui >}} toggle.
 3. Click {{< ui >}}Save Databricks Workspace{{< /ui >}}.
@@ -39,16 +46,40 @@ If your Databricks workspace restricts network access by IP, add the Datadog web
 
 In Databricks, open the {{< ui >}}SQL Editor{{< /ui >}} to run the following commands. Use the service principal's application (client) ID, not its display name, wherever `<application_id>` appears.
 
-First, grant access to system schemas for lineage:
+First, grant read-only access to the `system` catalog (the user running these commands must have the `MANAGE` privilege on `CATALOG system`):
+
+{{< tabs >}}
+{{% tab "Full system catalog" %}}
+
 ```sql
 GRANT USE CATALOG ON CATALOG system TO `<application_id>`;
 GRANT USE SCHEMA ON CATALOG system TO `<application_id>`;
 GRANT SELECT ON CATALOG system TO `<application_id>`;
 ```
 
-These grants cover the whole `system` catalog, which includes the [query history system table][4] (`system.query.history`). Datadog reads query history from this table to build lineage between your tables and to give you visibility into the queries running against them. To read the query text in that table, the service principal also needs the group membership described in [Step 3](#step-3---grant-access-to-query-text).
+{{% /tab %}}
+{{% tab "Specific system tables" %}}
 
-Then, grant read-only access to the scope of data you want to monitor:
+If you prefer not to grant `SELECT` on the entire `system` catalog, grant access only to the schemas and tables Quality Monitoring reads:
+
+```sql
+GRANT USE CATALOG ON CATALOG system TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.information_schema TO `<application_id>`;
+GRANT SELECT ON SCHEMA system.information_schema TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.access TO `<application_id>`;
+GRANT SELECT ON TABLE system.access.column_lineage TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.query TO `<application_id>`;
+GRANT SELECT ON TABLE system.query.history TO `<application_id>`;
+```
+
+If you also use serverless job or cost features, grant `USE SCHEMA` on `system.billing` and `SELECT` on `system.billing.usage`.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Datadog reads `system.information_schema` to discover catalogs, schemas, tables, columns, and tags; `system.access.column_lineage` for Unity Catalog lineage; and the [query history system table][4] (`system.query.history`) for query visibility and query-based lineage. To read unmasked query text in `system.query.history`, the service principal also needs the group membership described in [Step 3](#step-3---grant-access-to-query-text).
+
+Then, grant read-only access to the scope of data you want to monitor (the user running these commands must have the `MANAGE` privilege on the target catalog(s)). Datadog syncs only the catalogs and tables that the service principal has access to in Unity Catalog:
 
 {{< tabs >}}
 {{% tab "Full catalog access" %}}
@@ -92,7 +123,7 @@ Add the service principal to `databricks_pii_access` to use the following capabi
 - **Databricks serverless job monitoring**: Monitoring jobs that run on [serverless compute][7], where no Datadog Agent runs on the cluster.
 - **SQL warehouse & query monitoring**: Visibility into the queries running on your SQL warehouses, and optimization recommendations generated by Datadog.
 
-Table-level metrics such as freshness, row count, and column statistics read table data and metadata rather than query text, so they work without this membership.
+Schema crawling, Unity Catalog lineage (`system.access.column_lineage`), and table-level metrics such as freshness, row count, and column statistics read table data and metadata rather than query text, so they work without this membership.
 
 Group membership is required in addition to the `system` catalog grants in [Step 2](#step-2---grant-access). A principal that is in the group but lacks `SELECT` on `CATALOG system` still cannot read query history.
 
@@ -111,7 +142,7 @@ Quality Monitoring sends aggregate metric values to Datadog, not row-level data.
 
 ### Limit what the service principal can read
 
-- **Scope the grants**: Use the {{< ui >}}Specific tables{{< /ui >}} option in [Step 2](#step-2---grant-access), or grant access to a dedicated schema only.
+- **Scope the grants**: Grant access only to the catalogs you want synced (or use the {{< ui >}}Specific tables{{< /ui >}} option in [Step 2](#step-2---grant-access)), and ensure the service principal does not have Workspace Admin permissions. Datadog discovers and syncs only the objects visible to the service principal in Unity Catalog.
 - **Mask sensitive columns**: Apply Unity Catalog [column masks or row filters][10] to sensitive columns for the Datadog service principal. Freshness and row count checks don't read column values, so masking doesn't affect them. Column-level metrics on masked columns reflect the masked values, not the originals.
 - **Configure only the monitors you need**: Datadog runs column-level queries and Custom SQL queries only for the monitors you configure.
 
