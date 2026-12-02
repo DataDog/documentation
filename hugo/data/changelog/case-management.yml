@@ -176,3 +176,28 @@ entries:
       - UnwatchCase
       - WatchCase
     title: Fix Work Management API permission metadata
+  - change_type: modified
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42282
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Document insights on Case Management work item create and read
