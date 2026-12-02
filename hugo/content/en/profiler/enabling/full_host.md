@@ -111,7 +111,7 @@ The Full-Host Profiler is an OpenTelemetry Collector distribution built on the [
 
 The OTLP Profiles signal is in [Alpha][10], and both the signal and upstream eBPF Profiler remain in active development, so upstream releases can introduce breaking or performance changes. Datadog contributes to the signal, the eBPF Profiler, and the [process][11] and [thread][12] context-sharing specifications that lay the groundwork for trace-to-profile correlation.
 
-Building on these upstream components, the Datadog distribution provides a production-ready setup with:
+Building on these upstream components, the Datadog distribution is supported by Datadog for production use and adds:
 
 - **Defaults tested at scale**: Curated configuration tested for overhead and stability across thousands of hosts.
 - **Automatic debug symbol upload**: Uploads local debug symbols for C, C++, Go, and Rust binaries without a separate CI step (see [Debug symbols](#debug-symbols)).
