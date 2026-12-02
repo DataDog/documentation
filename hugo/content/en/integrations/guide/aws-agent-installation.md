@@ -199,7 +199,7 @@ An **instrumentation rule** is the saved **Scope to** selection for an AWS accou
 
    For EKS, Datadog also adds any missing prerequisite EKS add-ons and IAM configuration, and stores the API key and a cluster-specific Service Access Token in AWS Secrets Manager.
 
-1. Datadog checks each resource's health after it installs or upgrades instrumentation. It rolls back Lambda functions that the change breaks. See [Health checks and automatic rollback](#health-checks-and-automatic-rollback).
+1. Datadog checks each resource's health after it installs or upgrades instrumentation. It can roll back a Lambda function when the change clearly breaks it. See [Health checks and automatic rollback](#health-checks-and-automatic-rollback).
 1. Datadog maintains instrumentation on covered resources. For EC2 and Lambda, it restores instrumentation that goes missing. For EKS, the Datadog Operator maintains the Agent resources inside each covered cluster.
 
 You approve one CloudFormation stack, one time, during initial setup. For EKS, the stack also handles the one-time Datadog Operator AWS Marketplace agreement. After that, instrumentation runs automatically from Datadog, with no new CloudFormation template to launch.
@@ -274,6 +274,20 @@ To install from the AWS Install Agents page:
 
 For EKS, the CloudFormation setup configures the required permissions, the EventBridge rule that sends cluster change events to Datadog, and the AWS Marketplace agreement. You don't need to apply Kubernetes manifests or run Helm commands for this workflow.
 
+## Staged rollouts
+
+When you save a rule, Datadog rolls out the change one AWS region at a time. Only a small share of the rule's resources are in progress at once. Each resource counts as done when its health check finishes, so a rollout takes at least as long as those checks. Removing instrumentation never waits for a rollout, including a rollback after a failed health check.
+
+On the [AWS Install Agents page][8], the **Rollout** section of each rule shows:
+
+- The rollout's state: **Pending**, **In progress**, **Stopped**, or **Completed**.
+- The region in progress.
+- For each region, how many resources succeeded, failed, or were skipped.
+
+A rollout stops when too many installations fail, either in a row or across the rollout. Failed installations and failed health checks both count. When a rollout stops, the page shows **Datadog installation rollout stopped** with the reason. Resources that already have Datadog instrumentation keep it, and Datadog instruments nothing else for that rule.
+
+To start a new rollout, fix what made the installations fail, then save the rule again. You can save it without editing it.
+
 ## Verify instrumentation
 
 An instrumented status doesn't confirm that telemetry is arriving. After the Agent is healthy or the Lambda configuration is applied, telemetry appears within minutes in the following places:
@@ -314,10 +328,10 @@ A failed check counts as a failed installation in the rule's [staged rollout](#s
 | Workload | Metrics read | The check fails when |
 |---|---|---|
 | AWS Lambda functions | From the AWS integration: `aws.lambda.*` invocations, errors, throttles, duration, timeout, and memory size.<br>From the extension: [enhanced Lambda metrics][27] for invocations, errors, timeouts, out-of-memory errors, and maximum memory used. | **Rolled back**: a large share of invocations fail, well above the function's error rate before the change. Errors include timeouts and out-of-memory crashes.<br>**Counted as a failure only**: any of the following:<ul><li>The error rate rises noticeably.</li><li>The p99 duration comes close to the function's timeout, after staying well below it before the change.</li><li>Throttling starts.</li><li>Peak memory use comes close to the function's memory size.</li></ul> |
-| Amazon EC2 instances | From the AWS integration: `aws.ec2.cpuutilization` and `aws.ec2.status_check_failed`.<br>From the Agent: `datadog.agent.running`. | **Counted as a failure only**: the instance's status checks start failing, or its average CPU utilization over the 30 minutes is far above its level before the change. |
+| Amazon EC2 instances | From the AWS integration: `aws.ec2.cpuutilization` and `aws.ec2.status_check_failed`.<br>From the Agent: `datadog.agent.running`. | **Counted as a failure only**: the instance's status checks start failing, or its average CPU utilization over the 30 minutes is far above its level before the change. The CPU comparison waits for the full 30 minutes. |
 | Amazon EKS clusters | From the Agents: `datadog.agent.running` and `datadog.cluster_agent.running`. | EKS clusters don't fail the check. Datadog waits up to 30 minutes for the cluster's Agents to report, then moves the rollout on. |
 
-On EC2, Datadog waits up to 30 minutes for the installed Agent to report before it passes an instance. An instance with no CPU data from before the change isn't judged on CPU, such as one launched for the installation.
+On EC2, Datadog waits up to 30 minutes for the installed Agent to report before it passes an instance. If the Agent doesn't report within 30 minutes, the instance still passes. An instance with no CPU data from before the change isn't judged on CPU, such as one launched for the installation.
 
 A resource with too little data by the end of the 30 minutes passes the check. For example, a Lambda function that is invoked only a few times in that window passes. Datadog can't tell a quiet function from a broken one.
 
@@ -327,7 +341,7 @@ Every failed check counts toward stopping the rule's rollout. Only the Lambda fa
 
 **Lambda function, first installation**: When Datadog rolls back a first installation, it [removes the instrumentation](#remove-datadog-instrumentation) and restores the function's original configuration. Datadog then holds the function: it doesn't instrument the function again, even though the rule still covers it. On the [AWS Install Agents page][8], the function appears as **Removed after a health check**.
 
-**Lambda function, upgrade**: An upgrade changes the instrumentation of a function that is already instrumented. Examples are new layer versions or a change to the rule's APM or Logs settings. When Datadog rolls back an upgrade, it restores the instrumentation the function had before. The function keeps its previous configuration, and Datadog doesn't apply the failed configuration to it again. When the rule's Lambda settings change, Datadog applies the new configuration and checks the function again.
+**Lambda function, upgrade**: An upgrade changes the instrumentation of a function that is already instrumented. Examples are new layer versions or a change to the rule's APM or Logs settings. When Datadog rolls back an upgrade, it restores the instrumentation the function had before. The function keeps its previous configuration, and Datadog doesn't apply the failed configuration to it again. On the AWS Install Agents page, the function appears as instrumented. Saving the rule without changes doesn't retry the upgrade. Datadog tries again, and checks the function again, after either of these changes: the rule's Lambda settings or layer versions, or the function itself.
 
 **EC2 instances and EKS clusters**: Datadog doesn't roll back installations or upgrades on EC2 instances or EKS clusters. A failed EC2 check leaves the Agent installed. Removing the Agent wouldn't remove the APM tracer from processes that single-step APM already instrumented, until those processes restart.
 
@@ -355,24 +369,10 @@ Health checks work only with the data Datadog can read for the resource:
 
 When a resource's AWS integration metrics are missing, Datadog judges it only on what the Agent or extension reports:
 
-- **Lambda**: Datadog checks the extension's errors, timeouts, and out-of-memory errors, without a comparison with the hour before the change. It can't detect slower invocations, new throttling, or memory use close to the limit.
+- **Lambda**: Datadog checks the extension's errors, timeouts, and out-of-memory errors, without a comparison with the hour before the change. A function can still be rolled back on this data alone. Datadog can't detect slower invocations, new throttling, or memory use close to the limit.
 - **EC2**: Datadog can't check the instance's health, and the instance passes after 30 minutes.
 
 Metrics that [data access controls][28] hide from Datadog count as missing data.
-
-### Staged rollouts
-
-When you save a rule, Datadog rolls out the change one AWS region at a time. Only a small share of the rule's resources are in progress at once. Each resource counts as done when its health check finishes, so a rollout takes at least as long as those checks. Removing instrumentation never waits for a rollout, including a rollback after a failed health check.
-
-On the [AWS Install Agents page][8], the **Rollout** section of each rule shows:
-
-- The rollout's state: **Pending**, **In progress**, **Stopped**, or **Completed**.
-- The region in progress.
-- For each region, how many resources succeeded, failed, or were skipped.
-
-A rollout stops when too many installations fail, either in a row or across the rollout. Failed installations and failed health checks both count. When a rollout stops, the page shows **Datadog installation rollout stopped** with the reason. Resources that already have Datadog instrumentation keep it, and Datadog instruments nothing else for that rule.
-
-To start a new rollout, fix what made the installations fail, then save the rule again. You can save it without editing it.
 
 ## Manage instrumented resources
 
@@ -384,7 +384,7 @@ From this page, you can:
 - Instrument new resources in your AWS environment.
 - Remove instrumentation from resources you no longer want to monitor.
 
-The rule is the source of truth. To stop coverage, update the rule. On EC2 and Lambda, if you remove instrumentation from a covered resource yourself, Datadog restores it, unless Datadog removed it [after a failed health check](#what-happens-when-a-check-fails). For EC2, manage Agent configuration and version upgrades through [Fleet Automation][4]. For Lambda, edit the rule to change layer versions or to turn APM and Logs on or off.
+The rule is the source of truth. To stop coverage, update the rule. On EC2 and Lambda, if you remove instrumentation from a covered resource yourself, Datadog restores it. Datadog doesn't restore instrumentation it removed [after a failed health check](#what-happens-when-a-check-fails). For EC2, manage Agent configuration and version upgrades through [Fleet Automation][4]. For Lambda, edit the rule to change layer versions or to turn APM and Logs on or off.
 
 For EKS, keep the Datadog Operator add-on installed while the cluster is covered by a rule. The Operator maintains the Agent resources inside the cluster, but Datadog does not automatically recreate a manually deleted Operator add-on after installation completes.
 
