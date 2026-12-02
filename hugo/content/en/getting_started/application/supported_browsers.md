@@ -1,6 +1,6 @@
 ---
 title: Supported Browsers
-description: Browsers and minimum desktop browser versions supported by the Datadog web app.
+description: Check the minimum desktop browser versions that the Datadog web app supports.
 further_reading:
   - link: '/getting_started/application/'
     tag: 'Documentation'
@@ -14,7 +14,7 @@ algolia:
 
 ## Overview
 
-The Datadog web app supports recent versions of the major desktop browsers. These requirements apply to every [Datadog site][1], such as `app.datadoghq.com`.
+The Datadog web app supports recent versions of the major desktop browsers. The minimum supported versions apply to every [Datadog site][1], such as `app.datadoghq.com`.
 
 ## Minimum supported versions
 
@@ -25,13 +25,13 @@ The Datadog web app supports recent versions of the major desktop browsers. Thes
 | Mozilla Firefox | 115             |
 | Apple Safari    | 17              |
 
-Datadog uses modern CSS and JavaScript features. In older browser versions, or in browsers not in this list, pages might not display or work as expected. To get the best experience, keep your browser up to date.
+Datadog uses modern CSS and JavaScript features. Datadog does not support earlier browser versions or browsers that are not in this list. In these browsers, pages might not display or work as expected. To get the best experience, keep your browser up to date.
 
-**Note**: This page covers the Datadog web app only. For the browsers that the RUM Browser SDK supports in your monitored applications, see [Upgrade the RUM Browser SDK][2].
+**Note**: This page covers the Datadog web app only. For the browsers that the RUM Browser SDK supports in your monitored applications, see [RUM Browser SDK browser support][2].
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /getting_started/site/
-[2]: /real_user_monitoring/guide/browser-sdk-upgrade/
+[2]: /real_user_monitoring/guide/browser-sdk-upgrade/#browser-support

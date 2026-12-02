@@ -27,7 +27,7 @@ further_reading:
 
 This page provides a high-level overview of capabilities available on the [Datadog site][1].
 
-For the browsers and versions that Datadog supports, see [Supported Browsers][24].
+For the browsers and browser versions that Datadog supports, see [Supported Browsers][24].
 
 <div class="alert alert-info">
   The Datadog site navigation varies based on the width of your browser. You can have up to three types of navigation. To change the navigation type, adjust your browser width.
