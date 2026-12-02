@@ -116,11 +116,14 @@ const tracer = require('dd-trace').init()
 const { OpenFeature } = require('@openfeature/server-sdk')
 const { ExposureHook } = require('dd-trace/openfeature/exposure-hook')
 
+const MAX_QUEUED_EXPOSURES = 10_000
 const exposures = []
 
 OpenFeature.addHooks(
   new ExposureHook((evaluation) => {
     if (!evaluation.shouldSend()) return
+    // The queue is full. Drop the record instead of letting memory grow.
+    if (exposures.length >= MAX_QUEUED_EXPOSURES) return
     exposures.push({
       timestamp: new Date().toISOString(),
       subject: evaluation.targetingKey,
@@ -244,11 +247,14 @@ To receive evaluations from the provider's experimental synchronous methods, add
 import 'package:datadog_flags/datadog_flags.dart';
 import 'package:openfeature_dart_client_sdk/openfeature_dart_client_sdk.dart';
 
+const maxQueuedExposures = 10000;
 final exposures = <Map<String, Object?>>[];
 
 OpenFeatureAPI.instance.addHooks([
   ExposureHook((evaluation) {
     if (!evaluation.shouldSend) return;
+    // The queue is full. Drop the record instead of letting memory grow.
+    if (exposures.length >= maxQueuedExposures) return;
     exposures.add({
       'timestamp': DateTime.now().toUtc().toIso8601String(),
       'subject': evaluation.targetingKey,
@@ -275,11 +281,14 @@ The SDK catches exceptions from the callback and writes them to the Dart develop
 import { ExposureHook } from '@datadog/openfeature-browser'
 import { OpenFeature } from '@openfeature/web-sdk'
 
+const MAX_QUEUED_EXPOSURES = 10_000
 const exposures = []
 
 OpenFeature.addHooks(
   new ExposureHook((evaluation) => {
     if (!evaluation.shouldSend()) return
+    // The queue is full. Drop the record instead of letting memory grow.
+    if (exposures.length >= MAX_QUEUED_EXPOSURES) return
     exposures.push({
       timestamp: new Date().toISOString(),
       subject: evaluation.targetingKey,
@@ -315,18 +324,25 @@ Split features
 : The split features attached to the selected split, such as the [holdout fields](#holdout-fields). Empty when the split has none.
 
 Evaluation
-: The flag key, variant, allocation key, flag metadata, and evaluation context, including the targeting key.
+: The flag key, variant, allocation key, and evaluation context, including the targeting key.
+
+Evaluation details
+: The OpenFeature evaluation details, including the flag metadata. Available in the SDKs that list a member in the table.
+
+Split serial ID
+: The serial ID of the selected split. Datadog includes it in the exposures that it records, so you can store it with your own records. Empty when the split has none. Available in the SDKs that list a member in the table.
 
 The member names for each SDK:
 
-| SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation |
-| --- | --- | --- | --- | --- | --- |
-| Java, Node.js, and browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | Java: `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, `getDetails()`, and `getContext()`<br>Node.js and browser: `flagKey`, `variant`, `allocation`, `targetingKey`, `details`, and `context` |
-| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details`, `Context`, `AllocationKey()` |
-| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, `evaluation_details`, and `evaluation_context` |
-| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, `details`, and `evaluation_context` |
-| .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, `Context`, and `SplitSerialId` |
-| Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` |
+| SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation | Evaluation details | Split serial ID |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` | Not available |
+| Node.js and browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` | Not available |
+| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` | `SplitSerialID()` |
+| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` | `split_serial_id` |
+| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` | Not available |
+| .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, and `Context` | Not available | `SplitSerialId` |
+| Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available | Not available |
 
 In Java, `getFlagKey()`, `getVariant()`, `getAllocationKey()`, and `getTargetingKey()` require version 1.69.0 or later.
 

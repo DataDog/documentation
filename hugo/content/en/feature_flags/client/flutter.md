@@ -349,7 +349,7 @@ final provider = DatadogProvider.fromConfiguration(
 {{< /code-block >}}
 
 `trackExposures`
-: Defaults to `true`. Records exposure events for successful evaluations whose assignments permit logging. Failed evaluations do not emit exposures. Set to `false` to disable exposure tracking. `ExposureHook` still receives exposures when this option is `false`. See [Record exposures in your own data store](#record-exposures-in-your-own-data-store).
+: Defaults to `true`. Records exposure events for successful evaluations whose assignments permit logging. Failed evaluations do not emit exposures. Set to `false` to disable exposure tracking. `ExposureHook` still receives exposures when this option is `false`. See the [Record exposures in your own data store](#record-exposures-in-your-own-data-store) section.
 
 `trackEvaluations`
 : Defaults to `true`. Records aggregated telemetry for evaluations against active assignments, including missing-flag and type-mismatch defaults. Defaults returned before assignments become available are not recorded. Set to `false` to disable evaluation telemetry.
