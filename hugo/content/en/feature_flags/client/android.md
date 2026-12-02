@@ -431,7 +431,7 @@ val seen = flagsClient.resolveStringValue(flagKey = "notification-copy", default
 {{< /code-block >}}
 
 `trackExposures(false)`
-: Evaluations through the client send no exposure events and are not recorded for deduplication. A later evaluation of the same flag and subject through another client still sends the exposure.
+: Evaluations through the client are not exposures. They send no exposure events and are not recorded for deduplication. With the OpenFeature provider, `ExposureHook` reports them with `isExposure` set to `false`. A later evaluation of the same flag and subject through another client still sends the exposure.
 
 `trackEvaluations(false)`
 : Evaluations through the client send no evaluation telemetry and add no feature flag evaluations to RUM.

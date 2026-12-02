@@ -548,7 +548,7 @@ let seen = flagsClient.getStringValue(key: "notification-copy", defaultValue: "c
 {{< /code-block >}}
 
 `trackExposures`
-: When `false`, evaluations through the client send no exposure events. They don't mark the exposure as logged, so a later evaluation of the same flag and subject through another client still sends the exposure.
+: When `false`, evaluations through the client are not exposures. The client sends no exposure events and records nothing in its exposure cache, and the Datadog OpenFeature provider's `ExposureHook` receives no exposure for these evaluations. A later evaluation of the same flag and subject through another client still sends the exposure.
 
 `trackEvaluations`
 : When `false`, evaluations through the client send no evaluation events and add no feature flag evaluations to RUM.
