@@ -41,7 +41,7 @@ Use the Full-Host Profiler to:
 
 ### Supported languages and runtimes
 
-The Full-Host Profiler profiles compiled binaries and managed or interpreted runtimes out of the box, without code changes or compiler flags:
+The Full-Host Profiler profiles compiled binaries and managed or interpreted runtimes without code changes or compiler flags:
 
 - **Compiled and native**: C, C++, Rust, Go, and Zig, plus Linux kernel and system libraries (see [Debug symbols](#debug-symbols)).
 - **Managed and interpreted**: JVM (HotSpot), Python, Ruby, PHP, Node.js (V8), .NET, Perl, and Erlang.
