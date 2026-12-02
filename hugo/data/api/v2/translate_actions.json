@@ -6609,6 +6609,10 @@
     "description": "List watched sessions.",
     "summary": "List RUM replay viewership history sessions"
   },
+  "ListRUMRetentionFilterRecommendations": {
+    "description": "List the suggested retention filters for a RUM application. Suggestions include static recommendations\nand, when available, dynamic recommendations based on the application's RUM data. The response also\nidentifies recommendations that existing filters already cover.\n\nUse this endpoint to find retention filter suggestions. To inspect saved filters, use the\nlist retention filters endpoint. Listing recommendations does not create or modify any filters.",
+    "summary": "List RUM retention filter recommendations"
+  },
   "ListSAMLConfigurations": {
     "description": "Get the list of SAML configurations for the current organization. An organization has at most one SAML configuration.",
     "summary": "List SAML configurations"
