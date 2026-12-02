@@ -296,7 +296,7 @@ DDOT SDKs (Java, .NET, Node.js, Python, and Go) support the OpenTelemetry Traces
 
 The OpenTelemetry community maintains and supports the upstream OpenTelemetry Collector. Datadog supports the traces, metrics, and logs it sends.
 
-The DDOT Collector is in Preview, and its support is best-effort during Preview. For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
+During Preview, support for the DDOT Collector is best-effort. For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
 
 | Level | Components | Fixes | Datadog Support |
 |---|---|---|---|
@@ -306,7 +306,7 @@ The DDOT Collector is in Preview, and its support is best-effort during Preview.
 
 ### Profiler
 
-- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort, outside standard support SLAs.
+- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort.
 
 <!-- Only the upstream OpenTelemetry Collector has platform limits to list. Remove the condition if you add one for another destination. -->
 {% if equals($otel_destination, "upstream_otel_collector") %}

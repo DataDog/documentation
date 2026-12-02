@@ -19,7 +19,7 @@ Monitor your Kubernetes applications and infrastructure in Datadog with OpenTele
 
 <div class="alert alert-info">For guided setup in Datadog, use <a href="https://app.datadoghq.com/signup/setup/plan/opentelemetry">OpenTelemetry onboarding</a> in the app.</div>
 
-Use DDOT components, which Datadog recommends, or upstream OpenTelemetry components. The DDOT Collector and DDOT SDKs are in Preview, and the Full-Host Profiler is in Limited Availability. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
+Use DDOT components, which Datadog recommends and which are in Preview, or upstream OpenTelemetry components. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
 
 This quickstart runs on Kubernetes, and so does the DDOT Collector. On other platforms, use an upstream OpenTelemetry Collector or the Datadog Agent. See [Send OpenTelemetry Data to Datadog][17].
 
@@ -48,7 +48,7 @@ export K8S_CLUSTER_NAME="<CLUSTER_NAME>"
 export DEPLOYMENT_ENVIRONMENT_NAME="<ENVIRONMENT>"
 ```
 
-The installer also installs the Datadog Operator and the Datadog Agent in the `datadog` namespace. Datadog recommends running the Datadog Agent alongside DDOT for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, remotely configured sampling, and Continuous Profiler. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities, such as Live Debugger snapshots and profiles. It collects no core OpenTelemetry telemetry: your traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility](/opentelemetry/compatibility/#feature-compatibility). To skip the Datadog Agent, also set `DD_AGENT_ENABLED=false`. Without it, those capabilities aren't available.
+The installer also installs the Datadog Operator and the Datadog Agent in the `datadog` namespace. Datadog recommends running the Datadog Agent alongside DDOT for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, remotely configured sampling, and Continuous Profiler. Your traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility](/opentelemetry/compatibility/#feature-compatibility). To skip the Datadog Agent, also set `DD_AGENT_ENABLED=false`. Without it, those capabilities aren't available.
 
 To also install the [Full-Host Profiler](/profiler/enabling/full_host/) (Limited Availability), set `DD_HOST_PROFILER_ENABLED=true`. It requires Linux nodes with kernel 5.10 or later and Kubernetes 1.30 or later.
 

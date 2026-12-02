@@ -65,7 +65,7 @@ Datadog maps the `service.name`, `deployment.environment.name`, and `service.ver
 
 ## Choose a setup
 
-Every setup has two parts: an SDK in your application, and a route that sends your data to Datadog. Datadog recommends the DDOT setup: the DDOT Collector and DDOT SDKs are in Preview, and the Full-Host Profiler is in Limited Availability. If you use only OpenTelemetry project components, use the upstream OpenTelemetry setup. You can also mix components from the two setups: for example, a DDOT SDK can send to an upstream Collector. See [Send OpenTelemetry Data to Datadog][13]. To choose your SDK first, see [Instrument Your Applications][15].
+Every setup has two parts: an SDK in your application, and a route that sends your data to Datadog. Datadog recommends the DDOT setup. If you use only OpenTelemetry project components, use the upstream OpenTelemetry setup. You can also mix components from the two setups: for example, a DDOT SDK can send to an upstream Collector. See [Send OpenTelemetry Data to Datadog][13]. To choose your SDK first, see [Instrument Your Applications][15].
 
 ### DDOT (recommended)
 
@@ -79,7 +79,7 @@ Datadog OpenTelemetry (DDOT) is a set of OpenTelemetry components that Datadog b
 | [DDOT Collector][5] (Preview) | Receives your telemetry, processes it, and sends it to Datadog. It's an OpenTelemetry Collector that Datadog builds. |
 | [Full-Host Profiler][6] (Limited Availability) | Profiles every process on a host. |
 
-Deploy DDOT components with standard OpenTelemetry tooling, such as the OpenTelemetry Operator and Helm charts. Datadog recommends [running the Datadog Agent alongside them][7] for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities, such as Live Debugger snapshots and profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility][14].
+Deploy DDOT components with standard OpenTelemetry tooling, such as the OpenTelemetry Operator and Helm charts. Datadog recommends [running the Datadog Agent alongside them][7] for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. Traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility][14].
 
 **Best for**: Teams that want Datadog to build and support their OpenTelemetry components.
 

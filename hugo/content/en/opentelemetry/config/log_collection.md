@@ -147,7 +147,7 @@ OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java
 {{% /tab %}}
 {{< /tabs >}}
 
-An integration pipeline parses the default log format of its technology. Custom log formats, or log lines that the filelog receiver's operators changed, may not match the pipeline's parsing rules.
+An integration pipeline parses the default log format of its technology. Custom log formats, or log lines that the filelog receiver's operators changed, might not match the pipeline's parsing rules.
 
 ### Custom tags
 In order to add custom Datadog tags to logs, set the `ddtags` attribute on the logs. For example, this can be done with the [transform processor][3]:

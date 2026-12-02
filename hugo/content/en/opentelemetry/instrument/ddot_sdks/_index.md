@@ -56,7 +56,7 @@ For installation without the OpenTelemetry Operator, follow the [installation in
 
 ## Configure OTLP export {#configure-opentelemetry-mode-and-export}
 
-DDOT SDKs send traces, metrics, and logs over OTLP to an OpenTelemetry Collector. The Collector can batch, enrich, and route telemetry before exporting it to Datadog or another OTLP-compatible backend. These signals don't go through the Datadog Agent. Datadog recommends running a Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, Data Streams Monitoring, and Continuous Profiler. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the Collector, so the Datadog Agent doesn't affect your OpenTelemetry setup's freedom from vendor lock-in. See [feature compatibility][8] for language support and capability requirements.
+DDOT SDKs send traces, metrics, and logs over OTLP to an OpenTelemetry Collector. The Collector can batch, enrich, and route telemetry before exporting it to Datadog or another OTLP-compatible backend. These signals don't go through the Datadog Agent. Datadog recommends running a Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, Data Streams Monitoring, and Continuous Profiler. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the Collector. See [feature compatibility][8] for language support and capability requirements.
 
 ### Language support
 
@@ -173,11 +173,11 @@ DD_PROFILING_ENABLED=true
 DD_AGENT_HOST=<DATADOG_AGENT_HOST>
 ```
 
-You can use `DD_TRACE_AGENT_URL` instead of `DD_AGENT_HOST`. The Datadog Agent doesn't need any profiling-specific configuration. If you migrate from Datadog SDKs, keep `DD_PROFILING_ENABLED=true` and a Datadog Agent that the workload can reach to continue profiling.
+You can use `DD_TRACE_AGENT_URL` instead of `DD_AGENT_HOST`. The Datadog Agent doesn't need any profiling-specific configuration.
 
 Until the [OpenTelemetry profiles format][20] is stable, DDOT SDKs send Continuous Profiler profiles in the Datadog profile format through the Datadog Agent. Traces, metrics, and logs continue over OTLP to the Collector. Without a Datadog Agent, the profiler is off and your traces, metrics, and logs are unchanged.
 
-From a slow span, open the profile of the code that ran during it, and from a profile, go back to its traces: trace-to-profile and profile-to-trace navigation work with the spans that DDOT SDKs export over OTLP.
+Trace-to-profile and profile-to-trace navigation work with the spans that DDOT SDKs export over OTLP.
 
 For host-wide CPU profiling of every process on a Kubernetes node, including processes you can't instrument, with no code change, see [Full-Host Profiler][21] (Limited Availability). It exports profiles over OTLP and doesn't collect memory or lock profiles.
 
