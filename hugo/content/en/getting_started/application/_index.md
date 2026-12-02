@@ -27,6 +27,8 @@ further_reading:
 
 This page provides a high-level overview of capabilities available on the [Datadog site][1].
 
+For the browsers and versions that Datadog supports, see [Supported Browsers][24].
+
 <div class="alert alert-info">
   The Datadog site navigation varies based on the width of your browser. You can have up to three types of navigation. To change the navigation type, adjust your browser width.
   <br><br>
@@ -173,3 +175,4 @@ Navigate to the [{{< ui >}}Monitors List{{< /ui >}}][23] in the app to get start
 [21]: https://app.datadoghq.com/dashboard/lists
 [22]: /monitors/
 [23]: https://app.datadoghq.com/monitors/manage
+[24]: /getting_started/application/supported_browsers/
