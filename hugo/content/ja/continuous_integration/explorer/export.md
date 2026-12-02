@@ -21,7 +21,7 @@ CI Visibility の検索クエリと可視化グラフは、ダッシュボード
 
 {{< img src="continuous_integration/explorer/pipeline_export_updated.png" alt="CI Visibility Explorer でパイプラインビューをエクスポートする" style="width:100%;">}}
 
-右上の {{< ui >}}Export{{< /ui >}} ボタンをクリックし、ドロップダウンメニューからオプションを選択します。
+右上の {{< ui >}}Export{{< /ui >}} ボタンをクリックし、ドロップダウンメニューからオプションを選択します：
 
 - [CI Visibility Explorer][3] の [保存されたビュー][7] を共有します。
 -  検索結果を、定義済みのしきい値に基づいてアラートをトリガーする [CI パイプラインモニター][5] にエクスポートします。

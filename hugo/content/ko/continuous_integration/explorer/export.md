@@ -21,7 +21,7 @@ CI Visibility 검색 쿼리 및 시각화 그래프를 대시보드, 모니터, 
 
 {{< img src="continuous_integration/explorer/pipeline_export_updated.png" alt="CI Visibility Explorer에서 파이프라인 보기 내보내기" style="width:100%;">}}
 
-오른쪽 모서리에 있는 {{< ui >}}Export{{< /ui >}} 버튼을 클릭하고 드롭다운 메뉴에서 옵션을 선택합니다.
+오른쪽 모서리에 있는 {{< ui >}}Export{{< /ui >}} 버튼을 클릭하고 드롭다운 메뉴에서 옵션을 선택합니다:
 
 - [CI Visibility Explorer][3]의 [저장된 보기][7]를 공유합니다.
 - 검색 결과를 사전 정의된 임계값에 따라 알림을 트리거하는 [CI 파이프라인 모니터][5]로 내보냅니다.
