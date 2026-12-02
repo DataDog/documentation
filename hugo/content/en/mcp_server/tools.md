@@ -202,18 +202,6 @@ Lists available metrics, with options for filtering and metadata.
 - List CPU-related metrics for our infrastructure.
 - Find metrics tagged with `service:api`.
 
-### `search_datadog_entities`
-*Toolsets: **core**, **idp***\
-*Permissions Required: `Service Catalog Read`*\
-Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
-
-- Find services related to payment processing.
-- List services owned by the platform team.
-- Show me all upstream services that call the checkout service.
-- What downstream services does the payment API depend on?
-
-<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
-
 ### `search_datadog_spans`
 *Toolset: **core***\
 *Permissions Required: `APM Read`*\
@@ -2123,9 +2111,7 @@ Follows one GPU kernel of a training or inference workload over time, through th
 
 ## Internal Developer Portal
 
-Tools for the [Internal Developer Portal][151], including discovering the entity kinds in Datadog's Catalog and the attributes and relationships each kind supports.
-
-The `idp` toolset also includes `search_datadog_entities`, which is documented in the [Core tools](#core-tools) section.
+Tools for the [Internal Developer Portal][151], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
 
 ### `get_datadog_entity_schema`
 *Toolset: **idp***\
@@ -2135,6 +2121,18 @@ Lists the entity kinds in Datadog's Catalog that you can search, or describes on
 - What kinds of entities can be searched in the catalog?
 - What attributes and relationships does the service kind have?
 - Which fields can be filtered on for the team kind?
+
+### `search_datadog_entities`
+*Toolsets: **core**, **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
+
+- Find services related to payment processing.
+- List services owned by the platform team.
+- Show me all upstream services that call the checkout service.
+- What downstream services does the payment API depend on?
+
+<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
 
 ## Investigations
 
