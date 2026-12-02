@@ -28,7 +28,7 @@ CrowdStrike Falcon Data Replicator (FDR) streams raw event data from the CrowdSt
 
 This page explains how to set up the CrowdStrike FDR source for a feed that uses a CrowdStrike-hosted storage bucket. For an FDR feed that uses your own S3 bucket, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
 
-When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike sends a notification for each new batch of files in the bucket to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for new messages. When the queue has a new message, the Worker reads and processes the associated files in the storage bucket, then deletes the message from the queue after successfully processing the files.
+When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike triggers a notification for each new batch of files in the bucket to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for new messages. When the queue has a new message, the Worker reads and processes the associated files in the storage bucket, then deletes the message from the queue after successfully processing the files.
 
 {{< img src="observability_pipelines/sources/crowdstrike_fdr_flow.png" alt="The Worker polls the CrowdStrike SQS queue, reads and processes the S3 files, then deletes the processed message." style="width:80%;" >}}
 
@@ -78,7 +78,7 @@ After you select the CrowdStrike FDR source in the pipeline UI:
 1. Enter the identifier for your AWS secret access key in {{< ui >}}AWS Secret Access Key Key{{< /ui >}}. If you leave it blank, the [default][7] is used.
 1. Select the {{< ui >}}AWS Region{{< /ui >}} of your FDR feed, such as `us-west-2`. Use the storage region from the {{< ui >}}Copy feed credentials{{< /ui >}} page.
 
-{{< img src="observability_pipelines/sources/crowdstrike_fdr_settings.png" alt="The CrowdStrike FDR source settings in the pipeline UI, showing the SQS queue URL, AWS credential, and region fields." style="width:45%;" >}}
+{{< img src="observability_pipelines/sources/crowdstrike_fdr_settings.png" alt="The CrowdStrike FDR source settings with SQS queue URL, AWS credential, and region fields, and optional SQS and TLS settings." style="width:45%;" >}}
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
