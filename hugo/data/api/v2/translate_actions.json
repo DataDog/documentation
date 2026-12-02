@@ -8407,11 +8407,11 @@
     "request_schema_description": "JSON Patch request for a Synthetic test suite."
   },
   "ListSyntheticsBrowserTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic browser test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest result summaries for a Synthetic browser test.\nFor browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a browser test's latest results"
   },
   "GetSyntheticsBrowserTestResult": {
-    "description": "Get a specific full result from a given Synthetic browser test.",
+    "description": "Get the full result of a Synthetic browser test.\nFor browser tests, `GetSyntheticsTestResult` returns the same result.",
     "summary": "Get a browser test result"
   },
   "DeleteSyntheticsTests": {
@@ -8468,11 +8468,11 @@
     "summary": "Get parent suites for a test"
   },
   "ListSyntheticsTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest run summaries for a Synthetic test, including API and browser tests.\nIf you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.\n\nTo find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values\nin Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.\nPass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a test's latest results"
   },
   "GetSyntheticsTestResult": {
-    "description": "Get a specific full result from a given Synthetic test.",
+    "description": "Get the full result of a Synthetic test, including API and browser tests, by test public ID and result ID.\nKeep result IDs as strings. Leave the optional `timestamp` unset unless you know the exact result event time\nin Unix milliseconds.\n\nTo inspect what ran, follow `data.relationships.test` to the test resource in `included`, when present.\nIts `attributes.config` and `attributes.options` reflect run overrides and may differ from the current test.\n`attributes.version` identifies the saved test version when available.",
     "summary": "Get a test result"
   },
   "ListSyntheticsTestVersions": {
@@ -9001,6 +9001,24 @@
   "GetGitHubCloudAuthPersonaMapping": {
     "description": "Get a specific GitHub cloud authentication persona mapping by ID. This endpoint retrieves a single configured persona mapping that associates a GitHub Actions OIDC principal with a Datadog user. The mapped principal can request an impersonation token.",
     "summary": "Get a GitHub cloud authentication persona mapping"
+  },
+  "ListOIDCCloudAuthIntakeMappings": {
+    "description": "List all Custom OIDC intake mappings in the organization.",
+    "summary": "List all Custom OIDC intake mappings"
+  },
+  "CreateOIDCCloudAuthIntakeMapping": {
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
+    "summary": "Create a Custom OIDC intake mapping",
+    "request_description": "",
+    "request_schema_description": "Request to create a Custom OIDC intake mapping."
+  },
+  "DeleteOIDCCloudAuthIntakeMapping": {
+    "description": "Delete a Custom OIDC intake mapping.",
+    "summary": "Delete a Custom OIDC intake mapping"
+  },
+  "GetOIDCCloudAuthIntakeMapping": {
+    "description": "Get a Custom OIDC intake mapping by UUID.",
+    "summary": "Get a Custom OIDC intake mapping"
   },
   "ListOIDCCloudAuthPersonaMappings": {
     "description": "List all Custom OIDC persona mappings in the organization.",

@@ -101582,7 +101582,9 @@ components:
         - values
       type: object
     OIDCCloudAuthClaimMatcherCreate:
-      description: Claim condition for creating a provider or persona mapping. A token claim must match at least one configured value.
+      description: |-
+        Claim condition for creating a provider, persona mapping, or intake mapping. A token claim must
+        match at least one configured value.
       properties:
         claim:
           description: Name of the token claim.
@@ -101613,6 +101615,136 @@ components:
       x-enum-varnames:
         - OIDC_DISCOVERY
         - DIRECT_JWKS
+    OIDCCloudAuthIntakeMappingAttributesResponse:
+      description: Stored Custom OIDC intake mapping attributes.
+      properties:
+        claim_matchers:
+          description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthClaimMatcher"
+          type: array
+        created_at:
+          description: Time the configuration was created.
+          format: date-time
+          readOnly: true
+          type: string
+        created_by:
+          description: UUID of the user who created the configuration.
+          format: uuid
+          readOnly: true
+          type: string
+        identity_pattern:
+          description: |-
+            Legacy glob pattern matched against the provider identity claim. A mapping uses either
+            `identity_pattern` or `claim_matchers`.
+          example: system:serviceaccount:agents:example-agent
+          type: string
+        provider_id:
+          description: UUID of the registered Custom OIDC provider.
+          example: 00000000-0000-0000-0000-000000000002
+          format: uuid
+          type: string
+        updated_at:
+          description: Time the configuration was last updated.
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the configuration.
+          format: uuid
+          readOnly: true
+          type: string
+      type: object
+    OIDCCloudAuthIntakeMappingCreateAttributes:
+      description: Attributes for creating a Custom OIDC intake mapping.
+      properties:
+        claim_matchers:
+          description: |-
+            Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
+            or `identity_pattern`, but not both. You can omit this field when the provider's issuer or
+            `required_claims` already restrict tokens to your organization.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthClaimMatcherCreate"
+          type: array
+        identity_pattern:
+          description: |-
+            Legacy glob pattern matched against the provider identity claim, up to 500 UTF-8 bytes. Provide
+            `identity_pattern` or `claim_matchers`, but not both. Datadog recommends `claim_matchers`.
+          example: system:serviceaccount:agents:example-agent
+          maxLength: 500
+          type: string
+        provider_id:
+          description: UUID of the registered Custom OIDC provider.
+          example: 00000000-0000-0000-0000-000000000002
+          format: uuid
+          type: string
+      required:
+        - provider_id
+      type: object
+    OIDCCloudAuthIntakeMappingCreateData:
+      description: Custom OIDC intake mapping creation data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateAttributes"
+        type:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    OIDCCloudAuthIntakeMappingCreateRequest:
+      description: Request to create a Custom OIDC intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateData"
+      required:
+        - data
+      type: object
+    OIDCCloudAuthIntakeMappingDataResponse:
+      description: Custom OIDC intake mapping resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingAttributesResponse"
+        id:
+          description: Unique resource identifier.
+          example: 00000000-0000-0000-0000-000000000004
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OIDCCloudAuthIntakeMappingResponse:
+      description: Custom OIDC intake mapping response.
+      properties:
+        data:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingDataResponse"
+      required:
+        - data
+      type: object
+    OIDCCloudAuthIntakeMappingType:
+      default: custom_oidc_intake_mapping
+      description: Resource type for a Custom OIDC intake mapping.
+      enum:
+        - custom_oidc_intake_mapping
+      example: custom_oidc_intake_mapping
+      type: string
+      x-enum-varnames:
+        - CUSTOM_OIDC_INTAKE_MAPPING
+    OIDCCloudAuthIntakeMappingsResponse:
+      description: List of Custom OIDC intake mapping resources.
+      properties:
+        data:
+          description: Custom OIDC intake mappings in the organization.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingDataResponse"
+          type: array
+      required:
+        - data
+      type: object
     OIDCCloudAuthOrgUUIDSource:
       default: dd_org_uuid
       description: Source of the organization UUID in the signed token. The `aud` source accepts a datadog/{org_uuid} audience.
@@ -101801,6 +101933,16 @@ components:
           items:
             $ref: "#/components/schemas/OIDCCloudAuthClaimMatcher"
           type: array
+        updated_at:
+          description: Time the configuration was last updated.
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the configuration.
+          format: uuid
+          readOnly: true
+          type: string
       type: object
     OIDCCloudAuthProviderCreateAttributes:
       description: Attributes for creating a Custom OIDC provider.
@@ -131303,6 +131445,22 @@ components:
       type: string
       x-enum-varnames:
         - SAVED_FILTERS
+    SavedFilterEnvironmentReference:
+      description: An environment of a feature flag that references the saved filter.
+      properties:
+        id:
+          description: The ID of the environment.
+          example: 550e8400-e29b-41d4-a716-446655440001
+          format: uuid
+          type: string
+        name:
+          description: The name of the environment.
+          example: Production
+          type: string
+      required:
+        - id
+        - name
+      type: object
     SavedFilterFlagReference:
       description: A feature flag that references the saved filter.
       properties:
@@ -131337,8 +131495,14 @@ components:
         - errors
       type: object
     SavedFilterPermissionDeniedAttributes:
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
+        denied_environments:
+          description: Environments preventing this update.
+          items:
+            $ref: "#/components/schemas/SavedFilterEnvironmentReference"
+          type: array
         denied_flags:
           description: Feature flags preventing this update.
           items:
@@ -131353,7 +131517,8 @@ components:
         - denied_flags
       type: object
     SavedFilterPermissionDeniedData:
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
         attributes:
           $ref: "#/components/schemas/SavedFilterPermissionDeniedAttributes"
@@ -131371,7 +131536,8 @@ components:
       type: object
     SavedFilterPermissionDeniedResponse:
       additionalProperties: false
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
         data:
           $ref: "#/components/schemas/SavedFilterPermissionDeniedData"
@@ -285860,7 +286026,8 @@ paths:
   /api/v2/synthetics/tests/browser/{public_id}/results:
     get:
       description: |-
-        Get the latest result summaries for a given Synthetic browser test.
+        Get the latest result summaries for a Synthetic browser test.
+        For browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.
         To filter tests across your organization by monitor status, state, or tags, use
         the Search Synthetic tests with filters endpoint.
       operationId: ListSyntheticsBrowserTestLatestResults
@@ -285974,7 +286141,9 @@ paths:
           - synthetics_read
   /api/v2/synthetics/tests/browser/{public_id}/results/{result_id}:
     get:
-      description: Get a specific full result from a given Synthetic browser test.
+      description: |-
+        Get the full result of a Synthetic browser test.
+        For browser tests, `GetSyntheticsTestResult` returns the same result.
       operationId: GetSyntheticsBrowserTestResult
       parameters:
         - description: The public ID of the Synthetic browser test to which the target result belongs.
@@ -285995,7 +286164,7 @@ paths:
           required: false
           schema:
             type: string
-        - description: Timestamp in seconds to look up the result.
+        - description: The exact result event timestamp in Unix milliseconds. Omit if unknown.
           in: query
           name: timestamp
           required: false
@@ -286837,7 +287006,12 @@ paths:
   /api/v2/synthetics/tests/{public_id}/results:
     get:
       description: |-
-        Get the latest result summaries for a given Synthetic test.
+        Get the latest run summaries for a Synthetic test, including API and browser tests.
+        If you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.
+
+        To find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values
+        in Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.
+        Pass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.
         To filter tests across your organization by monitor status, state, or tags, use
         the Search Synthetic tests with filters endpoint.
       operationId: ListSyntheticsTestLatestResults
@@ -286948,7 +287122,14 @@ paths:
           - synthetics_read
   /api/v2/synthetics/tests/{public_id}/results/{result_id}:
     get:
-      description: Get a specific full result from a given Synthetic test.
+      description: |-
+        Get the full result of a Synthetic test, including API and browser tests, by test public ID and result ID.
+        Keep result IDs as strings. Leave the optional `timestamp` unset unless you know the exact result event time
+        in Unix milliseconds.
+
+        To inspect what ran, follow `data.relationships.test` to the test resource in `included`, when present.
+        Its `attributes.config` and `attributes.options` reflect run overrides and may differ from the current test.
+        `attributes.version` identifies the saved test version when available.
       operationId: GetSyntheticsTestResult
       parameters:
         - description: The public ID of the Synthetic test to which the target result belongs.
@@ -286969,7 +287150,7 @@ paths:
           required: false
           schema:
             type: string
-        - description: Timestamp in seconds to look up the result.
+        - description: The exact result event timestamp in Unix milliseconds. Omit if unknown.
           in: query
           name: timestamp
           required: false
@@ -294914,6 +295095,259 @@ paths:
       x-menu-order: 6
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/wif/oidc/intake_mapping:
+    get:
+      description: List all Custom OIDC intake mappings in the organization.
+      operationId: ListOIDCCloudAuthIntakeMappings
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          claim_matchers:
+                            - claim: sub
+                              mode: exact
+                              values:
+                                - system:serviceaccount:agents:example-agent
+                          provider_id: 00000000-0000-0000-0000-000000000002
+                        id: 00000000-0000-0000-0000-000000000004
+                        type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_read
+      summary: List all Custom OIDC intake mappings
+      tags:
+        - Cloud Authentication
+      x-menu-order: 29
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC
+        provider submit telemetry when their claims match the mapping. Both Custom OIDC authentication
+        and managed API key rotation must be enabled for the organization.
+      operationId: CreateOIDCCloudAuthIntakeMapping
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      claim_matchers:
+                        - claim: sub
+                          mode: exact
+                          values:
+                            - system:serviceaccount:agents:example-agent
+                      provider_id: 00000000-0000-0000-0000-000000000002
+                    type: custom_oidc_intake_mapping
+            schema:
+              $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        claim_matchers:
+                          - claim: sub
+                            mode: exact
+                            values:
+                              - system:serviceaccount:agents:example-agent
+                        provider_id: 00000000-0000-0000-0000-000000000002
+                      id: 00000000-0000-0000-0000-000000000004
+                      type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Create a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 31
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/wif/oidc/intake_mapping/{intake_mapping_id}:
+    delete:
+      description: Delete a Custom OIDC intake mapping.
+      operationId: DeleteOIDCCloudAuthIntakeMapping
+      parameters:
+        - description: UUID of the Custom OIDC intake mapping.
+          in: path
+          name: intake_mapping_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Delete a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-menu-order: 32
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a Custom OIDC intake mapping by UUID.
+      operationId: GetOIDCCloudAuthIntakeMapping
+      parameters:
+        - description: UUID of the Custom OIDC intake mapping.
+          in: path
+          name: intake_mapping_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        claim_matchers:
+                          - claim: sub
+                            mode: exact
+                            values:
+                              - system:serviceaccount:agents:example-agent
+                        provider_id: 00000000-0000-0000-0000-000000000002
+                      id: 00000000-0000-0000-0000-000000000004
+                      type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_read
+      summary: Get a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-menu-order: 30
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/wif/oidc/persona_mapping:
     get:
