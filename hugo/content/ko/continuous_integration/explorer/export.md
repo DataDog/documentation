@@ -9,7 +9,7 @@ further_reading:
 - link: /monitors/types/ci
   tag: 설명서
   text: CI 파이프라인 모니터에 대해 알아보기
-title: 파이프라인 실행 내보내기
+title: 파이프라인 실행 내보내기 (test)
 ---
 ## 개요 {#overview}
 
