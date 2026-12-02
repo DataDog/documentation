@@ -57,7 +57,10 @@ This setup supports bare metal, VMs, Docker, and Kubernetes. Supported managed K
 
 The configuration on this page doesn't support serverless or task-based container runtimes such as ECS Fargate, EKS Fargate, or AWS Lambda. It sets `host.name`, so Datadog bills each task or function as a host. Instead:
 
-- **ECS Fargate**: Use the [Agent's Collector on ECS Fargate][15]. To use this configuration, set the resource detection processor's detectors to `env` and `ecs`.
+- **ECS Fargate**: Use the [Agent's Collector on ECS Fargate][15]. To run the upstream Collector as a sidecar in your task instead, start from the **Docker** configuration and make these changes:
+  - Set the resource detection processor's detectors to `[env, ecs]`. The `ecs` detector sets `aws.ecs.task.arn` and `aws.ecs.launchtype`, which Datadog uses to identify the task.
+  - Remove the `host_metrics` receiver from the `receivers` section and the metrics pipeline. ECS Fargate doesn't support host volumes, and host metrics add the task to the Infrastructure Host List.
+  - Don't set `host.name` in `OTEL_RESOURCE_ATTRIBUTES`.
 - **EKS Fargate**: Use the [Agent's Collector on EKS Fargate][16]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
 - **AWS Lambda and other serverless platforms**: Send data directly to the [OTLP intake][17].
 
