@@ -75,7 +75,7 @@ Choose the deployment path that matches your Kubernetes cluster:
 
 ### Resource usage
 
-In Datadog testing across dense Kubernetes clusters, the Full-Host Profiler averages about `15m` CPU and `350 MB` memory per node (actual usage depends on node density, process churn, and debug symbol processing). The deployment examples set default container limits of `500m` CPU and `1Gi` memory; see [What overhead should I expect?][2] for tuning guidance.
+In Datadog testing across dense Kubernetes clusters, the Full-Host Profiler averages about 15m CPU and 350 MB memory per node (actual usage depends on node density, process churn, and debug symbol processing). The deployment examples set default container limits of `500m` CPU and `1Gi` memory; see [What overhead should I expect?][2] for tuning guidance.
 
 ## After deploying
 
