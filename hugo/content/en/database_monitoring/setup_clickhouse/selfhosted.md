@@ -21,7 +21,7 @@ further_reading:
 
 Datadog Database Monitoring (DBM) for ClickHouse provides deep visibility into your ClickHouse clusters by collecting query metrics, live query samples, and completed query records to help you resolve issues and optimize query performance across your entire fleet.
 
-If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see [Upgrading the ClickHouse integration](/database_monitoring/guide/clickhouse_agent_upgrade/) to grant the additional permissions before you upgrade.
+If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, grant the additional permissions before you upgrade. See [Upgrading the ClickHouse integration][1].
 
 ## Before you begin
 
