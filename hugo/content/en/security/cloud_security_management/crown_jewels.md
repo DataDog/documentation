@@ -16,6 +16,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/"
   tag: "Blog"
   text: "How CISA’s BOD 26-04 changes vulnerability prioritization"
+- link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
+  tag: "Blog"
+  text: "Prioritize security findings with Datadog Crown Jewels"
 ---
 
 ## Overview
