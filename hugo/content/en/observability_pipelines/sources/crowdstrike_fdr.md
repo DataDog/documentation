@@ -23,8 +23,6 @@ CrowdStrike Falcon Data Replicator (FDR) exports raw event data from the CrowdSt
 
 **Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
 
-<div class="alert alert-warning">An FDR feed supports only one consumer. Each SQS message is deleted after it is read, and messages cannot be replayed. Do not point more than one pipeline, or another tool, at the same FDR queue, or each consumer receives only part of the data. If another tool already reads from your FDR feed, stop that tool before you set up this source.</div>
-
 ### Choose a setup based on where FDR stores your data
 
 An FDR feed stores data in either a CrowdStrike hosted storage bucket or an S3 bucket that you own. The Observability Pipelines source you use depends on which storage the feed uses.
@@ -60,6 +58,8 @@ To create a feed:
 | Client ID | {{< ui >}}AWS Access Key ID Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_ACCESS_KEY_ID` |
 | Secret | {{< ui >}}AWS Secret Access Key Key{{< /ui >}} | `SOURCE_CROWDSTRIKE_FDR_AWS_SECRET_ACCESS_KEY` |
 | Storage region | {{< ui >}}AWS Region{{< /ui >}} | Not applicable. Select the region in the UI. |
+
+**Note**: After an SQS message is processed, it is deleted and cannot be read again. If more than one pipeline, or another tool, reads from the same SQS queue, each one receives only part of the data.
 
 ## Setup
 
