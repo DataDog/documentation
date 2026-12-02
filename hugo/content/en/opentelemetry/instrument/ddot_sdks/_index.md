@@ -105,7 +105,7 @@ DD_LOGS_OTEL_ENABLED=true
 
 To send traces to a receiver at a different address, set `OTEL_EXPORTER_OTLP_ENDPOINT` or the trace-specific `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. DDOT Go versions 2.8.0 to 2.11.2 ignore `OTEL_EXPORTER_OTLP_ENDPOINT`; with these versions, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (for example, `http://<collector>:4318/v1/traces`), or upgrade to 2.12.0 or later. See the [OTLP Exporter Configuration][export-4] documentation for details. See [OpenTelemetry API support][1] and the [environment variable reference][7] for signal-specific configuration.
 
-As a best practice, also set the `datadog.log.source` resource attribute to your application's language, for example `OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java`, so that the matching Datadog log integration pipeline parses your logs. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation. See [Activate log integration pipelines][22].
+To have Datadog log integration pipelines parse your logs, set the `datadog.log.source` resource attribute. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation. See [Activate log integration pipelines][22].
 
 ### OpenTelemetry trace semantics
 
