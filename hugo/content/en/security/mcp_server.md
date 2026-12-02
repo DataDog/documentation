@@ -214,6 +214,12 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : Deletes a suppression rule.
 : *Permissions required: `Security Monitoring Suppressions Write`*
 
+### Content Packs
+
+`get_datadog_security_content_packs`
+: Retrieves Cloud SIEM content packs with their current state and the definition needed to investigate it, such as the pack type, integration, and log sources or vendor. Optionally filters by status, such as `warning` or `broken`. Read-only. Not available to organizations that require HIPAA-compliant tools.
+: *Permissions required: `Security Filters Read` or `Logs Read Index Data`*
+
 ### App & API Protection
 
 `get_datadog_security_trace_passlist`
