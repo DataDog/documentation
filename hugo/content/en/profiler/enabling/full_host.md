@@ -113,7 +113,7 @@ The OTLP Profiles signal is in [Alpha][10], and both the signal and upstream eBP
 
 Building on these upstream components, the Datadog distribution is supported by Datadog for production use and adds:
 
-- **Defaults tested at scale**: Curated configuration tested for overhead and stability across thousands of hosts.
+- **Defaults tested at scale**: Configuration tested for overhead and stability across thousands of hosts.
 - **Automatic debug symbol upload**: Uploads local debug symbols for C, C++, Go, and Rust binaries without a separate CI step (see [Debug symbols](#debug-symbols)).
 - **Hardened container setup**: Non-root support, a seccomp profile, and an optional AppArmor profile (see [Security](#security)).
 
