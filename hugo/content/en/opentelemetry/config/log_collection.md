@@ -86,6 +86,69 @@ filelog:
 
 {{< /tabs >}}
 
+### Activate log integration pipelines
+
+Datadog [log integration pipelines][4] parse the logs of well-known technologies, such as Java, Python, PostgreSQL, or Kafka. A pipeline processes logs whose `source` tag matches its technology. Logs collected with OpenTelemetry get the generic `source:otlp_log_ingestion` tag, unless they carry the `datadog.log.source` resource attribute, which Datadog maps to the `source` tag.
+
+As a best practice, set `datadog.log.source` on every workload whose logs reach Datadog, applications and middleware alike. Use the source of the matching integration pipeline: for an application, its language (`java`, `go`, `python`, `nodejs`, `csharp`); for middleware, the integration's log source (`postgresql`, `mysql`, `redis`, `kafka`, `nginx`). This works the same with DDOT SDKs and upstream OpenTelemetry SDKs, for logs exported over OTLP and for logs that the Collector reads from files.
+
+{{< tabs >}}
+{{% tab "Kubernetes" %}}
+
+Annotate the pod template of each workload:
+
+```yaml
+spec:
+  template:
+    metadata:
+      annotations:
+        resource.opentelemetry.io/datadog.log.source: postgresql
+```
+
+The `k8sattributes` processor turns `resource.opentelemetry.io/*` pod annotations into resource attributes when `extract.otel_annotations` is `true`. Add the processor to the logs pipeline, and associate each log with its pod:
+
+```yaml
+processors:
+  k8sattributes:
+    extract:
+      otel_annotations: true
+    pod_association:
+      - sources:
+          - from: resource_attribute
+            name: k8s.pod.uid
+service:
+  pipelines:
+    logs:
+      receivers: [otlp, filelog]
+      processors: [k8sattributes, batch]
+```
+
+For logs read from `/var/log/pods`, the `container` operator of the filelog receiver extracts `k8s.pod.uid` from the log file path.
+
+{{% /tab %}}
+{{% tab "Host" %}}
+
+For logs that the Collector reads from files, set the attribute with the `resource` setting of the filelog receiver, with one receiver per technology:
+
+```yaml
+receivers:
+  filelog/postgresql:
+    include: [/var/log/postgresql/*.log]
+    resource:
+      datadog.log.source: postgresql
+```
+
+For applications instrumented with an OpenTelemetry SDK, set the attribute in the application's environment:
+
+```shell
+OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+An integration pipeline parses the default log format of its technology. Custom log formats, or log lines that the filelog receiver's operators changed, may not match the pipeline's parsing rules.
+
 ### Custom tags
 In order to add custom Datadog tags to logs, set the `ddtags` attribute on the logs. For example, this can be done with the [transform processor][3]:
 ```yaml
@@ -156,3 +219,4 @@ Flags: 0
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/filelogreceiver
 [3]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor
+[4]: /logs/log_configuration/pipelines/?tab=source#integration-pipelines

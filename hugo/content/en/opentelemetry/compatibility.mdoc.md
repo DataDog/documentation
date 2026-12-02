@@ -73,9 +73,9 @@ Use this page to check which Datadog products and features each OpenTelemetry (O
 
 {% /if %}
 
-{% if or(equals($otel_sdk, "ddot_sdk"), and(equals($otel_sdk, "upstream_otel_sdk"), equals($otel_destination, "ddot_collector"))) %}
+{% if equals($otel_sdk, "ddot_sdk") %}
 {% alert level="info" %}
-This setup is in Preview.
+DDOT SDKs are in Preview.
 {% /alert %}
 {% /if %}
 
@@ -198,8 +198,8 @@ point the frontmatter at them, and update each row.
 - [Data Streams Monitoring][25] (DSM)
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your message brokers. The Datadog Agent can run on your broker hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your message brokers. The Datadog Agent can run on your broker hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent, which receives the Data Streams Monitoring data from the DDOT SDK. Monitoring your message brokers with Datadog Agent integrations is optional." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent, which receives the Data Streams Monitoring data from the DDOT SDK. Monitoring your message brokers with Datadog Agent integrations is optional." %}With Agent{% /tooltip %}{% /if %}
 ---
 - [Dynamic Instrumentation][49]
 -
@@ -239,10 +239,12 @@ DDOT SDKs export traces, metrics, and logs over standard OTLP. These signals don
 
 Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marked **With Agent** need it:
 
-- **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration. The Datadog Agent doesn't change how your OTLP telemetry flows.
+- **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration and transports add-on data, such as Live Debugger snapshots. The Datadog Agent collects no core OpenTelemetry telemetry and doesn't change how your OTLP telemetry flows.
 - **Continuous Profiler**: Enable profiling in the DDOT SDK and send profiles to the Datadog Agent. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
-- **Database and broker monitoring**: For [Database Monitoring][17] and [Data Streams Monitoring][25], DDOT SDKs instrument your application while the Datadog Agent monitors the database or message broker. You can run the Datadog Agent on those hosts instead of alongside your applications.
+- **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
+- **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
+- **App and API Protection and Code Security**: [App and API Protection][22] threat detection and exploit prevention with the rules built into the SDK, and the Runtime Code Analysis (IAST) of [Code Security][48], work without the Datadog Agent: their findings travel in the traces over OTLP. Features managed from Datadog, such as rule updates, blocking lists, exclusion filters, and turning on App and API Protection from the Datadog UI, use Remote Configuration and need the Datadog Agent. Without the Datadog Agent, Software Composition Analysis (SCA) needs `DD_API_KEY` set in each workload to send its dependency inventory.
 {% /if %}
 
 ## API support
