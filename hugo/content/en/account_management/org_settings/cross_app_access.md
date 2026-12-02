@@ -63,8 +63,8 @@ Each product names this feature differently. Okta calls it Cross App Access, and
 
 Cross-App Access changes how the agent gets a token, not what the user can do or how Datadog records it.
 
-- **Permissions**: the access token carries the user's own permissions. The agent cannot read or change anything the user cannot.
-- **Scopes**: the token is also limited to the scopes you allow for the agent. Effective access is the overlap of the two. See the [Control scopes](#control-scopes) section.
+- **Permissions**: The access token carries the user's own permissions. The agent cannot read or change anything the user cannot.
+- **Scopes**: The token is also limited to the scopes you allow for the agent. Effective access is the overlap of the two. See the [Control scopes](#control-scopes) section.
 - **Audit events**: Datadog records Cross-App Access authorizations in the [Audit Trail][4]. Actions the agent takes afterward are attributed to the user.
 
 ### Choose your issuer
