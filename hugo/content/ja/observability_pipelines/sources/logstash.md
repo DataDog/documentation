@@ -1,5 +1,5 @@
 ---
-description: Observability Pipelines Worker を使用して Logstash エージェントからログを収集する方法を学びます。
+description: Observability Pipelines Worker を使用して Logstash Agent からログを収集する方法を説明します。
 disable_toc: false
 products:
 - icon: logs
@@ -11,9 +11,9 @@ title: Logstash ソース
 
 ## 概要 {#overview}
 
-Observability Pipelines の Logstash ソースを使用して、Logstash エージェントからログを受信します。
+Observability Pipelines の Logstash ソースを使用して、Logstash Agent からログを受信します。
 
-Logstash ソースを使用して [Filebeat を使用して Observability Pipelines にログを送信する][2] こともできます。
+Logstash ソースを使用して、[Filebeat を使用して Observability Pipelines にログを送信][2]することもできます。
 
 ## 前提条件 {#prerequisites}
 
@@ -21,9 +21,9 @@ Logstash ソースを使用して [Filebeat を使用して Observability Pipeli
 
 ## セットアップ {#setup}
 
-<div class="alert alert-danger">シークレット管理の場合: Logstash アドレスの識別子と、該当する場合は TLS キーパスの識別子のみを入力してください。<b>実際の値は</b>入力しないでください。</div>
+<div class="alert alert-danger">Secrets Management の場合: Logstash アドレスと、該当する場合は TLS キーパスの識別子のみを入力してください。実際の値は<b>入力しない</b>でください。</div>
 
-このソースは、[パイプラインをセットアップ][1]する際に設定します。パイプラインは、[UI][4]、[API][5]、または [Terraform][6] を使用してセットアップできます。このセクションの手順は、UI でソースをセットアップするためのものです。
+[パイプラインをセットアップ][1]する際に、このソースをセットアップします。パイプラインは、[UI][4]、[API][5]、または [Terraform][6] を使用してセットアップできます。このセクションの手順は、UI でソースをセットアップするためのものです。
 
 パイプライン UI で Logstash ソースを選択した後、Logstash アドレスの識別子を入力します。空白のままにすると、[デフォルト](#secret-defaults)が使用されます。
 
@@ -35,17 +35,17 @@ Logstash ソースを使用して [Filebeat を使用して Observability Pipeli
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
-## シークレットのデフォルト{#secret-defaults}
+## シークレットのデフォルト {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
 {{< tabs >}}
 {{% tab "シークレット管理" %}}
 
-- Logstash アドレスの識別子:
-	- Observability Pipelines Worker がログメッセージの受信を待機するアドレスを参照します。
+- Logstash アドレス識別子: 
+	- Observability Pipelines Worker が受信ログメッセージをリッスンするアドレスを参照します。
 	- デフォルトの識別子は `SOURCE_LOGSTASH_ADDRESS` です。
-- Logstash TLS パスフレーズの識別子 (TLS が有効な場合):
+- Logstash TLS パスフレーズ識別子 (TLS が有効な場合): 
 	- デフォルトの識別子は `SOURCE_LOGSTASH_KEY_PASS` です。
 
 {{% /tab %}}
@@ -57,7 +57,7 @@ Logstash ソースを使用して [Filebeat を使用して Observability Pipeli
 {{% /tab %}}
 {{< /tabs >}}
 
-## Logstash を介して Observability Pipelines Worker にログを送信する {#send-logs-to-the-observability-pipelines-worker-over-logstash}
+## Logstash 経由で Observability Pipelines Worker にログを送信 {#send-logs-to-the-observability-pipelines-worker-over-logstash}
 
 {{% observability_pipelines/log_source_configuration/logstash %}}
 
