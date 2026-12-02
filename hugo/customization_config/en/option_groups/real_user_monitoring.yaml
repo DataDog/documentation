@@ -21,6 +21,7 @@ rum_sdk_profiling_options:
   - id: android
     label: Android ecosystem
   - id: ios
+    label: Apple ecosystem
   - id: electron
 
 rum_session_replay_sdk_options:
@@ -29,6 +30,7 @@ rum_session_replay_sdk_options:
   - id: android
     label: Android ecosystem
   - id: ios
+    label: Apple ecosystem
   - id: kotlin_multiplatform
   - id: react_native
   - id: flutter
