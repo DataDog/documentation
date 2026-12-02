@@ -2132,9 +2132,9 @@ The `idp` toolset also includes `search_datadog_entities`, which is documented i
 *Permissions Required: `Service Catalog Read`*\
 Lists the entity kinds in Datadog's Catalog that you can search, or describes one kind's attributes, relationships, and supported filters. Use it before `search_datadog_entities` to find the exact field and relationship names to query.
 
-- What kinds of entities can I search in the catalog?
+- What kinds of entities can be searched in the catalog?
 - What attributes and relationships does the service kind have?
-- Which fields can I filter on for the team kind?
+- Which fields can be filtered on for the team kind?
 
 ## Investigations
 
