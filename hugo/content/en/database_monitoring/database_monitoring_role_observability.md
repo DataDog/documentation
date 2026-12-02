@@ -19,7 +19,7 @@ Database Monitoring Role Observability is in preview. APIs may change before gen
 
 ## Overview
 
-Role Observability shows who can access your PostgreSQL data and how they got that access, without connecting to the database or querying system catalogs yourself. After you enable Role Observability with the `collect_roles.enabled` option in `conf.d/postgres.d/conf.yaml` (off by default), Datadog collects role and privilege information from each monitored instance every 10 minutes and resolves it into a view of effective access. Role Observability surfaces the relationships, inheritance, and membership behind every grant.
+Role Observability shows who can access your PostgreSQL data and how they got that access, without connecting to the database or querying system catalogs yourself. Enable Role Observability with `collect_roles.enabled` in `conf.d/postgres.d/conf.yaml` (off by default). Datadog collects role and privilege information from each monitored instance every 10 minutes and resolves it into a view of effective access. Role Observability explains access through grants, ownership, PUBLIC, inheritance, and role membership.
 
 This page explains how to:
 
@@ -37,9 +37,11 @@ This page explains how to:
 
 Role Observability data is available through the Datadog API and the [Datadog MCP server][2].
 
-Role Observability computes every answer from the latest role and privilege snapshot that Database Monitoring collected for the instance. Role Observability reads collected metadata only: it does not connect to your database, run queries as the role, or change any grant.
+Role Observability computes answers from the latest role and privilege snapshots that Database Monitoring collected. It evaluates collected permissions, including ownership, PUBLIC, inherited memberships, `SET ROLE`, and supported database `CONNECT` and schema `USAGE` checks. A usable permission does not guarantee that a query succeeds. View dependencies, function bodies and called functions, and row-level security policies are outside this calculation. Missing dependency analysis alone does not make the permission calculation partial.
 
-### Using the MCP server
+Role Observability reads collected metadata only: it does not connect to your database, run queries as the role, or change any grant.
+
+### Using the MCP Server
 
 Use the [Datadog MCP server][2] to ask a coding agent who can access your data and why. To add it to your agent, see [Set up the Datadog MCP server][4]. The tools are part of the `dbm` toolset:
 
@@ -91,64 +93,114 @@ You can ask questions in plain language. For example:
 - "Why does `reporting_svc` get `permission denied` on `analytics.daily_revenue`?"
 - "Who can read `analytics.daily_revenue` on `orders-db-primary`, and through which role?"
 - "Is the `bi_readers` group actually read-only?"
-- "Which roles will get access to new tables created in the `analytics` schema?"
+- "Which roles receive access to tables created in the `analytics` schema?"
 
 {{< img src="database_monitoring/database_monitoring_role_observability/role_observability_mcp_example.png" alt="An AI agent answers the question 'What can the bigfoot role access on this instance? And how?' using the Datadog MCP server. It summarizes the role's attributes and membership, and lists its grants in a table that shows each object, privilege, and how access is granted, including write access to order_payment inherited through a chain of roles." >}}
 
 ### Using the API
 
-Use the Role Observability API to answer access questions from scripts and automation, such as a scheduled export for a periodic access review. All endpoints are `GET` requests under `/api/unstable/databases/postgres/`, and every request except `/access/instances` takes `filter[database_instance]`. This is the instance name shown in Database Monitoring (the same value as the `database_instance` tag). To look up the available values, call `GET /access/instances`.
+Use the Role Observability API to answer access questions from scripts and automation, such as a scheduled export for a periodic access review. All endpoints are `GET` requests under `/api/unstable/databases/postgres/` and return JSON:API responses. Requests require `filter[database_instance]`, except `/access/instances` and the table-signature mode of `/objects/access/summary`. The instance name is the value shown in Database Monitoring and in the `database_instance` tag. To find available names, call `GET /access/instances`.
 
-For example, to list every role that can access a table:
+The application key must belong to a user or service account with the [**Database Monitoring Read**][1] permission.
+
+| Endpoint | Answers | Additional required filters |
+| -------- | ------- | --------------------------- |
+| `GET /access/instances` | Which instances are sending role data? | None. Optionally narrow by name with `filter[search]`. |
+| `GET /access/status` | Is role data collected and ready? | |
+| `GET /roles` | Which roles exist, and which groups do they belong to? | |
+| `GET /roles/{role_oid}` | What are this role's attributes, memberships, and members? | |
+| `GET /objects/access/summary` | How many roles have permissions on each object? | `filter[table_signatures]`, or `filter[database_instance]` and `filter[database]`. |
+| `GET /objects/access` | Who has permissions on this object? | `filter[database]`, `filter[schema]`, `filter[object]`, `filter[object_type]` |
+| `GET /roles/{role_oid}/access` | Which permissions does this role have? | `filter[database]` |
+| `GET /access/explain` | Why does this role have a permission on this object? | Same as `/objects/access`, plus `filter[role_oid]` |
+| `GET /default-privileges` | What grants do newly created objects receive? | `filter[database]` |
+
+#### Summarize object permissions
+
+Use `GET /objects/access/summary` to retrieve compact object identities and owners, permission counts, and PUBLIC grants without fetching each role's permission details. Choose one of two request modes:
+
+- **Table signatures:** Pass up to 100 comma-separated values in `filter[table_signatures]`. The response contains one item per requested signature, in request order, including unknown signatures with `state: not_found`. This mode is not paginated and cannot be combined with instance, database, list filters, or pagination parameters. For each signature, the API deterministically chooses the first ready occurrence by instance name, database, schema, and table. `evaluated_on` identifies that location. `coverage.instances_collected` and `coverage.instances_total` describe collected and total table occurrences; counts describe the selected occurrence, not combined access across instances.
+- **Objects in a database:** Pass `filter[database_instance]` and `filter[database]`. Optionally narrow the list with an exact `filter[schema]`, `filter[object_type]`, a case-insensitive `filter[search]` substring of `schema.object`, or `filter[granted_to_public]=true` or `false`. `page[size]` defaults to 50 and has a maximum of 100. Response metadata includes the filtered `total_count`, collection timestamps, `dbms_version`, and `next_cursor` when more results are available.
+
+For example, list object summaries in the `billing` schema:
 
 ```shell
-curl -G "{{< region-param key="dd_api" >}}/api/unstable/databases/postgres/objects/access" \
+curl -G "{{< region-param key="dd_api" >}}/api/unstable/databases/postgres/objects/access/summary" \
   -H "DD-API-KEY: <DATADOG_API_KEY>" \
   -H "DD-APPLICATION-KEY: <DATADOG_APP_KEY>" \
   --data-urlencode "filter[database_instance]=orders-db-primary" \
   --data-urlencode "filter[database]=shop" \
   --data-urlencode "filter[schema]=billing" \
-  --data-urlencode "filter[object]=invoices" \
-  --data-urlencode "filter[object_type]=table"
+  --data-urlencode "page[size]=50"
 ```
 
-The application key must belong to a user or service account with the [**Database Monitoring Read**][1] permission.
+Each summary's JSON:API `attributes` includes its collection `state`: `ready`, `collecting`, `not_collected`, or `not_found`. Ready summaries report `resolution_status` as `complete` or `partial`, and include the privilege collection timestamp when available.
 
-| Endpoint | Answers | Also requires |
-| -------- | ------- | ------------- |
-| `GET /access/instances` | Which instances are sending role data? | None. Optionally narrow by name with `filter[search]`. |
-| `GET /access/status` | Is role data collected and ready? | |
-| `GET /roles` | Which roles exist? | |
-| `GET /roles/{role_oid}` | What are this role's attributes and memberships? | |
-| `GET /objects/access` | Who can access this object? | `filter[database]`, `filter[schema]`, `filter[object]`, `filter[object_type]` |
-| `GET /roles/{role_oid}/access` | What can this role access? | `filter[database]` |
-| `GET /access/explain` | Why can this role access this object? | Same as `/objects/access`, plus `filter[role_oid]` |
-| `GET /default-privileges` | What will new objects be granted? | `filter[database]` |
+| Summary field | Meaning |
+| ------------- | ------- |
+| `object` | Object OID, database, schema, name, type, and owner. |
+| `role_count` | Distinct roles with at least one supported usable permission, including inherited permissions and access after `SET ROLE`. |
+| `public_only_role_count` | Subset of `role_count` whose usable target-object permissions depend entirely on PUBLIC grants. |
+| `granted_to_public`, `public_privileges` | Whether PUBLIC has privileges and which ones. Column privileges include the column name. |
+| `privileges`, `has_grantable` | Usable privileges across roles, and whether any usable privilege is grantable. |
+| `blocked_role_count` | Roles with a granted permission blocked by prerequisites, with no usable permission or permission of unknown usability. |
 
-Most endpoints also accept optional filters such as `filter[privilege]` and `filter[column]`, and are paginated with `page[size]` and `page[cursor]`.
+Counts describe collected permissions. Unknown counts are omitted; zero means a known zero. A `complete` result does not evaluate view dependencies, function internals, or row-level security.
 
-Each result reports access in two modes:
+#### Inspect object access and PUBLIC grants
+
+Use `GET /objects/access` to list role permission facts for a specific object. For example, pass `filter[database]=shop`, `filter[schema]=billing`, `filter[object]=invoices`, and `filter[object_type]=table`, along with the instance filter. Use `filter[column]` for a column on a table-like object, or `filter[role_oid]` for a specific role.
+
+The response's `meta.public` summarizes PUBLIC grants across all roles, independently of role filters and pagination:
+
+- `granted`, `privileges`, and `is_builtin_default` describe the PUBLIC grant and whether built-in defaults apply.
+- `usable_role_count` and `blocked_role_count` count roles with usable or blocked PUBLIC permissions. PUBLIC grants still require applicable database `CONNECT` and schema `USAGE` permissions.
+- `blocked_by_gate` breaks blocked roles down by prerequisite. A role can fail more than one prerequisite, so do not add these counts together.
+- `public_only_role_count` counts roles that lose all usable target-object permissions without that object's PUBLIC grants. This comparison preserves database and schema grants, including PUBLIC grants on those prerequisites.
+
+Set `filter[exclude_public_only]=true` to omit these PUBLIC-only roles before pagination. The default is `false`. Roles that remain retain all their permission facts, including PUBLIC permissions. When classification is incomplete, the API retains roles rather than excluding them, and unknown counts can be absent.
+
+#### Inspect roles, memberships, and ownership
+
+`GET /roles` lists instance-wide roles, regardless of `filter[database]`. It returns direct group references in `member_of` and the number of distinct direct members in `member_count`. `meta.total_count` is the filtered role count before pagination. `GET /roles/{role_oid}` includes reverse `members`, with the member, grantor, admin option, and inheritance and `SET ROLE` options for each membership. `members` can contain separate entries for different grantors of the same membership; `member_count` counts each direct member role only once.
+
+Add `filter[database]` to `GET /roles` to request counts for that database:
+
+- `access_object_count`: distinct objects with at least one supported usable permission.
+- `owned_object_count`: distinct objects owned by the role.
+
+These counts are omitted without a database filter; they are not totals across all databases. Unknown counts are omitted rather than reported as zero. Ownership and usable permissions are separate: a role can own an object without a usable permission in the collected data.
+
+`GET /roles/{role_oid}/access` supports schema, object type, `filter[object_search]`, and `filter[privilege]` filters. Add `filter[owner_oid]` to filter the role's permission results by object owner. This is not a complete inventory of owned objects: objects without collected permission facts for that role do not appear.
+
+#### Pagination and access results
+
+List and permission endpoints use `page[size]` and the opaque `page[cursor]`. Pass `meta.next_cursor` as `page[cursor]` on the next request, keeping the same filters, until no cursor remains. One request returns a page, not a complete inventory. Table-signature summaries are unpaginated.
+
+Object access, role access, and explanation results report access in two modes:
+
 - `without_set_role`, for access the role has directly or through membership
-- `via_set_role`, for access it can get only after `SET ROLE`
+- `via_set_role`, for access after `SET ROLE`
 
 Each mode is one of:
+
 - `usable`
 - `blocked` (a grant exists, but a database `CONNECT` or schema `USAGE` check fails)
-- `unknown` (the collected data can't prove it either way)
-- `not_applicable` (the privilege does not apply to this object type, for example `INSERT` on a function)
+- `unknown` (the collected data cannot prove it either way)
+- `not_applicable` (no authorization path applies in this execution mode)
 
-The response also includes a representative path from the role to the grant.
+Results include representative paths, rather than every possible path. Do not infer that a role depends only on PUBLIC from one representative path. Use the PUBLIC summary or exclusion filter for that classification. `GET /access/explain` accepts `filter[privilege]` and, for table-like objects, `filter[column]`. `GET /default-privileges` also accepts `filter[privilege]`.
 
-If `meta.resolution_status` is `partial`, some access could not be resolved and `meta.warnings` explains why. In that case, an empty result does not prove that nobody has access. A `404` with `role_data_not_collected` means no data has been collected yet, so check `/access/status`.
+For permission and explanation endpoints, `meta.resolution_status: partial` and `meta.warnings` identify incomplete results. Object summaries report `resolution_status` per item instead. Incomplete collection, unresolved authorization references, or computation and scan limits can produce partial results. An empty partial result does not prove that nobody has access. A `404` with `role_data_not_collected` means no data has been collected yet, so check `/access/status`.
 
 ## Limitations
 
 Role Observability answers questions about who can access your PostgreSQL data. It does not cover other engines, row-filtering policies, or data sensitivity.
 
 - **PostgreSQL only.** Other database engines are not covered.
-- **Scope is per monitored database.** Each view is scoped to a single database monitored by Database Monitoring. There is no single API call to compare roles or privileges across instances. To compare two instances, use the MCP server and ask a coding agent to fetch and diff the data.
+- **Roles are instance-scoped; permissions are database-scoped.** Counts and permission details describe one monitored database. Table-signature summaries select one collected occurrence, rather than comparing or combining permissions across instances.
 - **Data refreshes every 10 minutes.** Role and privilege changes made between refresh cycles are not visible until the next one.
-- **Row-level security is not surfaced.** Policies defined with `CREATE POLICY` are not included. Role Observability reflects grant-level access only.
+- **Permission analysis does not evaluate query execution.** View dependencies, function bodies and called functions, and row-level security policies defined with `CREATE POLICY` are not evaluated. Usable permissions and object counts do not guarantee runtime access to underlying data.
 - **No data sensitivity classification.** Role Observability shows access to database objects. It does not describe the sensitivity of the data those objects contain. Pair it with a data classification tool to identify who can read sensitive columns or tables.
 - **APIs may change.** The feature is in open preview, so endpoint shapes, parameter names, and response formats can change before general availability.
 
