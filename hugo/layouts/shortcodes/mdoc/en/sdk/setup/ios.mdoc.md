@@ -535,10 +535,21 @@ The iOS SDK supports native macOS apps built with AppKit or SwiftUI, starting wi
 - To track views and actions automatically, set `appKitViewsPredicate` and `macOSActionsPredicate` when you enable RUM. For details, see [Track Navigation][23] and [Track User Interactions][24].
 - Automatically tracked actions are reported with the `click` type, not `tap`.
 - After the first view starts, events such as errors, resources, and actions tracked while no view is active are kept in a view named `NoActiveView`. The `trackBackgroundEvents` option does not exist on macOS. For details, see [Track Background Events][25].
-- Watchdog Terminations, memory warnings, slow frames, and background upload tasks are not available.
-- Exceptions that AppKit catches are not reported as crashes. For details, see the macOS section of [Track Errors and Crashes][26].
+- Watchdog terminations, memory warnings, slow frames, and background upload tasks are not available.
+- Exceptions that AppKit catches are not reported as crashes. For details, see [Crash and app hang reporting on macOS][26].
 
-The `uiKitViewsPredicate`, `uiKitActionsPredicate`, `swiftUIActionsPredicate`, `trackBackgroundEvents`, `trackWatchdogTerminations`, `trackMemoryWarnings`, `trackSlowFrames`, and `backgroundTasksEnabled` options do not exist on macOS. If you use them in code that also builds for macOS, the build fails. Swift does not allow `#if` inside an argument list, so set these options as properties in an `#if !os(macOS)` block instead of passing them to the initializer, for example `configuration.trackBackgroundEvents = true`.
+These options do not exist on macOS:
+
+- `uiKitViewsPredicate`
+- `uiKitActionsPredicate`
+- `swiftUIActionsPredicate`
+- `trackBackgroundEvents`
+- `trackWatchdogTerminations`
+- `trackMemoryWarnings`
+- `trackSlowFrames`
+- `backgroundTasksEnabled`
+
+If you use them in code that also builds for macOS, the build fails. Swift does not allow `#if` inside an argument list, so set these options as properties in an `#if !os(macOS)` block instead of passing them to the initializer, for example `configuration.trackBackgroundEvents = true`.
 
 **Note**: Mac Catalyst apps and iPad apps running on a Mac are covered by the macOS (Catalyst) and macOS (Designed for iPad) rows in the table above, not by native macOS support.
 
@@ -613,4 +624,4 @@ The Datadog iOS SDK depends on the following third-party libraries:
 [23]: /real_user_monitoring/setup/enable_rum/track_navigation/?platform=ios#appkit
 [24]: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=ios#appkit
 [25]: /real_user_monitoring/setup/enable_rum/track_background_events/?platform=ios
-[26]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#macos
+[26]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#crash-and-app-hang-reporting-on-macos

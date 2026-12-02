@@ -73,6 +73,7 @@ The table below shows how iOS 17 and iOS 18 report different user interactions.
 On macOS, `uiKitActionsPredicate` and `swiftUIActionsPredicate` are not available. To automatically track user actions in AppKit and SwiftUI views, set the `macOSActionsPredicate` option when enabling RUM. By default, this option is `nil`, so no actions are tracked automatically.
 
 With a macOS actions predicate, the SDK tracks:
+
 - Left mouse clicks. For clicks inside SwiftUI views, the SDK finds the clicked element through the accessibility hierarchy.
 - Menu items selected from the menu bar or a pop-up menu, with the mouse or with a keyboard shortcut.
 
@@ -131,15 +132,15 @@ let rum = RUMMonitor.shared()
 {% /tab %}
 {% /tabs %}
 
-**Note**: On macOS, use the `.click` action type for user clicks.
-
 **Note**: When using `.startAction(type:name:)` and `.stopAction(type:)`, the action `type` must be the same. This is necessary for the RUM iOS SDK to match an action start with its completion.
+
+**Note**: On macOS, use the `.click` action type for user clicks.
 
 For more details and available options, see [`RUMMonitorProtocol` in GitHub][1].
 
 ### Instrument SwiftUI tap actions
 
-You can also instrument tap actions of `SwiftUI` applications manually. The instrumentation also works with hybrid `UIKit` and `SwiftUI` applications. `.trackRUMTapAction(name:)` isn't available on tvOS. On macOS, it reports actions with the `click` type.
+You can also instrument tap actions of `SwiftUI` applications manually. The instrumentation also works with hybrid `UIKit` and `SwiftUI` applications. `.trackRUMTapAction(name:)` isn't available on tvOS. On macOS, `.trackRUMTapAction(name:)` reports actions with the `click` type.
 
 {% alert level="warning" %}
 Using `.trackRUMTapAction(name:)` for `SwiftUI` controls inside a `List` can break its default gestures. For example, it may disable the `Button` action or break `NavigationLink`. To track taps in a `List` element, use the `addAction(type:name:)` API described above instead.

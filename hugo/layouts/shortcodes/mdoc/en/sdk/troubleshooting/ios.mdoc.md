@@ -26,7 +26,7 @@ You should then see output similar to the following, indicating that a batch of 
 
 **Recommendation:** Use `Datadog.verbosityLevel` in the `DEBUG` configuration, and unset it in `RELEASE`.
 
-## macOS
+## Troubleshoot macOS apps
 
 ### Build errors with iOS-only options
 
@@ -34,7 +34,7 @@ Some options, such as `uiKitViewsPredicate`, `trackBackgroundEvents`, and `track
 
 ### No data is uploaded from a sandboxed app
 
-Apps that use the App Sandbox need the `com.apple.security.network.client` entitlement (Outgoing Connections (Client) in Xcode) to send data to Datadog. Without it, uploads fail.
+Apps that use the App Sandbox need the `com.apple.security.network.client` entitlement, which Xcode labels **Outgoing Connections (Client)**, to send data to Datadog. Without it, uploads fail.
 
 ## "Deobfuscation failed" warning
 

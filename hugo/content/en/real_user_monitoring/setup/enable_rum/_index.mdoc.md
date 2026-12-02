@@ -51,6 +51,8 @@ Rum.enable(rumConfig);
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
+### Enable RUM on iOS
+
 Configure and start RUM. Do this once, as early as possible, specifically in your `AppDelegate`:
 
 {% tabs %}
@@ -89,6 +91,8 @@ configuration.swiftUIActionsPredicate = [[DDDefaultSwiftUIRUMActionsPredicate al
 
 {% /tab %}
 {% /tabs %}
+
+### Enable RUM on macOS
 
 On macOS, the UIKit predicates and `swiftUIActionsPredicate` are not available. To track AppKit views and user actions automatically, set `appKitViewsPredicate` and `macOSActionsPredicate` instead, as early as possible in your `NSApplicationDelegate`:
 

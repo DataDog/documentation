@@ -19,7 +19,7 @@ Send logs to Datadog from your iOS applications with [Datadog's `dd-sdk-ios` cli
 * Record real client IP addresses and User-Agents.
 * Leverage optimized network usage with automatic bulk posts.
 
-The `dd-sdk-ios` library supports all versions of iOS 15 or later.
+The `dd-sdk-ios` library supports iOS 15 or later.
 
 **Note**: The library also supports macOS 12 or later, in Preview. On macOS, install it with Swift Package Manager. For details, see [Supported versions][8].
 

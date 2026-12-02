@@ -7,7 +7,7 @@ If you have not set up the RUM iOS SDK yet, follow the [in-app setup instruction
 
 ## Initialization parameters
 
-**Note**: Options marked as not available on macOS do not exist in macOS builds of the SDK. Using them in code that builds for macOS causes a build error. To keep shared code building, set these options as properties in an `#if !os(macOS)` block instead of passing them to the initializer.
+**Note**: Options marked as not available on macOS do not exist in macOS builds of the SDK, so using them in code that builds for macOS causes a build error. For a workaround, see [macOS support][15].
 
 You can use the following properties in `Datadog.Configuration` when creating the Datadog configuration to initialize the library:
 
@@ -67,7 +67,7 @@ You can use the following properties in `RUM.Configuration` when enabling RUM:
 : The RUM application identifier.
 
 `collectAccessibility`
-: Determines whether accessibility settings are collected and included in RUM view events. By default, this is set to `false`. On macOS, only `increase_contrast_enabled`, `should_differentiate_without_color`, `reduce_transparency_enabled`, `reduce_motion_enabled`, `invert_colors_enabled`, `screen_reader_enabled`, `assistive_switch_enabled`, and `rtl_enabled` are collected. The other accessibility attributes are not sent.
+: Determines whether accessibility settings are collected and included in RUM view events. By default, this is set to `false`. On macOS, only some accessibility attributes are collected. See [View accessibility attributes][16].
 
 `customEndpoint`
 : A custom server URL for sending RUM data.
@@ -162,3 +162,5 @@ To add custom attributes, user information, account information, and other conte
 [12]: /real_user_monitoring/setup/enable_rum/track_navigation/?platform=ios#appkit
 [13]: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=ios#appkit
 [14]: /real_user_monitoring/setup/enable_rum/track_background_events/?platform=ios
+[15]: /real_user_monitoring/setup/install/?platform=ios#macos-support
+[16]: /real_user_monitoring/setup/data_collected/?platform=ios#view-accessibility-attributes

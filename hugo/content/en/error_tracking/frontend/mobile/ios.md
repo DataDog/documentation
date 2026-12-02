@@ -835,8 +835,8 @@ See the [RUM Debug Symbols][20] page to view all uploaded symbols.
 ## Limitations
 
 - `.dSYM` files are limited in size to **2 GB** each, uncompressed, and each zip archive you upload is limited to **800 MB**.
-- Symbols are not supported for simulators. Symbols are only available for crashes on physical iOS, iPadOS, tvOS, watchOS, and visionOS devices, and on Macs.
-- On macOS, Watchdog Terminations are not available, and Objective-C exceptions that AppKit catches on the main thread are not reported. For details, see the macOS section of [Track Errors and Crashes][21].
+- Symbols are not supported for simulators. Symbols are only available for crashes on physical iOS, iPadOS, tvOS, watchOS, and visionOS devices, and Macs.
+- On macOS, watchdog terminations are not available, and Objective-C exceptions that AppKit catches on the main thread are not reported. For details, see [Crash and app hang reporting on macOS][21].
 
 ## Test your implementation
 
@@ -975,4 +975,4 @@ To disable watchdog terminations reporting, update the initialization snippet an
 [18]: /real_user_monitoring/investigate_problems/explore_retained_data/search/#facets
 [19]: /dashboards/widgets/timeseries
 [20]: https://app.datadoghq.com/source-code/setup/rum
-[21]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#macos
+[21]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=ios#crash-and-app-hang-reporting-on-macos

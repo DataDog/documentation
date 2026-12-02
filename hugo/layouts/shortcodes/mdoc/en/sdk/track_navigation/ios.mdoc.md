@@ -334,12 +334,14 @@ When the application leaves the foreground, RUM automatically stops the current 
 
 **Note**: If you're tracking views manually, you need to decide on your own whether the view should be stopped when the app leaves the foreground.
 
-### macOS
+### App life cycle on macOS
 
-**AppKit Views**: When [automatically tracking AppKit views](#appkit) using `AppKitRUMViewsPredicate`, RUM starts the view at the `viewDidAppear()` event of the `NSViewController` and stops it at `viewDidDisappear()`, for example when its window closes or the app is hidden.
+When you [automatically track AppKit views](#appkit) with `AppKitRUMViewsPredicate`, RUM starts the view at the `viewDidAppear()` event of the `NSViewController` and stops it at `viewDidDisappear()`, for example when its window closes or the app is hidden.
 
 macOS apps do not move to the background. RUM stops the current view when the Mac goes to sleep, and restarts it when the Mac wakes up. Switching to another app does not stop the view.
 
-A macOS app often has no active view, for example after its last window closes, or when it only shows a menu bar item. After the first view of the app process has started, events tracked while no view is active are kept in a view named `NoActiveView` (URL `com/datadog/no-active-view/view`). Errors, resources, actions, feature flag evaluations, and operations start this view. Long tasks and app hangs are added to it only if it is already active. The `NoActiveView` view stops when the next view starts. Before the first view starts, events are tracked in the `ApplicationLaunch` view, as on iOS.
+A macOS app often has no active view, for example after its last window closes, or when it only shows a menu bar item. After the first view of the app process has started, events tracked while no view is active are kept in a view named `NoActiveView` (URL `com/datadog/no-active-view/view`).
+
+Errors, resources, actions, feature flag evaluations, and operations start this view. Long tasks and app hangs are added to it only if it is already active. The `NoActiveView` view stops when the next view starts. Before the first view starts, events are tracked in the `ApplicationLaunch` view, as on iOS.
 
 [1]: https://github.com/DataDog/dd-sdk-ios/blob/master/DatadogRUM/Sources/RUMMonitorProtocol.swift
