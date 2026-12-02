@@ -237,7 +237,7 @@ The following ChatGPT Enterprise tags aren't shown on the AI cost summary page, 
 | `user_id` | The unique identifier of the user who generated the cost. |
 
 {{% /tab %}}
-{{% tab "Cursor" "Grok Build" %}}
+{{% tab "Grok Build" %}}
 
 | Tag | Label | Description |
 |---|---|---|
@@ -393,7 +393,7 @@ If your teams send LLM requests through a shared AI gateway, you can split that 
 [13]: /cloud_cost_management/allocation/tag_pipelines
 [14]: /cloud_cost_management/reporting
 [15]: /cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts
-[16]: /cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts
+[16]: /cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts
 [17]: /cloud_cost_management/recommendations
 [18]: /cloud_cost_management/setup/azure/?tab=terraform
 [19]: /cloud_cost_management/setup/saas_costs/?tab=databricks#configure-your-saas-accounts

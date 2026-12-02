@@ -4507,7 +4507,7 @@ menu:
       identifier: cloud_cost_saas_cost_integrations_anthropic
       weight: 104
     - name: Grok Build
-      url: cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts
+      url: cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts
       parent: cloud_cost_saas_cost_integrations
       identifier: cloud_cost_saas_cost_integrations_cursor
       weight: 105

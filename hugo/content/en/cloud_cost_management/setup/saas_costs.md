@@ -40,7 +40,7 @@ SaaS and AI Costs allow you to send cost data **directly from your providers** b
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts" src="integrations_logos/openai_small.svg" alt="openai" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts" src="integrations_logos/anthropic_small.svg" alt="anthropic" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=chatgptenterprise#configure-your-saas-accounts" src="integrations_logos/chatgpt-enterprise-lockup.svg" alt="ChatGPT Enterprise" >}}
-  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="Grok Build" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="Grok Build" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=temporalcloud#configure-your-saas-accounts" src="integrations_logos/temporal_small.svg" alt="temporal cloud" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts" src="integrations_logos/github_small.svg" alt="github" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=confluentcloud#configure-your-saas-accounts" src="integrations_logos/confluent-cloud_small.svg" alt="confluent cloud" >}}
@@ -225,7 +225,7 @@ Model and user breakdowns depend on the fields OpenAI provides. For the availabl
 
 {{% /tab %}}
 
-{{% tab "Cursor" "Grok Build" %}}
+{{% tab "Grok Build" %}}
 
 <div class="alert alert-warning">An Enterprise plan and team admin role are required to generate a Grok Build Admin API key. Standard team plan accounts return access denied errors.</div>
 
@@ -667,7 +667,7 @@ Available tags depend on the source record. Credit-priced usage contributes an e
 
 {{% /tab %}}
 
-{{% tab "Cursor" "Grok Build" %}}
+{{% tab "Grok Build" %}}
 
 | Tag Name | Tag Description |
 |---|---|
