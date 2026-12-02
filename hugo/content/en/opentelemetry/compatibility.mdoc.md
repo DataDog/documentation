@@ -73,9 +73,9 @@ Use this page to check which Datadog products and features each OpenTelemetry (O
 
 {% /if %}
 
-{% if equals($otel_sdk, "ddot_sdk") %}
+{% if or(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}
 {% alert level="info" %}
-DDOT SDKs are in Preview.
+This setup is in Preview.
 {% /alert %}
 {% /if %}
 
@@ -296,7 +296,7 @@ DDOT SDKs (Java, .NET, Node.js, Python, and Go) support the OpenTelemetry Traces
 
 The OpenTelemetry community maintains and supports the upstream OpenTelemetry Collector. Datadog supports the traces, metrics, and logs it sends.
 
-For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
+The DDOT Collector is in Preview, and its support is best-effort during Preview. For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
 
 | Level | Components | Fixes | Datadog Support |
 |---|---|---|---|

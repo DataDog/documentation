@@ -19,7 +19,7 @@ Monitor your Kubernetes applications and infrastructure in Datadog with OpenTele
 
 <div class="alert alert-info">For guided setup in Datadog, use <a href="https://app.datadoghq.com/signup/setup/plan/opentelemetry">OpenTelemetry onboarding</a> in the app.</div>
 
-Use DDOT components, which Datadog recommends, or upstream OpenTelemetry components. The DDOT Collector is generally available on Kubernetes, DDOT SDKs are in Preview, and the Full-Host Profiler is in Limited Availability. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
+Use DDOT components, which Datadog recommends, or upstream OpenTelemetry components. The DDOT Collector and DDOT SDKs are in Preview, and the Full-Host Profiler is in Limited Availability. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
 
 This quickstart runs on Kubernetes, and so does the DDOT Collector. On other platforms, use an upstream OpenTelemetry Collector or the Datadog Agent. See [Send OpenTelemetry Data to Datadog][17].
 
@@ -37,7 +37,7 @@ Set these environment variables in the terminal you use for the rest of this qui
 {{< tabs >}}
 {{% tab "DDOT" %}}
 
-**Note**: DDOT SDKs are in Preview.
+**Note**: The DDOT SDKs and the DDOT Collector are in Preview.
 
 ```shell
 export DD_API_KEY="<DATADOG_API_KEY>"

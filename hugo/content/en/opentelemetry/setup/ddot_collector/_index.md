@@ -25,6 +25,10 @@ further_reading:
 
 ---
 
+{{< callout header="false" btn_hidden="true" >}}
+The DDOT Collector is in Preview.
+{{< /callout >}}
+
 ## Overview
 
 The Datadog OpenTelemetry (DDOT) Collector is Datadog's version of the OpenTelemetry Collector. It's open source, and Datadog builds and maintains it. Use it to collect, process, and route telemetry with standard OpenTelemetry configuration.
