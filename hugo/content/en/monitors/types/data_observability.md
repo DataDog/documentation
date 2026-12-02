@@ -381,10 +381,6 @@ The {{< ui >}}Anomalies{{< /ui >}} detection method learns the usual difference 
 
 ## Schema change monitors
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Schema change monitors are in Preview.
-{{< /callout >}}
-
 A schema change monitor alerts when the structure of your data changes, rather than when its contents change. Use it to catch an upstream change before it breaks a downstream pipeline or dashboard. For example, the monitor can alert on a dropped column, a renamed table, or a column that switches to a different data type.
 
 Schema change monitors detect four kinds of change across databases, schemas, tables, and columns:
