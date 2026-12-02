@@ -102,8 +102,10 @@ See your platform's SDK page (select from the top of this page) for a concrete t
 ## Context attribute requirements
 
 <div class="alert alert-warning">
-Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong> and can cause exposure events to be silently dropped.
+Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong>. Depending on the SDK, they can cause flag assignment requests to fail or exposure events to be silently dropped.
 </div>
+
+Datadog also limits the number of attributes, string value length, and event size. See [Attribute limits][5].
 
 Use flat attributes in your evaluation context:
 
@@ -139,3 +141,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
+[5]: /feature_flags/concepts/evaluation_context/#attribute-limits
