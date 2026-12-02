@@ -134,7 +134,7 @@ Every issuer URL must use `https` and a fully qualified, lowercase domain name, 
 
 ### Remove trusted issuers
 
-To stop trusting an issuer, remove it from the {{< ui >}}Allowed issuer URLs{{< /ui >}} list. Datadog stops accepting new ID-JAGs from the issuer immediately. Access tokens that Datadog already issued stay valid until they expire. To cut off access immediately, revoke the user's access to the application in [Mobile and Third-Party Access][2].
+To stop trusting an issuer, remove it from the {{< ui >}}Allowed issuer URLs{{< /ui >}} list. Datadog stops accepting new ID-JAGs from the issuer immediately. Access tokens that Datadog already issued stay valid until they expire. To revoke access before those tokens expire, revoke the user's access to the application in [Mobile and Third-Party Access][2].
 
 ### Copy your organization UUID
 
