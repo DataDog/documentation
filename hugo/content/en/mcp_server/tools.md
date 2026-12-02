@@ -3457,7 +3457,7 @@ Deletes a suppression rule.
 ### `get_datadog_security_content_packs`
 *Toolset: **security***\
 *Permissions Required: `Security Filters Read` or `Logs Read Index Data`*\
-Retrieves Cloud SIEM content packs with their current state and the definition needed to investigate it, such as the pack type, integration, and log sources or vendor. Optionally filters by status, such as `warning` or `broken`. Read-only. Not available to organizations that require HIPAA-compliant tools.
+Retrieves Cloud SIEM content packs with their current state and the definition needed to investigate it, such as the pack type, integration, and log sources or vendor. Optionally filters by status, such as `warning` or `broken`. Read-only.
 
 - Which of my content packs need my attention?
 - Why is my AWS CloudTrail content pack broken?
