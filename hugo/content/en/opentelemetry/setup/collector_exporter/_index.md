@@ -55,7 +55,13 @@ For cluster-wide Kubernetes metrics and Kubernetes Explorer, see [Kubernetes Met
 
 This setup supports bare metal, VMs, Docker, and Kubernetes. Supported managed Kubernetes distributions include Amazon EKS (including Auto Mode), Google GKE (Standard and Autopilot), and Azure AKS (including Automatic).
 
-This setup does not support serverless or task-based container runtimes such as ECS Fargate, EKS Fargate, or AWS Lambda. For supported Datadog features, see [Feature Compatibility][7] for the upstream OpenTelemetry SDK and upstream OpenTelemetry Collector.
+The configuration on this page doesn't support serverless or task-based container runtimes such as ECS Fargate, EKS Fargate, or AWS Lambda. It sets `host.name`, so Datadog bills each task or function as a host. Instead:
+
+- **ECS Fargate**: Use the [Agent's Collector on ECS Fargate][15]. To use this configuration, set the resource detection processor's detectors to `env` and `ecs`.
+- **EKS Fargate**: Use the [Agent's Collector on EKS Fargate][16]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
+- **AWS Lambda and other serverless platforms**: Send data directly to the [OTLP intake][17].
+
+For supported Datadog features, see [Feature Compatibility][7] for the upstream OpenTelemetry SDK and upstream OpenTelemetry Collector.
 
 - [OpenTelemetry Collector Contrib][1] v0.154.0 or later
 - A [Datadog API key][2]
@@ -1017,5 +1023,8 @@ Datadog enforces the following limits when ingesting OTLP data. Data that exceed
 [12]: /opentelemetry/setup/ddot_collector/
 [13]: /opentelemetry/integrations/kubernetes_metrics/
 [14]: /opentelemetry/integrations/trace_metrics/
+[15]: /opentelemetry/setup/ddot_collector/install/ecs_fargate/
+[16]: /opentelemetry/setup/ddot_collector/install/eks_fargate/
+[17]: /opentelemetry/setup/otlp_ingest/serverless/
 [100]: https://github.com/open-telemetry/opentelemetry-collector-releases/releases/latest
 [502]: /opentelemetry/instrument/
