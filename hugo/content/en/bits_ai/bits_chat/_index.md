@@ -76,14 +76,9 @@ Shared links expire automatically (see the expiration date in the {{< ui >}}Shar
 
 ## Turbo mode
 
-Turbo mode isn't available in HIPAA-enabled organizations.
-
 In the Datadog web application, Bits Chat has two modes, {{< ui >}}Standard{{< /ui >}} and {{< ui >}}Turbo{{< /ui >}}. Turbo mode returns faster responses of the same quality, and each response consumes more [AI Credits][6] than a Standard response. To switch modes, select {{< ui >}}Standard{{< /ui >}} or {{< ui >}}Turbo{{< /ui >}} in the chat input.
 
-Turbo mode doesn't have its own permission or organization setting. Turbo usage counts as Bits Chat usage:
-
-- Turbo usage counts toward the same [AI Credit limits][7] as Standard usage.
-- Turbo usage is reported as Bits Chat usage, with no tag that separates it from Standard usage.
+Turbo usage counts as Bits Chat usage, toward the same [AI Credit limits][7] as Standard usage. No tag separates Turbo usage from Standard usage.
 
 ## Reports
 
