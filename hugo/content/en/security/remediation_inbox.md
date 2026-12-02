@@ -13,10 +13,16 @@ further_reading:
 - link: "/security/code_security/software_composition_analysis/"
   tag: "Documentation"
   text: "Software Composition Analysis"
+- link: "/security/cloud_security_management/vulnerabilities/"
+  tag: "Documentation"
+  text: "Cloud Security Vulnerabilities"
 products:
 - name: Code Security
   url: /security/code_security/
   icon: security-code-security
+- name: Cloud Security
+  url: /security/cloud_security_management/
+  icon: cloud-security-management
 ---
 
 {{< product-availability >}}
@@ -31,7 +37,7 @@ The Remediation Inbox is in Preview.
 
 ## Overview
 
-The Remediation Inbox groups your [Software Composition Analysis][3] (SCA) findings by the fix that resolves them, such as one package upgrade in a repository. Each group is a **remediation**. Instead of triaging findings one at a time, your team can prioritize the fixes that close the most critical findings first.
+The Remediation Inbox groups your [Software Composition Analysis][3] (SCA) and [Cloud Security Vulnerabilities][20] findings by the fix that resolves them, such as one package upgrade in a repository or one container image upgrade. Each group is a **remediation**. Instead of triaging findings one at a time, your team can prioritize the fixes that close the most critical findings first.
 
 From a remediation, you can review its impact, assign an owner, track the work in a **remediation case** in [Work Management][2], and generate a pull request with AI.
 
@@ -49,7 +55,7 @@ A typical workflow in the Remediation Inbox:
 
 ## Prerequisites
 
-You need SCA library vulnerability findings.
+You need SCA library vulnerability findings, or Cloud Security Vulnerabilities findings on container images running in production.
 
 You also need the [permissions][13] for the actions you take:
 
@@ -68,6 +74,13 @@ A remediation groups the open findings that a single change resolves:
 | Product | Remediation | Example |
 |---|---|---|
 | Software Composition Analysis | Update one package in one repository | Update `lodash` in `my-org/web-app` |
+| Cloud Security Vulnerabilities | Upgrade one container image, base image, or package at one location in one repository | Upgrade `alpine` to `3.20.3` in the `Dockerfile` of `my-org/web-app` |
+
+A Cloud Security Vulnerabilities remediation groups the open vulnerabilities of container images running in production that have a fix available:
+
+- **Repository**: The repository the image is built from. To link images to their repository and Dockerfile, see [Link container images to Dockerfiles][21]. Findings without a repository are grouped together when everything else matches.
+- **Location**: The Dockerfile that builds the image, when it is known. Otherwise, the image repository without its registry, tag, or digest, so the same image pulled from different registries or at different digests is one remediation. Findings with neither are not grouped.
+- **Upgrade**: The container image to upgrade when a newer image is available, the base image when the vulnerability is inherited from it, or the package otherwise.
 
 Each remediation lists the vulnerabilities (CVEs and advisories) it closes, the findings and files affected, and the code owners of those files.
 
@@ -104,9 +117,9 @@ The status of a remediation follows the status of its remediation case. See the 
 
 Each row is one remediation, with the following columns:
 
-- **Remediation**: The change to make, such as the package to update and the target version.
+- **Remediation**: The change to make, such as the package or image to update and the target version.
 - **Impact**: The findings and vulnerabilities the fix closes, by severity, and whether any have a known exploit.
-- **Scope**: Where the fix applies (repository and files) and the code owners or teams responsible for it.
+- **Scope**: Where the fix applies (repository and files, or image) and the code owners or teams responsible for it.
 - **Tracking**: The assignee, the remediation case or synced ticket, and any linked pull requests.
 
 ### Filter remediations
@@ -128,7 +141,7 @@ Click a remediation to open its side panel:
 - **Know before you remediate**: An AI-generated summary of why the fix matters and what it changes. If AI features are not available for your organization, Datadog shows a summary of the impact instead.
 - **Ticketing, Assignee, and PRs**: The remediation case, its owner, and the linked pull requests grouped by status (Draft, Open, Merged, Closed), with their authors.
 - **Vulnerabilities**: The vulnerabilities the fix closes, with severity, finding count, and owner. Expand a vulnerability to see the affected files.
-- **View findings**: Open the findings of the remediation in the SCA explorer.
+- **View findings**: Open the findings of the remediation in the SCA or Cloud Security Vulnerabilities explorer.
 
 {{< img src="security/remediation_inbox/side_panel.png" alt="The side panel of a package update remediation, showing its summary, ticketing and assignee details, and the vulnerabilities the fix closes." width="100%">}}
 
@@ -184,7 +197,7 @@ Datadog records each fix, whether a Bits Code session or a linked pull request, 
 
 While a linked pull request is open or in draft, the side panel shows **PR opened — awaiting merge**. After the pull request merges, findings stay open until the next scan confirms the fix. Scan frequency depends on the product, and status updates can take up to an hour to appear after the scan.
 
-Findings that belong to a remediation case show the linked case in the SCA explorer and in the finding side panel, so anyone investigating a finding can see that a fix is already underway.
+Findings that belong to a remediation case show the linked case in the SCA and Cloud Security Vulnerabilities explorers and in the finding side panel, so anyone investigating a finding can see that a fix is already underway.
 
 ### Remediation lifecycle
 
@@ -227,3 +240,5 @@ Fix with Bits, pull request status, and linked pull requests are supported only 
 [17]: /integrations/jira/
 [18]: /integrations/servicenow/
 [19]: /integrations/linear/
+[20]: /security/cloud_security_management/vulnerabilities/
+[21]: /security/cloud_security_management/setup/dockerfile_labels/
