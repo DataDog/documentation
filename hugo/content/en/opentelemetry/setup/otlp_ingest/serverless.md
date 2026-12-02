@@ -22,7 +22,7 @@ Supported platforms:
 - **Azure**: Container Apps, Web Apps (App Service), Azure Functions
 - **GCP**: Cloud Run, Cloud Run Functions, GKE Autopilot
 
-<div class="alert alert-info">Use direct ingest when running a Collector is impractical (for example, Lambda). If you can run a Collector, see <a href="/opentelemetry/setup/collector_exporter/">OpenTelemetry Collector</a> for metadata enrichment, normalization, and centralized sampling.</div>
+<div class="alert alert-info">Use direct ingest when running a Collector is impractical (for example, Lambda). A Collector adds metadata enrichment, normalization, and centralized sampling. On ECS Fargate or EKS Fargate, run the Agent's Collector: see <a href="/opentelemetry/setup/ddot_collector/install/ecs_fargate/">ECS Fargate</a> or <a href="/opentelemetry/setup/ddot_collector/install/eks_fargate/">EKS Fargate</a>. For other platforms, see <a href="/opentelemetry/setup/">Send OpenTelemetry Data to Datadog</a> to choose a setup.</div>
 
 ## Prerequisites
 
