@@ -22,7 +22,7 @@ You can create three types of budgets:
 
 - {{< ui >}}Basic{{< /ui >}}: A flat, single-level budget for tracking your cloud costs.
 - {{< ui >}}Hierarchical{{< /ui >}}: A two-level, parent-child budget for tracking costs in a way that mirrors your organization's structure. For example, if your organization has departments made up of many teams, you can budget on the department (parent) and team (child) levels and track budget health at both levels. In addition, this option allows you to create a single budget instead of needing to create multiple budgets.
-- {{< ui >}}AI Spend Limits{{< /ui >}}: A daily or monthly limit on each user's AI model and agent spend. See [AI spend limits](#ai-spend-limits).
+- {{< ui >}}AI Spend Limits{{< /ui >}}: A daily or monthly limit on each user's AI model and agent spend. See the [AI spend limits](#ai-spend-limits) section.
 
 ## Set up budgets
 
@@ -88,6 +88,8 @@ To create a hierarchical budget:
 
 <div class="alert alert-info">AI spend limits are in Preview.</div>
 
+**Note**: Creating an AI spend limit requires the `ccm_budget_write` permission. To set up its notifications, you also need the `monitors_write` and `workflows_write` permissions. Without them, the spend limit is saved but doesn't send notifications.
+
 To create an AI spend limit:
 
 1. Navigate to [**Cloud Cost > Plan > Budgets**][1].
@@ -96,15 +98,16 @@ To create an AI spend limit:
 1. Enter your spend limit information using the details below.
 
    - {{< ui >}}Name{{< /ui >}}: Enter a name for your spend limit.
+   - {{< ui >}}Active period{{< /ui >}} (Cloud Cost only, required): Set the start and end months. Alerts and the status page cover only spend inside this period.
    - {{< ui >}}Limit spend for{{< /ui >}}: Set the limit for each user, per day or per month.
    - {{< ui >}}From sources{{< /ui >}}: Choose where spend comes from:
      - {{< ui >}}Cloud Cost{{< /ui >}}: Costs from the AI providers you select, grouped by `user_email`.
-     - {{< ui >}}Metrics{{< /ui >}}: Any metric query, grouped by a user email tag. It defaults to the [LLM Observability][2] cost metric `ml_obs.span.llm.total.cost`, grouped by `dd.user_email`.
-   - {{< ui >}}Active period{{< /ui >}} (Cloud Cost only): Set the start and end months. Alerts and the status page only cover spend inside this period.
-   - {{< ui >}}Monthly ceiling{{< /ui >}} (Cloud Cost only, optional): Set a total for all users, the same every month.
+     - {{< ui >}}Metrics{{< /ui >}}: Any metric query, grouped by a user email tag. It defaults to the [LLM Observability][2] cost metric `ml_obs.span.llm.total.cost`.
+   - {{< ui >}}Monthly ceiling{{< /ui >}} (Cloud Cost only, optional): Set a total limit for all users combined. The ceiling applies to each month in the active period.
+   - {{< ui >}}Alert individual{{< /ui >}}: Shows when each user is notified: when their spend reaches 100% of their limit. You can change this in the notification workflow after you save.
    - {{< ui >}}Slack notification{{< /ui >}}: Select the Slack workspace where users get a direct message.
 
-   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Form to create an AI spend limit with a $3,000 monthly limit per user email, a Cloud Cost query for AI providers grouped by user_email, and a Slack workspace" style="width:100%;" >}}
+   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Form to create an AI spend limit with a $3,000 monthly per-user limit, Cloud Cost as the source, and a Slack workspace." style="width:100%;" >}}
 
 1. Click {{< ui >}}Save AI Spend Limit{{< /ui >}}.
 
@@ -118,13 +121,13 @@ To create an AI spend limit:
 
 <div class="alert alert-info">AI spend limits are in Preview.</div>
 
-AI spend limits notify each user when their AI model and agent spend reaches their limit. Users get a Slack direct message, or an email when Slack isn't available. Behind the scenes, each spend limit is backed by a [monitor][5] and a [workflow][6] that Datadog creates when you save it.
+AI spend limits notify each user when their AI model and agent spend reaches their limit. Users get a Slack direct message, or an email if the Slack integration isn't set up in Datadog or the user isn't found in Slack. When you save a spend limit, Datadog creates a [monitor][5] and a [workflow][6] for it.
 
-Spend limits that use Cloud Cost have a status page. Open the spend limit from the [Budgets page][1] to see total and forecasted spend, and each user's spend, limit, and alerts.
+Each spend limit has a status page. Open the spend limit from the [Budgets page][1]:
+- For Cloud Cost limits, the page shows total and forecasted spend, and each user's spend, limit, and alerts.
+- For Metrics limits, the page shows the monitor's status and links to the monitor, the notification workflow, and an AI cost dashboard.
 
-{{< img src="cloud_cost/budgets/ai-spend-limit-status.png" alt="AI spend limit status page showing actual and forecasted cost against a $20k monthly ceiling, 2 of 38 users over their limit, and a table of each user's spend, limit, status, and alerts" style="width:100%;" >}}
-
-**Note**: To send notifications, you need the `monitors_write` and `workflows_write` permissions in addition to `ccm_budget_write`.
+{{< img src="cloud_cost/budgets/ai-spend-limit-status.png" alt="AI spend limit status page showing actual and forecasted cost against a monthly ceiling, and each user's spend and status." style="width:100%;" >}}
 
 ## View budget status
 The [Budgets page][1] lists all of your organization's budgets, highlighting the budget creator, any budgets that have gone over,
