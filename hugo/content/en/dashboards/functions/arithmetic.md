@@ -5,6 +5,38 @@ aliases:
     - /graphing/functions/arithmetic/
 ---
 
+## Minimum and maximum
+
+| Function | Description | Example |
+| :---- | :------- | :--------- |
+| `minimum()` | Return the minimum value at each point across two or more inputs. | `minimum(a, b, c)` |
+| `maximum()` | Return the maximum value at each point across two or more inputs. | `maximum(a, b, c)` |
+
+Use `minimum()` and `maximum()` to compare metric queries point by point. In these examples, `a`, `b`, and `c` are query labels assigned in the graph editor. You can also use numeric constants and arithmetic expressions, such as `minimum(a, b, 100)` or `maximum(a / 2, b, c)`.
+
+These functions compare values for matching groups at corresponding timestamps. They do not change grouping or aggregate values over the selected time window. Use `minimum()` and `maximum()` for arithmetic comparisons; `min` and `max` with grouping tags perform a separate spatial aggregation.
+
+**Note**: By default, a comparison with a `NaN` value returns `NaN`. To return the numeric value when comparing it with `NaN`, add `'fmin'` to `minimum()` or `'fmax'` to `maximum()` as the last argument:
+
+```text
+minimum(a, b, c, 'fmin')
+maximum(a, b, c, 'fmax')
+```
+
+These options do not change how groups and timestamps are aligned. A point where all inputs are `NaN` remains `NaN`.
+
+## Mean
+
+| Function | Description | Example |
+| :---- | :------- | :--------- |
+| `mean()` | Calculate the arithmetic mean at each point across one or more inputs. | `mean(a, b, c)` |
+
+Use `mean()` to average metric queries point by point. You can also include numeric constants and arithmetic expressions, such as `mean(a, b, 100)`.
+
+For example, `mean(a, b, c)` is equivalent to `((a + b) + c) / 3`. This averages the inputs at each corresponding timestamp, rather than over the selected time window.
+
+**Note**: The divisor is always the number of inputs. Missing values follow the same rules as the equivalent arithmetic formula; they do not reduce the divisor. At least one input is required.
+
 ## Absolute
 
 | Function | Description                             | Example                 |

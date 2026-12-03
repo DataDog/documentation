@@ -188,9 +188,9 @@ status:error / status:info
 
 When a widget has multiple queries and a formula, you can hide individual queries so only the formula result appears on the graph. Click the query's letter label to toggle its visibility on the graph. A blue label indicates the query is displayed; a grey label indicates it is hidden. The hidden query is still used in the formula calculation.
 
-{{% collapse-content title="Minimum or Maximum between two queries" level="h5" %}}
+{{% collapse-content title="Minimum or maximum between queries" level="h5" %}}
 
-Use `minimum()` and `maximum()` to compare two queries point by point and return the lower or higher value at each timestamp.
+Use `minimum()` and `maximum()` to compare metric queries point by point and return the lower or higher value at each timestamp. For metric queries, you can compare two or more inputs. For example, enter `maximum(a, b, c)` in the `Formula` box to compare three queries.
 
 **Note**: Using `min()` and `max()` for arithmetic comparison is deprecated. Use `minimum()` and `maximum()` instead. This deprecation applies only to arithmetic comparison syntax. Aggregation methods such as `min by`, `max by`, and nested-query aggregation with `min` and `max` are unchanged.
 
@@ -209,6 +209,16 @@ minimum(status:error, status:warn)
 ```
 
 {{< img src="dashboards/querying/minmax_logs_platform_example.png" alt="A timeseries graph of the formula min(a, b), which shows the lower count between error logs and warning logs." style="width:75%;" >}}
+{{% /collapse-content %}}
+
+{{% collapse-content title="Mean across metric queries" level="h5" %}}
+
+Use `mean()` to calculate the arithmetic mean of metric queries point by point. For example, enter `mean(a, b, c)` in the `Formula` box to average three queries. This is equivalent to `((a + b) + c) / 3`.
+
+This calculation averages the query values at each timestamp, rather than over the selected time window. The divisor is always the number of inputs, including inputs with missing values.
+
+For more examples and missing-value behavior, see [Mean](/dashboards/functions/arithmetic/#mean) and [Minimum and maximum](/dashboards/functions/arithmetic/#minimum-and-maximum).
+
 {{% /collapse-content %}}
 
 {{% collapse-content title="time() function" level="h5" %}}
