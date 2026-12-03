@@ -37,7 +37,7 @@ For more information, see [Advanced configuration][4].
 
 ### Define your total hardware requirements
 
-Once you know which test type you want to execute and the maximum number of test runs you want to execute in parallel, define the total hardware requirements for your private location.  
+After you know which test type you want to execute and the maximum number of test runs you want to execute in parallel, define the total hardware requirements for your private location.  
 
 The base requirement for CPU is 150mCores (that is, 0.15 of a CPU core), and for memory, it is 150 MiB.
 
@@ -54,7 +54,7 @@ For example, Datadog recommends ~ 8 cores CPU `(150mCores + (800mCores*10 test r
 
 ### Assign resources to your private location
 
-Once you have determined the [total requirements for your private location](#define-your-total-hardware-requirements), decide how you want these resources to be distributed: by assigning all resources to a single worker or by distributing all resources across multiple workers.
+After you have determined the [total requirements for your private location](#define-your-total-hardware-requirements), decide how you want these resources to be distributed: by assigning all resources to a single worker or by distributing all resources across multiple workers.
 To assign all resources to a single worker, run one container for a private location with a configuration file.
 1. Set the [`concurrency` parameter][4] to `maximum number of test runs that can be executed in parallel on your private location`.
 2. Assign your [total private location resource requirements](#define-your-total-hardware-requirements) to your unique container.
@@ -75,6 +75,20 @@ For example, ten tests are scheduled to run simultaneously on a private location
 
 The remaining two tests can be requested by whichever worker has finished running its test first (any worker that has available slots).
 
+#### Helm multi-container mode
+
+When deploying with the [Helm chart][6] in non-root multi-container mode (`multiContainer.enabled=true`), the top-level `resources` value is not used. Configure requests and limits for each container instead:
+
+| Helm value | Default | Notes |
+| --- | --- | --- |
+| `multiContainer.worker.resources` | `500m` CPU, `1Gi` memory | Browsers run in `browser-pool`, so the worker needs fewer resources than in single-container mode. |
+| `multiContainer.browserPool.resources` | `2` CPU, `6Gi` memory | Size this container to match your concurrent browser tests. |
+| `multiContainer.browserPool.shmSizeLimit` | `2Gi` | Size of the in-memory `/dev/shm` volume. The default `64Mi` runtime limit crashes renderers on heavier pages. |
+| `multiContainer.denoExecutor.resources` | `200m` CPU, `1Gi` memory | Each JavaScript test step uses around 30-50 MiB of memory. |
+| `multiContainer.tracerouteServer.resources` | `100m` CPU, `128Mi` memory | Used for network path (traceroute) features. |
+
+Keep `multiContainer.browserPool.maxConcurrent` (default: `20`) at roughly twice your worker `concurrency` (default: `10`), and size `multiContainer.browserPool.resources` to match.
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -84,3 +98,4 @@ The remaining two tests can be requested by whichever worker has finished runnin
 [3]: /synthetics/browser_tests/?tab=requestoptions
 [4]: /synthetics/private_locations/configuration#advanced-configuration
 [5]: /synthetics/cicd_integrations
+[6]: /synthetics/platform/private_locations/?tab=helmchart

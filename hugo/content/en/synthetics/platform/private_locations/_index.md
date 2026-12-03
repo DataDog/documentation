@@ -295,11 +295,18 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{% tab "Helm Chart" %}}
 
+The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
+
+- **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Enforces egress rules with a Kubernetes NetworkPolicy.
+
+#### Standard (single-container)
+
 You can set environment variables in your configuration parameters that point to secrets you have already configured. To create environment variables with secrets, see the [Kubernetes documentation][3].
 
 Alternatively:
 
-1. Add the [Datadog Synthetics Private Location][2] to your Helm repositories:
+1. Add the [Datadog Synthetic Monitoring Private Location][2] chart to your Helm repositories:
 
     ```shell
     helm repo add datadog https://helm.datadoghq.com
@@ -312,9 +319,176 @@ Alternatively:
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. In single-container mode, add the `NET_ADMIN` [Linux capability][26] to your private location container when reserved IP blocking is enabled.
 
-In multi-container mode, the Helm chart creates a Kubernetes NetworkPolicy by default. To disable it, set `multiContainer.networkPolicy.create` to `false`.
+#### Non-root (multi-container)
+
+Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
+
+This mode requires private location worker image version `1.75.0` or later and Helm chart version `1.1.0` or later.
+
+1. Add the Datadog Helm repository if you have not added it already:
+
+    ```shell
+    helm repo add datadog https://helm.datadoghq.com
+    helm repo update
+    ```
+
+2. Create the browser-pool admin token Secret in the release namespace. The `openssl rand -hex 32` command generates 32 random bytes:
+
+    ```shell
+    kubectl -n <NAMESPACE> create secret generic pl-browser-pool \
+      --from-literal=token="$(openssl rand -hex 32)"
+    ```
+
+3. Install the chart with the same Secret name and your cluster DNS selector:
+
+    ```shell
+    helm install <RELEASE_NAME> datadog/synthetics-private-location \
+      --namespace <NAMESPACE> \
+      --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json \
+      --set image.tag=1.75.0 \
+      --set multiContainer.enabled=true \
+      --set multiContainer.browserPool.adminTokenSecret.name=pl-browser-pool \
+      --set 'multiContainer.networkPolicy.dns.to[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=kube-system' \
+      --set 'multiContainer.networkPolicy.dns.to[0].podSelector.matchLabels.k8s-app=kube-dns'
+    ```
+
+**Note**: On clusters that enforce the `restricted` Pod Security Standard, set `multiContainer.tracerouteServer.enabled=false`. Traceroute features are unavailable when this container is disabled.
+
+For the full values reference, see the [Datadog Synthetic Monitoring Private Location Helm chart README][2].
+
+{{% collapse-content title="Firewall and NetworkPolicy configuration" level="h5" expanded=false %}}
+
+The worker cannot apply its `iptables` firewall in multi-container mode. Instead, `multiContainer.networkPolicy.create` defaults to `true`:
+
+- `true` (default): The chart creates an egress NetworkPolicy that blocks reserved ranges. You must set `multiContainer.networkPolicy.dns.to`. This requires a CNI that enforces NetworkPolicies.
+- `false`: The chart creates no policy. You are responsible for egress enforcement.
+
+How the policy evaluates traffic:
+
+- DNS goes to `dns.to` on `dns.ports` (default: port `53` UDP and TCP).
+- All other traffic is allowed except blocked ranges: `defaultBlockedIPRanges` when `enableDefaultBlockedIpRanges` is `true`, plus `blockedIPRanges`. When `allowCriticalInfraRequests` is `false` (default in chart `1.3.0` and later), `multiContainer.networkPolicy.criticalInfraIPRanges` is also blocked.
+- On Kubernetes `1.25` and later, DNS ports reach only `dns.to`, and the CNI must support NetworkPolicy `endPort`. ICMP (ping and traceroute) and DNS tests to resolvers outside `dns.to` or `allowedIPRanges` do not work. On older Kubernetes versions, DNS to other resolvers is not blocked.
+- `allowedIPRanges` defines exceptions inside blocked ranges on all ports.
+- `additionalEgress` adds raw NetworkPolicy egress rules, such as opening an exception on one port.
+
+**Example 1: Block private ranges with exceptions**
+
+```yaml
+multiContainer:
+  # ...
+  networkPolicy:
+    create: true
+    dns:
+      to:
+        # Cluster DNS. Check that these labels match your cluster.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+    enableDefaultBlockedIpRanges: true # Blocks private and reserved ranges (default)
+    blockedIPRanges:
+      IPv4:
+        - 1.2.3.4 # Example public IP to also block. A bare IP means /32.
+    allowedIPRanges:
+      IPv4:
+        - 10.1.2.0/24 # Internal subnet inside the blocked 10.0.0.0/8, all ports
+    additionalEgress:
+      # Upstream proxy. Only this port is opened.
+      - to:
+          - ipBlock:
+              cidr: 10.20.30.40/32
+        ports:
+          - protocol: TCP
+            port: 3128
+```
+
+**Example 2: Allow only specific destinations**
+
+```yaml
+multiContainer:
+  # ...
+  networkPolicy:
+    create: true
+    dns:
+      to:
+        - ipBlock:
+            cidr: 169.254.20.10/32 # NodeLocal DNS. Use your resolver address.
+    blockedIPRanges:
+      IPv4:
+        - 0.0.0.0/0 # Block everything. The chart then drops the allow-all rule.
+      IPv6:
+        - ::/0
+    allowedIPRanges:
+      IPv4:
+        - 203.0.113.0/24 # Then allow only these. Add the Datadog ranges for your site.
+```
+
+The worker must still reach Datadog. Allow the [Datadog IP ranges][1] for your site, or route traffic through a proxy with `additionalEgress`.
+
+[1]: https://ip-ranges.datadoghq.com
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="OpenShift configuration" level="h5" expanded=false %}}
+
+Set `multiContainer.podSecurity.securityContextConstraints.create=true` to create the SecurityContextConstraints (SCC) resource that the pod needs. Creating an SCC requires `cluster-admin` permissions.
+
+```shell
+helm install <RELEASE_NAME> datadog/synthetics-private-location \
+  --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json \
+  --set image.tag=1.75.0 \
+  --set multiContainer.browserPool.adminTokenSecret.name=pl-browser-pool \
+  --set 'multiContainer.networkPolicy.dns.to[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=openshift-dns' \
+  --set 'multiContainer.networkPolicy.dns.to[0].podSelector.matchLabels.dns\.operator\.openshift\.io/daemonset-dns=default' \
+  --set-json 'multiContainer.networkPolicy.dns.ports=[{"port":5353,"protocol":"UDP"},{"port":5353,"protocol":"TCP"}]' \
+  --set multiContainer.enabled=true \
+  --set multiContainer.podSecurity.securityContextConstraints.create=true
+```
+
+The pod runs each container with a fixed non-root UID:
+
+| Container | UID | Configurable |
+| --- | --- | --- |
+| `worker` | `501` (group `501`) | Yes, with `securityContext.runAsUser` and `securityContext.runAsGroup` |
+| `deno-executor` | `502` | No |
+| `browser-pool` | `65534` | No |
+| `traceroute-server` | `65534` | No |
+| Pod `fsGroup` | `502` | Yes, with `podSecurityContext.fsGroup` |
+
+`podSecurityContext.runAsUser` has no effect because every container sets its own `runAsUser`.
+
+The default `restricted-v2` SCC does not work with this layout. It only allows UIDs from the project range (for example, `1000680000/10000`), and `deno-executor` and `browser-pool` UIDs cannot move into that range. Use the chart SCC, or create a custom SCC that allows:
+
+- `runAsUser`: `501`, `502`, and `65534` (for example, `MustRunAsRange` with `uidRangeMin: 501` and `uidRangeMax: 65534`)
+- `fsGroup` and `supplementalGroups`: `502`, or the `podSecurityContext.fsGroup` you set
+- The `NET_RAW` capability when `multiContainer.tracerouteServer.enabled` is `true`
+
+OpenShift DNS pods listen on port `5353`. Set `dns.ports` to `5353` (UDP and TCP) when the NetworkPolicy is created:
+
+```yaml
+multiContainer:
+  networkPolicy:
+    create: true
+    dns:
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-dns
+          podSelector:
+            matchLabels:
+              dns.operator.openshift.io/daemonset-dns: default
+      ports:
+        - port: 5353
+          protocol: UDP
+        - port: 5353
+          protocol: TCP
+```
+
+{{% /collapse-content %}}
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
