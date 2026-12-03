@@ -32,14 +32,14 @@ When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike triggers 
 
 {{< img src="observability_pipelines/sources/crowdstrike_fdr_flow.png" alt="The Worker polls the CrowdStrike SQS queue, reads and processes the S3 files, then deletes the processed message." style="width:80%;" >}}
 
-**Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
-
 <div class="alert alert-warning">An FDR feed supports only one consumer, and messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
 
 To use the CrowdStrike FDR source:
 
 1. [Create a CrowdStrike FDR feed](#create-a-crowdstrike-fdr-feed).
 1. [Set up the CrowdStrike FDR source in Observability Pipelines](#set-up-the-crowdstrike-fdr-source-in-observability-pipelines).
+
+**Note**: The CrowdStrike FDR source requires Worker version 2.26.0 or later.
 
 ## Create a CrowdStrike FDR feed
 
