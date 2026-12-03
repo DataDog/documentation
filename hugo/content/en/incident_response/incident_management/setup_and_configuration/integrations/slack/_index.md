@@ -243,9 +243,9 @@ The following buttons are available in the action tray. Incident types are initi
 | 📋 **Create Follow-Up**             | Create follow-up tasks identified during the incident response            |   | {{< X >}} | {{< X >}} |
 | 📋 **List Follow-Ups**              | View and track follow-up tasks for the incident                           |   |   | {{< X >}} |
 | 📝 **Create/View Postmortem**       | Create or view the postmortem for the incident                            |   |   | {{< X >}} |
-| 📣 **Publish Notice**               | Publish a status page notice for this incident                            | {{< X >}} |   |   |
-| ✏️ **Update Notice**                | Update this incident's status page notices                                |   |   |   |
-| 📋 **View Notices**                 | View this incident's status page notices                                  |   |   |   |
+| 📣 **Publish Notice**               | Publish a status page notice for the incident                             | {{< X >}} |   |   |
+| ✏️ **Update Notice**                | Update the incident's status page notices                                 |   |   |   |
+| 📋 **View Notices**                 | View the incident's status page notices                                   |   |   |   |
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-info">Status Pages buttons are not available for your selected Datadog site ({{< region-param key="dd_site_name" >}}).</div>
