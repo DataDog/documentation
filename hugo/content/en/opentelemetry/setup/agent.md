@@ -49,7 +49,7 @@ For the DDOT Collector that runs without the Agent, see [DDOT Collector][10].
 Remote Configuration for the Agent's Collector is <strong>in Preview</strong>. Use this form to request access.
 {{< /callout >}}
 
-{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Agent's Collector, which sends it to Datadog with the Datadog Exporter. The Agent's Collector and the Datadog Agent install together but run as separate processes, or as separate containers in the Agent pod on Kubernetes. The Datadog Agent sends its own data to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Agent's Collector, which sends it to Datadog. The Datadog Agent runs beside the Agent's Collector as a separate process and sends its own data to Datadog." style="width:100%;" >}}
 
 **Best for**: Teams that want to control their OpenTelemetry pipelines, or send OTLP to other destinations as well as Datadog.
 
