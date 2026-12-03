@@ -233,7 +233,7 @@ You can switch between modes from within the notebook by selecting the dropdown 
 
 ### Version history
 
-From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. To view changes to an individual widget, open its three-dot ellipsis menu and select {{< ui >}}Widget history{{< /ui >}}. For more information, see the [Version History guide][6].
+From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. To view changes to an individual widget, open its kebab menu and select {{< ui >}}Widget history{{< /ui >}}. For more information, see the [Version History guide][6].
 
 ### Graph snapshots
 
@@ -338,7 +338,7 @@ For content syntax, widget blocks, metadata, and round-trip behavior, see [Noteb
 
 To share feedback, suggest a feature, or report an issue with Notebooks:
 
-1. Click the {{< ui >}}Feedback{{< /ui >}} button at the bottom right of the notebook.
+1. Open the three-dot ellipsis menu in the upper right of the notebook and select {{< ui >}}Give feedback{{< /ui >}}.
 1. Enter your feedback in the {{< ui >}}Give feedback{{< /ui >}} dialog.
 1. Click {{< ui >}}Send Feedback{{< /ui >}}.
 
