@@ -32,7 +32,7 @@ further_reading:
 The following tools are available in the Datadog MCP Server. Each entry includes the required toolset, permissions, and example prompts. Tools are grouped by [toolsets][1], which allow you to use only the tools you need, saving valuable context window space.
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-By default, only tools in the [`core` toolset](#core-tools) are available. To enable product-specific tools, include the `toolsets` query parameter at the end of the endpoint URL you use to connect to the Datadog MCP Server. Use `toolsets=all` to enable all generally available toolsets (best for clients that support tool filtering to reduce context window usage). Tools in Preview are not included in `toolsets=all`.
+By default, only tools in the [`core` toolset](#core-tools) are available. To enable product-specific tools, include the `toolsets` query parameter at the end of the endpoint URL you use to connect to the Datadog MCP Server. Use `toolsets=all` to enable all generally available toolsets (best for clients that support tool filtering to reduce context window usage). Toolsets and individual tools in Preview are not included in `toolsets=all`.
 
 For example, based on your selected [Datadog site][2] ({{< region-param key="dd_site_name" >}}), this URL enables _only_ APM and Agent Observability tools:
 
@@ -535,7 +535,7 @@ Concise mode leaves out the task definition's tags and these fields of each cont
 
 Tools for [APM][50], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration.
 
-<div class="alert alert-info">Tools marked <em>Preview</em> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
+<div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> require Preview access and are not included in <code>toolsets=all</code>. To use them, add <code>apm</code> to the <code>toolsets</code> parameter by name. <a href="https://www.datadoghq.com/product-preview/apm-mcp-toolset/">Sign up for access.</a></div>
 
 ### `apm_get_service_health`
 *Toolset: **apm***\
@@ -643,14 +643,16 @@ Lists the organization's service remapping rules in evaluation order, or retriev
 - Which remapping rule renames the `postgres` inferred service?
 
 ### `apm_get_primary_tag_keys`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Read`*\
 Retrieves the primary tag keys configured for the organization.
 
 - What are my organization's primary tag keys?
 
 ### `create_apm_sampling_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Creates a remote [sampling rule][82] that sets a sample rate for a service, environment, and resource, with no redeploy needed. A low rate can drop most of a service's traces. If a rule already exists for that target, use `update_apm_sampling_rule` instead. The tool requires explicit confirmation before it creates the rule.
 
@@ -658,7 +660,8 @@ Creates a remote [sampling rule][82] that sets a sample rate for a service, envi
 - Keep all traces for the `POST /payments` resource on the payments service in staging.
 
 ### `update_apm_sampling_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Changes the sample rate of an existing remote sampling rule, identified by its service, environment, and resource. To change the rule's target, delete the rule and create a new one. The tool requires explicit confirmation before it applies changes.
 
@@ -666,14 +669,16 @@ Changes the sample rate of an existing remote sampling rule, identified by its s
 - Lower the sample rate for the checkout service's health check endpoint to 1%.
 
 ### `delete_apm_sampling_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Remote Configuration Read` and `APM Remote Configuration Write`*\
 Permanently deletes a remote sampling rule, identified by its service, environment, and resource. Matching spans fall back to the next applicable sampling mechanism. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
 - Remove the sampling rule for `GET /health` on the checkout service in prod.
 
 ### `create_apm_service_remapping_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Creates a [service remapping rule][81] that renames services or inferred entities on matching spans, which changes how they appear across APM, monitors, and dashboards. New rules are evaluated after existing rules. You can also specify a different tag for the rule to rewrite. The tool requires explicit confirmation before it creates the rule.
 
@@ -681,7 +686,8 @@ Creates a [service remapping rule][81] that renames services or inferred entitie
 - Create a remapping rule that renames `web-store-v2` to `web-store`.
 
 ### `update_apm_service_remapping_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Updates an existing service remapping rule's name, filter, the name it assigns to matching services or inferred entities, or the tag it rewrites (`service` or `peer.service` by default). The rule type cannot be changed, and rules with multiple rewrite mappings must be edited in Datadog instead. The tool requires explicit confirmation before it applies changes.
 
@@ -689,14 +695,16 @@ Updates an existing service remapping rule's name, filter, the name it assigns t
 - Update the `web-store` remapping rule to rename matching services to `storefront`.
 
 ### `reorder_apm_service_remapping_rules`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Sets the evaluation order of all service remapping rules. The first matching rule applies, so order determines which rule wins when a span matches more than one. The tool requires explicit confirmation before it applies changes.
 
 - Move the `orders-db` remapping rule ahead of the generic database rule.
 
 ### `delete_apm_service_remapping_rule`
-*Toolset: **apm** (Preview)*\
+*Toolset: **apm***\
+*Tool status: **Preview***\
 *Permissions Required: `APM Read` and `APM Service Remapping Write`*\
 Permanently deletes a service remapping rule by ID. New spans that matched the rule keep their original service name. Data that's already indexed doesn't change. The tool requires explicit confirmation before it deletes the rule. This operation is idempotent.
 
@@ -842,7 +850,8 @@ Adds a comment to a work item (case) timeline. Comments support markdown formatt
 - Document the root cause analysis findings on this case.
 
 ### `attach_file_to_datadog_case`
-*Toolset: **cases** (Preview)*\
+*Toolset: **cases***\
+*Tool status: **Preview***\
 *Permissions Required: `Cases Write` and `Cases Read`*\
 Uploads a file of up to 10 MiB and attaches it to a work item (case). The attachment remains in processing while Work Management validates it.
 
@@ -850,7 +859,8 @@ Uploads a file of up to 10 MiB and attaches it to a work item (case). The attach
 - Upload this screenshot of the error to the checkout latency work item.
 
 ### `get_datadog_case_attachment`
-*Toolset: **cases** (Preview)*\
+*Toolset: **cases***\
+*Tool status: **Preview***\
 *Permissions Required: `Cases Read`*\
 Lists the attachments on a work item (case), or retrieves the contents of a specific attachment by ID.
 
@@ -858,7 +868,8 @@ Lists the attachments on a work item (case), or retrieves the contents of a spec
 - Show me the screenshot attached to the database migration case.
 
 ### `link_jira_issue_to_datadog_case`
-*Toolset: **cases** (Preview)*\
+*Toolset: **cases***\
+*Tool status: **Preview***\
 *Permissions Required: `Cases Write`*
 
 - Link the Jira ticket for the infrastructure migration to this case so we can track both together.
@@ -896,14 +907,16 @@ Lists available [Work Management][38] projects with optional filtering by name o
 - Is there a project related to security in Work Management?
 
 ### `get_datadog_case_project`
-*Toolset: **cases** (Preview)*\
+*Toolset: **cases***\
+*Tool status: **Preview***\
 *Permissions Required: `Cases Read`*\
 Retrieves details for a specific project by ID.
 
 - What project is this work item part of?
 
 ### `create_datadog_case_project`
-*Toolset: **cases** (Preview)*\
+*Toolset: **cases***\
+*Tool status: **Preview***\
 *Permissions Required: `Cases Write`*\
 Creates a [Work Management][38] project with default settings, given a name and an uppercase key used as the prefix for work items in the project.
 
@@ -982,7 +995,7 @@ Lists an organization's Cloud Cost Management cost-saving recommendations, ranke
 
 Tools for looking up cloud resources and their relationships, and for diagramming cloud infrastructure with [Cloudcraft][142]. Resource lookup uses the [Resource Catalog][86] and covers AWS, Azure, Google Cloud, and OCI. Diagrams cover AWS, Azure, Google Cloud, OCI, vSphere, Nutanix, and network devices.
 
-<div class="alert alert-info">Tools marked <em>Preview</em> are available only when you request <code>cloud-resources</code> by name. Preview tools are not included in <code>toolsets=all</code>.</div>
+<div class="alert alert-info">Tools with a <em>Tool status</em> of <strong>Preview</strong> are available only when you request <code>cloud-resources</code> by name. Preview tools are not included in <code>toolsets=all</code>.</div>
 
 ### `get_cloud_resource_details`
 *Toolset: **cloud-resources***\
@@ -996,7 +1009,8 @@ Gets the configuration and metadata that Datadog records for a single cloud reso
 - Which targets sit behind this load balancer?
 
 ### `get_cloud_infrastructure_diagram_scope`
-*Toolset: **cloud-resources** (Preview)*\
+*Toolset: **cloud-resources***\
+*Tool status: **Preview***\
 *Permissions Required: `Cloudcraft Read`*\
 Gets the scope of an interactive architecture diagram: accounts, regions, resource types, tags, and grouping. Resolves account names to account IDs. Also takes highlights, stories, an overlay, or a design when determining the scope. The diagram is shown in your conversation, with a link to open diagrams of your infrastructure in [Cloudcraft][142]. To show the diagram in your conversation, also enable the `visualizations` toolset (in clients that support MCP Apps).
 
@@ -1007,7 +1021,8 @@ Gets the scope of an interactive architecture diagram: accounts, regions, resour
 - Draw my Azure subscription prod.
 
 ### `get_cloud_infrastructure_overlay_data`
-*Toolset: **cloud-resources** (Preview)*\
+*Toolset: **cloud-resources***\
+*Tool status: **Preview***\
 *Permissions Required: `Cloudcraft Read` and the permission for the requested overlay (for example, one of: `Cloud Cost Management Read`, `Monitors Read`, `Security Monitoring Findings Read`, `Data Scanner Read`, or `Hosts Read`)*\
 Finds the resources that have overlay data within a diagram's scope: cost savings and monthly cost, monitor states, security findings, or changes in a time window, including deleted resources. Use the results to choose which resources to highlight or walk through in a diagram. Available for AWS.
 
@@ -1016,7 +1031,8 @@ Finds the resources that have overlay data within a diagram's scope: cost saving
 - Which resources in prod have the most critical security findings?
 
 ### `design_cloud_infrastructure`
-*Toolset: **cloud-resources** (Preview)*\
+*Toolset: **cloud-resources***\
+*Tool status: **Preview***\
 *Permissions Required: `Cloudcraft Read` (also `Hosts Read` when extending real infrastructure)*\
 Designs infrastructure that does not exist yet, either from scratch or on top of your real infrastructure, and shows it as a hypothetical diagram.
 
@@ -3404,7 +3420,8 @@ Deletes one or more custom detection rules by ID. Only custom (non-default) rule
 - Remove these three test detection rules I created earlier.
 
 ### `propose_datadog_security_detection_rule`
-*Toolset: **security** (Preview)*\
+*Toolset: **security***\
+*Tool status: **Preview***\
 *Permissions Required: `Security Monitoring Rules Write`*\
 Proposes a Cloud SIEM detection rule from a natural-language description, or translates one from a Splunk SPL query. Doesn't create the rule. Returns a `proposal_id` to pass to `get_datadog_security_detection_rule_proposal`. The proposal is usually ready in a few minutes. To migrate many rules at once, use [bulk migration][108].
 
@@ -3412,7 +3429,8 @@ Proposes a Cloud SIEM detection rule from a natural-language description, or tra
 - Propose a detection rule that alerts when a user logs in to the AWS console from 3 or more IPs in 10 minutes.
 
 ### `get_datadog_security_detection_rule_proposal`
-*Toolset: **security** (Preview)*\
+*Toolset: **security***\
+*Tool status: **Preview***\
 *Permissions Required: `Security Monitoring Rules Read`*\
 Retrieves a detection rule proposal by `proposal_id`. When the proposal is complete, returns the proposed rule, which you can save with `create_datadog_security_detection_rule`. When it fails, returns the error.
 
