@@ -144,12 +144,14 @@ npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 Set your Datadog API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_ENV=<YOUR_ENVIRONMENT>
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 
 # Optional: Enable flag evaluation metrics
 export DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
+
+Flag evaluation metrics also require an OTLP receiver, such as a Datadog Agent. See [Set Up Server-Side Flag Evaluation Metrics][1].
 
 Initialize the tracer and register the provider:
 
@@ -164,10 +166,12 @@ await OpenFeature.setProviderAndWait(tracer.openfeature);
 const client = OpenFeature.getClient();
 {{< /code-block >}}
 
+[1]: /feature_flags/guide/server_flag_evaluation_metrics/
+
 {{% /tab %}}
 {{% tab "Java" %}}
 
-Add the Datadog OpenFeature provider dependency. It includes the OpenFeature SDK:
+Add the Datadog OpenFeature provider dependency, which includes the OpenFeature SDK:
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -176,7 +180,7 @@ dependencies {
 }
 {{< /code-block >}}
 
-Set your Datadog API key and flag environment. The standalone provider does not require `dd-java-agent`:
+The Datadog OpenFeature provider does not require `dd-java-agent`. Set your Datadog API key and flag environment:
 
 {{< code-block lang="bash" >}}
 export DD_API_KEY='<DATADOG_API_KEY>'
@@ -205,12 +209,14 @@ Client client = api.getClient("my-app");
 Set your Datadog API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_ENV=<YOUR_ENVIRONMENT>
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 
 # Optional: Enable flag evaluation metrics
 export DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
+
+Flag evaluation metrics also require an OTLP receiver, such as a Datadog Agent. See [Set Up Server-Side Flag Evaluation Metrics][1].
 
 Install the Datadog Python SDK and OpenFeature SDK:
 
@@ -232,6 +238,8 @@ api.set_provider_and_wait(provider)
 client = api.get_client()
 {{< /code-block >}}
 
+[1]: /feature_flags/guide/server_flag_evaluation_metrics/
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -243,7 +251,7 @@ If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for s
 | --- | --- | --- | --- |
 | Client token | Browser, mobile, and game SDKs | Client application configuration | No — safe to ship in public client code |
 | Application ID | Browser and RUM-backed client SDKs | Client application configuration | No — public identifier |
-| API key | Server SDKs, or the Datadog Agent for Agent delivery | Application environment (`DD_API_KEY`), or Agent configuration | Yes — keep server-side only |
+| API key | Server SDKs (agentless delivery) or the Datadog Agent (Agent delivery) | Application environment (`DD_API_KEY`) or Agent configuration | Yes — keep server-side only |
 
 Do not put API keys in browser, mobile, or game applications.
 
