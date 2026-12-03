@@ -93,7 +93,7 @@ Settings for preconfigured FDD rules:
 
 - {{< ui >}}Allowed Resources{{< /ui >}}: A comma-separated list of APM resources to include in the analysis. Can't be used with {{< ui >}}Excluded Resources{{< /ui >}}.
 - {{< ui >}}Excluded Resources{{< /ui >}}: A comma-separated list of APM resources to exclude from the analysis. Can't be used with {{< ui >}}Allowed Resources{{< /ui >}}.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs. Low-traffic services need a longer duration to collect enough data. For details, see [Set the evaluation period based on service traffic][2].
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs. See [Set the evaluation period based on service traffic][2] for more information.
 
 [1]: /deployment_gates/#watchdog-faulty-deployment-detection-rules
 [2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
