@@ -3812,21 +3812,25 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 
 ## Signals
 
+{{< site-region region="us3,us5,eu,ap1,ap2,uk1,gov,gov2" >}}
+<div class="alert alert-danger">The <code>signals</code> toolset is not supported for your selected <a href="/getting_started/site/">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Tools for retrieving Watchdog stories and monitor alert histories for a service.
+
 ### `get_signals_for_scope`
 *Toolset: **signals***\
 *Permissions Required: `Events Read`, `Timeseries Query`, and `Monitors Read`*\
-Retrieves Watchdog stories and monitor alert histories for one service. Results cover only the requested scope, not upstream or downstream services. Specify `service`; optionally filter by `env` and additional `tags`.
-
-The `signals` toolset is generally available on the US1 site.
+Retrieves Watchdog stories and monitor alert histories for one service. Results cover only that service, not its upstream or downstream services. Specify `service`, and optionally filter by `env` and additional `tags`.
 
 - Show Watchdog stories and monitor alert histories for the checkout service in prod over the last hour.
 - Investigate the payments service from 09:00 to 10:00 UTC today, filtered by `team:payments`.
 
-**Time windows**: `from` and `to` accept ISO 8601 or relative times and default to `now-4h` and `now`. A past window searches data available at request time, not an archived snapshot. Stories can include later updates, resolution times, or observations. Do not use the response as evidence of what was known at a historical cutoff. Monitor histories can include preceding alert state from a one-hour lookback.
+**Time windows**: `from` and `to` accept ISO 8601 or relative times, and default to `now-4h` and `now`. A past time window returns data as it exists at request time, not as it existed during that window. Stories can include later updates, resolution times, and observations. Monitor histories can include the preceding alert state, using a one-hour lookback.
 
-**Partial results and access**: Check `stories_error` and `monitors_error` before interpreting empty results. Source failures are not evidence that no signals exist. Monitor results require per-monitor view authorization using current monitor tags. Denied monitors and their histories are omitted. Missing authorization metadata can also withhold monitors and set `monitors_error`.
+**Partial results and access**: An empty result can mean that a data source failed, not that no signals exist. Check `stories_error` and `monitors_error` before interpreting empty results. The response includes only monitors you have permission to view, based on each monitor's current tags. Monitors you can't view, and their histories, are omitted. If the tool can't determine whether you can view a monitor, it omits the monitor and sets `monitors_error`.
 
-**Output limits**: `max_tokens` is an approximate output budget, not a limit on backend work. It defaults to 10,000 and is capped at 20,000. Check `metadata.is_truncated`, `stories_omitted`, and `monitors_omitted`. Omission counts describe budget exclusions, not authorization exclusions. Narrow the service filters or time window, or increase the budget. The tool has no pagination.
+**Output limits**: `max_tokens` sets an approximate token budget for the response. The default is 10,000, and the maximum is 20,000. If the response exceeds the budget, `metadata.is_truncated` is `true`, and `stories_omitted` and `monitors_omitted` count the items left out. These counts don't include monitors omitted for access reasons. To get more results, narrow the service filters or time window, or increase `max_tokens`. The tool does not support pagination.
 
 ## Software Delivery
 
