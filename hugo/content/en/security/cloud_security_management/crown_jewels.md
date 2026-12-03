@@ -16,6 +16,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/"
   tag: "Blog"
   text: "How CISA’s BOD 26-04 changes vulnerability prioritization"
+- link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
+  tag: "Blog"
+  text: "Prioritize security findings with Datadog Crown Jewels"
 ---
 
 ## Overview
@@ -51,7 +54,6 @@ If a telemetry source for a signal type is missing and Datadog can't populate re
 | Sensitive column names | Sensitive Data Scanner on APM | A database with columns named `password`, `ssn`, `email`, etc. |
 | Sensitive data at rest | Agentless Scanning + Sensitive Data Scanner | An S3 bucket containing PII, credentials, or other sensitive content |
 | Service dependency fan-in | APM service map | A high fan-in service with a wide dependency has a major blast radius if compromised |
-| Sensitive Data in API traffic | App and API Protection | A service exposing endpoints with sensitive data like PII |
 
 ## Use the list to filter findings
 

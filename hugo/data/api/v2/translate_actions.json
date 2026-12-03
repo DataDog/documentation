@@ -4456,7 +4456,7 @@
     "request_schema_description": "A request to update the maximum session duration for an organization."
   },
   "SubmitLog": {
-    "description": "Send your logs to your Datadog platform over HTTP. Limits per HTTP request are:\n\n- Maximum content size per payload (uncompressed): 5MB\n- Maximum size for a single log: 1MB\n- Maximum array size if sending multiple logs in an array: 1000 entries\n\nAny log exceeding 1MB is accepted and truncated by Datadog:\n- For a single log request, the API truncates the log at 1MB and returns a 2xx.\n- For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.\n\nDatadog recommends sending your logs compressed.\nAdd the `Content-Encoding: gzip` header to the request when sending compressed logs.\nLog events can be submitted with a timestamp that is up to 18 hours in the past.\n\nThe status codes answered by the HTTP API are:\n- 202: Accepted: the request has been accepted for processing\n- 400: Bad request (likely an issue in the payload formatting)\n- 401: Unauthorized (likely a missing API Key)\n- 403: Permission issue (likely using an invalid API Key)\n- 408: Request Timeout, request should be retried after some time\n- 413: Payload too large (batch is above 5MB uncompressed)\n- 429: Too Many Requests, request should be retried after some time\n- 500: Internal Server Error, the server encountered an unexpected condition that prevented it from fulfilling the request, request should be retried after some time\n- 503: Service Unavailable, the server is not ready to handle the request probably because it is overloaded, request should be retried after some time",
+    "description": "Send your logs to your Datadog platform over HTTP. Limits per HTTP request are:\n\n- Maximum content size per payload (uncompressed): 5MB\n- Maximum size for a single log: 1MB\n- Maximum array size if sending multiple logs in an array: 1000 entries\n\nThe API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:\n- Datadog truncates the log at 1MB.\n- If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.\n\nA 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.\nFor a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.\n\nFor optimal performance, Datadog recommends that an individual log be no greater than 25KB.\nSee [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).\n\nDatadog recommends sending your logs compressed.\nAdd the `Content-Encoding: gzip` header to the request when sending compressed logs.\nLog events can be submitted with a timestamp that is up to 18 hours in the past.\n\nThe status codes answered by the HTTP API are:\n- 202: Accepted: the request has been accepted for processing\n- 400: Bad request (likely an issue in the payload formatting)\n- 401: Unauthorized (likely a missing API Key)\n- 403: Permission issue (likely using an invalid API Key)\n- 408: Request Timeout, request should be retried after some time\n- 413: Payload too large (batch is above 5MB uncompressed)\n- 429: Too Many Requests, request should be retried after some time\n- 500: Internal Server Error, the server encountered an unexpected condition that prevented it from fulfilling the request, request should be retried after some time\n- 503: Service Unavailable, the server is not ready to handle the request probably because it is overloaded, request should be retried after some time",
     "summary": "Send logs",
     "request_description": "Log to send (JSON format).",
     "request_schema_description": "Structured log message."
@@ -8407,11 +8407,11 @@
     "request_schema_description": "JSON Patch request for a Synthetic test suite."
   },
   "ListSyntheticsBrowserTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic browser test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest result summaries for a Synthetic browser test.\nFor browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a browser test's latest results"
   },
   "GetSyntheticsBrowserTestResult": {
-    "description": "Get a specific full result from a given Synthetic browser test.",
+    "description": "Get the full result of a Synthetic browser test.\nFor browser tests, `GetSyntheticsTestResult` returns the same result.",
     "summary": "Get a browser test result"
   },
   "DeleteSyntheticsTests": {
@@ -8468,11 +8468,11 @@
     "summary": "Get parent suites for a test"
   },
   "ListSyntheticsTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest run summaries for a Synthetic test, including API and browser tests.\nIf you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.\n\nTo find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values\nin Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.\nPass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a test's latest results"
   },
   "GetSyntheticsTestResult": {
-    "description": "Get a specific full result from a given Synthetic test.",
+    "description": "Get the full result of a Synthetic test, including API and browser tests, by test public ID and result ID.\nKeep result IDs as strings. Leave the optional `timestamp` unset unless you know the exact result event time\nin Unix milliseconds.\n\nTo inspect what ran, follow `data.relationships.test` to the test resource in `included`, when present.\nIts `attributes.config` and `attributes.options` reflect run overrides and may differ from the current test.\n`attributes.version` identifies the saved test version when available.",
     "summary": "Get a test result"
   },
   "ListSyntheticsTestVersions": {
@@ -9001,6 +9001,24 @@
   "GetGitHubCloudAuthPersonaMapping": {
     "description": "Get a specific GitHub cloud authentication persona mapping by ID. This endpoint retrieves a single configured persona mapping that associates a GitHub Actions OIDC principal with a Datadog user. The mapped principal can request an impersonation token.",
     "summary": "Get a GitHub cloud authentication persona mapping"
+  },
+  "ListOIDCCloudAuthIntakeMappings": {
+    "description": "List all Custom OIDC intake mappings in the organization.",
+    "summary": "List all Custom OIDC intake mappings"
+  },
+  "CreateOIDCCloudAuthIntakeMapping": {
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
+    "summary": "Create a Custom OIDC intake mapping",
+    "request_description": "",
+    "request_schema_description": "Request to create a Custom OIDC intake mapping."
+  },
+  "DeleteOIDCCloudAuthIntakeMapping": {
+    "description": "Delete a Custom OIDC intake mapping.",
+    "summary": "Delete a Custom OIDC intake mapping"
+  },
+  "GetOIDCCloudAuthIntakeMapping": {
+    "description": "Get a Custom OIDC intake mapping by UUID.",
+    "summary": "Get a Custom OIDC intake mapping"
   },
   "ListOIDCCloudAuthPersonaMappings": {
     "description": "List all Custom OIDC persona mappings in the organization.",
