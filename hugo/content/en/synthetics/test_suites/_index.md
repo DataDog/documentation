@@ -40,6 +40,8 @@ To create a Synthetic Monitoring Test Suite:
 2. Click {{< ui >}}New Test Suite{{< /ui >}}.
 3. Optionally, navigate to the [Synthetic Monitoring tests][1] page, and click {{< ui >}}\+ New Suite{{< /ui >}}.
 
+To create suites that Datadog recommends based on your existing tests, see [Create test suites from recommendations](#create-test-suites-from-recommendations).
+
 To have Bits Testing group your existing tests into suites for you, see [Create test suites with Bits Testing](#create-test-suites-with-bits-testing).
 
 ## Test suite configuration
@@ -72,6 +74,70 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
 7. Click {{< ui >}}Save Suite{{< /ui >}} when finished.
 
 {{< img src="synthetics/test_suites/test_suite_creation_2.png" alt="Synthetic Monitoring Test Suite creation page" style="width:80%;">}}
+
+## Create test suites from recommendations
+
+<!--
+  DRAFT for DOCS-16577. Open questions before publishing:
+  - Launch date, given the code freeze.
+  - Whether "recommended tests for an existing suite" ships at GA.
+  - What creating a grouping sets up: default SLO, suite-level alerting, suite names, and ownership.
+  - How often recommendations refresh, and any limit on suites per grouping.
+  - Exact UI labels for the banner, its buttons, and the grouping names.
+  - Whether the Health Overview "Review Test Suites" button opens this same flow.
+  - Whether the site restriction covers only US1-FED or both government sites.
+  - Screenshots for each entry point.
+-->
+
+{{% site-region region="gov,gov2" %}}
+<div class="alert alert-warning">Test suite recommendations are not supported for this <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{% /site-region %}}
+
+Datadog analyzes your existing Synthetic tests and recommends test suites to create. You get suite-level alerting and service level objectives without grouping tests by hand. Recommendations are based on test names, `team` tags, and `env` tags.
+
+Datadog computes recommendations in the background for your whole organization and refreshes them regularly. You don't need to request them.
+
+### Requirements
+
+- Your organization must have more than 10 Synthetic tests.
+- To create suites from recommendations, you need the Synthetics Write permission.
+- You only see recommended suites made of tests you have access to. A suite that includes a test you can't access is not recommended to you.
+
+### Create suites from a recommended grouping
+
+A recommended grouping is a set of suites that organize your tests one way, for example one suite per team or one suite per environment.
+
+1. Navigate to {{< ui >}}Test Suites{{< /ui >}} or the [Synthetic Monitoring tests][1] page. A banner shows the groupings recommended for your tests.
+2. In the banner, click {{< ui >}}Review{{< /ui >}} or {{< ui >}}Create suites{{< /ui >}}.
+3. Choose a grouping.
+4. Create all the suites in the grouping at once, or review each suite before you create it.
+
+<!-- TODO: Confirm the button labels and the review flow. Add screenshots of the banner, the grouping choice, and the review step. -->
+
+Suites created from recommendations work like suites you create manually, including suite-level alerting and an automatically generated service level objective. See the [service level objectives](#service-level-objectives) section.
+
+<!-- TODO: Confirm the default alerting and SLO settings for suites created from recommendations, and whether users need to add notification recipients afterward. -->
+
+### Other recommendations
+
+Datadog also recommends suites as you work:
+
+- **When you create a test**: Recommended suites appear in the suites drop-down, so you can add the new test to a matching suite.
+- **On a test's details page**: The page shows a suite recommended for the test.
+- **On an existing suite**: Datadog recommends tests to add to the suite.
+
+<!-- TODO: Confirm that recommended tests for existing suites ship at GA. Add screenshots. -->
+
+### Improve recommendations
+
+Recommendations depend on how your tests are named and tagged. To get more useful recommendations:
+
+- Add `team` and `env` tags to your tests.
+- Use a consistent name prefix for tests that belong to the same user journey or feature, for example `[Checkout] Add to cart`.
+
+If your organization has few tests, or tests without consistent names and tags, you may get few or no recommendations.
+
+You can't dismiss recommendations. To create suites in other ways, create them manually, define them as code, or [create them with Bits Testing](#create-test-suites-with-bits-testing).
 
 ## Create test suites with Bits Testing
 
