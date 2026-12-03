@@ -126,13 +126,13 @@ Datadog marks any function that doesn't meet these conditions as ineligible in t
 - **AWS partition**: The cluster must be in the commercial `aws` partition. Clusters in AWS GovCloud or the AWS China partitions are not supported.
 - **Kubernetes version**: The cluster must run Amazon EKS Kubernetes 1.27 or later.
 - **AWS Marketplace access**: The AWS account must be able to accept the agreement for the Datadog Operator EKS add-on. The CloudFormation setup handles this one-time, account-level agreement.
-- **Supported add-on version**: Datadog Operator EKS add-on version `v0.1.31-eksbuild.1` or later must be available for the cluster's AWS Region, Kubernetes version, and EKS platform version.
+- **Supported add-on version**: Datadog Operator EKS add-on version `v0.1.31-eksbuild.1` or later must be available for the cluster's AWS region, Kubernetes version, and EKS platform version.
 - **Existing Datadog Operator add-on**: The cluster must not have a `datadog_operator` add-on that Datadog did not install.
 - **Existing AWS Secrets Store CSI Driver Provider add-on**: If the `aws-secrets-store-csi-driver-provider` add-on is already installed, its configuration must set `secrets-store-csi-driver.syncSecret.enabled` to `true`. Datadog doesn't modify the configuration of an existing add-on.
 - **Existing Pod Identity association**: The `datadog-agent/datadog-ascp-sync` service account must not have an existing Pod Identity association unless it matches an association Datadog previously created.
 - **Supported clusters**: The cluster must be in the `ACTIVE` state, all workloads must run on Amazon EC2-backed nodes, and at least one node must run Linux. Other EC2 nodes can run Linux or Windows. Clusters with EKS Fargate profiles are not supported.
 
-Datadog marks clusters that run Kubernetes versions earlier than 1.27 as ineligible in the rule preview.
+Datadog marks clusters in an unsupported AWS partition, clusters with EKS Fargate profiles, and clusters running Kubernetes versions earlier than 1.27 as ineligible in the rule preview. Datadog verifies the remaining prerequisites during instrumentation.
 
 ## Required AWS permissions
 
@@ -344,7 +344,7 @@ Agent installation on EC2 relies on the AWS Systems Manager (SSM) Agent, which D
 
 ### A permission or IAM error occurs
 
-If instrumentation can't complete because of missing permissions, Datadog shows a notification linking to the CloudFormation resource that needs the new permission. Update your existing stack to grant the [required permissions](#required-aws-permissions). You don't need to create a new stack.
+If instrumentation can't complete because of missing permissions, Datadog shows a notification linking to the CloudFormation resource that needs the new permission. Update your existing stack to grant the [required permissions](#required-aws-permissions). You don't need to create a new stack. This also applies to existing stacks that don't grant newly required permissions, such as `eks:DescribeAddonVersions`.
 
 ### An EC2 installation fails with AccessDeniedException from Secrets Manager
 
