@@ -103,12 +103,12 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 |------------|----------------------------------------------------------------------------|
 | `@Mention` | To mention another user, type `@` followed by their name or email address. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
-| Resource references | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. |
+| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
 
 ### Smart links
 
-Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link. Smart links show information about the linked resource inline. Hover over the link to switch between an inline link and a card.
+Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text. To display a larger preview, hover over the link and choose the card format.
 
 ### Slash commands
 
