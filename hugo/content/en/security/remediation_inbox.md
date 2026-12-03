@@ -31,10 +31,6 @@ products:
 <div class="alert alert-danger">The Remediation Inbox is not available on the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-{{< callout url="#" header="false" btn_hidden="true" >}}
-The Remediation Inbox is in Preview.
-{{< /callout >}}
-
 ## Overview
 
 The Remediation Inbox groups your [Software Composition Analysis][3] (SCA) and [Cloud Security Vulnerabilities][20] findings by the fix that resolves them, such as one package upgrade in a repository or one container image upgrade. Each group is a **remediation**. Instead of triaging findings one at a time, your team can prioritize the fixes that close the most critical findings first.
@@ -55,7 +51,10 @@ A typical workflow in the Remediation Inbox:
 
 ## Prerequisites
 
-You need SCA library vulnerability findings, or Cloud Security Vulnerabilities findings on container images running in production.
+You need one of the following:
+
+- SCA library vulnerability findings
+- Cloud Security Vulnerabilities findings on container images running in production
 
 You also need the [permissions][13] for the actions you take:
 
@@ -74,13 +73,7 @@ A remediation groups the open findings that a single change resolves:
 | Product | Remediation | Example |
 |---|---|---|
 | Software Composition Analysis | Update one package in one repository | Update `lodash` in `my-org/web-app` |
-| Cloud Security Vulnerabilities | Upgrade one container image, base image, or package at one location in one repository | Upgrade `alpine` to `3.20.3` in the `Dockerfile` of `my-org/web-app` |
-
-A Cloud Security Vulnerabilities remediation groups the open vulnerabilities of container images running in production that have a fix available:
-
-- **Repository**: The repository the image is built from. To link images to their repository and Dockerfile, see [Link container images to Dockerfiles][21]. Findings without a repository are grouped together when everything else matches.
-- **Location**: The Dockerfile that builds the image, when it is known. Otherwise, the image repository without its registry, tag, or digest, so the same image pulled from different registries or at different digests is one remediation. Findings with neither are not grouped.
-- **Upgrade**: The container image to upgrade when a newer image is available, the base image when the vulnerability is inherited from it, or the package otherwise.
+| Cloud Security Vulnerabilities | Upgrade one container image or package in one repository | Upgrade `alpine` to `3.20.3` in the `Dockerfile` of `my-org/web-app` |
 
 Each remediation lists the vulnerabilities (CVEs and advisories) it closes, the findings and files affected, and the code owners of those files.
 
@@ -241,4 +234,3 @@ Fix with Bits, pull request status, and linked pull requests are supported only 
 [18]: /integrations/servicenow/
 [19]: /integrations/linear/
 [20]: /security/cloud_security_management/vulnerabilities/
-[21]: /security/cloud_security_management/setup/dockerfile_labels/
