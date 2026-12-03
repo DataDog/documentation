@@ -2,6 +2,7 @@
 title: GitLab Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/gitlab
+  - /continuous_integration/pipelines/gitlab/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

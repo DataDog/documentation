@@ -1,5 +1,7 @@
 ---
 title: Test Health
+aliases:
+  - /tests/test_health/
 description: "Measure the impact of flaky tests and how Test Optimization improves CI usage."
 further_reading:
 - link: "tests/flaky_test_management"

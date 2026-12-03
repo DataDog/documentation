@@ -1,5 +1,7 @@
 ---
 title: Automatic Job Retries
+aliases:
+  - /continuous_integration/pipelines/automatic_retries/
 further_reading:
   - link: "/continuous_integration/pipelines"
     tag: "Documentation"

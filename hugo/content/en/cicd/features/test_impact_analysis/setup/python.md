@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/python/
   - /continuous_integration/intelligent_test_runner/setup/python/
   - /intelligent_test_runner/setup/python
+  - /tests/test_impact_analysis/setup/python/
 further_reading:
     - link: "/continuous_integration/tests"
       tag: "Documentation"

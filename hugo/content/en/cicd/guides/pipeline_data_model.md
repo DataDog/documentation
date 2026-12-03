@@ -1,5 +1,7 @@
 ---
 title: Pipeline Data Model And Execution Types 
+aliases:
+  - /continuous_integration/guides/pipeline_data_model/
 description: Learn how Pipelines are modeled and what execution types are supported by CI Visibility.
 further_reading:
   - link: "/continuous_integration/pipelines"

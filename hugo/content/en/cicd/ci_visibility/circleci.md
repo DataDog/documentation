@@ -2,6 +2,7 @@
 title: CircleCI Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/circleci
+  - /continuous_integration/pipelines/circleci/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

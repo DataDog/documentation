@@ -1,5 +1,7 @@
 ---
 title: Saved Views
+aliases:
+  - /tests/explorer/saved_views/
 further_reading:
 - link: "/tests/explorer/search_syntax/"
   tag: "Documentation"

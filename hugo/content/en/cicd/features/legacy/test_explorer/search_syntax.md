@@ -1,5 +1,7 @@
 ---
 title: Test Optimization Explorer Search Syntax
+aliases:
+  - /tests/explorer/search_syntax/
 description: Learn how to search for all of your test runs in the Test Optimization Explorer.
 further_reading:
 - link: "/getting_started/search/"

@@ -2,6 +2,7 @@
 title: Test Impact Analysis Troubleshooting
 aliases:
 - /intelligent_test_runner/troubleshooting
+- /tests/test_impact_analysis/troubleshooting/
 further_reading:
 - link: "/intelligent_test_runner"
   tag: "Documentation"

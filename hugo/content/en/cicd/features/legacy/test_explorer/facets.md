@@ -1,5 +1,7 @@
 ---
 title: Test Run Facets
+aliases:
+  - /tests/explorer/facets/
 description: Learn about default facets that you can use to search your test runs in the Test Optimization Explorer.
 further_reading:
 - link: 'tests/search/'

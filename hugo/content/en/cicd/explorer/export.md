@@ -1,5 +1,7 @@
 ---
 title: Export Pipeline Executions
+aliases:
+  - /continuous_integration/explorer/export/
 further_reading:
 - link: "/continuous_integration/search/"
   tag: "Documentation"

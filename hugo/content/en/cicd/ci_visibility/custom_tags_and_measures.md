@@ -3,6 +3,7 @@ title: Adding Custom Tags and Measures to Pipeline Traces
 aliases:
   - /continuous_integration/pipelines/custom_tags_and_metrics
   - /continuous_integration/setup_pipelines/custom_tags_and_metrics
+  - /continuous_integration/pipelines/custom_tags_and_measures/
 further_reading:
   - link: "/continuous_integration/troubleshooting/"
     tag: "Documentation"

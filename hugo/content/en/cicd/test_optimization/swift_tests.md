@@ -5,6 +5,7 @@ aliases:
 - /continuous_integration/guides/rum_swift_integration
 - /continuous_integration/integrate_tests/swift_tests
 - /continuous_integration/tests/swift_tests
+- /tests/swift_tests/
 further_reading:
 - link: "/tests"
   tag: "Documentation"

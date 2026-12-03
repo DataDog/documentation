@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/java/
   - /continuous_integration/intelligent_test_runner/setup/java/
   - /intelligent_test_runner/setup/java
+  - /tests/test_impact_analysis/setup/java/
 further_reading:
     - link: "/continuous_integration/tests"
       tag: "Documentation"

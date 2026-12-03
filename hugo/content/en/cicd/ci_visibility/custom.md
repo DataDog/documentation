@@ -2,6 +2,7 @@
 title: Send Custom Pipelines to Datadog
 aliases:
   - /continuous_integration/setup_pipelines/custom
+  - /continuous_integration/pipelines/custom/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

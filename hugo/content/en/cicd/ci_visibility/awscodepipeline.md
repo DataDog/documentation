@@ -2,6 +2,7 @@
 title: AWS CodePipeline Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/codepipeline
+  - /continuous_integration/pipelines/awscodepipeline/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

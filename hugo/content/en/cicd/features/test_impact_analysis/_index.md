@@ -3,6 +3,7 @@ title: Test Impact Analysis
 aliases:
 - /continuous_integration/intelligent_test_runner/
 - /intelligent_test_runner
+- /tests/test_impact_analysis/
 further_reading:
   - link: "https://learn.datadoghq.com/courses/getting-started-test-optimization"
     tag: "Learning Center"

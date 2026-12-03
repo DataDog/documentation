@@ -5,6 +5,7 @@ aliases:
 - /continuous_integration/guides/code_coverage/
 - /continuous_integration/integrate_tests/code_coverage/
 - /continuous_integration/tests/code_coverage/
+- /tests/code_coverage/
 further_reading:
 - link: "https://www.datadoghq.com/blog/gitlab-source-code-integration"
   tag: "Blog"

@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/swift/
   - /continuous_integration/intelligent_test_runner/setup/swift/
   - /intelligent_test_runner/setup/swift
+  - /tests/test_impact_analysis/setup/swift/
 further_reading:
     - link: "/tests"
       tag: "Documentation"

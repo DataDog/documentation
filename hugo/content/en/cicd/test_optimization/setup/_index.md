@@ -2,6 +2,7 @@
 title: Language Setup for Test Optimization
 aliases:
 - /continuous_integration/tests/setup/
+- /tests/setup/
 ---
 
 {{< skill-callout

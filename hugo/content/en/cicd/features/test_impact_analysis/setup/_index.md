@@ -3,6 +3,7 @@ title: Configure Test Impact Analysis
 aliases:
 - /continuous_integration/intelligent_test_runner/setup/
 - /intelligent_test_runner/setup
+- /tests/test_impact_analysis/setup/
 type: multi-code-lang
 ---
 

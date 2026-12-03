@@ -2,6 +2,7 @@
 title: How Test Impact Analysis Works in Datadog
 aliases:
   - /intelligent_test_runner/how_it_works
+  - /tests/test_impact_analysis/how_it_works/
 further_reading:
   - link: "https://www.datadoghq.com/blog/streamline-ci-testing-with-datadog-intelligent-test-runner/"
     tag: "Blog"

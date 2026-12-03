@@ -1,5 +1,7 @@
 ---
 title: Configure Test Parallelization
+aliases:
+  - /tests/test_parallelization/configuration/
 description: Configure Test Parallelization environment variables, parallelism selection, worker settings, and plan artifacts.
 further_reading:
   - link: "/tests/test_parallelization/setup/"

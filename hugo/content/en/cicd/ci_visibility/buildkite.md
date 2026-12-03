@@ -2,6 +2,7 @@
 title: Buildkite Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/buildkite
+  - /continuous_integration/pipelines/buildkite/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

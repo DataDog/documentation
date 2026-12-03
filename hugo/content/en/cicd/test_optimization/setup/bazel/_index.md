@@ -1,5 +1,7 @@
 ---
 title: Configure Test Optimization with Bazel
+aliases:
+  - /tests/setup/bazel/
 description: Configure Test Optimization for Bazel test targets with Datadog's official Bazel rules.
 further_reading:
     - link: "/tests/setup/"

@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/javascript/
   - /continuous_integration/intelligent_test_runner/setup/javascript/
   - /intelligent_test_runner/setup/javascript
+  - /tests/test_impact_analysis/setup/javascript/
 further_reading:
     - link: "/continuous_integration/tests"
       tag: "Documentation"

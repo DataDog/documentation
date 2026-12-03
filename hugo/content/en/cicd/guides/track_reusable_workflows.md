@@ -1,5 +1,7 @@
 ---
 title: Track GitHub Reusable Workflow Usage with Custom Tags
+aliases:
+  - /continuous_integration/guides/track_reusable_workflows/
 description: Learn how to use custom tags to track which versions and references of GitHub Reusable Workflows are used across your organization.
 further_reading:
   - link: "/continuous_integration/pipelines/custom_tags_and_measures/"

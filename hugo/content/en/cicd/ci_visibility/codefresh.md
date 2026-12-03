@@ -2,6 +2,7 @@
 title: Codefresh Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/codefresh
+  - /continuous_integration/pipelines/codefresh/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/dotnet/
   - /continuous_integration/intelligent_test_runner/setup/dotnet/
   - /intelligent_test_runner/setup/dotnet
+  - /tests/test_impact_analysis/setup/dotnet/
 further_reading:
     - link: "/continuous_integration/tests"
       tag: "Documentation"

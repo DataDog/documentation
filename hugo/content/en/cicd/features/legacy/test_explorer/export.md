@@ -1,5 +1,7 @@
 ---
 title: Export Test Runs
+aliases:
+  - /tests/explorer/export/
 further_reading:
 - link: "/tests/explorer/"
   tag: "Documentation"

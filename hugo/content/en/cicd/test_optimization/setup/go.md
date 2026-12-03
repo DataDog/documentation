@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/setup_tests/go
   - /continuous_integration/tests/go
   - /continuous_integration/tests/setup/go
+  - /tests/setup/go/
 further_reading:
     - link: "/continuous_integration/tests/containers/"
       tag: "Documentation"

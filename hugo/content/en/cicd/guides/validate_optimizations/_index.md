@@ -1,5 +1,7 @@
 ---
 title: Validate Optimizations
+aliases:
+  - /tests/guides/validate_optimizations/
 description: Validate that Test Optimization features—including Early Flake Detection, Auto Test Retries, and Flaky Test Management—are working correctly in your repository.
 further_reading:
     - link: '/tests/guides/setup_new_flaky_pr_gate'

@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/setup_tests/python
   - /continuous_integration/tests/python
   - /continuous_integration/tests/setup/python
+  - /tests/setup/python/
 further_reading:
     - link: "/continuous_integration/tests/containers/"
       tag: "Documentation"

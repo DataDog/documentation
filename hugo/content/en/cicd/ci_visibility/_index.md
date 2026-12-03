@@ -5,6 +5,7 @@ aliases:
   - /continuous_integration/pipelines_setup/
   - /continuous_integration/explore_pipelines/
   - /continuous_integration/setup_pipelines/
+  - /continuous_integration/
 further_reading:
   - link: "/account_management/billing/ci_visibility"
     tag: "Documentation"

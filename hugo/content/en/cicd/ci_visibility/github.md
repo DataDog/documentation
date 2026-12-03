@@ -2,6 +2,7 @@
 title: GitHub Actions Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/github
+  - /continuous_integration/pipelines/github/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

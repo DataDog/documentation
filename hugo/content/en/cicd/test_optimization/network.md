@@ -1,5 +1,7 @@
 ---
 title: Network Settings
+aliases:
+  - /tests/network/
 further_reading:
   - link: "/tests/setup/"
     tag: "Documentation"

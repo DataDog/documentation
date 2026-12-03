@@ -2,6 +2,7 @@
 title: TeamCity Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/teamcity
+  - /continuous_integration/pipelines/teamcity/
 further_reading:
   - link: "/continuous_integration/pipelines"
     tag: "Documentation"

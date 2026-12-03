@@ -2,6 +2,7 @@
 title: Azure Pipelines Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/azure
+  - /continuous_integration/pipelines/azure/
 further_reading:
     - link: "https://www.datadoghq.com/blog/azure-pipelines-ci-visibility/"
       tag: "Blog"

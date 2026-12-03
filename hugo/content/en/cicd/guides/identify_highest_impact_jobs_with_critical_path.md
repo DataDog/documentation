@@ -1,5 +1,7 @@
 ---
 title: Identify CI Jobs on the Critical Path to Reduce the Pipeline Duration
+aliases:
+  - /continuous_integration/guides/identify_highest_impact_jobs_with_critical_path/
 description: Learn how to identify CI jobs that are on the critical path to improve the duration of your CI pipelines.
 further_reading:
   - link: "/continuous_integration/search/#pipeline-details-and-executions"

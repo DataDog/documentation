@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/setup_tests/javascript
   - /continuous_integration/tests/javascript
   - /continuous_integration/tests/setup/javascript
+  - /tests/setup/javascript/
 further_reading:
     - link: "/continuous_integration/tests/containers/"
       tag: "Documentation"

@@ -2,6 +2,7 @@
 title: Jenkins Setup for CI Visibility
 aliases:
   - /continuous_integration/setup_pipelines/jenkins
+  - /continuous_integration/pipelines/jenkins/
 further_reading:
     - link: "/continuous_integration/pipelines"
       tag: "Documentation"

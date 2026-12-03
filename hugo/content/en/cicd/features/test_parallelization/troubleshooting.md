@@ -1,5 +1,7 @@
 ---
 title: Test Parallelization Troubleshooting
+aliases:
+  - /tests/test_parallelization/troubleshooting/
 description: Diagnose missing plans, unexpected test selection, tracer errors, and parallel worker failures.
 further_reading:
   - link: "/tests/test_parallelization/setup/"

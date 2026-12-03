@@ -1,5 +1,7 @@
 ---
 title: Use Logs Analysis to identify root causes in failed CI jobs
+aliases:
+  - /continuous_integration/guides/use_ci_jobs_failure_analysis/
 description: Learn how to use Logs Analysis to identify the most common root causes of failure in CI pipelines.
 further_reading:
     - link: "/continuous_integration/search/#pipeline-details-and-executions"

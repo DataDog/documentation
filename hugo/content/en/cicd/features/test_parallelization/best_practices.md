@@ -1,5 +1,7 @@
 ---
 title: Test Parallelization Best Practices
+aliases:
+  - /tests/test_parallelization/best_practices/
 description: Optimize Test Parallelization planning and test discovery for Ruby, Rails, Python, and JavaScript test suites.
 further_reading:
   - link: "/tests/test_parallelization/setup/"

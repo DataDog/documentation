@@ -1,5 +1,7 @@
 ---
 title: Set Up Test Parallelization
+aliases:
+  - /tests/test_parallelization/setup/
 description: Select your CI provider, platform, and framework for a recommended Test Parallelization setup.
 content_filters:
   - trait_id: ci_provider

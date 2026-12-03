@@ -1,5 +1,7 @@
 ---
 title: Test Parallelization
+aliases:
+  - /tests/test_parallelization/
 description: Reduce CI testing time by distributing test files across CI nodes or workers with Test Optimization data.
 further_reading:
 - link: "https://www.datadoghq.com/blog/ci-cd-optimization/"

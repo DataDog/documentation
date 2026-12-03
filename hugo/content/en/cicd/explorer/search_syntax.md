@@ -1,5 +1,7 @@
 ---
 title: CI Visibility Explorer Search Syntax
+aliases:
+  - /continuous_integration/explorer/search_syntax/
 description: Learn how to search for all of your pipeline executions in the CI Visibility Explorer.
 further_reading:
 - link: "/getting_started/search/"

@@ -2,6 +2,7 @@
 title: Adding Custom Commands to Pipeline Traces
 aliases:
   - /continuous_integration/setup_pipelines/custom_commands
+  - /continuous_integration/pipelines/custom_commands/
 further_reading:
   - link: "/continuous_integration/pipelines/custom_commands/"
     tag: "Documentation"

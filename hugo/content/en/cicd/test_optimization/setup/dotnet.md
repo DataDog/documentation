@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/setup_tests/dotnet
   - /continuous_integration/tests/dotnet
   - /continuous_integration/tests/setup/dotnet
+  - /tests/setup/dotnet/
 further_reading:
     - link: "/continuous_integration/tests/containers/"
       tag: "Documentation"

@@ -7,6 +7,7 @@ aliases:
     - /continuous_integration/setup_tests/ruby
     - /continuous_integration/tests/ruby
     - /continuous_integration/tests/setup/ruby
+    - /tests/setup/ruby/
 further_reading:
     - link: '/continuous_integration/tests/containers/'
       tag: 'Documentation'

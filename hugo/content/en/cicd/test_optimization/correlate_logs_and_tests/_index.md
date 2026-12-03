@@ -1,5 +1,7 @@
 ---
 title: Correlate Logs and Tests
+aliases:
+  - /tests/correlate_logs_and_tests/
 description: Correlate your logs with your test traces.
 further_reading:
     - link: '/tests'

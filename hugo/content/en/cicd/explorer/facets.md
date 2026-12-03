@@ -1,5 +1,7 @@
 ---
 title: Pipeline Execution Facets
+aliases:
+  - /continuous_integration/explorer/facets/
 description: Learn about default facets that you can use to search your pipeline executions in the CI Visibility Explorer.
 further_reading:
 - link: 'continuous_integration/search/'

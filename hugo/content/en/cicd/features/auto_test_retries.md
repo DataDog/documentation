@@ -4,6 +4,7 @@ description: Retry failing test cases to avoid failing the build because of flak
 aliases:
   - /tests/auto_test_retries
   - /tests/flaky_test_management/auto_test_retries
+  - /tests/flaky_tests/auto_test_retries/
 further_reading:
   - link: "/tests"
     tag: "Documentation"

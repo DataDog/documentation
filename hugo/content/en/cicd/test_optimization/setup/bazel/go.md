@@ -1,5 +1,7 @@
 ---
 title: Bazel Rules for Go Tests
+aliases:
+  - /tests/setup/bazel/go/
 description: Configure Test Optimization for Go test targets in Bazel.
 code_lang: go
 type: multi-code-lang

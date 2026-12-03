@@ -5,6 +5,7 @@ description: Learn how to use custom measures in your tests.
 aliases:
 - /continuous_integration/guides/add_custom_metrics/
 - /tests/guides/add_custom_metrics/
+- /tests/guides/add_custom_measures/
 further_reading:
 - link: "/tests"
   tag: "Documentation"

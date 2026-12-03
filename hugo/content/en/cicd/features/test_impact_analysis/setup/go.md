@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/intelligent_test_runner/go/
   - /continuous_integration/intelligent_test_runner/setup/go/
   - /intelligent_test_runner/setup/go
+  - /tests/test_impact_analysis/setup/go/
 further_reading:
     - link: "/continuous_integration/tests"
       tag: "Documentation"

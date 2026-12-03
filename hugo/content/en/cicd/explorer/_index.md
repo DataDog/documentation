@@ -1,5 +1,7 @@
 ---
 title: Continuous Integration Visibility Explorer
+aliases:
+  - /continuous_integration/explorer/
 description: Learn how to search and filter your pipeline executions in the CI Visibility Explorer.
 further_reading:
   - link: "/continuous_integration/pipelines/"
@@ -8,6 +10,10 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/configure-pipeline-alerts-with-ci-monitors/"
     tag: "Blog"
     text: "Configure pipeline alerts with Datadog CI monitors"
+cascade:
+    algolia:
+        rank: 70
+        tags: ['ci/cd', 'continuous integration']
 ---
 
 ## Overview

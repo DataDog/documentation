@@ -1,5 +1,7 @@
 ---
 title: Set up a New Flaky Test PR Gate
+aliases:
+  - /tests/guides/setup_new_flaky_pr_gate/
 
 description: Learn how to set up a New Flaky Test PR Gate.
 further_reading:

@@ -1,5 +1,7 @@
 ---
 title: Saved Views
+aliases:
+  - /continuous_integration/explorer/saved_views/
 further_reading:
 - link: "/continuous_integration/explorer/search_syntax/"
   tag: "Documentation"

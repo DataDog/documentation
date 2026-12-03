@@ -1,5 +1,7 @@
 ---
 title: Bazel Rules for Python Tests
+aliases:
+  - /tests/setup/bazel/python/
 description: Configure Test Optimization for Python test targets in Bazel.
 code_lang: python
 type: multi-code-lang

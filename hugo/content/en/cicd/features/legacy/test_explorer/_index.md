@@ -1,5 +1,7 @@
 ---
 title: Test Optimization Explorer
+aliases:
+  - /tests/explorer/
 description: Learn how to search and filter your test runs in the Test Optimization Explorer.
 further_reading:
   - link: "/continuous_integration/tests/"

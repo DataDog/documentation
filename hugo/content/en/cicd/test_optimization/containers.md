@@ -3,6 +3,7 @@ title: Tests in Containers
 aliases:
   - /continuous_integration/setup_tests/containers
   - /continuous_integration/tests/containers
+  - /tests/containers/
 further_reading:
 - link: "/tests"
   tag: "Documentation"

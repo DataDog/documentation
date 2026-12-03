@@ -5,6 +5,7 @@ type: multi-code-lang
 code_lang_weight: 20
 aliases:
     - /intelligent_test_runner/setup/ruby
+    - /tests/test_impact_analysis/setup/ruby/
 further_reading:
     - link: "/tests"
       tag: "Documentation"

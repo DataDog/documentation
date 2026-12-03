@@ -1,5 +1,7 @@
 ---
 title: Correlate Infrastructure Metrics with GitLab Jobs in Datadog
+aliases:
+  - /continuous_integration/guides/infrastructure_metrics_with_gitlab/
 description: Learn how to correlate infrastructure metrics with your GitLab Autoscale job executions.
 further_reading:
   - link: "/continuous_integration/pipelines/gitlab"

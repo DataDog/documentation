@@ -1,5 +1,7 @@
 ---
 title: Bazel Rules for Java Tests
+aliases:
+  - /tests/setup/bazel/java/
 description: Configure Test Optimization for Java test targets in Bazel.
 code_lang: java
 type: multi-code-lang
