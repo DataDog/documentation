@@ -526,11 +526,11 @@ const provider = new DatadogProvider({
 })
 {{< /code-block >}}
 
-`maxStaleAge` is a time in milliseconds. A value that is not a finite number greater than 0 causes an error when you create the provider.
+`maxStaleAge` is a time in milliseconds. A value that is not a finite number greater than 0 causes the error `Invalid maxStaleAge` when you create the provider.
 
 The age starts when the provider fetches the flags. The provider measures it with the device clock and with `performance.now()`, so a device clock that is set back cannot make the age longer.
 
-When the flags are older than `maxStaleAge`, the provider changes to `ERROR` and emits one `PROVIDER_ERROR` event. Evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the message `The flags are older than maxStaleAge.` New flags change the status to `READY` and emit `PROVIDER_READY`. The provider does not use cached flags that are already older than `maxStaleAge`.
+When the flags are older than `maxStaleAge`, the provider changes to `ERROR` and emits one `PROVIDER_ERROR` event. Evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the message `The flags are older than maxStaleAge.` The evaluation details and the event do not contain `responseSigningFailureReason`. New flags change the status to `READY` and emit `PROVIDER_READY`. The provider does not use cached flags that are already older than `maxStaleAge`.
 
 Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][14].
 
@@ -614,8 +614,9 @@ At runtime, `DatadogProvider.responseSigningVersion` returns `1` in SDK versions
 
 In `'required'` mode, the provider rejects a response that fails verification. It does not retry the request without signing.
 
-- When a signing failure makes initialization or a context change fail, the OpenFeature SDK emits one `PROVIDER_ERROR` event. The event message contains the verification failure message, `Flag response signing failed (<code>): <what failed>. <fix hint>.`, where `<code>` is a [reason code][11]. OpenFeature can add a prefix to the message. This event has no error code, so do not filter signing failures on `errorCode`.
-- If no verified assignments are available for the evaluation context, evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the same message.
+- When a signing failure makes initialization or a context change fail, the OpenFeature SDK emits one `PROVIDER_ERROR` event. The event message contains the verification failure message, `Flag response signing failed (<code>): <what failed>. <fix hint>.`, where `<code>` is a [reason code][11]. OpenFeature can add a prefix to the message. This event has no error code and no metadata, because the OpenFeature SDK copies only the message. Do not filter signing failures on `errorCode`.
+- If no verified assignments are available for the evaluation context, evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the same message. The evaluation details also contain the reason code in `flagMetadata.responseSigningFailureReason`.
+- To get the reason code, read `responseSigningFailureReason`, not the message. The message text can change. The type `ResponseSigningFailureReason`, exported from `@datadog/openfeature-browser`, lists the codes.
 - If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `STALE` state, not the `ERROR` state.
 - If the verifier code does not load, the provider sends no flag request and reports the reason `verifier-unavailable`. See [Serve the verifier files with the CDN bundle](#serve-the-verifier-files-with-the-cdn-bundle).
 - The provider keeps verified assignments in memory only. It does not use the persistent cache or `initialFlagsConfiguration` in this mode. After a page reload, evaluations return default values until the first verified response arrives.
@@ -630,7 +631,7 @@ In `'observe'` mode, verification failures do not emit provider errors or change
 Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `'required'` mode, `expireVerifiedFlags` sets what the provider does when the signature of the last verified response expires:
 
 - `expireVerifiedFlags: false` (default): The provider continues to serve the last verified flags. Its status changes from `READY` to `STALE`, and it emits one `PROVIDER_STALE` event. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
-- `expireVerifiedFlags: true`: The provider stops serving the verified flags at the expiry time. Its status changes to `ERROR`, it emits one `PROVIDER_ERROR` event with error code `GENERAL`, and evaluations return default values with reason `ERROR`.
+- `expireVerifiedFlags: true`: The provider stops serving the verified flags at the expiry time. Its status changes to `ERROR`, it emits one `PROVIDER_ERROR` event with error code `GENERAL` and `metadata.responseSigningFailureReason` set to `expired-proof`. Evaluations return default values with reason `ERROR` and the same code in `flagMetadata.responseSigningFailureReason`.
 
 In both settings, a new verified response changes the status to `READY` and emits `PROVIDER_READY`. The provider detects expiry with a timer at the expiry time and with a check at each flag evaluation.
 

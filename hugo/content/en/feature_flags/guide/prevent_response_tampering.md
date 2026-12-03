@@ -213,7 +213,7 @@ The SDKs log each failure once for each reason code, in this format (except `rev
 Flag response signing failed (<code>): <what failed>. <fix hint>.
 ```
 
-In `required` mode, the message is an error. In `observe` mode, the message is a warning and ends with "Flags are not verified." Debug logs and telemetry also contain a rule code that identifies the check that failed. The browser SDK also puts the message in `PROVIDER_ERROR` events and in the evaluation details. For the error types on each platform, see the setup section for your SDK.
+In `required` mode, the message is an error. In `observe` mode, the message is a warning and ends with "Flags are not verified." Debug logs and telemetry also contain a rule code that identifies the check that failed. The browser SDK also puts the message in `PROVIDER_ERROR` events and in the evaluation details, and puts the reason code in the `responseSigningFailureReason` field. For the error types on each platform, see the setup section for your SDK.
 
 When the SDK rejects a response, it does not apply the response. The SDK does not retry the request without signing. An attacker cannot force a downgrade to unsigned responses.
 
