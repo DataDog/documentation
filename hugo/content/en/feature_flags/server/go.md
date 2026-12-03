@@ -361,7 +361,7 @@ Use `ddopenfeature.NewExposureHook` to record exposures in your own logs, data w
 
 ## Configure evaluation telemetry and exposures
 
-These provider options require `dd-trace-go/v2` version `<GO_RELEASE_VERSION>` or later. Both are enabled by default and apply only to the provider that you configure.
+These provider options require `dd-trace-go/v2` version `2.14.0` or later. Both are enabled by default and apply only to the provider that you configure.
 
 | Provider option | When set to `false` |
 | --- | --- |
