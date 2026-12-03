@@ -22,7 +22,7 @@ This learning path covers the basics of navigation, tagging best practices, Metr
 
 ## Configuration learning path
 
-This learning path covers the basics of Datadog Agent on a Host and on Docker, Integrations, Universal Service Monitoring (USM) & Catalog, and tagging best practices.
+This learning path covers the basics of Datadog Agent on a Host and on Docker, Integrations, Universal Service Monitoring (USM) and Catalog, and tagging best practices.
 
 [View the Configuration learning path in the Learning Center][9]
 
@@ -66,7 +66,7 @@ This learning path covers the basics of Application Performance Monitoring (APM)
 
 ## Application security engineer learning path
 
-This learning path covers the basics of Application Performance Monitoring (APM), Application and API Protection (AAP), and Incident Response in Datadog.
+This learning path covers the basics of Application Performance Monitoring (APM), App and API Protection (AAP), and Incident Response in Datadog.
 
 [View the Application security engineer learning path in the Learning Center][24]
 
@@ -75,11 +75,11 @@ This learning path covers the basics of Application Performance Monitoring (APM)
 3. [Block Application Attacks with Application & API Protection][26]
 4. [Getting Started with Incident Management][22]
 
-## Cloud Security engineer - Cloud SIEM learning path
+## Cloud Security engineer (Cloud SIEM) learning path
 
 This learning path covers the basics of Log Explorer, Cloud SIEM, and Incident Response in Datadog.
 
-[View the Cloud Security engineer - Cloud SIEM learning path in the Learning Center][27]
+[View the Cloud Security engineer (Cloud SIEM) learning path in the Learning Center][27]
 
 1. [Getting Started with Log Explorer][16]
 2. [Detect and Investigate Threats with Cloud SIEM][28]
@@ -119,11 +119,11 @@ This learning path covers investigating, tracking, and managing metrics and trac
 5. [Create Custom Spans and Span Tags with APM][39]
 6. [APM Rate Limiting and Retention][40]
 
-## Log querying & analytics learning path
+## Log querying and analytics learning path
 
 This learning path covers querying, analyzing, and investigating logs using Datadog Log Management.
 
-[View the Log querying & analytics learning path in the Learning Center][41]
+[View the Log querying and analytics learning path in the Learning Center][41]
 
 1. [Getting Started with Log Explorer][16]
 2. [Dive Deeper into Log Queries and Aggregations][42]
@@ -131,11 +131,11 @@ This learning path covers querying, analyzing, and investigating logs using Data
 4. [Track Logs for Alerting and Investigations][44]
 5. [Log Analytics with Notebooks][45]
 
-## Log configuration & processing learning path
+## Log configuration and processing learning path
 
 This learning path covers log configuration, collection, processing, and indexing for Datadog Log Management.
 
-[View the Log configuration & processing learning path in the Learning Center][46]
+[View the Log configuration and processing learning path in the Learning Center][46]
 
 1. [Configure Log Collection for a Containerized Application][47]
 2. [Process Logs Out of the Box with Integration Pipelines][48]
@@ -157,32 +157,32 @@ This learning path covers the foundation of monitoring Kubernetes with Datadog.
 4. [Monitoring a Kubernetes Cluster: Troubleshooting Workloads][58]
 5. [Progressive Delivery on Kubernetes][59]
 
-## Attacks & threat detection learning path
+## Attacks and threat detection learning path
 
 This learning path covers detecting, investigating, and responding to threats and attacks using Datadog.
 
-[View the Attacks & threat detection learning path in the Learning Center][60]
+[View the Attacks and threat detection learning path in the Learning Center][60]
 
 1. [Block Application Attacks with Application & API Protection][26]
 2. [Detect Host and Container Compromises with Workload Protection][31]
 3. [Detect and Investigate Threats with Cloud SIEM][28]
 4. [Detect Web Application Attacks with Application & API Protection][25]
 
-## Agent Observability metrics & traces learning path
+## Agent Observability metrics and traces learning path
 
 This learning path covers building observability into AI-powered systems and using Agent Observability metrics and traces to analyze performance, errors, and model behavior.
 
-[View the Agent Observability metrics & traces learning path in the Learning Center][61]
+[View the Agent Observability metrics and traces learning path in the Learning Center][61]
 
 1. [Getting Started with Agent Observability][62]
 2. [Tracing AI Applications][63]
 3. [Investigate with Agent Observability][64]
 
-## Actions & remediations learning path
+## Actions and remediations learning path
 
 This learning path covers automating actions and remediations using App Builder and Workflow Automation in Datadog.
 
-[View the Actions & remediations learning path in the Learning Center][65]
+[View the Actions and remediations learning path in the Learning Center][65]
 
 1. [Getting Started with App Builder][66]
 2. [Build Self-Serve Apps with App Builder for Third-Party Integrations][67]
