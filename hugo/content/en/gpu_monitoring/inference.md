@@ -30,8 +30,10 @@ With the Inference page, you get:
 ## Setup
 
 Inference monitoring supports the following inference engines and deployments:
-- [vLLM][1]: standalone, with NVIDIA Dynamo as the inference router, or on Ray.
-- [SGLang][3]: standalone.
+- [vLLM][1]: standalone, with NVIDIA Dynamo as the inference router, on Ray, or with llm-d.
+- [SGLang][3]: standalone or with llm-d.
+- [NVIDIA Triton][4], including models served with the TensorRT-LLM backend.
+- [TensorRT-LLM][5]: standalone, with `trtllm-serve`.
 
 Other inference engines and routers are not supported. To request support for them, contact your Datadog representative.
 
@@ -625,6 +627,459 @@ To correlate inference requests with GPU activity, set up [Continuous Tracing wi
 [5]: /integrations/sglang/
 
 {{% /tab %}}
+{{% tab "vLLM or SGLang with llm-d" %}}
+
+Setup uses three integrations. The [llm-d integration][5] collects metrics from the llm-d router (Endpoint Picker, or EPP), the prefill/decode (P/D) sidecar, and the coordinator. The vLLM or SGLang integration collects engine metrics from the model servers.
+
+### Prerequisites
+
+To begin monitoring your inference workloads, you must meet the following criteria:
+- You have [GPU Monitoring enabled][1].
+- You are running Datadog Agent version 7.87.0 or later.
+- Your inference workloads run on Kubernetes.
+- You are serving models with vLLM or SGLang behind the llm-d router.
+
+### 0. Enable GPU Monitoring
+
+If you haven't already, [set up GPU Monitoring][1] on your GPU hosts. The llm-d check runs only when GPU Monitoring is enabled.
+
+<div class="alert alert-info">The llm-d router and coordinator often run on nodes without GPUs. If you enable GPU Monitoring only on GPU nodes, also enable it on the Agents of the nodes that run the router and coordinator. Otherwise, the Agent skips the llm-d check there and no router metrics are collected.</div>
+
+### 1. Update the Datadog Agent
+
+Datadog Agent 7.87.0 and later includes the llm-d, vLLM, and SGLang checks, so you don't need to install the integrations separately.
+
+If you are running an earlier version, merge the following configuration into the existing `DatadogAgent` resource. Keep your existing credentials, site, and other features unchanged:
+
+```yaml
+spec:
+  features:
+    gpu:
+      enabled: true
+  override:
+    nodeAgent:
+      image:
+        tag: 7.87.0
+```
+
+To use a JMX-enabled or full Agent image, set `tag` to `7.87.0-jmx` or `7.87.0-full`.
+
+Apply the resource and wait for the Agent DaemonSet to roll out:
+
+```shell
+kubectl apply -f datadog-agent.yaml
+kubectl get pods -n <DATADOG_NAMESPACE> -w
+```
+
+### 2. Confirm the metrics endpoints and ports
+
+The integrations collect metrics from the following endpoints:
+
+| Target | Endpoint | Integration | Metrics |
+|--------|----------|-------------|---------|
+| llm-d router (EPP) | `:9090/metrics` | llm-d | `llm_d_inference.epp.*` |
+| P/D sidecar | `--metrics-port` | llm-d | `llm_d_inference.sidecar.*` |
+| Coordinator | `:9090/metrics` | llm-d | `llm_d_inference.coordinator.*` |
+| Model server | `:8000/metrics` (vLLM), `:30000/metrics` (SGLang) | vLLM or SGLang | `vllm.*` or `sglang.*` |
+
+The P/D sidecar does not serve metrics by default. To collect sidecar metrics, start the sidecar with `--metrics-port`, for example `--metrics-port=9090`.
+
+On decode pods that run the P/D sidecar, the sidecar listens on port `8000`, and vLLM listens on the model server port, `8200` by default. Point the vLLM check at the model server port, not the sidecar port.
+
+The router requires authentication on its metrics endpoint by default. To let the Agent read it, grant the Agent's ServiceAccount access to the `/metrics` endpoint:
+
+```yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: llm-d-metrics-reader
+rules:
+- nonResourceURLs: ["/metrics"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: llm-d-metrics-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: llm-d-metrics-reader
+subjects:
+- kind: ServiceAccount
+  name: <AGENT_SERVICE_ACCOUNT>
+  namespace: <DATADOG_NAMESPACE>
+```
+
+With the Datadog Operator, the Agent's ServiceAccount is `<DATADOGAGENT_NAME>-agent`, for example `datadog-agent`. With the Datadog Helm chart, it is named after the release, for example `datadog`.
+
+To serve router metrics without authentication instead, install the llm-d router chart with `router.monitoring.prometheus.auth.enabled: false`, and omit `auth_token` from the router annotation in Step 3.
+
+### 3. Configure the integrations
+
+Add the following [Autodiscovery annotations][2] to the corresponding pod templates. In each annotation key, replace the placeholder with the value of the container's `name` field in `spec.template.spec.containers[]`, not the image name.
+
+The Inference page groups llm-d metrics by the `inference_pool` tag. Set the same `<INFERENCE_POOL_NAME>` on the router pods and on the model server pods of a deployment.
+
+Add the following annotations to the router pod template. Keep `<TOKEN>` as written: the Agent replaces it with the token that it reads from the file.
+
+```yaml
+metadata:
+  annotations:
+    ad.datadoghq.com/tags: '{"inference_pool": "<INFERENCE_POOL_NAME>"}'
+    ad.datadoghq.com/<EPP_CONTAINER_NAME>.checks: |-
+      {
+        "llm_d": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:9090/metrics",
+            "auth_token": {
+              "reader": {"type": "file", "path": "/var/run/secrets/kubernetes.io/serviceaccount/token"},
+              "writer": {"type": "header", "name": "Authorization", "value": "Bearer <TOKEN>"}
+            }
+          }]
+        }
+      }
+```
+
+Add the following annotations to every vLLM model server pod template. For SGLang, use the `sglang` check and the annotation from the SGLang tab instead:
+
+```yaml
+metadata:
+  annotations:
+    ad.datadoghq.com/tags: '{"inference_pool": "<INFERENCE_POOL_NAME>"}'
+    ad.datadoghq.com/<VLLM_CONTAINER_NAME>.checks: |-
+      {
+        "vllm": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:8000/metrics",
+            "histogram_buckets_as_distributions": true,
+            "collect_counters_with_distributions": true
+          }]
+        }
+      }
+```
+
+To collect sidecar or coordinator metrics, add an `llm_d` instance to the sidecar or coordinator container, pointing at its metrics port. The coordinator does not require authentication.
+
+To tag model server metrics with their prefill or decode role, map the `llm-d.ai/role` pod label to the `llm_d_role` tag in the `DatadogAgent` resource:
+
+```yaml
+spec:
+  global:
+    podLabelsAsTags:
+      llm-d.ai/role: llm_d_role
+```
+
+Apply the updated resources and recreate the pods so that Autodiscovery detects the new annotations.
+
+### 4. Verify setup
+
+Use two terminals to confirm that the router endpoint responds and that the Agent runs the checks. Run the port-forward in your workload's Kubernetes namespace, or add `-n <WORKLOAD_NAMESPACE>` if it differs from your current namespace.
+
+**Terminal 1**: Forward the router metrics endpoint, and leave it running.
+
+```shell
+kubectl port-forward pod/<EPP_POD> 19090:9090
+```
+
+**Terminal 2**: Verify the endpoint and the Agent checks. If router authentication is enabled, `curl` fails with an authorization error, which confirms that the endpoint is reachable. The Agent check authenticates with its ServiceAccount token.
+
+```shell
+# Show llm-d router metrics from the endpoint
+curl -fsS http://localhost:19090/metrics | grep '^llm_d_epp_'
+
+# Look for "llm_d" and "vllm" or "sglang" under Checks
+kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
+```
+
+When you finish, press **Ctrl+C** in terminal 1 to stop forwarding.
+
+After you complete setup, Datadog collects `llm_d_inference.*` metrics from the llm-d components, and `vllm.*` or `sglang.*` metrics from the model servers.
+
+If no metrics appear, send inference traffic to your deployment. llm-d and the model servers emit some metrics only after they serve the first request.
+
+### 5. Enable percentiles on your metrics
+
+To graph percentiles on certain llm-d metrics, you must opt in to [advanced query functionality][3] on the following distribution metrics:
+
+| Metric |
+|--------|
+| `llm_d_inference.epp.request.ttft.seconds` |
+| `llm_d_inference.epp.request.streaming_itl.seconds` |
+| `llm_d_inference.epp.request.ntpot.seconds` |
+| `llm_d_inference.epp.request.duration.seconds` |
+| `llm_d_inference.epp.scheduler.e2e_duration.seconds` |
+
+### 6. Enable GPU tracing (optional)
+
+To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+
+[1]: /gpu_monitoring/setup
+[2]: /containers/kubernetes/integrations/?tab=annotations
+[3]: /metrics/distributions/#enabling-advanced-query-functionality
+[4]: /gpu_monitoring/tracing
+[5]: /integrations/llm_d/
+
+{{% /tab %}}
+{{% tab "NVIDIA Triton" %}}
+
+Setup uses the [NVIDIA Triton integration][5], which collects server and model metrics. When Triton serves models with the TensorRT-LLM backend, the integration also collects the TensorRT-LLM backend metrics, such as KV cache usage and active requests.
+
+### Prerequisites
+
+To begin monitoring your inference workloads, you must meet the following criteria:
+- You have [GPU Monitoring enabled][1].
+- You are running Datadog Agent version 7.87.0 or later.
+- Your inference workloads run on Kubernetes.
+- You are serving models with NVIDIA Triton Inference Server.
+
+### 0. Enable GPU Monitoring
+
+If you haven't already, [set up GPU Monitoring][1] on your GPU hosts.
+
+### 1. Update the Datadog Agent
+
+Datadog Agent 7.87.0 and later includes the NVIDIA Triton check with the metrics that the Inference page uses, such as time to first response and the TensorRT-LLM backend metrics.
+
+If you are running an earlier version, merge the following configuration into the existing `DatadogAgent` resource. Keep your existing credentials, site, and other features unchanged:
+
+```yaml
+spec:
+  features:
+    gpu:
+      enabled: true
+  override:
+    nodeAgent:
+      image:
+        tag: 7.87.0
+```
+
+To use a JMX-enabled or full Agent image, set `tag` to `7.87.0-jmx` or `7.87.0-full`.
+
+Apply the resource and wait for the Agent DaemonSet to roll out:
+
+```shell
+kubectl apply -f datadog-agent.yaml
+kubectl get pods -n <DATADOG_NAMESPACE> -w
+```
+
+### 2. Enable Triton latency metrics and confirm the ports
+
+Triton does not report time to first response by default. Add `--metrics-config histogram_latencies=true` to the Triton server command in every Triton pod template:
+
+```shell
+tritonserver --model-repository=<MODEL_REPOSITORY> --metrics-config histogram_latencies=true
+```
+
+The NVIDIA Triton integration collects metrics from the following endpoint:
+
+| Target | Endpoint | Integration | Metrics |
+|--------|----------|-------------|---------|
+| Triton server | `:8002/metrics` | NVIDIA Triton | `nvidia_triton.*` |
+
+Triton serves metrics on port `8002` and its HTTP API on port `8000` by default. The integration also reads the server version from the HTTP API. If you start Triton with a different `--metrics-port` or `--http-port`, substitute them in the annotation in Step 3.
+
+### 3. Configure the integration
+
+Add the following [Autodiscovery annotation][2] to every Triton pod template. In the annotation key, replace `<TRITON_CONTAINER_NAME>` with the value of the container's `name` field in `spec.template.spec.containers[]`, not the image name:
+
+```yaml
+metadata:
+  labels:
+    tags.datadoghq.com/service: "<SERVICE_NAME>"
+  annotations:
+    ad.datadoghq.com/<TRITON_CONTAINER_NAME>.checks: |-
+      {
+        "nvidia_triton": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:8002/metrics",
+            "server_port": 8000
+          }]
+        }
+      }
+```
+
+Replace `<SERVICE_NAME>` with a name for your model deployment, such as `inference-triton-llama3`. The Inference page groups metrics by `service`, so each Triton server appears as one model deployment.
+
+Apply the updated workload resources and recreate the pods so that Autodiscovery detects the new annotations.
+
+### 4. Verify setup
+
+Use two terminals to confirm that the Triton endpoint responds and that the Agent runs the check. Run the port-forward in your workload's Kubernetes namespace, or add `-n <WORKLOAD_NAMESPACE>` if it differs from your current namespace.
+
+**Terminal 1**: Forward the Triton metrics endpoint, and leave it running.
+
+```shell
+kubectl port-forward pod/<TRITON_POD> 18002:8002
+```
+
+**Terminal 2**: Verify the endpoint and the Agent check.
+
+```shell
+# Show Triton metrics from the endpoint
+curl -fsS http://localhost:18002/metrics | grep '^nv_'
+
+# Look for "nvidia_triton" under Checks
+kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
+```
+
+When you finish, press **Ctrl+C** in terminal 1 to stop forwarding.
+
+After you complete setup, Datadog collects `nvidia_triton.*` metrics from your Triton pods.
+
+If no metrics appear, send inference traffic to your deployment. Triton emits some metrics only after it serves the first request.
+
+### 5. Enable GPU tracing (optional)
+
+To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+
+[1]: /gpu_monitoring/setup
+[2]: /containers/kubernetes/integrations/?tab=annotations
+[4]: /gpu_monitoring/tracing
+[5]: /integrations/nvidia_triton/
+
+{{% /tab %}}
+{{% tab "TensorRT-LLM" %}}
+
+Setup uses the [TensorRT-LLM integration][5], which collects metrics from the TensorRT-LLM server (`trtllm-serve`). For TensorRT-LLM served through NVIDIA Triton, use the NVIDIA Triton tab instead.
+
+### Prerequisites
+
+To begin monitoring your inference workloads, you must meet the following criteria:
+- You have [GPU Monitoring enabled][1].
+- You are running Datadog Agent version 7.87.0 or later.
+- Your inference workloads run on Kubernetes.
+- You are serving models with `trtllm-serve`.
+
+### 0. Enable GPU Monitoring
+
+If you haven't already, [set up GPU Monitoring][1] on your GPU hosts. The TensorRT-LLM check runs only when GPU Monitoring is enabled.
+
+### 1. Update the Datadog Agent
+
+Datadog Agent 7.87.0 and later includes the TensorRT-LLM check, so you don't need to install the TensorRT-LLM integration separately.
+
+If you are running an earlier version, merge the following configuration into the existing `DatadogAgent` resource. Keep your existing credentials, site, and other features unchanged:
+
+```yaml
+spec:
+  features:
+    gpu:
+      enabled: true
+  override:
+    nodeAgent:
+      image:
+        tag: 7.87.0
+```
+
+To use a JMX-enabled or full Agent image, set `tag` to `7.87.0-jmx` or `7.87.0-full`.
+
+Apply the resource and wait for the Agent DaemonSet to roll out:
+
+```shell
+kubectl apply -f datadog-agent.yaml
+kubectl get pods -n <DATADOG_NAMESPACE> -w
+```
+
+### 2. Enable TensorRT-LLM metrics and confirm the port
+
+TensorRT-LLM does not expose metrics by default. Add the following options to the configuration file that you pass to `trtllm-serve --config` (`--extra_llm_api_options` in older releases). `return_perf_metrics` is required. `enable_iter_perf_stats` adds the scheduler, memory, and KV cache metrics that the Inference page uses for running requests and GPU cache usage:
+
+```yaml
+return_perf_metrics: true
+enable_iter_perf_stats: true
+```
+
+Then pass the file when you start the server:
+
+```shell
+trtllm-serve <MODEL> --config config.yaml
+```
+
+The TensorRT-LLM integration collects metrics from the following endpoint:
+
+| Target | Endpoint | Integration | Metrics |
+|--------|----------|-------------|---------|
+| TensorRT-LLM server | `:8000/prometheus/metrics` | TensorRT-LLM | `tensorrt_llm.*` |
+
+`trtllm-serve` serves metrics on the same port as its OpenAI-compatible API server, which is `8000` by default. If you start it with a different `--port`, substitute it in the annotation in Step 3. Without `return_perf_metrics`, the endpoint returns an HTTP 404 error.
+
+### 3. Configure the integration
+
+Add the following [Autodiscovery annotation][2] to every TensorRT-LLM pod template. In the annotation key, replace `<TRTLLM_CONTAINER_NAME>` with the value of the container's `name` field in `spec.template.spec.containers[]`, not the image name:
+
+```yaml
+metadata:
+  labels:
+    tags.datadoghq.com/service: "<SERVICE_NAME>"
+  annotations:
+    ad.datadoghq.com/<TRTLLM_CONTAINER_NAME>.checks: |-
+      {
+        "tensorrt_llm": {
+          "init_config": {},
+          "instances": [{
+            "openmetrics_endpoint": "http://%%host%%:8000/prometheus/metrics"
+          }]
+        }
+      }
+```
+
+Replace `<SERVICE_NAME>` with a name for your model deployment, such as `inference-trtllm-llama3`. The Inference page groups metrics by `service`.
+
+The TensorRT-LLM integration submits histogram buckets as distributions by default, so you don't need to set `histogram_buckets_as_distributions` or `collect_counters_with_distributions`.
+
+Apply the updated workload resources and recreate the pods so that Autodiscovery detects the new annotations.
+
+### 4. Verify setup
+
+Use two terminals to confirm that the TensorRT-LLM endpoint responds and that the Agent runs the check. Run the port-forward in your workload's Kubernetes namespace, or add `-n <WORKLOAD_NAMESPACE>` if it differs from your current namespace.
+
+**Terminal 1**: Forward the TensorRT-LLM metrics endpoint, and leave it running.
+
+```shell
+kubectl port-forward pod/<TRTLLM_POD> 18000:8000
+```
+
+**Terminal 2**: Verify the endpoint and the Agent check.
+
+```shell
+# Show TensorRT-LLM metrics from the endpoint
+curl -fsS http://localhost:18000/prometheus/metrics | grep '^trtllm_'
+
+# Look for "tensorrt_llm" under Checks
+kubectl exec -n <DATADOG_NAMESPACE> <AGENT_POD> -c agent -- agent status
+```
+
+When you finish, press **Ctrl+C** in terminal 1 to stop forwarding.
+
+After you complete setup, Datadog collects `tensorrt_llm.*` metrics from your TensorRT-LLM pods.
+
+If no metrics appear, send inference traffic to your deployment. TensorRT-LLM emits some metrics only after it serves the first request.
+
+### 5. Enable percentiles on your metrics
+
+To graph percentiles on certain TensorRT-LLM metrics, you must opt in to [advanced query functionality][3] on the following distribution metrics:
+
+| Metric |
+|--------|
+| `tensorrt_llm.time_to_first_token.seconds` |
+| `tensorrt_llm.request.time_per_output_token.seconds` |
+| `tensorrt_llm.e2e_request_latency.seconds` |
+
+### 6. Enable GPU tracing (optional)
+
+To correlate inference requests with GPU activity, set up [Continuous Tracing with GPU Monitoring][4].
+
+[1]: /gpu_monitoring/setup
+[2]: /containers/kubernetes/integrations/?tab=annotations
+[3]: /metrics/distributions/#enabling-advanced-query-functionality
+[4]: /gpu_monitoring/tracing
+[5]: /integrations/tensorrt_llm/
+
+{{% /tab %}}
 {{< /tabs >}}
 
 ## Explore the Inference page
@@ -654,7 +1109,7 @@ The table at the bottom of the page lists each model deployment with its inferen
 | Column | Description |
 |--------|-------------|
 | Output Tok/s | Output tokens generated per second. |
-| Requests | Average concurrent running requests for the selected time frame. |
+| Requests | Average concurrent running requests for the selected time frame. For NVIDIA Triton, the average number of pending requests. |
 | TTFT | Time to first token. |
 | ITL | Inter-token latency. |
 | Error Rate | Percentage of requests that return an error. |
@@ -671,3 +1126,5 @@ Click {{< ui >}}Column Settings{{< /ui >}} to choose which columns to display.
 [1]: /integrations/vllm/
 [2]: https://app.datadoghq.com/gpu-monitoring?mConfigure=false&mPage=inference-monitoring
 [3]: /integrations/sglang/
+[4]: /integrations/nvidia_triton/
+[5]: /integrations/tensorrt_llm/
