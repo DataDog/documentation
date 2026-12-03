@@ -61718,6 +61718,11 @@ components:
           example: Datadog Read Only Role
           readOnly: true
           type: string
+        primary:
+          description: Datadog returns true when this is the user's only role. If the user has multiple roles, Datadog omits this attribute.
+          example: true
+          readOnly: true
+          type: boolean
         value:
           description: Datadog role UUID.
           example: 00000000-0000-0000-0000-000000000001
@@ -90982,6 +90987,7 @@ components:
               formatted: John Doe
             roles:
               - display: Datadog Read Only Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000001
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -91002,6 +91008,7 @@ components:
               formatted: Jane Doe
             roles:
               - display: Datadog Standard Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000002
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -260144,6 +260151,7 @@ paths:
                           formatted: Example Name
                         roles:
                           - display: Datadog Read Only Role
+                            primary: true
                             value: 00000000-0000-0000-0000-000000000001
                         schemas:
                           - urn:ietf:params:scim:schemas:core:2.0:User
@@ -260229,6 +260237,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -260310,6 +260319,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -260399,6 +260409,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -260492,6 +260503,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
