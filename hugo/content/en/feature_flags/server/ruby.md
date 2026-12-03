@@ -320,7 +320,7 @@ Use `Datadog::OpenFeature::ExposureHook` to record exposures in your own logs, d
 
 ## Configure evaluation telemetry and exposures
 
-These provider options require `datadog` version `2.50.0` or later. Both are enabled by default and apply only to the provider that you configure.
+Both options are enabled by default and apply only to the provider that you configure.
 
 | Provider option | When set to `false` |
 | --- | --- |

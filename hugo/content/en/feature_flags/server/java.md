@@ -445,7 +445,7 @@ Use `ExposureHook` to record exposures in your own logs, data warehouse, or anal
 
 ## Configure evaluation telemetry and exposures
 
-These provider options require `dd-openfeature` version `1.70.0` or later. Both are enabled by default and apply only to the provider that you configure.
+Both options are enabled by default and apply only to the provider that you configure.
 
 | Provider option | When set to `false` |
 | --- | --- |
