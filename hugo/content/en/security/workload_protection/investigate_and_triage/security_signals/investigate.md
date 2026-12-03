@@ -52,13 +52,13 @@ Each event in the timeline includes contextual details and links to correlated m
 
 ## Severity escalation from correlated signals
 
-Signals from all Datadog Security products can be correlated through:
+Workload Protection signals can be correlated with signals from other Datadog Security products, such as App and API Protection and Cloud SIEM, through:
 
 - **Causation**: For example, an HTTP request spawns a new process.
 - **Identity**: For example, a workload accesses a cloud identity that is then used elsewhere.
 - **Shared runtime execution context**: For example, activity from the same `kubectl` session.
 
-When correlated signals are evidence of the same attack, Datadog escalates the severity of those signals. Correlated signals that aren't evidence of an attack stay visible for investigation, but don't change the signal's severity.
+When a correlated signal is evidence of the same attack, Datadog escalates the severity of the Workload Protection signal. Correlated signals that aren't evidence of an attack stay visible for investigation, but don't change the Workload Protection signal's severity.
 
 To adjust severity based on the criticality of the affected asset instead, see [Dynamic Severity][6].
 
