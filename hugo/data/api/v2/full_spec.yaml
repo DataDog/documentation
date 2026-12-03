@@ -67027,7 +67027,7 @@ components:
         - $ref: "#/components/schemas/GCPServiceAccountUpdate"
     GCPCudMetadataConfig:
       description: >-
-        The BigQuery table the committed use discount (CUD) metadata is read from. Only returned when CUD metadata is configured for the account.
+        The BigQuery table that holds the Google Cloud committed use discount (CUD) metadata export. Responses include it only when CUD metadata is configured for the account. CUD metadata is not available on the Government sites (US1-FED and US2-FED).
       properties:
         dataset_id:
           description: The BigQuery dataset ID of the CUD metadata export.
@@ -67038,13 +67038,32 @@ components:
           example: "my-cud-project-123"
           type: string
         table_id:
-          description: The BigQuery table ID of the CUD metadata export.
-          example: "cud_metadata_export"
+          description: >-
+            The BigQuery table ID of the CUD metadata export. Google names this table, so it is always `cud_subscriptions_export`.
+          example: "cud_subscriptions_export"
           type: string
       required:
         - project_id
         - dataset_id
         - table_id
+      type: object
+    GCPCudMetadataConfigPatch:
+      description: >-
+        The BigQuery table that holds the Google Cloud committed use discount (CUD) metadata export. Send `project_id`, `dataset_id`, and `table_id` to set the export, or an empty object to turn it off.
+      properties:
+        dataset_id:
+          description: The BigQuery dataset ID of the CUD metadata export.
+          example: "billing_cud_metadata"
+          type: string
+        project_id:
+          description: The Google Cloud project ID of the CUD metadata export.
+          example: "my-cud-project-123"
+          type: string
+        table_id:
+          description: >-
+            The BigQuery table ID of the CUD metadata export. Google names this table, so it is always `cud_subscriptions_export`.
+          example: "cud_subscriptions_export"
+          type: string
       type: object
     GCPCudMetadataErrorCodes:
       description: >-
@@ -67514,10 +67533,14 @@ components:
         - data
       type: object
     GCPUsageCostConfigPatchRequestAttributes:
-      description: Attributes for Google Cloud Usage Cost config patch request.
+      description: >-
+        Attributes for Google Cloud Usage Cost config patch request. Send `is_enabled` alone to change the account status, or `is_enabled: true` with `cud_metadata_config` to update the committed use discount (CUD) metadata export. A CUD metadata update never changes the account status.
       properties:
+        cud_metadata_config:
+          $ref: "#/components/schemas/GCPCudMetadataConfigPatch"
         is_enabled:
-          description: Whether or not the Cloud Cost Management account is enabled.
+          description: >-
+            Whether or not the Cloud Cost Management account is enabled. Must be `true` when `cud_metadata_config` is sent. In that case, the account status doesn't change.
           example: true
           type: boolean
       required:
@@ -67561,6 +67584,8 @@ components:
           description: The Google Cloud bucket name used to store the Usage Cost export.
           example: "dd-cost-bucket"
           type: string
+        cud_metadata_config:
+          $ref: "#/components/schemas/GCPCudMetadataConfig"
         export_dataset_name:
           description: The export dataset name used for the Google Cloud Usage Cost report.
           example: "billing"
@@ -185580,7 +185605,8 @@ paths:
         - Cloud Cost Management
       x-menu-order: 15
     patch:
-      description: Update the status of an Google Cloud Usage Cost config (active/archived).
+      description: >-
+        Update the status of a Google Cloud Usage Cost config (active or archived), or its committed use discount (CUD) metadata export. To set CUD metadata, send `cud_metadata_config` with `is_enabled: true`. To turn the CUD metadata export off, send an empty `cud_metadata_config` object with `is_enabled: true`. A CUD metadata update does not change the account status. `cud_metadata_config` is not available on the Government sites (US1-FED and US2-FED).
       operationId: UpdateCostGCPUsageCostConfig
       parameters:
         - $ref: "#/components/parameters/CloudAccountID"
