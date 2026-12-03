@@ -1,6 +1,6 @@
 ---
-title: Best Practices for Setting Up RUM Operations
-description: Learn how to define RUM operations that generate reliable availability and latency metrics for journeys.
+title: Best Practices for Setting Up Critical Operations
+description: Learn how to define critical operations that generate reliable availability and latency metrics for journeys.
 further_reading:
 - link: '/real_user_monitoring/operations_monitoring/?tab=browser'
   tag: 'Documentation'
@@ -10,7 +10,7 @@ further_reading:
   text: 'Learn about Journey Monitoring'
 - link: '/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/'
   tag: 'Guide'
-  text: 'Best practices for creating SLOs for RUM operations'
+  text: 'Best practices for creating SLOs for critical operations'
 - link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
   tag: "Blog"
   text: "Monitor the performance of critical steps in user journeys with RUM operations"
@@ -63,7 +63,7 @@ Link an operation to a journey when you create it so that the operation contribu
 
 ### Create SLOs for your journey
 
-For a full breakdown, see [Best practices for creating SLOs for RUM operations][7].
+For a full breakdown, see [Best practices for creating SLOs for critical operations][7].
 
 ### Prioritize the final operation in a journey
 
