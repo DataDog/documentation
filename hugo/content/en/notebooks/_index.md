@@ -108,7 +108,13 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 
 ### Smart links
 
-Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text. To display a larger preview, hover over the link and choose the card format.
+Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text.
+
+To display the smart link as a card while editing the notebook:
+
+1. Hover over the smart link to open its preview.
+1. Click the {{< ui >}}Link settings{{< /ui >}} cog in the preview.
+1. Select {{< ui >}}Card{{< /ui >}}.
 
 ### Slash commands
 
