@@ -145,4 +145,4 @@ api:
 [12]: /observability_pipelines/configuration/secrets_management/
 [13]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
 [14]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
-[15]: /observability_pipelines/scaling_and_performance/durable_disk_buffering_on_kubernetes/#set-the-shutdown-time-limit
+[15]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

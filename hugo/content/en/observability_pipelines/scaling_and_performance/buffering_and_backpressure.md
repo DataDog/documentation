@@ -18,9 +18,9 @@ further_reading:
 - link: "observability_pipelines/destinations"
   tag: "Documentation"
   text: "Destinations"
-- link: "observability_pipelines/scaling_and_performance/durable_disk_buffering_on_kubernetes"
+- link: "observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes"
   tag: "Documentation"
-  text: "Durable disk buffering on Kubernetes"
+  text: "Configure durable disk buffers on Kubernetes"
 - link: "https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/"
   tag: "Architecture Center"
   text: "Observability Pipelines: A Guide to Sizing, Scaling and Performance"
@@ -70,7 +70,7 @@ This table compares the differences between the memory and disk buffer.
 | Data loss due to an unexpected restart or crash          | All buffered data is lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
 | Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
 
-**Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Durable Disk Buffering on Kubernetes][4] for more information.
+**Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Configure Durable Disk Buffers on Kubernetes][4] for more information.
 
 ### Graceful shutdown and draining
 
@@ -100,7 +100,7 @@ The `drop_newest` on-full behavior drops incoming events when a destination's bu
 
 The Worker runs as a Kubernetes [StatefulSet][2]. If you enable disk buffering for destinations, you must enable Kubernetes [persistent volumes][1] in the Observability Pipelines [Helm chart][3] by setting `persistence.enabled: true`. With disk buffering enabled, events are first sent to the buffer and written to the persistent volumes, then sent downstream.
 
-See [Durable Disk Buffering on Kubernetes][4] for how to size disk buffers and persistent volumes, configure graceful shutdown, and handle buffered events when Workers scale down.
+See [Configure Durable Disk Buffers on Kubernetes][4] for how to size disk buffers and persistent volumes, configure graceful shutdown, and handle buffered events when Workers scale down.
 
 ## Buffer metrics
 
@@ -135,5 +135,5 @@ Use these metrics to analyze buffer performance. All metrics are emitted on a on
 [1]: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
 [2]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
 [3]: https://github.com/DataDog/helm-charts/blob/main/charts/observability-pipelines-worker/values.yaml
-[4]: /observability_pipelines/scaling_and_performance/durable_disk_buffering_on_kubernetes/
-[5]: /observability_pipelines/scaling_and_performance/durable_disk_buffering_on_kubernetes/#set-the-shutdown-time-limit
+[4]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
+[5]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit

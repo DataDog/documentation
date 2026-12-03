@@ -7762,11 +7762,6 @@ menu:
       parent: observability_pipelines_scaling_and_performance
       identifier: observability_pipelines_buffering_and_backpressure
       weight: 701
-    - name: Durable Disk Buffering on Kubernetes
-      url: observability_pipelines/scaling_and_performance/durable_disk_buffering_on_kubernetes/
-      parent: observability_pipelines_scaling_and_performance
-      identifier: observability_pipelines_durable_disk_buffering_on_kubernetes
-      weight: 702
     - name: Scaling Best Practices
       url: observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
       parent: observability_pipelines_scaling_and_performance
