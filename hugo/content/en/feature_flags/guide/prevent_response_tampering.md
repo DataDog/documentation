@@ -204,7 +204,7 @@ In `required` mode, the SDK rejects a response if any check fails. In `observe` 
 | `unavailable-crypto` | The platform cryptography API is not available. | Browser: use a secure (HTTPS) context. Mobile: use a supported OS version. |
 | `missing-anchor` | The SDK has no trusted root for this endpoint. In the browser, in `required` mode, the provider constructor throws, and no `PROVIDER_ERROR` event is emitted. | Use the staging flag endpoint without a flag proxy. In the browser, remove the `flaggingProxy` setting. |
 | `unsupported-site` | Response signing is not available on this Datadog site. | Response signing supports only the staging flag endpoint in Preview. |
-| `revoked-certificate` | Draft check. The leaf certificate starts before a minimum start time that an earlier verified response set for this pinned root. Datadog does not send this minimum start time yet. In the browser, the message is `Response signing: revoked-certificate`. | Contact Datadog Support. |
+| `revoked-certificate` | Draft check, in all three SDKs. The leaf certificate starts before the leaf floor: a minimum start time that an earlier verified response set for this pinned root. The SDK stores the leaf floor on the device. Datadog does not send the leaf floor yet. In the browser, the message is `Response signing: revoked-certificate`. | Contact Datadog Support. |
 | `verifier-unavailable` | Browser only. The SDK could not load its verifier code. | With the CDN bundle, serve the `chunks/` directory and let the page load scripts from it. See [JavaScript client setup][3]. |
 
 The SDKs log each failure once for each reason code, in this format (except `revoked-certificate` in the browser):
@@ -237,7 +237,7 @@ The device owner can set the device clock back. To limit this, the SDK never use
 
 A device clock that is set back cannot make an expired signature or an expired certificate valid again. The SDK also records the device time at verification. If the device clock later reads more than 30 seconds earlier than that time, the SDK treats the signature as expired.
 
-For these checks, the SDK stores small response signing values on the device for each pinned root, such as the high-water mark. These values contain no flag data, and they can stay after an app restart. iOS stores them in the Keychain, Android in SharedPreferences, and the browser in `localStorage`.
+For these checks, the SDK stores small response signing values on the device for each pinned root, such as the high-water mark and the leaf floor. These values contain no flag data, and they can stay after an app restart. iOS stores them in the Keychain, Android in SharedPreferences, and the browser in `localStorage`.
 
 ### Signature expiry
 
