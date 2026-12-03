@@ -570,11 +570,20 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 
 ## Limit the age of stale flags
 
-`maxStaleAge` limits how long the SDK serves flags from its local cache when it cannot get a new response. It is not a response signing option, and it applies in all response signing modes. By default, there is no limit.
+Use `maxStaleAge` in `Flags.Configuration` to limit how long the client serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `.off`. It applies to flags in memory and to flags that the client loads from its local cache. By default, there is no limit.
 
-If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives. Set it if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][7].
+{{< code-block lang="swift" >}}
+// Stop serving flags that are more than 24 hours old.
+Flags.enable(with: .init(maxStaleAge: 24 * 60 * 60))
+{{< /code-block >}}
 
-<!-- MAXSTALEAGE-API: iOS option name, type, units, and sample pending the SDK PR. -->
+`maxStaleAge` is a `TimeInterval?` in seconds. `nil` (default) and `.infinity` set no limit. A negative value or NaN is the same as 0, and the client serves no flags.
+
+The age starts when the client receives the flags. For flags that the client receives while the app runs, the client also uses a monotonic clock, so a change to the device clock cannot make the age longer. For flags from the local cache, the client uses the device clock and the stored receipt time. Cached flags that are older than the limit are not served.
+
+When the age reaches `maxStaleAge`, the client state changes to `error`, and evaluations return default values. A failed refresh does not restore the old flags. If the response to a context update is already older than the limit, the update completes with `FlagsError.maxStaleAgeExceeded`. A new response changes the state to `ready`. The client applies the limit with a timer and with a check at each flag read.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][7].
 
 ## Verify flag responses with response signing
 
@@ -609,7 +618,7 @@ Flags.enable(with: .init(
 On an endpoint other than the staging endpoint:
 
 - `.observe` has no effect. The SDK logs a warning, sends the ordinary request, and does not verify flags.
-- `.required` fails closed. The SDK logs an error once, sends no assignment request, puts the client in its error state, and returns `FlagsError.responseSigningFailed(reason: "unsupported-site")` on every fetch.
+- `.required` fails closed. The SDK logs an error once, sends no assignment request, puts the client in its error state, and returns `FlagsError.responseSigningFailed(reason: .unsupportedSite)` on every fetch.
 
 You do not need to configure keys or certificates. The SDK contains the Datadog staging root certificate, and Datadog rotates signing certificates automatically.
 
@@ -629,7 +638,7 @@ The SDK writes response signing warnings and errors to the Xcode console. To see
 
 In `.required` mode, the client rejects a response that fails verification. It does not retry the request without signing.
 
-- The evaluation context completion returns `FlagsError.responseSigningFailed(reason:)`. `reason` is the [reason code][5], such as `invalid-signature`. `responseSigningFailed` is part of the experimental API.
+- The evaluation context completion returns `FlagsError.responseSigningFailed(reason:)`. `reason` is a `Flags.ResponseSigningFailureReason` value, such as `.invalidSignature`. Its `rawValue` is the [reason code][5], such as `invalid-signature`. `responseSigningFailed` and `ResponseSigningFailureReason` are part of the experimental API.
 - The SDK logs `Flag response signing failed (<code>): <what failed>. <fix hint>.` once for each reason code, as an error.
 - If no verified assignments are available for the evaluation context, evaluations return the default value.
 - If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `stale` state, not the `error` state.
