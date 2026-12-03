@@ -174,6 +174,8 @@ From the side panel, click **Remediate with AI** and choose one of the following
 - **Copy fix prompt**: Copy a prompt with the context of the fix to use with your own coding agent.
 - **Fix with Cursor**: Open the fix prompt in Cursor.
 
+**Note**: For Cloud Security Vulnerabilities remediations, these options are available only when Datadog knows the Dockerfile that builds the image. To link your images to their Dockerfiles, see [Link container images to Dockerfiles][21].
+
 To let your coding agent update the remediation case as it works, set up the [Datadog MCP Server][15] with the `cases` toolset. The toolset is not enabled by default, so add `cases` to the `toolsets` parameter, for example `toolsets=core,cases`.
 
 To check the fix from your coding agent, set up the [Code Security MCP Server][7]. The server rescans your local code and confirms the findings are resolved before you commit.
@@ -234,3 +236,4 @@ Fix with Bits, pull request status, and linked pull requests are supported only 
 [18]: /integrations/servicenow/
 [19]: /integrations/linear/
 [20]: /security/cloud_security_management/vulnerabilities/
+[21]: /security/cloud_security_management/setup/dockerfile_labels/
