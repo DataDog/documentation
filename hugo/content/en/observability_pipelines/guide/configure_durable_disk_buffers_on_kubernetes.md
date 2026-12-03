@@ -23,12 +23,13 @@ further_reading:
 
 The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With the right configuration, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
 
-A durable setup has four parts:
+This guide covers how to:
 
-- A disk buffer sized for the backlog you want to retain
-- A persistent volume for each Worker, sized larger than its buffer
-- Enough time for a terminating Worker to drain its buffer
-- Monitoring for disk space and for events left on volumes after scaling down
+- [Size the disk buffer](#size-the-disk-buffer) for the backlog you want to retain
+- [Configure the disk buffer](#configure-the-destination-buffer) on your destinations
+- [Configure a persistent volume](#configure-persistent-volumes) for each Worker, sized larger than its buffer
+- [Set the shutdown time limit](#set-the-shutdown-time-limit) so terminating Workers can drain their buffers
+- [Monitor your buffers](#monitor-your-buffers) and [recover events](#recover-events-left-on-a-retained-volume) left on volumes after scaling down
 
 ## Prerequisites
 
@@ -155,7 +156,9 @@ Large disk buffers can take longer than 60 seconds to drain. To estimate how lon
 
 $$\text"drain time (seconds)" = {\text"buffer size (MB)"} / {\text"drain throughput (MB/s)"}$$
 
-$$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor"$$
+$$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor" + 10$$
+
+The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time. If you don't use the Helm chart, also set `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to the drain time multiplied by the safety factor.
 
 ### Shutdown time limit example
 
@@ -165,17 +168,17 @@ In this example, a Worker drains a 100 GB (100,000 MB) buffer at 120 MB/s, with 
 
    $$\text"100,000 MB" / {\text"120 MB/s"} ≈ \text"833 seconds"$$
 
-1. Multiply the drain time by the safety factor:
+1. Multiply the drain time by the safety factor, then add 10 seconds:
 
-   $$\text"833 seconds" × 1.2 ≈ \text"1,000 seconds"$$
+   $$\text"833 seconds" × 1.2 + 10 ≈ \text"1,010 seconds"$$
 
-1. Set `terminationGracePeriodSeconds` to at least 1,000 seconds:
+1. Set `terminationGracePeriodSeconds` to at least 1,010 seconds:
 
    ```yaml
-   terminationGracePeriodSeconds: 1000
+   terminationGracePeriodSeconds: 1010
    ```
 
-If you use the Helm chart, the Worker gets `terminationGracePeriodSeconds` minus 10 seconds to drain, which the safety factor accounts for.
+   With the Helm chart, this gives the Worker 1,000 seconds to drain. For other deployments, set `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to `1000`.
 
 ## Scaling and buffered data
 
