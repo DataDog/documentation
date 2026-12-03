@@ -14,7 +14,7 @@ algolia:
 
 ## Overview
 
-The Datadog web app supports recent versions of the major desktop browsers. The minimum supported versions apply to every [Datadog site][1], such as `app.datadoghq.com`.
+The Datadog web app supports recent versions of the major desktop browsers. The minimum supported versions apply to every [Datadog site][1], such as `app.datadoghq.com`. Datadog revises the list of supported versions on a regular basis as browsers release new versions.
 
 ## Minimum supported versions
 
@@ -26,8 +26,6 @@ The Datadog web app supports recent versions of the major desktop browsers. The 
 | Apple Safari    | 17              |
 
 Datadog uses modern CSS and JavaScript features. Datadog does not support earlier browser versions or browsers that are not in this list. In these browsers, pages might not display or work as expected. To get the best experience, keep your browser up to date.
-
-Datadog plans to enforce these minimum versions starting in March 2027. Datadog revises this list on a regular basis as browsers release new versions.
 
 **Note**: This page covers the Datadog web app only. For the browsers that the RUM Browser SDK supports in your monitored applications, see [RUM Browser SDK browser support][2].
 
