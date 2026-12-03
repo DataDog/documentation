@@ -28,7 +28,7 @@ CrowdStrike Falcon Data Replicator (FDR) streams raw event data from the CrowdSt
 
 This page explains how to set up the CrowdStrike FDR source for a feed that uses a CrowdStrike-hosted storage bucket. For an FDR feed that uses your own S3 bucket, set up the [Amazon S3 source][1] with the SQS queue that receives the bucket's event notifications.
 
-When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike triggers a notification for each new batch of files in the bucket to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for new messages. When the queue has a new message, the Worker reads and processes the associated files in the storage bucket, then deletes the message from the queue after successfully processing the files.
+When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike triggers a notification for each new batch of files in the bucket to a CrowdStrike-managed Amazon SQS queue. The Worker polls the queue for new messages. For each new message, the Worker reads and processes the associated files in the storage bucket. After successfully processing the files, the Worker deletes the message from the queue.
 
 {{< img src="observability_pipelines/sources/crowdstrike_fdr_flow.png" alt="The Worker polls the CrowdStrike SQS queue, reads and processes the S3 files, then deletes the processed message." style="width:80%;" >}}
 
