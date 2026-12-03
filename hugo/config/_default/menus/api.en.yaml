@@ -11632,6 +11632,18 @@ menu:
           - ListCloudWorkloadSecurityAgentRules
         unstable: []
         order: 12
+    - name: Search Workload Protection agent events
+      url: /api/latest/csm-threats/search-workload-protection-agent-events/
+      identifier: csm-threats-search-workload-protection-agent-events
+      parent: csm-threats
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - SearchCSMThreatsAgentEvents
+        unstable: []
+        order: 14
     - name: Update a Workload Protection policy
       url: /api/latest/csm-threats/update-a-workload-protection-policy/
       identifier: csm-threats-update-a-workload-protection-policy
