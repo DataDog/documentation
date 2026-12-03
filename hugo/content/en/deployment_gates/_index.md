@@ -109,7 +109,7 @@ An active gate returns its true verdict (`pass` or `fail`) to your pipeline. An 
 
 ### Set the evaluation period based on service traffic
 
-Gates evaluate the telemetry your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. For a low-traffic service, use a longer evaluation period.
+Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. For a low-traffic service, use a longer evaluation period.
 
 ### Change the version for every deployment
 
