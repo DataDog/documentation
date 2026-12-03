@@ -15,51 +15,70 @@ further_reading:
 <div class="alert alert-info">A sample application is <a href="https://github.com/DataDog/serverless-gcp-sample-apps/tree/main/cloud-run/sidecar/python">available on GitHub</a>.</div>
 
 ## Setup
+1. **Install the Datadog agent and Python SDK**.
 
-1. **Install the Datadog Python SDK**.
+{{< tabs >}}
 
-   Add `ddtrace` to your `requirements.txt` or `pyproject.toml`. You can find the latest version on [PyPI][1]:
-   {{< code-block lang="text" filename="requirements.txt" disable_copy="false" collapsible="true" >}}
+{{% tab "Single Step Instrumentation (Preview)" %}}
+
+Using Single Step Instrumentation (SSI), you can automate instrumentation setup using one command. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/) for supported runtimes.
+
+{{< tabs >}}
+
+{{% tab "Datadog CLI" %}}
+{{% gcr-ssi-datadog-ci language="python" %}}
+{{% /tab %}}
+
+{{% tab "Terraform" %}}
+{{% gcr-ssi-Terraform language="python" %}}
+{{% /tab %}}
+
+{{< /tabs >}}
+
+{{% /tab %}}
+
+{{< tab "Manual" >}}
+<ol>
+<li>
+<p><strong>Install the Datadog Python SDK</strong>.</p>
+<p>Add <code>ddtrace</code> to your <code>requirements.txt</code> or <code>pyproject.toml</code>. You can find the latest version on <a href="https://pypi.org/project/ddtrace/">PyPI</a>:</p>
+{{< code-block lang="text" filename="requirements.txt" disable_copy="false" collapsible="true" >}}
 ddtrace==<VERSION>
 {{< /code-block >}}
-
-   Alternatively, you can install the SDK in your Dockerfile:
-   {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
+<p>Alternatively, you can install the SDK in your Dockerfile:</p>
+{{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
 RUN pip install ddtrace
 {{< /code-block >}}
-
-   Then, wrap your start command with `ddtrace-run`:
-   {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
+<p>Then, wrap your start command with <code>ddtrace-run</code>:</p>
+{{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
 CMD ["ddtrace-run", "python", "app.py"]
 {{< /code-block >}}
+<p>For more information, see <a href="/tracing/trace_collection/automatic_instrumentation/dd_libraries/python">Tracing Python applications</a>.</p>
+</li>
+<li>
+<p><strong>Install serverless-init as a sidecar</strong>.</p>
+{{% serverless-init-install mode="sidecar" %}}
+{{< tabs >}}
+{{% tab "Datadog CLI" %}}
+{{% gcr-install-sidecar-datadog-ci %}}
+{{% /tab %}}
+{{% tab "Terraform" %}}
+{{% gcr-install-sidecar-terraform %}}
+{{% /tab %}}
+{{% tab "YAML Deploy" %}}
+{{% gcr-install-sidecar-yaml language="python" %}}
+{{% /tab %}}
+{{% tab "Other" %}}
+{{% gcr-install-sidecar-other %}}
+{{% /tab %}}
+{{< /tabs >}}
+</li>
+</ol>
+{{< /tab >}}
 
-   For more information, see [Tracing Python applications][2].
+{{< /tabs >}}
 
-2. **Install serverless-init as a sidecar**.
-
-   {{% serverless-init-install mode="sidecar" %}}
-
-   {{< tabs >}}
-
-   {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
-   {{% /tab %}}
-
-   {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
-   {{% /tab %}}
-
-   {{% tab "YAML Deploy" %}}
-   {{% gcr-install-sidecar-yaml language="python" %}}
-   {{% /tab %}}
-
-   {{% tab "Other" %}}
-   {{% gcr-install-sidecar-other %}}
-   {{% /tab %}}
-
-   {{< /tabs >}}
-
-3. **Set up logs**.
+2. **Set up logs**.
 
    In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
@@ -125,8 +144,6 @@ Google Cloud Pub/Sub push subscription tracing requires `ddtrace` version 4.8.0 
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://pypi.org/project/ddtrace/
-[2]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/python
 [3]: /tracing/other_telemetry/connect_logs_and_traces/python/
 [4]: /extend/dogstatsd/?tab=python#install-the-dogstatsd-client
 [5]: /metrics/custom_metrics/dogstatsd_metrics_submission/?tab=python#code-examples-5
