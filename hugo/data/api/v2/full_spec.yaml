@@ -21844,6 +21844,15 @@ components:
           items:
             $ref: "#/components/schemas/BudgetWithEntriesDataAttributesEntriesItems"
           type: array
+        id:
+          description: |-
+            The identifier of the budget to update, as an alternative to `data.id`.
+            Omit both identifiers to create a new budget.
+            Only used in requests; the response returns the identifier in `data.id`.
+            If both are provided, `data.attributes.id` takes precedence.
+          example: 00000000-0a0a-0a0a-aaa0-00000000000a
+          type: string
+          writeOnly: true
         metrics_query:
           description: The cost query used to track against the budget.
           example: aws.cost.amortized{service:ec2} by {service}
