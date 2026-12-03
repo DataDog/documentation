@@ -69,6 +69,20 @@ This table compares the differences between the memory and disk buffer.
 
 **Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Kubernetes persistent volumes](#kubernetes-persistent-volumes) for more information.
 
+### Sizing disk buffers
+
+Size a disk buffer based on how long you want the Worker to retain events while a destination is unavailable:
+
+1. Calculate the total backlog for the outage window you want to cover:<br>`total backlog = daily ingest volume × (outage hours ÷ 24)`
+1. Divide the total backlog across the minimum number of Workers that remain running:<br>`buffer size per Worker = total backlog ÷ minimum number of Workers`
+1. Round up to leave capacity for a longer outage or a higher ingest rate.
+
+For example, at 50 TB/day, a one-hour outage creates a backlog of about 2.08 TB. With a minimum of 25 Workers, that is about 83 GB per Worker. A 100 GB buffer on each Worker retains about 1.2 hours of events. See [Size the disk buffer][9] for a full walkthrough.
+
+The buffer size you set on the destination and the size of the volume that stores the buffer are configured separately. Make the volume at least 20% larger than the buffer size, so the buffer has room for file system overhead. The destination's buffer size is in bytes (GB), while Kubernetes volume sizes are often in GiB. For example, 100 GB is about 93 GiB, so a 120 GiB volume leaves about 29% headroom above a 100 GB buffer.
+
+<div class="alert alert-warning">If the volume storing a disk buffer runs out of space, the buffer can become unrecoverable. To catch this early, set up a monitor that alerts when <code>pipelines.data_dir_available_bytes</code> drops below 20% of <code>pipelines.data_dir_capacity_bytes</code>. See <a href="/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#host-metrics">Pipeline usage metrics</a> for more information.</div>
+
 ### Graceful shutdown and draining
 
 When the Worker receives a `SIGTERM` signal, it stops accepting new events and attempts to drain the events already in the pipeline before exiting:
@@ -83,9 +97,25 @@ The Worker has an internal graceful shutdown time limit, which you can configure
 
 If the Worker receives a second `SIGTERM` signal during graceful shutdown, it exits immediately without further draining.
 
-**Notes**:
-- On Kubernetes, set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds. Otherwise, Kubernetes can stop the pod before draining finishes. Large buffers can take longer than the default 60 seconds to drain, so size both values according to your buffer size and drain rate.
-- The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
+**Note**: The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
+
+#### Set the shutdown time limit on Kubernetes
+
+On Kubernetes, the pod's `terminationGracePeriodSeconds` setting controls how long Kubernetes waits before it stops the pod. If the Worker is still draining when this period ends, Kubernetes stops the pod and draining doesn't finish.
+
+- **Helm chart**: Set `terminationGracePeriodSeconds` in the chart's `values.yaml` file. The chart sets `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to `terminationGracePeriodSeconds` minus 10 seconds, so you don't need to set the environment variable separately. The chart's default `terminationGracePeriodSeconds` is 70 seconds, which gives the Worker 60 seconds to drain.
+- **Other deployments**: Set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds.
+
+Large disk buffers can take longer than 60 seconds to drain. To estimate how long the Worker needs, measure the drain throughput in your environment, then calculate:
+
+```
+drain time (seconds) = buffer size (MB) ÷ drain throughput (MB/s)
+terminationGracePeriodSeconds = drain time × safety factor
+```
+
+For example, a Worker draining a 100 GB buffer at 120 MB/s takes about 833 seconds. With a safety factor of 1.2, set `terminationGracePeriodSeconds` to at least 1000 seconds. See [Draining Workers before shutdown][10] for more information.
+
+If the Worker exits before its disk buffer is empty, the remaining events stay on its persistent volume. See [Scaling and buffered data](#scaling-and-buffered-data) for what happens to those events.
 
 ### Using buffers with multiple destinations
 
@@ -116,6 +146,21 @@ Whether buffered events persist when a Worker pod is rescheduled or a node is re
 #### Persistent volume claim retention
 
 By default, Kubernetes retains a StatefulSet's PersistentVolumeClaims when its pods scale down or the StatefulSet is deleted. To change this behavior, set `persistence.retentionPolicy` in the Helm chart. For example, `whenScaled: Delete` deletes a replica's persistent volume, and any events buffered on it, when that replica scales down. This setting does not affect what happens to a persistent volume when a node is removed. See [PersistentVolumeClaim retention][7] for more information.
+
+#### Scaling and buffered data
+
+Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][11], which is part of the pod name. For example: `opw-observability-pipelines-worker-0`, `opw-observability-pipelines-worker-1`, and `opw-observability-pipelines-worker-2`. Each pod has its own PersistentVolumeClaim (PVC).
+
+- **Scaling up**: Kubernetes creates pods with the next ordinals and attaches a PVC to each new pod.
+- **Scaling down**: Kubernetes removes the pods with the highest ordinals first. Their PVCs are retained, unless `persistence.retentionPolicy.whenScaled` is set to `Delete`. In that case, the PVCs and any events buffered on them are deleted.
+
+If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod. If the StatefulSet never scales back up to that ordinal, for example after a one-time spike in volume, the events remain on the volume indefinitely.
+
+To check whether a Worker left events in its buffer when it was scaled down, graph `pipelines.buffer_size_events` by `host`. The `host` tag is the pod name. If the metric reported `0` before the host stopped reporting, the buffer was empty when the pod exited.
+
+To send events left on a retained PVC, scale the StatefulSet back up to include that ordinal. For example, if you use the Helm chart's autoscaling, temporarily increase `autoscaling.minReplicas`. After the Worker drains its buffer, you can scale back down.
+
+To reduce the chance of events being left behind, set `terminationGracePeriodSeconds` long enough for Workers to drain their buffers. See [Set the shutdown time limit on Kubernetes](#set-the-shutdown-time-limit-on-kubernetes).
 
 See [Persistence and pod scheduling][8] for recommended `podManagementPolicy` settings when you use persistent volumes.
 
@@ -157,3 +202,6 @@ Use these metrics to analyze buffer performance. All metrics are emitted on a on
 [6]: https://kubernetes-csi.github.io/docs/drivers.html
 [7]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#persistentvolumeclaim-retention
 [8]: /observability_pipelines/configuration/install_the_worker/?platform=kubernetes#persistence-and-pod-scheduling
+[9]: /byoc-logs/operate/disk_buffer_durability/#size-the-disk-buffer
+[10]: /byoc-logs/operate/disk_buffer_durability/#draining-workers-before-shutdown
+[11]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#ordinal-index
