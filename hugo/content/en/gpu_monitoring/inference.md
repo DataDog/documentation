@@ -637,7 +637,7 @@ To begin monitoring your inference workloads, you must meet the following criter
 - You have [GPU Monitoring enabled][1].
 - You are running Datadog Agent version 7.87.0 or later.
 - Your inference workloads run on Kubernetes.
-- You are serving models with vLLM or SGLang behind the llm-d router.
+- You are serving models with vLLM or SGLang behind the llm-d router, with llm-d v1.0.0 or later.
 
 ### 0. Enable GPU Monitoring
 
@@ -742,7 +742,7 @@ metadata:
       }
 ```
 
-Add the following annotations to every vLLM model server pod template. For SGLang, use the `sglang` check and the annotation from the SGLang tab instead:
+Add the following annotations to every vLLM model server pod template. For SGLang, start the server with `--enable-metrics`, and use the `sglang` check and the annotation from the SGLang tab instead:
 
 ```yaml
 metadata:
