@@ -113,7 +113,7 @@ Gates evaluate the telemetry data your services send to Datadog. Each rule needs
 
 ### Change the version for every deployment
 
-[Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) use the `version` tag from [Unified Service Tagging][13] to compare the deployed version against previous versions of the same service. Set a new `version` for every deployment, including deployments that change only application configuration, so the rule can compare each deployment against the previous one.
+[Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) compare deployments using the `version` tag from [Unified Service Tagging][13]. Set a new `version` for every deployment, including deployments that change only application configuration.
 
 ## Further reading
 
