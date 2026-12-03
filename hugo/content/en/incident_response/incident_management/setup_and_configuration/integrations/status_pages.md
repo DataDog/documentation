@@ -38,7 +38,7 @@ You must have a role with the Incident Settings Write permission to enable the S
 
 ## Publish a Status Pages notice
 
-You must have a role with the [Status Pages Notice Write][3] permission and at least Responder access to the status page to add a Status Pages notice from an incident.
+You must have a role with the Status Pages Notice Write permission and at least Responder access to the status page to add a Status Pages notice from an incident.
 
 {{< img src="/incident_response/incident_management/setup_and_configuration/integrations/status_pages/status_pages_config_modal.png" alt="Configuration modal for integrating a Datadog incident with a status page notice" style="width:70%;" >}}
 
@@ -59,7 +59,7 @@ After a notice is added to an incident, you can continue updating the status pag
 ## Publish and update notices from Slack
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-If you use the [Slack integration for Incident Management][4], you can publish, update, and view notices from the incident Slack channel with `/datadog statuspage` (or `/dd sp`) or the action tray buttons. For details, see [Status Pages notices in Slack][5].
+If you use the Slack integration for Incident Management, you can publish, update, and view notices from the incident Slack channel with `/datadog statuspage` (or `/dd sp`) or the action tray buttons. For details, see [Status Pages notices in Slack][4].
 {{< /site-region >}}
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Status Pages notices in Slack are not available for your selected Datadog site ({{< region-param key="dd_site_name" >}}).</div>
@@ -72,5 +72,4 @@ If you use the [Slack integration for Incident Management][4], you can publish, 
 [1]: https://app.datadoghq.com/incidents/settings?section=integrations
 [2]: https://app.datadoghq.com/incidents
 [3]: /account_management/rbac/permissions
-[4]: /incident_response/incident_management/setup_and_configuration/integrations/slack/
-[5]: /incident_response/incident_management/setup_and_configuration/integrations/slack/#status-pages-notices
+[4]: /incident_response/incident_management/setup_and_configuration/integrations/slack/#status-pages-notices
