@@ -8,25 +8,28 @@ description: Installez, enrôlez, gérez et mettez à jour un private action run
   s'exécute au sein du Datadog Agent.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentation
   text: Private Actions
-- link: actions/private_actions/enroll_runner
+- link: /actions/private_actions/enroll_runner
   tag: Documentation
   text: Inscription et propriété
-- link: actions/private_actions/execution_policies
+- link: /actions/execution_policies
   tag: Documentation
   text: Politiques d'exécution
-- link: actions/private_actions/set_up_standalone
+- link: /actions/private_actions/set_up_standalone
   tag: Documentation
   text: Configurez un private action runner autonome.
 title: Configurez un private action runner dans le Datadog Agent.
 ---
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">Le runner du Datadog Agent n'est pas pris en charge pour votre <a href="/getting_started/site">site Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 ## Présentation {#overview}
 
 L'exécution du private action runner dans le Datadog Agent est la méthode recommandée pour les nouveaux déploiements. Si vous exécutez déjà le Datadog Agent, activez le runner avec un seul configuration flag et gérez-le via le cycle de vie de l'Agent.
 
-La configuration du runner se fait en trois étapes :
+La configuration du private action runner se fait en trois étapes :
 
 1. [**Installez**](#install-the-runner) le runner, en utilisant l'option de déploiement adaptée à votre environnement.
 1. [**Enrôlez**](#enroll-the-runner) le runner, ce qui définit sa propriété et le modèle d'autorisation qu'il utilise.
@@ -40,7 +43,7 @@ Pour déployer le runner en tant que binaire séparé à la place, consultez [Co
 - [Remote Configuration][2] activée pour votre organisation.
 - Accès réseau à Datadog sur `https://{{< region-param key=dd_site >}}`.
 
-## Installez le runner {#install-the-runner}
+## Installez le private action runner {#install-the-runner}
 
 Le runner dans le Datadog Agent offre trois options de déploiement, selon l'endroit où il doit agir :
 
@@ -63,6 +66,8 @@ Le flux d'installation de Fleet Automation est le même sur toutes les plateform
 
 ### Installation manuelle {#manual-installation}
 
+Dans les exemples suivants, remplacez `<DATADOG_SITE>` par votre site Datadog : {{< region-param key=dd_site code="true" >}}.
+
 {{< tabs >}}
 {{% tab "Linux" %}}
 Définissez les variables d'environnement suivantes lors de l'installation ou de l'exécution de l'Agent. Sur le host, les paramètres du runner utilisent le préfixe `DD_PRIVATE_ACTION_RUNNER_*` :
@@ -70,7 +75,7 @@ Définissez les variables d'environnement suivantes lors de l'installation ou de
 ```bash
 DD_API_KEY=<API_KEY> \
 DD_APP_KEY=<APP_KEY> \
-DD_SITE="{{< region-param key=dd_site >}}" \
+DD_SITE="<DATADOG_SITE>" \
 DD_PRIVATE_ACTION_RUNNER_ENABLED=true \
 DD_PRIVATE_ACTION_RUNNER_ACTIONS_ALLOWLIST=com.datadoghq.kubernetes.*,com.datadoghq.remoteaction.* \
 bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
@@ -127,14 +132,14 @@ kubectl create secret generic datadog-secret \
   --from-literal api-key=<DD_API_KEY>
 ```
 
-Cet exemple enrôle le runner comme **sans propriétaire** (`apiKeyOnlyEnrollment: true`, en utilisant uniquement la clé d'API), ce qui l'autorise avec des [politiques d'exécution][5]. Pour d'autres options d'enrôlement et pour savoir comment fonctionne la propriété, consultez [Enrollment and ownership][2].
+Cet exemple enregistre le runner comme **sans propriétaire** (`apiKeyOnlyEnrollment: true`, en utilisant uniquement la clé d'API), ce qui l'autorise au moyen des Execution Policies. Pour d'autres options d'enrôlement et pour savoir comment fonctionne la propriété, consultez [Enrollment and ownership][2].
 
 Les paramètres Helm utilisent la clé `privateActionRunner.*` en camelCase. Créez un `values.yaml` :
 
 ```yaml
 datadog:
   apiKeyExistingSecret: datadog-secret
-  site: {{< region-param key=dd_site >}}
+  site: <DATADOG_SITE>
   clusterName: <YOUR_CLUSTER_NAME>
   remoteConfiguration:
     enabled: true
@@ -209,7 +214,7 @@ metadata:
 spec:
   global:
     clusterName: <YOUR_CLUSTER_NAME>
-    site: {{< region-param key=dd_site >}}
+    site: <DATADOG_SITE>
     credentials:
       apiSecret:
         secretName: datadog-secret
@@ -250,7 +255,7 @@ Pour plus d'informations sur le processus, consultez [Inscription et propriété
 
 ### Modifier la liste d'autorisation {#change-the-allowlist}
 
-Pour modifier la liste d'autorisation d'un runner dans le Datadog Agent :
+Pour modifier la liste d'autorisation d'un runner dans le Datadog Agent :
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -273,7 +278,7 @@ Pour modifier la liste d'autorisation d'un runner dans le Datadog Agent :
 
 ### Suppression automatique des runners inactifs {#automatic-deletion-of-inactive-runners}
 
-Pour libérer des ressources inutilisées, Datadog supprime automatiquement les private action runners basés sur le node Agent qui utilisent une configuration à clé d'API uniquement (sans propriétaire) après 35 jours d'inactivité. Ce nettoyage automatique ne s'applique pas aux runners avec propriétaire ni au Cluster Agent runner.
+Pour libérer des ressources inutilisées, Datadog supprime automatiquement les runners d'actions privées inactifs basés sur l'Agent de nœud qui utilisent une configuration avec uniquement une clé d'API (sans propriétaire). Un runner est considéré comme inactif s'il n'a pas envoyé de vérification d'état à Datadog depuis 35 jours. Ce nettoyage automatique ne s'applique pas aux runners avec propriétaire ni au Cluster Agent runner.
 
 Si votre runner est supprimé en raison d'une inactivité, le redémarrer entraîne une erreur. Vous devez réinscrire le runner en répétant les étapes d'installation.
 
@@ -439,7 +444,7 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [2]: /fr/remote_configuration
 [3]: https://app.datadoghq.com/fleet/install-agent/latest
 [4]: /fr/actions/connections/
-[5]: /fr/actions/private_actions/execution_policies/
+[5]: /fr/actions/execution_policies/
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /fr/actions/private_actions/reference/
 [8]: /fr/actions/private_actions/enroll_runner/

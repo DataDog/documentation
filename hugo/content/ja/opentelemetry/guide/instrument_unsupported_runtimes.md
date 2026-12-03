@@ -20,12 +20,12 @@ title: OpenTelemetry を使用してサポートされていないランタイ�
 ## サポートレベル {#support-level}
 
 <div class="alert alert-info">
-このガイドは<strong>Custom Components</strong> <a href="/opentelemetry/compatibility/#support-levels">サポートレベル</a>に該当します。Datadog はこのドキュメントを出発点として提供しますが、ランタイムの機能やその中での OpenTelemetry SDK の動作を直接サポートするものではありません。ランタイム固有の問題については、<a href="https://opentelemetry.io/community/">OpenTelemetry コミュニティ</a>またはランタイムのメンテナーにお問い合わせください。
+このガイドは、<strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">サポートレベル</a>に該当します。Datadog はこのドキュメントを出発点として提供しますが、ランタイムの機能やその中での OpenTelemetry SDK の動作を直接サポートするものではありません。ランタイム固有の問題については、<a href="https://opentelemetry.io/community/">OpenTelemetry コミュニティ</a>またはランタイムのメンテナーにお問い合わせください。
 </div>
 
 ## 前提条件 {#prerequisites}
 
-- Datadog にデータを送信するように構成された OpenTelemetry 互換バックエンド。DDOT Collector、OpenTelemetry Collector、または直接 OTLP インジェクトなどのセットアップオプションについては、[OpenTelemetry のデータを Datadog に送信する][4] を参照してください。
+- Datadog にデータを送信するように構成された OpenTelemetry 互換バックエンド。DDOT Collector、OpenTelemetry Collector、または直接 OTLP インジェクトなどのセットアップオプションについては、[OpenTelemetry のデータを Datadog に送信する][4]を参照してください。
 - [Bun][2] がインストールされていること (v1.0 以降)。
 - インスツルメントする Bun アプリケーション。
 
