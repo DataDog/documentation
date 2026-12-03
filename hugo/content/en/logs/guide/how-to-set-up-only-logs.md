@@ -11,7 +11,7 @@ further_reading:
   text: "Kubernetes Log Collection"
 ---
 
-<div class="alert alert-warning">Infrastructure Monitoring is a prerequisite to using APM. If you are an APM customer, do not turn off metric collection or you might lose critical telemetry and metric collection information.</div>
+<div class="alert alert-info">Disabling payloads stops all metric submission, including custom metrics. If the host also uses APM or Error Tracking, or needs custom metrics, set the Agent's <a href="/agent/configuration/infrastructure-modes/#none">infrastructure mode</a> to <code>none</code> instead (Agent v7.77.0+). In <code>none</code> mode, the Agent stops collecting infrastructure metrics, but you can still use custom metrics.</div>
 
 To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) so that hosts stop showing up in Datadog. Follow these steps:
 
