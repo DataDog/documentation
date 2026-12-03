@@ -461,11 +461,24 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 ## Limit the age of stale flags
 
-`maxStaleAge` limits how long the SDK serves flags from its local cache when it cannot get a new response. It is not a response signing option, and it applies in all response signing modes. By default, there is no limit.
+Use `maxStaleAge(maxStaleAgeMs)` on `FlagsConfiguration.Builder` to limit how long the client serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `OFF`. It applies to flags in memory and to flags that the client loads from its local cache. By default, there is no limit.
 
-If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives. Set it if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][8].
+{{< code-block lang="kotlin" >}}
+val config = FlagsConfiguration.Builder()
+    // Stop serving flags that are more than 1 hour old.
+    .maxStaleAge(60 * 60 * 1000L)
+    .build()
 
-<!-- MAXSTALEAGE-API: Android option name, type, units, and sample pending the SDK PR. -->
+Flags.enable(config)
+{{< /code-block >}}
+
+`maxStaleAgeMs` is a `Long` in milliseconds. A value of 0 or less stops serving flags at the next check.
+
+The age starts when the client receives the flags. For flags in memory, the client measures the age on the elapsed-time clock, so a change to the device clock cannot make it longer. For flags from the local cache, the client uses the device clock at the time of storage.
+
+When the age reaches `maxStaleAge`, the client stops serving the flags. Its state changes to `FlagsClientState.Error` with a `FlagsMaxStaleAgeException`, and evaluations return default values. A new response changes the state to `FlagsClientState.Ready`. The client applies the limit with a timer and with a check at each flag read.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][8].
 
 ## Verify flag responses with response signing
 
