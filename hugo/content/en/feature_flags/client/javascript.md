@@ -575,7 +575,7 @@ You do not need to configure keys or certificates. The SDK contains the Datadog 
 
 In the browser, signing does not protect against a user who can change the page or its scripts. See [Limits of response signing][12].
 
-Response signing does not support `flaggingProxy` or a custom flag endpoint. The SDK must send flag assignment requests to the Datadog staging flag endpoint. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail. A signed request rejects redirects. If you set a custom `flagConfigurationFetch`, it must send the request without change and return the exact response bytes and headers.
+Response signing does not support `flaggingProxy` or a custom flag endpoint. The SDK must send flag assignment requests to the Datadog staging flag endpoint. In `'required'` mode, the SDK fails closed for a proxy or custom flag endpoint: it sends no flag request, and evaluations return default values. In `'observe'` mode, response signing stays off for it. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail. A signed request rejects redirects. If you set a custom `flagConfigurationFetch`, it must send the request without change and return the exact response bytes and headers.
 
 In `'required'` mode, initialization waits for a verified response. The provider has no default initialization timeout, so a slow response delays the provider for as long as the request takes.
 

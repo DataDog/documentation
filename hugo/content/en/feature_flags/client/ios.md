@@ -622,7 +622,7 @@ On an endpoint other than the staging endpoint:
 
 You do not need to configure keys or certificates. The SDK contains the Datadog staging root certificate, and Datadog rotates signing certificates automatically.
 
-Response signing does not support a flag proxy. `customFlagsEndpoint` must be the staging endpoint. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail. In `.observe` and `.required` modes, a redirect causes the request to fail.
+Response signing does not support a flag proxy. `customFlagsEndpoint` must be the staging endpoint. In `.required` mode, the SDK fails closed for a proxy or custom flag endpoint: it sends no flag request, and evaluations return default values. In `.observe` mode, response signing stays off for it. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail. In `.observe` and `.required` modes, a redirect causes the request to fail.
 
 ### Confirm that response signing works
 
