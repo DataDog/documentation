@@ -21,6 +21,7 @@ To reduce this risk:
 - [Restrict egress with allow and block lists](#restrict-egress-with-allow-and-block-lists) in the worker configuration. These lists apply to all test types that run on the private location.
 - Keep [critical infrastructure blocking](#critical-infrastructure-blocking) turned on.
 - [Apply the recommended defaults](#recommended-defaults).
+- [Configure proxy settings](#proxy-settings).
 
 ## Restrict egress with allow and block lists
 
@@ -148,6 +149,42 @@ If you manage the configuration in your own secret with `configSecret`, add the 
 {{% /tab %}}
 {{< /tabs >}}
 
+## Proxy settings
+
+The allow and block lists apply to test traffic. The following table shows which checks apply to each proxy setting.
+
+| Proxy | Traffic | Checks that apply |
+|-------|---------|-------------------|
+| [`proxyDatadog`][4] | Requests from the worker to Datadog | The allow and block lists do not apply to this traffic. |
+| {{< ui >}}Proxy URL{{< /ui >}} on HTTP tests (`request.proxy.url`) | Test requests | The proxy URL and the target URL. |
+| [`proxyTestRequests`][4] on HTTP tests | Test requests from HTTP tests that do not set a {{< ui >}}Proxy URL{{< /ui >}} | The proxy URL and the target URL. |
+
+### Worker traffic to Datadog
+
+`blockedIPRanges`, `allowedIPRanges`, `blockedDomainNames`, `allowedDomainNames`, and the [default blocked ranges](#default-blocked-ranges) apply to test traffic. They do not apply to the requests that the worker sends to Datadog, including requests sent through the proxy that you set in [`proxyDatadog`][4]. To control this traffic, use egress rules on your network or on the proxy.
+
+### Test requests through a proxy
+
+HTTP tests can send requests through a proxy with the [{{< ui >}}Proxy URL{{< /ui >}}][5] advanced option (`request.proxy.url`). HTTP tests that do not set a {{< ui >}}Proxy URL{{< /ui >}} use the proxy set in [`proxyTestRequests`][4], unless the target matches `proxyTestRequestsBypassList`. For both proxy sources, the worker applies the allow and block lists to the target URL and the proxy URL before the request. With an HTTP or HTTPS proxy, the proxy resolves the target hostname. The domain lists apply to the target hostname. The IP lists apply to the proxy address, not to the address that the proxy resolves for the target.
+
+For a proxy URL that uses an IP address, such as `http://203.0.113.10:3128`, the worker applies the IP lists. The domain lists, including a `*` entry in `blockedDomainNames`, apply to hostnames only. For a `proxyTestRequests` URL that uses an IP address, the IP lists apply in worker version 1.76.0 and later. Earlier versions apply the lists to HTTP and HTTPS `proxyTestRequests` hostnames only, through the DNS lookup.
+
+If your HTTP or HTTPS proxy is in a default blocked range, such as `10.0.0.0/8`, add its address to `allowedIPRanges` or its hostname to `allowedDomainNames`. Proxied HTTP tests need this entry to connect to the proxy.
+
+### Recommended proxy settings
+
+For the {{< ui >}}Proxy URL{{< /ui >}} option:
+
+- To keep tests on the private location from using a proxy, add the proxy hostname to `blockedDomainNames`. For a proxy URL that uses an IP address, add the address to `blockedIPRanges`.
+- To limit tests to a known set of hostnames, set `blockedDomainNames` to `*` and list the hostnames that tests need in `allowedDomainNames`, as described in [Recommended defaults](#recommended-defaults). Include the hostnames of the proxies that tests use.
+- Restrict the destinations that the proxy allows.
+
+For `proxyTestRequests`:
+
+- Restrict the destinations that the proxy allows to the hosts that your tests need. Every HTTP test that does not set a {{< ui >}}Proxy URL{{< /ui >}} uses this proxy, so the proxy rules control this traffic.
+- Add the hostnames that tests must not reach to `blockedDomainNames`. The worker applies the domain lists to the target hostname before it sends the request to the proxy.
+- If you set `blockedDomainNames` to `*`, add the `proxyTestRequests` hostname to `allowedDomainNames`. The domain lists also apply to the proxy hostname, so tests that use the proxy need this entry.
+
 ## Further Reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -155,3 +192,5 @@ If you manage the configuration in your own secret with `configSecret`, add the 
 [1]: /synthetics/platform/private_locations/configuration/#all-configuration-options
 [2]: https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
 [3]: https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml
+[4]: /synthetics/platform/private_locations/configuration/#proxy-configuration
+[5]: /synthetics/api_tests/http_tests/#advanced-options

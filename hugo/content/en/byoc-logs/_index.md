@@ -8,6 +8,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-byoc-minio-aistor/"
   tag: "Blog"
   text: "Bring Datadog BYOC to your on-premises data with MinIO AIStor"
+- link: "/byoc-apm/"
+  tag: "Documentation"
+  text: "BYOC APM (Preview)"
 aliases:
   - /cloudprem/
 ---
