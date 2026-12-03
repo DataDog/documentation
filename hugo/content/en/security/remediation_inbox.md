@@ -174,11 +174,11 @@ In the **Know before you remediate** section of the side panel, choose one of th
 - **Copy fix prompt**: Copy a prompt with the context of the fix to use with your own coding agent.
 - **Fix with Cursor**: Open the fix prompt in Cursor.
 
-**Note**: For Cloud Security Vulnerabilities remediations, these options are available only when Datadog knows the Dockerfile that builds the image. To link your images to their Dockerfiles, see [Link container images to Dockerfiles][21].
+**Note**: For Cloud Security Vulnerabilities remediations, these options are available only for images linked to the Dockerfile that builds them. See [Link container images to Dockerfiles][21].
 
 To let your coding agent update the remediation case as it works, set up the [Datadog MCP Server][15] with the `cases` toolset. The toolset is not enabled by default, so add `cases` to the `toolsets` parameter, for example `toolsets=core,cases`.
 
-For SCA remediations, to check the fix from your coding agent, set up the [Code Security MCP Server][7]. The server rescans your local code and confirms the findings are resolved before you commit.
+To check SCA fixes from your coding agent, set up the [Code Security MCP Server][7]. The server rescans your local code and confirms the findings are resolved before you commit.
 
 ### Link a pull request
 
