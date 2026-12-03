@@ -579,7 +579,7 @@ Flags.enable(with: .init(maxStaleAge: 24 * 60 * 60))
 
 `maxStaleAge` is a `TimeInterval?` in seconds. `nil` (default) and `.infinity` set no limit. A negative value or NaN is the same as 0, and the client serves no flags.
 
-The age starts when the client receives the flags. For flags that the client receives while the app runs, the client also uses a monotonic clock, so a change to the device clock cannot make the age longer. For flags from the local cache, the client uses the device clock and the stored receipt time. Cached flags that are older than the limit are not served.
+The age starts when the client receives the flags. For flags that the client receives while the app runs, the client also uses a monotonic clock. A change to the device clock cannot make their age longer. For flags from the local cache, the client uses the device clock and the stored receipt time. Cached flags that are older than the limit are not served.
 
 When the age reaches `maxStaleAge`, the client state changes to `error`, and evaluations return default values. A failed refresh does not restore the old flags. If the response to a context update is already older than the limit, the update completes with `FlagsError.maxStaleAgeExceeded`. A new response changes the state to `ready`. The client applies the limit with a timer and with a check at each flag read.
 

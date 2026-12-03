@@ -515,11 +515,24 @@ To browse your organization's flags and override them locally while you develop,
 
 ## Limit the age of stale flags
 
-`maxStaleAge` limits how long the SDK serves flags from its local cache when it cannot get a new response. It is not a response signing option, and it applies in all response signing modes. By default, there is no limit.
+Use the `maxStaleAge` provider option to limit how long the provider serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `'off'`. It applies to flags in memory and to flags from the persistent cache. By default, there is no limit.
 
-If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives. Set it if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][14].
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  // Stop serving flags that are more than 1 hour old.
+  maxStaleAge: 60 * 60 * 1000,
+})
+{{< /code-block >}}
 
-<!-- MAXSTALEAGE-API: JavaScript option name, type, units, and sample pending the SDK PR. -->
+`maxStaleAge` is a time in milliseconds. A value that is not a finite number greater than 0 causes an error when you create the provider.
+
+The age starts when the provider fetches the flags. The provider measures it with the device clock and with `performance.now()`, so a device clock that is set back cannot make the age longer.
+
+When the flags are older than `maxStaleAge`, the provider changes to `ERROR` and emits one `PROVIDER_ERROR` event. Evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the message `The flags are older than maxStaleAge.` New flags change the status to `READY` and emit `PROVIDER_READY`. The provider does not use cached flags that are already older than `maxStaleAge`.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][14].
 
 ## Verify flag responses with response signing
 
