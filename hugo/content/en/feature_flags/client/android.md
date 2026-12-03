@@ -472,7 +472,7 @@ val config = FlagsConfiguration.Builder()
 Flags.enable(config)
 {{< /code-block >}}
 
-`maxStaleAgeMs` is a `Long` in milliseconds. A value of 0 or less stops serving flags at the next check.
+`maxStaleAgeMs` is a `Long` in milliseconds. If the value is 0 or less, the client logs one warning and sets no limit.
 
 The age starts when the client receives the flags. For flags in memory, the client measures the age on the elapsed-time clock, so a change to the device clock cannot make it longer. For flags from the local cache, the client uses the device clock at the time of storage.
 

@@ -577,7 +577,7 @@ Use `maxStaleAge` in `Flags.Configuration` to limit how long the client serves f
 Flags.enable(with: .init(maxStaleAge: 24 * 60 * 60))
 {{< /code-block >}}
 
-`maxStaleAge` is a `TimeInterval?` in seconds. `nil` (default) and `.infinity` set no limit. A negative value or NaN is the same as 0, and the client serves no flags.
+`maxStaleAge` is a `TimeInterval?` in seconds. `nil` (default) and `.infinity` set no limit. If the value is 0 or less, the client logs one warning and sets no limit.
 
 The age starts when the client receives the flags. For flags that the client receives while the app runs, the client also uses a monotonic clock. A change to the device clock cannot make their age longer. For flags from the local cache, the client uses the device clock and the stored receipt time. Cached flags that are older than the limit are not served.
 
