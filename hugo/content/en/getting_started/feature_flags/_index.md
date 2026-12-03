@@ -141,14 +141,14 @@ Install `dd-trace` and the OpenFeature server SDK:
 npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 {{< /code-block >}}
 
-Set the application API key and flag environment with environment variables:
+Set your Datadog API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
-DD_API_KEY=<DATADOG_API_KEY>
-DD_ENV=<YOUR_ENVIRONMENT>
+export DD_API_KEY=<DATADOG_API_KEY>
+export DD_ENV=<YOUR_ENVIRONMENT>
 
 # Optional: Enable flag evaluation metrics
-DD_METRICS_OTEL_ENABLED=true
+export DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
 
 Initialize the tracer and register the provider:
@@ -176,7 +176,7 @@ dependencies {
 }
 {{< /code-block >}}
 
-Set the application API key and flag environment. The standalone provider does not require `dd-java-agent`:
+Set your Datadog API key and flag environment. The standalone provider does not require `dd-java-agent`:
 
 {{< code-block lang="bash" >}}
 export DD_API_KEY='<DATADOG_API_KEY>'
@@ -202,7 +202,7 @@ Client client = api.getClient("my-app");
 {{% /tab %}}
 {{% tab "Python" %}}
 
-Set the application API key and flag environment with environment variables:
+Set your Datadog API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -235,7 +235,7 @@ client = api.get_client()
 {{% /tab %}}
 {{< /tabs >}}
 
-If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for server SDKs. To keep or migrate an existing Agent-based setup, see [Server SDK Configuration Sources][12].
+If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for server SDKs to {{< region-param key="dd_site" code="true" >}}. To keep or migrate an existing Agent-based setup, see the [Migrate an existing Remote Configuration setup][12] section of the Server SDK Configuration Sources page.
 
 #### Credentials at a glance
 
