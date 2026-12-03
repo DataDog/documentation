@@ -68,7 +68,7 @@ Use Signal JSON when you need to:
 
 ## Severity escalation from correlated signals
 
-Datadog correlates Workload Protection signals with signals from other Datadog Security products, such as App and API Protection and Cloud SIEM. This differs from [correlated events](#correlated-events), which group runtime events from the same execution chain within a single signal. Signals can be correlated by:
+Datadog automatically correlates Workload Protection signals with signals from other Datadog Security products, such as App and API Protection and Cloud SIEM. No setup is required. This differs from [correlated events](#correlated-events), which group runtime events from the same execution chain within a single signal. Signals can be correlated by:
 
 - **Causation**: Activity in one signal directly causes activity in another. For example, an HTTP request detected by App and API Protection spawns a new process on the workload.
 - **Identity**: The signals involve the same identity. For example, a workload accesses a cloud identity that is later used in activity detected by Cloud SIEM.
