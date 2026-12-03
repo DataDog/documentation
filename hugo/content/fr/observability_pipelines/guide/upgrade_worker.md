@@ -42,7 +42,7 @@ La version 2.26.1 du Worker vous donne accès aux éléments suivants :
 
 #### Security {#security}
 
-- Le Worker masque désormais les secrets dans les erreurs de chargement de pipeline qu'il signale à Datadog. Secrets
+- Le Worker masque désormais les secrets des erreurs de chargement de pipeline qu'il signale à Datadog. Secrets
   référencés dans les paramètres de pipeline n'apparaissent pas dans les erreurs de déploiement dans les Observability Pipelines
   UI.
 
@@ -52,36 +52,36 @@ La version 2.26.1 du Worker vous donne accès aux éléments suivants :
 
 #### Améliorations {#enhancements-1}
 
-- Les destinations incluent désormais le numéro de tentative de réessai dans leurs logs de réessai. Les échecs répétés des réessais
+- Les destinations incluent désormais le numéro de tentative de réessai dans leurs logs de réessai. Les échecs des réessais continus
   sont consignés comme des erreurs toutes les 10 tentatives.
 - La métrique `pipelines.stopped_total` est désormais disponible. Elle indique le nombre de fois où l'instance Worker s'est arrêtée et inclut le tag `reason` pour identifier ce qui a déclenché l'arrêt.
 
 #### Correctifs {#fixes}
 
-- Live Capture fonctionne désormais ainsi :
+- Live Capture effectue désormais les opérations suivantes :
     - Limite chaque requête de publication à environ 4 Mo d'événements capturés.
-    - Continue à capturer les événements lorsque le service d'ingestion rejette un lot et ignore le lot rejeté en émettant un avertissement.
+    - Continue la capture lorsque l'ingestion rejette un lot, et abandonne le lot rejeté avec un avertissement.
       La capture échoue uniquement si aucun lot n'est publié.
-    - Inclut le motif du code d'état HTTP et la réponse du service d'ingestion dans les erreurs de publication.
+    - Inclut la raison du statut HTTP et la réponse de l'ingestion dans les erreurs de publication.
 - La destination Datadog BYOC Logs gère désormais les événements de log trop volumineux pour une seule
   requête de la manière suivante :
     - Raccourcit le champ `message` afin que le log tienne dans la limite de la charge utile, et ajoute
       `...TRUNCATED...`. La limite par défaut est de 5 Mo. Pour la modifier, définissez
       `DD_OP_DESTINATION_CLOUDPREM_MAX_PAYLOAD_BYTES`.
     - Les logs tronqués sont tagués avec `truncated:single_line` et inclus dans la
-      métrique `datadog_logs_events_truncated_total`.
-    - Supprime les logs qui n'ont pas de champ `message` de type chaîne ou dont les autres champs dépassent à eux seuls la limite.
+      `datadog_logs_events_truncated_total` métrique.
+    - Supprime les logs qui n'ont pas de champ de chaîne `message` ou dont les autres champs dépassent seuls la limite.
 - Le Worker effectue désormais les opérations suivantes :
     - Maintient sa télémétrie interne en cours d'exécution pendant 5 secondes après l'arrêt des pipelines, afin que les métriques d'arrêt
       telles que `pipelines.stopped_total` sont envoyées à Datadog.
     - Maintient l'exécution des pipelines lorsque le fichier de configuration dans son répertoire de données change, comme
       lorsque Kubernetes réapplique la propriété du volume après un redémarrage de nœud.
-    - Signale l'erreur de la source ayant échoué lorsque le Worker arrête toutes les sources parce qu'une source a échoué ou a déclenché une erreur fatale.
-    - Ne déclenche plus d'erreur fatale avec l'erreur `Replacing unknown sink from fanout` lorsqu'un rechargement de configuration réutilise un ID de composant pour un type de composant différent ou lorsqu'un rechargement ayant échoué restaure un composant supprimé.
+    - Signale l'erreur de la source ayant échoué lorsque le Worker arrête toutes les sources parce qu'une source a échoué ou a rencontré une erreur fatale.
+    - Ne s'interrompt plus brutalement avec l'erreur `Replacing unknown sink from fanout` lorsqu'un rechargement de configuration réutilise un ID de composant pour un type de composant différent, ou lorsqu'un rechargement ayant échoué restaure un composant supprimé.
 - Les sources activées pour TLS avec `tls.verify_certificate: true` ne font plus échouer la négociation des clients qui reprennent une session TLS précédente. Auparavant, le Worker rejetait ces connexions avec une erreur `session id context uninitialized`.
 - Pour le Custom Processor :
-    - Le log de débogage `Event mapping aborted.` inclut désormais le motif de l'abandon dans son champ d'erreur.
-    - Les chemins de champs contenant des indices de tableau hors de la plage `isize` renvoient une erreur au lieu d'être silencieusement ramenés à un autre indice.
+    - Le log de débogage `Event mapping aborted.` inclut désormais la raison de l'abandon dans son champ d'erreur.
+    - Les chemins de champ avec des index de tableau en dehors de la plage `isize` renvoient une erreur au lieu de passer silencieusement à un index différent.
 
 ## Version 2.26.0 du Worker {#worker-version-2260}
 
@@ -89,60 +89,61 @@ Pour mettre à niveau vers la version 2.26.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.26.0][69].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.26.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.26.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.26.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.26.0`.
 
-<div class="alert alert-warning"><strong>Modifications incompatibles :</strong> Worker 2.26.0 inclut les modifications incompatibles suivantes :<ul>
-<li><strong>Processeurs Generate Metrics avec des champs de regroupement indexés</strong> : les clés de tag utilisent le dernier nom de champ suivi des indices de tableau à la fin : <code>items[0]</code> produit <code>items_0</code>, <code>items[-1]</code> produit <code>items_-1</code>, et <code>http.items[2].status[4]</code> produit <code>status_4</code>. Mettez à jour les dashboards, les moniteurs, les alertes, les notebooks et les autres requêtes pour utiliser les nouvelles clés. Les points de données historiques restent disponibles sous les anciennes clés.</li>
-<li><strong>Histogrammes reçus sans somme</strong>, tels que ceux provenant des sources OpenTelemetry et Prometheus : pour ces histogrammes, la destination Prometheus omet la <code>_sum</code> série. Mettez à jour les requêtes Prometheus qui calculent des moyennes pour gérer une somme manquante. La destination Datadog Metrics estime la somme et la moyenne à partir des compartiments d'histogramme. Les requêtes de quantile d'histogramme ne sont pas affectées.</li>
-<li><strong>Scripts du Custom Processor qui appellent <code>to_unix_timestamp</code> par <code>unit: "nanoseconds"</code></strong> : Avant la mise à niveau, remplacez ces appels par <code>to_unix_timestamp!(ts, unit: "nanoseconds")</code>. Avec cette forme, une conversion hors plage arrête le traitement et supprime l'événement. Pour utiliser une valeur de secours à la place, remplacez les appels par <code>to_unix_timestamp(ts, unit: "nanoseconds") ?? 0</code> après la mise à niveau, car cette forme ne compile pas sur les versions antérieures de Worker. Les appels qui utilisent d'autres unités ne sont pas affectés.</li>
+<div class="alert alert-warning"><strong>Changements incompatibles :</strong> Worker 2.26.0 comprend les changements incompatibles suivants :<ul>
+<li><strong>Processeurs Generate Metrics avec des champs de regroupement indexés</strong> : les clés de tag utilisent le dernier nom de champ suivi des indices de tableau finaux : <code>items[0]</code> produit <code>items_0</code>, <code>items[-1]</code> produit <code>items_-1</code>, et <code>http.items[2].status[4]</code> produit <code>status_4</code>. Mettez à jour les dashboards, les moniteurs, les alertes, les notebooks et les autres requêtes pour utiliser les nouvelles clés. Les points de données historiques restent disponibles sous les anciennes clés.</li>
+<li><strong>Histogrammes reçus sans somme</strong>, tels que ceux provenant des sources OpenTelemetry et Prometheus : pour ces histogrammes, la destination Prometheus omet la <code>_sum</code> série. Mettez à jour les requêtes Prometheus qui calculent des moyennes pour gérer une somme manquante. La destination Datadog Metrics estime la somme et la moyenne à partir des compartiments d'histogramme. Les requêtes de quantile d'histogramme ne sont pas affectées.</li>
+<li><strong>Scripts du Custom Processor qui appellent <code>to_unix_timestamp</code> par <code>unit: "nanoseconds"</code></strong> : Avant de mettre à niveau, modifiez ces appels en <code>to_unix_timestamp!(ts, unit: "nanoseconds")</code>. Avec cette forme, une conversion hors plage arrête le traitement et supprime l'événement. Pour utiliser une valeur de secours à la place, modifiez les appels en <code>to_unix_timestamp(ts, unit: "nanoseconds") ?? 0</code> après la mise à niveau, car cette forme ne compile pas sur les versions antérieures de Worker. Les appels qui utilisent d'autres unités ne sont pas affectés.</li>
 </ul></div>
 
-La version 2.26.0 du Worker vous donne accès aux éléments suivants :
+La version 2.26.0 du Worker vous donne accès aux éléments suivants :
 
 #### Security {#security-1}
 
-- La destination Databricks (Zerobus) vérifie désormais les certificats de serveur et les noms de host pour les requêtes de schéma OAuth et Unity Catalog.
+- La destination Databricks (Zerobus) vérifie désormais les certificats de serveur et les noms de host pour les requêtes OAuth et les requêtes de schéma Unity Catalog.
 
 #### Nouvelles fonctionnalités {#new-features-1}
 
+- Le [Sawmill processor][74] est désormais disponible.
 - Le [Spike Protection processor][70] est désormais disponible.
-- Le Custom Processor inclut désormais une fonction `range` qui crée un tableau d'entiers allant d'une borne de départ incluse à une borne de fin exclue, avec un pas facultatif.
-- La source Datadog Agent accepte désormais le format d'ingestion v3 des séries de métriques utilisé par Datadog Agent 7.81.0 et les versions ultérieures.
+- Le Custom Processor inclut désormais une fonction `range` qui crée un tableau d'entiers entre une borne de début incluse et une borne de fin exclue, avec un pas facultatif.
+- La source Datadog Agent accepte désormais le format v3 d'ingestion des métriques de séries utilisé par Datadog Agent 7.81.0 et les versions ultérieures.
 
 #### Améliorations {#enhancements-2}
 
-- Le Custom Processor présente désormais les améliorations suivantes :
-    - Prend en charge la modification du type d'une métrique entre compteur et jauge en assignant une valeur à `.type`. La valeur de la métrique est conservée.
+- Le Custom Processor a été modifié comme suit :
+    - Prend en charge la modification du type d'une métrique entre compteur et jauge en attribuant une valeur à `.type`. La valeur de la métrique est conservée.
     - Accepte `critical` ainsi que `crit` dans sa fonction `to_syslog_severity`.
-    - Utilise moins de mémoire et offre de meilleures performances lors de l'assignation d'objets et de tableaux.
+    - Utilise moins de mémoire et offre de meilleures performances lors de l'attribution d'objets et de tableaux.
     - Prend en charge ses fonctions de hachage et de chiffrement, notamment `sha1`, `sha2`, `sha3`, `md5`, `hmac`, `xxhash`, `seahash`, `crc`, `encrypt`, `decrypt`, `encrypt_ip` et `decrypt_ip`.
     - Gère les lignes de commentaires consécutives à l'intérieur d'un bloc lorsque les commentaires ultérieurs contiennent des caractères non-ASCII ou des guillemets.
 - La destination Datadog Metrics utilise désormais l'API d'ingestion de métriques v3.
-- Le Worker effectue désormais les opérations suivantes :
-    - Agrège les nombres d'événements rejetés groupés sur des fenêtres de 10 minutes et prend en charge jusqu'à 30,000 valeurs `group` distinctes par Worker. Les nombres dépassant cette limite sont toujours signalés, sans le tag `group`.
+- Le Worker effectue désormais les opérations suivantes :
+    - Agrège les décomptes d'événements rejetés par groupe sur des fenêtres de 10 minutes et prend en charge jusqu'à 30 000 valeurs `group` distinctes par Worker. Les nombres dépassant cette limite sont toujours signalés, sans le tag `group`.
     - Collecte les métriques `pipelines.host.*` toutes les 5 secondes.
     - Préserve les valeurs de compteur du premier scrape et les observations d'histogramme dans sa télémétrie interne.
     - Rapporte `pipelines.component_cpu_usage_ns_total` pour chaque processeur, y compris l'agrégation après les processeurs Generate Metrics.
     - Rapporte les événements du cycle de vie du tampon disque dans ses logs et le compteur `pipelines.topology_disk_buffer_lifecycle_events_total`. La valeur du tag `event` est `removed`, `replacement_unreferenced` ou `unreferenced`.
-- Les destinations basées sur HTTP acceptent désormais les caractères UTF-8 dans les chemins et les chaînes de requête des endpoints sans modèle. Les noms de host doivent rester en ASCII. Les modèles d'URI de destination HTTP Client et OpenTelemetry nécessitent toujours l'ASCII.
-- Les sources qui utilisent un cadrage délimité par des caractères ou par des nouvelles lignes signalent désormais les trames abandonnées trop volumineuses comme des erreurs. Elles incrémentent `pipelines.component_errors_total` avec `error_code:decoder_frame_too_long`.
+- Les destinations basées sur HTTP acceptent désormais les caractères UTF-8 dans les chemins et les chaînes de requête sans modèle des endpoints. Les noms de host doivent rester en ASCII. Les modèles d'URI des destinations HTTP Client et OpenTelemetry exigent toujours des caractères ASCII.
+- Les sources qui utilisent un cadrage délimité par des caractères ou par des retours à la ligne rapportent désormais les trames surdimensionnées abandonnées comme des erreurs. Elles incrémentent `pipelines.component_errors_total` avec `error_code:decoder_frame_too_long`.
 
 #### Correctifs {#fixes-1}
 
-- Le Worker effectue désormais les opérations suivantes :
-    - Initialise la configuration du pipeline sur les sites Datadog commerciaux en dehors de US1.
-    - Interrompt les requêtes de configuration après 30 secondes, y compris pendant la lecture de la réponse, puis réessaie lors de la prochaine interrogation. L'établissement de la connexion est interrompu après 10 secondes.
+- Le Worker effectue désormais les actions suivantes :
+    - Initialise la configuration du pipeline sur les sites Datadog commerciaux en dehors d'US1.
+    - Interrompt les requêtes de configuration au bout de 30 secondes, y compris pendant la lecture de la réponse, puis réessaie lors du sondage suivant. L'établissement de la connexion expire au bout de 10 secondes.
     - Envoie les identifiants de proxy configurés pour les requêtes HTTP vers les endpoints AWS via un proxy de transfert HTTP. Les connexions proxy HTTPS restent inchangées.
-    - Envoie un lot de destination complet immédiatement lorsqu'un événement remplit seul le lot suivant. Ceci s'applique aux destinations Databricks (Zerobus), Elasticsearch et New Relic.
-- Le processeur Generate Metrics transfère désormais les métriques de distribution qui arrivent avec plus de 10 secondes de retard lorsque l'agrégation de métriques est activée, ce qui est le comportement par défaut. Les compteurs en retard sont toujours abandonnés.
-- La destination Datadog Metrics utilise désormais les sommes d'histogramme exactes lorsqu'elles sont disponibles et valides.
-- La source Google Pub/Sub effectue désormais les opérations suivantes :
+    - Envoie un lot de destination complet immédiatement lorsqu'un événement remplit le lot suivant par lui-même. Ceci s'applique aux destinations Databricks (Zerobus), Elasticsearch et New Relic.
+- Le processeur Generate Metrics transfère désormais les métriques de distribution qui arrivent avec plus de 10 secondes de retard lorsque l'agrégation de métriques est activée, ce qui est le comportement par défaut. Les compteurs tardifs sont toujours rejetés.
+- La destination Datadog Metrics utilise désormais des sommes d'histogramme exactes lorsqu'elles sont disponibles et valides.
+- La source Google Pub/Sub effectue désormais les actions suivantes :
     - Utilise les autorités de certification système de manière cohérente avec les autres composants.
     - S'arrête rapidement lors de la connexion, de la nouvelle tentative ou de l'attente sur un flux avec accusé de réception activé.
     - Respecte les paramètres configurés de vérification TLS, de nom de serveur, de protocole d'application et de proxy.
-- La source WebSocket rejette désormais une réponse de négociation de connexion qui spécifie un sous-protocole non demandé.
-- Les requêtes de recherche fonctionnent désormais comme suit :
+- La source WebSocket rejette désormais une réponse à la négociation de connexion qui spécifie un sous-protocole non demandé.
+- Les requêtes de recherche ont désormais les comportements suivants :
     - Ignorent les préfixes, termes et expressions en texte intégral qui ne contiennent aucun mot.
     - Trouvent les expressions de manière cohérente lorsqu'une autre expression a déjà été trouvée dans le même champ.
     - Trouvent les expressions lorsqu'une correspondance partielle infructueuse chevauche la correspondance réelle.
@@ -150,7 +151,7 @@ La version 2.26.0 du Worker vous donne accès aux éléments suivants :
 
 #### Métriques supprimées {#removed-metrics}
 
-Les métriques d'intégrité du Worker suivantes sont supprimées. Mettez à jour les dashboards et les moniteurs pour utiliser les métriques de remplacement :
+Les métriques d'intégrité du Worker suivantes sont supprimées. Mettez à jour les dashboards et les moniteurs pour utiliser les remplacements :
 
 - `pipelines.buffer_max_byte_size` → `pipelines.buffer_max_size_bytes`
 - `pipelines.buffer_max_event_size` → `pipelines.buffer_max_size_events`
@@ -158,7 +159,7 @@ Les métriques d'intégrité du Worker suivantes sont supprimées. Mettez à jou
 - `pipelines.source_buffer_max_event_size` → `pipelines.source_buffer_max_size_events`
 - `pipelines.transform_buffer_max_byte_size` → `pipelines.transform_buffer_max_size_bytes`
 - `pipelines.transform_buffer_max_event_size` → `pipelines.transform_buffer_max_size_events`
-- `pipelines.internal_metrics_cardinality_total` → `pipelines.internal_metrics_cardinality`, une jauge du nombre actuel de métriques
+- `pipelines.internal_metrics_cardinality_total` → `pipelines.internal_metrics_cardinality`, une jauge indiquant le nombre actuel de métriques
 
 ## Version 2.25.2 du Worker {#worker-version-2252}
 
@@ -193,9 +194,9 @@ La version 2.25.1 du Worker vous donne accès aux éléments suivants :
 #### Correctifs {#fixes-3}
 
 - La destination Microsoft Sentinel effectue désormais les opérations suivantes :
-    - Divise les lots en plusieurs demandes si nécessaire, afin que chaque demande reste inférieure à la limite de taille de demande Azure de 1 Mo.
-    - Actualise son jeton OAuth Azure 60 secondes avant l'expiration du jeton. Si une actualisation échoue, elle enregistre une erreur et réessaie toutes les 2 secondes jusqu'à ce qu'une actualisation réussisse, puis reprend son planning habituel.
-    - Fixe à 30 secondes le délai d'expiration des demandes de jeton OAuth Azure et les réessaie comme toute autre actualisation ayant échoué.
+    - Divise les lots en plusieurs requêtes si nécessaire, afin que chaque requête reste sous la limite Azure de 1 MB par requête.
+    - Actualise son jeton OAuth Azure 60 secondes avant l'expiration du jeton. Si une actualisation échoue, la destination consigne une erreur dans les logs et réessaie toutes les 2 secondes jusqu'à ce qu'une actualisation réussisse, puis reprend ce planning.
+    - Fixe un délai d'expiration de 30 secondes pour les demandes de jeton OAuth Azure et les relance comme toute autre actualisation ayant échoué.
 - Le tag `rc_version` sur les métriques des composants de pipeline et le champ `op_component.rc_version` dans les logs des composants indiquent désormais la dernière version de configuration exécutée par chaque composant, y compris ceux qu'une mise à jour du pipeline n'a pas modifiés.
 
 ## Version 2.25.0 du Worker {#worker-version-2250}
@@ -214,32 +215,32 @@ La version 2.25.0 du Worker vous donne accès aux éléments suivants :
 - Mise à jour du magasin de certificats racine Mozilla fourni avec le Worker. Le magasin n'inclut plus `emSign ECC Root CA - G3`, qui a été supprimé après la [compromission du certificat intermédiaire eMudhra][61], ni d'autres racines auxquelles Mozilla ne fait plus confiance. En conséquence :
     - Les composants qui utilisent le magasin racine intégré ne font plus confiance aux chaînes de certificats via les intermédiaires emSign non approuvés.
     - Les connexions TLS aux serveurs dont les chaînes de certificats se terminent par une racine supprimée échouent à la validation.
-- Les messages d'erreur que le Worker signale à Datadog lorsqu'un composant subit un plantage sont désormais soumis aux mêmes règles de masquage des données sensibles que les logs du Worker.
+- Les messages d'erreur que le Worker signale à Datadog lorsqu'un composant plante sont désormais soumis aux mêmes règles de masquage des données sensibles que les logs du Worker.
 
 #### Nouvelles fonctionnalités {#new-features-2}
 
 - La [destination Azure Data Explorer][68] est désormais disponible.
-- [Log Anomaly Detection][72] est désormais disponible.
+- [Détection d'anomalies dans les logs][72] est désormais disponible.
 
 #### Améliorations {#enhancements-3}
 
 - Les logs du processeur Grok Parser incluent désormais :
     - Un champ `rule` qui identifie la source de la règle.
-    - Un champ `rule_kind` qui indique si la règle est de type `custom` ou `library`.
+    - Un champ `rule_kind` qui indique le type de règle comme `custom` ou `library`.
 
-  Les logs d'erreur de compilation de règle n'incluent plus de champ `source` séparé. Si vous filtrez sur `source`, filtrez plutôt sur `rule`.
-- La destination Datadog BYOC Logs présente désormais un certificat client mTLS ayant fait l'objet d'une rotation lors de la requête suivant la détection de cette rotation. Auparavant, la destination continuait d'utiliser l'ancien certificat jusqu'à ce que les connexions existantes atteignent leur durée de vie maximale, ce qui pouvait prendre jusqu'à une heure. Les connexions sont toujours rétablies au moins une fois par heure.
+  Les logs d'erreur de compilation de règle n'incluent plus de champ `source` distinct. Si vous filtrez sur `source`, filtrez plutôt sur `rule`.
+- La destination Datadog BYOC Logs présente désormais le certificat client mTLS ayant fait l'objet d'une rotation dès la requête qui suit la détection de cette rotation. Auparavant, la destination continuait d'utiliser l'ancien certificat jusqu'à ce que les connexions existantes atteignent leur âge maximal, ce qui pouvait prendre jusqu'à une heure. Les connexions sont toujours rétablies au moins une fois par heure.
 - La variable d'environnement `DD_OP_REDUCE_WINDOW_SECS` est désormais disponible pour définir la durée pendant laquelle les processeurs Reduce agrègent les événements avant d'émettre un groupe.
-- Le processeur Sample limite désormais la mémoire pour le suivi des groupes d'échantillonnage à 128 MiB. Lorsqu'il atteint la limite, il supprime les groupes les moins récemment utilisés.
-- Le Worker offre désormais de meilleures performances d'ingestion des logs.
+- Le processeur Sample limite désormais la mémoire utilisée pour le suivi des groupes d'échantillonnage à 128 MiB. Lorsqu'il atteint cette limite, il supprime les groupes les moins récemment utilisés.
+- Le Worker a amélioré les performances d'ingestion des logs.
 
 #### Correctifs {#fixes-4}
 
 - Lorsqu'une source ou une destination échoue, le Worker enregistre désormais l'erreur sous-jacente, telle que `Address already in use`, au lieu de seulement `the task completed with an error`. Si un composant panique, les logs incluent également le message de panique.
 - La source Google Pub/Sub se reconnecte désormais immédiatement, sans enregistrer d'erreur, lorsque le serveur réinitialise un pull en streaming.
-- La source Google Pub/Sub fait désormais confiance à chaque certificat dans le fichier CA configuré, et pas seulement au dernier.
+- La source Google Pub/Sub fait désormais confiance à chaque certificat du fichier CA configuré, et non plus seulement au dernier.
 - La source OpenTelemetry répond désormais aux requêtes gRPC pour les services non pris en charge avec le statut gRPC `UNIMPLEMENTED` au lieu de HTTP 404. Ces requêtes n'enregistrent plus d'erreur et n'incrémentent plus la métrique `component_errors_total`.
-- Le Worker suit désormais les logs internes abandonnés en cas de charge élevée dans `component_discarded_events_total` avec `intentional:false`. Cela affecte uniquement les composants internes (`component_id:_*`), pas les données du pipeline.
+- Le Worker suit désormais les logs internes perdus en cas de charge élevée dans `component_discarded_events_total` avec `intentional:false`. Cela affecte uniquement les composants internes (`component_id:_*`), pas les données de pipeline.
 
 ## Version 2.24.1 du Worker {#worker-version-2241}
 
@@ -254,20 +255,20 @@ La version 2.24.1 du Worker vous donne accès aux éléments suivants :
 
 #### Security {#security-4}
 
-- Mise à jour de `rustls-webpki` vers la version 0.103.16. Le Worker rejette désormais les chaînes de certificats qui incluent l'une des [autorités de certification (AC) intermédiaires eMudhra dont les clés privées ont été signalées comme compromises][61]. Le Worker rejette ces chaînes même lorsque l'AC racine émettrice est approuvée.
+- Mise à jour de `rustls-webpki` vers la version 0.103.16. Le Worker rejette désormais les chaînes de certificats qui incluent l'une des [autorités de certification (AC) intermédiaires eMudhra dont les clés privées ont été signalées comme compromises][61]. Le Worker rejette ces chaînes même lorsque l'autorité de certification racine émettrice est approuvée.
 
   Cette protection s'applique uniquement aux composants qui utilisent rustls. Les composants suivants utilisent plutôt le magasin de certificats de confiance du système :
     - Composants utilisant OpenSSL
-    - Recherche de compte AWS de la destination Amazon Security Lake
-    - Source Google Cloud Pub/Sub
+    - La recherche de compte AWS de la destination Amazon Security Lake
+    - La source Google Cloud Pub/Sub
 
   Pour protéger les composants qui utilisent le magasin de certificats de confiance du système :
-    - **Image de conteneur** : Aucune action n'est nécessaire, sauf si vous montez votre propre ensemble de certificats d'AC ou si vous définissez `SSL_CERT_FILE`. L'image de conteneur du Worker ne fait pas confiance à `emSign ECC Root CA - G3`.
-    - **Paquets APT et RPM** : Ne faites pas confiance à `emSign ECC Root CA - G3` tant que votre distribution ne fournit pas de paquet `ca-certificates` mis à jour. Sur les anciennes distributions, ne faites pas non plus confiance à `AAA Certificate Services`, que Debian et Ubuntu fournissent sous le nom de `Comodo_AAA_Services_root`.
+    - **Image de conteneur** : Aucune action n'est requise, sauf si vous montez votre propre ensemble de certificats d'AC ou si vous définissez `SSL_CERT_FILE`. L'image de conteneur du Worker ne fait pas confiance à `emSign ECC Root CA - G3`.
+    - **Paquets APT et RPM** : En attendant que votre distribution fournisse un paquet `ca-certificates` mis à jour, ne faites pas confiance à `emSign ECC Root CA - G3`. Sur les anciennes distributions, ne faites pas non plus confiance à `AAA Certificate Services`, que Debian et Ubuntu fournissent sous le nom de `Comodo_AAA_Services_root`.
 
 #### Correctifs {#fixes-5}
 
-- Correction d'un problème où les requêtes de recherche omettaient silencieusement des opérandes dans des groupes `OR` qui combinaient des valeurs exactes avec d'autres opérandes, tels que des caractères génériques, des plages ou d'autres attributs. Auparavant, les requêtes telles que `@url:(nope OR aa* OR dummy/api/v1/check_run)` pouvaient manquer des événements correspondants en raison du caractère générique.
+- Correction d'un problème où les requêtes de recherche abandonnaient silencieusement les opérandes dans les groupes `OR` qui combinaient des valeurs exactes avec d'autres opérandes, tels que des caractères génériques, des plages ou d'autres attributs. Auparavant, des requêtes telles que `@url:(nope OR aa* OR dummy/api/v1/check_run)` pouvaient manquer des événements correspondants en raison du caractère générique.
 - Le Worker traite désormais les métacaractères regex (`.`, `+`, `^`, `$`, `(`, `[`, `|`) dans les modèles de caractères génériques des requêtes de recherche comme des caractères littéraux. Par exemple, `@url:dummy\/api.v1*` ne correspond plus à `dummy/api/v1/check_run`.
 
 ## Version 2.24.0 du Worker {#worker-version-2240}
@@ -288,26 +289,26 @@ La version 2.24.0 du Worker vous donne accès aux éléments suivants :
 #### Améliorations {#enhancements-4}
 
 - Le processeur Enrichment Table :
-    - Rapporte la métrique `enrichment_distinct_lookup_keys_total`, qui est une estimation des clés de recherche distinctes additionnées sur des fenêtres de 1 seconde.
-    - Offre de meilleures performances lors des remplissages de cache volumineux.
-    - Recharge les valeurs du tableau toutes les 30 secondes. En cas d'échec du rechargement, le processeur continue d'utiliser le dernier tableau valide jusqu'à ce qu'un rechargement réussisse.
+    - Rapporte la métrique `enrichment_distinct_lookup_keys_total`, qui est une estimation des clés de recherche distinctes totalisées sur des fenêtres d'une seconde.
+    - A amélioré ses performances lors des remplissages de cache volumineux.
+    - Recharge les valeurs du tableau toutes les 30 secondes. Si un rechargement échoue, le processeur continue d'utiliser le dernier tableau valide jusqu'à ce qu'un rechargement réussisse.
     - Met en cache localement jusqu'à 1 million de lignes de Reference Table pendant 1 heure, ce qui améliore la gestion des grands tableaux.
-    - Ajoute un tag `outcome` à sa métrique de clés récupérées pour identifier les tentatives de recherche ayant échoué.
-    - Dispose d'une taille de tampon par défaut de 20,000 événements ou 100 MiB, et d'un maximum de 100,000 événements.
-- L'option d'agrégation de métriques du processeur Generate Metrics est désormais activée par défaut ; les métriques générées sont donc agrégées, sauf si vous désactivez cette option.
-- Le Worker utilise désormais `aws-lc-rs` comme fournisseur de cryptographie pour les connexions TLS basées sur rustls. Les suites de chiffrement TLS négociées pour certaines connexions, telles que Databricks Zerobus, peuvent différer de celles des versions précédentes. Les connexions TLS basées sur OpenSSL ne sont pas affectées.
-- Le processeur Custom Processor bénéficie d'une amélioration des performances, notamment des recherches de champs plus efficaces et des fonctions de chaîne plus performantes.
-- Le démarrage de la configuration du Worker est désormais plus rapide.
-- La métrique `pipelines.quota_fill` possède désormais un tag `quota_name`. Le Worker conserve l'ancien tag `name` pour des raisons de compatibilité ascendante.
+    - Ajoute un tag `outcome` à sa métrique fetched-keys pour identifier les tentatives de recherche ayant échoué.
+    - Possède une taille de tampon par défaut de 20 000 événements ou 100 MiB, et un maximum de 100 000 événements.
+- L'option d'agrégation de métriques du processeur Generate Metrics est désormais activée par défaut, de sorte que les métriques générées sont agrégées, sauf si vous désactivez l'option.
+- Le Worker utilise désormais `aws-lc-rs` comme fournisseur de cryptographie pour les connexions TLS basées sur rustls. Les suites de chiffrement TLS négociées pour certaines connexions, telles que Databricks Zerobus, peuvent différer des versions précédentes. Les connexions TLS basées sur OpenSSL ne sont pas affectées.
+- Les performances du processeur Custom Processor ont été améliorées, notamment grâce à des recherches de champs et à des fonctions de chaîne plus efficaces.
+- Le Worker a amélioré les performances de démarrage de la configuration.
+- La métrique `pipelines.quota_fill` possède désormais un tag `quota_name`. Le Worker conserve l'ancien tag `name` pour assurer la rétrocompatibilité.
 
 #### Correctifs {#fixes-6}
 
-- Les règles de bibliothèque du processeur Sensitive Data Scanner utilisent désormais des groupes de capture de motifs pour préserver le contexte non sensible autour de la valeur capturée. Auparavant, le Worker ignorait les groupes de capture. Par exemple, la règle d'adresse IPv4 masque désormais `172.16.0.1:80` en `<REDACTION TEXT>:80` au lieu de `<REDACTION TEXT>80`.
-- Les processeurs Grok Parser, Parse JSON et Parse XML enregistrent désormais un avertissement au lieu d'une erreur lorsqu'un champ ne parvient pas à être analysé. Le message d'erreur du processeur Parse JSON indique également le nom du champ qui n'a pas pu être analysé, plutôt que le terme générique `source`.
+- Les règles de bibliothèque du processeur Sensitive Data Scanner utilisent désormais des groupes de capture de motifs pour préserver le contexte non sensible autour de la valeur capturée. Auparavant, le Worker ignorait les groupes de capture. Par exemple, la règle d'adresse IPv4 masque désormais `172.16.0.1:80` sous la forme `<REDACTION TEXT>:80` au lieu de `<REDACTION TEXT>80`.
+- Les processeurs Grok Parser, Parse JSON et Parse XML enregistrent désormais un avertissement au lieu d'une erreur lorsqu'un champ ne parvient pas à être analysé. Le message d'erreur du processeur Parse JSON indique également le nom du champ qui n'a pas pu être analysé, plutôt que le mot générique `source`.
 - Correction d'un problème où le rechargement de composants spécifiques après des mises à jour de configuration pouvait entraîner leur redémarrage inutile lors de mises à jour de configuration ultérieures, réinitialisant ainsi leur état.
-- La source OpenTelemetry préserve désormais les noms d'événements de log OTLP natifs.
+- La source OpenTelemetry préserve désormais les noms natifs des événements de log OTLP.
 - La source Prometheus identifie désormais les métriques se terminant par `_total` comme des compteurs.
-- Correction d'un problème avec le filtre `keyvalue` dans les fonctions `parse_grok` et `parse_groks` du processeur Custom Processor. Le filtre ne plante plus lors du traitement de valeurs `NaN` sans guillemets, telles que `ratio=NaN`.
+- Correction d'un problème avec le filtre `keyvalue` dans les fonctions `parse_grok` et `parse_groks` du Custom Processor. Le filtre ne provoque plus d'erreur fatale lors du traitement de valeurs `NaN` sans guillemets, telles que `ratio=NaN`.
 ## Version 2.23.2 du Worker {#worker-version-2232}
 
 Pour mettre à niveau vers la version 2.23.2 du Worker :
@@ -321,7 +322,7 @@ La version 2.23.2 du Worker vous donne accès aux éléments suivants :
 
 #### Améliorations {#enhancements-5}
 
-- La destination Datadog Logs tronque désormais les événements de log supérieurs à 900 Ko. Auparavant, les événements de log supérieurs à la limite de taille de lot étaient supprimés au lieu d'être tronqués.
+- La destination Datadog Logs tronque désormais les événements de log de plus de 900 Ko. Auparavant, les événements de log dépassant la taille maximale d'un lot étaient ignorés au lieu d'être tronqués.
 
 #### Correctifs {#fixes-7}
 
@@ -340,7 +341,7 @@ La version 2.23.1 du Worker vous donne accès aux éléments suivants :
 
 #### Security {#security-6}
 
-- Mise à jour du binaire du connecteur générique de secrets (`sgc`) fourni vers la version livrée avec Datadog Agent 7.84.1, ce qui corrige la vulnérabilité CVE-2026-56854.
+- Mise à jour du binaire du connecteur générique de secrets (`sgc`) fourni vers la version livrée avec Datadog Agent 7.84.1, ce qui corrige la CVE-2026-56854.
 
 ## Version 2.23.0 du Worker {#worker-version-2230}
 
@@ -351,7 +352,7 @@ Pour mettre à niveau vers la version 2.23.0 du Worker :
 - APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.23.0`.
 - RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.23.0`.
 
-<div class="alert alert-warning"><strong>Changement incompatible :</strong> Ce changement affecte uniquement les scripts Custom Processor qui utilisent les <code>contains_all</code>, <code>encode_key_value</code>, <code>encode_logfmt</code>, <code>ip_cidr_contains</code>, <code>join</code>, <code>parse_groks</code>, ou <code>tally</code> fonctions.<br><br>Ces fonctions vérifient désormais les types d'éléments de leurs arguments de tableau lors de la compilation du script. Le passage d'un tableau avec un type d'élément incorrect, tel que <code>join([1, 2, 3])</code>, constitue désormais une erreur de compilation au lieu d'un échec à l'exécution. Lorsque le Worker peut confirmer que les éléments sont du type correct, le <code>!</code> suffixe n'est plus nécessaire et déclenche un avertissement. Par exemple, utilisez <code>join(["sources", "transforms", "sinks"], separator: ", ")</code> au lieu de <code>join!(["sources", "transforms", "sinks"], separator: ", ")</code>.</div>
+<div class="alert alert-warning"><strong>Modification incompatible :</strong> Cette modification affecte uniquement les scripts du Custom Processor qui utilisent les <code>contains_all</code>, <code>encode_key_value</code>, <code>encode_logfmt</code>, <code>ip_cidr_contains</code>, <code>join</code>, <code>parse_groks</code>, ou <code>tally</code> fonctions.<br><br>Ces fonctions vérifient désormais les types d'éléments de leurs arguments de tableau lors de la compilation du script. Le passage d'un tableau avec un type d'élément incorrect, tel que <code>join([1, 2, 3])</code>, est désormais une erreur de compilation au lieu d'un échec à l'exécution. Lorsque le Worker peut confirmer que les éléments sont du type correct, le <code>!</code> suffixe n'est plus nécessaire et déclenche un avertissement. Par exemple, utilisez <code>join(["sources", "transforms", "sinks"], separator: ", ")</code> au lieu de <code>join!(["sources", "transforms", "sinks"], separator: ", ")</code>.</div>
 
 La version 2.23.0 du Worker vous donne accès aux éléments suivants :
 
@@ -362,7 +363,7 @@ La version 2.23.0 du Worker vous donne accès aux éléments suivants :
 
 #### Améliorations {#enhancements-6}
 
-- La source OpenTelemetry limite désormais par défaut les requêtes simultanées à 100 et le temps de traitement des requêtes à 30 secondes. Ces limites s'appliquent aux points de terminaison HTTP et gRPC. Les requêtes qui ne peuvent pas être traitées à temps reçoivent une réponse indiquant qu'une nouvelle tentative est possible. Utilisez les variables d'environnement `DD_OP_SOURCE_OTEL_MAX_CONCURRENT_REQUESTS` et `DD_OP_SOURCE_OTEL_REQUEST_TIMEOUT_SECS` pour modifier ces limites.
+- La source OpenTelemetry limite désormais par défaut les requêtes simultanées à 100 et le temps de traitement des requêtes à 30 secondes. Ces limites s'appliquent aux points de terminaison HTTP et gRPC. Les requêtes qui ne peuvent pas être traitées à temps reçoivent une réponse indiquant qu'elles peuvent être réessayées. Utilisez les variables d'environnement `DD_OP_SOURCE_OTEL_MAX_CONCURRENT_REQUESTS` et `DD_OP_SOURCE_OTEL_REQUEST_TIMEOUT_SECS` pour remplacer ces limites.
 - La destination Databricks Zerobus identifie désormais le Worker dans son en-tête `User-Agent`.
 - Pour le Custom Processor :
     - Les performances globales du processeur ont été améliorées.
@@ -371,7 +372,7 @@ La version 2.23.0 du Worker vous donne accès aux éléments suivants :
 
 #### Correctifs {#fixes-8}
 
-- Les chemins des fichiers de configuration, tels que les certificats TLS, les tables d'enrichissement et les fichiers d'identifiants GCP, sont désormais résolus par rapport au `data_dir` défini dans `bootstrap.yaml`. Auparavant, si `data_dir` était défini uniquement dans `bootstrap.yaml` et non avec la variable d'environnement `DD_OP_DATA_DIR`, le Worker recherchait ces fichiers dans le répertoire de données par défaut et rejetait des fichiers valides en les considérant comme manquants.
+- Les chemins des fichiers de configuration, tels que les certificats TLS, les tableaux d'enrichissement et les fichiers d'identifiants GCP, sont désormais résolus par rapport au `data_dir` défini dans `bootstrap.yaml`. Auparavant, si `data_dir` était défini uniquement dans `bootstrap.yaml` et non avec la variable d'environnement `DD_OP_DATA_DIR`, le Worker recherchait ces fichiers dans le répertoire de données par défaut et rejetait les fichiers valides comme étant manquants.
 - Les sources incluent désormais l'`peer_addr` distant dans les logs d'erreur d'accusé de réception TCP et les logs d'erreur de connexion TLS.
 - La fonction `uuid_v7` du Custom Processor préserve désormais l'horodatage fourni avec une précision à la milliseconde.
 
@@ -381,12 +382,12 @@ Pour mettre à niveau vers la version 2.22.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.22.0][55].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.22.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.22.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.22.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.22.0`.
 
-<div class="alert alert-warning"><strong>Changement incompatible :</strong> Ce changement affecte uniquement les logs qui contiennent un objet de niveau <code>attributes</code> supérieur et sont envoyés vers les destinations Datadog Archives (Amazon S3, Google Cloud Storage et Azure Blob Storage). Ce changement est particulièrement pertinent pour les logs provenant de la source OpenTelemetry, qui incluent généralement un objet de niveau <code>attributes</code> supérieur.<br><br>Les destinations Datadog Archives stockent les attributs de log non-<a href="/logs/log_configuration/attributes_naming_convention/#reserved-attributes">réservés</a> au sein d'un <code>attributes</code> objet. À partir de la version 2.22.0 du Worker, si un log possède déjà un <code>attributes</code> objet, les destinations Datadog Archives réutilisent cet objet au lieu de l'imbriquer un niveau plus bas. Si vous utilisez des requêtes avec la syntaxe <code>@attributes.&lt;field_name&gt;</code> sur les logs réhydratés depuis une archive Observability Pipelines, utilisez <code>@&lt;field_name&gt;</code> à la place.</div>
+<div class="alert alert-warning"><strong>Modification incompatible :</strong> Cette modification affecte uniquement les logs qui contiennent un <code>attributes</code> objet de premier niveau et sont envoyés vers les destinations Datadog Archives (Amazon S3, Google Cloud Storage et Azure Blob Storage). Ce changement est particulièrement pertinent pour les logs provenant de la source OpenTelemetry, qui incluent généralement un <code>attributes</code> objet.<br><br>Les destinations Datadog Archives stockent les attributs de log non-<a href="/logs/log_configuration/attributes_naming_convention/#reserved-attributes">réservés</a> au sein d'un <code>attributes</code> objet. À partir de la version 2.22.0 du Worker, si un log possède déjà un <code>attributes</code> objet, les destinations Datadog Archives réutilisent cet objet au lieu de l'imbriquer un niveau plus profondément. Si vous utilisez des requêtes avec la syntaxe <code>@attributes.&lt;field_name&gt;</code> sur des logs réhydratés à partir d'une archive Observability Pipelines, utilisez <code>@&lt;field_name&gt;</code> à la place.</div>
 
-La version 2.22.0 du Worker vous donne accès aux éléments suivants :
+La version 2.22.0 du Worker vous donne accès aux éléments suivants :
 
 #### Nouvelles fonctionnalités {#new-features-4}
 
@@ -394,11 +395,11 @@ La version 2.22.0 du Worker vous donne accès aux éléments suivants :
 
 #### Améliorations {#enhancements-7}
 
-- Le processeur Generate Metrics pour les pipelines de logs dispose désormais d'une option pour activer l'agrégation des métriques. Lorsque l'option est activée, les métriques générées sont regroupées par horodatage d'événement dans des compartiments d'une seconde. Cela empêche l'ingestion de métriques Datadog de supprimer les métriques générées au cours de la même seconde en raison du comportement « last-point-wins » (le dernier point l'emporte).
-- Les erreurs d'analyse de configuration pour une source, un processeur ou une destination incluent désormais l'ID et le type du composant, ainsi que le champ causant l'erreur lorsqu'il peut être déterminé.
-- Les erreurs de recherche dans la Reference Table causées par une requête HTTP échouée, telle qu'un délai d'attente, une défaillance DNS ou une réinitialisation de connexion, signalent désormais la cause sous-jacente au lieu d'un message `error sending request` générique.
+- Le processeur Generate Metrics pour les pipelines de logs dispose désormais d'une option pour activer l'agrégation des métriques. Lorsque l'option est activée, les métriques générées sont regroupées par horodatage d'événement dans des compartiments d'une seconde. Cela empêche le système d'ingestion des métriques Datadog de rejeter les métriques générées au cours de la même seconde en raison du comportement last-point-wins.
+- Les erreurs d'analyse de configuration pour une source, un processeur ou une destination incluent désormais l'ID et le type du composant, ainsi que le champ à l'origine de l'erreur lorsqu'il peut être déterminé.
+- Les erreurs de recherche dans la Reference Table causées par une requête HTTP ayant échoué, telle qu'un délai d'attente, une défaillance DNS ou une réinitialisation de connexion, signalent désormais la cause sous-jacente au lieu d'un message `error sending request` générique.
 - La destination Datadog BYOC Logs prend désormais en charge une limite de taille de charge utile HTTP configurable avec la variable d'environnement `DD_OP_DESTINATION_CLOUDPREM_MAX_PAYLOAD_BYTES`.
-- Les sources suivantes ont désormais le keepalive TCP activé par défaut avec un délai d'inactivité de 60 secondes, ce qui aide à détecter les connexions mortes lorsque les clients se déconnectent sans envoyer de paquets FIN ou RST :
+- Les sources suivantes ont désormais le keepalive TCP activé par défaut avec un délai d'inactivité de 60 secondes, ce qui aide à détecter les connexions interrompues lorsque les clients se déconnectent sans envoyer de paquets FIN ou RST :
     - Datadog Agent
     - Fluentd et Fluent Bit
     - Logstash
@@ -406,21 +407,21 @@ La version 2.22.0 du Worker vous donne accès aux éléments suivants :
     - Socket (mode TCP)
     - Splunk HEC
     - Syslog (mode TCP)
-- Le processeur Enrichment Table (CSV ou fichier) ne copie plus le tableau entier pour chaque lot d'événements, ce qui réduit l'utilisation de la mémoire et du processeur pour les grands tableaux d'enrichissement.
+- Le processeur de tableau d'enrichissement (CSV ou fichier) ne copie plus le tableau entier pour chaque lot d'événements, ce qui réduit l'utilisation de la mémoire et du processeur pour les grands tableaux d'enrichissement.
 
 #### Correctifs {#fixes-9}
 
 - La destination Syslog n'arrête plus le Worker lorsque le champ `timestamp` d'un log n'est pas une valeur d'horodatage, comme une chaîne JSON. Ces logs utilisent désormais l'heure UTC actuelle dans l'en-tête syslog.
-- Le décodeur de tramage `chunked_gelf` limite désormais à 128 MiB la charge utile mise en mémoire tampon pour les messages incomplets. Auparavant, un expéditeur non authentifié pouvait épuiser la mémoire en envoyant des blocs de messages qu'il ne terminait jamais, en particulier avec la source Socket en mode UDP.
+- Le décodeur de tramage `chunked_gelf` limite désormais la charge utile mise en mémoire tampon pour les messages incomplets à 128 MiB. Auparavant, un expéditeur non authentifié pouvait épuiser la mémoire en envoyant des blocs pour des messages qu'il ne terminait jamais, en particulier avec la source Socket en mode UDP.
 - La source Logstash rejette désormais les trames plus grandes que le maximum configuré au lieu de les mettre en mémoire tampon indéfiniment. Auparavant, un expéditeur pouvait déclarer une trame extrêmement grande et forcer la source à conserver ses octets en mémoire jusqu'à ce qu'elle soit à court de mémoire.
 - La source Splunk TCP tronque désormais les trames qui dépassent la limite `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` au lieu d'abandonner les événements. Cela correspond au comportement `TRUNCATE` de Splunk.
-- Correction d'un problème dans le décodeur de tramage `chunked_gelf` qui provoquait l'arrêt de la source lorsqu'un message d'un octet arrivait et que la journalisation au niveau trace était activée pour le décodeur. Le décodeur rejette désormais ces messages, comme il le fait pour d'autres charges utiles mal formées.
-- Correction d'un problème où le rapporteur d'utilisation de la mémoire tampon interne survivait à la mémoire tampon sur laquelle il faisait rapport, ce qui amenait le rapporteur de l'ancienne mémoire tampon à continuer de publier des métriques obsolètes sous le même `buffer_id` que son remplaçant. Les métriques d'une mémoire tampon qui a été supprimée, plutôt que remplacée, expirent désormais également sous `expire_metrics_secs`, ce que les valeurs republiées en continu empêchaient auparavant.
-- Correction des problèmes suivants avec les limites du décodeur de tramage `chunked_gelf` :
-    - `pending_messages_limit` était appliqué à chaque bloc, et non uniquement aux nouveaux messages. Une fois la limite atteinte, les blocs des messages déjà en attente étaient rejetés, si bien que ces messages ne pouvaient jamais être entièrement reconstitués.
+- Correction d'un problème dans le décodeur de tramage `chunked_gelf` qui provoquait l'arrêt de la source lorsqu'un message d'un octet arrivait et que la journalisation de niveau trace était activée pour le décodeur. Le décodeur rejette désormais ces messages, comme il le fait pour les autres charges utiles mal formées.
+- Correction d'un problème : le module interne de suivi de l'utilisation de la mémoire tampon restait actif après la disparition de la mémoire tampon qu'il surveillait. Le module associé à l'ancienne mémoire tampon continuait ainsi de publier des métriques obsolètes sous le même `buffer_id` que celui qui l'avait remplacée. Les métriques pour une mémoire tampon qui a été supprimée, plutôt que remplacée, expirent désormais également sous `expire_metrics_secs`, ce que les valeurs republiées en continu empêchaient auparavant.
+- Correction des problèmes suivants avec les limites du décodeur de tramage `chunked_gelf` :
+    - `pending_messages_limit` était appliqué à chaque bloc au lieu d'être appliqué uniquement aux nouveaux messages. Une fois la limite atteinte, les blocs de messages déjà en attente étaient rejetés, de sorte que ces messages ne pouvaient jamais être terminés.
     - L'abandon d'un message pour dépassement de `max_length` laissait sa tâche de délai d'attente en cours d'exécution, donc `pending_messages_limit` plafonnait le nombre de messages en attente mais pas le nombre de tâches de délai d'attente actives.
 - Le paramètre d'endpoint FIPS s'applique désormais aux clients STS AssumeRole. Lorsque `AWS_USE_FIPS_ENDPOINT=true` est défini, le Worker utilise des endpoints FIPS, tels que `sts-fips.<region>.amazonaws.com`, pour les opérations STS ainsi que pour le client de service principal.
-- Lorsque la décompression d'une charge utile de requête compressée échoue, le mode gRPC de la source OpenTelemetry inclut désormais l'erreur sous-jacente au lieu du message générique `reached impossible error during decompressor finalization`.
+- Lorsqu'une charge utile de requête compressée ne parvient pas à être décompressée, le mode gRPC de la source OpenTelemetry inclut désormais l'erreur sous-jacente au lieu du message générique `reached impossible error during decompressor finalization`.
 
 #### Métriques supprimées {#removed-metrics-1}
 
@@ -432,14 +433,14 @@ Pour effectuer une mise à niveau vers la version 2.21.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.21.0][54].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.21.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.21.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.21.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.21.0`.
 
 La version 2.21.0 du Worker vous donne accès aux éléments suivants :
 
 #### Nouvelles fonctionnalités {#new-features-5}
 
-- Pour les pipelines de métriques :
+- Pour les pipelines de métriques :
     - La [source Prometheus][63] est désormais disponible.
     - La [destination Prometheus][64] est désormais disponible.
     - La [destination OpenTelemetry][65] est désormais disponible.
@@ -477,8 +478,8 @@ Pour mettre à niveau vers la version 2.20.4 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.20.4][53].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.4`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.4`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.4`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.4`.
 
 La version 2.20.4 du Worker vous donne accès aux éléments suivants :
 
@@ -495,8 +496,8 @@ Pour mettre à niveau vers la version 2.20.3 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.20.3][52].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.3`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.3`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.3`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.3`.
 
 La version 2.20.3 du Worker vous donne accès aux éléments suivants :
 
@@ -510,8 +511,8 @@ Pour mettre à niveau vers la version 2.20.2 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.20.2][51].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : exécutez la commande `apt-get install observability-pipelines-worker=2.20.2`.
-- RPM : exécutez la commande `sudo yum install observability-pipelines-worker-2.20.2`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.2`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.2`.
 
 La version 2.20.2 du Worker vous donne accès aux éléments suivants :
 
@@ -525,8 +526,8 @@ Pour mettre à niveau vers la version 2.20.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.20.0][50].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.0`.
-- RPM : exécutez la commande `sudo yum install observability-pipelines-worker-2.20.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.20.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.20.0`.
 
 La version 2.20.0 du Worker vous donne accès aux éléments suivants :
 
@@ -551,8 +552,8 @@ Pour mettre à niveau vers la version 2.19.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image de la version 2.19.0][49].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.19.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.19.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.19.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.19.0`.
 
 La version 2.19.0 du Worker vous donne accès aux éléments suivants :
 
@@ -580,8 +581,8 @@ Pour mettre à niveau vers la version 2.18.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.18.0][48].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.18.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.18.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.18.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.18.0`.
 
 La version 2.18.0 du Worker vous donne accès aux éléments suivants :
 
@@ -616,8 +617,8 @@ Pour effectuer la mise à niveau vers la version 2.17.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.17.0][46].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.17.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.17.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.17.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.17.0`.
 
 <div class="alert alert-warning"><strong>Changement incompatible :</strong> Le processeur Generate Metrics émet désormais le nom brut du champ comme clé de tag pour <code>group_by</code> les entrées contenant des caractères en dehors de <code>[a-zA-Z0-9_@]</code>, tels que <code>http.status_code</code> et <code>kube-cronjob</code>. Auparavant, le processeur ajoutait un trait de soulignement final (<code>_</code>) aux clés de tag contenant ces caractères. Par exemple, la clé de tag <code>http.status_code</code> est devenue <code>http.status_code_</code> car la clé contenait un point (<code>.</code>).<br><br>Après la mise à niveau vers Worker 2.17, mettez à jour tous les dashboards, monitors, alertes ou notebooks qui utilisent des clés de tag avec un trait de soulignement final afin qu'ils utilisent ces clés sans le trait de soulignement. Les points de données historiques restent interrogeables sous l'ancienne clé de tag. Les pipelines dont <code>group_by</code> les entrées utilisent uniquement des noms correspondant à <code>[a-zA-Z0-9_@]+</code> ne sont pas affectés.</div>
 
@@ -655,8 +656,8 @@ Pour mettre à niveau vers la version 2.16.1 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.16.1][45].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.16.1`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.16.1`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.16.1`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.16.1`.
 
 La version 2.16.1 du Worker vous donne accès aux éléments suivants :
 
@@ -672,8 +673,8 @@ Pour mettre à niveau vers la version 2.16.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.16.0][44].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.16.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.16.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.16.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.16.0`.
 
 La version 2.16.0 du Worker vous donne accès aux éléments suivants :
 
@@ -714,8 +715,8 @@ Pour effectuer la mise à niveau vers la version 2.15.1 du Worker :
 
 - Docker : exécutez la commande `docker pull` pour l'[image 2.15.1][43].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.15.1`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.15.1`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.15.1`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.15.1`.
 
 La version 2.15.1 du Worker vous donne accès aux éléments suivants :
 
@@ -741,8 +742,8 @@ Pour effectuer la mise à niveau vers la version 2.15.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.15.0][40].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.15.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.15.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.15.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.15.0`.
 
 La version 2.15.0 du Worker vous donne accès aux éléments suivants :
 
@@ -760,8 +761,8 @@ La version 2.15.0 du Worker vous donne accès aux éléments suivants :
 - La fonction `parse_yaml` est désormais disponible pour le Custom Processor. Cette fonction analyse le YAML conformément à la [spécification YAML 1.1][41].
 - L'option de fichier de l'Enrichment Table prend désormais en charge une option `field` qui accepte un chemin de champ d'événement ou un secret de métadonnées comme source de clé de recherche. Le texte brut est pris en charge pour des raisons de compatibilité ascendante.
     - Exemple de chemin d'événement explicite :
-        - Syntaxe simplifiée d'Observability Pipelines : `field: {event: "message"}`
-        - Syntaxe VRL pour le Custom Processor : `field: {vrl: ".message"}`
+        - Syntaxe simplifiée d'Observability Pipelines : `field: {event: "message"}`
+        - Syntaxe VRL pour le Custom Processor : `field: {vrl: ".message"}`
     - Exemple de référence de secret de métadonnées : `field: {secret: "splunk_hec_token"}`
     - Chaîne brute (pour la compatibilité ascendante) :
         - Syntaxe simplifiée d'Observability Pipelines : `field: "message"`
@@ -790,7 +791,7 @@ Pour effectuer la mise à niveau vers la version 2.14.1 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.14.1][42].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.14.1`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.14.1`.
 - RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.14.1`.
 
 La version 2.14.1 du Worker vous donne accès aux éléments suivants :
@@ -807,8 +808,8 @@ Pour effectuer la mise à niveau vers la version 2.14.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.14.0][38].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.14.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.14.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.14.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.14.0`.
 
 La version 2.14.0 du Worker vous donne accès aux éléments suivants :
 
@@ -848,8 +849,8 @@ Pour mettre à niveau vers la version 2.13.2 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.13.2][39].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.2`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.2`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.2`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.2`.
 
 La version 2.13.2 du Worker vous donne accès aux éléments suivants :
 
@@ -865,8 +866,8 @@ Pour mettre à niveau vers la version 2.13.1 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.13.1][22].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.1`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.1`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.1`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.1`.
 
 La version 2.13.1 du Worker vous donne accès aux éléments suivants :
 
@@ -882,8 +883,8 @@ Pour mettre à niveau vers la version 2.13.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.13.0][23].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.13.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.13.0`.
 
 La version 2.13.0 du Worker vous donne accès aux éléments suivants :
 
@@ -928,7 +929,7 @@ Pour mettre à niveau vers la version 2.12.0 du Worker :
 
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.12.0][27].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.12.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.12.0`.
 - RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.12.0`.
 
 La version 2.12.0 du Worker vous donne accès aux éléments suivants :
@@ -962,7 +963,7 @@ Pour mettre à niveau vers la version 2.11.0 du Worker :
 - Docker : Exécutez la commande `docker pull` pour l'[image 2.11.0][1].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
 - APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.11.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.11.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.11.0`.
 
 <div class="alert alert-info">Pour les pipelines utilisant Worker 2.10 ou une version antérieure :<br>- Après la mise à niveau vers Worker 2.11, vos requêtes de filtre de processeur continuent d'utiliser l'ancienne syntaxe de recherche.<br>- Vous devez mettre à jour manuellement vos requêtes de filtre pour utiliser la nouvelle Search Syntax.<br>- Ensuite, activez le commutateur <b>New Search Syntax</b> dans l'interface utilisateur, ou définissez <code>use_legacy_search_syntax</code> par <code>false</code> en utilisant l'API ou Terraform.<br><br>Consultez <a href="https://docs.datadoghq.com/observability_pipelines/guide/upgrade_your_filter_queries_to_the_new_search_syntax/">Mettre à niveau vos requêtes de filtre vers la nouvelle Search Syntax</a> pour plus d'informations.</a></div>
 
@@ -984,8 +985,8 @@ Pour mettre à niveau vers la version 2.10.0 du Worker :
 
 - Docker : exécutez la commande `docker pull` pour l'[image 2.10.0][4].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : exécutez la commande `apt-get install observability-pipelines-worker=2.10.0`.
-- RPM : exécutez la commande `sudo yum install observability-pipelines-worker-2.10.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.10.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.10.0`.
 
 La version 2.10.0 du Worker vous donne accès aux éléments suivants :
 
@@ -1088,7 +1089,7 @@ Pour mettre à niveau vers la version 2.8.0 de Worker :
 - Docker : Exécutez la commande `docker pull` pour télécharger l'[image 2.8.0][14].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
 - APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.8.0`.
-- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.8.0`.
+- RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.8.0`.
 
 La version 2.8.0 de Worker vous donne accès aux éléments suivants :
 
@@ -1115,7 +1116,7 @@ Pour passer à la version 2.7.0 de Worker :
 
 - Docker : Exécutez la commande `docker pull` pour télécharger l'[image 2.7.0][15].
 - Kubernetes : Consultez le [chart Helm][2] et la page [Mettre à niveau le Worker][37].
-- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.7.0`.
+- APT : Exécutez la commande `apt-get install observability-pipelines-worker=2.7.0`.
 - RPM : Exécutez la commande `sudo yum install observability-pipelines-worker-2.7.0`.
 
 La version 2.7.0 de Worker vous donne accès aux éléments suivants :
@@ -1211,3 +1212,4 @@ La version 2.7.0 de Worker vous donne accès aux éléments suivants :
 [71]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.1
 [72]: /fr/observability_pipelines/log_anomaly_detection/
 [73]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.26.2
+[74]: /fr/observability_pipelines/processors/sawmill/

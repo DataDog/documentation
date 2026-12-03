@@ -24,6 +24,8 @@ Configure CI Visibility para Buildkite para optimizar el uso de sus recursos, re
 | Pipeline Visibility | Plataforma | Definición |
 |---|---|---|
 | [Reintentos parciales][9] | Pipelines parciales | Consulte las ejecuciones de pipelines reintentadas parcialmente. |
+| [Logs Analysis][22] | Logs Analysis | Utiliza modelos LLM en los registros relevantes para analizar la causa raíz de los trabajos de CI fallidos. |
+| Correlación de registros                                | Correlación de registros                    | Correlacione los rangos de pipeline y trabajo con los registros. Requiere [Logs Storage][20]. |
 | Correlación de métricas de infraestructura | Correlación de métricas de infraestructura | Correlacione los trabajos con las [métricas de servidor de infraestructura][6] para los agentes de Buildkite. |
 | [Pasos manuales][12] | Pasos manuales | Consulte los pipelines activados manualmente. |
 | [Tiempo de cola][13] | Tiempo de cola | Consulte la cantidad de tiempo que los trabajos de pipeline permanecen en la cola antes de procesarse. |
@@ -31,7 +33,6 @@ Configure CI Visibility para Buildkite para optimizar el uso de sus recursos, re
 | [Custom spans][14] | Custom spans | Configure tramos personalizados para sus pipelines. |
 | [Filtrar trabajos de CI en la ruta crítica][17] | Filtrar trabajos de CI en la ruta crítica | Filtre por trabajos en la ruta crítica. |
 | [Tiempo de ejecución][18] | Tiempo de ejecución  | Consulte la cantidad de tiempo que los pipelines han estado ejecutando trabajos. |
-| Logs correlation | Logs correlation | Correlacione los tramos de pipeline y de trabajo con los registros y habilite la [recopilación de registros de trabajos][20]. |
 
 
 ### Terminología {#terminology}
@@ -42,6 +43,7 @@ Esta tabla muestra el mapeo de conceptos entre Datadog CI Visibility y Buildkite
 |----------------------------|---------------------------------|
 | Pipeline                   | Build (ejecución de un pipeline) |
 | Trabajo                        | Trabajo (ejecución de un paso)       |
+| Paso                       | Grupo de registros dentro de un trabajo (requiere registros de trabajo) |
 
 ## Configurar la integración de Datadog {#configure-the-datadog-integration}
 
@@ -50,17 +52,29 @@ Para configurar la integración de Datadog para [Buildkite][1]:
 1. Vaya a {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Notification Services{{< /ui >}} en Buildkite y haga clic en el botón {{< ui >}}Add{{< /ui >}} junto a {{< ui >}}Datadog Pipeline Visibility{{< /ui >}}.
 2. Complete el formulario con la siguiente información:
    * {{< ui >}}Description{{< /ui >}}: Una descripción para ayudar a identificar la integración en el futuro, como `Datadog CI Visibility integration`.
-   * {{< ui >}}API key{{< /ui >}}: Su [clave de Datadog API][2].
+   * {{< ui >}}API key{{< /ui >}}: Su [clave de API de Datadog][2].
    * {{< ui >}}Datadog site{{< /ui >}}: `{{< region-param key="dd_site" code="true" >}}`
    * {{< ui >}}Pipelines{{< /ui >}}: Seleccione todos los pipelines o el subconjunto de pipelines que desea rastrear.
    * {{< ui >}}Branch filtering{{< /ui >}}: Déjelo vacío para rastrear todas las ramas o seleccione el subconjunto de ramas que desea rastrear.
 3. Haga clic en {{< ui >}}Add Datadog Pipeline Visibility Notification{{< /ui >}} para guardar la integración.
 
-### Recopilar registros de trabajo {#collect-job-logs}
+### Administrar registros de trabajo {#manage-job-logs}
 
-Exporte los registros de trabajos desde el agente de Buildkite como registros de OpenTelemetry al [punto de conexión de registros OTLP de Datadog][23]. Para habilitar la exportación, siga la [documentación de exportación de registros de trabajos de OpenTelemetry][22] de Buildkite.
+#### Logs Analysis {#logs-analysis}
 
-Datadog factura los registros por separado de CI Visibility. Configure la retención de registros, los filtros de exclusión y los índices en [Log Management][21]. Para limitar estas reglas a los registros de Buildkite, filtre por las etiquetas `datadog.product:cipipeline` y `source:buildkite`.
+Logs Analysis utiliza modelos LLM para clasificar los fallos de los trabajos por causa raíz basándose en los registros relevantes provenientes de Buildkite.
+
+Para obtener una explicación completa, consulte la guía sobre [cómo usar Logs Analysis][22].
+
+El Logs Analysis está habilitado de forma predeterminada en Datadog. Para recibir registros de trabajos de Buildkite para su análisis, exporte los registros de trabajos desde el Agent de Buildkite como registros de OpenTelemetry al [punto de conexión de registros OTLP de Datadog][25]. Para habilitar la exportación, siga la [documentación sobre la exportación de registros de trabajos mediante OpenTelemetry][24] de Buildkite.
+
+Para administrar la configuración de Logs Analysis, vaya a [CI/CD Repository settings][23] y configure Logs Analysis a nivel de la organización de Datadog o para los repositorios deseados.
+
+#### Logs Storage {#logs-storage}
+
+Después de exportar los registros de trabajos desde el Agent de Buildkite como se describió anteriormente, vaya a [CI/CD Repository settings][23] y habilite Logs Storage a nivel de la organización de Datadog o para los repositorios deseados.
+
+El Logs Storage se factura por separado de CI Visibility. Configure la retención de registros, los filtros de exclusión y los índices en [Log Management][21]. Para limitar estas reglas a los registros de Buildkite, filtre por las etiquetas `datadog.product:cipipeline` y `source:buildkite`.
 
 {{% collapse-content title="Integración de Datadog con Buildkite (heredada)" level="h4" expanded=false id="legacy-buildkite-integration-job-log-collection" %}}
 
@@ -71,6 +85,15 @@ Para obtener instrucciones de instalación y configuración, consulte la [docume
 <div class="alert alert-warning">Esta integración recupera los registros de trabajos a través de la API de Buildkite. La recopilación de registros puede consumir una parte significativa de su límite de tasa de la API de Buildkite.</div>
 
 {{% /collapse-content %}}
+
+### Recopilar pasos de trabajo {#collect-job-steps}
+
+Datadog crea pasos para cada trabajo de Buildkite a partir de los [grupos de registros][26] del trabajo. Cada grupo de registros se convierte en un paso dentro de su trabajo, con el nombre y la duración del grupo.
+
+Los pasos requieren registros de trabajo. Para recopilar pasos:
+
+1. Envíe sus registros de trabajos de Buildkite a Datadog, como se describe en [Administrar registros de trabajos](#manage-job-logs).
+2. En [CI/CD Repository settings][23], habilite Logs Analysis, Logs Storage o ambos.
 
 ## Configuración avanzada {#advanced-configuration}
 
@@ -145,7 +168,7 @@ También puede aplicar estos filtros usando el panel de faceta en el lado izquie
 
 ## Visualice datos de Pipelines en Datadog {#visualize-pipeline-data-in-datadog}
 
-Las páginas [**Lista de CI Pipeline**][3] y [**Ejecuciones**][4] se completan con datos después de que los pipelines finalizan.
+Las páginas [**CI Pipeline List**][3] y [**Ejecuciones**][4] se completan con datos después de que los pipelines finalizan.
 
 La página {{< ui >}}CI Pipeline List{{< /ui >}} muestra datos solo para la rama predeterminada de cada repositorio. Para obtener más información, consulte [Buscar y administrar Pipelines][16].
 
@@ -172,7 +195,10 @@ La página {{< ui >}}CI Pipeline List{{< /ui >}} muestra datos solo para la rama
 [17]: /es/continuous_integration/guides/identify_highest_impact_jobs_with_critical_path/
 [18]: /es/glossary/#pipeline-execution-time
 [19]: /es/integrations/buildkite/
-[20]: /es/continuous_integration/pipelines/buildkite/#collect-job-logs
+[20]: /es/continuous_integration/pipelines/buildkite/#logs-storage
 [21]: /es/logs/
-[22]: https://buildkite.com/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs
-[23]: /es/opentelemetry/setup/otlp_ingest/logs/
+[22]: /es/continuous_integration/guides/use_ci_jobs_failure_analysis/
+[23]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+[24]: https://buildkite.com/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs
+[25]: /es/opentelemetry/setup/otlp_ingest/logs/
+[26]: https://buildkite.com/docs/pipelines/configure/managing-log-output
