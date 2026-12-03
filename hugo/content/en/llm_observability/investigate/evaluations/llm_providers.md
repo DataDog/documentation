@@ -21,7 +21,7 @@ further_reading:
 
 | Provider        | Models you can use                                                                                   | Output types                    | Images and audio |
 |-----------------|------------------------------------------------------------------------------------------------------|---------------------------------|------------------|
-| OpenAI          | Models that support the Chat Completions API                                                         | Structured (Keyword Search for audio) | Images, audio |
+| OpenAI          | Models that support the Chat Completions API                                                         | Structured; Keyword Search (for audio) | Images, audio |
 | Azure OpenAI    | Your Azure OpenAI deployments. The model must support structured output.                             | Structured                      | No               |
 | Anthropic       | Claude models                                                                                        | Structured, Keyword Search      | Images           |
 | Amazon Bedrock  | Models enabled in your AWS account, by model name or inference profile ARN                           | Structured, Keyword Search      | No               |
@@ -55,7 +55,7 @@ When you [create an evaluator][7], select an {{< ui >}}Account{{< /ui >}}, then 
 - **Test before you publish**: Models vary in how well they follow instructions and output schemas. Run the evaluator on sample spans with [Test and preview][9] before you enable it.
 - **Use Keyword Search Output as a fallback**: If a model's responses do not match your output schema, switch to Keyword Search Output where supported.
 - **Compare judges in offline experiments**: Run the evaluator in an [offline experiment][10] to compare two judge models on one dataset.
-- **Enable reasoning** to see why the model reached each result, which helps you spot a judge that misreads your rubric.
+- **Enable reasoning**: See why the model reached each result, which helps you spot a judge that misreads your rubric.
 
 ## HIPAA
 
