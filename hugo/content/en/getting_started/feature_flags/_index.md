@@ -138,84 +138,75 @@ await OpenFeature.setProviderAndWait(provider);
 Install `dd-trace` and the OpenFeature server SDK:
 
 {{< code-block lang="bash" >}}
-npm install dd-trace @openfeature/server-sdk
+npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
 {{< /code-block >}}
 
-Enable the provider with environment variables:
+Set the application API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flags provider
-DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+DD_API_KEY=<DATADOG_API_KEY>
+DD_ENV=<YOUR_ENVIRONMENT>
 
 # Optional: Enable flag evaluation metrics
 DD_METRICS_OTEL_ENABLED=true
 {{< /code-block >}}
 
-Or enable the provider in code:
+Initialize the tracer and register the provider:
 
 {{< code-block lang="javascript" >}}
 import { OpenFeature } from '@openfeature/server-sdk'
 import tracer from 'dd-trace';
 
-tracer.init({
-  experimental: {
-    flaggingProvider: {
-      enabled: true,
-    }
-  }
-});
+tracer.init();
 
 // Wait for the provider to initialize before evaluating flags.
 await OpenFeature.setProviderAndWait(tracer.openfeature);
+const client = OpenFeature.getClient();
 {{< /code-block >}}
 
 {{% /tab %}}
 {{% tab "Java" %}}
 
-Add the OpenFeature SDK and Datadog OpenFeature provider dependencies:
+Add the Datadog OpenFeature provider dependency. It includes the OpenFeature SDK:
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
-    // OpenFeature SDK for flag evaluation
-    implementation 'dev.openfeature:sdk:1.20.1'
-
     // Datadog OpenFeature Provider
-    implementation 'com.datadoghq:dd-openfeature:1.63.0'
+    implementation 'com.datadoghq:dd-openfeature:1.69.0'
 }
 {{< /code-block >}}
 
-Enable the provider and start your application with the Java tracer:
+Set the application API key and flag environment. The standalone provider does not require `dd-java-agent`:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flagging provider
-# The EXPERIMENTAL_ prefix is historical; the provider is no longer experimental.
-export DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
-
-java -javaagent:path/to/dd-java-agent.jar -jar your-application.jar
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 {{< /code-block >}}
 
-To emit flag evaluation metrics, add the OpenTelemetry SDK dependencies and configure the OTLP endpoint. See [Set Up Server-Side Flag Evaluation Metrics][9].
+To emit flag evaluation metrics, add the OpenTelemetry SDK dependencies and configure the OTLP endpoint. See [Set Up Server-Side Flag Evaluation Metrics][1].
 
 Register the Datadog OpenFeature provider:
 
 {{< code-block lang="java" >}}
 import dev.openfeature.sdk.OpenFeatureAPI;
 import dev.openfeature.sdk.Client;
-import datadog.trace.api.openfeature.Provider;
+import com.datadog.openfeature.Provider;
 
 OpenFeatureAPI api = OpenFeatureAPI.getInstance();
 api.setProviderAndWait(new Provider());
 Client client = api.getClient("my-app");
 {{< /code-block >}}
 
+[1]: /feature_flags/guide/server_flag_evaluation_metrics/
+
 {{% /tab %}}
 {{% tab "Python" %}}
 
-Enable the provider with environment variables:
+Set the application API key and flag environment with environment variables:
 
 {{< code-block lang="bash" >}}
-# Required: Enable the feature flags provider
-export DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true
+export DD_API_KEY=<DATADOG_API_KEY>
+export DD_ENV=<YOUR_ENVIRONMENT>
 
 # Optional: Enable flag evaluation metrics
 export DD_METRICS_OTEL_ENABLED=true
@@ -224,22 +215,18 @@ export DD_METRICS_OTEL_ENABLED=true
 Install the Datadog Python SDK and OpenFeature SDK:
 
 {{< code-block lang="bash" >}}
-pip install ddtrace openfeature-sdk
+pip install 'ddtrace>=4.17.0' 'openfeature-sdk>=0.10.0'
 {{< /code-block >}}
 
 Register the Datadog OpenFeature provider:
 
 {{< code-block lang="python" >}}
-from ddtrace import tracer
 from openfeature import api
 from ddtrace.openfeature import DataDogProvider
 
-# Initialize the tracer (required for Remote Configuration)
-tracer.configure()
-
 # Create and register the Datadog provider
 provider = DataDogProvider()
-api.set_provider(provider)
+api.set_provider_and_wait(provider)
 
 # Create an OpenFeature client
 client = api.get_client()
@@ -248,13 +235,15 @@ client = api.get_client()
 {{% /tab %}}
 {{< /tabs >}}
 
+If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for server SDKs. To keep or migrate an existing Agent-based setup, see [Server SDK Configuration Sources][12].
+
 #### Credentials at a glance
 
 | Credential | Used by | Where it goes | Sensitive? |
 | --- | --- | --- | --- |
 | Client token | Browser, mobile, and game SDKs | Client application configuration | No — safe to ship in public client code |
 | Application ID | Browser and RUM-backed client SDKs | Client application configuration | No — public identifier |
-| API key | Datadog Agent for server-side Remote Configuration | Agent configuration only | Yes — keep server-side only |
+| API key | Server SDKs, or the Datadog Agent for Agent delivery | Application environment (`DD_API_KEY`), or Agent configuration | Yes — keep server-side only |
 
 Do not put API keys in browser, mobile, or game applications.
 
@@ -411,3 +400,4 @@ For server-side applications, you can also enable flag evaluation metrics to tra
 [9]: /feature_flags/guide/server_flag_evaluation_metrics/
 [10]: /feature_flags/guide/apm_trace_enrichment/
 [11]: /feature_flags/concepts/cloning/
+[12]: /feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
