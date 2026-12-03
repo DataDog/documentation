@@ -63,7 +63,7 @@ Settings for preconfigured monitor rules:
 
 - {{< ui >}}Monitors matching query{{< /ui >}}: Enter a monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with {{< ui >}}Specific monitors{{< /ui >}}.
 - {{< ui >}}Specific monitors{{< /ui >}}: Select individual monitors and, optionally, the exact groups to evaluate for each monitor. Only the selected groups are evaluated, so alerts on other groups don't fail the rule. If you don't select any groups, all groups for that monitor are evaluated. Can't be used with {{< ui >}}Monitors matching query{{< /ui >}}.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated. See [Set the evaluation period based on service traffic][3].
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated. See [Set the evaluation period based on service traffic][3] for more information.
 
 Example `options` object for a preconfigured monitor rule with specific monitor IDs, created through the API:
 

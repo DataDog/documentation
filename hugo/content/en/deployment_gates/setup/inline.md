@@ -62,7 +62,7 @@ Options for inline monitor rules:
 
 - `query`: A monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with `monitor_ids`.
 - `monitor_ids`: A list of specific monitors. Each item contains a monitor `id` (the monitor's numeric ID, as a string) and a `groups` array of exact group names. Only the listed groups are evaluated, so alerts on other groups don't fail the rule. Pass an empty `groups` array to evaluate all groups for that monitor. Can't be used with `query`.
-- `duration`: The period of time (in seconds) for which the selected monitors are evaluated. See [Set the evaluation period based on service traffic][3].
+- `duration`: The period of time (in seconds) for which the selected monitors are evaluated. See [Set the evaluation period based on service traffic][3] for more information.
 
 Example inline monitor rule with a [monitor query][2]:
 
@@ -104,7 +104,7 @@ Options for inline FDD rules:
 
 - `allowed_resources`: A list of APM resources to include in the analysis. Can't be used with `excluded_resources`.
 - `excluded_resources`: A list of APM resources to exclude from the analysis. Can't be used with `allowed_resources`.
-- `duration`: The period of time (in seconds) for which the analysis runs. Low-traffic services need a longer duration to collect enough data. For details, see [Set the evaluation period based on service traffic][2].
+- `duration`: The period of time (in seconds) for which the analysis runs. See [Set the evaluation period based on service traffic][2] for more information.
 
 Example inline FDD rule with excluded resources:
 
