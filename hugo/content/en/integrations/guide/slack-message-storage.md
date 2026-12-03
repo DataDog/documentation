@@ -21,9 +21,7 @@ Slack message storage is not supported in the {{< region-param key="dd_site_name
 
 ## Overview
 
-Slack message storage captures messages and emoji reactions from channels where the Datadog Slack app is present.
-
-If you are a Datadog administrator setting up or managing this feature, start with [Configure Slack message storage](#configure-slack-message-storage) and [Retention and data deletion](#retention-and-data-deletion). If you are a Slack workspace member who received a notification stating that the Datadog app is storing messages from your workspace, see [Why you received a notification](#why-you-received-a-notification) and [Options for individual Slack users](#options-for-individual-slack-users).
+Slack message storage captures messages and emoji reactions from channels and 1:1 direct messages where the Datadog Slack app is a member. Administrators enable storage and configure retention per Datadog organization and Slack workspace in the [Slack integration tile][1].
 
 ## Configure Slack message storage
 
@@ -31,116 +29,101 @@ If you are a Datadog administrator setting up or managing this feature, start wi
 When you enable Slack message storage, you explicitly authorize Datadog to collect, process, and store Slack API data, including messages, reactions, and associated metadata, from Slack channels, private channels, and direct messages with the Datadog app where the Datadog app is present and the required OAuth scopes are granted. This data is used across various Datadog products, and is used by Datadog AI features if, and only if, your organization has AI features enabled. Stored data is retained for the period you select during setup and is accessible only to Datadog organizations connected to your Slack workspace that have enabled this feature. This authorization is made on behalf of your organization and covers all users in the connected Slack workspace whose messages appear in channels where the Datadog app is present. Datadog recommends that administrators notify workspace users that this feature is enabled. For retention configuration, deletion rights, and additional details, see <a href="#retention-and-data-deletion">Retention and data deletion</a>.
 </div>
 
-Message storage is configured per Datadog organization and Slack workspace, and applies across all eligible channels where the Datadog app is a member (not per channel or per product). To enable it, you need the `Integrations Manage` permission, plus **Editor** access if [Granular Access Control][2] restricts the Slack workspace:
+Message storage applies to all eligible channels where the Datadog app is a member (not per channel or per product). Enabling it requires `Integrations Manage` permission, plus **Editor** access if [Granular Access Control][2] restricts the workspace.
 
-1. Go to the [Slack integration tile][1] in Datadog and select the **Channels** tab.
-2. Select the Slack workspace you want to configure.
-3. Under **Store Slack messages in Datadog**, turn on **Store messages and reactions**. If prompted for additional Slack permissions, click **Reauthorize the Slack integration** and approve the required optional bot token scopes (`channels:history`, `groups:history`, and `reactions:read`) in Slack.
-4. Under **Retain Slack messages for**, choose a retention period (default is **30 days**; see [Retention periods](#retention-periods) below).
-5. Review the authorization notice, select how to notify existing workspace members, and confirm to enable storage:
-   - **Send a private message to every member in channels where the Datadog app is present:** Sends a direct message notice to every workspace member who shares an eligible channel with the Datadog app. Direct messages are sent asynchronously, so users in large workspaces may see a delay receiving them.
-   - **Post a message in a single channel:** Posts the storage notice to one unarchived channel that the Datadog app is already a member of. Datadog does not join the channel automatically. **Note:** Users who are not in the channel you select do not receive this initial notification.
-   - **Don't send a notification:** Enables storage without sending an initial workspace announcement. Ongoing channel-join, member-join, and App Home notices still apply.
+1. Go to the [Slack integration tile][1] and select the {{< ui >}}Channels{{< /ui >}} tab.
+2. Select your Slack workspace.
+3. Under {{< ui >}}Store Slack messages in Datadog{{< /ui >}}, turn on {{< ui >}}Store messages and reactions{{< /ui >}}. If prompted, click {{< ui >}}Reauthorize the Slack integration{{< /ui >}} and approve the optional bot token scopes (`channels:history`, `groups:history`, and `reactions:read`) in Slack.
+4. Under {{< ui >}}Retain Slack messages for{{< /ui >}}, choose a retention period ({{< ui >}}30 days{{< /ui >}} by default).
+5. Review the authorization notice, choose how to notify existing workspace members, and confirm:
+
+| Notification option | Behavior |
+| --- | --- |
+| {{< ui >}}Send a private message to every member in channels where the Datadog app is present{{< /ui >}} | Sends a direct message to each workspace member who shares an eligible channel with the Datadog app. Direct messages send asynchronously, so users in large workspaces may see a delay. |
+| {{< ui >}}Post a message in a single channel{{< /ui >}} | Posts the notice to one unarchived channel the Datadog app is already in. Datadog does not join the channel automatically, and users outside that channel do not receive this initial notice. |
+| {{< ui >}}Don't send a notification{{< /ui >}} | Enables storage without an initial announcement. Ongoing channel-join, member-join, and App Home notices still apply. |
 
 ## What Datadog stores
 
-When Slack message storage is enabled for a connected Datadog organization, Datadog captures activity forward-only from that point on.
+Datadog captures activity forward-only after you enable storage, with no historical backfill.
 
 ### Stored data
 
-- **Channels and conversations:** All messages and emoji reactions (not only `@Datadog` mentions) posted in public channels, private channels, and 1:1 direct messages with the Datadog app where the Datadog app is a member, including messages sent by bots.
-- **Message details:** Message text, structured message blocks and legacy attachments, timestamps, thread relationships, and whether a message was edited.
-- **Associated metadata:** Sender Slack user ID, display name, and bot status; channel ID, name, and type (public, private, or direct message); and workspace ID.
-- **Edits and manual deletions:** When a user edits a message in Slack, Datadog updates the stored message text. When a user manually deletes a message in Slack, Datadog deletes the stored message and its associated reactions.
+Datadog stores all messages and emoji reactions (not only `@Datadog` mentions), including bot messages, from public channels, private channels, and 1:1 direct messages with the Datadog app where the app is a member. For each message, Datadog stores the text, structured blocks and legacy attachments, timestamps, thread relationships, edit status, and sender and channel metadata (Slack user ID, display name, bot status, channel ID, name, type, and workspace ID).
+
+When a user edits a message in Slack, Datadog updates the stored text. When a user manually deletes a message in Slack, Datadog deletes the stored message and its reactions.
 
 ### Excluded data
 
-Datadog does **not** store:
+Datadog does not store:
 
-- Messages sent before message storage is enabled or before the Datadog app joins a channel (no historical backfill).
-- Messages or reactions from **private incident channels** created by Datadog Incident Management. (Public incident channels are stored.)
-- Messages or reactions from **Slack Connect** (externally shared) channels. (Internal channels shared across workspaces within the same Slack Enterprise Grid organization are stored.)
+- Messages sent before storage is enabled or before the Datadog app joins a channel.
+- Private incident channels created by Datadog Incident Management (public incident channels are stored).
+- Slack Connect (externally shared) channels (internal channels shared across workspaces in the same Slack Enterprise Grid organization are stored).
 - Person-to-person direct messages and group direct messages.
 - Uploaded files and images.
 
 ## How stored messages are used
 
-Stored messages and reactions provide context across various Datadog products, such as displaying conversation context in Datadog or supporting operational workflows.
-
-Datadog AI features use stored Slack messages if, and only if, your Datadog organization has AI features enabled. Datadog does not use stored Slack messages to train generalized AI models or to benefit other Datadog customers.
+Stored messages and reactions provide conversation context across various Datadog products and workflows. Datadog AI features use stored Slack messages if, and only if, your organization has AI features enabled. Datadog does not use stored Slack messages to train generalized AI models or to benefit other Datadog customers.
 
 ## Security, redaction, and access controls
 
-- **Sensitive data redaction:** Before saving incoming messages, Datadog scans message text with regex-based [Sensitive Data Scanner][4] rules and replaces matched secrets, financial identifiers, and sensitive personal data with `[REDACTED]`. To keep conversations readable and attributable, Datadog does **not** redact human names, email addresses, URLs, IP addresses, or MAC addresses.
-- **Organization isolation:** Stored data is accessible only to Datadog organizations connected to your Slack workspace that have enabled Slack message storage.
-- **Private channel permissions:** When Datadog surfaces private channel messages to a user in the Datadog UI, Datadog verifies that the user is a member of that private channel in Slack.
+Before saving incoming messages, Datadog scans message text with regex-based [Sensitive Data Scanner][4] rules and replaces matched secrets, financial identifiers, and sensitive personal data with `[REDACTED]`. To keep conversations readable, Datadog does not redact human names, email addresses, URLs, IP addresses, or MAC addresses.
+
+Stored data is accessible only to connected Datadog organizations that have enabled Slack message storage. When surfacing private channel messages in the Datadog UI, Datadog verifies that the viewing user is a member of that private channel in Slack.
 
 ## Why you received a notification
 
-Your organization's administrator enabled Slack message storage for a Datadog organization connected to your Slack workspace.
+Your organization's administrator enabled Slack message storage for a Datadog organization connected to your Slack workspace. While storage is active, Datadog posts informational notices in Slack:
 
-To keep workspace members informed, Datadog sends notices in Slack when storage is active:
+- In a channel when the Datadog app joins it.
+- As an ephemeral message visible only to you when you join a channel with the Datadog app.
+- As a banner in the Datadog App Home under any connected Datadog organization with storage enabled.
+- Optionally, in an announcement channel or direct message when an administrator enables storage.
 
-- **When the Datadog app joins a channel:** Datadog posts a message in the channel.
-- **When you join a channel that includes the Datadog app:** Datadog sends you an ephemeral message visible only to you.
-- **In the Slack App Home:** The Datadog app displays a notice banner under any connected Datadog organization with message storage enabled.
-- **When an administrator enables storage:** The administrator can optionally notify existing workspace members through a single announcement channel or direct messages.
+### Options for Slack users
 
-No action is required on your part. The notice is informational so you know messages sent in channels containing the Datadog app may be stored.
-
-## Options for individual Slack users
-
-- **Stop storage for a channel:** Remove the Datadog app from the channel in Slack. Messages sent after the app is removed are not stored.
-- **Check workspace status:** Any Datadog user with `Integrations Read` permission can view whether message storage is enabled and see the configured retention period in the [Slack integration tile][1].
-- **Request deletion of your stored messages:** Contact your Datadog administrator to request deletion of all your stored Slack messages and reactions in Datadog.
+- Remove the Datadog app from a channel in Slack to stop storing future messages from that channel.
+- View whether storage is enabled and check the retention period in the [Slack integration tile][1] (requires `Integrations Read` permission).
+- Contact your Datadog administrator to request deletion of your stored Slack messages and reactions in Datadog.
 
 ## Retention and data deletion
 
 ### Retention periods
 
-Administrators can configure retention per Datadog organization and Slack workspace on the [Slack integration tile][1]:
+Administrators set retention per Datadog organization and Slack workspace in the [Slack integration tile][1]: {{< ui >}}30 days{{< /ui >}} (default), {{< ui >}}90 days{{< /ui >}}, {{< ui >}}1 year{{< /ui >}}, or {{< ui >}}Indefinite{{< /ui >}} (retained until storage is disabled, the workspace is removed, or the Datadog organization is deleted).
 
-- **30 days** (default)
-- **90 days**
-- **1 year**
-- **Indefinite** (retained until storage is disabled, the workspace is removed, or the Datadog organization is deleted)
+Retention is independent of Slack's workspace retention settings and is managed separately by each connected Datadog organization. After a message passes its retention period, Datadog queues it for deletion and removes it automatically, typically within 24 hours.
 
-Keep the following retention behaviors in mind:
-
-- **Independent of Slack retention policies:** Datadog does not mirror your Slack workspace's retention settings and retains stored messages according to the period selected in Datadog.
-- **Expiration timing:** After a message passes its configured retention period, it is queued for deletion and removed automatically, typically within 24 hours.
-- **Changing the retention period:** Updating the retention period applies to newly stored messages and reactions going forward. Messages stored before the change keep the retention period that was active when they were ingested.
-- **Other Datadog products:** This retention setting applies only to Slack message storage. Separate Datadog products (such as Incident Management timeline syncing) follow their own retention policies.
-- **Multiple Datadog organizations connected to one workspace:** Each connected Datadog organization that enables message storage manages its own retention period independently.
+Updating the retention period applies to newly stored messages going forward; previously stored messages keep the retention period active when they were ingested. Separate Datadog features (such as Incident Management timeline syncing) follow their own retention policies.
 
 ### Disable message storage
 
-1. Go to the [Slack integration tile][1] and select the **Channels** tab.
+1. Go to the [Slack integration tile][1] and select the {{< ui >}}Channels{{< /ui >}} tab.
 2. Select the Slack workspace.
-3. Turn off **Store messages and reactions** and confirm.
+3. Turn off {{< ui >}}Store messages and reactions{{< /ui >}} and confirm.
 
-Disabling message storage stops new message ingestion for your Datadog organization and permanently removes your organization's access to previously stored messages and reactions. If no other connected Datadog organization has access to those messages, Datadog permanently deletes them.
+Disabling storage stops new ingestion and permanently removes your Datadog organization's access to previously stored messages and reactions. If no other connected Datadog organization has access to those messages, Datadog deletes them permanently.
 
 ### Delete Slack user data
 
 Administrators can permanently delete all stored messages and reactions authored by a specific Slack user:
 
-1. Go to the [Slack integration tile][1] and select the **Channels** tab.
+1. Go to the [Slack integration tile][1] and select the {{< ui >}}Channels{{< /ui >}} tab.
 2. Select the Slack workspace.
-3. Open the workspace overflow menu and select **Delete Slack user data**.
-4. Select the Slack user and confirm the deletion.
+3. Open the workspace overflow menu and select {{< ui >}}Delete Slack user data{{< /ui >}}.
+4. Select the Slack user and confirm.
 
-This action is permanent, is recorded in [Datadog Audit Trail][5], and deletes every stored message and reaction authored by that user in the workspace across **all Datadog organizations in the current Datadog site** connected to that workspace. Messages, replies, or reactions authored by other users are not affected. Deleting a user's previously stored data does not stop Datadog from storing that user's future messages and reactions in channels where the Datadog app is present.
+Deletion is permanent, is recorded in [Datadog Audit Trail][5], and removes every stored message and reaction authored by that user across all Datadog organizations connected to the workspace in the current Datadog site. Messages, replies, and reactions from other users are unaffected. Deleting previously stored data does not stop Datadog from storing that user's future messages and reactions in channels where the Datadog app is present.
 
 <div class="alert alert-warning">
-Deleting Slack user data removes data only in the Datadog site (for example, US1 or EU1) where you submit the request. If the Slack workspace is also connected to Datadog organizations in other Datadog sites, submit this request in each of those sites.
+Deleting Slack user data removes data only in the Datadog site (for example, US1 or EU1) where you submit the request. If the Slack workspace is connected to Datadog organizations in other sites, submit the request in each site.
 </div>
 
 ### Workspace removal, app uninstall, and organization deletion
 
-- **Organization deletion:** When a Datadog organization is deleted, Datadog disables its Slack message storage consent and deletes its visibility and unshared stored messages.
-- **Workspace removal or app uninstall:** Removing a connected Slack workspace from Datadog or uninstalling the Datadog Slack app stops new message ingestion from that workspace.
-- **Other deletion requests:** For deletion requests outside self-service controls (for example, deleting stored messages for a specific channel), contact [Datadog Support][3].
+Deleting a Datadog organization disables its Slack message storage consent and deletes its visibility and any unshared stored messages. Removing a workspace or uninstalling the Datadog Slack app stops new ingestion. For deletion requests outside self-service controls (such as deleting stored messages for a specific channel), contact [Datadog Support][3].
 
 ## Further reading
 
