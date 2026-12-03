@@ -347,7 +347,6 @@ This mode requires private location worker image version `1.75.0` or later and H
     helm install <RELEASE_NAME> datadog/synthetics-private-location \
       --namespace <NAMESPACE> \
       --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json \
-      --set image.tag=1.75.0 \
       --set multiContainer.enabled=true \
       --set multiContainer.browserPool.adminTokenSecret.name=pl-browser-pool \
       --set 'multiContainer.networkPolicy.dns.to[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=kube-system' \
@@ -368,7 +367,7 @@ The worker cannot apply its `iptables` firewall in multi-container mode. Instead
 How the policy evaluates traffic:
 
 - DNS goes to `dns.to` on `dns.ports` (default: port `53` UDP and TCP).
-- All other traffic is allowed except blocked ranges: `defaultBlockedIPRanges` when `enableDefaultBlockedIpRanges` is `true`, plus `blockedIPRanges`. When `allowCriticalInfraRequests` is `false` (default in chart `1.3.0` and later), `multiContainer.networkPolicy.criticalInfraIPRanges` is also blocked.
+- All other traffic is allowed except blocked ranges: `defaultBlockedIPRanges` when `enableDefaultBlockedIpRanges` is `true`, plus `blockedIPRanges`. When `allowCriticalInfraRequests` is `false` (default in chart `1.2.0` and later), the policy also blocks the CIDRs you add to `multiContainer.networkPolicy.criticalInfraIPRanges` (empty by default).
 - On Kubernetes `1.25` and later, DNS ports reach only `dns.to`, and the CNI must support NetworkPolicy `endPort`. ICMP (ping and traceroute) and DNS tests to resolvers outside `dns.to` or `allowedIPRanges` do not work. On older Kubernetes versions, DNS to other resolvers is not blocked.
 - `allowedIPRanges` defines exceptions inside blocked ranges on all ports.
 - `additionalEgress` adds raw NetworkPolicy egress rules, such as opening an exception on one port.
@@ -440,7 +439,6 @@ Set `multiContainer.podSecurity.securityContextConstraints.create=true` to creat
 ```shell
 helm install <RELEASE_NAME> datadog/synthetics-private-location \
   --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json \
-  --set image.tag=1.75.0 \
   --set multiContainer.browserPool.adminTokenSecret.name=pl-browser-pool \
   --set 'multiContainer.networkPolicy.dns.to[0].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name=openshift-dns' \
   --set 'multiContainer.networkPolicy.dns.to[0].podSelector.matchLabels.dns\.operator\.openshift\.io/daemonset-dns=default' \
