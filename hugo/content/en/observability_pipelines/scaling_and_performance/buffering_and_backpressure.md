@@ -70,7 +70,7 @@ This table compares the differences between the memory and disk buffer.
 | Data loss due to an unexpected restart or crash          | All buffered data is lost | Buffered data is retained, except for events written in the last 500 ms that were not yet flushed to disk |
 | Data loss on graceful shutdown                           | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained before the [shutdown time limit](#graceful-shutdown-and-draining) expires may be lost. | The Worker attempts to drain buffered events to the destination before exiting. Events that are not drained remain on disk and are sent after the Worker restarts. |
 
-**Note**: On Kubernetes, disk buffer data persists a Worker restart or crash only if the persistent volume is retained. See [Configure Durable Disk Buffers on Kubernetes][4] for more information.
+**Note**: On Kubernetes, disk buffer data persists through a Worker restart or crash only if the persistent volume is retained. See [Configure Durable Disk Buffers on Kubernetes][4] for more information.
 
 ### Graceful shutdown and draining
 
