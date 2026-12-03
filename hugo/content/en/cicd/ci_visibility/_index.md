@@ -6,6 +6,7 @@ aliases:
   - /continuous_integration/explore_pipelines/
   - /continuous_integration/setup_pipelines/
   - /continuous_integration/
+  - /continuous_integration/pipelines/
 further_reading:
   - link: "/account_management/billing/ci_visibility"
     tag: "Documentation"
@@ -55,7 +56,7 @@ further_reading:
 cascade:
     algolia:
         rank: 70
-        tags: ['ci/cd', 'continuous integration']
+        tags: ['ci/cd', 'continuous integration', 'ci pipeline', 'ci pipelines', 'supported features']
 ---
 
 {{< callout url=# btn_hidden="true" header="CI Visibility is part of CI/CD Optimization">}}CI/CD Optimization combines CI Visibility and Test Optimization into one unified interface. This page covers CI Visibility; for features shared with Test Optimization, see [CI/CD Optimization][1].
