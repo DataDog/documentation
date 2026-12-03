@@ -45477,6 +45477,10 @@ components:
           description: Rule name.
           example: APM faulty deployment detection
           type: string
+        primary_tag:
+          description: Primary tag used to scope the rule evaluation. Omitted when unset.
+          example: region:us-east-1
+          type: string
         reason:
           description: Reason for the rule result.
           example: A faulty resource was detected.
@@ -45603,6 +45607,19 @@ components:
           $ref: "#/components/schemas/DeploymentGateEvaluationListMeta"
       required: [data, meta]
       type: object
+    DeploymentGateRuleFailureEvidence:
+      description: Supporting evidence item for a deployment gate rule failure.
+      properties:
+        category:
+          description: Category of the finding, such as `error_rate`.
+          example: error_rate
+          type: string
+        finding:
+          description: Human-readable explanation of what the analysis found.
+          example: Error rate increased from 0.1% to 4.2% after deployment.
+          type: string
+      required: [category, finding]
+      type: object
     DeploymentGateRuleFailureMonitor:
       description: Failed monitor reference.
       properties:
@@ -45636,6 +45653,15 @@ components:
     DeploymentGateRuleFailures:
       description: Rule failure details.
       properties:
+        evidence:
+          description: Supporting evidence items for a Bits Deployment Analysis rule failure.
+          items:
+            $ref: "#/components/schemas/DeploymentGateRuleFailureEvidence"
+          type: array
+        evidence_truncated:
+          description: Whether `evidence` or `relevant_signals` were truncated to stay within response size limits.
+          example: false
+          type: boolean
         faulty_apm_resources:
           description: Names of faulty APM resources.
           example:
@@ -45650,6 +45676,13 @@ components:
         narratives:
           items:
             $ref: "#/components/schemas/DeploymentGateRuleFailureNarrative"
+          type: array
+        relevant_signals:
+          description: Summaries of the signals that Bits Deployment Analysis found relevant to the rule evaluation.
+          example:
+            - High 5xx error rate on POST /checkout
+          items:
+            type: string
           type: array
       required: [monitors, faulty_apm_resources, narratives]
       type: object
@@ -46003,6 +46036,11 @@ components:
           description: Whether this rule was evaluated in dry-run mode.
           example: false
           type: boolean
+        evidence:
+          description: Supporting evidence items for a Bits Deployment Analysis rule failure.
+          items:
+            $ref: "#/components/schemas/DeploymentGateRuleFailureEvidence"
+          type: array
         name:
           description: The name of the rule.
           example: "Check service monitors"
@@ -46011,6 +46049,13 @@ components:
           description: The reason for the rule result, if applicable.
           example: "One or more monitors in ALERT state"
           type: string
+        relevant_signals:
+          description: Summaries of the signals that Bits Deployment Analysis found relevant to the rule evaluation.
+          example:
+            - "High 5xx error rate on POST /checkout"
+          items:
+            type: string
+          type: array
         status:
           $ref: "#/components/schemas/DeploymentGatesEvaluationResultResponseAttributesGateStatus"
       type: object
