@@ -230,7 +230,7 @@ The following buttons are available in the action tray. Incident types are initi
 |--------------------------------------|---------------------------------------------------------------------------|:---:|:---:|:---:|
 | ⚙️ **Edit Incident**                | Update status, severity, impact, and all other attributes                 | {{< X >}} | {{< X >}} |   |
 | 🧑‍🚒 **Edit Responders**             | Assign roles and add teammates to the incident                            | {{< X >}} |   |   |
-| 🔍 **View All Actions**             | Open the full list of available Slack actions for this incident           | {{< X >}} | {{< X >}} | {{< X >}} |
+| 🔍 **View All Actions**             | Open the full list of available Slack actions for the incident            | {{< X >}} | {{< X >}} | {{< X >}} |
 | 🏠 **View Web App**                 | Open the incident in Datadog Incident Management                          | {{< X >}} | {{< X >}} | {{< X >}} |
 | ☎️ **Page On-Call**                 | Page a team about the ongoing incident using your preferred service       | {{< X >}} |   |   |
 | 🔔 **Notify**                       | Notify stakeholders about an incident through email, push, or services    |   | {{< X >}} | {{< X >}} |
