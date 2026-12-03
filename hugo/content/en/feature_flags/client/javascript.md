@@ -513,6 +513,14 @@ For setup, configuration formats, and optional tracking, see [Browser Rules-Base
 
 To browse your organization's flags and override them locally while you develop, compose the `DatadogDevtools` wrapper into your provider stack and use the **Feature Flags** tab in the [Datadog Browser SDK developer extension][3].
 
+## Limit the age of stale flags
+
+`maxStaleAge` limits how long the SDK serves flags from its local cache when it cannot get a new response. It is not a response signing option, and it applies in all response signing modes. By default, there is no limit.
+
+If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives. Set it if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][14].
+
+<!-- MAXSTALEAGE-API: JavaScript option name, type, units, and sample pending the SDK PR. -->
+
 ## Verify flag responses with response signing
 
 {{< callout url="https://www.datadoghq.com/support/" btn_hidden="true" header="Response signing is in Preview" >}}
@@ -545,9 +553,6 @@ const provider = new DatadogProvider({
 `expireVerifiedFlags`
 : `false` (default) or `true`. Applies to `'required'` mode only. If `true`, the provider returns default values immediately when the signature of the last verified response expires. See [Signature expiry](#signature-expiry).
 
-`maxStaleAge`
-: A time in milliseconds. Applies to `'required'` mode only. The longest time that the provider serves the last verified flags in the `STALE` state after the signature expires. The default is `28800000` (8 hours). A value that is not a finite number of at least 0 causes an error when you create the provider.
-
 On a site other than `datad0g.com`, including the default site:
 
 - `'observe'` has no effect. The SDK logs one warning, sends the ordinary request without signing headers, and does not verify flags.
@@ -561,7 +566,7 @@ Response signing does not support `flaggingProxy` or a custom flag endpoint. The
 
 In `'required'` mode, initialization waits for a verified response. The provider has no default initialization timeout, so a slow response delays the provider for as long as the request takes.
 
-#### Cross-origin headers
+### Cross-origin headers
 
 The browser reads only the response headers that the server exposes with CORS. The Datadog flag endpoint sends the necessary CORS headers. A cross-origin request with response signing needs these headers:
 
@@ -570,7 +575,7 @@ The browser reads only the response headers that the server exposes with CORS. T
 
 If a header is not exposed, the SDK cannot read it. The response then fails with `missing-proof` or `invalid-proof`.
 
-#### Serve the verifier files with the CDN bundle
+### Serve the verifier files with the CDN bundle
 
 In `'observe'` and `'required'` modes, the SDK loads the verifier code as a separate script file. If you install the SDK from npm, your bundler includes this file. If you use the CDN bundle, do these steps:
 
@@ -596,33 +601,32 @@ At runtime, `DatadogProvider.responseSigningVersion` returns `1` in SDK versions
 
 In `'required'` mode, the provider rejects a response that fails verification. It does not retry the request without signing.
 
-- The provider emits a `PROVIDER_ERROR` event. The event message has the format `Flag response signing failed (<code>): <what failed>. <fix hint>.`, where `<code>` is a [reason code][11].
+- When a signing failure makes initialization or a context change fail, the OpenFeature SDK emits one `PROVIDER_ERROR` event. The event message contains the verification failure message, `Flag response signing failed (<code>): <what failed>. <fix hint>.`, where `<code>` is a [reason code][11]. OpenFeature can add a prefix to the message. This event has no error code, so do not filter signing failures on `errorCode`.
 - If no verified assignments are available for the evaluation context, evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the same message.
+- If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `STALE` state, not the `ERROR` state.
 - If the verifier code does not load, the provider sends no flag request and reports the reason `verifier-unavailable`. See [Serve the verifier files with the CDN bundle](#serve-the-verifier-files-with-the-cdn-bundle).
 - The provider keeps verified assignments in memory only. It does not use the persistent cache or `initialFlagsConfiguration` in this mode. After a page reload, evaluations return default values until the first verified response arrives.
-- Verification uses the device clock. The SDK rejects a signature if its issue time is more than 30 seconds after the device time. It also rejects a signature if its expiry time is at or before the device time. A device clock that is set back cannot make an expired signature valid again.
+- Verification uses the device clock, raised to at least a floor in the SDK release and a stored high-water mark from earlier verified responses. The SDK rejects a signature if its issue time is more than 30 seconds after that time, or if its expiry time is at or before that time. After verification, the SDK treats the signature as expired if the device clock reads more than 30 seconds earlier than the device time at verification. See [Device clock][13].
 
 Error messages do not contain the client token, the evaluation context, the response, or certificate data.
 
-In `'observe'` mode, verification failures do not emit provider errors or change evaluation reasons. The SDK logs one warning for each reason code, with "Flags are not verified." at the end.
+In `'observe'` mode, verification failures do not emit provider errors or change evaluation reasons. When verification fails, the SDK writes a warning to the browser console the first time it sees each reason code. The warning ends with `Flags are not verified.` On an unsupported site, the SDK writes one different warning.
 
 ### Signature expiry
 
-Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `'required'` mode, `expireVerifiedFlags` and `maxStaleAge` set what the provider does when the signature of the last verified response expires:
+Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `'required'` mode, `expireVerifiedFlags` sets what the provider does when the signature of the last verified response expires:
 
-- `expireVerifiedFlags: false` (default): The provider continues to serve the last verified flags for at most `maxStaleAge`. Its status changes from `READY` to `STALE`, and it emits one `PROVIDER_STALE` event. At the end of `maxStaleAge`, its status changes to `ERROR`, it emits one `PROVIDER_ERROR` event, and evaluations return default values. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
-- `expireVerifiedFlags: true`: The provider stops serving the verified flags at the expiry time. Its status changes to `ERROR`, it emits one `PROVIDER_ERROR` event, and evaluations return default values with reason `ERROR`. This is the same as a `maxStaleAge` of 0.
+- `expireVerifiedFlags: false` (default): The provider continues to serve the last verified flags. Its status changes from `READY` to `STALE`, and it emits one `PROVIDER_STALE` event. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
+- `expireVerifiedFlags: true`: The provider stops serving the verified flags at the expiry time. Its status changes to `ERROR`, it emits one `PROVIDER_ERROR` event with error code `GENERAL`, and evaluations return default values with reason `ERROR`.
 
-In both settings, a new verified response changes the status to `READY` and emits `PROVIDER_READY`. The provider detects expiry with a timer at the expiry time and with a check at each flag evaluation. The provider measures the stale time with `performance.now()`, so a change to the device clock cannot make it longer.
+In both settings, a new verified response changes the status to `READY` and emits `PROVIDER_READY`. The provider detects expiry with a timer at the expiry time and with a check at each flag evaluation.
 
 {{< code-block lang="javascript" >}}
 // Return default values when the signature expires.
 experimentalResponseSigning: { mode: 'required', expireVerifiedFlags: true }
-// Or: serve the verified flags as STALE for at most 1 hour after the signature expires.
-experimentalResponseSigning: { mode: 'required', maxStaleAge: 60 * 60 * 1000 }
 {{< /code-block >}}
 
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values for at most <code>maxStaleAge</code>. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags: true</code>.</div>
+<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags: true</code>, or limit the age of stale flags with <code>maxStaleAge</code>. See <a href="#limit-the-age-of-stale-flags">Limit the age of stale flags</a>.</div>
 
 #### Fetch again before expiry
 
@@ -698,3 +702,7 @@ The Web SDK flag shape requires `variants`, `defaultVariant`, and `disabled`. Om
 [11]: /feature_flags/guide/prevent_response_tampering/#verification-failures
 
 [12]: /feature_flags/guide/prevent_response_tampering/#limits-of-response-signing
+
+[13]: /feature_flags/guide/prevent_response_tampering/#device-clock
+
+[14]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags

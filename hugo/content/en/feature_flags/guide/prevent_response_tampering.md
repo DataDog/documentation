@@ -65,7 +65,7 @@ The following table lists the threats to flag assignment responses and the prote
 | Replayed response | An attacker stores a valid response and returns it later. | Yes | The signature covers the nonce of the current request and an expiry time of at most 5 minutes. |
 | Response for a different request | An attacker returns a valid response for a different user, client token, or URL. | Yes | The signature covers the request method, host, path, query, a digest of the request body, the client token, and each allowed request header that the SDK sends. See [Covered components](#covered-components). |
 | Changed response header | A proxy adds or removes the `DD-Flag-Selection-Ignored` header. | Yes | The signature covers the response status, `content-type`, and `DD-Flag-Selection-Ignored` when Datadog sends it. The SDK uses `DD-Flag-Selection-Ignored` only when the signature covers it. |
-| Blocked refresh | An attacker blocks new responses so that the application keeps old flag values. | Partly | The attacker cannot change the values. By default, the SDK serves the last verified flags in a stale state for at most 8 hours (`maxStaleAge`). To use default values immediately, enable the `expireVerifiedFlags` option. See [Signature expiry](#signature-expiry). |
+| Blocked refresh | An attacker blocks new responses so that the application keeps old flag values. | Partly | The attacker cannot change the values. By default, after the signature expires, the SDK serves the last verified flags in a stale state. To use default values when the signature expires, enable the `expireVerifiedFlags` option. To limit how long the SDK serves old flags in all modes, set `maxStaleAge`. See [Signature expiry](#signature-expiry) and [Limit the age of stale flags](#limit-the-age-of-stale-flags). |
 | Removed signature | An attacker removes the signature headers so that the SDK accepts an unsigned response. | Yes | In `required` mode, the SDK rejects a response that has no signature. It does not retry without signing. |
 | Misused certificate | An attacker uses a TLS or code-signing certificate from the same hierarchy to sign responses. | Yes | The leaf certificate must contain a Datadog-specific extended key usage for flag responses. |
 | Eavesdropping | A network observer reads flag values. | Not by signing | TLS encrypts the traffic. Signing does not encrypt. |
@@ -144,7 +144,7 @@ When Datadog does not sign a response, it can send the `x-datadog-feature-flags-
 
 ### Certificate rotation
 
-Leaf certificates are short-lived. Each leaf certificate is valid for at most 120 hours. Datadog issues new leaf certificates and rotates them automatically every day.
+Leaf certificates are short-lived. Each leaf certificate is valid for at most 72 hours. The SDK rejects a leaf certificate with a validity period longer than 72 hours and 5 minutes. Datadog issues new leaf certificates and rotates them automatically before they expire.
 
 Each response carries its own leaf certificate and intermediate chain. The SDK pins only the root. It does not pin or store leaf or intermediate certificates. As a result:
 
@@ -176,14 +176,11 @@ Each SDK has three modes. The default mode is `off`.
 
 Use `observe` to test signing in your application before you enforce it with `required`. In `required` mode, the SDK never sends an unsigned request and never accepts unverified flags.
 
-### Expiry options
+### Expiry option
 
-Each SDK also has two options that apply to `required` mode only:
+Each SDK also has the `expireVerifiedFlags` option. It applies to `required` mode only. If it is `true`, the SDK returns default values immediately when the signature of the last verified response expires. The default is `false`. See [Signature expiry](#signature-expiry).
 
-- `expireVerifiedFlags`: Return default values immediately when the signature of the last verified response expires. The default is `false`.
-- `maxStaleAge`: The longest time that the SDK serves the last verified flags in a stale state after the signature expires. The default is 8 hours. In the browser and Android SDKs, the value is in milliseconds. In the iOS SDK, the value is a `TimeInterval` in seconds.
-
-See [Signature expiry](#signature-expiry).
+`maxStaleAge` is not a response signing option. It is an optional setting of the local flags cache, and it applies in all modes. See [Limit the age of stale flags](#limit-the-age-of-stale-flags).
 
 ### Proxies and custom endpoints
 
@@ -193,7 +190,7 @@ If you do not enable response signing, nothing changes. The SDK sends the same r
 
 ## Verification failures
 
-In `required` mode, the SDK rejects a response if any check fails. In `observe` mode, the SDK reports the same failures but accepts the response. The SDK reports each failure with a reason code. All three SDKs use the same reason codes. Only the browser SDK reports `verifier-unavailable`.
+In `required` mode, the SDK rejects a response if any check fails. In `observe` mode, the SDK reports the same verification failures but accepts the response. The SDK reports each verification failure with a reason code. A redirect is different: when response signing is on, a redirected request fails in both modes, as a request failure without a reason code. All three SDKs use the same reason codes. Only the browser SDK reports `verifier-unavailable`.
 
 | Reason code | Meaning | What to check |
 | --- | --- | --- |
@@ -201,16 +198,16 @@ In `required` mode, the SDK rejects a response if any check fails. In `observe` 
 | `invalid-proof` | The signature headers are present but not valid. | A proxy or CDN changed the response headers. |
 | `invalid-certificate` | The certificate chain does not lead to the pinned Datadog root, or a certificate rule fails. For example, the leaf has no Datadog Feature Flags EKU. | The response did not come from Datadog, or the network intercepts TLS. Contact Datadog Support. |
 | `invalid-signature` | The signature does not match the request and the response. | The response body, or a covered request header or response header, changed in transit. |
-| `expired-proof` | The signature or a certificate is expired, or the signature issue time is more than 30 seconds after the device time. | Check the device clock. |
+| `expired-proof` | A signature time check failed. For example, the signature is expired, its issue time is more than 30 seconds after the check time, its window ends at or before its issue time or is longer than 5 minutes, or a certificate does not cover the check time or the signature window. See [Device clock](#device-clock). | Check the device clock. If the clock is correct, contact Datadog Support. |
 | `response-too-large` | The response body is larger than the size limit for signed responses. | Contact Datadog Support. |
 | `unsupported-request` | The SDK cannot sign this request. | Use the default flags endpoint and request options. |
 | `unavailable-crypto` | The platform cryptography API is not available. | Browser: use a secure (HTTPS) context. Mobile: use a supported OS version. |
-| `missing-anchor` | The SDK has no trusted root for this endpoint. | Use the staging flag endpoint without a flag proxy. |
+| `missing-anchor` | The SDK has no trusted root for this endpoint. In the browser, in `required` mode, the provider constructor throws, and no `PROVIDER_ERROR` event is emitted. | Use the staging flag endpoint without a flag proxy. In the browser, remove the `flaggingProxy` setting. |
 | `unsupported-site` | Response signing is not available on this Datadog site. | Response signing supports only the staging flag endpoint in Preview. |
-| `revoked-certificate` | Reserved for leaf certificate revocation. Datadog does not send revocation data yet. | Contact Datadog Support. |
+| `revoked-certificate` | Draft check. The leaf certificate starts before a minimum start time that an earlier verified response set for this pinned root. Datadog does not send this minimum start time yet. In the browser, the message is `Response signing: revoked-certificate`. | Contact Datadog Support. |
 | `verifier-unavailable` | Browser only. The SDK could not load its verifier code. | With the CDN bundle, serve the `chunks/` directory and let the page load scripts from it. See [JavaScript client setup][3]. |
 
-The SDKs log each failure once for each reason code, in this format:
+The SDKs log each failure once for each reason code, in this format (except `revoked-certificate` in the browser):
 
 ```text
 Flag response signing failed (<code>): <what failed>. <fix hint>.
@@ -225,8 +222,9 @@ In `required` mode, the SDK keeps verified flag assignments in memory only. It d
 - Before the first verified response, and after an app restart or page reload, flag evaluations return the default value that your code supplies.
 - After a change to the evaluation context, evaluations return default values until a verified response for the new context arrives.
 - In these cases, the evaluation details report an error, and the provider reports an error state. A new verified response restores the ready state.
+- When a refresh fails, also because of a verification failure, and the SDK has usable verified flags for the same evaluation context, the SDK continues to serve them. The provider reports a stale state, not an error state. If `expireVerifiedFlags` is `true`, this fallback stops when the signature of those flags expires. To detect verification failures, monitor the stale state and the logs, not only the error state.
 
-In `required` mode, the SDK fails closed: when it cannot verify a response, it uses your default values, not unverified data. Choose default values that are safe for your application.
+In `required` mode, the SDK fails closed: when it cannot verify a response, it does not use unverified data. It serves verified flags for the same context when it has them, and your default values in all other cases. Choose default values that are safe for your application.
 
 ### Device clock
 
@@ -237,18 +235,20 @@ The device owner can set the device clock back. To limit this, the SDK never use
 - A build floor: a fixed time in each SDK release, at or before the release date.
 - A high-water mark: the latest issue time of a verified response, stored for each pinned root.
 
-A device clock that is set back cannot make an expired signature or an expired certificate valid again. In `required` mode, the SDK stores only this response signing state, such as the high-water mark. This state contains no flag data.
+A device clock that is set back cannot make an expired signature or an expired certificate valid again. The SDK also records the device time at verification. If the device clock later reads more than 30 seconds earlier than that time, the SDK treats the signature as expired.
+
+For these checks, the SDK stores small response signing values on the device for each pinned root, such as the high-water mark. These values contain no flag data, and they can stay after an app restart. iOS stores them in the Keychain, Android in SharedPreferences, and the browser in `localStorage`.
 
 ### Signature expiry
 
-Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `required` mode, the `expireVerifiedFlags` and `maxStaleAge` options set what the SDK does when the signature of the last verified response expires:
+Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `required` mode, the `expireVerifiedFlags` option sets what the SDK does when the signature of the last verified response expires:
 
-- `expireVerifiedFlags` is `false` (default): The SDK continues to serve the last verified flags for at most `maxStaleAge` (default 8 hours). The provider reports a stale state (`PROVIDER_STALE` in OpenFeature). At the end of `maxStaleAge`, the provider reports an error state, and evaluations return default values. The SDK does not fetch again by itself.
-- `expireVerifiedFlags` is `true`: The SDK stops serving the verified flags at the expiry time. The provider reports an error state, and evaluations return default values. This is the same as a `maxStaleAge` of 0.
+- `expireVerifiedFlags` is `false` (default): The SDK continues to serve the last verified flags. The provider reports a stale state (`PROVIDER_STALE` in OpenFeature). The SDK does not fetch again by itself. If you set `maxStaleAge`, the SDK stops serving the flags when they are older than `maxStaleAge`. See [Limit the age of stale flags](#limit-the-age-of-stale-flags).
+- `expireVerifiedFlags` is `true`: The SDK stops serving the verified flags at the expiry time. The provider reports an error state, and evaluations return default values.
 
-In both settings, a new verified response restores the ready state. The SDK detects expiry with a timer at the expiry time and with a check at each flag read. The SDK measures the stale time on a monotonic clock, so a change to the device clock cannot make it longer.
+In both settings, a new verified response restores the ready state. The SDK detects expiry with a timer at the expiry time and with a check at each flag read.
 
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values for at most <code>maxStaleAge</code>. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags</code> to <code>true</code>, or set a lower <code>maxStaleAge</code>.</div>
+<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags</code> to <code>true</code>, or set <code>maxStaleAge</code>.</div>
 
 ### Fetch again before expiry
 
@@ -258,7 +258,7 @@ No SDK fetches flag assignments again when a signature expires. With the default
 | --- | --- |
 | Browser | `OpenFeature.setContext()` |
 | iOS | `FlagsClient.setEvaluationContext` |
-| Android | `FlagsClient.setEvaluationContext` |
+| Android | `FlagsClient.setEvaluationContext`, also in an OpenFeature application. `OpenFeatureAPI.setEvaluationContext` with an unchanged context does not start a fetch. |
 
 Each call starts a new fetch, also when the context does not change. If you set `expireVerifiedFlags` to `true`, fetch again before the signature expires. Leave time for network latency. For example, fetch again every 2 minutes while the application is in use.
 
@@ -273,11 +273,19 @@ The following table summarizes how response signing behaves in common situations
 | TLS certificate pinning | Pinning checks the server that terminates the TLS connection. Response signing checks the response content from the Datadog edge to the SDK, whatever network components or caches the response passes through. |
 | Response signing not enabled | Nothing changes. Datadog signs a response only when the request contains an `Accept-Signature` header. |
 | Performance | For each assignment response, the SDK verifies one ECDSA P-256 signature and a short certificate chain. This takes approximately one millisecond on a mobile device. Datadog sends each signed response as one complete body. The response headers add a few kilobytes. |
-| Cached or offline data | In `required` mode, the SDK keeps flag data in memory only. After an app restart or page reload, evaluations return default values until a verified response arrives. Offline after a verified response, the SDK serves the verified flags until the signature expires. Then it serves them in a stale state for at most `maxStaleAge`. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry). |
-| Certificate rotation | Datadog rotates leaf certificates automatically every day. Rotation needs no action from you and no SDK update. See [Certificate rotation](#certificate-rotation). |
+| Cached or offline data | In `required` mode, the SDK keeps flag data in memory only. After an app restart or page reload, evaluations return default values until a verified response arrives. Offline after a verified response, the SDK serves the verified flags. After their signature expires, it serves them in a stale state by default, or returns default values if `expireVerifiedFlags` is `true`. `maxStaleAge` limits the stale time in all modes. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry). |
+| Certificate rotation | Datadog rotates leaf certificates automatically. Each leaf certificate is valid for at most 72 hours. Rotation needs no action from you and no SDK update. See [Certificate rotation](#certificate-rotation). |
 | Proxies and custom flag endpoints | A flag proxy is not supported. If you configure the SDK to send flag requests to a proxy, keep response signing off. A network proxy that forwards traffic without change does not affect verification. |
 | Supported Datadog sites | In Preview, only the Datadog staging flag endpoint. Production sites need a production root in a later SDK release. On other endpoints, `required` mode sends no flag request and reports `unsupported-site`, and `observe` mode logs a warning and sends unsigned requests. |
-| Telemetry | The SDKs report verification results in SDK telemetry. On iOS and Android, this telemetry needs RUM. The telemetry contains no flag keys, flag values, headers, tokens, or evaluation context. |
+| Telemetry | When response signing is on, the iOS and Android SDKs send a `flags.response_signing` event to SDK telemetry. In `observe` mode, they send each result. In `required` mode, they send failures only. The event contains the mode, the result, the SDK version, the site, and for a failure, the reason code. It contains no flag keys, flag values, headers, tokens, or evaluation context. RUM telemetry samples and deduplicates these events, and sends them only when RUM is enabled. The browser SDK does not send this event. |
+
+## Limit the age of stale flags
+
+`maxStaleAge` is an optional setting of the local flags cache in each SDK. It is not a response signing option, and it applies in all response signing modes, including `off`. By default, there is no limit.
+
+If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. Without a limit, this component can keep old flag values in use for as long as it blocks refreshes. Response signing cannot detect a blocked refresh, because there is no new response to verify. For the setting on each platform, see the [iOS][6], [Android][7], and [JavaScript][8] client setup pages.
 
 ## Limits of response signing
 
@@ -288,11 +296,11 @@ The following table summarizes how response signing behaves in common situations
 - **Signing does not protect a compromised device.** If an attacker controls the device or the application process, the attacker can change the application code, the SDK, or the evaluated values after verification. Enforce sensitive access decisions on your server.
 - **Signing does not change authorization.** Your client token and targeting rules control which assignments a client receives. Signing proves only that Datadog produced the response.
 - **Key compromise and revocation.** In Preview, Datadog does not send certificate revocation data. A compromised key stays usable while its certificate chain still passes verification.
-  - If a leaf key is compromised, a party that holds it can sign responses that pass verification until the leaf certificate or another certificate in its chain expires. A leaf certificate is valid for at most 120 hours. Datadog issues new leaf certificates, and this rotation needs no SDK update.
+  - If a leaf key is compromised, a party that holds it can sign responses that pass verification until the leaf certificate or another certificate in its chain expires. A leaf certificate is valid for at most 72 hours. Datadog issues new leaf certificates, and this rotation needs no SDK update.
   - If an intermediate key is compromised, a party that holds it can issue leaf certificates that the SDK accepts until the intermediate certificate expires. Datadog issues a new intermediate certificate, and this rotation needs no SDK update. Chains through the old intermediate certificate can still pass verification until it expires. To stop trust in it earlier, you must update to an SDK version that changes what the SDK trusts.
   - If a root key is compromised, you must update the SDK to replace the pinned root. Datadog publishes a security bulletin in this case.
 - **The check starts at the Datadog edge.** Datadog signs responses at its edge network. The check covers the path from the Datadog edge to the SDK.
-- **Signing applies to flag assignment responses only.** Exposure events and evaluation telemetry that the SDK sends to Datadog are not signed by this feature.
+- **Signing applies to flag assignment responses only.** Exposure events, evaluation telemetry, and response signing telemetry that the SDK sends to Datadog are not signed by this feature.
 
 ## Further reading
 
@@ -303,3 +311,6 @@ The following table summarizes how response signing behaves in common situations
 [3]: /feature_flags/client/javascript/#verify-flag-responses-with-response-signing
 [4]: /feature_flags/concepts/flag_key_obfuscation/
 [5]: https://www.rfc-editor.org/rfc/rfc9421
+[6]: /feature_flags/client/ios/#limit-the-age-of-stale-flags
+[7]: /feature_flags/client/android/#limit-the-age-of-stale-flags
+[8]: /feature_flags/client/javascript/#limit-the-age-of-stale-flags

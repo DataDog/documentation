@@ -568,6 +568,14 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 `customFlagsHeaders`
 : Sets additional HTTP headers to attach to requests made to `customFlagsEndpoint`. It can be useful for authentication or routing when using your own flags service.
 
+## Limit the age of stale flags
+
+`maxStaleAge` limits how long the SDK serves flags from its local cache when it cannot get a new response. It is not a response signing option, and it applies in all response signing modes. By default, there is no limit.
+
+If you set `maxStaleAge`, the SDK does not serve flags that are older than `maxStaleAge`. Evaluations then return default values until a new response arrives. Set it if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][7].
+
+<!-- MAXSTALEAGE-API: iOS option name, type, units, and sample pending the SDK PR. -->
+
 ## Verify flag responses with response signing
 
 {{< callout url="https://www.datadoghq.com/support/" btn_hidden="true" header="Response signing is in Preview" >}}
@@ -598,9 +606,6 @@ Flags.enable(with: .init(
 `expireVerifiedFlags`
 : `false` (default) or `true`. Applies to `.required` mode only. If `true`, the client returns default values immediately when the signature of the last verified response expires. See [Signature expiry](#signature-expiry).
 
-`maxStaleAge`
-: A `TimeInterval` in seconds. Applies to `.required` mode only. The longest time that the client serves the last verified flags in the `stale` state after the signature expires. The default is `ResponseSigningConfiguration.defaultMaxStaleAge` (8 hours). `.infinity` removes the limit. A negative value is the same as 0.
-
 On an endpoint other than the staging endpoint:
 
 - `.observe` has no effect. The SDK logs a warning, sends the ordinary request, and does not verify flags.
@@ -627,28 +632,27 @@ In `.required` mode, the client rejects a response that fails verification. It d
 - The evaluation context completion returns `FlagsError.responseSigningFailed(reason:)`. `reason` is the [reason code][5], such as `invalid-signature`. `responseSigningFailed` is part of the experimental API.
 - The SDK logs `Flag response signing failed (<code>): <what failed>. <fix hint>.` once for each reason code, as an error.
 - If no verified assignments are available for the evaluation context, evaluations return the default value.
+- If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `stale` state, not the `error` state.
 - The client keeps verified assignments in memory only. It does not read or write flag data on disk in this mode. After an app restart, or after a change to the evaluation context, evaluations return default values until a new verified response arrives.
-- Verification uses the device clock. The SDK rejects a signature if its issue time is more than 30 seconds after the device time. It also rejects a signature if its expiry time is at or before the device time. A device clock that is set back cannot make an expired signature valid again.
+- Verification uses the device clock, raised to at least a floor in the SDK release and a stored high-water mark from earlier verified responses. The SDK rejects a signature if its issue time is more than 30 seconds after that time, or if its expiry time is at or before that time. After verification, the SDK treats the signature as expired if the device clock reads more than 30 seconds earlier than the device time at verification. See [Device clock][6].
 
-In `.observe` mode, the client accepts otherwise valid responses and logs the same message as a warning, with "Flags are not verified." at the end.
+In `.observe` mode, the client accepts otherwise valid responses and logs the same message as a warning, followed by `Flags are not verified.`
 
 ### Signature expiry
 
-Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `.required` mode, `expireVerifiedFlags` and `maxStaleAge` set what the client does when the signature of the last verified response expires:
+Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `.required` mode, `expireVerifiedFlags` sets what the client does when the signature of the last verified response expires:
 
-- `expireVerifiedFlags: false` (default): The client continues to serve the last verified flags for at most `maxStaleAge`. Its state changes to `stale`. At the end of `maxStaleAge`, its state changes to `error`, and evaluations return default values. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
-- `expireVerifiedFlags: true`: The client stops serving the verified flags at the expiry time. Its state changes to `error`, and evaluations return default values. This is the same as a `maxStaleAge` of 0.
+- `expireVerifiedFlags: false` (default): The client continues to serve the last verified flags. Its state changes to `stale`. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
+- `expireVerifiedFlags: true`: The client stops serving the verified flags at the expiry time. Its state changes to `error`, and evaluations return default values.
 
-In both settings, a new verified response changes the state to `ready`. The SDK measures the stale time on a monotonic clock, so a change to the device clock cannot make it longer.
+In both settings, a new verified response changes the state to `ready`.
 
 {{< code-block lang="swift" >}}
 // Return default values when the signature expires.
 experimentalResponseSigning: .init(mode: .required, expireVerifiedFlags: true)
-// Or: serve the verified flags as stale for at most 1 hour after the signature expires.
-experimentalResponseSigning: .init(mode: .required, maxStaleAge: 60 * 60)
 {{< /code-block >}}
 
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values for at most <code>maxStaleAge</code>. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags: true</code>.</div>
+<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags: true</code>, or limit the age of stale flags with <code>maxStaleAge</code>. See <a href="#limit-the-age-of-stale-flags">Limit the age of stale flags</a>.</div>
 
 #### Fetch again before expiry
 
@@ -742,3 +746,7 @@ final class CheckoutFlagTests: XCTestCase {
 [4]: /feature_flags/guide/prevent_response_tampering/
 
 [5]: /feature_flags/guide/prevent_response_tampering/#verification-failures
+
+[6]: /feature_flags/guide/prevent_response_tampering/#device-clock
+
+[7]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags
