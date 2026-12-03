@@ -57,11 +57,12 @@ Workload Protection can correlate a signal with App and API Protection (AAP) and
 | Correlated signal | Condition | Signal query |
 |-------------------|-----------|--------------|
 | App and API Protection | Is an attack attempt or a vulnerability trigger | `@appsec.category:(vulnerability_trigger OR attack_attempt)` |
-| | Isn't [qualified as safe][6] | N/A |
 | | Has a severity of medium or higher | `status:(critical OR high OR medium)` |
 | Cloud SIEM | Comes from a detection rule tagged as an attack | `security:attack` |
 | | Comes from a default detection rule | `@workflow.rule.isDefaultRule:true` |
 | | Has a severity of medium or higher | `status:(critical OR high OR medium)` |
+
+AAP attack attempts [qualified as safe][6] don't raise severity, because they can't breach your application.
 
 To see which correlated signals qualify, combine a product's queries in a signal search. For example, for Cloud SIEM:
 
