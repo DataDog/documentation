@@ -55,7 +55,7 @@ A session can last up to 4 hours and expires after 15 minutes of inactivity. If 
 
 ## View
 
-A view represents a web page, mobile screen, or hybrid web view that a user visits. Views track metrics such as load time, [Core Web Vitals or Mobile Vitals](#vitals), and the actions, resources, and errors that occur while the view is active.
+A view represents a web page, mobile screen, or hybrid web view that a user visits. Views track metrics such as load time, Core Web Vitals or Mobile Vitals, and the actions, resources, and errors that occur while the view is active. For more information, see the [Vitals](#vitals) section.
 
 To learn more, see [Track Navigation][4].
 
@@ -73,13 +73,13 @@ An error is a frontend JavaScript error, unhandled promise rejection, mobile cra
 
 ## Long task
 
-A long task is a task that blocks the main thread for longer than a threshold (50 ms on Browser, configurable on mobile), preventing the application from responding to user input. Long tasks are a common cause of poor [UI latency vitals](#vitals).
+A long task is a task that blocks the main thread for longer than a threshold (50 ms on Browser, configurable on mobile), preventing the application from responding to user input. Long tasks are a common cause of poor UI latency vitals. For more information, see the [Vitals](#vitals) section.
 
 ## Vitals
 
 Vitals are standardized performance scores that measure the quality of the user experience. For web applications, this includes [Core Web Vitals][8] such as Largest Contentful Paint and Cumulative Layout Shift. For mobile applications, this includes [Mobile Vitals][9] such as hitch rate and hang rate. RUM reports these scores as attributes on view events, not as separate events.
 
-RUM also has a legacy **vital** event type, which records custom timers that you start and stop in your code. To measure the duration and outcome of a technical step in your application, use [operations](#operation) instead.
+RUM also has a legacy **vital** event type, which records custom timers that you start and stop in your code. To measure the duration and outcome of a technical step in your application, use operations instead. For more information, see the [Operation](#operation) section.
 
 ## Operation
 

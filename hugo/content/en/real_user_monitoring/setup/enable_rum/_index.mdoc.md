@@ -224,7 +224,7 @@ After running your app, navigate to the [RUM Explorer](/real_user_monitoring/inv
 To view crash reports and iOS errors, navigate to [Error Tracking](/error_tracking/). For more details on crash analysis with symbolicated stack traces, see [iOS Crash Reporting and Error Tracking](/error_tracking/frontend/mobile/ios).
 {% /if %}
 
-### Configure retention filters
+## Configure retention filters
 
 To control which sessions RUM without Limits retains, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/).
 
