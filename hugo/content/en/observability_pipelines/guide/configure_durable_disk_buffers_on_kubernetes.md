@@ -21,7 +21,7 @@ further_reading:
 
 ## Overview
 
-The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With the right configuration, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
+The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With the setup described in this guide, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
 
 This guide covers how to:
 
@@ -33,11 +33,14 @@ This guide covers how to:
 
 ## Prerequisites
 
-- The Worker is installed with the Observability Pipelines [Helm chart][3]. See [Install the Worker on Kubernetes][4].
+To configure durable destination disk buffers on Kubernetes, you must meet the following requirements:
+
+- The Worker is:
+   - Installed with the Observability Pipelines [Helm chart][3]. See [Install the Worker on Kubernetes][4].
+   - Version 2.19.0 or later, which supports the graceful shutdown time limit.
 - Your cluster has a [StorageClass][5] that can provision persistent volumes.
-    - Some managed Kubernetes services do not include a default StorageClass. For example, Amazon EKS 1.30 and later do not set a default StorageClass. See [Amazon EKS storage][6] for more information.
+    - **Note**: Some managed Kubernetes services do not include a default StorageClass. For example, Amazon EKS 1.30 and later do not set a default StorageClass. See [Amazon EKS storage][6] for more information.
 - A [Container Storage Interface (CSI) driver][7] is installed for your storage backend.
-- The Worker is version 2.19.0 or later, which supports the graceful shutdown time limit.
 
 ## Size the disk buffer
 
@@ -115,7 +118,17 @@ persistence:
 
 ### Size the volume
 
-Make the volume at least 20% larger than the buffer size so the buffer has room for file system overhead. The destination's buffer size uses decimal units (GB), while the volume size uses binary units (GiB). For example, 100 GB is about 93 GiB, so a 120 GiB volume leaves about 29% headroom above a 100 GB buffer.
+Make the volume at least 20% larger than the buffer size so the buffer has room for file system overhead. The destination's buffer size uses decimal units (GB), while the volume size uses binary units (GiB). For example, to size the volume for a 100 GB buffer:
+
+1. Convert the buffer size to GiB. One GB is 10<sup>9</sup> bytes and one GiB is 2<sup>30</sup> bytes, so multiply by about 0.931:
+
+   $$\text"100 GB" × 0.931 ≈ \text"93 GiB"$$
+
+1. Add 20% for file system overhead:
+
+   $$\text"93 GiB" × 1.2 ≈ \text"112 GiB"$$
+
+The 120 GiB volume in the earlier example meets this minimum.
 
 ### Choose a storage class
 
@@ -126,12 +139,21 @@ Whether buffered events persist when a Worker pod is rescheduled or a node is re
 
 ### Set the retention policy
 
-The `persistence.retentionPolicy` setting controls what happens to a Worker's PersistentVolumeClaim (PVC) when the StatefulSet scales down or is deleted. By default, Kubernetes retains the PVCs.
+The `persistence.retentionPolicy` setting controls what happens to a Worker's Persistent Volume Claim (PVC) when the StatefulSet scales down or is deleted. By default, Kubernetes retains the PVCs.
 
-- `whenScaled: Retain`: Keeps a Worker's PVC, and any events buffered on it, when that Worker is scaled down. See the [Scaling and buffered data](#scaling-and-buffered-data) section for what happens to those events.
-- `whenScaled: Delete`: Deletes a Worker's PVC, and any events buffered on it, when that Worker is scaled down.
-- `whenDeleted: Retain`: Keeps all Worker PVCs, and any events buffered on them, when the StatefulSet is deleted.
-- `whenDeleted: Delete`: Deletes all Worker PVCs, and any events buffered on them, when the StatefulSet is deleted.
+`whenScaled: Retain`
+: Keeps a Worker's PVC and any events buffered on it when that Worker is scaled down.
+
+`whenScaled: Delete`
+: Deletes a Worker's PVC and any events buffered on it when that Worker is scaled down.
+
+`whenDeleted: Retain`
+: Keeps all Worker PVCs and any events buffered on them when the StatefulSet is deleted.
+
+`whenDeleted: Delete`
+: Deletes all Worker PVCs and any events buffered on them when the StatefulSet is deleted.
+
+See the [Scaling and buffered data](#scaling-and-buffered-data) section for what happens to events on a PVC that's retained after a scale-down.
 
 This setting does not affect what happens to a persistent volume when a node is removed. See [PersistentVolumeClaim retention][9] for more information.
 
@@ -145,7 +167,7 @@ With the `Parallel` setting, a rescheduled Worker pod can show a transient volum
 
 ## Set the shutdown time limit
 
-When a Worker pod is stopped, for example during a rollout or a scale down, the Worker stops accepting new events and drains its buffered events to the destination. See [Graceful shutdown and draining][11] for the full shutdown sequence.
+When a Worker pod is stopped, such as during a rollout or a scale down, the Worker stops accepting new events and drains its buffered events to the destination. See [Graceful shutdown and draining][11] for the full shutdown sequence.
 
 The pod's `terminationGracePeriodSeconds` setting controls how long Kubernetes waits before it stops the pod. If the Worker is still draining when this period ends, Kubernetes stops the pod and the remaining events stay on the persistent volume.
 
@@ -156,7 +178,7 @@ Large disk buffers can take longer than 60 seconds to drain. To estimate how lon
 
 $$\text"drain time (seconds)" = {\text"buffer size (MB)"} / {\text"drain throughput (MB/s)"}$$
 
-$$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor" + 10$$
+$$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor" + \text"10 seconds"$$
 
 The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time. If you don't use the Helm chart, also set `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to the drain time multiplied by the safety factor.
 
@@ -187,7 +209,7 @@ Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][12], which is
 - **Scaling up**: Kubernetes creates pods with the next ordinals and attaches a PVC to each new pod.
 - **Scaling down**: Kubernetes removes the pods with the highest ordinals first. Their PVCs are retained unless `persistence.retentionPolicy.whenScaled` is set to `Delete`.
 
-If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer. If the StatefulSet never scales back up to that ordinal, for example after a one-time spike in volume, the events remain on the volume indefinitely.
+If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer. If the StatefulSet never scales back up to that ordinal, such as after a one-time spike in volume, the events remain on the volume indefinitely.
 
 To reduce the chance of events being left behind, set the shutdown time limit long enough for Workers to drain their buffers. See the [Set the shutdown time limit](#set-the-shutdown-time-limit) section.
 
@@ -195,16 +217,29 @@ To reduce the chance of events being left behind, set the shutdown time limit lo
 
 Use these [pipeline usage metrics][13] to monitor disk buffers:
 
-- `pipelines.data_dir_available_bytes` and `pipelines.data_dir_capacity_bytes`: The free and total space on the volume where the Worker stores its buffer.
-- `pipelines.buffer_size_events` and `pipelines.buffer_size_bytes`: The number of events and bytes in a destination's buffer. See [Buffer metrics][14] for more information.
+`pipelines.data_dir_available_bytes`
+: The free space on the volume where the Worker stores its buffer.
 
-<div class="alert alert-warning">If the volume storing a disk buffer runs out of space, the buffer can become unrecoverable. Set up a monitor that alerts when <code>pipelines.data_dir_available_bytes</code> drops below 20% of <code>pipelines.data_dir_capacity_bytes</code>.</div>
+`pipelines.data_dir_capacity_bytes`
+: The total space on the volume where the Worker stores its buffer.
+
+`pipelines.buffer_size_events`
+: The number of events in a destination's buffer.
+
+`pipelines.buffer_size_bytes`
+: The number of bytes in a destination's buffer.
+
+See [Buffer metrics][14] for more information about the buffer size metrics.
+
+If the volume storing a disk buffer runs out of space, partial writes corrupt the buffer. The Worker repeatedly tries to recover and logs `Disk buffer writer has encountered an unrecoverable error`, and the pod eventually enters `CrashLoopBackOff`. Recovery requires manually deleting the PVC.
+
+To prevent the volume from running out of space, make it at least 20% larger than the buffer size, accounting for unit conversion. See [Size the volume](#size-the-volume) for details. Also, [set up a monitor][15] that alerts when `pipelines.data_dir_available_bytes` drops below 20% of `pipelines.data_dir_capacity_bytes`.
 
 ## Recover events left on a retained volume
 
 To check whether a Worker left events in its buffer when it was scaled down, graph `pipelines.buffer_size_events` by `host`. The `host` tag is the pod name. If the metric reported `0` before the host stopped reporting, the buffer was empty when the pod exited.
 
-If the buffer wasn't empty, send the remaining events:
+If the buffer wasn't empty, send the remaining events to the destination:
 
 1. Scale the StatefulSet back up to include that pod's ordinal. For example, if you use the Helm chart's autoscaling, temporarily increase `autoscaling.minReplicas`.
 1. Wait for `pipelines.buffer_size_events` for that host to reach `0`.
@@ -228,3 +263,4 @@ If the buffer wasn't empty, send the remaining events:
 [12]: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#ordinal-index
 [13]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#process-metrics
 [14]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#buffer-metrics
+[15]: /monitors/types/metric/
