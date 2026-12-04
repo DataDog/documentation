@@ -23,6 +23,8 @@ further_reading:
 
 The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. When you configure a [disk buffer][2] on a destination, the Worker stores buffered events on a persistent volume. With the setup described in this guide, those events are retained when a Worker pod restarts, is rescheduled to another node, or is scaled down.
 
+{{< img src="observability_pipelines/guide/durable_disk_buffers_kubernetes.png" alt="Events flow through a destination disk buffer that writes to a PVC on network-backed storage with a retention policy." style="width:75%;" >}}
+
 This guide covers how to:
 
 - [Size the disk buffer](#size-the-disk-buffer) for the backlog you want to retain
@@ -210,6 +212,8 @@ Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][12], which is
 - **Scaling down**: Kubernetes removes the pods with the highest ordinals first. Their PVCs are retained unless `persistence.retentionPolicy.whenScaled` is set to `Delete`.
 
 If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer. If the StatefulSet never scales back up to that ordinal, such as after a one-time spike in volume, the events remain on the volume indefinitely.
+
+{{< img src="observability_pipelines/guide/draining_worker_scale_down.png" alt="Flowchart of a Worker draining its buffer on scale down. Events left on the PVC are sent after scaling back up." style="width:75%;" >}}
 
 To reduce the chance of events being left behind, set the shutdown time limit long enough for Workers to drain their buffers. See the [Set the shutdown time limit](#set-the-shutdown-time-limit) section.
 
