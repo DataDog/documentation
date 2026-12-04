@@ -122,7 +122,7 @@ Datadog may collect environmental, performance, and feature-usage information ab
 - **Operational and performance information:** how the Agent and its components are performing, such as how much data the Agent processes and sends, processing times, resource usage (for example CPU and memory), and errors encountered.
 - **Diagnostic information:** the Datadog Agent's own error and warning logs, crash reports (with obfuscated stack traces), and the results of its internal health and self-diagnostic checks, which Datadog uses to detect and fix Agent problems.
 
-Only the Datadog Agent's own logs are collected and your application logs and host logs are never included as part of this collected information.
+The Datadog Agent collects only its own logs. Your application logs and host logs are never included in this information.
 
 To review exactly what your Agent reports at any time, run the following command:
 ```bash
