@@ -507,6 +507,12 @@ multifiltersearch:
       recommendation_type: Delete Idle Log Analytics Workspace
       recommendation_description: Identifies Log Analytics workspaces with no billed data volume, ingested data, or user queries that still incur retention charges, and recommends deleting them.
       recommendation_prerequisites: ""
+    - category: Migrate
+      cloud_provider: Azure
+      resource_type: Log Analytics Workspace
+      recommendation_type: Move Log Analytics Tables to the Basic Plan
+      recommendation_description: Identifies Log Analytics workspaces that ingest all their logs into the Analytics plan and recommends moving rarely queried tables to the lower-cost Basic plan.
+      recommendation_prerequisites: ""
     - category: Terminate
       cloud_provider: Azure
       resource_type: Managed Disk
