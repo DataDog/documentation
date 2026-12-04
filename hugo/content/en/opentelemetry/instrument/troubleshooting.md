@@ -105,7 +105,7 @@ Start by checking the effective configuration of the OpenTelemetry SDK. The [sta
 [2]: /opentelemetry/instrument/manually_managed_sdks/
 [3]: /opentelemetry/troubleshooting/
 [4]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
-[5]: /opentelemetry/instrument/ddot_sdks/instrumentation_libraries/
+[5]: /opentelemetry/instrument/instrumentation_libraries/
 [6]: /opentelemetry/troubleshooting/#services-or-trace-metrics-are-missing-in-apm
 [7]: https://opentelemetry.io/docs/specs/semconv/non-normative/k8s-attributes/
 [8]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines

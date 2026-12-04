@@ -152,7 +152,7 @@ The [existing-configuration guide][15] covers these migration paths.
     <h3>Use the OpenTelemetry API</h3>
     Create custom traces, metrics, and logs with OpenTelemetry APIs. Review support for your language and signal.
     {{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/instrument/ddot_sdks/instrumentation_libraries/" >}}
+    {{< nextlink href="/opentelemetry/instrument/instrumentation_libraries/" >}}
     <h3>Use OpenTelemetry instrumentation libraries</h3>
     Review which OpenTelemetry instrumentation libraries work with DDOT SDKs and how to avoid duplicate spans.
     {{< /nextlink >}}
