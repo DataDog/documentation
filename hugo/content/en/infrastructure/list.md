@@ -114,10 +114,10 @@ import os
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
 
-url = "https://app.datadoghq.com/api/v1/hosts?count=1000"
-headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
+url = "https://app.datadoghq.com/api/v1/hosts?\
+count=1000&api_key=%s&application_key=%s"
 
-infra = json.loads(requests.get(url, headers=headers).text)
+infra = json.loads(requests.get(url %(api_key,app_key)).text)
 
 for host in infra['host_list']:
     if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
