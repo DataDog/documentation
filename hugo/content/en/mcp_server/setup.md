@@ -844,6 +844,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
+- `signals`: Tools for retrieving [Watchdog stories and monitor alert histories][102] for a service. Available only on the US1 site.
 - `software-delivery`: Tools for interacting with Software Delivery ([CI Visibility][30] and [Test Optimization][31]).
 - `synthetics`: Tools for interacting with Datadog [Synthetic tests][29].
 - `widgets`: Tools for [dashboard][46] and [notebook][54] widget visualization, validation, and type conversion.
@@ -1134,3 +1135,4 @@ After you change any of these settings, refresh the tool list in your AI client.
 [99]: /bits_ai/bits_detection/
 [100]: /agent/fleet_automation/
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
+[102]: /mcp_server/tools/#signals
