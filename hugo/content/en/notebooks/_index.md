@@ -97,14 +97,22 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 | Text tables   | Insert a table by typing `/table` or choosing it from the widget menu.                                                                   |
 | Callouts      | Insert a callout by typing `/callout` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
 
+### Emoji
+
+Type `:` in notebook rich text to find and insert emoji, such as `:smile`. Use the same trigger placement and [picker controls](#smart-chips) as smart chips.
+
 ### Smart chips
+
+In notebook rich text, type these shortcuts at the start of a line or after a space. They work in paragraphs, headings, lists, and table cells.
 
 | Feature    | Description                                                                |
 |------------|----------------------------------------------------------------------------|
-| `@Mention` | To mention another user, type `@` followed by their name or email address. |
+| `@Mention` | Type `@` followed by a user's name or email address, such as `@alex`. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
-| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. |
+| `+Resource` | Type `+` to search Datadog entities, such as `+production`, and insert a link chip. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
+
+Continue typing to filter results. Click a result, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. Press <kbd>Esc</kbd> to dismiss the picker. The [slash command menu](#slash-commands) uses the same controls.
 
 ### Smart links
 
@@ -118,7 +126,7 @@ To display the smart link as a card while editing the notebook:
 
 ### Slash commands
 
-Slash commands are an interface for creating graphs or inserting other content. On a new line, type `/` to open the slash command menu. Continue typing the name of the desired content type and select the appropriate option.
+Type `/` at the start of a new paragraph for the full command menu. Try `/timeseries` to add a graph or `/date` for a date chip. After a space in existing rich text, `/` shows commands available at that position.
 
 {{< img src="/notebooks/notebooks_new/slash_command_menu.png" alt="Slash command menu that appears when you type / into a notebook" style="width:70%;" >}}
 
