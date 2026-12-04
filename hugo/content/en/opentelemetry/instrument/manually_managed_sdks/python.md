@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a Python application by installing an OpenTelemetry SDK for Python and starting the application with the SDK's launcher. The SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Instrument a Python application by installing an OpenTelemetry SDK for Python and starting the application with the OpenTelemetry SDK's launcher. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
 - **DDOT SDK for Python** (Preview): the `ddtrace` package, started with `ddtrace-run`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Python**: the `opentelemetry-distro` package of the OpenTelemetry project, started with `opentelemetry-instrument`.
@@ -30,7 +30,7 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
 
 ## Install and run
 
-Set the environment variables, install the SDK, and start the application with the SDK's launcher. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
+Set the environment variables, install the OpenTelemetry SDK, and start the application with its launcher. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}

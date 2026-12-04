@@ -15,10 +15,10 @@ further_reading:
 
 ## Overview
 
-Go applications include the SDK and its instrumentation at build time: a build tool adds them to the binary, with no changes to your source code. The binary then reads its configuration from environment variables, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Go applications include the OpenTelemetry SDK and its instrumentation at build time. A compile-time instrumentation tool can add them to the binary with no changes to your source code, or you can set up the OpenTelemetry SDK and the instrumentation libraries in your code. The binary then reads its configuration from environment variables, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for Go** (Preview): `dd-trace-go`, added at build time by [Orchestrion][1], with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
-- **Upstream OpenTelemetry SDK for Go**: the OpenTelemetry Go SDK, added at build time by the OpenTelemetry Go compile-time instrumentation tool, `otelc`.
+- **DDOT SDK for Go** (Preview): `dd-trace-go`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. Datadog recommends adding it at build time with [Orchestrion][1], its compile-time instrumentation tool; manual instrumentation, with `dd-trace-go` and its integration packages set up in your code, is also supported. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **Upstream OpenTelemetry SDK for Go**: the OpenTelemetry Go SDK, added at build time by the OpenTelemetry Go compile-time instrumentation tool, `otelc`, or set up in your code with manual instrumentation.
 
 ## Prerequisites
 
@@ -35,6 +35,8 @@ Set the environment variables, install the build tool, build the application wit
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
 
+Datadog recommends compile-time instrumentation with [Orchestrion][1]: it instruments your code and all its dependencies, including the Go standard library, with no source code changes.
+
 ```shell
 # Core configuration: service identity and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
@@ -50,7 +52,7 @@ export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
 export DD_METRICS_OTEL_ENABLED=true
 export DD_LOGS_OTEL_ENABLED=true
 
-# Let the OpenTelemetry Collector compute the RED metrics (the SDK computes them too by default)
+# Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
@@ -68,6 +70,21 @@ orchestrion go build -o my-app .
 Keep all five variables that activate DDOT SDKs. Commit the `go.mod`, `go.sum`, and `orchestrion.tool.go` changes that `orchestrion pin` makes, so every build uses the same versions.
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+
+**Without Orchestrion: manual instrumentation.** You can also set up the DDOT SDK for Go in your code, and add the integration packages of the libraries you use, for example `net/http`. Keep the environment variables above. Add the DDOT SDK and the integration packages to your module, start the tracer at the start of `main`, then build and run the application as usual:
+
+```shell
+go get github.com/DataDog/dd-trace-go/v2 \
+  github.com/DataDog/dd-trace-go/contrib/net/http/v2
+go build -o my-app .
+./my-app
+```
+
+For the code that starts the tracer, see [Library Configuration][2]. For the integration packages of each library, see [Go compatibility requirements][3].
+
+[1]: https://github.com/DataDog/orchestrion
+[2]: /tracing/trace_collection/library_config/go/
+[3]: /tracing/trace_collection/compatibility/go/
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
@@ -95,6 +112,24 @@ go tool otelc go build -o my-app .
 
 To pin the instrumentation packages in your `go.mod`, run `go tool otelc pin` and commit the files it generates.
 
+**Without `otelc`: manual instrumentation.** You can also set up the upstream OpenTelemetry SDK for Go in your code, and add instrumentation libraries for the packages you use. Keep the core configuration above: the OTLP exporters of the OpenTelemetry SDK read the same environment variables. Add the upstream OpenTelemetry SDK and the OTLP HTTP exporters to your module, initialize the tracer, meter, and logger providers at the start of `main`, then build and run the application as usual:
+
+```shell
+go get go.opentelemetry.io/otel \
+  go.opentelemetry.io/otel/sdk \
+  go.opentelemetry.io/otel/sdk/metric \
+  go.opentelemetry.io/otel/sdk/log \
+  go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp \
+  go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp \
+  go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp
+go build -o my-app .
+./my-app
+```
+
+For the initialization code, see [OpenTelemetry Go instrumentation][1] in the OpenTelemetry documentation.
+
+[1]: https://opentelemetry.io/docs/languages/go/instrumentation/
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -104,7 +139,7 @@ To switch between the two, change the build tool and the DDOT SDK variables, and
 
 Build the binary in the Dockerfile with the build tool, for example `RUN orchestrion go build -o my-app .`, and set the same environment variables with `ENV` in the Dockerfile or in the container specification. See [Orchestrion in a Dockerfile][6] for a complete example, including build caching.
 
-On Kubernetes, the OpenTelemetry Operator doesn't install the SDK in Go applications: they're built with it.
+On Kubernetes, the OpenTelemetry Operator doesn't install the OpenTelemetry SDK in Go applications: they're built with it.
 
 ## Configure
 

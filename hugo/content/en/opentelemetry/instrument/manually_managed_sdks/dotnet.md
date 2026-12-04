@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
 - **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for .NET**: the OpenTelemetry .NET automatic instrumentation of the OpenTelemetry project.
@@ -32,7 +32,7 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 
 ## Install and run
 
-Set the environment variables, download and install the SDK, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The examples install the Linux x64 packages; for other architectures and distributions, see the release pages linked below.
+Set the environment variables, download and install the OpenTelemetry SDK, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The examples install the Linux x64 packages; for other architectures and distributions, see the release pages linked below.
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
@@ -51,7 +51,7 @@ export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
 export DD_METRICS_OTEL_ENABLED=true
 export DD_LOGS_OTEL_ENABLED=true
 
-# Let the OpenTelemetry Collector compute the RED metrics (the SDK computes them too by default)
+# Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
@@ -106,15 +106,15 @@ The OpenTelemetry documentation describes how to [verify the installer][5] befor
 {{% /tab %}}
 {{< /tabs >}}
 
-To switch between the two, change the installed SDK, the variables that load it into the .NET runtime, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
+To switch between the two, change the installed OpenTelemetry SDK, the variables that load it into the .NET runtime, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
 
 ### Containers
 
-Set the same environment variables with `ENV` in the Dockerfile or in the container specification, and install the SDK at build time. Keep the variables that load the SDK into the .NET runtime in the container's environment: for the upstream OpenTelemetry SDK, set the variables that `instrument.sh` sets, listed in the [OpenTelemetry .NET documentation][6].
+Set the same environment variables with `ENV` in the Dockerfile or in the container specification, and install the OpenTelemetry SDK at build time. Keep the variables that load the OpenTelemetry SDK into the .NET runtime in the container's environment: for the upstream OpenTelemetry SDK, set the variables that `instrument.sh` sets, listed in the [OpenTelemetry .NET documentation][6].
 
 ### Windows
 
-On Windows, install the DDOT SDK for .NET with its MSI package, following [Install the SDK][7], then set the core configuration and the variables that activate DDOT SDKs above. For the upstream OpenTelemetry SDK for .NET, use its PowerShell module, `OpenTelemetry.DotNet.Auto.psm1`; see the [OpenTelemetry .NET documentation][6].
+On Windows, install the DDOT SDK for .NET with its MSI package, following the installation steps of the [Datadog SDK for .NET][7], then set the core configuration and the variables that activate DDOT SDKs above. For the upstream OpenTelemetry SDK for .NET, use its PowerShell module, `OpenTelemetry.DotNet.Auto.psm1`; see the [OpenTelemetry .NET documentation][6].
 
 ## Configure
 

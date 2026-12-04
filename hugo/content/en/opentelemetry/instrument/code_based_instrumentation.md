@@ -17,13 +17,13 @@ further_reading:
 
 Zero-code instrumentation covers the supported frameworks and libraries. To add visibility into your own code, such as business operations or custom attributes, create spans with the OpenTelemetry API.
 
-Your code depends only on the OpenTelemetry API. The SDK in the process implements it: a DDOT SDK or an upstream OpenTelemetry SDK, installed with [automatic injection or as a manually managed SDK][1]. The same code works with both, so you can switch SDKs without changing your instrumentation.
+Your code depends only on the OpenTelemetry API. The OpenTelemetry SDK in the process implements it: a DDOT SDK or an upstream OpenTelemetry SDK, installed with [automatic injection or as a manually managed OpenTelemetry SDK][1]. The same code works with both, so you can switch OpenTelemetry SDKs without changing your instrumentation.
 
 To add spans from the Datadog UI without code changes or redeploys, use [Dynamic Instrumentation][2] with DDOT SDKs.
 
 ## Create a span
 
-Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the SDK of your [language page][3].
+Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the OpenTelemetry SDK of your [language page][3].
 
 {{< programming-lang-wrapper langs="java,.net,nodejs,python,go" >}}
 
@@ -118,7 +118,7 @@ otelTracer.startActiveSpan('process-order', (span) => {
 
 {{< programming-lang lang="python" >}}
 
-The OpenTelemetry API, `opentelemetry-api`, comes with both SDKs.
+The OpenTelemetry API, `opentelemetry-api`, comes with the DDOT SDK and the upstream OpenTelemetry SDK.
 
 ```python
 from opentelemetry import trace
@@ -179,7 +179,7 @@ func processOrderWithSpan(ctx context.Context, orderID string) error {
   otel.SetTracerProvider(provider)
   ```
 
-- **Upstream OpenTelemetry SDK**: `otelc` sets up the SDK at build time; see the [OpenTelemetry Go compile-time instrumentation][4].
+- **Upstream OpenTelemetry SDK**: `otelc` sets up the upstream OpenTelemetry SDK at build time; see the [OpenTelemetry Go compile-time instrumentation][4].
 
 {{< /programming-lang >}}
 
