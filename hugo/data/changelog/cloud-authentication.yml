@@ -173,3 +173,11 @@ entries:
       - DeleteOIDCCloudAuthPersonaMapping
       - GetOIDCCloudAuthPersonaMapping
     title: Generate Terraform resource for Custom OIDC identity mappings
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42367
+    operations:
+      - CreateOIDCCloudAuthIntakeMapping
+      - DeleteOIDCCloudAuthIntakeMapping
+      - GetOIDCCloudAuthIntakeMapping
+    title: Generate Terraform resource for Custom OIDC intake mappings
