@@ -29,8 +29,8 @@ These capabilities deliver faster response times while reducing manual effort. T
 To configure automation rules:
 1. Navigate to **[Work Management > Settings][1]**.
 1. Select the project you want to create automation rules for.
-1. Select **Automation**.
-1. Click **New Rule**.
+1. Select **Automation Rules**.
+1. Click **Create rule**.
 
 Add the following to your configuration:
 

@@ -96,7 +96,7 @@ To automatically trigger a page, configure automated paging rules in your projec
 1. (Optional) Toggle on the ability to automatically assign the work item to the on-call user when a page is triggered.
 
 ## Third party tickets
-Integration templates define where Work Management creates third-party tickets, such as Jira issues, ServiceNow incidents, and Linear issues, and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Existing project-level Jira, ServiceNow, and Linear settings are converted automatically into an integration template, an automation rule, and a default template for each project.
+Integration templates define where Work Management creates third-party tickets, such as Jira issues, ServiceNow incidents, and Linear issues, and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Existing project-level Jira, ServiceNow, and Linear settings are converted automatically into an integration template, which becomes the project's default template. Projects that had automatic ticket creation turned on also get an automation rule that routes to it.
 
 To create an integration template:
 1. Navigate to [**Work Management > Settings**][1] and select **Integration Templates**.
@@ -164,7 +164,7 @@ To create an integration template:
 
 To create third-party tickets automatically, add an [automation rule][10] that routes matching work items to an integration template:
 1. Navigate to [**Work Management > Settings**][1] and select the project you want to create tickets from.
-1. Select **Automation** and click **Create rule**.
+1. Select **Automation Rules** and click **Create rule**.
 1. Select the **Work Item Creation** trigger. Routing rules run only when a work item is created.
 1. (Optional) Enter a query to scope the rule to specific work items. To route **all work items**, leave the query blank.
 1. Select **Route to Jira**, **Route to ServiceNow**, or **Route to Linear**, and choose the integration template to use.
