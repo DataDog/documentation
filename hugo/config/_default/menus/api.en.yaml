@@ -13105,6 +13105,58 @@ menu:
         unstable:
           - v2
         order: 21
+    - name: Get a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/get-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-get-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 30
+    - name: Delete a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/delete-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-delete-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 32
+    - name: Create a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/create-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-create-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 31
+    - name: List all Custom OIDC intake mappings
+      url: /api/latest/cloud-authentication/list-all-custom-oidc-intake-mappings/
+      identifier: cloud-authentication-list-all-custom-oidc-intake-mappings
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOIDCCloudAuthIntakeMappings
+        unstable:
+          - v2
+        order: 29
     - name: Get a GitHub cloud authentication persona mapping
       url: /api/latest/cloud-authentication/get-a-github-cloud-authentication-persona-mapping/
       identifier: cloud-authentication-get-a-github-cloud-authentication-persona-mapping
@@ -14418,6 +14470,114 @@ menu:
         operationids:
           - GetCodeCoverageBranchSummary
         unstable: []
+        order: 1
+    - name: Code Security
+      url: /api/latest/code-security/
+      identifier: code-security
+      generated: true
+    - name: List the revisions of an IaC custom rule
+      url: /api/latest/code-security/list-the-revisions-of-an-iac-custom-rule/
+      identifier: code-security-list-the-revisions-of-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRuleRevisions
+        unstable:
+          - v2
+        order: 7
+    - name: Publish or unpublish an IaC custom rule
+      url: /api/latest/code-security/publish-or-unpublish-an-iac-custom-rule/
+      identifier: code-security-publish-or-unpublish-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PublishSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 6
+    - name: Update an IaC custom rule
+      url: /api/latest/code-security/update-an-iac-custom-rule/
+      identifier: code-security-update-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 4
+    - name: Get an IaC custom rule
+      url: /api/latest/code-security/get-an-iac-custom-rule/
+      identifier: code-security-get-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an IaC custom rule
+      url: /api/latest/code-security/delete-an-iac-custom-rule/
+      identifier: code-security-delete-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 5
+    - name: Validate an IaC custom rule
+      url: /api/latest/code-security/validate-an-iac-custom-rule/
+      identifier: code-security-validate-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 8
+    - name: Create an IaC custom rule
+      url: /api/latest/code-security/create-an-iac-custom-rule/
+      identifier: code-security-create-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 2
+    - name: List IaC custom rules
+      url: /api/latest/code-security/list-iac-custom-rules/
+      identifier: code-security-list-iac-custom-rules
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRules
+        unstable:
+          - v2
         order: 1
     - name: Compliance
       url: /api/latest/compliance/

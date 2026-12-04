@@ -4,73 +4,72 @@ aliases:
 further_reading:
 - link: /security/cloud_security_management
   tag: Documentación
-  text: Cloud Security Management
-- link: /service_management/workflows/
+  text: Cloud Security
+- link: /actions/workflows/
   tag: Documentación
   text: Workflow Automation
 products:
 - icon: cloud-security-management
-  name: CSM Threats
-  url: /security/threats/
+  name: Workload Protection
+  url: /security/workload_protection/
 - icon: cloud-security-management
-  name: CSM Misconfigurations
+  name: Configuraciones erróneas de Cloud Security
   url: /security/cloud_security_management/misconfigurations/
 - icon: cloud-security-management
-  name: CSM Identity Risks
+  name: Riesgos de identidad de Cloud Security
   url: /security/cloud_security_management/identity_risks/
-title: Automatizar los flujos de trabajo de seguridad con Workflow Automation
+title: Automatice Security Workflows con Workflow Automation
 ---
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
 
 {{< product-availability >}}
 
-[Datadog Workflow Automation][1] te permite orquestar y automatizar tus procesos de extremo a extremo mediante la creación de flujos de trabajo compuestos por acciones que se conectan a tu infraestructura y herramientas.
+[Datadog Workflow Automation][1] le permite organizar y automatizar sus procesos de extremo a extremo mediante la creación de flujos de trabajo compuestos por acciones que se conectan a su infraestructura y herramientas.
 
-Utiliza Workflow con [Cloud Security Management (CSM)][2] para automatizar tus flujos de trabajo relacionados con la seguridad. Por ejemplo, puedes crear flujos de trabajo que te permitan [bloquear el acceso a un bucket público de Amazon S3 a través de un mensaje interactivo de Slack] (#block-access-to-aws-s3-bucket-via-slack), o [crear automáticamente un problema de Jira y asignarlo a un equipo] (#automatically-create-and-assign-a-jira-issue).
+Utilice Workflow Automation con [Cloud Security][2] para automatizar sus flujos de trabajo relacionados con la seguridad. Por ejemplo, puede crear flujos de trabajo que le permitan [bloquear el acceso a un bucket público de Amazon S3 mediante un mensaje interactivo de Slack](#block-access-to-aws-s3-bucket-via-slack), o [crear automáticamente un ticket de Jira y asignarlo a un equipo](#automatically-create-and-assign-a-jira-issue).
 
-## Entender cómo funcionan los desencadenantes y las fuentes
+## Comprender cómo funcionan los activadores y las fuentes {#understanding-how-triggers-and-sources-work}
 
-Workflow Automation te permite activar un flujo de trabajo manual o automáticamente. En los flujos de trabajo de ejemplo de este artículo, los flujos de trabajo se activan manualmente haciendo clic en el botón **Actions** > **Run Workflow** (Acciones > Ejecutar flujo de trabajo) de los paneles laterales.
+Workflow Automation le permite activar un flujo de trabajo de forma manual o automática. En los siguientes ejemplos, los flujos de trabajo se activan manualmente haciendo clic en el botón **Run Workflow** en el cuadro **Next Steps** en la parte superior del panel lateral.
 
-Cuando se activa un flujo de trabajo, el ID de origen del evento desencadenante debe pasarse al siguiente paso del flujo de trabajo. En los ejemplos de este artículo, los eventos desencadenantes son un nuevo hallazgo de seguridad. En ambos casos, los ID de origen se especifican en el paso inicial del flujo de trabajo con [variables de objeto de origen][7].
+Cuando activa un flujo de trabajo, las [variables del objeto de fuente][7] especificadas en el activador se pasan al flujo de trabajo y se pueden utilizar en los pasos posteriores. En los siguientes ejemplos, el evento de activación es un nuevo hallazgo de seguridad.
 
-## Crear un flujo de trabajo
+## Crear un flujo de trabajo {#build-a-workflow}
 
-Puedes crear un flujo de trabajo utilizando un flujo preconfigurado a partir de un proyecto predefinido o creando un flujo de trabajo personalizado. Para obtener instrucciones detalladas sobre cómo crear un flujo de trabajo, consulta la [documentación sobre Workflow Automation][3].
+Puede crear un flujo de trabajo utilizando un flujo preconfigurado a partir de una plantilla lista para usar, o creando un flujo de trabajo personalizado. Para obtener instrucciones detalladas sobre cómo crear un flujo de trabajo, consulte la [documentación de Workflow Automation][3].
 
-### Bloquear el acceso al bucket de Amazon S3 a través de Slack
+### Bloquear el acceso a un bucket de Amazon S3 a través de Slack {#block-access-to-amazon-s3-bucket-via-slack}
 
-Este ejemplo crea un flujo de trabajo de corrección que envía un mensaje interactivo de Slack cuando se detecta un bucket público de Amazon S3. Al hacer clic en **Approve** o **Reject** (Aprobar o Rechazar), puedes bloquear automáticamente el acceso al bucket de S3 o rechazar la acción.
+Este ejemplo crea un flujo de trabajo de remediación que envía un mensaje interactivo de Slack cuando se detecta un bucket de Amazon S3 público. Al hacer clic en **Approve** o **Reject**, puede bloquear automáticamente el acceso al bucket de S3 o decidir no tomar ninguna medida.
 
-**Nota**: Para crear este flujo de trabajo, debes configurar la [integraciónde Slack][5].
+**Nota**: Para crear este flujo de trabajo, debe configurar la [integración de Slack][5].
 
-1. En la página [Workflow Automation][4], haz clic en **New Workflow** (Nuevo flujo de trabajo).
-1. Haga clic en **Add Trigger** > **Security** (Agregar desencadenante > Seguridad). Un flujo de trabajo debe tener el desencadenante de seguridad antes de poder ejecutarlo.
-1. Introduce un nombre para el flujo de trabajo y haz clic en **Save** (Guardar).
+#### Inicializar el flujo de trabajo {#initialize-the-workflow}
 
-#### Obtener una configuración de seguridad errónea
+1. En la [página de Workflow Automation][4], haga clic en **New Workflow**.
+1. Haga clic en **Add Trigger** > **Security**. 
 
-Para recuperar la configuración errónea de seguridad y pasarla al flujo de trabajo, utiliza la acción **Get security finding** (Obtener hallazgo de seguridad). La acción utiliza la variable de objeto fuente `{{ Source.securityFinding.id }}` para recuperar los detalles de la configuración errónea desde el endpoint de la API [**Obtener un hallazgo**][8].
+   **Nota**: Un flujo de trabajo debe incluir un activador de seguridad antes de que pueda ejecutarlo. 
 
-1. Haz clic en **Add Step** (Añadir paso) para añadir el primer paso a tu flujo de trabajo.
-1. Busca la acción **Get security finding** (Obtener hallazgos de seguridad) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-1. Haz clic en el paso en el lienzo de flujo de trabajo para configurarlo.
-1. En **Finding ID** (ID de hallazgo), ingresa `{{ Source.securityFinding.id }}`.
-1. Haz clic en **Save** (Guardar) para guardar el flujo de trabajo.
+   Las [variables del objeto de fuente][7] del activador le permiten acceder a los datos de configuración de seguridad incorrecta, como el título (`{{ Source.securityFinding.attributes.title }}`).
+1. Ingrese un nombre para el flujo de trabajo y haga clic en **Save**.
 
-#### Añadir función de JS
+#### Agregar función JS {#add-js-function}
 
-A continuación, añade la acción Función de transformación de datos de JavaScript al lienzo y configura para que devuelva el nombre de la región de las etiquetas de configuración errónea.
+A continuación, agregue la acción JavaScript Data Transformation Function al lienzo y configúrela para que devuelva el nombre de la región a partir de las etiquetas de la configuración incorrecta.
 
-1. Haz clic en el icono más (`+`) en el lienzo del flujo de trabajo para añadir otro paso.
-2. Busca la acción **JS Function** (Función de JS) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo y pega lo siguiente en el editor de script:
+1. Haga clic en el icono de más (`+`) en el lienzo del flujo de trabajo para agregar otro paso.
+2. Busque la acción **JS Function** y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo y pegue lo siguiente en el editor de scripts:
    {{< code-block lang="javascript" >}}
-    // Obtén la información de la región de la etiqueta de configuración errónea
-    // Utiliza `$` para acceder a los datos de desencadenantes o pasos.
-    // Utiliza `_` para acceder a Lodash.
-    // Consulta https://lodash.com/ como referencia.
+    // Gets the region info from the misconfiguration tags
+    // Use `$` to access Trigger or Steps data.
+    // Use `_` to access Lodash.
+    // See https://lodash.com/ for reference.
 
-    let tags = $.Steps.Get_security_finding.tags
+    let tags = $.Source.securityFinding.tags
 
     let region = tags.filter(t => t.includes('region:'))
     if(region.length == 1){
@@ -80,94 +79,92 @@ A continuación, añade la acción Función de transformación de datos de JavaS
     }
     {{< /code-block >}}
 
-#### Añadir acción de Slack
+#### Agregar acción de Slack {#add-slack-action}
 
-1. Haz clic en el icono más (`+`) en el lienzo del flujo de trabajo para añadir otro paso.
-2. Busca la acción **Make a decision** (Tomar una decisión) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo e introduce la siguiente información:
-    - **Espacio de trabajo**: el nombre de tu espacio de trabajo de Slack.
-    - **Canal**: el canal al que enviar el mensaje de Slack.
-    - **Texto de aviso**: el texto que aparece inmediatamente encima de los botones de elección en el mensaje de Slack, por ejemplo, "Would you like to block public access for `{{ Steps.Get_security_finding.resource }}` in region `{{ Steps.GetRegion.data }}`?"
+1. Haga clic en el icono de más (`+`) en el lienzo del flujo de trabajo para agregar otro paso.
+2. Busque la acción **Make a decision** para Slack y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo e ingrese la siguiente información:
+    - **Workspace**: El nombre de su espacio de trabajo de Slack.
+    - **Channel**: El canal al que se enviará el mensaje de Slack.
+    - **Prompt text**: El texto que aparece inmediatamente encima de los botones de elección en el mensaje de Slack, por ejemplo, "¿Le gustaría bloquear el acceso público para `{{ Source.securityFinding.attributes.resource_name }}` in region `{{ Steps.GetRegion.data }}`?"
 
-##### Aprobar flujo de trabajo
+##### Aprobar flujo de trabajo {#approve-workflow}
 
-1. En **Approve** (Aprobar) en el lienzo del flujo de trabajo, haz clic en el icono más (`+`) para añadir otro paso.
-2. Busca la acción **Block Public Access** (Bloquear acceso público) para Amazon S3 y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo e introduce la siguiente información:
-    - **Conexión**: el nombre de la conexión de flujo de trabajo para la integración de AWS.
-    - **Región**: `{{ Steps.GetRegion.data }}`
-    - **Nombre del bucket**: `{{ Steps.Get_security_finding.resource }}`
-4. En el paso **Block public access** (Bloquear acceso público) en el lienzo del flujo de trabajo, haz clic en el icono más (`+`) para añadir otro paso.
-5. Busca la acción **Send message** (Enviar un mensaje) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo e introduce la siguiente información:
-    - **Espacio de trabajo**: el nombre de tu espacio de trabajo de Slack.
-    - **Canal**: el canal al que enviar el mensaje de Slack.
-    - **Texto del mensaje**: el texto que aparece en el mensaje de Slack. Por ejemplo:
+1. Debajo de **Approve** en el lienzo del flujo de trabajo, haga clic en el icono de más (`+`) para agregar otro paso.
+2. Busque la acción **Block Public Access** para Amazon S3 y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo e ingrese la siguiente información:
+    - **Connection**: El nombre de la conexión del flujo de trabajo para la integración con AWS.
+    - **Region**: `{{ Steps.GetRegion.data }}`
+    - **Bucket name**: `{{ Source.securityFinding.attributes.resource_name }}`
+4. Under the **Block public access** step on the workflow canvas, click the plus (`+`) para agregar otro paso.
+5. Busque la acción **Send message** para Slack y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo e ingrese la siguiente información:
+    - **Workspace**: El nombre de su espacio de trabajo de Slack.
+    - **Channel**: El canal al que se enviará el mensaje de Slack.
+    - **Message text**: El texto que aparece en el mensaje de Slack. Por ejemplo:
     {{< code-block lang="text" >}}
-    S3 bucket `{{ Steps.Get_security_finding.resource }}` successfully blocked. AWS API response: 
+    S3 bucket `{{ Source.securityFinding.attributes.resource_name }}` successfully blocked. AWS API response: 
     ```{{ Steps.Block_public_access }}```
 
-    El problema se marcará como solucionado la próxima vez que se escanee el recurso, lo que puede tardar hasta una hora.
+    The issue will be marked as fixed the next time the resource is scanned, which can take up to one hour.
     {{< /code-block >}}
 
-##### Rechazar flujo de trabajo
+##### Rechazar flujo de trabajo {#reject-workflow}
 
-1. En **Reject** (Rechazar) en el lienzo del flujo de trabajo, haz clic en el icono más (`+`) para añadir otro paso.
-2. Busca la acción **Send message** (Enviar un mensaje) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo e introduce la siguiente información:
-    - **Espacio de trabajo**: el nombre de tu espacio de trabajo de Slack.
-    - **Canal**: el canal al que enviar el mensaje de Slack.
-    - **Texto del mensaje**: el texto que aparece en el mensaje de Slack, por ejemplo, "User declined the action".
-4. Haz clic en **Save** (Guardar).
+1. Debajo de **Reject** en el lienzo del flujo de trabajo, haga clic en el icono de más (`+`) para agregar otro paso.
+2. Busque la acción **Send message** para Slack y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo e ingrese la siguiente información:
+    - **Workspace**: El nombre de su espacio de trabajo de Slack.
+    - **Channel**: El canal al que se enviará el mensaje de Slack.
+    - **Message text**: El texto que aparece en el mensaje de Slack, por ejemplo, "El usuario rechazó la acción".
+4. Haga clic en **Save**.
 
-### Crear y asignar automáticamente un problema de Jira
+### Crear y asignar automáticamente una incidencia de Jira {#automatically-create-and-assign-a-jira-issue}
 
-Este ejemplo crea un flujo de trabajo automatizado de enrutamiento de tiques que crea y asigna un problema de Jira al equipo adecuado cuando se detecta un hallazgo de seguridad.
+Este ejemplo crea un flujo de trabajo de enrutamiento de tickets automatizado que crea y asigna una incidencia de Jira al equipo correspondiente cuando se detecta un hallazgo de seguridad.
 
-**Nota**: Para crear este flujo de trabajo, debes configurar la [integración de Jira][6].
+**Nota**: Para crear este flujo de trabajo, debe configurar la [integración de Jira][6].
 
-1. En la página [Workflow Automation][4], haz clic en **New Workflow** (Nuevo flujo de trabajo).
-1. Haga clic en **Add Trigger** > **Security** (Agregar desencadenante > Seguridad). Un flujo de trabajo debe tener el desencadenante de seguridad antes de poder ejecutarlo.
-1. Introduce un nombre para el flujo de trabajo y haz clic en **Save** (Guardar).
+#### Inicializar el flujo de trabajo {#initialize-the-workflow-1}
 
-#### Obtener el hallazgo de seguridad
+1. En la [página de Workflow Automation][4], haga clic en **New Workflow**.
+1. Haga clic en **Add Trigger** > **Security**. 
 
-Para recuperar el hallazgo y pasarlo al flujo de trabajo, utiliza la acción **Get security finding** (Obtener hallazgo de seguridad). La acción utiliza la variable de objeto fuente `{{ Source.securityFinding.id }}` para recuperar los detalles del hallazgo desde el endpoint de la API [**Obtener un hallazgo**][8].
+   **Nota**: Un flujo de trabajo debe incluir un activador de seguridad antes de que pueda ejecutarlo. 
+   
+   Las [variables del objeto de fuente][7] del activador le permiten acceder a datos de configuración de seguridad incorrecta, como el título `{{ Source.securityFinding.attributes.title }}`.
+1. Ingrese un nombre para el flujo de trabajo y haga clic en **Save**.
 
-1. Haz clic en **Add Step** (Añadir paso) para añadir el primer paso a tu flujo de trabajo.
-1. Busca la acción **Get security finding** (Obtener hallazgos de seguridad) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-1. Haz clic en el paso en el lienzo de flujo de trabajo para configurarlo.
-1. En **Security ID** (ID de seguridad), ingresa `{{ Source.securityFinding.id }}`.
+#### Agregar acción de Jira {#add-jira-action}
 
-#### Añadir acción de Jira
+1. Haga clic en el icono de más (`+`) en el lienzo del flujo de trabajo para agregar otro paso.
+2. Busque la acción de Jira **Create issue** y selecciónela para agregarla como un paso en el lienzo de su flujo de trabajo.
+3. Haga clic en el paso en el lienzo del flujo de trabajo e ingrese la siguiente información:
+    - **Jira account**: La URL de su cuenta de Jira.
+    - **Project**: `{{ Source.securityFinding.tags_value.team }}`
+    - **Summary**: `{{ Source.securityFinding.attributes.title }}`
+4. Haga clic en **Save**.
 
-1. Haz clic en el icono más (`+`) en el lienzo del flujo de trabajo para añadir otro paso.
-2. Busca la acción **Create issue** (Crear problema) y selecciónala para añadirla como paso en el lienzo de tu flujo de trabajo.
-3. Haz clic en el paso en el lienzo de flujo de trabajo e introduce la siguiente información:
-    - **Cuenta de Jira**: la URL de tu cuenta de Jira.
-    - **Proyecto**: `{{ Source.securityFinding.tags_value.team }}`
-    - **Resumen**: `{{ Source.securityFinding.rule.name }}`
-4. Haz clic en **Save** (Guardar).
+## Activar un flujo de trabajo {#trigger-a-workflow}
 
-## Activar un flujo de trabajo
+Puede activar un flujo de trabajo existente desde los exploradores de configuraciones incorrectas o de riesgos de identidad, así como cuando tiene un recurso abierto en un panel lateral.
+- En un explorador, coloque el cursor sobre el recurso, haga clic en el menú desplegable **Actions** que aparece y, luego, haga clic en **Run workflow**.
+  {{< img src="security/cspm/run_workflow_explorer.png" alt="Ejecución de un flujo de trabajo en un recurso desde el explorador de configuraciones incorrectas" style="width:100%;" >}}
+- En el panel lateral, en la sección **Next Steps**, haga clic en **Run Workflow** y seleccione un flujo de trabajo para ejecutar.
+  {{< img src="security/cspm/run_workflow_next_steps.png" alt="Ejecución de un flujo de trabajo desde la sección Next Steps de un panel lateral" style="width:30%;" >}}
 
-Puedes activar un flujo de trabajo existente desde los paneles laterales de búsqueda, configuración errónea y recursos.
+El flujo de trabajo debe tener un activador de seguridad para aparecer en la lista de flujos de trabajo que puede ejecutar. Dependiendo del flujo de trabajo, es posible que deba ingresar parámetros de entrada adicionales, como los detalles y la gravedad del incidente, el nombre del bucket de S3 afectado o el canal de Slack al que desea enviar una alerta.
 
-En el panel lateral, haz clic en **Actions** > **Run Workflow** (Acciones > Ejecutar flujo de trabajo) y selecciona un flujo de trabajo para ejecutarlo. El flujo de trabajo debe tener un desencadenante de seguridad para que aparezca en la lista. En función del flujo de trabajo, es posible que debas introducir parámetros de entrada adicionales, como los detalles y la gravedad de la incidencia, el nombre del bucket de S3 afectado o el canal de Slack al que deseas enviar una alerta.
+Después de ejecutar el flujo de trabajo, se muestra información adicional en el panel lateral. Puede hacer clic en el enlace para ver el flujo de trabajo.
 
-{{< img src="/security/csm/run_workflow_side_panel.png" alt="El menú de Acciones del panel lateral de configuraciones erróneas que muestra una lista de las acciones a ejecutar" width="100%">}}
-
-Después de ejecutar el flujo de trabajo, se muestra información adicional en el panel lateral. Puedes hacer clic en el enlace para ver el flujo de trabajo.
-
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/service_management/workflows
+[1]: /es/actions/workflows
 [2]: /es/security/cloud_security_management/
-[3]: /es/service_management/workflows/build/
+[3]: /es/actions/workflows/build/
 [4]: https://app.datadoghq.com/workflow
 [5]: /es/integrations/slack/
 [6]: /es/integrations/jira/
-[7]: /es/service_management/workflows/build/#source-object-variables
-[8]: /es/api/latest/security-monitoring/#get-a-finding
+[7]: /es/actions/workflows/variables/#context-variables

@@ -71,11 +71,13 @@ Code Security offers **vulnerability-centric views** of all library and code vul
 
 ### Explore vulnerabilities
 
-For library vulnerabilities, each row in the table represents a specific vulnerability affecting a library version. Based on if you have static or runtime detection enabled, the {{< ui >}}Detected In{{< /ui >}} column displays the specific repositories and/or services affected by this vulnerability.
+For library vulnerabilities, each row in the table represents a specific vulnerability affecting a library version. The {{< ui >}}Detected In{{< /ui >}} column shows how many repositories Static SCA detected the vulnerability in, and how many services Runtime SCA detected the vulnerability in.
+
+To focus on vulnerabilities with the most risk, filter by facets in the {{< ui >}}Risks{{< /ui >}} group, such as {{< ui >}}Reachable{{< /ui >}}, {{< ui >}}Public Exploit Availability{{< /ui >}}, and {{< ui >}}Service in Production{{< /ui >}}. For how runtime risks work, see [Prioritize Findings with Runtime Context][12].
 
 In the side panel for a single library vulnerability in SCA, in addition to details about the vulnerability, Datadog shows:
 
-- A {{< ui >}}Severity breakdown{{< /ui >}} of the highest severity instance of this vulnerability seen across your repositories and your services. For each detected location of the vulnerability in your repositories and/or services, Datadog adjusts the base severity score of the vulnerability based on environmental factors. To learn more, see [Datadog severity score][8].
+- A {{< ui >}}Severity Breakdown{{< /ui >}} of the highest-severity instance of this vulnerability seen across your repositories and your services. For each detected location of the vulnerability in your repositories or services, Datadog adjusts the base severity score of the vulnerability based on environmental factors. To learn how the score is calculated, see [Datadog severity score][8].
 - A {{< ui >}}Repositories{{< /ui >}} table of all instances where the vulnerability was detected in your repositories. For each instance, Datadog shows whether the dependency is classified as direct or transitive, the remediation status of the vulnerability, as well as specific remediation steps.
 - An {{< ui >}}Impacted Services{{< /ui >}} table of all running services affected by this library vulnerability. A service is affected by a library vulnerability if the library was loaded at runtime and detected by Datadog’s application SDKs.
 
@@ -97,19 +99,7 @@ Click on a repository on the {{< ui >}}Repositories{{< /ui >}} page to access a 
 {{< tabs >}}
 {{% tab "Static Code Analysis (SAST)" %}}
 
-You can use the following out-of-the-box facets to create a search query for identifying and resolving poor coding practices in the {{< ui >}}Code Quality{{< /ui >}} tab or security risks in the {{< ui >}}Code Vulnerabilities{{< /ui >}} tab.
-
-| Facet Name                        | Description                                                             |
-|-----------------------------------|-------------------------------------------------------------------------|
-| Result Status                     | Filters results based on the completion status of the analysis.         |
-| Rule ID                           | Specific rules that triggered the findings.                             |
-| Tool Name                         | Determines which tools contributed to the analysis.                     |
-| CWE (Common Weakness Enumeration) | Filters findings by recognized vulnerability categories.                |
-| Has Fixes                         | Filters issues for which suggested fixes are available.                 |
-| Result Message                    | Contains concise descriptions or messages associated with the findings. |
-| Rule Description                  | Contains the rationale behind each rule.                                |
-| Source File                       | Contains the files where issues were detected.                          |
-| Tool Version                      | Filters results by the version of the tools used.                       |
+Use the {{< ui >}}Code Vulnerabilities{{< /ui >}} tab to identify and resolve security risks in your code, and the {{< ui >}}Code Quality{{< /ui >}} tab to resolve poor coding practices. Filter results by facets for rules, Common Weakness Enumeration categories, source files, and available fixes.
 
 You can access suggested fixes directly from the results to address security vulnerabilities or improve code quality practices.
 
@@ -118,16 +108,9 @@ You can access suggested fixes directly from the results to address security vul
 {{% /tab %}}
 {{% tab "Software Composition Analysis" %}}
 
-You can use the following out-of-the-box facets to create a search query for identifying and addressing security risks in third-party libraries in the {{< ui >}}Library Vulnerabilities{{< /ui >}} tab or reviewing your library inventory in the {{< ui >}}Library Catalog{{< /ui >}} tab.
+Use the {{< ui >}}Vulnerable Libraries{{< /ui >}} tab to identify and address security risks in third-party libraries, and the {{< ui >}}Library Catalog{{< /ui >}} tab to review your library inventory. Filter libraries by facets such as {{< ui >}}Library Name{{< /ui >}}, {{< ui >}}Service{{< /ui >}}, {{< ui >}}Team{{< /ui >}}, and {{< ui >}}Datadog Severity{{< /ui >}}.
 
-| Facet Name         | Description                                                    |
-|--------------------|----------------------------------------------------------------|
-| Dependency Name    | Identifies the libraries by name.                              |
-| Dependency Version | Filters by specific versions of libraries.                     |
-| Language           | Sorts libraries by the programming language.                   |
-| Score              | Sorts the risk or quality score of the dependencies.           |
-| Severity           | Filters vulnerabilities based on their severity rating.        |
-| Platform           | Distinguishes libraries by the platform they are intended for. |
+By default, the {{< ui >}}Vulnerable Libraries{{< /ui >}} tab shows only libraries used in production code. To include development libraries, change the {{< ui >}}Library scope{{< /ui >}} filter.
 
 You can access vulnerability reports and locate the source files where the vulnerability was discovered in your projects, along with information about the file’s code owners.
 
@@ -162,3 +145,4 @@ Code Security helps you set up workflows to track and manage remediation of find
 [9]: https://app.datadoghq.com/security/configuration/notification-rules
 [10]: /account_management/teams/
 [11]: /security/code_security/static_analysis/setup/#customize-your-configuration
+[12]: /security/code_security/runtime_context/

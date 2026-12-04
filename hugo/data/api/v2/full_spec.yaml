@@ -2534,6 +2534,25 @@ components:
       required: true
       schema:
         type: string
+    SecurityIaCCustomRuleIDParameter:
+      description: The ID of the IaC custom rule, for example `custom-terraform-aws-s3-bucket-without-encryption`.
+      example: custom-terraform-aws-s3-bucket-without-encryption
+      in: path
+      name: rule_id
+      required: true
+      schema:
+        type: string
+    SecurityIaCCustomRulesPageNumberParameter:
+      description: The page to return, starting at `0`.
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        example: 0
+        format: int64
+        minimum: 0
+        type: integer
     SecurityMonitoringBatchMigrationID:
       description: The UUID of the batch migration.
       in: path
@@ -21844,6 +21863,15 @@ components:
           items:
             $ref: "#/components/schemas/BudgetWithEntriesDataAttributesEntriesItems"
           type: array
+        id:
+          description: |-
+            The identifier of the budget to update, as an alternative to `data.id`.
+            Omit both identifiers to create a new budget.
+            Only used in requests; the response returns the identifier in `data.id`.
+            If both are provided, `data.attributes.id` takes precedence.
+          example: 00000000-0a0a-0a0a-aaa0-00000000000a
+          type: string
+          writeOnly: true
         metrics_query:
           description: The cost query used to track against the budget.
           example: aws.cost.amortized{service:ec2} by {service}
@@ -45477,6 +45505,10 @@ components:
           description: Rule name.
           example: APM faulty deployment detection
           type: string
+        primary_tag:
+          description: Primary tag used to scope the rule evaluation. Omitted when unset.
+          example: region:us-east-1
+          type: string
         reason:
           description: Reason for the rule result.
           example: A faulty resource was detected.
@@ -45603,6 +45635,19 @@ components:
           $ref: "#/components/schemas/DeploymentGateEvaluationListMeta"
       required: [data, meta]
       type: object
+    DeploymentGateRuleFailureEvidence:
+      description: Supporting evidence item for a deployment gate rule failure.
+      properties:
+        category:
+          description: Category of the finding, such as `error_rate`.
+          example: error_rate
+          type: string
+        finding:
+          description: Human-readable explanation of what the analysis found.
+          example: Error rate increased from 0.1% to 4.2% after deployment.
+          type: string
+      required: [category, finding]
+      type: object
     DeploymentGateRuleFailureMonitor:
       description: Failed monitor reference.
       properties:
@@ -45636,6 +45681,15 @@ components:
     DeploymentGateRuleFailures:
       description: Rule failure details.
       properties:
+        evidence:
+          description: Supporting evidence items for a Bits Deployment Analysis rule failure.
+          items:
+            $ref: "#/components/schemas/DeploymentGateRuleFailureEvidence"
+          type: array
+        evidence_truncated:
+          description: Whether `evidence` or `relevant_signals` were truncated to stay within response size limits.
+          example: false
+          type: boolean
         faulty_apm_resources:
           description: Names of faulty APM resources.
           example:
@@ -45650,6 +45704,13 @@ components:
         narratives:
           items:
             $ref: "#/components/schemas/DeploymentGateRuleFailureNarrative"
+          type: array
+        relevant_signals:
+          description: Summaries of the signals that Bits Deployment Analysis found relevant to the rule evaluation.
+          example:
+            - High 5xx error rate on POST /checkout
+          items:
+            type: string
           type: array
       required: [monitors, faulty_apm_resources, narratives]
       type: object
@@ -46003,6 +46064,11 @@ components:
           description: Whether this rule was evaluated in dry-run mode.
           example: false
           type: boolean
+        evidence:
+          description: Supporting evidence items for a Bits Deployment Analysis rule failure.
+          items:
+            $ref: "#/components/schemas/DeploymentGateRuleFailureEvidence"
+          type: array
         name:
           description: The name of the rule.
           example: "Check service monitors"
@@ -46011,6 +46077,13 @@ components:
           description: The reason for the rule result, if applicable.
           example: "One or more monitors in ALERT state"
           type: string
+        relevant_signals:
+          description: Summaries of the signals that Bits Deployment Analysis found relevant to the rule evaluation.
+          example:
+            - "High 5xx error rate on POST /checkout"
+          items:
+            type: string
+          type: array
         status:
           $ref: "#/components/schemas/DeploymentGatesEvaluationResultResponseAttributesGateStatus"
       type: object
@@ -96933,7 +97006,10 @@ components:
       properties:
         is_threaded:
           description: |-
-            Whether notifications from this rule are threaded. When `true`, follow-up notifications for the same monitor alert are posted in Slack as replies to the first notification.
+            Whether notifications from this rule are threaded. When `true`, Datadog posts follow-up notifications
+            for the same monitor alert cycle as replies in a single thread. Supported chat integrations are Slack,
+            Microsoft Teams, and Google Chat. Threading is not supported on Datadog for Government sites
+            (US1-FED and US2-FED). Defaults to `false` (not threaded) when `rule_options` is omitted.
             Cannot be `true` when `bundle_config` is set.
           example: true
           type: boolean
@@ -101582,7 +101658,9 @@ components:
         - values
       type: object
     OIDCCloudAuthClaimMatcherCreate:
-      description: Claim condition for creating a provider or persona mapping. A token claim must match at least one configured value.
+      description: |-
+        Claim condition for creating a provider, persona mapping, or intake mapping. A token claim must
+        match at least one configured value.
       properties:
         claim:
           description: Name of the token claim.
@@ -101613,6 +101691,136 @@ components:
       x-enum-varnames:
         - OIDC_DISCOVERY
         - DIRECT_JWKS
+    OIDCCloudAuthIntakeMappingAttributesResponse:
+      description: Stored Custom OIDC intake mapping attributes.
+      properties:
+        claim_matchers:
+          description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthClaimMatcher"
+          type: array
+        created_at:
+          description: Time the configuration was created.
+          format: date-time
+          readOnly: true
+          type: string
+        created_by:
+          description: UUID of the user who created the configuration.
+          format: uuid
+          readOnly: true
+          type: string
+        identity_pattern:
+          description: |-
+            Legacy glob pattern matched against the provider identity claim. A mapping uses either
+            `identity_pattern` or `claim_matchers`.
+          example: system:serviceaccount:agents:example-agent
+          type: string
+        provider_id:
+          description: UUID of the registered Custom OIDC provider.
+          example: 00000000-0000-0000-0000-000000000002
+          format: uuid
+          type: string
+        updated_at:
+          description: Time the configuration was last updated.
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the configuration.
+          format: uuid
+          readOnly: true
+          type: string
+      type: object
+    OIDCCloudAuthIntakeMappingCreateAttributes:
+      description: Attributes for creating a Custom OIDC intake mapping.
+      properties:
+        claim_matchers:
+          description: |-
+            Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
+            or `identity_pattern`, but not both. You can omit this field when the provider's issuer or
+            `required_claims` already restrict tokens to your organization.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthClaimMatcherCreate"
+          type: array
+        identity_pattern:
+          description: |-
+            Legacy glob pattern matched against the provider identity claim, up to 500 UTF-8 bytes. Provide
+            `identity_pattern` or `claim_matchers`, but not both. Datadog recommends `claim_matchers`.
+          example: system:serviceaccount:agents:example-agent
+          maxLength: 500
+          type: string
+        provider_id:
+          description: UUID of the registered Custom OIDC provider.
+          example: 00000000-0000-0000-0000-000000000002
+          format: uuid
+          type: string
+      required:
+        - provider_id
+      type: object
+    OIDCCloudAuthIntakeMappingCreateData:
+      description: Custom OIDC intake mapping creation data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateAttributes"
+        type:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    OIDCCloudAuthIntakeMappingCreateRequest:
+      description: Request to create a Custom OIDC intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateData"
+      required:
+        - data
+      type: object
+    OIDCCloudAuthIntakeMappingDataResponse:
+      description: Custom OIDC intake mapping resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingAttributesResponse"
+        id:
+          description: Unique resource identifier.
+          example: 00000000-0000-0000-0000-000000000004
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OIDCCloudAuthIntakeMappingResponse:
+      description: Custom OIDC intake mapping response.
+      properties:
+        data:
+          $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingDataResponse"
+      required:
+        - data
+      type: object
+    OIDCCloudAuthIntakeMappingType:
+      default: custom_oidc_intake_mapping
+      description: Resource type for a Custom OIDC intake mapping.
+      enum:
+        - custom_oidc_intake_mapping
+      example: custom_oidc_intake_mapping
+      type: string
+      x-enum-varnames:
+        - CUSTOM_OIDC_INTAKE_MAPPING
+    OIDCCloudAuthIntakeMappingsResponse:
+      description: List of Custom OIDC intake mapping resources.
+      properties:
+        data:
+          description: Custom OIDC intake mappings in the organization.
+          items:
+            $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingDataResponse"
+          type: array
+      required:
+        - data
+      type: object
     OIDCCloudAuthOrgUUIDSource:
       default: dd_org_uuid
       description: Source of the organization UUID in the signed token. The `aud` source accepts a datadog/{org_uuid} audience.
@@ -101801,6 +102009,16 @@ components:
           items:
             $ref: "#/components/schemas/OIDCCloudAuthClaimMatcher"
           type: array
+        updated_at:
+          description: Time the configuration was last updated.
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the user who last updated the configuration.
+          format: uuid
+          readOnly: true
+          type: string
       type: object
     OIDCCloudAuthProviderCreateAttributes:
       description: Attributes for creating a Custom OIDC provider.
@@ -131303,6 +131521,22 @@ components:
       type: string
       x-enum-varnames:
         - SAVED_FILTERS
+    SavedFilterEnvironmentReference:
+      description: An environment of a feature flag that references the saved filter.
+      properties:
+        id:
+          description: The ID of the environment.
+          example: 550e8400-e29b-41d4-a716-446655440001
+          format: uuid
+          type: string
+        name:
+          description: The name of the environment.
+          example: Production
+          type: string
+      required:
+        - id
+        - name
+      type: object
     SavedFilterFlagReference:
       description: A feature flag that references the saved filter.
       properties:
@@ -131337,8 +131571,14 @@ components:
         - errors
       type: object
     SavedFilterPermissionDeniedAttributes:
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
+        denied_environments:
+          description: Environments preventing this update.
+          items:
+            $ref: "#/components/schemas/SavedFilterEnvironmentReference"
+          type: array
         denied_flags:
           description: Feature flags preventing this update.
           items:
@@ -131353,7 +131593,8 @@ components:
         - denied_flags
       type: object
     SavedFilterPermissionDeniedData:
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
         attributes:
           $ref: "#/components/schemas/SavedFilterPermissionDeniedAttributes"
@@ -131371,7 +131612,8 @@ components:
       type: object
     SavedFilterPermissionDeniedResponse:
       additionalProperties: false
-      description: The caller lacks edit permission on one or more feature flags that reference this saved filter.
+      description: >-
+        The caller lacks edit permission on one or more feature flags that reference this saved filter, or on one or more of their environments.
       properties:
         data:
           $ref: "#/components/schemas/SavedFilterPermissionDeniedData"
@@ -135582,6 +135824,845 @@ components:
       x-enum-varnames:
         - DONE
         - TIMEOUT
+    SecurityIaCCustomRuleAttributes:
+      description: The attributes of an IaC custom rule, from its current revision.
+      properties:
+        category:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCategory"
+        created_at:
+          description: The creation time of the rule, in milliseconds since the Unix epoch, in UTC.
+          example: 1793271987422
+          format: int64
+          type: integer
+        created_by_id:
+          description: The UUID (universally unique identifier) of the user who created the rule.
+          example: 00000000-0000-0000-0000-000000001234
+          type: string
+        cwe_id:
+          description: |-
+            The CWE (Common Weakness Enumeration) ID of the weakness that the rule detects, in the `CWE-<number>` format.
+            `null` when the rule has no CWE ID.
+          example: CWE-311
+          nullable: true
+          type: string
+        description:
+          description: |-
+            What the rule detects and why it matters, at most 10,000 bytes in UTF-8.
+            Search it with `filter[query]`.
+          example: S3 buckets must encrypt data at rest.
+          type: string
+        is_published:
+          description: |-
+            `true` when scans run the rule.
+            `false` when the rule is a draft, which scans skip.
+            Filter with `filter[is_published]=true`.
+          example: false
+          type: boolean
+        modified_at:
+          description: The creation time of the current revision, in milliseconds since the Unix epoch, in UTC.
+          example: 1793271987422
+          format: int64
+          type: integer
+        modified_by_id:
+          description: The UUID of the user who stored the current revision.
+          example: 00000000-0000-0000-0000-000000001234
+          type: string
+        name:
+          description: |-
+            The display name of the rule, between 1 and 60 bytes in UTF-8.
+            Search it with `filter[query]`.
+          example: S3 bucket without encryption
+          type: string
+        platform:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleStoredPlatform"
+        provider:
+          description: |-
+            The cloud or service provider that the rule targets, in lowercase, for example `aws`.
+            `null` when the rule has no provider.
+            Filter with `filter[provider]=aws`.
+          example: aws
+          nullable: true
+          type: string
+        rego_query:
+          description: The Rego source of the rule, in plain text.
+          example: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+          type: string
+        sample_file:
+          description: |-
+            An example IaC file, in plain text, that contains the misconfiguration that the rule detects.
+            `null` when the rule has no sample file.
+          example: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+          nullable: true
+          type: string
+        severity:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleSeverity"
+        version:
+          description: The number of the current revision, starting at `1`.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - name
+        - description
+        - platform
+        - provider
+        - severity
+        - category
+        - cwe_id
+        - rego_query
+        - sample_file
+        - is_published
+        - version
+        - created_at
+        - created_by_id
+        - modified_at
+        - modified_by_id
+      type: object
+    SecurityIaCCustomRuleCategory:
+      description: |-
+        The category of the misconfiguration that the rule detects.
+        - `access_control`: Access to resources.
+        - `availability`: Resilience and uptime of resources.
+        - `backup`: Backups, snapshots, and versioning.
+        - `best_practices`: General configuration practices.
+        - `bill_of_materials`: Inventory of the components that the configuration declares.
+        - `build_process`: Build and image instructions.
+        - `encryption`: Encryption of data at rest and in transit.
+        - `insecure_configurations`: Settings that weaken security.
+        - `insecure_defaults`: Default values that weaken security.
+        - `least_privilege`: Permissions broader than the resource needs.
+        - `networking_and_firewall`: Network exposure and firewall rules.
+        - `observability`: Logging, monitoring, and auditing.
+        - `resource_management`: Resource limits and quotas.
+        - `secret_management`: Secrets and credentials in the configuration.
+        - `structure_and_semantics`: Syntax and structure of the configuration.
+        - `supply_chain`: Origin and integrity of dependencies and images.
+      enum:
+        - access_control
+        - availability
+        - backup
+        - best_practices
+        - bill_of_materials
+        - build_process
+        - encryption
+        - insecure_configurations
+        - insecure_defaults
+        - least_privilege
+        - networking_and_firewall
+        - observability
+        - resource_management
+        - secret_management
+        - structure_and_semantics
+        - supply_chain
+      example: encryption
+      type: string
+      x-enum-varnames:
+        - ACCESS_CONTROL
+        - AVAILABILITY
+        - BACKUP
+        - BEST_PRACTICES
+        - BILL_OF_MATERIALS
+        - BUILD_PROCESS
+        - ENCRYPTION
+        - INSECURE_CONFIGURATIONS
+        - INSECURE_DEFAULTS
+        - LEAST_PRIVILEGE
+        - NETWORKING_AND_FIREWALL
+        - OBSERVABILITY
+        - RESOURCE_MANAGEMENT
+        - SECRET_MANAGEMENT
+        - STRUCTURE_AND_SEMANTICS
+        - SUPPLY_CHAIN
+    SecurityIaCCustomRuleCreateAttributes:
+      description: The attributes of the IaC custom rule to create.
+      properties:
+        category:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCategory"
+        cwe_id:
+          description: The CWE (Common Weakness Enumeration) ID of the weakness that the rule detects, in the `CWE-<number>` format.
+          example: CWE-311
+          pattern: "^CWE-[0-9]+$"
+          type: string
+        description:
+          description: What the rule detects and why it matters, at most 10,000 bytes in UTF-8. Defaults to an empty string.
+          example: S3 buckets must encrypt data at rest.
+          maxLength: 10000
+          type: string
+        name:
+          description: The display name of the rule, between 1 and 60 bytes in UTF-8.
+          example: S3 bucket without encryption
+          maxLength: 60
+          minLength: 1
+          type: string
+        platform:
+          $ref: "#/components/schemas/SecurityIaCCustomRulePlatform"
+        provider:
+          description: The cloud or service provider that the rule targets, at most 64 bytes in UTF-8, for example `aws`. The API stores it in lowercase.
+          example: aws
+          maxLength: 64
+          type: string
+        rego_query:
+          description: |-
+            The Rego source of the rule, in plain text, at most 75,000 bytes in UTF-8.
+            The rule runs only if it declares `package datadog`.
+            Check it with `POST /api/v2/security/code_security/iac_custom_rules/validate` first.
+          example: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+          maxLength: 75000
+          type: string
+        sample_file:
+          description: An example IaC file, in plain text, that contains the misconfiguration that the rule detects, at most 75,000 bytes in UTF-8.
+          example: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+          maxLength: 75000
+          type: string
+        severity:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleSeverity"
+      required:
+        - name
+        - platform
+        - severity
+        - category
+        - rego_query
+      type: object
+    SecurityIaCCustomRuleCreateData:
+      description: The IaC custom rule to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCreateAttributes"
+        id:
+          description: |-
+            The ID of the rule: `custom-` followed by lowercase letters, digits, and single hyphens,
+            at most 128 characters.
+            When you omit it, the API builds `custom-{platform}-{provider}-{name}` from the attributes.
+          example: custom-terraform-aws-s3-bucket-without-encryption
+          maxLength: 128
+          pattern: "^custom-[a-z0-9]+(-[a-z0-9]+)*$"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleCreateRequest:
+      description: The request to create an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCreateData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleData:
+      description: An IaC custom rule and its current revision.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleAttributes"
+        id:
+          description: The ID of the rule, for example `custom-terraform-aws-s3-bucket-without-encryption`.
+          example: custom-terraform-aws-s3-bucket-without-encryption
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleDataList:
+      description: A list of IaC custom rules.
+      items:
+        $ref: "#/components/schemas/SecurityIaCCustomRuleData"
+      type: array
+    SecurityIaCCustomRulePlatform:
+      description: |-
+        The IaC (Infrastructure as Code) platform of the files that the rule scans.
+        - `ansible`: Ansible playbooks.
+        - `cicd`: GitHub Actions workflows.
+        - `cloudformation`: AWS CloudFormation templates.
+        - `docker_compose`: Docker Compose files.
+        - `dockerfile`: Dockerfiles.
+        - `kubernetes`: Kubernetes manifests.
+        - `terraform`: Terraform configuration files.
+
+        List operations filter on it with `filter[platform]=terraform`.
+      enum:
+        - ansible
+        - cicd
+        - cloudformation
+        - docker_compose
+        - dockerfile
+        - kubernetes
+        - terraform
+      example: terraform
+      type: string
+      x-enum-varnames:
+        - ANSIBLE
+        - CICD
+        - CLOUDFORMATION
+        - DOCKER_COMPOSE
+        - DOCKERFILE
+        - KUBERNETES
+        - TERRAFORM
+    SecurityIaCCustomRulePublishAttributes:
+      description: The publication state to set.
+      properties:
+        is_published:
+          description: |-
+            `true` to publish the rule, so that scans run it.
+            `false` to unpublish it, so that scans skip it.
+          example: true
+          type: boolean
+      required:
+        - is_published
+      type: object
+    SecurityIaCCustomRulePublishData:
+      description: The publication state of the IaC custom rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRulePublishAttributes"
+        id:
+          description: The ID of the rule. It must match the `rule_id` path parameter.
+          example: custom-terraform-aws-s3-bucket-without-encryption
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRulePublishRequest:
+      description: The request to publish or unpublish an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRulePublishData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleResponse:
+      description: An IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleRevisionAttributes:
+      description: The attributes of one revision of an IaC custom rule.
+      properties:
+        category:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCategory"
+        created_at:
+          description: The creation time of the revision, in milliseconds since the Unix epoch, in UTC.
+          example: 1793271987422
+          format: int64
+          type: integer
+        created_by_id:
+          description: The UUID (universally unique identifier) of the user who stored the revision.
+          example: 00000000-0000-0000-0000-000000001234
+          type: string
+        cwe_id:
+          description: |-
+            The CWE (Common Weakness Enumeration) ID of the weakness that the rule detects, in the `CWE-<number>` format.
+            `null` when the revision has no CWE ID.
+          example: CWE-311
+          nullable: true
+          type: string
+        description:
+          description: What the rule detects and why it matters.
+          example: S3 buckets must encrypt data at rest.
+          type: string
+        is_published:
+          description: |-
+            `true` when this revision published the rule, so that scans ran it.
+            `false` when this revision kept the rule as a draft.
+          example: false
+          type: boolean
+        name:
+          description: The display name of the rule.
+          example: S3 bucket without encryption
+          type: string
+        platform:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleStoredPlatform"
+        provider:
+          description: |-
+            The cloud or service provider that the rule targets, in lowercase.
+            `null` when the revision has no provider.
+          example: aws
+          nullable: true
+          type: string
+        rego_query:
+          description: The Rego source of the rule, in plain text.
+          example: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+          type: string
+        rule_id:
+          description: The ID of the rule that the revision belongs to.
+          example: custom-terraform-aws-s3-bucket-without-encryption
+          type: string
+        sample_file:
+          description: |-
+            An example IaC file, in plain text, that contains the misconfiguration that the rule detects.
+            `null` when the revision has no sample file.
+          example: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+          nullable: true
+          type: string
+        severity:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleSeverity"
+        version:
+          description: The number of the revision, starting at `1`.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - rule_id
+        - version
+        - name
+        - description
+        - platform
+        - provider
+        - severity
+        - category
+        - cwe_id
+        - rego_query
+        - sample_file
+        - is_published
+        - created_at
+        - created_by_id
+      type: object
+    SecurityIaCCustomRuleRevisionData:
+      description: One revision of an IaC custom rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionAttributes"
+        id:
+          description: The ID of the revision.
+          example: "1"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleRevisionDataList:
+      description: A list of revisions of an IaC custom rule, newest first.
+      items:
+        $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionData"
+      type: array
+    SecurityIaCCustomRuleRevisionType:
+      default: iac_custom_rule_revisions
+      description: The type of the resource. The value is always `iac_custom_rule_revisions`.
+      enum:
+        - iac_custom_rule_revisions
+      example: iac_custom_rule_revisions
+      type: string
+      x-enum-varnames:
+        - IAC_CUSTOM_RULE_REVISIONS
+    SecurityIaCCustomRuleRevisionsResponse:
+      description: A page of revisions of an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionDataList"
+        meta:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionsResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityIaCCustomRuleRevisionsResponseMeta:
+      description: Information about the list of revisions.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionsResponseMetaPage"
+      required:
+        - page
+      type: object
+    SecurityIaCCustomRuleRevisionsResponseMetaPage:
+      description: Pagination information.
+      properties:
+        total_filtered_count:
+          description: The number of revisions of the rule, across all pages.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityIaCCustomRuleSeverity:
+      description: |-
+        The severity of the findings that the rule reports.
+        - `critical`: The highest severity.
+        - `high`: The second highest severity.
+        - `medium`: The middle severity.
+        - `low`: The second lowest severity.
+        - `info`: The lowest severity, for informational findings.
+      enum:
+        - critical
+        - high
+        - medium
+        - low
+        - info
+      example: high
+      type: string
+      x-enum-varnames:
+        - CRITICAL
+        - HIGH
+        - MEDIUM
+        - LOW
+        - INFO
+    SecurityIaCCustomRuleStoredPlatform:
+      description: |-
+        The IaC (Infrastructure as Code) platform of the files that the rule scans, as stored.
+        Rules created outside this API can have a platform that custom rules don't support.
+        Scans don't run these rules, and create, update, and validate requests don't accept that platform.
+        - `ansible`: Ansible playbooks.
+        - `azure_resource_manager`: Azure Resource Manager templates. Custom rules don't support it.
+        - `buildah`: Buildah files. Custom rules don't support it.
+        - `cicd`: GitHub Actions workflows.
+        - `cloudformation`: AWS CloudFormation templates.
+        - `common`: Rules that aren't specific to one platform. Custom rules don't support it.
+        - `crossplane`: Crossplane manifests. Custom rules don't support it.
+        - `docker_compose`: Docker Compose files.
+        - `dockerfile`: Dockerfiles.
+        - `google_deployment_manager`: Google Cloud Deployment Manager templates. Custom rules don't support it.
+        - `grpc`: gRPC Protocol Buffers definitions. Custom rules don't support it.
+        - `knative`: Knative manifests. Custom rules don't support it.
+        - `kubernetes`: Kubernetes manifests.
+        - `openapi`: OpenAPI definitions. Custom rules don't support it.
+        - `pulumi`: Pulumi programs. Custom rules don't support it.
+        - `serverless_fw`: Serverless Framework files. Custom rules don't support it.
+        - `terraform`: Terraform configuration files.
+      enum:
+        - ansible
+        - azure_resource_manager
+        - buildah
+        - cicd
+        - cloudformation
+        - common
+        - crossplane
+        - docker_compose
+        - dockerfile
+        - google_deployment_manager
+        - grpc
+        - knative
+        - kubernetes
+        - openapi
+        - pulumi
+        - serverless_fw
+        - terraform
+      example: terraform
+      type: string
+      x-enum-varnames:
+        - ANSIBLE
+        - AZURE_RESOURCE_MANAGER
+        - BUILDAH
+        - CICD
+        - CLOUDFORMATION
+        - COMMON
+        - CROSSPLANE
+        - DOCKER_COMPOSE
+        - DOCKERFILE
+        - GOOGLE_DEPLOYMENT_MANAGER
+        - GRPC
+        - KNATIVE
+        - KUBERNETES
+        - OPENAPI
+        - PULUMI
+        - SERVERLESS_FW
+        - TERRAFORM
+    SecurityIaCCustomRuleType:
+      default: iac_custom_rules
+      description: The type of the resource. The value is always `iac_custom_rules`.
+      enum:
+        - iac_custom_rules
+      example: iac_custom_rules
+      type: string
+      x-enum-varnames:
+        - IAC_CUSTOM_RULES
+    SecurityIaCCustomRuleUpdateAttributes:
+      description: |-
+        The attributes to change.
+        Omitted attributes keep their current values.
+      properties:
+        category:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleCategory"
+        cwe_id:
+          description: The CWE (Common Weakness Enumeration) ID of the weakness that the rule detects, in the `CWE-<number>` format. An empty string removes it.
+          example: CWE-311
+          pattern: "^(CWE-[0-9]+)?$"
+          type: string
+        description:
+          description: What the rule detects and why it matters, at most 10,000 bytes in UTF-8.
+          example: S3 buckets must encrypt data at rest.
+          maxLength: 10000
+          type: string
+        is_published:
+          description: |-
+            `true` to publish the rule, so that scans run it.
+            `false` to unpublish it, so that scans skip it.
+          example: true
+          type: boolean
+        name:
+          description: The display name of the rule, between 1 and 60 bytes in UTF-8.
+          example: S3 bucket without encryption
+          maxLength: 60
+          minLength: 1
+          type: string
+        platform:
+          $ref: "#/components/schemas/SecurityIaCCustomRulePlatform"
+        provider:
+          description: The cloud or service provider that the rule targets, at most 64 bytes in UTF-8, for example `aws`. An empty string removes it.
+          example: aws
+          maxLength: 64
+          type: string
+        rego_query:
+          description: The Rego source of the rule, in plain text, at most 75,000 bytes in UTF-8.
+          example: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+          maxLength: 75000
+          type: string
+        sample_file:
+          description: |-
+            An example IaC file, in plain text, at most 75,000 bytes in UTF-8. An empty string removes it.
+            It replaces all the test files of the rule.
+          example: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+          maxLength: 75000
+          type: string
+        severity:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleSeverity"
+      type: object
+    SecurityIaCCustomRuleUpdateData:
+      description: The changes to the IaC custom rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleUpdateAttributes"
+        id:
+          description: The ID of the rule. It must match the `rule_id` path parameter.
+          example: custom-terraform-aws-s3-bucket-without-encryption
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleUpdateRequest:
+      description: The request to update an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleUpdateData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleValidationError:
+      description: An error that the Rego compiler or the scanner reports.
+      properties:
+        code:
+          description: The error code, for example `rego_parse_error`, `rego_runtime_error`, or `scanner_timeout` when the scanner doesn't finish within 30 seconds.
+          example: rego_parse_error
+          type: string
+        end_column:
+          description: The column where the error ends, starting at `1`. `0` when the position is unknown.
+          example: 9
+          format: int64
+          type: integer
+        end_line:
+          description: The line where the error ends, starting at `1`. `0` when the position is unknown.
+          example: 3
+          format: int64
+          type: integer
+        message:
+          description: The error message.
+          example: unexpected eof token
+          type: string
+        start_column:
+          description: The column where the error starts, starting at `1`. `0` when the position is unknown.
+          example: 2
+          format: int64
+          type: integer
+        start_line:
+          description: The line where the error starts, starting at `1`. `0` when the position is unknown.
+          example: 3
+          format: int64
+          type: integer
+      required:
+        - code
+        - message
+        - start_line
+        - start_column
+        - end_line
+        - end_column
+      type: object
+    SecurityIaCCustomRuleValidationErrors:
+      description: The compilation and runtime errors, ordered by position. Empty when the rule is valid.
+      items:
+        $ref: "#/components/schemas/SecurityIaCCustomRuleValidationError"
+      type: array
+    SecurityIaCCustomRuleValidationFinding:
+      description: A resource of the sample file that the rule detects.
+      properties:
+        end_line:
+          description: The last line of the finding in `sample_file`, starting at `1`.
+          example: 3
+          format: int64
+          type: integer
+        resource_name:
+          description: The name of the detected resource, as the rule reports it.
+          example: my_bucket
+          type: string
+        resource_type:
+          description: The type of the detected resource, as the rule reports it.
+          example: aws_s3_bucket
+          type: string
+        search_key:
+          description: The search key that the rule reports, which locates the detected value in `sample_file`.
+          example: resource.aws_s3_bucket.my_bucket
+          type: string
+        start_line:
+          description: The first line of the finding in `sample_file`, starting at `1`.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - search_key
+        - resource_type
+        - resource_name
+        - start_line
+        - end_line
+      type: object
+    SecurityIaCCustomRuleValidationFindings:
+      description: The resources of `sample_file` that the rule detects. Empty when the request has no `sample_file`, or when the rule matches nothing.
+      items:
+        $ref: "#/components/schemas/SecurityIaCCustomRuleValidationFinding"
+      type: array
+    SecurityIaCCustomRuleValidationRequest:
+      description: The request to validate an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationRequestData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleValidationRequestAttributes:
+      description: The rule to validate.
+      properties:
+        platform:
+          $ref: "#/components/schemas/SecurityIaCCustomRulePlatform"
+        rego_query:
+          description: The Rego source of the rule, in plain text, at most 75,000 bytes in UTF-8.
+          example: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+          maxLength: 75000
+          type: string
+        sample_file:
+          description: An IaC file to run the rule on, in plain text, at most 75,000 bytes in UTF-8. Omit it to only compile the rule.
+          example: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+          maxLength: 75000
+          type: string
+      required:
+        - rego_query
+        - platform
+      type: object
+    SecurityIaCCustomRuleValidationRequestData:
+      description: The rule to validate.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationRequestType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleValidationRequestType:
+      default: iac_custom_rule_validation_request
+      description: The type of the request. The value is always `iac_custom_rule_validation_request`.
+      enum:
+        - iac_custom_rule_validation_request
+      example: iac_custom_rule_validation_request
+      type: string
+      x-enum-varnames:
+        - IAC_CUSTOM_RULE_VALIDATION_REQUEST
+    SecurityIaCCustomRuleValidationResponse:
+      description: The result of the validation of an IaC custom rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationResultData"
+      required:
+        - data
+      type: object
+    SecurityIaCCustomRuleValidationResultAttributes:
+      description: The outcome of the validation.
+      properties:
+        errors:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationErrors"
+        findings:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationFindings"
+        is_valid:
+          description: |-
+            `true` when the rule compiles, and runs on `sample_file` without errors when the request has one.
+            `false` when `errors` isn't empty.
+          example: true
+          type: boolean
+      required:
+        - is_valid
+        - errors
+        - findings
+      type: object
+    SecurityIaCCustomRuleValidationResultData:
+      description: The result of the validation.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationResultAttributes"
+        id:
+          description: The ID of this validation result, a random UUID (universally unique identifier).
+          example: 2ec5acf6-359f-4436-bf06-4cc19051d353
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleValidationResultType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityIaCCustomRuleValidationResultType:
+      default: iac_custom_rule_validation_result
+      description: The type of the result. The value is always `iac_custom_rule_validation_result`.
+      enum:
+        - iac_custom_rule_validation_result
+      example: iac_custom_rule_validation_result
+      type: string
+      x-enum-varnames:
+        - IAC_CUSTOM_RULE_VALIDATION_RESULT
+    SecurityIaCCustomRulesResponse:
+      description: A page of IaC custom rules.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityIaCCustomRuleDataList"
+        meta:
+          $ref: "#/components/schemas/SecurityIaCCustomRulesResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityIaCCustomRulesResponseMeta:
+      description: Information about the list of rules.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityIaCCustomRulesResponseMetaPage"
+      required:
+        - page
+      type: object
+    SecurityIaCCustomRulesResponseMetaPage:
+      description: Pagination information.
+      properties:
+        total_filtered_count:
+          description: The number of rules that match the filters, across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
     SecurityMonitoringAWSIdentityCenterAWSAccount:
       description: An integrated AWS account the AWS IAM Identity Center integration reads users from.
       properties:
@@ -228367,9 +229448,15 @@ paths:
         - Maximum size for a single log: 1MB
         - Maximum array size if sending multiple logs in an array: 1000 entries
 
-        Any log exceeding 1MB is accepted and truncated by Datadog:
-        - For a single log request, the API truncates the log at 1MB and returns a 2xx.
-        - For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.
+        The API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:
+        - Datadog truncates the log at 1MB.
+        - If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.
+
+        A 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.
+        For a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.
+
+        For optimal performance, Datadog recommends that an individual log be no greater than 25KB.
+        See [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).
 
         Datadog recommends sending your logs compressed.
         Add the `Content-Encoding: gzip` header to the request when sending compressed logs.
@@ -261922,6 +263009,708 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/code_security/iac_custom_rules:
+    get:
+      description: |-
+        List the custom IaC (Infrastructure as Code) rules of your organization, with the current revision of each rule.
+        The list doesn't include the Datadog default rules.
+        Use this operation to search rules, and `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}` to get a rule by ID.
+        Results are sorted by rule ID and paginated with `page[size]` and `page[number]`.
+        `meta.page.total_filtered_count` is the number of rules that match the filters, across all pages.
+      operationId: ListSecurityIaCCustomRules
+      parameters:
+        - description: The number of rules per page, between 1 and 1000.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 100
+            example: 100
+            format: int64
+            maximum: 1000
+            minimum: 1
+            type: integer
+        - $ref: "#/components/parameters/SecurityIaCCustomRulesPageNumberParameter"
+        - description: Return only the rules of this platform.
+          in: query
+          name: filter[platform]
+          required: false
+          schema:
+            $ref: "#/components/schemas/SecurityIaCCustomRulePlatform"
+        - description: Return only the rules of this provider, for example `aws`. The match ignores case.
+          in: query
+          name: filter[provider]
+          required: false
+          schema:
+            example: aws
+            type: string
+        - description: Set to `true` to return only published rules, or `false` to return only drafts.
+          in: query
+          name: filter[is_published]
+          required: false
+          schema:
+            example: true
+            type: boolean
+        - description: |-
+            Return only the rules whose ID, name, description, or provider contains this text.
+            The match ignores case.
+          in: query
+          name: filter[query]
+          required: false
+          schema:
+            example: s3
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: encryption
+                          created_at: 1793271987422
+                          created_by_id: 00000000-0000-0000-0000-000000001234
+                          cwe_id: CWE-311
+                          description: S3 buckets must encrypt data at rest.
+                          is_published: true
+                          modified_at: 1793271987428
+                          modified_by_id: 00000000-0000-0000-0000-000000001234
+                          name: S3 bucket without encryption
+                          platform: terraform
+                          provider: aws
+                          rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                          sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                          severity: high
+                          version: 2
+                        id: custom-terraform-aws-s3-bucket-without-encryption
+                        type: iac_custom_rules
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRulesResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - appsec_vm_read
+      summary: List IaC custom rules
+      tags:
+        - Code Security
+      x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a custom IaC (Infrastructure as Code) rule written in Rego, and store its first revision.
+        The rule is created as a draft, which scans skip.
+        Publish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.
+        A request that sets `is_published` returns `400`.
+        Check the Rego with `POST /api/v2/security/code_security/iac_custom_rules/validate` before you create the rule.
+        The request returns `409` when a rule with the same ID exists.
+      operationId: CreateSecurityIaCCustomRule
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      category: encryption
+                      cwe_id: CWE-311
+                      description: S3 buckets must encrypt data at rest.
+                      name: S3 bucket without encryption
+                      platform: terraform
+                      provider: aws
+                      rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                      sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                      severity: high
+                    id: custom-terraform-aws-s3-bucket-without-encryption
+                    type: iac_custom_rules
+            schema:
+              $ref: "#/components/schemas/SecurityIaCCustomRuleCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: encryption
+                        created_at: 1793271987422
+                        created_by_id: 00000000-0000-0000-0000-000000001234
+                        cwe_id: CWE-311
+                        description: S3 buckets must encrypt data at rest.
+                        is_published: false
+                        modified_at: 1793271987422
+                        modified_by_id: 00000000-0000-0000-0000-000000001234
+                        name: S3 bucket without encryption
+                        platform: terraform
+                        provider: aws
+                        rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                        sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                        severity: high
+                        version: 1
+                      id: custom-terraform-aws-s3-bucket-without-encryption
+                      type: iac_custom_rules
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create an IaC custom rule
+      tags:
+        - Code Security
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/code_security/iac_custom_rules/validate:
+    post:
+      description: |-
+        Compile a Rego rule for an IaC (Infrastructure as Code) platform.
+        When the request has a `sample_file`, the operation also runs the rule on that file and returns what it detects.
+        This operation doesn't store anything, so use it to check a rule before you create or update it.
+        `is_valid` is `true` when the rule compiles and runs without errors.
+        An empty `findings` list with a `sample_file` means that the rule matches nothing in that file.
+        When the scanner doesn't finish within 30 seconds, the operation returns `200` with `is_valid` set to `false`
+        and an entry in `errors` whose `code` is `scanner_timeout`.
+      operationId: ValidateSecurityIaCCustomRule
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      platform: terraform
+                      rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                      sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                    type: iac_custom_rule_validation_request
+            schema:
+              $ref: "#/components/schemas/SecurityIaCCustomRuleValidationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        errors: []
+                        findings:
+                          - end_line: 3
+                            resource_name: my_bucket
+                            resource_type: aws_s3_bucket
+                            search_key: resource.aws_s3_bucket.my_bucket
+                            start_line: 1
+                        is_valid: true
+                      id: 2ec5acf6-359f-4436-bf06-4cc19051d353
+                      type: iac_custom_rule_validation_result
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleValidationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Validate an IaC custom rule
+      tags:
+        - Code Security
+      x-codegen-request-body-name: body
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/code_security/iac_custom_rules/{rule_id}:
+    delete:
+      description: |-
+        Delete a custom IaC (Infrastructure as Code) rule and all its revisions.
+        Scans stop running the rule.
+        The deletion is permanent.
+        To stop a rule and keep it, unpublish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.
+      operationId: DeleteSecurityIaCCustomRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityIaCCustomRuleIDParameter"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete an IaC custom rule
+      tags:
+        - Code Security
+      x-menu-order: 5
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: |-
+        Get a custom IaC (Infrastructure as Code) rule and its current revision.
+        Use `GET /api/v2/security/code_security/iac_custom_rules` to search rules.
+        Use `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}/revisions` to get the previous revisions.
+      operationId: GetSecurityIaCCustomRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityIaCCustomRuleIDParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: encryption
+                        created_at: 1793271987422
+                        created_by_id: 00000000-0000-0000-0000-000000001234
+                        cwe_id: CWE-311
+                        description: S3 buckets must encrypt data at rest.
+                        is_published: false
+                        modified_at: 1793271987422
+                        modified_by_id: 00000000-0000-0000-0000-000000001234
+                        name: S3 bucket without encryption
+                        platform: terraform
+                        provider: aws
+                        rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                        sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                        severity: high
+                        version: 1
+                      id: custom-terraform-aws-s3-bucket-without-encryption
+                      type: iac_custom_rules
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - appsec_vm_read
+      summary: Get an IaC custom rule
+      tags:
+        - Code Security
+      x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Update a custom IaC (Infrastructure as Code) rule by storing a new revision.
+        The request sets only the fields that the API exposes.
+        Attributes that the request omits keep their current values, and so do the fields that the API doesn't
+        expose: overrides, framework associations, aggregation, and test files.
+        A `sample_file` replaces all the test files of the rule with that one sample.
+        Set `provider`, `cwe_id`, or `sample_file` to an empty string to remove it.
+        The new revision runs in scans when the rule is published.
+        When the new revision is published, the API compiles its Rego first.
+        If compilation fails, the request returns `400` with the errors in `detail` and stores nothing.
+        A published rule whose `platform` doesn't support custom rules can't be updated or published.
+        Unpublish it first, or set a supported `platform` in the same request.
+        To change only the publication state, use `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.
+        The request returns `409` when the body `id` doesn't match the `rule_id` path parameter,
+        or when another request changes the rule at the same time. In that case, get the rule again and retry.
+      operationId: UpdateSecurityIaCCustomRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityIaCCustomRuleIDParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      severity: critical
+                    id: custom-terraform-aws-s3-bucket-without-encryption
+                    type: iac_custom_rules
+            schema:
+              $ref: "#/components/schemas/SecurityIaCCustomRuleUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: encryption
+                        created_at: 1793271987422
+                        created_by_id: 00000000-0000-0000-0000-000000001234
+                        cwe_id: CWE-311
+                        description: S3 buckets must encrypt data at rest.
+                        is_published: false
+                        modified_at: 1793271987427
+                        modified_by_id: 00000000-0000-0000-0000-000000001234
+                        name: S3 bucket without encryption
+                        platform: terraform
+                        provider: aws
+                        rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                        sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                        severity: critical
+                        version: 2
+                      id: custom-terraform-aws-s3-bucket-without-encryption
+                      type: iac_custom_rules
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Update an IaC custom rule
+      tags:
+        - Code Security
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      x-permission:
+        operator: AND
+        permissions:
+          - appsec_vm_read
+          - appsec_vm_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish:
+    patch:
+      description: |-
+        Publish a custom IaC (Infrastructure as Code) rule so that scans run it, or unpublish it so that scans skip it.
+        Set `is_published` to `true` to publish, and to `false` to unpublish.
+        Before it publishes the rule, the API compiles its Rego.
+        If compilation fails, the request returns `400` with the errors in `detail` and stores nothing.
+        A rule whose `platform` doesn't support custom rules can't be published.
+        First, set a supported `platform` with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`.
+        The operation stores a new revision only when the publication state changes.
+        A request that doesn't change the state returns the rule unchanged.
+        The request returns `409` when the body `id` doesn't match the `rule_id` path parameter,
+        or when another request changes the rule at the same time. In that case, get the rule again and retry.
+      operationId: PublishSecurityIaCCustomRule
+      parameters:
+        - $ref: "#/components/parameters/SecurityIaCCustomRuleIDParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      is_published: true
+                    id: custom-terraform-aws-s3-bucket-without-encryption
+                    type: iac_custom_rules
+            schema:
+              $ref: "#/components/schemas/SecurityIaCCustomRulePublishRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: encryption
+                        created_at: 1793271987422
+                        created_by_id: 00000000-0000-0000-0000-000000001234
+                        cwe_id: CWE-311
+                        description: S3 buckets must encrypt data at rest.
+                        is_published: true
+                        modified_at: 1793271987428
+                        modified_by_id: 00000000-0000-0000-0000-000000001234
+                        name: S3 bucket without encryption
+                        platform: terraform
+                        provider: aws
+                        rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                        sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                        severity: high
+                        version: 2
+                      id: custom-terraform-aws-s3-bucket-without-encryption
+                      type: iac_custom_rules
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Publish or unpublish an IaC custom rule
+      tags:
+        - Code Security
+      x-codegen-request-body-name: body
+      x-menu-order: 6
+      x-permission:
+        operator: AND
+        permissions:
+          - appsec_vm_read
+          - appsec_vm_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/code_security/iac_custom_rules/{rule_id}/revisions:
+    get:
+      description: |-
+        List the stored revisions of a custom IaC (Infrastructure as Code) rule, newest first.
+        Each create, update, and publication change stores one revision.
+        Results are paginated with `page[size]` and `page[number]`.
+        `meta.page.total_filtered_count` is the number of revisions of the rule, across all pages.
+        Revisions show only the fields that the API exposes.
+        To restore the exposed fields of a revision, send them to
+        `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`:
+        the fields that the API doesn't expose (overrides, framework associations, aggregation, and test files)
+        keep their current values,
+        and a `sample_file` replaces all the test files of the rule.
+        There is no operation that restores a whole revision.
+      operationId: ListSecurityIaCCustomRuleRevisions
+      parameters:
+        - $ref: "#/components/parameters/SecurityIaCCustomRuleIDParameter"
+        - description: The number of revisions per page, between 1 and 100.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 10
+            example: 10
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - $ref: "#/components/parameters/SecurityIaCCustomRulesPageNumberParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: encryption
+                          created_at: 1793271987428
+                          created_by_id: 00000000-0000-0000-0000-000000001234
+                          cwe_id: CWE-311
+                          description: S3 buckets must encrypt data at rest.
+                          is_published: true
+                          name: S3 bucket without encryption
+                          platform: terraform
+                          provider: aws
+                          rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                          rule_id: custom-terraform-aws-s3-bucket-without-encryption
+                          sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                          severity: high
+                          version: 2
+                        id: "2"
+                        type: iac_custom_rule_revisions
+                      - attributes:
+                          category: encryption
+                          created_at: 1793271987422
+                          created_by_id: 00000000-0000-0000-0000-000000001234
+                          cwe_id: CWE-311
+                          description: S3 buckets must encrypt data at rest.
+                          is_published: false
+                          name: S3 bucket without encryption
+                          platform: terraform
+                          provider: aws
+                          rego_query: "package datadog\n\nDatadogPolicy contains result if {\n\tsome i, doc in input.document\n\tsome type, resources in doc.resource\n\tsome name, resource in resources\n\ttype == \"aws_s3_bucket\"\n\tnot resource.server_side_encryption_configuration\n\tresult := {\n\t\t\"documentId\": doc.id,\n\t\t\"resourceType\": type,\n\t\t\"resourceName\": name,\n\t\t\"searchKey\": sprintf(\"resource.%s.%s\", [type, name]),\n\t}\n}"
+                          rule_id: custom-terraform-aws-s3-bucket-without-encryption
+                          sample_file: "resource \"aws_s3_bucket\" \"my_bucket\" {\n  bucket = \"my-bucket\"\n}"
+                          severity: high
+                          version: 1
+                        id: "1"
+                        type: iac_custom_rule_revisions
+                    meta:
+                      page:
+                        total_filtered_count: 2
+              schema:
+                $ref: "#/components/schemas/SecurityIaCCustomRuleRevisionsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - appsec_vm_read
+      summary: List the revisions of an IaC custom rule
+      tags:
+        - Code Security
+      x-menu-order: 7
+      x-permission:
+        operator: OR
+        permissions:
+          - appsec_vm_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings:
     get:
       description: |-
@@ -285860,7 +287649,8 @@ paths:
   /api/v2/synthetics/tests/browser/{public_id}/results:
     get:
       description: |-
-        Get the latest result summaries for a given Synthetic browser test.
+        Get the latest result summaries for a Synthetic browser test.
+        For browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.
         To filter tests across your organization by monitor status, state, or tags, use
         the Search Synthetic tests with filters endpoint.
       operationId: ListSyntheticsBrowserTestLatestResults
@@ -285974,7 +287764,9 @@ paths:
           - synthetics_read
   /api/v2/synthetics/tests/browser/{public_id}/results/{result_id}:
     get:
-      description: Get a specific full result from a given Synthetic browser test.
+      description: |-
+        Get the full result of a Synthetic browser test.
+        For browser tests, `GetSyntheticsTestResult` returns the same result.
       operationId: GetSyntheticsBrowserTestResult
       parameters:
         - description: The public ID of the Synthetic browser test to which the target result belongs.
@@ -285995,7 +287787,7 @@ paths:
           required: false
           schema:
             type: string
-        - description: Timestamp in seconds to look up the result.
+        - description: The exact result event timestamp in Unix milliseconds. Omit if unknown.
           in: query
           name: timestamp
           required: false
@@ -286837,7 +288629,12 @@ paths:
   /api/v2/synthetics/tests/{public_id}/results:
     get:
       description: |-
-        Get the latest result summaries for a given Synthetic test.
+        Get the latest run summaries for a Synthetic test, including API and browser tests.
+        If you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.
+
+        To find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values
+        in Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.
+        Pass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.
         To filter tests across your organization by monitor status, state, or tags, use
         the Search Synthetic tests with filters endpoint.
       operationId: ListSyntheticsTestLatestResults
@@ -286948,7 +288745,14 @@ paths:
           - synthetics_read
   /api/v2/synthetics/tests/{public_id}/results/{result_id}:
     get:
-      description: Get a specific full result from a given Synthetic test.
+      description: |-
+        Get the full result of a Synthetic test, including API and browser tests, by test public ID and result ID.
+        Keep result IDs as strings. Leave the optional `timestamp` unset unless you know the exact result event time
+        in Unix milliseconds.
+
+        To inspect what ran, follow `data.relationships.test` to the test resource in `included`, when present.
+        Its `attributes.config` and `attributes.options` reflect run overrides and may differ from the current test.
+        `attributes.version` identifies the saved test version when available.
       operationId: GetSyntheticsTestResult
       parameters:
         - description: The public ID of the Synthetic test to which the target result belongs.
@@ -286969,7 +288773,7 @@ paths:
           required: false
           schema:
             type: string
-        - description: Timestamp in seconds to look up the result.
+        - description: The exact result event timestamp in Unix milliseconds. Omit if unknown.
           in: query
           name: timestamp
           required: false
@@ -294915,6 +296719,259 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/wif/oidc/intake_mapping:
+    get:
+      description: List all Custom OIDC intake mappings in the organization.
+      operationId: ListOIDCCloudAuthIntakeMappings
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          claim_matchers:
+                            - claim: sub
+                              mode: exact
+                              values:
+                                - system:serviceaccount:agents:example-agent
+                          provider_id: 00000000-0000-0000-0000-000000000002
+                        id: 00000000-0000-0000-0000-000000000004
+                        type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_read
+      summary: List all Custom OIDC intake mappings
+      tags:
+        - Cloud Authentication
+      x-menu-order: 29
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC
+        provider submit telemetry when their claims match the mapping. Both Custom OIDC authentication
+        and managed API key rotation must be enabled for the organization.
+      operationId: CreateOIDCCloudAuthIntakeMapping
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      claim_matchers:
+                        - claim: sub
+                          mode: exact
+                          values:
+                            - system:serviceaccount:agents:example-agent
+                      provider_id: 00000000-0000-0000-0000-000000000002
+                    type: custom_oidc_intake_mapping
+            schema:
+              $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        claim_matchers:
+                          - claim: sub
+                            mode: exact
+                            values:
+                              - system:serviceaccount:agents:example-agent
+                        provider_id: 00000000-0000-0000-0000-000000000002
+                      id: 00000000-0000-0000-0000-000000000004
+                      type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Create a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 31
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/wif/oidc/intake_mapping/{intake_mapping_id}:
+    delete:
+      description: Delete a Custom OIDC intake mapping.
+      operationId: DeleteOIDCCloudAuthIntakeMapping
+      parameters:
+        - description: UUID of the Custom OIDC intake mapping.
+          in: path
+          name: intake_mapping_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Delete a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-menu-order: 32
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a Custom OIDC intake mapping by UUID.
+      operationId: GetOIDCCloudAuthIntakeMapping
+      parameters:
+        - description: UUID of the Custom OIDC intake mapping.
+          in: path
+          name: intake_mapping_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        claim_matchers:
+                          - claim: sub
+                            mode: exact
+                            values:
+                              - system:serviceaccount:agents:example-agent
+                        provider_id: 00000000-0000-0000-0000-000000000002
+                      id: 00000000-0000-0000-0000-000000000004
+                      type: custom_oidc_intake_mapping
+              schema:
+                $ref: "#/components/schemas/OIDCCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_read
+      summary: Get a Custom OIDC intake mapping
+      tags:
+        - Cloud Authentication
+      x-menu-order: 30
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change. Custom OIDC authentication must be enabled for your organization.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/wif/oidc/persona_mapping:
     get:
       description: List all Custom OIDC persona mappings in the organization.
@@ -296519,6 +298576,10 @@ tags:
   - description: |-
       Retrieve and analyze code coverage data from Code Coverage. See the [Code Coverage page](https://docs.datadoghq.com/code_coverage/) for more information.
     name: Code Coverage
+  - description: |-
+      Manage the configuration of Code Security, such as custom IaC (Infrastructure as Code) rules written in Rego.
+      See [Code Security](https://docs.datadoghq.com/security/code_security/) for more information.
+    name: Code Security
   - description: |-
       Datadog Cloud Security Misconfigurations provides aggregated views of
       compliance rules and findings across your cloud resources, helping you assess

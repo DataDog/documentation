@@ -103,7 +103,11 @@ If your resources are in a different region than your Datadog site, scanning can
 
 ### Datadog-hosted cloud provider cost {#datadog-hosted-cost}
 
-There is no scanner infrastructure cost on your cloud provider bill and no additional Datadog cost.
+Datadog runs and pays for the scanner compute, and there is no additional Datadog cost. Your cloud provider bill still includes the costs of the resources that scanning uses in your account:
+
+- Snapshot storage
+- AWS API requests
+- Data transfer for scanned data, including cross-region transfer when your resources are in a different region than your Datadog site. See [Datadog-hosted data residency](#datadog-hosted-data-residency).
 
 ### Datadog-hosted Cloud Storage scanning {#datadog-hosted-cloud-storage-scanning}
 
