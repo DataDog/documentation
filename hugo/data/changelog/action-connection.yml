@@ -28,3 +28,14 @@ entries:
       - UnregisterAppKey
       - UpdateActionConnection
     title: Add AI Gateway route permissions and safe editing
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42449
+    operations:
+      - CreateActionConnection
+      - GetAppKeyRegistration
+      - ListAppKeyRegistrations
+      - RegisterAppKey
+      - UnregisterAppKey
+      - UpdateActionConnection
+    title: Generate Pup action connection and app key commands
