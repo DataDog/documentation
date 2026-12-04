@@ -149,6 +149,8 @@ Select the following delivery options:
 * Report versioning: {{< ui >}}Create new report version{{< /ui >}}
 * Compression type: {{< ui >}}GZIP{{< /ui >}} or {{< ui >}}Parquet{{< /ui >}}
 
+**Note**: Report versioning must be set to {{< ui >}}Create new report version{{< /ui >}}. Datadog cannot use exports set to {{< ui >}}Overwrite existing report{{< /ui >}}, and setup fails when you select one. If your existing export uses overwrite, create a new export with {{< ui >}}Create new report version{{< /ui >}}.
+
 **Note**: Datadog only supports one Cost and Usage Report per member account.
 
 ### Locate the Cost and Usage Report
@@ -205,6 +207,15 @@ To enable Datadog to locate the Cost and Usage Report, complete the fields with 
           "Sid": "DDCloudCostListCURs",
           "Action": [
               "cur:DescribeReportDefinitions"
+          ],
+          "Effect": "Allow",
+          "Resource": "*"
+      },
+      {
+          "Sid": "DDCloudCostListDataExports",
+          "Action": [
+              "bcm-data-exports:GetExport",
+              "bcm-data-exports:ListExports"
           ],
           "Effect": "Allow",
           "Resource": "*"
