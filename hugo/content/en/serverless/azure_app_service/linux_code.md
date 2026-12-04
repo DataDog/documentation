@@ -41,9 +41,9 @@ npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resour
 
 Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. For all options, add `--help` to the command.
 
-**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the Datadog SDK automatically, so you can skip the [Set up APM tracing](#set-up-apm-tracing) section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the SDK yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the SDK yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 
-The `aas instrument` command needs to run only once, and its configuration persists across deployments. To disable automatic instrumentation, re-run it without `--apm-enabled`. To remove Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same `-s`, `-g`, and `-n` flags.
+The `aas instrument` command needs to run only once, and its configuration persists across deployments. To stop automatic tracing or manage the Datadog SDK yourself while keeping metrics and logs, re-run the command without `--apm-enabled`. To stop sending all telemetry from this Web App, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same specifiers.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
@@ -358,6 +358,8 @@ Path to the instrumentation library loaded by the .NET runtime.<br>
 {{% svl-tracing-env %}}
 
 ### Set up APM tracing
+
+**Note**: Skip this section if you enabled Single Step Instrumentation.
 
 Install the Datadog SDK for your language:
 
