@@ -15,7 +15,7 @@ Supply Chain Firewall is in preview. Preview access is required to use the SCFW 
 
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
-SCFW wraps supported package manager commands (`npm`, `pip`, and `poetry`). SCFW evaluates each package in an installation command in this order:
+SCFW wraps supported package manager commands (`npm`, `pnpm`, `yarn`, `bun`, `pip`, `uv`, and `poetry`). SCFW evaluates each package in an installation command in this order:
 
 1. The [custom allow and block policies](#organization-policies) you configure for your organization.
 1. The Datadog Security Research [threat intelligence feed][1] of known-malicious and compromised open source packages.
@@ -46,6 +46,10 @@ SCFW inspects installation commands for these package managers:
   {{< image-card href="#compatibility" src="integrations_logos/npm.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
   {{< image-card href="#compatibility" src="integrations_logos/pip.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
   {{< image-card href="#compatibility" src="integrations_logos/poetry.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/uv.svg" alt="uv" title="uv" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pnpm.svg" alt="pnpm" title="pnpm" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/yarn.svg" alt="yarn" title="Yarn" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/bun.svg" alt="bun" title="Bun" image_width="50" >}}
 {{< /card-grid >}}
 
 ## Install the CLI
@@ -233,7 +237,7 @@ policies:
 
 ## Inspect a package during install
 
-After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. 
+After you install and configure SCFW, commands for the supported package managers are automatically routed through SCFW. 
 
 To inspect a command manually instead, prepend `scfw run --`:
 
