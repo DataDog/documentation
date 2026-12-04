@@ -45,7 +45,7 @@ Instrumentation conditions must evaluate to a Boolean, for example:
 
 ## Contextual variables
 
-The available contextual variables depend on the instrumentation location. `@return` and `@duration` are available at method exit. `@it` is used inside collection predicates.
+The available contextual variables depend on the instrumentation location. `@return` and `@duration` are available at method exit. `@it`, `@key`, and `@value` are only available inside the predicate of `any`, `all`, or `filter`.
 
 | Keyword     | Description                                                                |
 |-------------|----------------------------------------------------------------------------|
@@ -53,6 +53,8 @@ The available contextual variables depend on the instrumentation location. `@ret
 | `@duration` | Provides access to the method call execution duration, as a floating-point value in milliseconds. |
 | `@exception`| Provides access to the exception thrown within the method (only available if an uncaught exception exists). |
 | `@it`       | Provides access to the current element during collection iteration. Used in predicates for list operations. |
+| `@key`      | Provides access to the current key during map iteration. Only available inside `any`, `all`, or `filter` predicates over a map. |
+| `@value`    | Provides access to the current value during map iteration. Only available inside `any`, `all`, or `filter` predicates over a map. |
 
 ## General operations
 
@@ -71,7 +73,7 @@ The following examples assume a variable named `myString` with value `Hello, wor
 
 ## Collection operations
 
-Use `@it` in predicates over sequential collections. See the [Contextual variables](#contextual-variables) section for details.
+Use `@it` in predicates over sequential collections, and `@key` and `@value` in predicates over maps, for example `any(myMap, {@key == "a"})`. See the [Contextual variables](#contextual-variables) section for details.
 
 The following examples assume a variable named `mySequence` with value `[1,2,3,4]` and `myMap` with value `{"a": 1, "b": 2, "c": 3}`:
 
