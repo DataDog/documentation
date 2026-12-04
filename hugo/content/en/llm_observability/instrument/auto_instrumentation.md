@@ -911,6 +911,8 @@ The following operations are supported:
 - [`function`][9]
 - [`custom`][10]
 
+`ddtrace` 4.19.0 or later also captures Realtime WebSocket conversations and SIP/WebRTC call attachments, independently of the SDK's built-in tracing. For captured media, requirements, and settings, see [Multimodal Support][11].
+
 [1]: https://openai.github.io/openai-agents-python/tracing/
 [2]: https://openai.github.io/openai-agents-python/
 [3]: https://openai.github.io/openai-agents-python/ref/tracing/traces/
@@ -921,6 +923,7 @@ The following operations are supported:
 [8]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.handoff_span
 [9]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.function_span
 [10]: https://openai.github.io/openai-agents-python/ref/tracing/#agents.tracing.custom_span
+[11]: /llm_observability/instrument/multimodal/?tab=python
 {{% /tab %}}
 
 {{% tab "Node.js" %}}
