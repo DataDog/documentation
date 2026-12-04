@@ -583,7 +583,7 @@ In `'required'` mode, initialization waits for a verified response. The provider
 
 The browser reads only the response headers that the server exposes with CORS. The Datadog flag endpoint sends the necessary CORS headers. A cross-origin request with response signing needs these headers:
 
-- `Access-Control-Allow-Headers` must contain `Accept-Signature` and `Content-Digest`.
+- `Access-Control-Allow-Headers` must contain `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing`.
 - `Access-Control-Expose-Headers` must contain `Signature-Input`, `Signature`, `x-datadog-feature-flags-content-digest`, `x-datadog-feature-flags-signing-certificate`, `x-datadog-feature-flags-signing-chain`, `x-datadog-feature-flags-signing-skipped`, and `DD-Flag-Selection-Ignored`.
 
 If a header is not exposed, the SDK cannot read it. The response then fails with `missing-proof` or `invalid-proof`.
@@ -604,7 +604,7 @@ If the verifier does not load within 5 seconds, `'required'` mode sends no assig
 
 1. Open your browser developer tools and select the **Network** tab.
 1. Find the flag assignment request.
-1. Confirm that the request includes the `Accept-Signature` and `Content-Digest` headers.
+1. Confirm that the request includes the `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing` headers.
 1. Confirm that the response includes the `Signature-Input`, `Signature`, and `x-datadog-feature-flags-signing-chain` headers.
 1. Confirm that flag evaluations return assigned values, not reason `ERROR`.
 

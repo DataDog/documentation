@@ -99,9 +99,10 @@ When response signing is enabled, each flag assignment request follows these ste
 
 1. Your application asks the SDK for flag assignments.
 1. The SDK creates a random 16-byte nonce for this request.
-1. The SDK sends the assignment request over HTTPS with these two headers:
-   - `Accept-Signature`: asks for a signature with the label `ffe`. It lists the required covered components, and it contains the nonce, the algorithm `ecdsa-p256-sha256`, and the tag `datadog.feature-flags.precomputed-assignments.v1`.
+1. The SDK sends the assignment request over HTTPS with these headers:
+   - `Accept-Signature`: asks for a signature with the label `feature-flags`. It lists the required covered components, and it contains the nonce, the algorithm `ecdsa-p256-sha256`, and the tag `datadog.feature-flags.precomputed-assignments.v1`.
    - `Content-Digest`: the SHA-256 digest of the exact request body.
+   - `x-dd-feature-flags-signing`: the signing profile and the pinned roots that the SDK accepts, in the format `profiles=("feature-flags-v1"), anchors=(:<root>:)`. `<root>` is the base64 SHA-256 digest of the root public key (SPKI).
 1. Datadog checks the request digest and computes the flag assignments.
 1. Datadog builds the signature base from the covered components and signs it with the current leaf key.
 1. Datadog returns the response with these headers:
@@ -118,7 +119,7 @@ When response signing is enabled, each flag assignment request follows these ste
 
 The SDK verifies the response before it parses the assignments. In `required` mode, unverified data never reaches flag evaluation.
 
-The request does not contain a capability header. The `Accept-Signature` header alone asks for a signature.
+The `Accept-Signature` header asks for a signature. The `x-dd-feature-flags-signing` header tells Datadog which profile and which pinned roots the SDK accepts.
 
 ### Covered components
 
@@ -269,7 +270,7 @@ The following table summarizes how response signing behaves in common situations
 
 | Topic | Behavior |
 | --- | --- |
-| Protocol | A Datadog profile of RFC 9421 HTTP Message Signatures. The request sends `Accept-Signature` and `Content-Digest`. The response carries `Signature-Input`, `Signature`, a body digest, and the certificate headers. See [Request and verification flow](#request-and-verification-flow). |
+| Protocol | A Datadog profile of RFC 9421 HTTP Message Signatures. The request sends `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing`. The response carries `Signature-Input`, `Signature`, a body digest, and the certificate headers. See [Request and verification flow](#request-and-verification-flow). |
 | Replay attacks | Each request carries a new random nonce that the signature covers, and each signature expires at most 5 minutes after Datadog issues it. A stored response does not verify for a later request. See [Threats and protections](#threats-and-protections). |
 | TLS certificate pinning | Pinning checks the server that terminates the TLS connection. Response signing checks the response content from the Datadog edge to the SDK, whatever network components or caches the response passes through. |
 | Response signing not enabled | Nothing changes. Datadog signs a response only when the request contains an `Accept-Signature` header. |

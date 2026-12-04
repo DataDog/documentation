@@ -533,7 +533,7 @@ Response signing does not support a flag proxy or a custom flag endpoint, such a
 
 1. Use a network inspector, or route your test device through an HTTPS debugging proxy that you trust. The proxy must forward traffic without change. Do not use proxy features that rewrite requests or responses.
 1. Find the flag assignment request.
-1. Confirm that the request includes the `Accept-Signature` and `Content-Digest` headers.
+1. Confirm that the request includes the `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing` headers.
 1. Confirm that the response includes the `Signature-Input`, `Signature`, and `x-datadog-feature-flags-signing-chain` headers.
 1. Confirm that the client state is `Ready` and that flag evaluations return assigned values.
 
