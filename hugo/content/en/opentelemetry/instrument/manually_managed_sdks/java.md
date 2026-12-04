@@ -36,9 +36,9 @@ Set the environment variables, download the Java agent, and start the applicatio
 {{% tab "DDOT SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=java
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
@@ -52,6 +52,9 @@ export DD_LOGS_OTEL_ENABLED=true
 # Let the OpenTelemetry Collector compute the RED metrics
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
+# Recommended: add the trace and span IDs to application logs, for trace-log correlation
+export DD_LOGS_INJECTION=true
+
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
 export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
 
@@ -64,15 +67,19 @@ java -javaagent:./dd-java-agent.jar -jar my-app.jar
 
 Keep all five variables that activate DDOT SDKs.
 
+With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
+
+[1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
+
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=java
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 

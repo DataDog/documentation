@@ -38,9 +38,9 @@ Set the environment variables, install the build tool, build the application wit
 Datadog recommends compile-time instrumentation with [Orchestrion][1]: it instruments your code and all its dependencies, including the Go standard library, with no source code changes.
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=go
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
@@ -69,6 +69,11 @@ orchestrion go build -o my-app .
 
 Keep all five variables that activate DDOT SDKs. Commit the `go.mod`, `go.sum`, and `orchestrion.tool.go` changes that `orchestrion pin` makes, so every build uses the same versions.
 
+To correlate the logs collected from files or standard output with traces, add the trace and span IDs to your logs with the [Go log integrations][5], for example the logrus hook. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][4] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
+
+[4]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
+[5]: /tracing/other_telemetry/connect_logs_and_traces/go/
+
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 **Without Orchestrion: manual instrumentation.** You can also set up the DDOT SDK for Go in your code, and add the integration packages of the libraries you use, for example `net/http`. Keep the environment variables above. Add the DDOT SDK and the integration packages to your module, start the tracer at the start of `main`, then build and run the application as usual:
@@ -90,9 +95,9 @@ For the code that starts the tracer, see [Library Configuration][2]. For the int
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=go
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta

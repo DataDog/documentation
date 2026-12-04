@@ -38,9 +38,9 @@ Set the environment variables, download and install the OpenTelemetry SDK, load 
 {{% tab "DDOT SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
@@ -49,10 +49,14 @@ export OTEL_TRACES_EXPORTER=otlp
 export DD_TRACE_OTEL_ENABLED=true
 export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
 export DD_METRICS_OTEL_ENABLED=true
-export DD_LOGS_OTEL_ENABLED=true
 
 # Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+
+# Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
+# OTLP logs export stays off: it would also export the `ILogger` logs, which would duplicate the standard output.
+export DD_LOGS_INJECTION=true
+export DD_LOGS_OTEL_ENABLED=false
 
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
 export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
@@ -74,7 +78,13 @@ export DD_DOTNET_TRACER_HOME=/opt/datadog
 dotnet MyApp.dll
 ```
 
-Keep all five variables that activate DDOT SDKs. The DDOT SDK packages for other distributions (`.deb`, `.rpm`, musl, arm64) are on the [releases page][4]. On musl-based distributions such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl-x64` directory.
+Keep the four variables that activate DDOT SDKs. The DDOT SDK packages for other distributions (`.deb`, `.rpm`, musl, arm64) are on the [releases page][4]. On musl-based distributions such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl-x64` directory.
+
+With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
+
+**Why `DD_LOGS_OTEL_ENABLED=false`**: with `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for .NET also exports the `ILogger` logs over OTLP, in parallel with their usual output. When the standard output is collected too, the same logs reach Datadog twice. Keeping OTLP logs export off sends each log line once, through the standard output, with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
+
+[1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
@@ -82,9 +92,9 @@ The Datadog Agent is only used for the Datadog-specific capabilities: it proxies
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 

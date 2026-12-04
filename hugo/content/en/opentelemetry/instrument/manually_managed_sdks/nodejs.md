@@ -36,9 +36,9 @@ Set the environment variables, install the OpenTelemetry SDK, and start the appl
 {{% tab "DDOT SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
@@ -47,10 +47,14 @@ export OTEL_TRACES_EXPORTER=otlp
 export DD_TRACE_OTEL_ENABLED=true
 export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
 export DD_METRICS_OTEL_ENABLED=true
-export DD_LOGS_OTEL_ENABLED=true
 
 # Let the OpenTelemetry Collector compute the RED metrics
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+
+# Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
+# OTLP logs export stays off: it would turn off the log injection.
+export DD_LOGS_INJECTION=true
+export DD_LOGS_OTEL_ENABLED=false
 
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
 export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
@@ -62,7 +66,13 @@ npm install dd-trace
 node --require dd-trace/init app.js
 ```
 
-Keep all five variables that activate DDOT SDKs.
+Keep the four variables that activate DDOT SDKs.
+
+With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][2] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
+
+**Why `DD_LOGS_OTEL_ENABLED=false`**: with `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for Node.js turns off log injection, even with `DD_LOGS_INJECTION=true`, so the logs collected from the standard output would lose their trace and span IDs. Keeping OTLP logs export off keeps the trace-log correlation of these logs.
+
+[2]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
@@ -79,9 +89,9 @@ new tracer.TracerProvider().register()
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
 ```shell
-# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
 export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
