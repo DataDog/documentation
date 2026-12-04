@@ -115,9 +115,9 @@ const initCodeTabs = () => {
     const renderCodeTabElements = () => {
         if (codeTabsList.length > 0) {
             codeTabsList.forEach((codeTabsElement) => {
-                const navTabsElement = codeTabsElement.querySelector(':scope > .nav-tabs');
-                const tabContent = codeTabsElement.querySelector(':scope > .tab-content');
-                const tabPaneNodeList = tabContent.querySelectorAll(':scope > .tab-pane');
+                const navTabsElement = codeTabsElement.querySelector('.nav-tabs');
+                const tabContent = codeTabsElement.querySelector('.tab-content');
+                const tabPaneNodeList = tabContent.querySelectorAll('tab-pane');
 
                 // Create a map to track unique tab titles
                 const uniqueTabs = new Map();
