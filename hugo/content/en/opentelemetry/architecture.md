@@ -23,7 +23,7 @@ An OpenTelemetry setup with Datadog has three parts:
 
 Datadog recommends the DDOT setup: DDOT SDKs, the DDOT Collector, and the Datadog Agent for the add-ons. DDOT SDKs are in Preview. The DDOT Collector is in Public Preview, and is planned to become generally available with DDOT Collector 7.87, on December 22. The DDOT Collector bundled in the Datadog Agent is generally available. Each DDOT component can be swapped with its upstream equivalent, without changing the OpenTelemetry configuration of the others.
 
-<!-- TODO: add a diagram of the DDOT setup and of the upstream setup, reusable by the setup pages and the OpenTelemetry onboarding in Datadog. -->
+{{< img src="/opentelemetry/architecture/otel-architecture.png" alt="Your applications run an OpenTelemetry SDK, a DDOT SDK or an upstream OpenTelemetry SDK, which sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector in your infrastructure. The OpenTelemetry Collector sends them to Datadog, and optionally to other OTLP backends. With DDOT SDKs, a Datadog Agent for the add-ons proxies Remote Configuration and sends the add-on data to Datadog. On Kubernetes, the OpenTelemetry Operator injects the OpenTelemetry SDK or its configuration." style="width:100%;" >}}
 
 ## Core telemetry: OTLP through an OpenTelemetry Collector
 

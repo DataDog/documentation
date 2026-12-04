@@ -66,6 +66,18 @@ The logs settings depend on the language:
 
 Each [language page][22] gives the complete configuration, with the core configuration and the Datadog Agent for the DDOT SDK add-ons.
 
+### Sampling and trace metrics
+
+DDOT SDKs apply sampling before OTLP export and record the sampling probability in the `tracestate` of the spans. Use the versions below and a [compatible receiver][24] to extrapolate the trace metrics from that probability.
+
+| DDOT SDK | Minimum version for sampling probability in OTLP spans |
+| --- | --- |
+| Java | [1.67.0][25] |
+| Python | [4.15.0][26] |
+| Node.js | [6.20.0][27] or [5.131.0][28] |
+| Go | [2.11.0][29] |
+| .NET | [3.55.0][30] |
+
 ## Network requirements
 
 {{% otel-network-requirements %}}
@@ -361,9 +373,16 @@ A comma-separated list of paths to extension jar files, or folders containing ja
 [14]: /opentelemetry/instrument/code_based_instrumentation/
 [15]: https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/#additional-environment-variable-configuration
 [16]: /opentelemetry/guide/otlp_delta_temporality/
-[17]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
+[17]: #ddot-sdk-configuration
 [18]: #metrics-specific-otlp-configuration
 [20]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
-[21]: /opentelemetry/instrument/ddot_sdks/#opentelemetry-trace-semantics
+[21]: #ddot-sdk-configuration
 [22]: /opentelemetry/instrument/manually_managed_sdks/
 [23]: /opentelemetry/instrument/code_based_instrumentation/logs/
+[24]: /opentelemetry/ingestion_sampling/#trace-metric-extrapolation-for-datadog-sdks
+[25]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.67.0
+[26]: https://github.com/DataDog/dd-trace-py/releases/tag/v4.15.0
+[27]: https://github.com/DataDog/dd-trace-js/releases/tag/v6.20.0
+[28]: https://github.com/DataDog/dd-trace-js/releases/tag/v5.131.0
+[29]: https://github.com/DataDog/dd-trace-go/releases/tag/v2.11.0
+[30]: https://github.com/DataDog/dd-trace-dotnet/releases/tag/v3.55.0
