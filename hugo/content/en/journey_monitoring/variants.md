@@ -40,7 +40,7 @@ Datadog analyzes common sequences of intermediate action and view events and sug
 
 ## Analyze variants
 
-Select a variant in the [journey details report][2] to filter its metrics and telemetry data to that path. Use the filtered data to compare volume, conversion rate, average time to convert, [frontend errors][5], [critical operations][6], and [Synthetic test coverage][7] across paths.
+Select a variant in the [journey details report][2] to filter its metrics and telemetry data to that path. Use the filtered data to compare volume, conversion rate, average time to convert, [frontend errors][5], [Critical Operations][6], and [Synthetic test coverage][7] across paths.
 
 ## Delete a variant
 

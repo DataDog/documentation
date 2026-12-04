@@ -38,7 +38,7 @@ Common alternatives include:
   - [Funnels in the RUM Session Explorer][30] or funnel widgets based on RUM events
   - Widgets that track user activity, such as button clicks or pageviews
   - Custom metrics or actions that measure flow volume, time to completion, or completed journeys
-  - [Custom vitals][31] that represent key technical steps, which critical operations can represent within a journey
+  - [Custom vitals][31] that represent key technical steps, which Critical Operations can represent within a journey
 - **Synthetic Monitoring & Testing**: Multiple tests that cover the same flow but are not organized into a journey's test suite
 - **[Product Analytics][22]**: Funnels, journey paths, or other visualizations that track behavior across an end-to-end flow
 
@@ -51,7 +51,7 @@ Review the [Journey Monitoring prerequisites][1]. Journey Monitoring requires an
 Different configuration steps require different products:
 
 - Defining a journey with action or view events requires RUM and Product Analytics Preview, trial, or paid access.
-- Adding critical operation data requires an active trial or paid subscription to [RUM without Limits&trade;][4].
+- Adding Critical Operations data requires an active trial or paid subscription to [RUM without Limits&trade;][4].
 - Adding Synthetic coverage requires an active trial or paid subscription to [Synthetic Browser Tests][12] or [Synthetic Mobile Tests][13].
 
 ### Permissions and roles
@@ -83,7 +83,7 @@ Follow these guidelines to keep each journey focused:
 
 **Do not:**
 
-- Create a journey for a single, short interaction. Use a critical operation instead.
+- Create a journey for a single, short interaction. Use Critical Operations instead.
 - Combine several distinct user flows in one journey.
 - Create duplicate journeys that differ only by an attribute value, such as country.
 
@@ -157,7 +157,7 @@ Tags and team ownership help teams find relevant journeys and filter the [journe
 
 With only Synthetic Monitoring & Testing, test suites appear automatically as journeys. Create another test suite to add a journey.
 
-## Step 2: Add critical operations
+## Step 2: Add Critical Operations
 
 Critical operations measure the availability and latency of critical actions in the journey. Use them to investigate whether technical performance contributes to user drop-off.
 
@@ -165,11 +165,11 @@ SLOs on linked operations contribute to [journey status][6].
 
 ### Review matching operations
 
-Datadog uses time correlation to identify existing critical operations that may be part of the journey. These operations appear as **Matching** in the details report.
+Datadog uses time correlation to identify existing operations that may be part of the journey. These operations appear as **Matching** in the details report.
 
 Link an operation only if users encounter it while completing the journey.
 
-{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="The Journey Monitoring details report showing time-based matching critical operations with executions, success rate, latency, and SLO creation options." style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="The Journey Monitoring details report showing time-based matching operations with executions, success rate, latency, and SLO creation options." style="width:100%;" >}}
 
 ### Create operations
 
@@ -192,7 +192,7 @@ Linking an operation:
 
 ### Manage operation SLOs
 
-Each linked operation requires at least one SLO for Datadog to evaluate its contribution to the journey. An operation can have availability SLOs, latency SLOs, or both. For guidance, see [Best practices for creating SLOs on critical operations][11].
+Each linked operation requires at least one SLO for Datadog to evaluate its contribution to the journey. An operation can have availability SLOs, latency SLOs, or both. For guidance, see [Best practices for creating SLOs on Critical Operations][11].
 
 <div class="alert alert-tip">
 Start with the operation that has the greatest effect on journey conversion. Add more operations as needed.
@@ -244,7 +244,7 @@ After you configure a journey, verify that:
 - Its start and end events represent the intended user flow.
 - Its KPIs align with expected traffic and user behavior.
 - Its variants represent distinct expected paths.
-- Each linked critical operation represents a critical action and has at least one SLO.
+- Each linked operation represents a critical action and has at least one SLO.
 - Its test suite contains tests that cover critical paths.
 - Its tags and team ownership help users find the journey in the catalog.
 

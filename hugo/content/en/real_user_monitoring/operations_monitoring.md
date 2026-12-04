@@ -10,7 +10,7 @@ further_reading:
   text: 'Best practices for setting up Operations Monitoring'
 - link: '/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/'
   tag: 'Guide'
-  text: 'Best practices for creating SLOs for critical operations'  
+  text: 'Best practices for creating SLOs for Critical Operations'  
 - link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
   tag: "Blog"
   text: "Monitor the performance of critical steps in user journeys with RUM operations"
@@ -23,7 +23,7 @@ further_reading:
 
 {{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-overview-2.png" alt="Operations tab under RUM > Performance Monitoring." style="width:100%;" >}}
 
-A critical operation is a key step in a [journey][9] that must be available and fast for users to complete the journey. A journey represents a major user-facing area of your application, such as checkout, login, or search. You define critical operations for the steps that matter in your application. An operation typically starts with a user action and ends when a related technical event completes, such as when an API call resolves.
+Critical Operations monitors the key steps in a [journey][9] that must be available and fast for users to complete the journey. Each step is an operation. A journey represents a major user-facing area of your application, such as checkout, login, or search. You define operations for the steps that matter in your application. An operation typically starts with a user action and ends when a related technical event completes, such as when an API call resolves.
 
 Datadog automatically generates [operation metrics][19] from all ingested, unsampled RUM traffic at no additional cost. Use [operation events][21] in [retention filters][12] or investigate them in retained RUM sessions.
 
@@ -36,7 +36,7 @@ You can create operations in the following ways:
 
 For recommendations on defining and instrumenting operations, see [Best Practices for Setting Up Critical Operations][14].
 
-Grouping critical operations into journeys connects technical performance with business outcomes:
+Grouping operations into journeys connects technical performance with business outcomes:
 
 - Engineering teams use **operations** to monitor and minimize technical failures that affect key moments in a journey.
 - Business teams use **journeys** to track and improve user conversion.
@@ -67,9 +67,9 @@ The table lists additional example journeys and their associated operations by i
   - [React Native (3.0.0)][5]
   - [Roku (1.4.0)][6]
 
-## Monitor critical operations with included metrics
+## Monitor Critical Operations with included metrics
 
-Datadog automatically generates two out-of-the-box metrics for each critical operation at no additional cost. The metrics use your full, ingested, unsampled traffic and are available to all [RUM without Limits][11] customers who define at least one operation:
+Datadog automatically generates two out-of-the-box metrics for each operation at no additional cost. The metrics use your full, ingested, unsampled traffic and are available to all [RUM without Limits][11] customers who define at least one operation:
 
 - `rum.measure.operation` counts the volume of operations reported to Datadog.
 - `rum.measure.operation.duration` measures the elapsed time between the start and end of operations reported to Datadog.
@@ -80,15 +80,15 @@ Datadog retains both metrics for 15 months. The metrics include these dimensions
 - `operation.status`, either `success` or `failure`
 - `operation.failure_reason`, either `error`, `abandoned`, or `other`
 
-Use these metrics to create [metric monitors][22] and availability or latency Service Level Objectives (SLOs) for critical operations. For recommended queries, thresholds, and examples, see [Best Practices for Creating SLOs for Critical Operations][23].
+Use these metrics to create [metric monitors][22] and availability or latency Service Level Objectives (SLOs) for operations. For recommended queries, thresholds, and examples, see [Best Practices for Creating SLOs for Critical Operations][23].
 
 To view operation metrics, navigate to {{< ui >}}RUM{{< /ui >}} > {{< ui >}}Performance Monitoring{{< /ui >}} > {{< ui >}}Operations{{< /ui >}}. The Operations catalog groups together all operations with the same name.
 
 {{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-catalog-2.png" alt="Critical Operations catalog showing operation volume, completion rate, and failure rate." style="width:100%;" >}}
 
-## Use critical operation events for investigation and retention
+## Use operation events for investigation and retention
 
-Each critical operation generates a RUM event within its associated RUM session. An operation event can span multiple RUM views.
+Each operation generates a RUM event within its associated RUM session. An operation event can span multiple RUM views.
 
 Query operation events from retained sessions in the [RUM Session Explorer][20] to investigate operation performance and failures. Along with standard RUM event attributes such as country, browser, and service, operation events include these operation-specific attributes:
 
@@ -471,9 +471,9 @@ Operations can also be created through the [Datadog API][10].
 
 In the operations catalog, click the pencil icon to edit an operation. You can edit the description of any operation, regardless of how it was created. Operations created through the UI or API can be fully edited (not just the description).
 
-## Link critical operations to journeys
+## Link operations to journeys
 
-A link marks a critical operation as part of the critical path of one or more journeys. Links distinguish operations that support a journey from unrelated operations that run at the same time.
+A link marks an operation as part of the critical path of one or more journeys. Links distinguish operations that support a journey from unrelated operations that run at the same time.
 
 Linking an operation to a journey has these effects:
 
@@ -519,7 +519,7 @@ When you open an operation, RUM displays recommendation cards ranked by severity
 [18]: #create-operations-with-the-datadog-api
 [19]: #monitor-critical-operations-with-included-metrics
 [20]: /real_user_monitoring/explorer/
-[21]: #use-critical-operation-events-for-investigation-and-retention
+[21]: #use-operation-events-for-investigation-and-retention
 [22]: /monitors/types/metric/
 [23]: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
 [24]: /journey_monitoring/details_report/
