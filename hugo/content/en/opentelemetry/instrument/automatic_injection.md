@@ -55,6 +55,7 @@ chmod +x install
 # Install the OpenTelemetry Operator, the DDOT Collectors, the DDOT SDKs, and the Datadog Agent for the Datadog-specific capabilities
 export DD_INSTALL_FLOW=ddot
 export DD_API_KEY=<DATADOG_API_KEY>
+# Your Datadog site, for example datadoghq.com, us3.datadoghq.com, datadoghq.eu, ap1.datadoghq.com, or ddog-gov.com
 export DD_SITE=<DATADOG_SITE>
 # eks, gcp, aks, or other; with other, also set K8S_CLUSTER_NAME
 export K8S_CLUSTER_TYPE=eks
@@ -72,6 +73,7 @@ chmod +x install
 # Install the OpenTelemetry Operator, the upstream OpenTelemetry Collectors, and the upstream OpenTelemetry SDKs
 export DD_INSTALL_FLOW=upstream
 export DD_API_KEY=<DATADOG_API_KEY>
+# Your Datadog site, for example datadoghq.com, us3.datadoghq.com, datadoghq.eu, ap1.datadoghq.com, or ddog-gov.com
 export DD_SITE=<DATADOG_SITE>
 # eks, gcp, aks, or other; with other, also set K8S_CLUSTER_NAME
 export K8S_CLUSTER_TYPE=eks
@@ -190,7 +192,7 @@ kubectl apply -n my-namespace -f - <<'EOF'
 apiVersion: opentelemetry.io/v1alpha1
 kind: Instrumentation
 metadata:
-  name: otel-instrumentation
+  name: upstream-otel-instrumentation
 spec:
   # Core configuration: OTLP export to the OpenTelemetry Collector, propagation, sampling, and environment
   exporter:
