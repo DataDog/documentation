@@ -8,6 +8,9 @@ further_reading:
   - link: https://www.datadoghq.com/blog/mcp-client-monitoring
     tag: Blog
     text: Gain end-to-end visibility into MCP clients with Datadog LLM Observability
+  - link: /llm_observability/mcp_observability
+    tag: Documentation
+    text: MCP Observability
 
 ---
 
