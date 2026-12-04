@@ -116319,7 +116319,7 @@ components:
           description: The templated content of the postmortem, supporting Markdown and incident template variables.
           example: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
           type: string
-        createdAt:
+        created:
           description: When the template was created.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116334,7 +116334,7 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/PostmortemTemplateLocation"
-        modifiedAt:
+        modified:
           description: When the template was last modified.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116348,8 +116348,8 @@ components:
         - content
         - is_default
         - location
-        - createdAt
-        - modifiedAt
+        - created
+        - modified
       type: object
     PostmortemTemplateCreateRelationships:
       description: Relationships for a postmortem template. `incident_type` is required when creating a template and is immutable afterwards.
@@ -210471,10 +210471,10 @@ paths:
                     data:
                       - attributes:
                           content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                          createdAt: "2024-01-01T00:00:00+00:00"
+                          created: "2024-01-01T00:00:00+00:00"
                           is_default: "2024-01-01T00:00:00+00:00"
                           location: datadog_notebooks
-                          modifiedAt: "2024-01-01T00:00:00+00:00"
+                          modified: "2024-01-01T00:00:00+00:00"
                           name: Standard Postmortem Template
                         id: 00000000-0000-0000-0000-000000000001
                         relationships:
@@ -210533,10 +210533,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000002
                       relationships:
@@ -210614,10 +210614,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000003
                       relationships:
@@ -210679,10 +210679,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000004
                       relationships:
