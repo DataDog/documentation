@@ -15,7 +15,7 @@ Supply Chain Firewall is in preview. Preview access is required to use the SCFW 
 
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
-SCFW wraps supported package manager commands (`npm`, `pip`, and `poetry`). SCFW evaluates each package in an installation command in this order:
+SCFW wraps supported package manager commands (`npm`, `pnpm`, `yarn`, `bun`, `pip`, `uv`, and `poetry`). SCFW evaluates each package in an installation command in this order:
 
 1. The [custom allow and block policies](#organization-policies) you configure for your organization.
 1. The Datadog Security Research [threat intelligence feed][1] of known-malicious and compromised open source packages.
@@ -26,6 +26,31 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 - **Allow**: No issues are found, and the installation proceeds normally.
 - **Warn**: Reports non-critical findings and prompts you to confirm whether to proceed.
 - **Block**: Reports a critical finding, generally indicating that a package is known to be malicious, and blocks the installation with an actionable message explaining why.
+
+## Capabilities
+
+{{< card-grid card_width="220px" >}}
+  {{< image-card href="#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
+  {{< image-card href="#organization-policies" title="Recently published packages" subtitle="Treat newly published package versions with caution." >}}
+  {{< image-card href="#organization-policies" title="Custom allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
+  {{< image-card href="#install-the-cli" title="Allow, warn, or block" subtitle="Get a clear outcome and an actionable message for every install." >}}
+  {{< image-card href="/security/code_security/dev_tool_int/scfw_github_action/" title="Laptops and CI" subtitle="Protect developer machines and CI runners with the GitHub Action." >}}
+  {{< image-card href="#investigate-installation-outcomes" title="Unified event feed" subtitle="Search and audit every outcome across machines and CI in the Explorer." >}}
+{{< /card-grid >}}
+
+## Supported ecosystems
+
+SCFW inspects installation commands for these package managers:
+
+{{< card-grid card_width="150px" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pip_avatar.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="yarn" title="Yarn" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="bun" title="Bun" image_width="50" >}}
+{{< /card-grid >}}
 
 ## Install the CLI
 
@@ -212,7 +237,7 @@ policies:
 
 ## Inspect a package during install
 
-After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. 
+After you install and configure SCFW, commands for the supported package managers are automatically routed through SCFW. 
 
 To inspect a command manually instead, prepend `scfw run --`:
 
@@ -259,6 +284,16 @@ SCFW supports these package manager versions and subcommands:
 | npm | 7.0 and later | `install` (including aliases) |
 | pip | 22.2 and later | `install` |
 | poetry | 1.7 and later | `add`, `install`, `sync`, `update` |
+| uv (proxy mode) | 0.13.4 tested | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| pnpm (proxy mode) | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
+| yarn (proxy mode) | 1.22 and later, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| bun (proxy mode) | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+
+Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED=1` environment variable. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
+
+```bash
+SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
+```
 
 Subcommands other than those specified always run without inspection.
 
