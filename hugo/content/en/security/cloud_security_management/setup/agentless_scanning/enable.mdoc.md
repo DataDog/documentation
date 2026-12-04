@@ -553,7 +553,7 @@ If no results appear after two hours, see the [Agentless Scanning troubleshootin
 View scan results in the following locations:
 
 - **For host, container, and serverless vulnerabilities**: [Cloud Security Vulnerabilities Explorer][15]. To view only vulnerabilities detected by Agentless Scanning, use the filter `@origin:agentless-scanner` in the search bar.
-- **For host misconfigurations**: [Misconfigurations Explorer][16]. Agentless Scanning evaluates Linux hosts against the following [CIS host benchmarks][18]: AlmaLinux 9, Amazon Linux 2, Amazon Linux 2023, Red Hat Linux 7, 8, 9, and 10, and Ubuntu 20.04, 22.04, and 24.04. To view only misconfigurations detected by Agentless Scanning, use the filter `@origin:agentless-scanner` in the search bar.
+- **For host misconfigurations**: [Misconfigurations Explorer][16]. Agentless Scanning evaluates Linux hosts against [CIS host benchmarks][18]. To view only misconfigurations detected by Agentless Scanning, use the filter `@origin:agentless-scanner` in the search bar.
 - **For sensitive data findings**: [Sensitive Data Scanner][17].
 
 ## Exclude resources from scans
