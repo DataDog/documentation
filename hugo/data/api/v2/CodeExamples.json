@@ -1760,6 +1760,11 @@
       "group": "metrics",
       "suffix": "_3246660196",
       "description": "Scalar cross product query with spans data source returns \"OK\" response"
+    },
+    {
+      "group": "metrics",
+      "suffix": "_1034033281",
+      "description": "Scalar query with grouped row count metadata returns \"OK\" response"
     }
   ],
   "SubmitMetrics": [
