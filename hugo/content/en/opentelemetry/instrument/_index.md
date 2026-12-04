@@ -67,7 +67,7 @@ Each setup method works with both kinds of OpenTelemetry SDKs, with the same ste
 | **Languages** | Java, .NET, Node.js, Python, and Go | All OpenTelemetry languages |
 | **When to use** | Start here for the Datadog-specific capabilities. | Use them if your organization's policy allows only upstream OpenTelemetry components, or for languages DDOT SDKs don't cover yet. |
 
-Both use the OpenTelemetry APIs and the same core configuration. You can switch from one to the other by changing the OpenTelemetry SDK package or image, and keep your OpenTelemetry API instrumentation and core configuration. See [DDOT SDKs][6], [Upstream OpenTelemetry SDKs][7], and [Feature Compatibility][8].
+Both use the OpenTelemetry APIs and the same core configuration. You can switch from one to the other by changing the OpenTelemetry SDK package or image, and keep your OpenTelemetry API instrumentation and core configuration. To move existing instrumentation, including Datadog SDKs, see [Migrate an existing setup][12]. See [DDOT SDKs][6], [Upstream OpenTelemetry SDKs][7], and [Feature Compatibility][8].
 
 ## Customize spans
 
@@ -103,3 +103,4 @@ For missing telemetry, duplicated spans, injection problems, and other instrumen
 [8]: /opentelemetry/compatibility/#feature-compatibility
 [10]: /opentelemetry/instrument/troubleshooting/
 [11]: /opentelemetry/troubleshooting/
+[12]: /opentelemetry/instrument/migrate/

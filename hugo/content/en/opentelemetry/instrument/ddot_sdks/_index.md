@@ -139,7 +139,7 @@ DDOT SDKs apply sampling before OTLP export and record the sampling probability 
 - **From an upstream OpenTelemetry SDK:** Replace the SDK package, auto-instrumentation image, or build-time instrumentation. Keep OpenTelemetry API instrumentation and standard configuration, and review SDK-specific provider, processor, and exporter configuration.
 - **To an upstream OpenTelemetry SDK:** Change the SDK package or auto-instrumentation image, or, for Go, the build-time instrumentation. OpenTelemetry API instrumentation and standard configuration remain available. Datadog-specific capabilities are no longer available, and code that uses Datadog-specific APIs may need changes.
 
-The [existing-configuration guide][15] covers these migration paths.
+See [Migrate an existing setup][23] for the steps and what changes. The [existing-configuration guide][15] covers these migration paths.
 
 <span id="current-limitations"></span>
 
@@ -211,6 +211,7 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 [20]: https://opentelemetry.io/docs/concepts/signals/profiles/
 [21]: /profiler/enabling/full_host/
 [22]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
+[23]: /opentelemetry/instrument/migrate/
 
 [export-2]: /opentelemetry/setup/ddot_collector/
 [export-3]: /opentelemetry/setup/collector_exporter/

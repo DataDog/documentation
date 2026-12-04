@@ -787,21 +787,26 @@ menu:
       identifier: otel_instrumentation_libraries
       parent: otel-instrumentation
       weight: 302
+    - name: Migrate an Existing Setup
+      url: /opentelemetry/instrument/migrate/
+      identifier: otel_instrument_migrate
+      parent: otel-instrumentation
+      weight: 303
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
-      weight: 303
+      weight: 304
     - name: Upstream OpenTelemetry SDKs
       url: /opentelemetry/instrument/upstream_otel_sdks/
       identifier: otel_sdks
       parent: otel-instrumentation
-      weight: 304
+      weight: 305
     - name: Troubleshooting
       url: /opentelemetry/instrument/troubleshooting/
       identifier: otel_instrument_troubleshooting
       parent: otel-instrumentation
-      weight: 305
+      weight: 306
     - name: APIs
       url: /opentelemetry/instrument/ddot_sdks/api_support/
       identifier: otel-api-dd-sdk
