@@ -38,7 +38,7 @@ further_reading:
 
 ## Overview
 
-Cross-App Access (XAA) lets AI agents call the Datadog API on behalf of users in your organization. Without it, every user authorizes the agent individually through a browser consent screen. With it, an administrator grants that access once, centrally, through a trusted issuer. Users still authorize as themselves, so Datadog applies their permissions and records their actions in the audit trail as usual.
+Cross-App Access (XAA) lets AI agents call the Datadog API on behalf of users in your organization. Without it, every user authorizes the agent individually through a browser consent screen. With it, an administrator grants that access once, centrally, through a trusted issuer. Users still act as themselves, so Datadog applies their permissions and records their actions in the Audit Trail as usual.
 
 ### How it works
 
@@ -64,7 +64,7 @@ Each product names this feature differently. Okta calls it Cross App Access, and
 Cross-App Access changes how the agent gets a token, not what the user can do or how Datadog records it.
 
 - **Permissions**: The access token carries the user's own permissions. The agent cannot read or change anything the user cannot.
-- **Scopes**: The token is also limited to the scopes you allow for the agent. Effective access is the overlap of the two. See the [Control scopes](#control-scopes) section.
+- **Scopes**: The token is also limited to the scopes you allow for the agent. Effective access is the overlap of the two. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
 - **Audit events**: Datadog records Cross-App Access authorizations in the [Audit Trail][4]. Actions the agent takes afterward are attributed to the user.
 
 ### Choose your issuer
@@ -144,7 +144,7 @@ Copy the value in the {{< ui >}}Org UUID{{< /ui >}} field. The issuer sends this
 
 The {{< ui >}}Supported agents{{< /ui >}} table lists every agent Datadog supports for Cross-App Access and the OAuth client ID each one uses. Some issuers need this client ID; the issuer's tab in the [Set up your issuer](#set-up-your-issuer) section says whether yours does. Datadog adds agents to this table as it supports them, so check the table rather than reusing a client ID from another source.
 
-### Control scopes
+### Control scopes in Datadog
 
 Datadog is the enforcement point for scopes, whichever issuer you use. A scope that is not allowed in Datadog is never granted, regardless of what the token requests.
 
@@ -160,8 +160,6 @@ To set the scopes the agent is allowed in Datadog:
 ## Set up your issuer
 
 Open the tab for the issuer you picked in the [Choose your issuer](#choose-your-issuer) section.
-
-Saving the issuer URL in Datadog does not confirm that the connection works. After you finish the setup, sign in to the agent as a user who meets the prerequisites and run a request that calls Datadog. A successful call confirms the full path: the issuer mints the token, Datadog accepts it, and Datadog resolves the user.
 
 {{< tabs >}}
 {{% tab "Okta" %}}
@@ -198,7 +196,7 @@ Complete the following steps in the Okta Admin Console as a Super Administrator.
 1. **Connect the agent to the Okta application for Datadog.** On the AI agent's {{< ui >}}Resource connections{{< /ui >}} tab, click {{< ui >}}Add resource connection{{< /ui >}} and select the Okta application for Datadog as the {{< ui >}}Application instance{{< /ui >}}.
 
     1. In the client ID field, enter the value from the [Copy the agent client ID](#copy-the-agent-client-id) section. Okta builds this field's label from the agent's name and the name of your Okta application for Datadog.
-    1. Set {{< ui >}}Scopes{{< /ui >}} to {{< ui >}}Allow any scope{{< /ui >}}. With this setting, Okta copies whatever scopes the agent requests into the token, and Datadog decides what to grant. See the [Control scopes](#control-scopes) section.
+    1. Set {{< ui >}}Scopes{{< /ui >}} to {{< ui >}}Allow any scope{{< /ui >}}. With this setting, Okta copies whatever scopes the agent requests into the token, and Datadog decides what to grant. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
     1. Click {{< ui >}}Add{{< /ui >}}.
 
     <div class="alert alert-warning">Do not use {{< ui >}}Allow specific scopes{{< /ui >}}. Okta rejects any token request that contains a scope outside the list. The integration then fails with an error instead of falling back to narrower access.</div>
@@ -214,7 +212,7 @@ Complete the following steps in the Okta Admin Console as a Super Administrator.
 - If token exchange fails while every value looks correct, confirm that the agent's credentials are active on the {{< ui >}}Client registration{{< /ui >}} tab. Okta issues no token until they are, and this is the most common cause of a failed first setup.
 - If Okta rejects the token request with a scope error, confirm that {{< ui >}}Scopes{{< /ui >}} is set to {{< ui >}}Allow any scope{{< /ui >}} rather than a list of scopes.
 - If Okta warns that the agent uses an outdated method for user sign-on, see [Okta's guidance on configuring AI agent-to-app with XAA][2]. An agent with a single SAML link keeps working without changes.
-- Okta limits XAA within Single Sign-On to 250 ID-JAG tokens per user, per resource app, per month. Contact your Okta account team if your usage exceeds this limit.
+- Okta limits how many ID-JAG tokens it issues for XAA within Single Sign-On. For the current limit, see [Okta's guidance on configuring AI agent-to-app with XAA][2]. Contact your Okta account team if your usage exceeds this limit.
 - If a user signed in before you enabled Cross-App Access, have them sign out of the agent and sign back in. Sessions established earlier lack the identity token the agent needs.
 
 [1]: https://help.okta.com/oie/en-us/content/topics/apps/apps-cross-app-access.htm
@@ -253,13 +251,12 @@ Complete the following steps in Claude as an admin.
 
 Users in the selected roles receive the Datadog connector the first time they sign in to Claude.
 
-The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude requests. Datadog then grants only the requested scopes that are also allowed in Datadog, and drops any other requested scope without failing the request. See the [Control scopes](#control-scopes) section.
+The scopes you select in the {{< ui >}}Scopes{{< /ui >}} step limit what Claude requests. Datadog then grants only the requested scopes that are also allowed in Datadog, and drops any other requested scope without failing the request. See the [Control scopes in Datadog](#control-scopes-in-datadog) section.
 
 #### Troubleshooting
 
 - If a request fails with a user resolution error, confirm the user's email address in Claude matches their Datadog user handle.
 - If a user signed in before you enabled Cross-App Access, have them sign out of Claude and sign back in. Sessions established earlier lack the identity token the agent needs.
-
 
 [1]: https://support.claude.com/en/articles/15537633-authorize-mcp-connectors-for-your-entire-organization
 [2]: https://claude.ai/admin-settings/connectors
@@ -290,10 +287,10 @@ Configure your issuer to issue ID-JAGs for Datadog that meet these requirements:
 - **Signature**: The token's `typ` header is `oauth-id-jag+jwt`. The issuer signs the token with an asymmetric algorithm (RSA with a 2048-bit to 4096-bit key, ECDSA, or EdDSA) using a key it publishes at the `jwks_uri`. Include a `kid` header that matches the key.
 - **Audience**: The `aud` claim is the Datadog authorization server URL for your Datadog site, {{< region-param key="mcp_xaa_issuer_url" code="true" >}}. The `aud_tenant` claim is the value from the [Copy your organization UUID](#copy-your-organization-uuid) section.
 - **Client**: The `client_id` claim is the agent client ID from the [Copy the agent client ID](#copy-the-agent-client-id) section.
-- **User**: The `sub_id` claim identifies the user by their SAML assertion, with `format` set to `saml-nameid`, `nameid` set to the user's Datadog handle, `nameid_format` set, and `issuer` set to the entity ID of the SAML identity provider configured for your Datadog organization.
-- **Lifetime**: The token carries `exp`, `iat`, and a unique `jti`. Datadog rejects a `jti` it has already seen.
+- **User**: The `sub_id` claim identifies the user by their SAML assertion, with `format` set to `saml-nameid`, `nameid` set to the user's Datadog handle, `nameid_format` set to `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`, and `issuer` set to the entity ID of the SAML identity provider configured for your Datadog organization. Datadog requires the `emailAddress` NameID format for SAML; see [Supported attributes][1] in the SAML documentation.
+- **Lifetime**: The token carries `exp`, `iat`, and a unique `jti`. The `exp` claim is no more than 24 hours after `iat`. Datadog rejects an expired token and a `jti` it has already seen.
 
-The following example shows the decoded header and payload of an ID-JAG that meets these requirements. Replace each placeholder with your own value, and replace `<DATADOG_MCP_URL>` with {{< region-param key="mcp_xaa_issuer_url" code="true" >}}.
+The following example shows the decoded header and payload of an ID-JAG that meets these requirements. Replace each placeholder with your own value, and replace `<DATADOG_AUTHORIZATION_SERVER_URL>` with {{< region-param key="mcp_xaa_issuer_url" code="true" >}}.
 
 Header:
 
@@ -310,7 +307,7 @@ Payload:
 ```json
 {
     "iss": "<YOUR_ISSUER_URL>",
-    "aud": "<DATADOG_MCP_URL>",
+    "aud": "<DATADOG_AUTHORIZATION_SERVER_URL>",
     "aud_tenant": "<YOUR_DATADOG_ORG_UUID>",
     "client_id": "<AGENT_CLIENT_ID>",
     "sub_id": {
@@ -330,11 +327,16 @@ Payload:
 - If Datadog rejects the token's SAML `issuer`, confirm it matches the identity provider configured in your Datadog organization's SAML settings exactly. One identity provider tenant can host several applications for Datadog, each with its own entity ID.
 - If the user is not found, confirm `nameid` matches the user's Datadog handle exactly.
 
+[1]: /account_management/saml/#supported-attributes
 [2]: https://datatracker.ietf.org/doc/html/rfc8693
 [3]: https://datatracker.ietf.org/doc/html/rfc7523
 
 {{% /tab %}}
 {{< /tabs >}}
+
+## Verify the configuration
+
+Saving the issuer URL in Datadog does not confirm that the connection works. After you set up your issuer, sign in to the agent as a user who meets the prerequisites and run a request that calls Datadog. A successful call confirms the full path: the issuer mints the token, Datadog accepts it, and Datadog resolves the user.
 
 ## Further reading
 
