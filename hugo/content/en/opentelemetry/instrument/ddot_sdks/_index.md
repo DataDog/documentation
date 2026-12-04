@@ -45,7 +45,11 @@ To set up a DDOT SDK, see [Instrument Your Applications][2]: the setup steps are
 | [Continuous Profiler](#enable-continuous-profiler) | In-process CPU, memory, and lock profiling, linked with the traces |
 | [Database Monitoring][5] | Link database queries with the traces, at the SQL query level |
 | [Data Streams Monitoring][6] | Track the pipelines and queues between services |
-| Remotely configured sampling | Change the trace sampling of a service from Datadog |
+| [Data Jobs Monitoring][27] | Monitor data processing jobs |
+| [App and API Protection][28] | Detect threats and block attacks, with the rules built into the DDOT SDK |
+| [Code Security][29] | Find vulnerabilities in the code (IAST) and in the dependencies (SCA) of running services |
+| [Feature Flags][30] | Evaluate feature flags in the services |
+| [Remotely configured head sampling][31] | Change the trace sampling of a service from Datadog |
 
 See [Feature Compatibility][7] for each capability, its minimum versions, and its requirements.
 
@@ -141,3 +145,8 @@ For host-wide CPU profiling of every process on a Kubernetes node, including pro
 [24]: /profiler/enabling/
 [25]: https://opentelemetry.io/docs/concepts/signals/profiles/
 [26]: /profiler/enabling/full_host/
+[27]: /data_jobs/
+[28]: /security/application_security/
+[29]: /security/code_security/
+[30]: /feature_flags/
+[31]: /tracing/guide/resource_based_sampling/
