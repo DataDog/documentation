@@ -1,6 +1,6 @@
 ---
 title: Set Up GPU Monitoring for AMD GPUs
-description: Configure the Datadog Agent to monitor AMD Instinct GPUs, and see which metrics are collected and which driver versions they require.
+description: Configure the Datadog Agent to monitor AMD GPUs, and see which metrics are collected and which driver versions they require.
 further_reading:
 - link: "/gpu_monitoring/setup"
   tag: "Documentation"
@@ -12,7 +12,7 @@ further_reading:
 
 ## Overview
 
-The Datadog Agent monitors AMD Instinct GPUs with the `amd_gpu` check. The check reads the `amdgpu` kernel driver's sysfs files directly, so it does not require ROCm, `amd-smi`, or the AMD Device Metrics Exporter on the host.
+The Datadog Agent monitors AMD GPUs with the `amd_gpu` check. The check reads the `amdgpu` kernel driver's sysfs files directly, so it does not require ROCm, `amd-smi`, or the AMD Device Metrics Exporter on the host.
 
 AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have the same meaning (for example, `gpu.temperature` or `gpu.power.usage`), so dashboards and monitors work across both vendors. Metrics that only AMD GPUs have, such as XGMI throughput, are listed in [Collected metrics](#collected-metrics).
 
@@ -22,7 +22,7 @@ AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have t
 |---|---|
 | Datadog Agent | 7.86.0 (7.87.0 for all the metrics on this page) |
 | [Datadog Operator][1] (Kubernetes) | 1.33.0, for `features.gpu.vendor` |
-| GPU | AMD Instinct MI300 Series or MI350 Series |
+| GPU | AMD Instinct and Radeon GPUs, and other GPUs the `amdgpu` driver supports. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that need an Instinct GPU. |
 | Operating system | Linux |
 
 - The `amdgpu` kernel driver is loaded on the GPU hosts, either the driver included in the Linux kernel or `amdgpu-dkms`. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that depend on the driver version.
@@ -186,9 +186,9 @@ The ECC totals have no `memory_location` tag, because they are summed over the R
 
 ## Driver and kernel support
 
-The metrics read from plain sysfs files (memory, temperature, power, clocks, PCIe link, ECC) work with any `amdgpu` driver that exposes them.
+The metrics read from plain sysfs files (memory, temperature, power, clocks, PCIe link) work on any GPU and driver that expose them, including Radeon GPUs. The ECC metrics need a GPU with RAS support, such as an Instinct GPU.
 
-The other metrics (throttle reasons, XGMI throughput, the PCIe replay, recovery, and NAK counters, and the interval averages of the utilization metrics) require the Linux 6.19 kernel driver or later, or `amdgpu-dkms` from ROCm 7.2 or later. With earlier drivers, the utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the other metrics are not reported.
+The other metrics (throttle reasons, XGMI throughput, the PCIe replay, recovery, and NAK counters, and the interval averages of the utilization metrics) come from the `gpu_metrics` table of AMD Instinct MI300 Series and MI350 Series GPUs, and need the Linux 6.19 kernel driver or later, or `amdgpu-dkms` from ROCm 7.2 or later. On other GPUs and with earlier drivers, the utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the other metrics are not reported.
 
 With the Linux 7.0 kernel driver and later, and with `amdgpu-dkms` 6.19.14, `pp_dpm_sclk` and `pp_dpm_mclk` can mark no clock level while the GPU is under load. Use Agent 7.87.0 or later, which reads the clocks from hwmon, to keep `gpu.clock.speed.graphics` and `gpu.clock.speed.memory` under load.
 
