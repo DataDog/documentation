@@ -165,3 +165,11 @@ entries:
       - DeleteOIDCCloudAuthProvider
       - GetOIDCCloudAuthProvider
     title: Generate Terraform resource for Custom OIDC providers
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42344
+    operations:
+      - CreateOIDCCloudAuthPersonaMapping
+      - DeleteOIDCCloudAuthPersonaMapping
+      - GetOIDCCloudAuthPersonaMapping
+    title: Generate Terraform resource for Custom OIDC identity mappings
