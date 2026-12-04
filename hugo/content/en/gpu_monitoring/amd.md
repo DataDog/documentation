@@ -22,6 +22,7 @@ AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have t
 |---|---|
 | Datadog Agent | 7.86.0 (7.87.0 for all the metrics on this page) |
 | [Datadog Operator][1] (Kubernetes) | 1.33.0, for `features.gpu.vendor` |
+| [Datadog Helm chart][5] (Kubernetes) | 3.280.0, for `datadog.gpuMonitoring.vendor` |
 | GPU | AMD Instinct and Radeon GPUs, and other GPUs the `amdgpu` driver supports. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that need an Instinct GPU. |
 | Operating system | Linux |
 
@@ -63,24 +64,20 @@ To monitor a cluster with both NVIDIA and AMD GPU nodes, use [DatadogAgentProfil
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Enable GPU Monitoring with no RuntimeClass, and enable the `amd_gpu` check on the Agent container:
+With Datadog Helm chart 3.280.0 or later, set `datadog.gpuMonitoring.vendor` to `amd`:
 
 ```yaml
 datadog:
   gpuMonitoring:
     enabled: true
-    runtimeClassName: ""
-agents:
-  containers:
-    agent:
-      env:
-        - name: DD_GPU_AMD_ENABLED
-          value: "true"
-        - name: AMD_VISIBLE_DEVICES
-          value: "all"
+    vendor: amd
 ```
 
-`runtimeClassName: ""` is needed because AMD GPU nodes have no `nvidia` runtime handler, so Agent pods with the chart's default `nvidia` RuntimeClass fail to start there.
+With `vendor: amd`, the chart:
+
+- Enables the `amd_gpu` check (`DD_GPU_AMD_ENABLED=true`) and sets `AMD_VISIBLE_DEVICES=all` on the Agent container, if the Agent is 7.86.0 or later.
+- Sets no RuntimeClass on the Agent pods: the default `runtimeClassName: nvidia` is ignored, because AMD GPU nodes have no `nvidia` runtime handler. To use an AMD RuntimeClass, set `datadog.gpuMonitoring.runtimeClassName` to its name.
+- Skips the NVIDIA-only settings, such as `NVIDIA_VISIBLE_DEVICES` and the NVIDIA device mounts.
 
 {{% /tab %}}
 {{% tab "Linux (non-containerized)" %}}
@@ -207,3 +204,4 @@ On an SR-IOV virtual function (VF), for example in a cloud VM:
 [2]: https://github.com/ROCm/k8s-device-plugin
 [3]: https://github.com/ROCm/k8s-gpu-dra-driver
 [4]: /gpu_monitoring/dra/
+[5]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md
