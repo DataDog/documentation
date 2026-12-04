@@ -488,7 +488,7 @@ try await flagsClient.setEvaluationContext(context)
 
 Run the asynchronous call from an async function and handle errors using the application's default experience. Configure an existing client at its original creation site; creating it again with the same name retains its original configuration.
 
-When enabled, flag evaluation opt-out suppresses new evaluation events, aggregated counts, and automatic RUM flag annotations. Only Boolean `true` activates the context attribute. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
+When enabled, flag evaluation opt-out suppresses new evaluation events, Datadog aggregated evaluation-event counts, and automatic RUM flag annotations. Only Boolean `true` activates the context attribute. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
 
 Version `3.22.0` adds `FlagsError.invalidContext` and `FlagEvaluationError.invalidContext`. Update exhaustive error switches when upgrading.
 
