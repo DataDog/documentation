@@ -54,10 +54,10 @@ Use a client SDK when the flag is evaluated in a browser, mobile app, or game cl
 | | Client SDKs | Server SDKs |
 |---|---|---|
 | Runs in | Browsers, mobile apps, and game clients | Backend services |
-| Configuration received | Assignments that Datadog precomputes for one evaluation context. Browsers can also use rules-based evaluation. | Targeting rules for the flags in the environment |
+| Configuration received | Assignments that Datadog precomputes for one evaluation context, or targeting rules for browser rules-based evaluation | Targeting rules for the flags in the environment |
 | Evaluation | Reads the stored assignments | Evaluates targeting rules against the evaluation context passed to each evaluation |
 | Configuration requests | When the application sets the first evaluation context and each time the context changes | Periodic polling, or delivery through the Datadog Agent |
-| When Datadog is unreachable | Evaluations keep using stored assignments. Some SDKs store assignments across application restarts. | Evaluations keep using the last configuration in memory. Configuration is not stored across process restarts. |
+| Used when Datadog is unreachable | Stored assignments, which some SDKs keep across application restarts | The last configuration in memory, which is not kept across process restarts |
 | Details | [How client SDKs receive assignments][1] and [Client SDK caching][2] | [How server SDKs receive configuration][3] and [Server SDK caching][4] |
 | Setup | [Client-Side Feature Flags][5] | [Server-Side Feature Flags][6] |
 
@@ -75,7 +75,7 @@ Do not put API keys in browser, mobile, or game applications.
 
 Evaluation context attributes are the flat string, number, and Boolean values that Datadog uses for targeting rules. Set a stable `targetingKey`, such as a user ID, session ID, or device ID, so percentage rollouts are consistent.
 
-Percentage rollouts and traffic splits use deterministic bucketing based on the `targetingKey`. Other attributes determine which targeting rule applies, but they do not affect bucket assignment. A subject with the same `targetingKey` lands in the same bucket for a given flag configuration, so the subject receives the same variant on repeat evaluations.
+Percentage rollouts and traffic splits use deterministic bucketing based on the `targetingKey`. Other attributes determine which targeting rule applies, but they do not affect bucket assignment. A subject, such as a user or device, with the same `targetingKey` lands in the same bucket for a given flag configuration, so the subject receives the same variant on repeat evaluations.
 
 Client and server SDKs assign the same variant to the same `targetingKey` when the same targeting rule applies. A flag evaluated in both a frontend and a backend returns consistent results for a subject.
 

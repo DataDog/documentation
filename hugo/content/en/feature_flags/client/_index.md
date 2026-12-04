@@ -24,7 +24,7 @@ Set up Datadog Feature Flags for your applications. Follow the platform-specific
 
 Datadog Feature Flags is built on the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/), an open source, vendor-neutral specification for feature flag APIs. If you're new to OpenFeature concepts like providers, evaluation context, and hooks, see the [OpenFeature concepts documentation](https://openfeature.dev/docs/category/concepts).
 
-To compare client and server SDKs, or for shared concepts such as evaluation context and bucketing, see [How Feature Flags SDKs work][5].
+To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][5] section of the Feature Flags overview.
 
 {{< card-grid card_width="200px">}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
@@ -55,28 +55,28 @@ Client SDKs do not poll for flag changes. A change made in Datadog reaches a cli
 
 ### Rules-based evaluation in browsers
 
-Browser applications that change evaluation context often can use `DatadogCoreProvider` from `@datadog/openfeature-browser/rules-based`, version 2.0.0 or later. The application fetches the targeting rules and supplies them to the provider. The provider then evaluates the rules locally, including after context changes, without requesting new assignments. It does not poll, and the application controls when to refresh the rules.
+Browser applications that frequently change evaluation context can use `DatadogCoreProvider` from `@datadog/openfeature-browser/rules-based`, version 2.0.0 or later. The application fetches the targeting rules and supplies them to the provider. The provider then evaluates the rules locally, including after context changes, without requesting new assignments. It does not poll, and the application controls when to refresh the rules.
 
-Rules-based evaluation requires the **client rules delivery** organization setting, which is disabled by default. Anyone using the browser can inspect the targeting rules delivered to it, so keep sensitive values and authorization decisions on the server. See [Browser Rules-Based Evaluation][1] for setup, refresh, and tracking options.
+Rules-based evaluation requires the **Allow local rule evaluation in client SDKs** organization setting in **Feature Flags** > **Settings** > **Flag Delivery**. This setting is disabled by default. Anyone using the browser can inspect the targeting rules delivered to it, so keep sensitive values and authorization decisions on the server. See [Browser Rules-Based Evaluation][1] for setup, refresh, and tracking options.
 
 ## Client SDK caching
 
-Client SDKs keep assignments for the current evaluation context, so evaluations continue to work without network access after the SDK receives assignments. Because client SDKs do not poll, a Datadog outage does not affect evaluations until the SDK requests new assignments.
+Client SDKs keep assignments for the current evaluation context, so evaluations continue to work without network access after the SDK receives assignments. Because client SDKs do not poll, evaluations are not affected when Datadog is unreachable until the SDK requests new assignments.
 
 Some client SDKs also store assignments across application restarts:
 
 | SDK | Stores assignments across restarts |
 |---|---|
 | JavaScript, React, and Angular (`@datadog/openfeature-browser`) | Yes, in the browser's IndexedDB, for each client token and evaluation context. If IndexedDB is unavailable, assignments are kept in memory only. |
-| Android | Yes, on the device, for each client. |
-| iOS | Yes, on the device, for each client. Stored assignments are used when the evaluation context matches. |
+| Android | Yes, on the device, for each named `FlagsClient` instance. |
+| iOS | Yes, on the device, for each named `FlagsClient` instance. Stored assignments are used when the evaluation context matches. |
 | Dart and Flutter (`DatadogProvider`) | Only when the application provides a `store`. See [Last-known assignment storage][7]. |
 | Unity | No. Assignments are kept in memory only. |
 
 If a request for assignments fails, the result depends on what the SDK has:
 
-- **No assignments are available**, for example, on first launch without network access: evaluations return the default value passed in your code.
-- **Assignments are available**: The SDK continues to use them and reports a stale or error state. Whether an SDK keeps using assignments from a previous evaluation context after a failed context change differs by SDK.
+- **No assignments are available**: Evaluations return the default value passed in your code. For example, this happens on first launch without network access.
+- **Assignments are available**: The SDK continues to use them and reports a stale or error state. SDKs differ in whether they keep using assignments from the previous evaluation context after a failed context change.
 
 To handle these states in your application, see the provider state or event section of your platform's setup guide.
 
