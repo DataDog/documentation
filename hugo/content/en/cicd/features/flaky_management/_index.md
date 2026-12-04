@@ -1,5 +1,7 @@
 ---
 title: Flaky Management
+aliases:
+  - /tests/flaky_management/
 description: Track, triage, and manage flaky tests.
 further_reading:
 - link: "/continuous_integration/tests/"

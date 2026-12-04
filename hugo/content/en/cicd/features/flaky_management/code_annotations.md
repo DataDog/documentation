@@ -1,5 +1,7 @@
 ---
 title: Test Code Annotations
+aliases:
+  - /tests/flaky_management/code_annotations/
 description: Protect individual tests from Datadog quarantine, disabling, and automatic retries with code annotations.
 further_reading:
   - link: "/tests/flaky_management/"

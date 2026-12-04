@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/setup_tests/swift
   - /continuous_integration/tests/swift
   - /continuous_integration/tests/setup/swift
+  - /tests/setup/swift/
 further_reading:
     - link: "/tests"
       tag: "Documentation"

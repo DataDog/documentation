@@ -7,6 +7,7 @@ aliases:
   - /continuous_integration/tests/
   - /tests/repositories/
   - /tests/search/
+  - /tests/
 further_reading:
     - link: "/monitors/types/ci/"
       tag: "Documentation"
