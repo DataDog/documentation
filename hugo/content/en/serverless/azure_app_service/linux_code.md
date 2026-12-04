@@ -48,7 +48,7 @@ The `aas instrument` command needs to run only once, and its configuration persi
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 [203]: https://portal.azure.com/#cloudshell/
-[204]: /tracing/trace_collection/single-step-apm/compatibility/
+[204]: /tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
