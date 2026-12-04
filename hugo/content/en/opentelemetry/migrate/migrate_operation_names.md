@@ -251,6 +251,13 @@ Use a `transform` processor in your Collector pipeline:
     ```
 
 {{% /tab %}}
+{{% tab "Datadog Agent" %}}
+
+Use this method only if your applications send OTLP data to the Datadog Agent's OTLP endpoint without a Collector. Without a Collector pipeline, you can't use the `transform` processor or other OpenTelemetry Transformation Language (OTTL) features. If you use the Agent's Collector, see the **Agent's Collector** tab.
+
+To replicate `span_name_as_resource_name` or `span_name_remappings`, set the `operation.name` span attribute in your application code before the SDK exports the span. To learn how to set span attributes, see the OpenTelemetry SDK documentation for your language.
+
+{{% /tab %}}
 {{% tab "Agent's Collector" %}}
 
 The Agent's Collector includes the `transform` processor. Use it the same way as in an upstream OpenTelemetry Collector:
@@ -290,13 +297,6 @@ service:
 To provide a custom Collector configuration with Helm or the Datadog Operator, see [Configure the OpenTelemetry Collector][2].
 
 [2]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#configure-the-opentelemetry-collector
-
-{{% /tab %}}
-{{% tab "Datadog Agent" %}}
-
-Use this method only if your applications send OTLP data to the Datadog Agent's OTLP endpoint without a Collector. Without a Collector pipeline, you can't use the `transform` processor or other OpenTelemetry Transformation Language (OTTL) features. If you use the Agent's Collector, see the **Agent's Collector** tab.
-
-To replicate `span_name_as_resource_name` or `span_name_remappings`, set the `operation.name` span attribute in your application code before the SDK exports the span. To learn how to set span attributes, see the OpenTelemetry SDK documentation for your language.
 
 {{% /tab %}}
 {{< /tabs >}}
