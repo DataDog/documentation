@@ -427,7 +427,7 @@ await OpenFeature.setProviderAndWait(provider, {
 });
 ```
 
-Setting the attribute to `true` suppresses new flag evaluation events, aggregated evaluation counts, and automatic RUM flag annotations for the subject. Only Boolean `true` activates suppression. A missing attribute, `false`, or another type, such as the string `'true'`, does not activate suppression.
+Setting the attribute to `true` suppresses new flag evaluation events, Datadog aggregated evaluation-event counts, and automatic RUM flag annotations for the subject. Only Boolean `true` activates suppression. A missing attribute, `false`, or another type, such as the string `'true'`, does not activate suppression.
 
 The control does not change flag results or experiment participation. It does not suppress experiment exposures, customer hooks, or unrelated application telemetry. It does not remove queued events or existing RUM annotations.
 

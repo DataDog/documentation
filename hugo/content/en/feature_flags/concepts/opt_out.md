@@ -67,7 +67,7 @@ Subject-level flag evaluation opt-out requires explicit SDK activation. Browser,
 
 For the native Android client, use `setEvaluationTelemetryOptOut(true)`. Its targeting context contains strings, so a string context attribute cannot activate telemetry suppression.
 
-The control suppresses new evaluation events, aggregated evaluation counts, evaluation metrics, and automatic RUM or trace span annotations where the SDK provides them. It does not suppress exposures or change experiment eligibility. It does not remove queued events or existing RUM annotations.
+The control suppresses new evaluation events, client-side aggregated evaluation-event counts, and automatic RUM or trace span annotations where the SDK provides them. It does not suppress the separate `feature_flag.evaluations` OpenTelemetry metric, exposures, or change experiment eligibility. It does not remove queued events or existing RUM annotations.
 
 The control itself does not change targeting or flag values. If targeting rules use the opt-out attribute, changing its value can change assignments. Context refresh behavior depends on the SDK.
 
