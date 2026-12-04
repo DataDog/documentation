@@ -1,9 +1,15 @@
 ---
 title: Code-Based Instrumentation with the OpenTelemetry API
 description: Create custom spans and attributes with the OpenTelemetry API. The same code works with DDOT SDKs and upstream OpenTelemetry SDKs.
+aliases:
+    - /opentelemetry/instrument/ddot_sdks/api_support/
+    - /opentelemetry/instrument/dd_sdks/api_support/
+    - /opentelemetry/instrument/dd_otel_sdks/api_support/
+    - /opentelemetry/interoperability/api_support
+    - /opentelemetry/instrument/api_support/
 further_reading:
-    - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
-      text: 'OpenTelemetry API support in DDOT SDKs: traces, metrics, and logs'
+    - link: '/opentelemetry/instrument/code_based_instrumentation/traces/'
+      text: 'OpenTelemetry Traces API with DDOT SDKs'
       tag: 'Documentation'
     - link: 'https://opentelemetry.io/docs/languages/'
       text: 'OpenTelemetry language APIs and SDKs'
@@ -189,7 +195,7 @@ Pass the context to the functions you call, so their spans join the same trace. 
 
 ## Metrics and logs
 
-The OpenTelemetry API also creates metrics, such as counters and histograms, and emits logs. With DDOT SDKs, see [OpenTelemetry API support][6] for each language and signal. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
+The OpenTelemetry API also creates metrics, such as counters and histograms, and emits logs. With DDOT SDKs, see the [OpenTelemetry Metrics API][8] and [OpenTelemetry Logs API][9] pages. For span events, links, and context propagation, see the [OpenTelemetry Traces API][6] page. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
 
 ## Further reading
 
@@ -200,5 +206,7 @@ The OpenTelemetry API also creates metrics, such as counters and histograms, and
 [3]: /opentelemetry/instrument/manually_managed_sdks/
 [4]: https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation
 [5]: https://opentelemetry.io/docs/specs/semconv/
-[6]: /opentelemetry/instrument/ddot_sdks/api_support/
+[6]: /opentelemetry/instrument/code_based_instrumentation/traces/
 [7]: https://opentelemetry.io/docs/languages/
+[8]: /opentelemetry/instrument/code_based_instrumentation/metrics/
+[9]: /opentelemetry/instrument/code_based_instrumentation/logs/

@@ -2,7 +2,7 @@
 title: Instrument Python Applications with OpenTelemetry
 description: Install the DDOT SDK for Python or the upstream OpenTelemetry SDK for Python, start your application with its launcher, configure it with environment variables, and send traces, metrics, and logs over OTLP.
 further_reading:
-    - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
+    - link: '/opentelemetry/instrument/code_based_instrumentation/'
       text: 'Use the OpenTelemetry API with DDOT SDKs'
       tag: 'Documentation'
     - link: '/opentelemetry/instrument/configuration/'
@@ -75,7 +75,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 **OTLP metrics**: the DDOT SDK for Python sets them up when the application first imports the OpenTelemetry API. If your application doesn't use the OpenTelemetry API, import it at startup:
 

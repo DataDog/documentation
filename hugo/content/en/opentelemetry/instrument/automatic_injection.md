@@ -178,7 +178,7 @@ Keep the four variables that activate DDOT SDKs. `DD_LOGS_OTEL_ENABLED` depends 
 
 For .NET applications on musl-based images such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl` directory instead.
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 [1]: /opentelemetry/instrument/manually_managed_sdks/
 

@@ -3,6 +3,7 @@ title: Mixed OpenTelemetry and Datadog-Native Instrumentation
 description: Run services instrumented with OpenTelemetry SDKs next to services instrumented with Datadog SDKs, with connected traces, a consistent service identity, and telemetry collected once.
 aliases:
     - /opentelemetry/guide/otel_api_tracing_interoperability
+    - /opentelemetry/interoperability/otel_api_tracing_interoperability/
 further_reading:
     - link: '/tracing/trace_collection/trace_context_propagation/'
       text: 'Trace context propagation'

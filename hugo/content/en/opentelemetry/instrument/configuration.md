@@ -72,7 +72,7 @@ Each [language page][22] gives the complete configuration, with the core configu
 
 ## Configure signals
 
-Configure traces, metrics, and logs in DDOT SDKs with the following environment variables. Set the values explicitly for the signals you collect. See [OpenTelemetry API Support][14] for setup instructions.
+Configure traces, metrics, and logs in DDOT SDKs with the following environment variables. Set the values explicitly for the signals you collect. See [Code-based instrumentation with the OpenTelemetry API][14] for setup instructions.
 
 For language-specific defaults and additional settings, see:
 
@@ -281,7 +281,7 @@ Datadog SDKs support the following OpenTelemetry Logs SDK options.
 
 `OTEL_LOGS_EXPORTER`
 : **Description**: Configures the OpenTelemetry logs exporter. <br>
-**Configuration**: Follow [OpenTelemetry API Support][14] to configure log export. To disable automatic log collection, set `DD_LOGS_OTEL_ENABLED=false`.
+**Configuration**: Follow [OpenTelemetry Logs API][23] to configure log export. To disable automatic log collection, set `DD_LOGS_OTEL_ENABLED=false`.
 
 `OTEL_BLRP_MAX_QUEUE_SIZE`
 : **Description**: The maximum number of log records to hold in memory. New records are dropped when the limit is reached. <br>
@@ -358,7 +358,7 @@ A comma-separated list of paths to extension jar files, or folders containing ja
 [11]: https://opentelemetry.io/docs/specs/semconv/resource/#semantic-attributes-with-dedicated-environment-variable
 [12]: /tracing/trace_collection/library_config/_index
 [13]: https://opentelemetry.io/docs/specs/otel/protocol/exporter/
-[14]: /opentelemetry/instrument/ddot_sdks/api_support/
+[14]: /opentelemetry/instrument/code_based_instrumentation/
 [15]: https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/#additional-environment-variable-configuration
 [16]: /opentelemetry/guide/otlp_delta_temporality/
 [17]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
@@ -366,3 +366,4 @@ A comma-separated list of paths to extension jar files, or folders containing ja
 [20]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
 [21]: /opentelemetry/instrument/ddot_sdks/#opentelemetry-trace-semantics
 [22]: /opentelemetry/instrument/manually_managed_sdks/
+[23]: /opentelemetry/instrument/code_based_instrumentation/logs/

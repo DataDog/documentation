@@ -822,11 +822,21 @@ menu:
       identifier: otel_instrument_troubleshooting
       parent: otel-instrumentation
       weight: 308
-    - name: OpenTelemetry API Reference
-      url: /opentelemetry/instrument/ddot_sdks/api_support/
+    - name: Traces API
+      url: /opentelemetry/instrument/code_based_instrumentation/traces/
       identifier: otel-api-dd-sdk
       parent: otel_code_based_instrumentation
       weight: 3011
+    - name: Metrics API
+      url: /opentelemetry/instrument/code_based_instrumentation/metrics/
+      identifier: otel_api_metrics
+      parent: otel_code_based_instrumentation
+      weight: 3012
+    - name: Logs API
+      url: /opentelemetry/instrument/code_based_instrumentation/logs/
+      identifier: otel_api_logs
+      parent: otel_code_based_instrumentation
+      weight: 3013
     - name: Send Data to Datadog
       identifier: otel_collect
       url: /opentelemetry/setup/

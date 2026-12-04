@@ -2,7 +2,7 @@
 title: Instrument Node.js Applications with OpenTelemetry
 description: Install the DDOT SDK for Node.js or the upstream OpenTelemetry SDK for Node.js, load it with --require, configure it with environment variables, and send traces, metrics, and logs over OTLP.
 further_reading:
-    - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
+    - link: '/opentelemetry/instrument/code_based_instrumentation/'
       text: 'Use the OpenTelemetry API with DDOT SDKs'
       tag: 'Documentation'
     - link: '/opentelemetry/instrument/configuration/'
@@ -74,7 +74,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [2]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 **Spans created with the OpenTelemetry API**: if your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans. The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. See [Use the OpenTelemetry API with DDOT SDKs][1] for complete examples.
 
@@ -83,7 +83,7 @@ const tracer = require('dd-trace')
 new tracer.TracerProvider().register()
 ```
 
-[1]: /opentelemetry/instrument/ddot_sdks/api_support/
+[1]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=node_js
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
