@@ -66,6 +66,15 @@ Keep all five variables that activate DDOT SDKs.
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
+**Spans created with the OpenTelemetry API**: if your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans. The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. See [Use the OpenTelemetry API with DDOT SDKs][1] for complete examples.
+
+```javascript
+const tracer = require('dd-trace')
+new tracer.TracerProvider().register()
+```
+
+[1]: /opentelemetry/instrument/ddot_sdks/api_support/
+
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
@@ -92,17 +101,6 @@ node --require @opentelemetry/auto-instrumentations-node/register app.js
 {{< /tabs >}}
 
 To switch between the two, change the installed package, the `--require` module, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
-
-### Spans created with the OpenTelemetry API
-
-If your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans:
-
-```javascript
-const tracer = require('dd-trace')
-new tracer.TracerProvider().register()
-```
-
-The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. See [Use the OpenTelemetry API with DDOT SDKs][4] for complete examples.
 
 ### Containers
 
@@ -151,7 +149,6 @@ For missing telemetry, see [OpenTelemetry troubleshooting][16].
 [1]: /tracing/trace_collection/compatibility/nodejs/
 [2]: /opentelemetry/setup/ddot_collector/
 [3]: /opentelemetry/setup/collector_exporter/
-[4]: /opentelemetry/instrument/ddot_sdks/api_support/
 [5]: /opentelemetry/config/environment_variable_support/
 [6]: /profiler/enabling/?prog_lang=node
 [7]: /database_monitoring/connect_dbm_and_apm/
