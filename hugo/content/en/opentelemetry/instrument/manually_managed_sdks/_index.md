@@ -16,6 +16,8 @@ With manually managed OpenTelemetry SDKs, you add the OpenTelemetry SDK to the a
 
 Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: set the core configuration (service identity and OTLP export to the OpenTelemetry Collector), install the OpenTelemetry SDK, and start the application. A DDOT SDK adds the variables that activate DDOT SDKs and, recommended, a Datadog Agent for the Datadog-specific capabilities.
 
+{{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed.png" alt="Your build, image, or startup command adds the OpenTelemetry SDK, a DDOT SDK or an upstream OpenTelemetry SDK, to your application, and environment variables configure it. The OpenTelemetry SDK sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector, which sends them to Datadog. With DDOT SDKs, a Datadog Agent for the add-ons proxies Remote Configuration and sends the add-on data to Datadog." style="width:100%;" >}}
+
 ## Prerequisites
 
 An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works.
