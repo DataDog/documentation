@@ -20,3 +20,24 @@ entries:
       - UpdateGoogleChatTargetAudience
       - UpdateOrganizationHandle
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateGoogleChatTargetAudience
+      - CreateOrganizationHandle
+      - DeleteGoogleChatDelegatedUser
+      - DeleteGoogleChatOrganization
+      - DeleteGoogleChatTargetAudience
+      - DeleteOrganizationHandle
+      - GetGoogleChatDelegatedUser
+      - GetGoogleChatOrganization
+      - GetGoogleChatTargetAudience
+      - GetOrganizationHandle
+      - GetSpaceByDisplayName
+      - ListGoogleChatOrganizations
+      - ListGoogleChatTargetAudiences
+      - ListOrganizationHandles
+      - UpdateGoogleChatTargetAudience
+      - UpdateOrganizationHandle
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

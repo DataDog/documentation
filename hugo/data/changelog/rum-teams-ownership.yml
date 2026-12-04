@@ -27,3 +27,14 @@ entries:
       - ListTeamsOwnershipMappings
       - ListTeamsOwnershipRules
     title: Make RUM Teams Ownership endpoints stable and opt into pup
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateTeamsOwnershipMapping
+      - CreateTeamsOwnershipMappingsBatch
+      - DeleteTeamsOwnershipMapping
+      - GetTeamsOwnershipMapping
+      - ListTeamsOwnershipMappings
+      - ListTeamsOwnershipRules
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

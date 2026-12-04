@@ -169,3 +169,14 @@ entries:
       - ValidatePipeline
     title: Document anomaly_detection and end_to_end_acknowledgements in 
       Observability Pipelines config
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreatePipeline
+      - DeletePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

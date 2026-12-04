@@ -91,3 +91,24 @@ entries:
       - GetDashboard
       - UpdateDashboard
     title: Add optional color palette to scatterplot widget definition
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDashboard
+      - CreatePublicDashboard
+      - DeleteDashboard
+      - DeleteDashboards
+      - DeletePublicDashboard
+      - DeletePublicDashboardInvitation
+      - GetDashboard
+      - GetDashboardUsage
+      - GetPublicDashboard
+      - GetPublicDashboardInvitations
+      - ListDashboards
+      - ListDashboardsUsage
+      - RestoreDashboards
+      - SendPublicDashboardInvitation
+      - UpdateDashboard
+      - UpdatePublicDashboard
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
