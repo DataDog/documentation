@@ -156,6 +156,7 @@ On Lambda, Datadog excludes:
 On EKS, Datadog excludes:
 
 - Clusters outside the commercial `aws` partition
+- Clusters running Kubernetes versions earlier than 1.27
 - Clusters with EKS Fargate profiles
 - Clusters with an existing `datadog_operator` add-on that Datadog did not install
 
