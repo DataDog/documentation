@@ -24,11 +24,10 @@ further_reading:
 
    {{% tab "Datadog CLI" %}}
    {{% gcr-install-sidecar-datadog-ci language="python" %}}
-
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
+   {{% gcr-install-sidecar-terraform language="python" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -60,13 +59,11 @@ CMD ["ddtrace-run", "python", "app.py"]
 
    For more information, see [Tracing Python applications][2].
 
-
-
 ### Logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
    - `ENV PYTHONUNBUFFERED=1`: In your main container. Ensure Python outputs appear immediately in container logs instead of being buffered.
    - `ENV DD_LOGS_INJECTION=true`: In your main container. Enable log/trace correlation for supported loggers.
    - `DD_SOURCE=python`: In your sidecar container. Enable advanced Datadog log parsing.

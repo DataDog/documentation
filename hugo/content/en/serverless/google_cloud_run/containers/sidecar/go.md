@@ -27,7 +27,7 @@ further_reading:
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
+   {{% gcr-install-sidecar-terraform language="go" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -69,7 +69,7 @@ go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
    {{< code-block lang="go" disable_copy="false" >}}
 const LOG_FILE = "/shared-volume/logs/app.log"
 

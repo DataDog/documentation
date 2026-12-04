@@ -27,7 +27,7 @@ further_reading:
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
+   {{% gcr-install-sidecar-terraform language="php" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -63,7 +63,7 @@ apk add libgcc
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. For example:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. For example:
 
    {{< code-block lang="php" disable_copy="false" >}}
 const LOG_FILE = "/shared-volume/logs/app.log";
