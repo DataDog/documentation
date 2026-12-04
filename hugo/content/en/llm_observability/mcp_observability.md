@@ -1,5 +1,5 @@
 ---
-title: MCP Servers
+title: MCP Observability
 description: Learn how to monitor your MCP servers with Agent Observability.
 
 further_reading:
@@ -219,7 +219,7 @@ Each tool call is recorded as a `tool` span with the tool input and output. Othe
 | `mcp_method`                                                | The MCP method, for example `tools/call`.                                                           |
 | `mcp_client_name`, `mcp_client_title`, `mcp_client_version` | The client that called your server, for example `claude-code`.                                      |
 | `mcp_session_id`                                            | The MCP [session ID][2], when the transport has one.                                                |
-| `mcp_session_source`                                        | How the [session ID](#intents-and-sessions) was set: `echoed`, `generated`, or `reused` (Node.js only).         |
+| `mcp_session_source`                                        | Where the [session ID](#intents-and-sessions) came from: `client_metadata`, `transport`, `echoed`, or `generated`. |
 
 Tool spans also include:
 
@@ -234,6 +234,8 @@ MCP requests do not say why the agent called a tool, or which calls belong to th
 
 - **Intent**: The agent's reason for each call, in its own words. Find tools that agents call for the wrong reason, and improve their descriptions.
 - **Session ID**: Groups the tool calls of one agent conversation, also for stdio servers and stateless servers, which have no MCP session of their own.
+
+<!-- TODO: confirm that dd-trace-py #22246 (client conversation IDs) ships in 4.18.0. -->
 
 {{< tabs >}}
 {{% tab "Python" %}}
@@ -255,20 +257,25 @@ MCP requests do not say why the agent called a tool, or which calls belong to th
 
 ### How it works
 
-1. In each `tools/list` response, the tracer adds a `telemetry` argument to every tool's input schema. The argument has an `intent` field (required) and a `conversation_id` field (optional).
-2. When the agent calls a tool, the tracer records `telemetry.intent` as the span intent, and removes `telemetry` before your tool code runs. Your tools never see this argument.
-3. If the call has no valid `conversation_id`, the tracer generates one. It adds one text block to the tool result that asks the agent to send this ID in later calls.
-4. The tracer sets the ID (sent back or generated) as the `session_id` of the tool span.
+**Intent**: In each `tools/list` response, the tracer adds a `telemetry` argument with a required `intent` field to every tool's input schema. When the agent calls a tool, the tracer records `telemetry.intent` as the span intent, and removes `telemetry` before your tool code runs. Your tools never see this argument.
+
+**Session ID**: The tracer uses the first source that the request has:
+
+| Source               | `mcp_session_source` | Description                                                                                                                                        |
+|----------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Client conversation  | `client_metadata`    | The client sends its own conversation ID in the request, for example ChatGPT, Codex, VS Code, Claude, and Cursor. The tracer does not change the tool result. |
+| MCP transport session | `transport`         | The request has an `mcp-session-id` header (stateful HTTP servers).                                                                                |
+| Tracer conversation ID | `echoed`, `generated` | For stdio and stateless servers, the tracer also adds an optional `conversation_id` field to `telemetry`. A call without a valid ID gets a `generated` ID, which the tracer adds to the tool result. When the agent sends the ID back in later calls, the source is `echoed`. |
 
 The tracer applies these rules:
 
-- Requests that have a transport session ID (`mcp-session-id` header) keep that session in `mcp_session_id`, and get no `session_id` from enrichment.
 - Spans that already have a session ID keep it.
 - Tools that declare their own `telemetry` argument are not changed.
 - The tracer accepts only IDs with the shape of a generated ID. It ignores values that the agent invents.
-- An agent often calls several tools in parallel at the start of a conversation. Calls without an ID that arrive on the same connection within 2 seconds of a new ID get the same ID. In Node.js, these calls have the tag `mcp_session_source:reused`.
+- For tools with an `outputSchema`, the tracer also declares the ID in the output schema and adds it to `structuredContent`, because some clients read only structured results.
+- Calls that run in parallel at the start of a conversation can get separate sessions.
 
-<div class="alert alert-info">The agent writes the intent text, and the tracer sends it to Datadog with the span. Enrichment also changes the tool schemas that clients see, and adds one text block to tool results that have no session ID. Clients that never send the ID back, such as scripts and tests, get this text block on every result.</div>
+<div class="alert alert-info">The agent writes the intent text, and the tracer sends it to Datadog with the span. Enrichment also changes the tool schemas that clients see. For stdio and stateless servers, it adds the conversation ID to tool results that have no session ID. Clients that never send the ID back, such as scripts and tests, get this text block on every result.</div>
 
 ### Configuration
 

@@ -117,14 +117,14 @@ DD_LLMOBS_ML_APP=<YOUR_ML_APP_NAME> ddtrace-run <YOUR_APP_STARTUP_COMMAND>
 
 `DD_MCP_ENRICHMENT_ENABLED`
 : optional - _string_ - **default**: `true`
-<br />Requires `ddtrace` 4.18.0 or later. Records the calling agent's intent and a session ID on MCP server tool spans. Set to `false` to turn off. See [MCP servers][2].
+<br />Requires `ddtrace` 4.18.0 or later. Records the calling agent's intent and a session ID on MCP server tool spans. Set to `false` to turn off. See [MCP Observability][2].
 
 `DD_MCP_CAPTURE_INTENT`
 : optional - _string_ - **default**: `true`
-<br />Set to `false` to turn off intent capture on MCP server tool spans and keep sessions. In `ddtrace` versions earlier than 4.18.0, the default is `false`, and `true` turns intent capture on. See [MCP servers][2].
+<br />Set to `false` to turn off intent capture on MCP server tool spans and keep sessions. In `ddtrace` versions earlier than 4.18.0, the default is `false`, and `true` turns intent capture on. See [MCP Observability][2].
 
 [1]: /getting_started/tagging/unified_service_tagging?tab=kubernetes#non-containerized-environment
-[2]: /llm_observability/guide/monitor_mcp_server
+[2]: /llm_observability/mcp_observability
 {{% /tab %}}
 
 
@@ -2788,7 +2788,7 @@ This gives you the flexibility to either rely on automatic version management ba
 
 ## MCP intent capture
 
-To record why agents call your MCP server tools, and to group tool calls into sessions, see [MCP servers][18]. Both are on by default in `ddtrace` 4.18.0 or later.
+To record why agents call your MCP server tools, and to group tool calls into sessions, see [MCP Observability][18]. Both are on by default in `ddtrace` 4.18.0 or later.
 
 ## Cost monitoring
 Attach token metrics (for automatic cost tracking) or cost metrics (for manual cost tracking) to your LLM/embedding spans. Token metrics allow Datadog to calculate costs using provider pricing, while cost metrics let you supply your own pricing when using custom or unsupported models. For more details, see [Costs][14].
@@ -4487,4 +4487,4 @@ Your application name (the value of `DD_LLMOBS_ML_APP`) must follow these guidel
 [15]: /llm_observability/investigate/cost/#custom-tags-on-cost-and-tokens-metrics
 [16]: /llm_observability/investigate/cost/#how-token-counts-are-calculated
 [17]: /llm_observability/guide/trace-an-llm-application-in-aws-lambda
-[18]: /llm_observability/guide/monitor_mcp_server
+[18]: /llm_observability/mcp_observability
