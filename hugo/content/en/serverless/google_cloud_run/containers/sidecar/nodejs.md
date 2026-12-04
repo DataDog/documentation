@@ -16,7 +16,31 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Node.js SDK**.
+### Instrumentation
+
+   {{% serverless-init-install mode="sidecar" %}}
+
+   {{< tabs >}}
+
+   {{% tab "Datadog CLI" %}}
+   {{% gcr-install-sidecar-datadog-ci language="nodejs" %}}
+   {{% /tab %}}
+
+   {{% tab "Terraform" %}}
+   {{% gcr-install-sidecar-terraform language="nodejs" %}}
+   {{% /tab %}}
+
+   {{% tab "YAML Deploy" %}}
+   {{% gcr-install-sidecar-yaml language="nodejs" %}}
+   {{% /tab %}}
+
+   {{% tab "Other" %}}
+   {{% gcr-install-sidecar-other %}}
+   {{% /tab %}}
+
+   {{< /tabs >}}
+
+### APM Tracing
 
    1. In your main application, install the `dd-trace` package.
 
@@ -31,35 +55,11 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 
    For more information, see [Tracing Node.js applications][1].
 
-2. **Install serverless-init as a sidecar**.
+### Logs
 
-   {{% serverless-init-install mode="sidecar" %}}
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   {{< tabs >}}
-
-   {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
-   {{% /tab %}}
-
-   {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
-   {{% /tab %}}
-
-   {{% tab "YAML Deploy" %}}
-   {{% gcr-install-sidecar-yaml language="nodejs" %}}
-   {{% /tab %}}
-
-   {{% tab "Other" %}}
-   {{% gcr-install-sidecar-other %}}
-   {{% /tab %}}
-
-   {{< /tabs >}}
-
-3. **Set up logs**.
-
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
-
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
    {{< code-block lang="javascript" disable_copy="false" >}}
 const { createLogger, format, transports } = require('winston');
 
@@ -82,13 +82,14 @@ logger.info('Hello world!');
 
    For more information, see [Correlating Node.js Logs and Traces][2].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [view code examples][3]. In serverless, only the *distribution* metric type is supported.
 
-6. **Enable profiling (preview)**.
+### Profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 

@@ -16,7 +16,31 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Python SDK**.
+### Instrumentation
+
+   {{% serverless-init-install mode="sidecar" %}}
+
+   {{< tabs >}}
+
+   {{% tab "Datadog CLI" %}}
+   {{% gcr-install-sidecar-datadog-ci language="python" %}}
+   {{% /tab %}}
+
+   {{% tab "Terraform" %}}
+   {{% gcr-install-sidecar-terraform language="python" %}}
+   {{% /tab %}}
+
+   {{% tab "YAML Deploy" %}}
+   {{% gcr-install-sidecar-yaml language="python" %}}
+   {{% /tab %}}
+
+   {{% tab "Other" %}}
+   {{% gcr-install-sidecar-other %}}
+   {{% /tab %}}
+
+   {{< /tabs >}}
+
+### APM Tracing
 
    Add `ddtrace` to your `requirements.txt` or `pyproject.toml`. You can find the latest version on [PyPI][1]:
    {{< code-block lang="text" filename="requirements.txt" disable_copy="false" collapsible="true" >}}
@@ -35,35 +59,11 @@ CMD ["ddtrace-run", "python", "app.py"]
 
    For more information, see [Tracing Python applications][2].
 
-2. **Install serverless-init as a sidecar**.
+### Logs
 
-   {{% serverless-init-install mode="sidecar" %}}
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   {{< tabs >}}
-
-   {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
-   {{% /tab %}}
-
-   {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
-   {{% /tab %}}
-
-   {{% tab "YAML Deploy" %}}
-   {{% gcr-install-sidecar-yaml language="python" %}}
-   {{% /tab %}}
-
-   {{% tab "Other" %}}
-   {{% gcr-install-sidecar-other %}}
-   {{% /tab %}}
-
-   {{< /tabs >}}
-
-3. **Set up logs**.
-
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
-
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the following environment variables:
    - `ENV PYTHONUNBUFFERED=1`: In your main container. Ensure Python outputs appear immediately in container logs instead of being buffered.
    - `ENV DD_LOGS_INJECTION=true`: In your main container. Enable log/trace correlation for supported loggers.
    - `DD_SOURCE=python`: In your sidecar container. Enable advanced Datadog log parsing.
@@ -93,13 +93,14 @@ logger.info('Hello world!')
 
    For more information, see [Correlating Python Logs and Traces][3].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
 
-6. **Enable profiling (preview)**.
+### Profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 

@@ -1,3 +1,5 @@
+{{- $language := .Get "language" -}}
+{{- $ssi := in (slice "java" "nodejs" "csharp" "python" "ruby" "php") $language -}}
 The [Datadog Terraform module for Google Cloud Run][1001] wraps the [`google_cloud_run_v2_service`][1002] resource and automatically configures your Cloud Run app for Datadog Serverless Monitoring by adding required environment variables and the serverless-init sidecar.
 
 If you don't already have Terraform set up, [install Terraform][1003], create a new directory, and make a file called `main.tf`.
@@ -23,8 +25,14 @@ module "my-cloud-run-app" {
   datadog_service = "test-service" // your application service
   datadog_version = "0.0.0" // your code version
   datadog_env     = "prod" // your application environment
-  
+
   datadog_enable_logging = true
+{{- if $ssi }}
+
+  datadog_apm_instrumentation = {
+    language = "{{ $language }}"
+  }
+{{- end }}
 
   deletion_protection = false
   {{ if eq (.Get "function") "true" }}build_config = {
@@ -60,7 +68,9 @@ module "my-cloud-run-app" {
 See the [Environment Variables](#environment-variables) for more information on the configuration options available through the `env`.
 
 Ensure the container port for the main container is the same as the one exposed in your Dockerfile/service.
-
+{{ if $ssi }}
+**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the [APM Tracing](#apm-tracing) section. See [Single Step Instrumentation compatibility][1004] for supported runtimes. To speed up deployment times or manage the SDK yourself, remove `datadog_apm_instrumentation`, then install it manually in the [APM Tracing](#apm-tracing) section.
+{{ end }}
 
 If you haven't already, initialize your Terraform project:
 ```shell
@@ -75,3 +85,4 @@ terraform apply
 [1001]: https://github.com/DataDog/terraform-google-cloud-run-datadog
 [1002]: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_v2_service
 [1003]: https://developer.hashicorp.com/terraform/install
+[1004]: /tracing/trace_collection/single-step-apm/compatibility/
