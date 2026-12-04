@@ -91,6 +91,8 @@ ElevenLabs audio capture and billing have separate availability. Python billing 
 
 Configure an ElevenLabs [post-call transcription webhook](https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks), verify its signature, and submit the data with the billing API, passing the originating voice application. The tracer makes no conversation-details requests or background billing polls. The conversation process can exit before the webhook arrives; the webhook handler must finish submitting and flushing its data before it exits. Absent USD cost fields remain unknown.
 
+Agents default to reported conversation billing. Without a completed report, costs remain unknown. [Optional LLM estimates](/llm_observability/instrument/sdk/#optional-cost-estimates) require supplied usage and are diagnostic metadata only; they are not added to the conversation charge.
+
 Conversation charges include the reported LLM and platform amounts and have one conversation owner. Captured audio duration and `context_usage` are not billing measurements. See [conversation billing setup](/llm_observability/instrument/sdk/#submit-conversation-costs-unreleased) and [covered costs](/llm_observability/investigate/cost/#provider-reported-conversation-costs-unreleased).
 
 ## OpenTelemetry instrumentation

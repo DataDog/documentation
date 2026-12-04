@@ -53,6 +53,10 @@ This feature requires Datadog backend support and a released Python or Node.js t
 
 ElevenLabs reports its conversation-level USD total in `metadata.cost_fiat`. Datadog prefers that total and retains `metadata.charging.llm_price` and `metadata.charging.platform_price` as breakdowns. Without a reported total, both USD components are required to derive one. A missing amount stays unknown; an explicit zero stays zero. A user total override takes precedence, including when provider amounts are unavailable.
 
+Managed Agents responses default to reported conversation billing. Without a webhook or an application-submitted completed report, the conversation cost remains unknown rather than zero. No application-level flag is required.
+
+Optional LLM-only estimates are [explicitly enabled in the SDK](/llm_observability/instrument/sdk/#optional-cost-estimates). They require supplied usage, appear only as diagnostic span metadata, and exclude platform charges. They are not added to reported totals or cost metrics, including when billing arrives later. Other ElevenLabs spans keep their existing pricing behavior.
+
 One dedicated conversation billing workflow owns the charge. For example, a total of **$0.12**, with **$0.02 LLM** and **$0.10 platform**, contributes **$0.12 once**. Conversation totals are not copied onto turns or added to their component charges. Keep the hosted provider as `elevenlabs`, including when its configured model is an OpenAI or Anthropic model.
 
 Configure an ElevenLabs [post-call transcription webhook](https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks), verify its signature in your application, and submit the received data with the conversation billing API. The tracer makes no background billing polls or additional provider requests. The conversation process can exit before billing arrives; the webhook handler must finish submitting and flushing its data before it exits. You can also submit completed details your application already obtained.

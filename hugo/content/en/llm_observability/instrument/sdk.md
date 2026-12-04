@@ -2827,6 +2827,8 @@ Configure an ElevenLabs [post-call transcription webhook](https://elevenlabs.io/
 
 The conversation process can exit before the webhook arrives. The webhook handler must finish submitting and flushing its data before it exits. For short-lived handlers, follow your deployment platform's supported flush life cycle. A local queue result does not confirm backend acceptance; retain the verified event in a durable queue when delivery requires application-managed retries.
 
+Managed Agents responses use reported conversation billing by default. Costs remain unknown until a report arrives; the tracer does not detect whether a webhook is configured. No application-level flag is required.
+
 In these examples, read the raw body and signature header from the incoming HTTP request. Load `webhook_secret` or `webhookSecret` from server-side secret storage. The ElevenLabs client verifies the signature locally.
 
 {{< tabs >}}
@@ -2881,6 +2883,32 @@ An optional `total_cost` (Python) or `totalCost` (Node.js) supplies a finite, no
 Initial cost-metric delivery has a shorter deadline of 3 hours and 55 minutes after first acceptance. This allows transport time before metric intake rejects old timestamps. Undelivered or uncertain records remain pending after expiry; they are not automatically backfilled.
 
 This API uses reported USD billing, without inferring tokens or allocating a platform charge across turns. It does not backfill per-turn usage. See [cost coverage and units](/llm_observability/investigate/cost/#provider-reported-conversation-costs-unreleased).
+
+#### Optional cost estimates
+
+To allow diagnostic LLM-only estimates, configure the conversation process before starting a conversation:
+
+{{< tabs >}}
+{{% tab "Python" %}}
+```python
+from ddtrace import config
+
+config.elevenlabs["estimated_cost_enabled"] = True
+```
+{{% /tab %}}
+{{% tab "Node.js" %}}
+```javascript
+const tracer = require('dd-trace').init();
+tracer.use('elevenlabs', { estimatedCostEnabled: true });
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+An estimate requires supplied input and output token usage and supported model pricing. The current Agents WebSocket events do not provide complete LLM usage, so enabling this option alone usually leaves the estimate unavailable. Audio duration, transcript length, and `context_usage` are not billable usage.
+
+Available estimates appear in span metadata under `elevenlabs_llm_cost_estimate`, with `amount_usd`, `amount_nanodollars`, `scope:llm_only`, and provenance. They exclude platform charges and do not contribute to reported conversation totals or standard cost metrics. Explicit per-response cost annotations are also diagnostic hints; use the conversation API's total override to change the conversation charge.
+
+A later webhook contributes the reported conversation charge once, regardless of whether a diagnostic estimate was already recorded. Use supported tracer versions in both the conversation process and webhook handler. Other ElevenLabs spans retain their existing pricing behavior.
 
 ### Use case: Using a common model provider
 Datadog supports common model providers such as OpenAI, Azure OpenAI, Anthropic, and Google Gemini. When using these providers, you only need to annotate your LLM request with the model name, model provider, and token usage. Datadog automatically calculates the estimated cost based on the provider's pricing.
