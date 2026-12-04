@@ -30,6 +30,8 @@ further_reading:
 
 Datadog RUM supports profiling for browser, Electron, iOS, and Android applications. Use profiling data to identify performance bottlenecks, optimize slow code paths, and improve rendering performance at both the system and code level.
 
+Datadog retains RUM profiling data for 14 days. For other data types, see [Data Retention Periods][34]. RUM profiling is available on all Datadog sites, including the US1-FED and US2-FED government sites.
+
 <!-- Browser -->
 {% if equals($platform, "browser") %}
 {% img src="real_user_monitoring/browser/optimizing_performance/browser_profiling_tab_in_explorer.png"
@@ -577,3 +579,4 @@ The Profiling page, found under [**Real User Monitoring > Investigate > Profiles
 [31]: /mcp_server/setup/#toolsets
 [32]: /real_user_monitoring/guide/upload-javascript-source-maps/
 [33]: /real_user_monitoring/application_monitoring/browser/build_plugins/source_maps/
+[34]: /data_security/data_retention_periods/
