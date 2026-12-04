@@ -107,28 +107,31 @@ You can also use the hosts API to list Amazon EC2 (excluding RDS) instances that
 import requests
 
 # stdlib
-import json
-import pprint
 import os
 import time
 
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
 
+url = "https://api.datadoghq.com/api/v1/hosts"
+headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
+
 # Hosts that reported in the last 3 hours
 from_ts = int(time.time()) - 3 * 60 * 60
+page_size = 1000
+start = 0
 
-url = "https://app.datadoghq.com/api/v1/hosts?\
-count=1000&from=%s&api_key=%s&application_key=%s"
-
-infra = json.loads(requests.get(url %(from_ts,api_key,app_key)).text)
-
-for host in infra['host_list']:
-    if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
-        try:
+while True:
+    params = {'from': from_ts, 'start': start, 'count': page_size, 'sort_field': 'name', 'sort_dir': 'asc'}
+    resp = requests.get(url, headers=headers, params=params)
+    resp.raise_for_status()
+    hosts = resp.json()['host_list']
+    for host in hosts:
+        if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
             print(f'HOST: {host["name"]} - TAGS: {host["tags_by_source"]}')
-        except:
-            pass
+    if len(hosts) < page_size:
+        break
+    start += page_size
 ```
 
 ## Further Reading
