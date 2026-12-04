@@ -13,9 +13,9 @@ further_reading:
 - link: "feature_flags/server/"
   tag: "Documentation"
   text: "Server-Side Feature Flags"
-- link: "/feature_flags/sdks/"
+- link: "/feature_flags/#how-feature-flags-sdks-work"
   tag: "Documentation"
-  text: "Feature Flags SDKs"
+  text: "How Feature Flags SDKs work"
 ---
 
 ## Overview
@@ -24,7 +24,7 @@ Set up Datadog Feature Flags for your applications. Follow the platform-specific
 
 Datadog Feature Flags is built on the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/), an open source, vendor-neutral specification for feature flag APIs. If you're new to OpenFeature concepts like providers, evaluation context, and hooks, see the [OpenFeature concepts documentation](https://openfeature.dev/docs/category/concepts).
 
-To learn how client SDKs receive assignments, cache them, and differ from server SDKs, see [Feature Flags SDKs][5].
+To learn how client SDKs receive assignments, cache them, and differ from server SDKs, see [How Feature Flags SDKs work][5].
 
 {{< card-grid card_width="200px">}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
@@ -144,4 +144,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
-[5]: /feature_flags/sdks/
+[5]: /feature_flags/#how-feature-flags-sdks-work

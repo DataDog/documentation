@@ -6874,16 +6874,11 @@ menu:
       parent: software_delivery_heading
       identifier: feature_flags
       weight: 80000
-    - name: SDKs
-      url: feature_flags/sdks
-      parent: feature_flags
-      identifier: feature_flags_sdks
-      weight: 1
     - name: Client SDKs
       url: feature_flags/client
-      parent: feature_flags_sdks
+      parent: feature_flags
       identifier: feature_flags_client
-      weight: 101
+      weight: 1
     - name: Android and Android TV
       url: feature_flags/client/android
       parent: feature_flags_client
@@ -6926,9 +6921,9 @@ menu:
       weight: 108
     - name: Server SDKs
       url: feature_flags/server
-      parent: feature_flags_sdks
+      parent: feature_flags
       identifier: feature_flags_server
-      weight: 102
+      weight: 2
     - name: .NET
       url: feature_flags/server/dotnet
       parent: feature_flags_server
