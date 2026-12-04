@@ -43,13 +43,13 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 SCFW inspects installation commands for these package managers:
 
 {{< card-grid card_width="150px" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/npm.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/pip.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/poetry.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/uv.svg" alt="uv" title="uv" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/pnpm.svg" alt="pnpm" title="pnpm" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/yarn.svg" alt="yarn" title="Yarn" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/bun.svg" alt="bun" title="Bun" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pip_avatar.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="yarn" title="Yarn" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="bun" title="Bun" image_width="50" >}}
 {{< /card-grid >}}
 
 ## Install the CLI
