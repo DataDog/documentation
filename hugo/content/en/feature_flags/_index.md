@@ -135,9 +135,13 @@ To handle these states in your application, see the provider state or event sect
 
 ### Evaluation context and bucketing
 
-Evaluation context attributes are the flat string, number, and Boolean values that Datadog uses for targeting rules and rollout bucketing. Set a stable `targetingKey`, such as a user ID, session ID, or device ID, so percentage rollouts are consistent.
+Evaluation context attributes are the flat string, number, and Boolean values that Datadog uses for targeting rules. Set a stable `targetingKey`, such as a user ID, session ID, or device ID, so percentage rollouts are consistent.
 
-Percentage rollouts and traffic splits use deterministic bucketing. A subject with the same `targetingKey` lands in the same bucket for a given flag configuration, so the subject receives the same variant on repeat evaluations. Where bucketing happens depends on how the SDK evaluates flags:
+Percentage rollouts and traffic splits use deterministic bucketing based on the `targetingKey`. Other attributes determine which targeting rule applies, but they do not affect bucket assignment. A subject with the same `targetingKey` lands in the same bucket for a given flag configuration, so the subject receives the same variant on repeat evaluations.
+
+Client and server SDKs assign the same variant to the same `targetingKey` when the same targeting rule applies. A flag evaluated in both a frontend and a backend returns consistent results for a subject.
+
+Where bucketing happens depends on how the SDK evaluates flags:
 
 - **Server SDKs and browser rules-based evaluation**: The SDK computes the bucket locally from the flag configuration and the evaluation context.
 - **Precomputed client assignments**: Datadog computes the bucket when it generates assignments for the evaluation context.
