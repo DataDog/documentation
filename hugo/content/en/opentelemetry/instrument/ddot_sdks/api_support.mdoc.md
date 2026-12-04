@@ -155,14 +155,14 @@ This approach works with the existing OpenTelemetry SDK. When you enable this fe
 
 {% if equals($prog_lang, "dot_net") %}
 - **.NET Runtime**: Requires .NET 6+ (or `System.Diagnostics.DiagnosticSource` v6.0.0+). See [Version and instrument support](#net-version-and-instrument-support) for a list of supported instruments by version.
-- **Datadog SDK**: dd-trace-dotnet version 3.30.0 or later.
+- **DDOT SDK**: `dd-trace-dotnet` version 3.55.0 or later.
 {% /if %}
 {% if equals($prog_lang, "node_js") %}
-- **Datadog SDK**: `dd-trace-js` version 5.81.0 or later.
+- **DDOT SDK**: `dd-trace-js` version 6.0.0 or later, or 5.110.0 or later on the v5 release line.
 - **OpenTelemetry API**: `@opentelemetry/api` version 1.0.0 to 1.10.0. (The Datadog SDK provides the implementation for this API).
 {% /if %}
 {% if equals($prog_lang, "python") %}
-- **Datadog SDK**: dd-trace-py version 3.18.0 or later.
+- **DDOT SDK**: `dd-trace-py` version 4.17.0 or later.
 {% /if %}
 {% if equals($prog_lang, "ruby") %}
 {% alert level="info" %}
@@ -171,7 +171,7 @@ The OpenTelemetry Metrics SDK for Ruby is currently in [alpha implementation](ht
 - **Datadog SDK**: `datadog` gem version 2.23.0 or later.
 {% /if %}
 {% if equals($prog_lang, "go") %}
-- **Datadog SDK**: dd-trace-go version 2.6.0 or later.
+- **DDOT SDK**: `dd-trace-go` version 2.12.0 or later.
 {% /if %}
 {% if equals($prog_lang, "php") %}
 - **Datadog SDK**: dd-trace-php version 1.16.0 or later.
@@ -183,10 +183,9 @@ The OpenTelemetry Metrics SDK for Ruby is currently in [alpha implementation](ht
 - **Rust**: MSRV 1.84 or later.
 {% /if %}
 {% if equals($prog_lang, "java") %}
-- **Datadog SDK**: `dd-trace-java` version 1.61.0 or later.
+- **DDOT SDK**: `dd-trace-java` version 1.68.0 or later.
 {% /if %}
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "go", "java"]) %}
-- **OTLP export**: OTLP export requires the DDOT SDK versions listed in [Language support][501].
 - **An OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][502]. DDOT SDKs also work well with the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
 {% /if %}
 {% if includes($prog_lang, ["ruby", "php", "rust"]) %}
@@ -207,16 +206,7 @@ Follow these steps to enable OTel Metrics API support in your application.
 1. Install the Datadog SDK. Follow the installation steps for your runtime:
    - [.NET Framework][202]
    - [.NET Core][203]
-2. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+2. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 {% /if %}
 
 {% if equals($prog_lang, "node_js") %}
@@ -224,16 +214,7 @@ Follow these steps to enable OTel Metrics API support in your application.
    ```sh
    npm install dd-trace
    ```
-2. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+2. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 3. Instrument your application:
    ```javascript
    // On application start
@@ -250,16 +231,7 @@ Follow these steps to enable OTel Metrics API support in your application.
    ```sh
    pip install opentelemetry-sdk opentelemetry-exporter-otlp
    ```
-3. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 4. Instrument your application:
    ```py
    ddtrace-run python my_app.py
@@ -301,16 +273,7 @@ Follow these steps to enable OTel Metrics API support in your application.
    ```sh
    go get github.com/DataDog/dd-trace-go/v2
    ```
-2. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+2. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 3. Configure your application:
    ```go
    import (
@@ -393,16 +356,7 @@ Follow these steps to enable OTel Metrics API support in your application.
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
 2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
-3. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 {% /if %}
 
 ## Examples
@@ -828,26 +782,26 @@ For a complete list of all shared OTLP environment variables, see [OpenTelemetry
 
 ### Existing OTel setup
 
-If you are already using the OpenTelemetry SDK with a manual OTLP exporter configuration, follow these steps to migrate:
+To move a service from an upstream OpenTelemetry SDK, see [Migrate an existing setup][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
 
 {% if equals($prog_lang, "dot_net") %}
 1. Add the Datadog SDK (`dd-trace-dotnet`) to your project and enable its instrumentation.
 2. Remove any code that manually configures the `OtlpExporter` for metrics. The DDOT SDK handles this configuration automatically.
 3. Remove the `OpenTelemetry` and `OpenTelemetry.Exporter.OpenTelemetryProtocol` packages from your project's dependencies.
-4. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+4. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "node_js") %}
 1. Add the Datadog SDK (`dd-trace`) to your project and enable its instrumentation.
 2. Remove any code that manually configures the `OTLPMetricsExporter`. The DDOT SDK handles this configuration automatically.
 3. Remove the `@opentelemetry/sdk-node` and `@opentelemetry/exporter-otlp` packages from your project's dependencies.
-4. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+4. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "python") %}
 1. Add the Datadog SDK (`dd-trace-py`) to your project and enable its instrumentation (for example, `ddtrace-run`).
 2. Remove any code that manually configures the `OTLPMetricsExporter`. The DDOT SDK handles this configuration automatically.
-3. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "ruby") %}
@@ -863,7 +817,7 @@ Runtime and trace metrics continue to be submitted using StatsD. Only custom met
 {% if equals($prog_lang, "go") %}
 1. Add the Datadog SDK (`dd-trace-go/v2`) to your project and enable its instrumentation.
 2. Remove any code that manually configures the `OTLPMetricsExporter`. The DDOT SDK handles this configuration automatically.
-3. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 
 {% alert level="warning" %}
 With DDOT SDKs, runtime metrics are exported over OTLP for [supported versions][504], and trace metrics are computed from spans in your OpenTelemetry Collector, for example with the Datadog Connector. The `dd-trace-go` implementation exports OTLP metrics to a single destination. Multiple exporters are not supported.
@@ -889,7 +843,7 @@ Runtime and trace metrics continue to be submitted using StatsD. Only custom met
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
 2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
-3. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 
 {% alert level="warning" %}
 With DDOT SDKs, runtime metrics are exported over OTLP for [supported versions][504], and trace metrics are computed from spans in your OpenTelemetry Collector, for example with the Datadog Connector.
@@ -1026,10 +980,10 @@ The Datadog SDK does not capture Ruby's built-in `Logger`. You must emit logs wi
 ## Prerequisites
 
 {% if equals($prog_lang, "dot_net") %}
-- **Datadog SDK**: `dd-trace-dotnet` version [3.31.0][301] or later.
+- **DDOT SDK**: `dd-trace-dotnet` version 3.55.0 or later.
 {% /if %}
 {% if equals($prog_lang, "node_js") %}
-- **Datadog SDK**: `dd-trace-js` version 5.73.0 or later.
+- **DDOT SDK**: `dd-trace-js` version 6.0.0 or later, or 5.110.0 or later on the v5 release line.
 - **OpenTelemetry Logs API**: The `@opentelemetry/api-logs` package is required, in a version from `v0.200.0` up to `v1.0`.
 
 {% alert level="warning" %}
@@ -1039,10 +993,10 @@ If you encounter an issue after upgrading `@opentelemetry/api-logs`, [open an is
 {% /alert %}
 {% /if %}
 {% if equals($prog_lang, "python") %}
-- **Datadog SDK**: `dd-trace-py` version 3.18.0 or later.
+- **DDOT SDK**: `dd-trace-py` version 4.17.0 or later.
 {% /if %}
 {% if equals($prog_lang, "go") %}
-- **Datadog SDK**: `dd-trace-go` version 2.5.0 or later.
+- **DDOT SDK**: `dd-trace-go` version 2.12.0 or later.
 - **OpenTelemetry Go SDK**: `go.opentelemetry.io/otel/log` version 0.13.0 or later (provided automatically by the Datadog SDK).
 {% /if %}
 {% if equals($prog_lang, "rust") %}
@@ -1051,7 +1005,7 @@ If you encounter an issue after upgrading `@opentelemetry/api-logs`, [open an is
 - **OpenTelemetry Rust SDK**: The SDK provides the logs implementation automatically.
 {% /if %}
 {% if equals($prog_lang, "java") %}
-- **Datadog SDK**: `dd-trace-java` version 1.62.0 or later.
+- **DDOT SDK**: `dd-trace-java` version 1.68.0 or later.
 
 
 - **OpenTelemetry API**: `opentelemetry-api` version 1.27.0 (the version that introduced the stable Logs API) or later.
@@ -1072,7 +1026,6 @@ If you run Ruby 3.1 or 3.2, pin `opentelemetry-logs-sdk` to `~> 0.4`. Version 0.
 - **Monolog bridge** (optional, for PSR-3 and Monolog interoperability): `open-telemetry/opentelemetry-logger-monolog` version 1.0.0 or later.
 {% /if %}
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "go", "java"]) %}
-- **OTLP export**: OTLP export requires the DDOT SDK versions listed in [Language support][501].
 - **An OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][502]. DDOT SDKs also work well with the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel logs.
 {% /if %}
 {% if includes($prog_lang, ["ruby", "php", "rust"]) %}
@@ -1087,16 +1040,7 @@ Follow these steps to enable OTel Logs API support in your application.
 1. Install the Datadog SDK. Follow the installation steps for your runtime:
    - [.NET Framework][202]
    - [.NET Core][203]
-2. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-    ```sh
-    export OTEL_TRACES_EXPORTER=otlp
-    export DD_TRACE_OTEL_ENABLED=true
-    export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-    export DD_METRICS_OTEL_ENABLED=true
-    export DD_LOGS_OTEL_ENABLED=true
-    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-    ```
-    For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+2. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505], and set `DD_LOGS_OTEL_ENABLED=true`, which the OpenTelemetry Logs API needs. In .NET, it also exports the `ILogger` logs over OTLP: stop collecting them from the standard output, to avoid duplicates.
 {% /if %}
 
 {% if equals($prog_lang, "node_js") %}
@@ -1108,16 +1052,7 @@ Follow these steps to enable OTel Logs API support in your application.
     ```sh
     npm install @opentelemetry/api-logs
     ```
-3. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-    ```sh
-    export OTEL_TRACES_EXPORTER=otlp
-    export DD_TRACE_OTEL_ENABLED=true
-    export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-    export DD_METRICS_OTEL_ENABLED=true
-    export DD_LOGS_OTEL_ENABLED=true
-    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-    ```
-    For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505], and set `DD_LOGS_OTEL_ENABLED=true`, which the OpenTelemetry Logs API needs. In Node.js, it also turns off log injection (`DD_LOGS_INJECTION`), so the logs collected from the standard output lose their trace and span IDs.
 4. Initialize the Datadog SDK (`dd-trace`) at the beginning of your application, before any other modules are imported:
     ```javascript
     // This must be the first line of your application
@@ -1138,16 +1073,7 @@ Follow these steps to enable OTel Logs API support in your application.
     ```sh
     pip install opentelemetry-sdk opentelemetry-exporter-otlp>=1.15.0
     ```
-3. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-    ```sh
-    export OTEL_TRACES_EXPORTER=otlp
-    export DD_TRACE_OTEL_ENABLED=true
-    export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-    export DD_METRICS_OTEL_ENABLED=true
-    export DD_LOGS_OTEL_ENABLED=true
-    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-    ```
-    For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505], and set `DD_LOGS_OTEL_ENABLED=true`, which the OpenTelemetry Logs API needs. In Python, it also exports the `logging` logs over OTLP: stop collecting them from the standard output, to avoid duplicates.
 4. Run your application using `ddtrace-run`:
     ```sh
     ddtrace-run python my_app.py
@@ -1160,16 +1086,7 @@ Follow these steps to enable OTel Logs API support in your application.
     ```sh
     go get github.com/DataDog/dd-trace-go/v2
     ```
-2. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-    ```sh
-    export OTEL_TRACES_EXPORTER=otlp
-    export DD_TRACE_OTEL_ENABLED=true
-    export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-    export DD_METRICS_OTEL_ENABLED=true
-    export DD_LOGS_OTEL_ENABLED=true
-    export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-    ```
-    For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+2. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505], and set `DD_LOGS_OTEL_ENABLED=true`, which the OpenTelemetry Logs API needs.
 3. Initialize the logger provider in your application:
     ```go
     import (
@@ -1230,16 +1147,7 @@ Follow these steps to enable OTel Logs API support in your application.
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
 2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
-3. Apply the DDOT SDK configuration and send telemetry to your OpenTelemetry Collector by setting the following environment variables:
-   ```sh
-   export OTEL_TRACES_EXPORTER=otlp
-   export DD_TRACE_OTEL_ENABLED=true
-   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-   export DD_METRICS_OTEL_ENABLED=true
-   export DD_LOGS_OTEL_ENABLED=true
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<collector-host>:4318
-   ```
-   For details, see [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505], and set `DD_LOGS_OTEL_ENABLED=true`, which the OpenTelemetry Logs API needs.
 {% /if %}
 
 {% if equals($prog_lang, "ruby") %}
@@ -1800,13 +1708,13 @@ For a complete list of all shared OTLP environment variables, see [OpenTelemetry
 
 ### Existing OTel setup
 
-If you are already using the OpenTelemetry SDK with a manual OTLP exporter configuration, follow these steps to migrate:
+To move a service from an upstream OpenTelemetry SDK, see [Migrate an existing setup][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
 
 {% if equals($prog_lang, "dot_net") %}
 1. Add the Datadog SDK (`dd-trace-dotnet`) to your project and enable its instrumentation.
 2. Remove any code that manually configures the `OtlpExporter` for logs. The DDOT SDK handles this configuration automatically.
 3. Remove the `OpenTelemetry` and `OpenTelemetry.Exporter.OpenTelemetryProtocol` packages from your project's dependencies.
-4. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+4. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "node_js") %}
@@ -1817,7 +1725,7 @@ If you are already using the OpenTelemetry SDK with a manual OTLP exporter confi
 2. Remove all manual OTel SDK initialization code (for example, `new LoggerProvider()`, `addLogRecordProcessor()`, `new OTLPLogExporter()`).
 3. Install the Datadog SDK: `npm install dd-trace`
 4. Keep the `@opentelemetry/api-logs` package.
-5. Apply the DDOT SDK configuration, set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector (see [Enable OTLP export and OpenTelemetry semantics][500]), and initialize `dd-trace` at the top of your application.
+5. Apply the DDOT SDK configuration, set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector (see your [language page][505]), and initialize `dd-trace` at the top of your application.
 
 Your existing code that uses `logs.getLogger()` continues to work.
 {% /if %}
@@ -1825,7 +1733,7 @@ Your existing code that uses `logs.getLogger()` continues to work.
 {% if equals($prog_lang, "python") %}
 1. Remove your manual setup code (for example, `LoggerProvider`, `BatchLogRecordProcessor`, and `OTLPLogExporter` instantiation).
 2. Enable `ddtrace-run` auto-instrumentation for your application.
-3. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 
 The DDOT SDK programmatically configures the OTel SDK for you.
 {% /if %}
@@ -1834,7 +1742,7 @@ The DDOT SDK programmatically configures the OTel SDK for you.
 1. Add the Datadog SDK (`dd-trace-go/v2`) to your project and enable its instrumentation.
 2. Remove any code that manually configures the `OTLPLogExporter`. The DDOT SDK handles this configuration automatically.
 3. Remove manual `LoggerProvider` setup and replace with `log.InitGlobalLoggerProvider()`.
-4. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+4. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "rust") %}
@@ -1847,7 +1755,7 @@ The DDOT SDK programmatically configures the OTel SDK for you.
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
 2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
-3. Apply the DDOT SDK configuration and set `OTEL_EXPORTER_OTLP_ENDPOINT` to your OpenTelemetry Collector. See [Enable OTLP export and OpenTelemetry semantics][500].
+3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 {% /if %}
 
 {% if equals($prog_lang, "ruby") %}
@@ -1868,7 +1776,7 @@ The Datadog SDK programmatically configures the OTel SDK for you.
 
 If you are using Datadog's traditional log injection (where `DD_LOGS_INJECTION=true` adds trace context to text logs) and the Datadog Agent to tail log files:
 
-1. With DDOT SDKs, apply the DDOT SDK configuration (see [Enable OTLP export and OpenTelemetry semantics][500]). With the Datadog SDKs for Ruby, PHP, and Rust, set the `DD_LOGS_OTEL_ENABLED=true` environment variable.
+1. With DDOT SDKs, apply the DDOT SDK configuration (see your [language page][505]). With the Datadog SDKs for Ruby, PHP, and Rust, set the `DD_LOGS_OTEL_ENABLED=true` environment variable.
 2. The SDK automatically disables the old log injection style (`DD_LOGS_INJECTION`) to prevent duplicate trace metadata in your logs. Trace correlation is handled by the structured OTLP payload.
 3. Send OTLP logs to your OpenTelemetry Collector. With the Datadog SDKs for Ruby, PHP, and Rust, you can also send them to the Datadog Agent, which must be configured to receive OTLP logs (version 7.48.0 or later).
 4. Disable any file-based log collection for this service to avoid duplicate logs.
@@ -1985,13 +1893,13 @@ If you are using Datadog's traditional log injection (where `DD_LOGS_INJECTION=t
 [210]: /logs/log_collection/
 
 <!-- .NET logs -->
-[301]: https://github.com/DataDog/dd-trace-dotnet/releases/tag/v3.31.0
 
 <!-- PHP metrics -->
 [400]: /tracing/trace_collection/dd_libraries/php/#install-the-extension
 
 [500]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
-[501]: /opentelemetry/instrument/ddot_sdks/#language-support
+[505]: /opentelemetry/instrument/manually_managed_sdks/
+[506]: /opentelemetry/instrument/migrate/
 [502]: /opentelemetry/setup/ddot_collector/
 [503]: /opentelemetry/setup/collector_exporter/
 [504]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
