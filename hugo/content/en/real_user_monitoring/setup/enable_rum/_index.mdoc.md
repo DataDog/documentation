@@ -50,8 +50,9 @@ Rum.enable(rumConfig);
 
 <!-- iOS -->
 {% if equals($platform, "ios") %}
-After you [initialize the iOS SDK][1], call `RUM.enable` to enable the RUM module and start sending data. Call it once, as early as possible, in your `AppDelegate`:
+### Enable RUM on iOS
 
+After you [initialize the iOS SDK][1], call `RUM.enable` to enable the RUM module and start sending data. Call it once, as early as possible, in your `AppDelegate`:
 {% tabs %}
 {% tab label="Swift" %}
 
@@ -88,6 +89,45 @@ configuration.swiftUIActionsPredicate = [[DDDefaultSwiftUIRUMActionsPredicate al
 
 {% /tab %}
 {% /tabs %}
+
+### Enable RUM on macOS
+
+On macOS, the UIKit predicates and `swiftUIActionsPredicate` are not available. To track AppKit views and user actions automatically, set `appKitViewsPredicate` and `macOSActionsPredicate` instead, as early as possible in your `NSApplicationDelegate`:
+
+{% tabs %}
+{% tab label="Swift" %}
+
+```swift
+import DatadogRUM
+
+RUM.enable(
+  with: RUM.Configuration(
+    applicationID: "<rum application id>",
+    appKitViewsPredicate: DefaultAppKitRUMViewsPredicate(),
+    macOSActionsPredicate: DefaultMacOSRUMActionsPredicate(),
+    urlSessionTracking: RUM.Configuration.URLSessionTracking()
+  )
+)
+```
+
+{% /tab %}
+{% tab label="Objective-C" %}
+
+```objective-c
+@import DatadogRUM;
+
+DDRUMConfiguration *configuration = [[DDRUMConfiguration alloc] initWithApplicationID:@"<rum application id>"];
+configuration.appKitViewsPredicate = [DDDefaultAppKitRUMViewsPredicate new];
+configuration.macOSActionsPredicate = [DDDefaultMacOSRUMActionsPredicate new];
+[configuration setURLSessionTracking:[DDRUMURLSessionTracking new]];
+
+[DDRUM enableWith:configuration];
+```
+
+{% /tab %}
+{% /tabs %}
+
+For the other differences on macOS, see [macOS support][2].
 {% /if %}
 
 <!-- Flutter -->
@@ -229,3 +269,4 @@ To view crash reports and iOS errors, navigate to [Error Tracking](/error_tracki
 To control which sessions RUM without Limits retains, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/).
 
 [1]: /real_user_monitoring/setup/install/
+[2]: /real_user_monitoring/setup/install/?platform=ios#macos-support
