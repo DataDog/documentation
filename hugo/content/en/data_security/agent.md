@@ -115,7 +115,19 @@ DD_AGENT_TELEMETRY_ENABLED=false
 [1]: https://docs.datadoghq.com/agent/configuration/fips-compliance?tab=hostorvm&site=gov
 {{< /site-region >}}
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-Datadog may collect environmental, performance, and feature usage information about the Datadog Agent. This may include diagnostic logs and crash dumps of the Datadog Agent with obfuscated stack traces to support and further improve the Datadog Agent.
+Datadog may collect environmental, performance, and feature-usage information about the Datadog Agent so that Datadog can provide and support it. This information is about the Datadog Agent itself and how it runs in your environment, whether on a host, in a container, or in Kubernetes. It is not about the systems, applications, or data that you monitor with Datadog. It can include:
+
+- **Environment information:** a machine identifier and name, the operating system and version, the Agent version, how the Agent was installed and managed, and basic characteristics of the host or node and its hardware.
+- **Configuration and feature usage:** which Agent features and integrations are enabled, and whether the Agent's configuration is valid.
+- **Operational and performance information:** how the Agent and its components are performing, such as how much data the Agent processes and sends, processing times, resource usage (for example CPU and memory), and errors encountered.
+- **Diagnostic information:** the Datadog Agent's own error and warning logs, crash reports (with obfuscated stack traces), and the results of its internal health and self-diagnostic checks, which Datadog uses to detect and fix Agent problems.
+
+The Datadog Agent collects only its own logs. Your application logs and host logs are never included in this information.
+
+To review exactly what your Agent reports at any time, run the following command:
+```bash
+agent diagnose show-metadata agent-telemetry
+```
 
 You can disable this telemetry collection by updating the `agent_telemetry` setting in the Agent configuration file, as shown in the example below.
 {{< tabs >}}
@@ -133,168 +145,6 @@ DD_AGENT_TELEMETRY_ENABLED=false
 ```
 {{% /tab %}}
 {{< /tabs >}}
-
-**Telemetry content:**
-
-To view the latest Telemetry content, run the following command:
-```bash
-agent diagnose show-metadata agent-telemetry
-```
-
-| Metadata ([source][1]) |
-| ---------------------- |
-| Machine id             |
-| Machine name           |
-| OS                     |
-| OS version             |
-| Agent version          |
-
-| Metrics ([source][2])                       | Description                                                                                                            |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Checks**                                  |                                                                                                                        |
-| checks.execution_time                       | Check's execution time in milliseconds                                                                                 |
-| checks.metadata_message_oversized           | Number of error and warning messages per check that exceed the size limit for the check metadata payload              |
-| checks.metadata_message_oversized_bytes     | Original size, in bytes, of error and warning messages per check that exceed the size limit for the check metadata payload               |
-| pymem.inuse                                 | Number of bytes allocated by the Python interpreter                                                                    |
-| **Logs and metrics**                        |                                                                                                                        |
-| dogstatsd.udp_packets_bytes                 | DogStatsD UDP packets bytes                                                                                            |
-| dogstatsd.uds_packets_bytes                 | DogStatsD UDS packets bytes                                                                                            |
-| dogstatsd_client.bytes_sent                 | Total bytes sent by DogStatsD clients                                                                                  |
-| dogstatsd_client.bytes_dropped              | Total bytes dropped by DogStatsD clients                                                                               |
-| dogstatsd_client.bytes_dropped_queue        | Total bytes dropped because a DogStatsD client sender queue is full                                                    |
-| dogstatsd_client.bytes_dropped_writer       | Total bytes dropped because a DogStatsD client writer cannot send them                                                 |
-| logs.auto_multi_line_aggregator_flush       | Number of multi-line logs aggregated by the Agent                                                                       |
-| logs.auto_multi_line_default_total_lines    | Total log lines processed by the detecting aggregator for sources relying on the auto multi-line detection default           |
-| logs.auto_multi_line_default_would_combine  | Number of lines that would be combined if auto multi-line detection were enabled by default                              |
-| logs.auto_multi_line_default_would_truncate | Number of lines in groups that would be truncated if auto multi-line detection were enabled by default                   |
-| logs.bytes_missed                           | Total number of bytes lost before they could be consumed by the Agent, for example, after log rotation                 |
-| logs.bytes_sent                             | Total number of bytes sent before encoding, if applicable                                                              |
-| logs.decoded                                | Total number of decoded logs                                                                                           |
-| logs.dropped                                | Total number of logs dropped                                                                                           |
-| logs.encoded_bytes_sent                     | Total number of bytes sent after encoding, if applicable                                                               |
-| logs.http_connectivity_check                | Count of HTTP connectivity checks, tagged by status (success or failure)                                               |
-| logs.http_connectivity_failure              | Count of HTTP connectivity check failures, tagged by root cause (dns, tls, timeout, connection, http_status, other)    |
-| logs.http_connectivity_retry_attempt        | Count of HTTP connectivity retry attempts, tagged by status (success or failure)                                       |
-| logs.restart_attempt                        | Count of logs agent restart attempts, tagged by status and target transport                                             |
-| logs.sender_latency                         | HTTP sender latency in milliseconds                                                                                    |
-| logs.truncated                              | Total number of logs truncated by the Agent                                                                            |
-| logs_destination.destination_workers        | Maximum number of active HTTP connections per log destination                                                          |
-| point.dropped                               | Total number of dropped metrics                                                                                        |
-| point.sent                                  | Total number of sent metrics                                                                                           |
-| serializer.metadata_payload_dropped         | Number of metadata payloads dropped for exceeding the payload size limits, tagged by limit exceeded (compressed, uncompressed, or both) |
-| serializer.metadata_payload_dropped_bytes   | Size in bytes of the metadata payloads dropped for exceeding the payload size limits, tagged by compressed or uncompressed size |
-| transactions.input_count                    | Incoming transaction count                                                                                             |
-| transactions.input_bytes                    | Incoming transaction payload size in bytes                                                                             |
-| transactions.success                        | Successful transaction count                                                                                           |
-| transactions.success_bytes                  | Successful transaction payload size in bytes                                                                          |
-| transactions.requeued                       | Transaction requeue count                                                                                              |
-| transactions.retries                        | Transaction retry count                                                                                                |
-| transactions.http_errors                    | Count of transaction HTTP errors per HTTP code                                                                         |
-| **Database**                                |                                                                                                                        |
-| oracle.activity_samples_count               | Number of rows fetched in measuring query activity (Number of activity samples collected)                              |
-| oracle.activity_latency                     | Time to retrieve query activity in milliseconds                                                                        |
-| oracle.statement_metrics                    | Time to retrieve database metrics in milliseconds                                                                      |
-| oracle.statement_plan_errors                | Number of errors in retrieving execution plans                                                                         |
-| postgres.collect_activity_snapshot_ms       | Time to get activity snapshot in milliseconds                                                                          |
-| postgres.collect_relations_autodiscovery_ms | Time to collect autodiscoverty relations in milliseconds                                                               |
-| postgres.collect_statement_samples_ms       | Time to get statement samples in milliseconds                                                                          |
-| postgres.collect_statement_samples_count    | Total rows fetched to collect statement samples                                                                        |
-| postgres.collect_stat_autodiscovery_ms      | Time to collect Autodiscovery stats in milliseconds                                                                    |
-| postgres.get_new_pg_stat_activity_ms        | Time to get `pg_stat_activity` in milliseconds                                                                         |
-| postgres.get_new_pg_stat_activity_count     | Total rows fetched to collect `pg_stat_activity`                                                                       |
-| postgres.get_active_connections_ms          | Time to get active connections in milliseconds                                                                         |
-| postgres.get_active_connections_count       | Total rows fetched to get active connections                                                                           |
-| postgres.schema_tables_elapsed_ms           | Time to collect tables in Postgres schema                                                                              |
-| postgres.schema_tables_count                | Total tables in Postgres schema                                                                                        |
-| **API**                                     |                                                                                                                        |
-| api_server.request_duration_seconds         | CLI commands execution performance (if executed)                                                                       |
-| **Configuration**                           |                                                                                                                        |
-| config.schema_violations                    | Number of settings in `datadog.yaml` or `system-probe.yaml` that don't match the configuration schema, tagged by configuration file, setting name, where the setting was set (for example, a configuration file or an environment variable), installation method, and error type. Configured values are not collected. |
-| **Events**                                  |                                                                                                                        |
-| agent_bsod                                  | Agent-related Blue Screen of Death (BSOD) data, including the BugCheck code, four associated arguments, and the unsymbolized crashing call stack |
-| **Service Discovery**                       |                                                                                                                        |
-| service_discovery.discovered_services       | Number of services detected by the Agent's Service Discovery feature                                                   |
-| **Autodiscovery**                          |                                                                                                                        |
-| autodiscovery.discovery_queue_depth         | Number of services currently in the Agent's integration discovery queue                                                |
-| autodiscovery.discovery_results             | Count of the Agent's integration discovery attempts, tagged by result (success or failure)                             |
-| **Process Manager**                         |                                                                                                                        |
-| runtime.procmgr_daemon_reachable            | Whether the Agent can reach the `dd-procmgrd` process manager daemon                                                   |
-| runtime.procmgr_daemon_ready                | Whether `dd-procmgrd` reports that it is ready to supervise processes                                                  |
-| runtime.procmgr_daemon_service_state        | OS unit or Windows service state of `dd-procmgrd` (not gRPC readiness), tagged by state                                 |
-| runtime.procmgr_process_running             | Whether a process supervised by `dd-procmgrd` is running, per process                                                  |
-| runtime.procmgr_process_state               | The state `dd-procmgrd` reports for a supervised process, tagged by process and state                                  |
-| runtime.agent_service_installed             | Whether an Agent service is installed on the host, per service                                                         |
-| runtime.agent_service_procmgr_configured    | Whether an Agent service has a `processes.d` configuration file for `dd-procmgrd`, per service                         |
-| runtime.agent_service_management_mode       | Which supervisor manages an Agent service, tagged by service and mode (none, procmgr, systemd, windows_service)        |
-| runtime.agent_service_running               | Whether an Agent service process is up under a supervisor, tagged by service and supervisor (procmgr, systemd, windows_service) |
-| **GPU Monitoring**                          |                                                                                                                        |
-| gpu.device_total                            | Total number of GPUs in the system                                                                                     |
-| amd_gpu.device_total                        | Total number of AMD GPUs in the system                                                                                 |
-| gpu.collectors__created                     | Number of GPU metric collectors created, tagged by result (success or error), collector, and GPU properties            |
-| gpu.collectors__collection_runs             | Number of GPU metric collector runs, tagged by collector and GPU properties                                            |
-| gpu.collectors__collection_errors           | Number of failed GPU metric collector runs, tagged by collector and GPU properties                                     |
-| gpu.container_gpu_mapping_failure_pct       | Percentage of GPU containers whose GPUs could not be matched to devices                                                |
-| gpu.driver_events__parse_failures           | Number of NVIDIA driver events that could not be parsed, tagged by reason                                              |
-| **APM**                                     |                                                                                                                        |
-| trace.enabled                               | Whether the trace-agent process is running.                                                                            |
-| trace.working                               | Whether the trace-agent process is receiving and sending traces.                                                       |
-| **Synthetic Monitoring**                              |                                                                                                                        |
-| synthetics_agent.checks_received            | Number of tests received                                                                                               |
-| synthetics_agent.checks_processed           | Number of tests executed                                                                                               |
-| synthetics_agent.error_test_config          | Number of test config errors                                                                                           |
-| synthetics_agent.traceroute_error           | Number of traceroute errors                                                                                            |
-| synthetics_agent.evp_send_result_failure    | Number of errors when sending results                                                                                  |
-| **Cluster Agent**                           |                                                                                                                        |
-| admission_webhooks.mutation_attempts        | Number of admission webhook mutation attempts                                                                          |
-| admission_webhooks.library_injection_attempts | Number of library injection attempts                                                                                 |
-| admission_webhooks.library_injection_errors | Number of library injection errors                                                                                     |
-| admission_webhooks.patcher_errors           | Number of admission webhook patcher errors                                                                             |
-| admission_webhooks.rc_provider_configs      | Number of remote configuration provider configs                                                                        |
-| admission_webhooks.rc_provider_configs_invalid | Number of invalid remote configuration provider configs                                                             |
-| admission_webhooks.image_resolution_attempts | Number of image resolution attempts                                                                                   |
-| autodiscovery.errors                        | Number of Autodiscovery errors                                                                                         |
-| autodiscovery.watched_resources             | Number of Autodiscovery watched resources                                                                              |
-| cluster_checks.configs_dispatched           | Number of cluster check configurations dispatched                                                                      |
-| cluster_checks.configs_dangling             | Number of dangling cluster check configurations                                                                        |
-| cluster_checks.configs_info                 | Names of dispatched cluster checks                                                                             |
-| cluster_checks.unscheduled_check            | Number of unscheduled cluster checks                                                                                   |
-| cluster_checks.nodes_reporting              | Number of node agents reporting to the Cluster Agent                                                                   |
-| cluster_checks.rebalancing_decisions        | Number of cluster check rebalancing decisions                                                                          |
-| cluster_checks.successful_rebalancing_moves | Number of successful cluster check rebalancing moves                                                                   |
-| cluster_checks.failed_stats_collection      | Number of failed Cluster Check Runner stats collection attempts                                                        |
-| endpoint_checks.configs_dispatched          | Number of endpoint check configurations dispatched                                                                     |
-| instrumentation_controller.resources        | Number of `DatadogInstrumentation` resources tracked by the controller                                                 |
-| instrumentation_controller.reconciliations  | Number of `DatadogInstrumentation` section reconciliation attempts, tagged by section and status                       |
-| language_detection_patcher.patches          | Number of language detection patcher patches                                                                           |
-| metadata_streaming.history_resyncs          | Total number of resyncs the Cluster Agent has made because an Agent fell behind the retained version history |
-| tagger.stored_entities                      | Number of entities stored in the Tagger                                                                                |
-| workloadmeta.stored_entities                | Number of entities stored in WorkloadMeta                                                                              |
-| workloadmeta.pull_errors                    | Number of WorkloadMeta pull errors                                                                                     |
-| appsec_injector.watched_changes             | Number of changes detected by the AppSec injector for watched resources                                                |
-| appsec_injector.sidecar_mutations           | Number of AppSec injector sidecar admission outcomes (pod mutation and deletion)                                       |
-| appsec_injector.enabled                     | Set to 1 for each proxy type the AppSec injector runs for, tagged by proxy type and injection mode                     |
-| agent_performance.containers_restarts       | Number of container restarts for the Cluster Agent and Cluster Checks Runner pods                                      |
-| agent_performance.containers_terminated     | Number of container terminations for the Cluster Agent and Cluster Checks Runner pods, tagged by reason                |
-| agent_performance.memory_usage              | Total container runtime memory usage, in bytes, for the Cluster Agent and Cluster Checks Runner pods                   |
-| agent_performance.memory_limit              | Total container runtime memory limits, in bytes, for the Cluster Agent and Cluster Checks Runner pods                  |
-| agent_performance.cpu_usage                 | Total container runtime CPU usage, in CPU cores, for the Cluster Agent and Cluster Checks Runner pods                  |
-| **eBPF**                                    |                                                                                                                        |
-| ebpf.core_load_success                      | Number of successful loads of an eBPF CO-RE program                                                                    |
-| ebpf.core_load_error                        | Number of errors loading an eBPF CO-RE program                                                                         |
-| ebpf.core_remoteconfig_success              | Number of successful downloads of BTF (BPF Type Format) data from remote configuration                                 |
-| ebpf.core_remoteconfig_error                | Number of errors downloading BTF data from remote configuration                                                        |
-| **CSI Driver**                              |                                                                                                                        |
-| datadog_csi_driver.node_publish_volume_attempts   | Number of volume publish (mount) requests received by the CSI node server, tagged by status and volume type      |
-| datadog_csi_driver.node_unpublish_volume_attempts | Number of volume unpublish (unmount) requests received by the CSI node server, tagged by status                  |
-| datadog_csi_driver.library_resolutions            | Number of attempts to resolve an APM library for a volume, tagged by library and result                          |
-| datadog_csi_driver.library_download_duration_seconds_count | Number of library downloads from a registry (count of the download duration histogram), tagged by library and registry |
-| datadog_csi_driver.library_download_duration_seconds_sum   | Total time spent downloading libraries from a registry, in seconds (sum of the download duration histogram), tagged by library and registry |
-| datadog_csi_driver.library_cleanup                | Number of cleanup attempts for unused cached libraries, tagged by library, status, and strategy                  |
-| datadog_csi_driver.libraries_cached               | Number of library versions stored on disk, per library                                                          |
-| datadog_csi_driver.libraries_cached_bytes         | Cumulative on-disk size of cached libraries, in bytes, per library                                              |
-| datadog_csi_driver.library_volume_links           | Number of volumes linked to a library, per library                                                              |
-
-Only applicable metrics are emitted. For example, if DBM is not enabled, none of the database related metrics are emitted.
 
 ### Troubleshooting metrics
 
@@ -321,7 +171,6 @@ These metrics are not collected otherwise, and they are never collected when Age
 | checks.metrics_samples                      | Count of metric samples submitted by checks, per check                                                                 |
 
 
-[1]: https://github.com/DataDog/datadog-agent/blob/4dc6ed6eb069bdea7e93f2d267ac5086a98c968c/comp/core/agenttelemetry/impl/sender.go#L218-L221
 [2]: https://github.com/search?q=repo%3ADataDog%2Fdatadog-agent+content%3A%2Fvar+defaultProfiles%2F+path%3Acomp%2Fcore%2Fagenttelemetry%2Fimpl%2Fconfig.go+content%3A%2Fprofiles%3A%2F+content%3A%2F-+name%3A+checks%2F+content%3A%2Fmetric%3A%2F+content%3A%2Fexclude%3A%2F&type=code
 
 {{< /site-region >}}
