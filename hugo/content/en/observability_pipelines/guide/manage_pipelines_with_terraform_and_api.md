@@ -206,6 +206,56 @@ resource "datadog_observability_pipeline" "main" {
 
 Replace `service:my-service` with a search query that matches the logs you want the pipeline to process.
 
+#### Configure a pipeline with multiple sources
+
+To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
+
+In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to Datadog Archives in Amazon S3:
+
+```hcl
+resource "datadog_observability_pipeline" "multiple_sources" {
+  name = "Multiple Sources Pipeline"
+
+  config {
+    pipeline_type = "logs"
+
+    source {
+      id = "amazon-data-firehose-source"
+
+      amazon_data_firehose {}
+    }
+
+    source {
+      id = "datadog-agent-source"
+
+      datadog_agent {}
+    }
+
+    processor_group {
+      id           = "my-processor-group"
+      display_name = "My processor group"
+      enabled      = true
+      include      = "*"
+      inputs       = ["amazon-data-firehose-source", "datadog-agent-source"]
+    }
+
+    destination {
+      id     = "datadog-archives-destination"
+      inputs = ["my-processor-group"]
+
+      amazon_s3 {
+        bucket        = "my-log-archive-bucket"
+        key_prefix    = "my-pipeline/"
+        region        = "us-east-1"
+        storage_class = "STANDARD"
+      }
+    }
+  }
+}
+```
+
+Replace `bucket`, `key_prefix`, `region`, and `storage_class` with the values for your S3 bucket. See [Datadog Archives destination][13] for information about setting up the bucket and its permissions.
+
 ### Deploy a pipeline with Terraform
 
 After you define a new pipeline configuration or update an existing configuration, run the following Terraform commands to deploy your pipeline configuration:
@@ -240,3 +290,5 @@ After you deploy the configuration, [install the Worker][10] to send data throug
 [9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/observability_pipeline
 [10]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#set-up-a-pipeline-with-the-api
 [11]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#delete-a-pipeline
+[12]: /observability_pipelines/sources/
+[13]: /observability_pipelines/destinations/datadog_archives/
