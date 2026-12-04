@@ -20,7 +20,7 @@ Instrumenting an application with OpenTelemetry involves:
 1. **OpenTelemetry SDK setup**: adding an OpenTelemetry SDK to the application process. As soon as the OpenTelemetry SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries.
 2. **Span customization** (optional): adding custom spans and attributes for your business logic.
 
-The OpenTelemetry SDK sends traces, metrics, and logs over OTLP to an OTLP receiver. Datadog recommends the [DDOT Collector][1], which is in Public Preview. The [upstream OpenTelemetry Collector][2] also works. See [Send OpenTelemetry Data to Datadog][3] for the options, and [OpenTelemetry Architecture][14] for how the OpenTelemetry SDKs, the OpenTelemetry Collectors, and the Datadog Agent for the DDOT SDK add-ons fit together.
+Your SDK (DDOT or upstream OpenTelemetry SDK) sends traces, metrics, and logs over OTLP to a Collector. Datadog recommends the DDOT components for added functionality. See [Send OpenTelemetry Data to Datadog][3] for the options, and [OpenTelemetry Architecture][14] for how the OpenTelemetry SDKs, the OpenTelemetry Collectors, and the Datadog Agent for the DDOT SDK add-ons fit together.
 
 Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
 

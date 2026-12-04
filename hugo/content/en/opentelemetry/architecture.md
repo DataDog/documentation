@@ -1,6 +1,6 @@
 ---
 title: OpenTelemetry Architecture
-description: How OpenTelemetry SDKs, OpenTelemetry Collectors, and the Datadog Agent for the DDOT SDK add-ons fit together to send OpenTelemetry telemetry to Datadog.
+description: How SDKs, Collectors, and optional add-ons fit together to send OpenTelemetry telemetry to Datadog.
 further_reading:
     - link: '/opentelemetry/instrument/'
       text: 'Instrument your applications'
@@ -23,7 +23,7 @@ An OpenTelemetry setup with Datadog has three parts:
 
 Datadog recommends the DDOT setup: DDOT SDKs, the DDOT Collector, and the Datadog Agent for the add-ons. DDOT SDKs are in Preview. The DDOT Collector is in Public Preview, and is planned to become generally available with DDOT Collector 7.87, on December 22. The DDOT Collector bundled in the Datadog Agent is generally available. Each DDOT component can be swapped with its upstream equivalent, without changing the OpenTelemetry configuration of the others.
 
-{{< img src="/opentelemetry/architecture/otel-architecture.png" alt="Your applications run an OpenTelemetry SDK, a DDOT SDK or an upstream OpenTelemetry SDK, which sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector in your infrastructure. The OpenTelemetry Collector sends them to Datadog, and optionally to other OTLP backends. With DDOT SDKs, a Datadog Agent for the add-ons proxies Remote Configuration and sends the add-on data to Datadog. On Kubernetes, the OpenTelemetry Operator injects the OpenTelemetry SDK or its configuration." style="width:100%;" >}}
+{{< img src="/opentelemetry/architecture/otel-architecture.svg" alt="Your applications run an SDK of your choice, either an upstream OpenTelemetry SDK or a DDOT SDK (the Datadog SDK in OpenTelemetry mode). These send traces, metrics, and logs over OTLP to an OpenTelemetry Collector of your choice, either an upstream OpenTelemetry Collector or the DDOT Collector. The Collector sends them to Datadog and optionally to other OTLP backends. DDOT components add Datadog-specific capabilities: with DDOT SDKs, a Datadog Agent for the add-ons proxies Remote Configuration and sends the add-on data to Datadog. On Kubernetes, the OpenTelemetry Operator injects the SDK or its configuration." style="width:100%;" >}}
 
 ## Core telemetry: OTLP through an OpenTelemetry Collector
 
