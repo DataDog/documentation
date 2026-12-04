@@ -134,7 +134,7 @@ let flagsClient = FlagsClient.shared(named: "checkout")
 
 Define who or what the flag evaluation applies to using a `FlagsEvaluationContext`. The evaluation context includes user or session information used to determine which flag variations should be returned. Call this method before evaluating flags to ensure proper targeting.
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays. If the context contains one, the flag assignment request fails and flags return their default values. For other limits, see <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Attribute limits</a>.</div>
 
 {{< code-block lang="swift" >}}
 flagsClient.setEvaluationContext(

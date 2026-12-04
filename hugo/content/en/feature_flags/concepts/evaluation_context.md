@@ -30,9 +30,21 @@ Use a stable, consistent identifier for the same subject across sessions. For lo
 
 ## Context attributes
 
-Beyond the `targetingKey`, an evaluation context can include any number of additional attributes, such as `user_role`, `country`, or `tier`. Reference these attributes in targeting rule [filters][2] to control who sees each variant.
+Beyond the `targetingKey`, an evaluation context can include additional attributes, such as `user_role`, `country`, or `tier`. Reference these attributes in targeting rule [filters][2] to control who sees each variant. For size and count limits, see [Attribute limits](#attribute-limits).
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Nested objects and arrays are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Nested objects and arrays are not supported. Depending on the SDK, they can cause flag assignment requests to fail, so flags return their default values, or cause exposure data to be dropped.</div>
+
+### Attribute limits
+
+Datadog applies the following limits to evaluation context attributes. Flag evaluation uses every attribute in the context; these limits affect the exposure and evaluation data that Datadog stores.
+
+| Limit | Value | When the limit is exceeded |
+|---|---|---|
+| Attributes per context | 256 | Datadog keeps 256 attributes and drops the rest from exposure and evaluation data. |
+| String attribute value length | 256 characters | Datadog drops the attribute from evaluation data. Exposure data keeps it. |
+| Event size, including the evaluation context | 256 KB | The SDK or Datadog can drop the event. |
+
+To stay within these limits, include only the attributes you reference in targeting rules or need for analysis, and avoid long free-form strings.
 
 ### Example evaluation context
 
