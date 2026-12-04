@@ -73,7 +73,7 @@ Trouvez les goulots d'étranglement au niveau du processeur, de la mémoire et d
 
 ### Faible impact en production {#low-impact-in-production}
 
-Continuous Profiler s'exécute en production sur tous les services en utilisant des technologies telles que JDK Flight Recorder pour avoir un impact minimal sur l'utilisation du processeur et de la mémoire de votre hôte.
+Continuous Profiler s'exécute en production sur tous les services en utilisant des technologies telles que JDK Flight Recorder pour avoir un impact minimal sur l'utilisation du processeur et de la mémoire de votre host.
 
 ## Mise en route {#getting-started}
 
@@ -90,9 +90,17 @@ Le profiling de votre service vous permet de visualiser toutes les stack traces 
   {{< image-card href="/profiler/enabling/?prog_lang=python" src="integrations_logos/python.png" alt="Python" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
   {{< image-card href="/profiler/enabling/?prog_lang=dot_net" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=rust" src="integrations_logos/rust.png" alt="Rust" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=c" src="integrations_logos/c.png" alt="C" >}}
-  {{< image-card href="/profiler/enabling/?prog_lang=cpp" src="integrations_logos/cpp.png" alt="C++" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/rust.png" alt="Rust" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/c.png" alt="C" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/cpp.png" alt="C++" >}}
+{{< /card-grid >}}
+
+### Déployer sur l'ensemble du host {#deploy-to-the-entire-host}
+
+Le Full-Host Profiler collecte des profils CPU de chaque processus d'un host Kubernetes, quel que soit le langage ou l'environnement d'exécution, sans instrumenter chaque application. Utilisez-le pour profiler des logiciels qui n'utilisent pas les SDK Datadog, tels que des composants open source et des binaires tiers. Le Full-Host Profiler est en disponibilité limitée.
+
+{{< card-grid image_width="400" >}}
+  {{< image-card href="/profiler/enabling/full_host/" src="integrations_logos/otel.png" alt="Full-Host Profiler" >}}
 {{< /card-grid >}}
 
 ## Guide d'utilisation du profileur {#guide-to-using-the-profiler}
@@ -117,7 +125,7 @@ Consultez [Types de profils][6] pour obtenir des descriptions des types de donn�
 
 ### Rechercher des profils par tags {#search-profiles-by-tags}
 
-[Utilisez des tags pour rechercher des profils][2] sur n'importe quelle dimension, qu'il s'agisse d'un hôte, d'un service, d'une version spécifique ou de toute combinaison.
+[Utilisez des tags pour rechercher des profils][2] sur n'importe quelle dimension, qu'il s'agisse d'un host, d'un service, d'une version spécifique ou de toute combinaison.
 
 {{< img src="profiler/search_profiles4.mp4" alt="Rechercher des profils par tags" video=true >}}
 

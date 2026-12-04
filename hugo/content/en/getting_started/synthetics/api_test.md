@@ -66,7 +66,7 @@ The examples below demonstrate how to create an [HTTP test][3], a subtype of [si
 
          {{< img src="getting_started/synthetics/api-test-config-4.png" alt="API test configuration" style="width:90%;">}}
 
-      6. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+      6. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Define assertions
 

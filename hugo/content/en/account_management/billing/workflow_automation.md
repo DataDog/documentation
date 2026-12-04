@@ -52,6 +52,10 @@ Workflows triggered automatically or manually by events from the following produ
 
 This means that if your automation originates from one of these services, those runs **do not count** toward your Workflow Automation bill. For example, a workflow triggered by an incident creation, an on-call handover, or a security signal does not incur a cost.
 
+<div class="alert alert-info">
+Free security-triggered runs apply to all Datadog Security SKUs and pricing plans, including all Cloud SIEM pricing plans. The trigger that starts the run determines your billing, rather than your SKU.
+</div>
+
 [1]: https://app.datadoghq.com/billing/usage?selected_cost_products=workflow_execution
 [2]: https://app.datadoghq.com/dash/integration/30994/workflows-overview?fromUser=false&refresh_mode=sliding&from_ts=1760203373269&to_ts=1762885373269&live=true
 [7]: /api/latest/workflow-automation/

@@ -254,7 +254,7 @@ Some use cases to define a custom group retention time include:
 - When you would like to drop the group immediately or shortly after data stops reporting
 - When you would like to keep the group in the status for as long as you usually take for troubleshooting
 
-**Note**: The custom group retention time option requires a multi alert monitor that supports the [`On missing data`][4] option. These monitor types are APM Trace Analytics, Audit Logs, CI Pipelines, Error Tracking, Events, Logs, and RUM monitors.
+**Note**: The custom group retention time option requires a multi alert monitor that supports the [`On missing data`][4] option. These monitor types are Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Events, Live Process, Logs, Metric, Network, NDM, Process Check, RUM, and Service Check monitors.
 
 #### New group delay
 
