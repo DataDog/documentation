@@ -1,0 +1,166 @@
+---
+title: Instrument Node.js Applications with OpenTelemetry
+description: Install the DDOT SDK for Node.js or the upstream OpenTelemetry SDK for Node.js, load it with --require, configure it with environment variables, and send traces, metrics, and logs over OTLP.
+further_reading:
+    - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
+      text: 'Use the OpenTelemetry API with DDOT SDKs'
+      tag: 'Documentation'
+    - link: '/opentelemetry/config/environment_variable_support/'
+      text: 'OpenTelemetry environment variable support'
+      tag: 'Documentation'
+    - link: 'https://opentelemetry.io/docs/zero-code/js/'
+      text: 'OpenTelemetry JavaScript zero-code instrumentation'
+      tag: 'External Site'
+---
+
+## Overview
+
+Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js and loading it before the application code with `--require`. The SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+
+- **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **Upstream OpenTelemetry SDK for Node.js**: the `@opentelemetry/auto-instrumentations-node` package of the OpenTelemetry project.
+
+## Prerequisites
+
+- A [supported Node.js runtime][1].
+- For the DDOT SDK for Node.js:
+  - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest version.
+  - **Supported protocols**: `http/json`
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works.
+
+## Install and run
+
+Set the environment variables, install the SDK, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
+
+{{< tabs >}}
+{{% tab "DDOT SDK" %}}
+
+```shell
+# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
+export OTEL_TRACES_EXPORTER=otlp
+export DD_TRACE_OTEL_ENABLED=true
+export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+export DD_METRICS_OTEL_ENABLED=true
+export DD_LOGS_OTEL_ENABLED=true
+
+# Let the OpenTelemetry Collector compute the RED metrics
+export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+
+# Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
+export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+
+# Install the DDOT SDK for Node.js
+npm install dd-trace
+
+# Start the application with the DDOT SDK
+node --require dd-trace/init app.js
+```
+
+Keep all five variables that activate DDOT SDKs.
+
+The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+
+{{% /tab %}}
+{{% tab "Upstream OpenTelemetry SDK" %}}
+
+```shell
+# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# Export traces, metrics, and logs over OTLP
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=otlp
+export OTEL_LOGS_EXPORTER=otlp
+
+# Install the upstream OpenTelemetry SDK for Node.js
+npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+
+# Start the application with the upstream OpenTelemetry SDK
+node --require @opentelemetry/auto-instrumentations-node/register app.js
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+To switch between the two, change the installed package, the `--require` module, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
+
+### Spans created with the OpenTelemetry API
+
+If your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans:
+
+```javascript
+const tracer = require('dd-trace')
+new tracer.TracerProvider().register()
+```
+
+The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. See [Use the OpenTelemetry API with DDOT SDKs][4] for complete examples.
+
+### Containers
+
+Set the same environment variables with `ENV` in the Dockerfile or in the container specification, install the package at build time, and add `--require` to the startup command or to `NODE_OPTIONS`, for example `NODE_OPTIONS="--require dd-trace/init"`.
+
+## Configure
+
+The DDOT SDK and the upstream OpenTelemetry SDK for Node.js read the standard OpenTelemetry environment variables, for example `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables. See the [environment variable reference][5].
+
+## Enable Datadog-specific capabilities
+
+The DDOT SDK for Node.js adds Datadog-specific capabilities on top of the OpenTelemetry SDK capabilities, for example:
+
+- [Continuous Profiler][6]: CPU and memory profiles. Needs the Datadog Agent.
+- [SQL query-level Database Monitoring][7]: connects database queries with the traces that run them.
+- [Data Streams Monitoring][8]: end-to-end latency and throughput of your queues and streams. Needs the Datadog Agent.
+- [Live Debugger][9] and [Dynamic Instrumentation][10]: inspect and instrument running code from the Datadog UI, with no redeploy. They need the Datadog Agent for Remote Configuration.
+
+Turn them on with the DDOT SDK environment variables above, plus, for example:
+
+```shell
+# Continuous Profiler
+export DD_PROFILING_ENABLED=true
+
+# SQL query-level Database Monitoring: full (recommended) passes the trace context to the database,
+# service passes only the service name, disabled turns propagation off
+export DD_DBM_PROPAGATION_MODE=full
+
+# Data Streams Monitoring
+export DD_DATA_STREAMS_ENABLED=true
+```
+
+See [Feature Compatibility][11] for the capabilities, the minimum versions, and their requirements.
+
+## Verify
+
+1. Check the DDOT SDK's [startup logs][12] for the effective OpenTelemetry configuration.
+2. Generate traffic, then find the service's traces in the [Trace Explorer][13], its metrics in the [Metrics Explorer][14], and its logs in the [Log Explorer][15].
+
+For missing telemetry, see [OpenTelemetry troubleshooting][16].
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /tracing/trace_collection/compatibility/nodejs/
+[2]: /opentelemetry/setup/ddot_collector/
+[3]: /opentelemetry/setup/collector_exporter/
+[4]: /opentelemetry/instrument/ddot_sdks/api_support/
+[5]: /opentelemetry/config/environment_variable_support/
+[6]: /profiler/enabling/?prog_lang=node
+[7]: /database_monitoring/connect_dbm_and_apm/
+[8]: /data_streams/
+[9]: /tracing/live_debugger/
+[10]: /tracing/trace_collection/dynamic_instrumentation/
+[11]: /opentelemetry/compatibility/?otel_sdk=ddot_sdk#ddot-sdk-setups
+[12]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[13]: /tracing/trace_explorer/
+[14]: /metrics/explorer/
+[15]: /logs/explorer/
+[16]: /opentelemetry/troubleshooting/

@@ -25,9 +25,10 @@ An OTLP receiver that the application can reach. Datadog recommends the [DDOT Co
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/java/" >}}Java{{< /nextlink >}}
     {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/dotnet/" >}}.NET{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/nodejs/" >}}Node.js{{< /nextlink >}}
 {{< /whatsnext >}}
 
-For Node.js, Python, and Go, see [DDOT SDKs][4] and [Upstream OpenTelemetry SDKs][5].
+For Python and Go, see [DDOT SDKs][4] and [Upstream OpenTelemetry SDKs][5].
 
 ## Further reading
 
