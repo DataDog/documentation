@@ -242,7 +242,7 @@ DDOT SDKs export traces, metrics, and logs over standard OTLP. These signals don
 Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marked **With Agent** need it:
 
 - **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration and transports add-on data, such as Live Debugger snapshots. The Datadog Agent collects no core OpenTelemetry telemetry and doesn't change how your OTLP telemetry flows.
-- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
+- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the OpenTelemetry Collector. See the [profiler setup of your language][60] for its requirements, and turn it on with `DD_PROFILING_ENABLED=true`.
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
 - **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
 - **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
@@ -380,5 +380,5 @@ Follow these practices when using Datadog with OpenTelemetry:
 [57]: /opentelemetry/instrument/upstream_otel_sdks/
 [58]: /opentelemetry/instrument/code_based_instrumentation/
 [59]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=rust
-[60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
+[60]: /profiler/enabling/
 [61]: /profiler/enabling/full_host/

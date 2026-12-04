@@ -40,7 +40,7 @@ You can move a service between a DDOT SDK and the upstream OpenTelemetry SDK by 
 | Capability | What it does |
 |---|---|
 | [Live Debugger][3] and [Dynamic Instrumentation][4] | Capture snapshots, and add logs, metrics, and spans to running services, without a code change or a redeploy |
-| [Continuous Profiler](#enable-continuous-profiler) | In-process CPU, memory, and lock profiling, linked with the traces |
+| [Continuous Profiler][23] | In-process CPU, memory, and lock profiling, linked with the traces |
 | [Database Monitoring][5] | Link database queries with the traces, at the SQL query level |
 | [Data Streams Monitoring][6] | Track the pipelines and queues between services |
 | [Data Jobs Monitoring][27] | Monitor data processing jobs |
@@ -50,6 +50,10 @@ You can move a service between a DDOT SDK and the upstream OpenTelemetry SDK by 
 | [Remotely configured head sampling][31] | Change the trace sampling of a service from Datadog |
 
 See [Feature Compatibility][7] for each capability, its minimum versions, and its requirements.
+
+<span id="enable-continuous-profiler"></span>
+
+The Continuous Profiler sends its profiles in the Datadog profile format, through the Datadog Agent for the add-ons, until the [OpenTelemetry profiles format][25] is stable. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP. For host-wide CPU profiling of every process on a Kubernetes node, with no code change, see the [DDOT Full Host Profiler][26], in Limited Availability (LA), which exports its profiles over OTLP.
 
 ### The Datadog Agent for the add-ons
 
@@ -82,23 +86,6 @@ The setup steps are the same as for the upstream OpenTelemetry SDKs, with the va
 
 For each variable, including the sampling settings, see [Configuration][15]. For how DDOT SDKs, the OpenTelemetry Collector, and the Datadog Agent for the add-ons fit together, see [OpenTelemetry Architecture][32].
 
-## Enable Continuous Profiler
-
-DDOT SDKs support [Continuous Profiler][23] for in-process CPU, memory, and lock profiling, with the same capabilities and configuration as Datadog SDKs. Support depends on the language, runtime, and DDOT SDK version. Follow the [profiler setup instructions for your language][24].
-
-Keep the DDOT SDK configuration, enable profiling, and point the DDOT SDK at the APM receiver of the Datadog Agent for the add-ons (port `8126` by default):
-
-```shell
-DD_PROFILING_ENABLED=true
-DD_AGENT_HOST=<DATADOG_AGENT_HOST>
-```
-
-You can use `DD_TRACE_AGENT_URL` instead of `DD_AGENT_HOST`. The Datadog Agent doesn't need any profiling-specific configuration.
-
-Until the [OpenTelemetry profiles format][25] is stable, DDOT SDKs send Continuous Profiler profiles in the Datadog profile format through the Datadog Agent. Traces, metrics, and logs continue over OTLP to the OpenTelemetry Collector. Without a Datadog Agent, the profiler is off and your traces, metrics, and logs are unchanged. Trace-to-profile and profile-to-trace navigation work with the spans that DDOT SDKs export over OTLP.
-
-For host-wide CPU profiling of every process on a Kubernetes node, including processes you can't instrument, with no code change, see the [DDOT Full Host Profiler][26], which is in Limited Availability. It exports profiles over OTLP and doesn't collect memory or lock profiles.
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -118,7 +105,6 @@ For host-wide CPU profiling of every process on a Kubernetes node, including pro
 [14]: /opentelemetry/instrument/manually_managed_sdks/
 [15]: /opentelemetry/instrument/configuration/
 [23]: /profiler/
-[24]: /profiler/enabling/
 [25]: https://opentelemetry.io/docs/concepts/signals/profiles/
 [26]: /profiler/enabling/full_host/
 [27]: /data_jobs/
