@@ -124,7 +124,6 @@ start = 0
 while True:
     params = {'from': from_ts, 'start': start, 'count': page_size, 'sort_field': 'name', 'sort_dir': 'asc'}
     resp = requests.get(url, headers=headers, params=params)
-    resp.raise_for_status()
     hosts = resp.json()['host_list']
     for host in hosts:
         if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
