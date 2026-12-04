@@ -8,7 +8,7 @@ description: Instrument LLM applications with OpenTelemetry using GenAI or OpenI
 ## Overview
 By using OpenTelemetry's standardized semantic conventions for generative AI operations, you can instrument your LLM applications with any OpenTelemetry-compatible library or framework and visualize the traces in Agent Observability.
 
-Agent Observability supports ingesting OpenTelemetry traces that follow either the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12]. This allows you to send LLM traces directly from OpenTelemetry-instrumented applications to Datadog without requiring the Agent Observability SDK or a Datadog Agent.
+Agent Observability supports ingesting OpenTelemetry traces that follow either the [OpenTelemetry 1.37+ semantic conventions for generative AI][1] or the supported [OpenInference semantic conventions][12]. You don't need the Agent Observability SDK to send these traces, and you can send them with or without a Datadog Agent.
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ To enable LLM Observability conversion, set `dd_llmobs_enabled=true` as a resour
 
 If you export traces directly to Datadog over OTLP HTTP, add `DD-LLMObs-Enabled=true` to `OTEL_EXPORTER_OTLP_TRACES_HEADERS`. This enables LLM Observability conversion for every span in the export unless `dd_llmobs_enabled=false` is explicitly set on a span or resource under the standard conversion policy. Send this header only on direct OTLP HTTP trace exports to Datadog, not on requests to your model provider. The `dd-otlp-source=llmobs` header alone doesn't enable conversion.
 
-The `DD-LLMObs-Enabled` header doesn't apply to the OpenTelemetry Collector's Datadog exporter. For that setup, see the [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) section.
+The `DD-LLMObs-Enabled` header doesn't apply when you send traces through the OpenTelemetry Collector's Datadog exporter or the Datadog Agent. For those setups, see [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) and [Using the Datadog Agent](#using-the-datadog-agent).
 
 #### Using Claude Platform
 
@@ -141,11 +141,23 @@ service:
 
 Replace `<DATADOG_SITE>` with your Datadog site ({{< region-param key="dd_site" code="true" >}}), and set the `DD_API_KEY` environment variable on the Collector to your [Datadog API key][2].
 
+#### Using the Datadog Agent
+
+If you send traces to the Datadog Agent's OTLP receiver, set `dd_llmobs_enabled=true` as a resource attribute in your application, with [environment variables](#using-environment-variables) or [code](#using-code). The `DD-LLMObs-Enabled` header applies only to direct OTLP exports to Datadog. If your application sends the header to the Agent, Datadog doesn't convert the traces.
+
 ### 2. Configure the exporter {#configuration}
 
 Any method Datadog supports for ingesting OpenTelemetry traces works with Agent Observability. For the full list of supported ingestion paths, see [OpenTelemetry feature compatibility][10]. The following is one way to configure it.
 
 If you use the OpenTelemetry Collector, point your application's OTLP exporter at the Collector's OTLP receiver instead. The Collector configuration in [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers.
+
+If you use the Datadog Agent, point your application's OTLP exporter at the Agent's OTLP receiver instead. To turn on the receiver, see [Set Up the Datadog Agent's OTLP Endpoint][56]. The Agent sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers. For example, to send OTLP/HTTP to an Agent on the same host:
+
+```
+OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
+OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
+OTEL_RESOURCE_ATTRIBUTES=dd_llmobs_enabled=true
+```
 
 To send OpenTelemetry traces to Agent Observability, configure your OpenTelemetry exporter with the following settings:
 
@@ -1418,5 +1430,6 @@ For the complete list of supported attributes and their specifications, see the 
 [62]: https://learn.microsoft.com/dotnet/ai/microsoft-extensions-ai
 [63]: https://github.com/openai/openai-dotnet
 [55]: /llm_observability/guide/offline_experiments#using-opentelemetry-spans-inside-offline-experiments
+[56]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [57]: https://github.com/open-telemetry/semantic-conventions-genai/pull/443
 [58]: /llm_observability/investigate/cost/#supported-providers
