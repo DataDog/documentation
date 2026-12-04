@@ -122,29 +122,11 @@ Datadog may collect environmental, performance, and feature-usage information ab
 - **Operational and performance information:** how the Agent and its components are performing, such as how much data the Agent processes and sends, processing times, resource usage (for example CPU and memory), and errors encountered.
 - **Diagnostic information:** the Datadog Agent's own error and warning logs, crash reports (with obfuscated stack traces), and the results of its internal health and self-diagnostic checks, which Datadog uses to detect and fix Agent problems.
 
-Only the Datadog Agent's own logs are collected. Your application logs and host logs are never collected as part of this telemetry. Only applicable telemetry is emitted; for example, if Database Monitoring is not enabled, no database telemetry is collected.
+Only the Datadog Agent's own logs are collected and your application logs and host logs are never included as part of this collected information.
 
-To review exactly what your Agent reports at any time, run the following command:
-```bash
-agent diagnose show-metadata agent-telemetry
-```
+To review exactly what your Agent reports at any time, run `agent diagnose show-metadata agent-telemetry`.
 
-You can disable this telemetry collection by updating the `agent_telemetry` setting in the Agent configuration file, as shown in the example below.
-{{< tabs >}}
-{{% tab "datadog.yaml" %}}
-
-```yaml
-agent_telemetry:
-  enabled: false
-```
-{{% /tab %}}
-{{% tab "Environment variables" %}}
-
-```bash
-DD_AGENT_TELEMETRY_ENABLED=false
-```
-{{% /tab %}}
-{{< /tabs >}}
+You can disable this collection by setting `agent_telemetry.enabled: false` in `datadog.yaml` (or the environment variable `DD_AGENT_TELEMETRY_ENABLED=false`). On government sites, and when the Datadog Agent FIPS Proxy is used, this information collection is disabled automatically.
 
 ### Troubleshooting metrics
 
