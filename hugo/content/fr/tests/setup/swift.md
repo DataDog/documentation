@@ -4,12 +4,12 @@ aliases:
 - /fr/continuous_integration/tests/swift
 - /fr/continuous_integration/tests/setup/swift
 code_lang: swift
-code_lang_weight: 50
+code_lang_weight: 60
 further_reading:
 - link: /tests
   tag: Documentation
   text: Explorer les résultats de test et la performance
-- link: /tests/test_impact_analysis/swift
+- link: /tests/test_impact_analysis/setup/swift
   tag: Documentation
   text: Accélérez vos jobs de test avec Test Impact Analysis
 - link: /tests/troubleshooting/
@@ -20,7 +20,7 @@ type: multi-code-lang
 ---
 ## Compatibilité {#compatibility}
 
-Langages pris en charge :
+Langages pris en charge :
 
 | Langue    | Version |
 | ----------- | ------- |
@@ -28,7 +28,7 @@ Langages pris en charge :
 | Objective-C | >= 2.0  |
 | Xcode       | >= 26.0 |
 
-Plateformes prises en charge :
+Plateformes prises en charge :
 
 | Plateforme     | Version  |
 | ------------ | -------- |
@@ -37,7 +37,7 @@ Plateformes prises en charge :
 | tvOS         | >= 15.0  |
 | macCatalyst  | >= 13.0  |
 
-Frameworks de test pris en charge :
+Frameworks de test pris en charge :
 
 | Framework     | Version du SDK  | Niveau de prise en charge                                     |
 | ------------- | ------------ | ------------------------------------------------- |
@@ -51,7 +51,7 @@ Il existe trois façons d'installer le framework de test :
 {{< tabs >}}
 {{% tab "Swift Package Manager" %}}
 
-### Utilisation d'un projet Xcode {#using-xcode-project}
+### Utilisation du projet Xcode {#using-xcode-project}
 
 1. Ajoutez `dd-sdk-swift-testing` le package à votre projet. Il est situé à [`https://github.com/DataDog/dd-sdk-swift-testing`][1].
 
@@ -191,7 +191,7 @@ Définissez toutes ces variables dans votre cible de test :
 **Par défaut** : le nom du dépôt<br/>
 **Exemple** : `my-ios-app`
 
-`DD_ENV` (Optionnel)
+`DD_ENV` (Facultatif)
 : Nom de l'environnement où les tests sont exécutés.<br/>
 **Par défaut** : `ci` lorsqu'un fournisseur CI est détecté ; sinon, `none`.<br/>
 **Recommandé** : `$(DD_ENV)`<br/>
@@ -218,7 +218,7 @@ Configurez `DD_SITE` pour votre site ({{< region-param key="dd_site_name" >}}) :
 
 ### Exécution des tests {#running-tests}
 
-Après l'installation, exécutez vos tests comme vous le faites normalement, par exemple en utilisant la commande `xcodebuild test`. Les tests, les requêtes réseau et les plantages d'application sont instrumentés automatiquement. Transmettez vos variables d'environnement lors de l'exécution de vos tests dans le CI, par exemple :
+Après l'installation, exécutez vos tests comme vous le faites normalement, par exemple en utilisant la commande `xcodebuild test`. Les tests, les requêtes réseau et les plantages d'application sont instrumentés automatiquement. Transmettez vos variables d'environnement lors de l'exécution de vos tests dans la CI, par exemple :
 
 <pre>
 <code>
@@ -313,7 +313,7 @@ Vous pouvez également désactiver ou activer une auto-instrumentation spécifiq
 
 ### Variables d'environnement {#environment-variables}
 
-Vous pouvez utiliser une variable d'environnement `DD_TAGS` (ou dans le fichier `Info.plist` comme [ décrit ci-dessous ](#using-infoplist-for-configuration)). Elle doit contenir des paires de `key:tag` séparées par des espaces. Exemple :
+Vous pouvez utiliser une variable d'environnement `DD_TAGS` (ou dans le fichier `Info.plist` comme [ décrit ci-dessous ](#using-infoplist-for-configuration)). Elle doit contenir des paires de `key:tag` séparées par des espaces. Par exemple :
 {{< code-block lang="bash" >}}
 DD_TAGS=tag-key-0:tag-value-0 tag-key-1:tag-value-1
 {{< /code-block >}}
@@ -656,7 +656,7 @@ Désactivez le bac à sable en ajoutant des droits (Entitlements) au bundle de l
 
 ### Nom de la session de test `DD_TEST_SESSION_NAME` {#test-session-name-dd-test-session-name}
 
-Utilisez `DD_TEST_SESSION_NAME` pour définir le nom de la session de test et le groupe de tests associé. Voici des exemples de valeurs pour ce tag :
+Utilisez `DD_TEST_SESSION_NAME` pour définir le nom de la session de test et le groupe de tests associé. Voici des exemples de valeurs pour ce tag :
 
 - `unit-tests`
 - `integration-tests`
@@ -669,9 +669,9 @@ Si `DD_TEST_SESSION_NAME` n'est pas spécifié, la valeur par défaut est le nom
 
 Le nom de la session de test doit être unique au sein d'un dépôt pour vous aider à distinguer différents groupes de tests.
 
-#### Quand utiliser `DD_TEST_SESSION_NAME` {#when-to-use-dd-test-session-name} :
+#### Quand utiliser `DD_TEST_SESSION_NAME` {#when-to-use-dd-test-session-name} :
 
-Il existe un ensemble de paramètres que Datadog vérifie pour établir une correspondance entre les sessions de test. La commande de test utilisée pour exécuter les tests en fait partie. Si la commande de test contient une chaîne qui change à chaque exécution, comme un dossier temporaire, Datadog considère que les sessions ne sont pas liées entre elles. Exemple :
+Il existe un ensemble de paramètres que Datadog vérifie pour établir une correspondance entre les sessions de test. La commande de test utilisée pour exécuter les tests en fait partie. Si la commande de test contient une chaîne qui change à chaque exécution, comme un dossier temporaire, Datadog considère que les sessions ne sont pas liées entre elles. Par exemple :
 
 - `swift test --temp-dir=/var/folders/t1/rs2htfh55mz9px2j4prmpg_c0000gq/T`
 

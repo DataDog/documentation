@@ -12,12 +12,6 @@ further_reading:
   text: Améliorez la détection de l'authentification des API avec Datadog
 title: Inventaire des API
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection est en préversion sur le site Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 [API Inventory][1] est un catalogue mis à jour en continu des endpoints et des services d'API qu'API Posture découvre dans l'ensemble de votre environnement. Il affiche le contexte de sécurité de chaque endpoint, tel que le statut d'authentification, l'exposition publique, les flux de données sensibles et les résultats associés.
 
 L'inventaire se compose de deux Explorers :
@@ -27,7 +21,7 @@ L'inventaire se compose de deux Explorers :
 
 Pour détecter et répondre aux faiblesses, aux attaques ou aux erreurs de configuration sur ces endpoints, utilisez [API Findings][4]. Dans l'Explorer API Endpoints, chaque ligne affiche une puce de résultats qui ouvre le résultat correspondant dans API Findings.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
