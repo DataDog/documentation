@@ -3574,6 +3574,11 @@ menu:
       identifier: eudm_setup_windows
       parent: eudm_setup
       weight: 2
+    - name: Command Center
+      url: infrastructure/end_user_device_monitoring/command_center/
+      identifier: eudm_command_center
+      parent: end_user_device_monitoring
+      weight: 2
     - name: Hosts
       url: infrastructure/hostmap/
       identifier: hosts
