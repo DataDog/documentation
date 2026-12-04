@@ -88,7 +88,7 @@ To create a hierarchical budget:
 
 <div class="alert alert-info">AI spend limits are in Preview.</div>
 
-**Note**: Creating an AI spend limit requires the `ccm_budget_write` permission. To set up its notifications, you also need the `monitors_write` and `workflows_write` permissions. Without them, the spend limit is saved but doesn't send notifications.
+**Note**: To create or edit an AI spend limit, you need the `ccm_budget_write`, `monitors_write`, `workflows_write`, and `workflows_read` permissions. Without them, the {{< ui >}}AI Spend Limits{{< /ui >}} option is disabled.
 
 To create an AI spend limit:
 
@@ -260,7 +260,7 @@ To remove an override, clear the cell. The cell reverts to the gray Bits forecas
 | View budgets | `cloud_cost_management_read` |
 | Create, edit, or delete a budget | `ccm_budget_write` |
 | Edit custom forecast values | `ccm_forecast_write` |
-| Create an AI spend limit | `ccm_budget_write` (add `monitors_write` and `workflows_write` to send notifications) |
+| Create or edit an AI spend limit | `ccm_budget_write`, `monitors_write`, `workflows_write`, and `workflows_read` |
 
 For the full list of CCM permissions, see the [Permissions documentation][4].
 
