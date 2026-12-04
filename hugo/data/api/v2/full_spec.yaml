@@ -135076,6 +135076,104 @@ components:
         - hasPrivilegedRole
         - isPrivileged
       type: object
+    SecurityEntityIdentityAttributes:
+      description: |-
+        Identity-provider attributes associated with the entity.
+        Every field is optional and only present when the underlying identity source provides it.
+        Array-valued fields can hold multiple values when several identity sources map to the same entity.
+      properties:
+        accountStatus:
+          description: Account statuses reported by identity providers.
+          example: ["active"]
+          items:
+            description: Account status reported by an identity provider (for example, active, disabled).
+            type: string
+          type: array
+        accountStatusDetail:
+          description: Account status details reported by identity providers.
+          example: ["enabled"]
+          items:
+            description: Additional detail about the account status.
+            type: string
+          type: array
+        creationTime:
+          description: Timestamps at which the identity was created, one per identity source.
+          example: [1704067200000]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        department:
+          description: Departments reported by identity providers.
+          example: ["Security"]
+          items:
+            description: Department reported by an identity provider.
+            type: string
+          type: array
+        identitySource:
+          description: Identity providers that surfaced this entity.
+          example: ["okta"]
+          items:
+            description: An identity provider name (for example, Okta or Microsoft Entra ID).
+            type: string
+          type: array
+        jobTitle:
+          description: Job titles reported by identity providers.
+          example: ["Software Engineer"]
+          items:
+            description: Job title reported by an identity provider.
+            type: string
+          type: array
+        lastPasswordChange:
+          description: Timestamps of the last password change, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        lastSeen:
+          description: Timestamps at which the identity was last seen, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        mfaEnforced:
+          description: MFA enforcement flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enforcement status reported by an identity provider.
+            type: string
+          type: array
+        mfaEnrolled:
+          description: MFA enrollment flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enrollment status reported by an identity provider (for example, "true", "false").
+            type: string
+          type: array
+        officeLocation:
+          description: Office locations reported by identity providers.
+          example: ["New York"]
+          items:
+            description: Office location reported by an identity provider.
+            type: string
+          type: array
+        principalId:
+          description: Principal identifier used by the identity provider.
+          example: "00u1a2b3c4d5e6f7g8h9"
+          type: string
+        userType:
+          description: User types reported by identity providers.
+          example: ["Employee"]
+          items:
+            description: Identity provider user type, e.g. "Employee" or "Contractor".
+            type: string
+          type: array
+      type: object
     SecurityEntityMetadata:
       description: Metadata about the entity from cloud providers
       properties:
@@ -135159,6 +135257,16 @@ components:
             description: A cloud account ID.
             type: string
           type: array
+        baseRiskScore:
+          description: Pre-modifier risk score, before any entity-level multipliers are applied.
+          example: 72
+          format: double
+          type: number
+        childEntityCount:
+          description: Number of raw entities collapsed under this resolved identity. Absent on unresolved rows.
+          example: 3
+          format: int64
+          type: integer
         configRisks:
           $ref: "#/components/schemas/SecurityEntityConfigRisks"
         entityMetadata:
@@ -135204,6 +135312,8 @@ components:
           example: 1778876604661
           format: int64
           type: integer
+        identityAttributes:
+          $ref: "#/components/schemas/SecurityEntityIdentityAttributes"
         lastActivityTitle:
           description: Title of the most recent signal detected for this entity.
           example: "Suspicious API call detected"
@@ -135213,16 +135323,28 @@ components:
           example: 1780064607093
           format: int64
           type: integer
+        resolvedEntityID:
+          description: |-
+            Grouping key for entities resolved against an identity provider.
+            Set to the resolved identity (for example, an email address) for grouped rows,
+            and absent for unresolved entities.
+          example: "jane.doe@example.com"
+          type: string
+        resolvedEntityName:
+          description: >-
+            Human-readable name of the resolved identity, when the row represents a group of entities collapsed under a single identity.
+          example: "Jane Doe"
+          type: string
         riskScore:
           description: Current risk score for the entity.
           example: 85
-          format: int64
-          type: integer
+          format: double
+          type: number
         riskScoreEvolution:
           description: Change in risk score compared to previous period.
           example: 12
-          format: int64
-          type: integer
+          format: double
+          type: number
         severity:
           $ref: "#/components/schemas/SecurityEntityRiskScoreAttributesSeverity"
         signalsDetected:
@@ -135230,6 +135352,24 @@ components:
           example: 15
           format: int64
           type: integer
+        topContributorNames:
+          description: >-
+            Names of the top contributing entities, ordered by contribution. Populated only in grouped-mode responses.
+          example: ["jane.doe@example.com", "jdoe-admin"]
+          items:
+            description: Name of a contributing entity collapsed under this group.
+            type: string
+          type: array
+        topContributorScores:
+          description: >-
+            Risk scores of the top contributing entities, aligned by index with the top contributor names. Populated only in grouped-mode responses.
+          example: [85, 72]
+          items:
+            description: >-
+              Risk score of a contributing entity in the group, aligned by index with the top contributor names.
+            format: double
+            type: number
+          type: array
       required:
         - entityProviders
         - entitySubTypes
