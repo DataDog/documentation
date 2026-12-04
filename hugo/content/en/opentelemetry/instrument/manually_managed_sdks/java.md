@@ -36,7 +36,7 @@ Set the environment variables, download the Java agent, and start the applicatio
 {{% tab "DDOT SDK" %}}
 
 ```shell
-# Standard OpenTelemetry configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
@@ -59,7 +59,7 @@ curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
 java -javaagent:./dd-java-agent.jar -jar my-app.jar
 ```
 
-Keep all five variables that activate DDOT SDKs. Without `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`, traces use Datadog semantics.
+Keep all five variables that activate DDOT SDKs.
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no traces, metrics, or logs, which keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
@@ -67,7 +67,7 @@ The Datadog Agent is only used for the Datadog-specific capabilities: it proxies
 {{% tab "Upstream OpenTelemetry SDK" %}}
 
 ```shell
-# Standard OpenTelemetry configuration: service identity and OTLP export to the OpenTelemetry Collector
+# Core configuration: service identity and OTLP export to the OpenTelemetry Collector
 export OTEL_SERVICE_NAME=my-service
 export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
@@ -83,7 +83,7 @@ java -javaagent:./opentelemetry-javaagent.jar -jar my-app.jar
 {{% /tab %}}
 {{< /tabs >}}
 
-To switch between the two, change the JAR and the DDOT SDK variables. The standard OpenTelemetry environment variables and your OpenTelemetry API instrumentation stay the same.
+To switch between the two, change the JAR and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
 
 ### Containers and application servers
 
