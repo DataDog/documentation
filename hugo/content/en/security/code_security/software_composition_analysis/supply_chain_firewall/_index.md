@@ -284,6 +284,16 @@ SCFW supports these package manager versions and subcommands:
 | npm | 7.0 and later | `install` (including aliases) |
 | pip | 22.2 and later | `install` |
 | poetry | 1.7 and later | `add`, `install`, `sync`, `update` |
+| uv (proxy mode) | 0.13.4 tested | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| pnpm (proxy mode) | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
+| yarn (proxy mode) | 1.22 and later, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| bun (proxy mode) | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+
+Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED=1` environment variable. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
+
+```bash
+SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
+```
 
 Subcommands other than those specified always run without inspection.
 
