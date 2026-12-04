@@ -107,28 +107,24 @@ You can also use the hosts API to list Amazon EC2 (excluding RDS) instances that
 import requests
 
 # stdlib
+import json
+import pprint
 import os
 
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
-site = os.environ.get('DD_SITE', 'datadoghq.com')
 
-url = f"https://api.{site}/api/v1/hosts"
+url = "https://app.datadoghq.com/api/v1/hosts?count=1000"
 headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
-page_size = 1000
 
-start = 0
-while True:
-    resp = requests.get(url, headers=headers, params={'start': start, 'count': page_size})
-    resp.raise_for_status()
-    hosts = resp.json()['host_list']
-    for host in hosts:
-        apps = host.get('apps', [])
-        if 'aws' in apps and 'rds' not in apps and 'agent' not in apps:
-            print(f'HOST: {host["name"]} - TAGS: {host.get("tags_by_source", {})}')
-    if len(hosts) < page_size:
-        break
-    start += page_size
+infra = json.loads(requests.get(url, headers=headers).text)
+
+for host in infra['host_list']:
+    if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
+        try:
+            print(f'HOST: {host["name"]} - TAGS: {host["tags_by_source"]}')
+        except:
+            pass
 ```
 
 ## Further Reading
