@@ -17,6 +17,9 @@ further_reading:
 - link: "/feature_flags/concepts/"
   tag: "Documentation"
   text: "Learn the core concepts of Feature Flags"
+- link: "/feature_flags/sdks/"
+  tag: "Documentation"
+  text: "Learn how Feature Flags SDKs work"
 - link: "/feature_flags/client/"
   tag: "Documentation"
   text: "Set up Feature Flags for client-side applications"
@@ -49,6 +52,8 @@ If your flags are managed by LaunchDarkly, Split, ConfigCat, or another provider
 
 Use a client-side SDK when the flag is evaluated in a browser, mobile app, or game client. Use a server-side SDK when the flag is evaluated in a backend service. Supported server SDK versions receive configuration directly from Datadog by default or through Agent Remote Configuration when explicitly selected. See [Server SDK Configuration Sources][1].
 
+To learn how client and server SDKs receive configuration, evaluate flags, and behave when Datadog is unreachable, see [Feature Flags SDKs][3].
+
 ### Credentials at a glance
 
 | Credential | Used by | Where it goes | Sensitive? |
@@ -75,3 +80,4 @@ Use [Feature Flags automations][2] to run workflows when flags are created, enab
 
 [1]: /feature_flags/concepts/configuration_sources/
 [2]: /feature_flags/concepts/workflow_automation/
+[3]: /feature_flags/sdks/

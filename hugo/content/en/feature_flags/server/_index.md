@@ -2,6 +2,9 @@
 title: Server-Side Feature Flags
 description: Set up Datadog Feature Flags for server-side applications.
 further_reading:
+- link: "/feature_flags/sdks/"
+  tag: "Documentation"
+  text: "Feature Flags SDKs"
 - link: "/feature_flags/client/"
   tag: "Documentation"
   text: "Client-Side Feature Flags"
@@ -30,6 +33,8 @@ further_reading:
 Datadog Feature Flags server SDKs use agentless delivery: they receive flag configuration directly from the Datadog-managed CDN and evaluate flags locally. Agentless delivery does not require a Datadog Agent.
 
 The SDKs implement the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/). Register the Datadog provider with OpenFeature to use its evaluation API.
+
+To learn how server SDKs receive configuration, cache it, and differ from client SDKs, see [Feature Flags SDKs][20].
 
 ## Getting started
 
@@ -192,3 +197,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [17]: /feature_flags/implementation_patterns/opentelemetry/#option-b-run-the-datadog-sdk-alongside-opentelemetry
 [18]: /feature_flags/concepts/opt_out/
 [19]: /feature_flags/guide/server_evaluation_events/
+[20]: /feature_flags/sdks/
