@@ -767,6 +767,11 @@ menu:
       identifier: otel_manually_managed_sdks_python
       parent: otel_manually_managed_sdks
       weight: 3004
+    - name: Go
+      url: /opentelemetry/instrument/manually_managed_sdks/go/
+      identifier: otel_manually_managed_sdks_go
+      parent: otel_manually_managed_sdks
+      weight: 3005
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
