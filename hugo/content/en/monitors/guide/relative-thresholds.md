@@ -258,11 +258,11 @@ The monitor and historical queries must produce compatible results for compariso
 
 When historical data is unavailable, the monitor's [No data settings][3] determine how the absence of an evaluable result is handled.
 
-## When to use relative thresholds
+## Use cases for relative thresholds
 
 Use relative thresholds to detect a meaningful change from an established baseline. The expected change should be expressible as a ratio.
 
-{{% collapse-content title="Detect gradual performance degradation" level="h3" expanded=false %}}
+{{% collapse-content title="Detect performance regressions" level="h3" expanded=false %}}
 
 Monitor metrics such as request latency, processing duration, or queue processing time.
 
@@ -278,7 +278,7 @@ For example, one service might normally consume 10% CPU while another consumes 6
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Detect changes in workloads that grow over time" level="h3" expanded=false %}}
+{{% collapse-content title="Monitor workloads that grow over time" level="h3" expanded=false %}}
 
 Monitor metrics where the expected value increases or decreases gradually as a business or service evolves.
 
@@ -288,11 +288,11 @@ Because the threshold adapts over time, you don't need to repeatedly adjust a st
 
 {{% /collapse-content %}}
 
-## When not to use relative thresholds
+## Alternatives to relative thresholds
 
 A relative threshold compares current values to an aggregated historical baseline that updates once a day. This approach works poorly when a metric has a fixed failure point, a baseline near zero, strong recurring patterns, limited history, or an expected range that changes faster than daily. The following sections describe each case and recommend an alternative.
 
-{{% collapse-content title="When there is a known absolute limit" level="h3" expanded=false %}}
+{{% collapse-content title="Metrics with a known absolute limit" level="h3" expanded=false %}}
 
 If a metric has a clear failure boundary, use a static threshold.
 
@@ -302,7 +302,7 @@ A relative threshold can rise alongside sustained degradation, potentially allow
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="When the historical baseline is near zero" level="h3" expanded=false %}}
+{{% collapse-content title="Baselines near zero" level="h3" expanded=false %}}
 
 Relative comparisons can be misleading when historical values are zero or small.
 
@@ -312,7 +312,7 @@ Consider using an absolute threshold when small changes in low-volume metrics sh
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="When data has strong daily or weekly seasonality" level="h3" expanded=false %}}
+{{% collapse-content title="Metrics with daily or weekly seasonality" level="h3" expanded=false %}}
 
 Relative thresholds aggregate historical data over a longer period rather than modeling expected behavior for a particular time of day or day of week.
 
@@ -322,7 +322,7 @@ For metrics with strong recurring patterns, consider an [anomaly detection monit
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="When groups are short-lived or data is extremely sparse" level="h3" expanded=false %}}
+{{% collapse-content title="Short-lived groups or sparse data" level="h3" expanded=false %}}
 
 Relative thresholds require sufficient historical data to calculate a meaningful baseline.
 
@@ -332,7 +332,7 @@ For these cases, consider a static threshold or a monitor designed around the ex
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="When you need immediate adaptation" level="h3" expanded=false %}}
+{{% collapse-content title="Expected ranges that change continuously" level="h3" expanded=false %}}
 
 Historical thresholds update daily and are intended to detect deviations from longer-term behavior.
 
