@@ -575,27 +575,30 @@ After running this example, search for `ml_app:simple-openinference-test` in the
 
 [Cloudflare Agents][15] running on Workers emit spans that follow the GenAI semantic conventions through [Workers Observability][16]. Because Workers export telemetry through a destination configured in the Cloudflare dashboard, you set the Datadog OTLP endpoint and headers on that destination instead of with `OTEL_EXPORTER_OTLP_*` environment variables.
 
-1. Enable tracing in your Worker configuration (`wrangler.jsonc`), pointing at a named destination:
+1. In [Cloudflare OpenTelemetry destinations][64], create a **Traces** destination named `datadog-agent-observability` and set:
+   | Field | Value |
+   |-------|-------|
+   | Destination URL | <code>https:&#47;&#47;cloudflare.integrations.otlp.{{< region-param key="dd_site" >}}/v1/traces</code> |
+   | Header | `dd-api-key`: `<YOUR_API_KEY>` |
+   | Header | `DD-LLMObs-Enabled`: `true` |
+
+   Replace `<YOUR_API_KEY>` with your [Datadog API key][2]. The dedicated Cloudflare endpoint identifies the source and does not use the `dd-otlp-source` header. The `DD-LLMObs-Enabled: true` header enables Agent Observability conversion for spans with supported GenAI or OpenInference attributes. An explicit `dd_llmobs_enabled=false` span or resource attribute overrides the header.
+2. Enable tracing in your Worker configuration (`wrangler.jsonc`), using the same destination name:
    ```jsonc
    {
      "observability": {
        "traces": {
          "enabled": true,
+         "head_sampling_rate": 1,
          "destinations": ["datadog-agent-observability"]
        }
      }
    }
    ```
-2. Create the destination in the Cloudflare dashboard under **Workers & Pages** > **Observability** > **Telemetry**. Add a **traces** destination whose name matches the one in your Worker configuration, and set:
-   | Field | Value |
-   |-------|-------|
-   | Destination URL | `{{< region-param key="otlp_trace_endpoint" code="true" >}}` |
-   | Header | `dd-api-key`: `<YOUR_API_KEY>` |
-   | Header | `dd-otlp-source`: `llmobs` |
-   | Header | `DD-LLMObs-Enabled`: `true` |
+   Set `head_sampling_rate` to `1` to sample every invocation. If you reduce this value, Datadog receives only the sampled invocations. To export without also storing traces in Cloudflare, set `persist` to `false` under `observability.traces`. See [Cloudflare OpenTelemetry export][65] for configuration details.
+3. Instrument model calls. Cloudflare instruments its supported agent frameworks automatically. If you call the [Vercel AI SDK][17] (`generateText`, `streamText`, `generateObject`, `streamObject`) directly, wrap it with `wrapAISDK()` so that model calls produce `chat` and `invoke_agent` spans with the required `gen_ai.*` attributes.
 
-   The `dd-otlp-source=llmobs` header identifies the source; `DD-LLMObs-Enabled=true` enables conversion. Replace `<YOUR_API_KEY>` with your [Datadog API key][2].
-3. Instrument model calls. Cloudflare instruments its supported agent frameworks automatically. If you call the [Vercel AI SDK][17] (`generateText`, `streamText`, `generateObject`, `streamObject`) directly, wrap it with `wrapAISDK()` so that model calls produce `chat` and `invoke_agent` spans with the required `gen_ai.*` attributes:
+   Before running this Workers AI example, configure a [Workers AI binding][67] named `AI`:
    ```typescript
    import { Agent } from "agents";
    import * as ai from "ai";
@@ -617,7 +620,11 @@ After running this example, search for `ml_app:simple-openinference-test` in the
      }
    }
    ```
-   After you deploy the Worker and it serves traffic, the traces appear on the [Agent Observability Traces page][3]. Search by the `ml_app` attribute, which is set to your Worker's service name.
+4. Deploy or redeploy the Worker and send a request that runs an instrumented model call. Allow several minutes for Cloudflare export and Datadog processing. Open the [Agent Observability Traces page][3] and search by `ml_app`, which is set to your Worker's service name.
+
+Built-in Worker spans, such as fetch, binding, and RPC spans, do not appear in Agent Observability unless they carry supported GenAI or OpenInference attributes. See the [Trace eligibility](#trace-eligibility) section for conversion rules.
+
+Latency and error metrics can be grouped by model and span kind, but not by span name. See [Agent Observability metrics][66] for supported metric tags.
 {{% /collapse-content %}}
 
 {{% collapse-content title="Using Microsoft.Extensions.AI (.NET)" level="h3" expanded=false id="using-microsoft-extensions-ai-dotnet" %}}
@@ -1411,7 +1418,7 @@ For the complete list of supported attributes and their specifications, see the 
 [13]: https://langfuse.com/integrations/native/opentelemetry
 [14]: /llm_observability/instrument/agent_observability_and_apm/
 [15]: https://developers.cloudflare.com/agents/
-[16]: https://developers.cloudflare.com/agents/runtime/operations/observability/tracing/
+[16]: https://developers.cloudflare.com/agents/runtime/observability/tracing/
 [17]: https://sdk.vercel.ai/
 [18]: https://platform.claude.com/docs
 [19]: https://platform.claude.com/docs/en/manage-claude/opentelemetry
@@ -1420,3 +1427,8 @@ For the complete list of supported attributes and their specifications, see the 
 [55]: /llm_observability/guide/offline_experiments#using-opentelemetry-spans-inside-offline-experiments
 [57]: https://github.com/open-telemetry/semantic-conventions-genai/pull/443
 [58]: /llm_observability/investigate/cost/#supported-providers
+
+[64]: https://dash.cloudflare.com/?to=/:account/observability/destinations
+[65]: https://developers.cloudflare.com/workers/observability/opentelemetry-export/
+[66]: /llm_observability/investigate/metrics/
+[67]: https://developers.cloudflare.com/workers-ai/configuration/bindings/
