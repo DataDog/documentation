@@ -150,7 +150,7 @@ See [Feature Compatibility][10] for the capabilities, the minimum versions, and 
 1. Run `ddtrace-run --info` and check the DDOT SDK's [startup logs][11] for the effective OpenTelemetry configuration.
 2. Generate traffic, then find the service's traces in the [Trace Explorer][12], its metrics in the [Metrics Explorer][13], and its logs in the [Log Explorer][14].
 
-For missing telemetry, see [OpenTelemetry troubleshooting][15].
+For missing telemetry and other problems, see [Troubleshoot application instrumentation][15].
 
 ## Further reading
 
@@ -170,4 +170,4 @@ For missing telemetry, see [OpenTelemetry troubleshooting][15].
 [12]: /tracing/trace_explorer/
 [13]: /metrics/explorer/
 [14]: /logs/explorer/
-[15]: /opentelemetry/troubleshooting/
+[15]: /opentelemetry/instrument/troubleshooting/

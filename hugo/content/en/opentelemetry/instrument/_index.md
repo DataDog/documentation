@@ -87,7 +87,7 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 
 ## Troubleshooting
 
-Check the DDOT SDK's [startup logs][9] for the effective OpenTelemetry configuration. For missing telemetry, see [OpenTelemetry troubleshooting][10].
+For missing telemetry, duplicated spans, injection problems, and other instrumentation problems, see [Troubleshoot application instrumentation][10]. For the problems of the OpenTelemetry Collector, hostnames, and tags, see [OpenTelemetry troubleshooting][11].
 
 ## Further reading
 
@@ -101,5 +101,5 @@ Check the DDOT SDK's [startup logs][9] for the effective OpenTelemetry configura
 [6]: /opentelemetry/instrument/ddot_sdks/
 [7]: /opentelemetry/instrument/upstream_otel_sdks/
 [8]: /opentelemetry/compatibility/#feature-compatibility
-[9]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
-[10]: /opentelemetry/troubleshooting/
+[10]: /opentelemetry/instrument/troubleshooting/
+[11]: /opentelemetry/troubleshooting/

@@ -792,6 +792,11 @@ menu:
       identifier: otel_sdks
       parent: otel-instrumentation
       weight: 303
+    - name: Troubleshooting
+      url: /opentelemetry/instrument/troubleshooting/
+      identifier: otel_instrument_troubleshooting
+      parent: otel-instrumentation
+      weight: 304
     - name: APIs
       url: /opentelemetry/instrument/ddot_sdks/api_support/
       identifier: otel-api-dd-sdk

@@ -131,6 +131,9 @@ spec:
       value: "true"
     - name: DD_METRICS_OTEL_ENABLED
       value: "true"
+    # OTLP logs export: on for Java, and for Go through inject-sdk. The dotnet, nodejs, and python sections turn it off
+    - name: DD_LOGS_OTEL_ENABLED
+      value: "true"
     # Let the OpenTelemetry Collector compute the RED metrics
     - name: OTEL_TRACES_SPAN_METRICS_ENABLED
       value: "false"
@@ -140,12 +143,9 @@ spec:
     # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
     - name: DD_AGENT_HOST
       value: <DATADOG_AGENT_HOST>
-  # DDOT SDK images, and the OTLP logs export of each language
+  # DDOT SDK images. The env of a language section takes precedence over the env list above
   java:
     image: datadog/dd-otel-autoinstrumentation-java:1.69.1-preview
-    env:
-      - name: DD_LOGS_OTEL_ENABLED
-        value: "true"
   dotnet:
     image: datadog/dd-otel-autoinstrumentation-dotnet:3.59.0-preview
     env:
@@ -174,7 +174,7 @@ spec:
 EOF
 ```
 
-Keep the four variables that activate DDOT SDKs. The language sections set `DD_LOGS_OTEL_ENABLED` per language, for the reasons on each [language page][1]: `true` in Java, `false` in .NET, Node.js, and Python, where the logs are collected from the standard output with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
+Keep the four variables that activate DDOT SDKs. `DD_LOGS_OTEL_ENABLED` depends on the language, for the reasons on each [language page][1]: `true` in the shared `env` list for Java, and for Go workloads annotated with `inject-sdk`, and `false` in the `dotnet`, `nodejs`, and `python` sections, whose `env` takes precedence. The logs of .NET, Node.js, and Python are collected from the standard output, with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
 
 For .NET applications on musl-based images such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl` directory instead.
 
@@ -259,7 +259,7 @@ spec:
         admission.datadoghq.com/enabled: "false"
 ```
 
-With `inject-sdk`, the environment variables of the language sections, such as `DD_LOGS_OTEL_ENABLED`, don't apply: set the language-specific variables in the container's `env`.
+With `inject-sdk`, only the shared `env` list applies, not the language sections: Go workloads get `DD_LOGS_OTEL_ENABLED=true`. For a .NET, Node.js, or Python application with a manually managed DDOT SDK, set `DD_LOGS_OTEL_ENABLED=false` in the container's `env`, which takes precedence.
 
 ## Enable Datadog-specific capabilities
 
@@ -286,7 +286,7 @@ See [Feature Compatibility][9] for the capabilities, the minimum versions, and t
 2. Check the DDOT SDK's [startup logs][10] for the effective OpenTelemetry configuration.
 3. Generate traffic, then find the service's traces in the [Trace Explorer][11], its metrics in the [Metrics Explorer][12], and its logs in the [Log Explorer][13].
 
-For missing telemetry, see [OpenTelemetry troubleshooting][14].
+For missing telemetry and other problems, see [Troubleshoot application instrumentation][14].
 
 ## Further reading
 
@@ -305,7 +305,7 @@ For missing telemetry, see [OpenTelemetry troubleshooting][14].
 [11]: /tracing/trace_explorer/
 [12]: /metrics/explorer/
 [13]: /logs/explorer/
-[14]: /opentelemetry/troubleshooting/
+[14]: /opentelemetry/instrument/troubleshooting/
 [15]: /opentelemetry/instrument/manually_managed_sdks/
 [16]: https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-kube-stack
 [17]: https://opentelemetry.io/docs/specs/semconv/non-normative/k8s-attributes/
