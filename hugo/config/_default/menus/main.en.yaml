@@ -742,6 +742,16 @@ menu:
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
       weight: 3
+    - name: Manually Managed SDKs
+      url: /opentelemetry/instrument/manually_managed_sdks/
+      identifier: otel_manually_managed_sdks
+      parent: otel-instrumentation
+      weight: 300
+    - name: Java
+      url: /opentelemetry/instrument/manually_managed_sdks/java/
+      identifier: otel_manually_managed_sdks_java
+      parent: otel_manually_managed_sdks
+      weight: 3001
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent

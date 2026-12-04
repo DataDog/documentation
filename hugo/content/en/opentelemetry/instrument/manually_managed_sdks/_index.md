@@ -1,0 +1,39 @@
+---
+title: Manually Managed SDKs
+description: Install an OpenTelemetry SDK in your application build or deployment, and configure it with environment variables, with DDOT SDKs or upstream OpenTelemetry SDKs.
+further_reading:
+    - link: '/opentelemetry/instrument/'
+      text: 'Instrument Your Applications'
+      tag: 'Documentation'
+    - link: '/opentelemetry/config/environment_variable_support/'
+      text: 'OpenTelemetry environment variable support'
+      tag: 'Documentation'
+---
+
+## Overview
+
+With manually managed SDKs, you add the SDK to the application build, image, or startup command, and configure it with environment variables. This works on Kubernetes, in other containers, on hosts, and in serverless environments. On Kubernetes, you can instead let the OpenTelemetry Operator inject the SDK; see [Instrument Your Applications][1].
+
+Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: install the SDK, set the OpenTelemetry environment variables, and start the application. For a DDOT SDK, a few more variables turn on OTLP export and the OpenTelemetry Semantic Conventions.
+
+## Prerequisites
+
+An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works.
+
+## Choose your language
+
+{{< whatsnext desc=" " >}}
+    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/java/" >}}Java{{< /nextlink >}}
+{{< /whatsnext >}}
+
+For .NET, Node.js, Python, and Go, see [DDOT SDKs][4] and [Upstream OpenTelemetry SDKs][5].
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: /opentelemetry/instrument/
+[2]: /opentelemetry/setup/ddot_collector/
+[3]: /opentelemetry/setup/collector_exporter/
+[4]: /opentelemetry/instrument/ddot_sdks/#language-support
+[5]: /opentelemetry/instrument/upstream_otel_sdks/
