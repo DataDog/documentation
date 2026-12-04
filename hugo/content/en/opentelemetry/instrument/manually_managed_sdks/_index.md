@@ -14,7 +14,7 @@ further_reading:
 
 With manually managed SDKs, you add the SDK to the application build, image, or startup command, and configure it with environment variables. This works on Kubernetes, in other containers, on hosts, and in serverless environments. On Kubernetes, you can instead let the OpenTelemetry Operator inject the SDK; see [Instrument Your Applications][1].
 
-Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: install the SDK, set the OpenTelemetry environment variables, and start the application. For a DDOT SDK, a few more variables turn on OTLP export and the OpenTelemetry Semantic Conventions.
+Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: set the core configuration (service identity and OTLP export to the OpenTelemetry Collector), install the SDK, and start the application. A DDOT SDK adds the variables that activate DDOT SDKs and, recommended, a Datadog Agent for the Datadog-specific capabilities.
 
 ## Prerequisites
 
