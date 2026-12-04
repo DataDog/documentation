@@ -762,6 +762,11 @@ menu:
       identifier: otel_manually_managed_sdks_nodejs
       parent: otel_manually_managed_sdks
       weight: 3003
+    - name: Python
+      url: /opentelemetry/instrument/manually_managed_sdks/python/
+      identifier: otel_manually_managed_sdks_python
+      parent: otel_manually_managed_sdks
+      weight: 3004
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
