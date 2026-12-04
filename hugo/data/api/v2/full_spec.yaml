@@ -168360,6 +168360,8 @@ components:
             data_observability_catalog_write: Create, update, and delete Data Observability catalog resources and manage owners.
             data_scanner_read: View Data Scanner configurations.
             data_scanner_write: Edit Data Scanner configurations.
+            dem_journey_read: List and view DEM Journeys.
+            dem_journey_write: Create, edit and delete DEM Journeys.
             embeddable_graphs_share: Generate public links to share embeddable graphs externally.
             error_tracking_read: Read Error Tracking data.
             error_tracking_write: Edit Error Tracking issues.
@@ -191282,6 +191284,11 @@ paths:
           description: OK
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Create a DEM journey
       tags:
         - DEM
@@ -191289,7 +191296,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/inferred/ignored/{journey_id}:
     delete:
       description: Remove an ignored inferred DEM journey, making it eligible to appear as a candidate again.
@@ -191313,6 +191320,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Delete an ignored inferred DEM journey
       tags:
         - DEM
@@ -191320,7 +191332,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/inferred/search:
     get:
       description: >-
@@ -191436,6 +191448,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_read
       summary: Search inferred DEM journeys
       tags:
         - DEM
@@ -191443,7 +191460,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_read
+          - dem_journey_read
   /api/v2/dem/journeys/inferred/{journey_id}/ignore:
     post:
       description: Mark an inferred DEM journey as ignored so it no longer appears in the candidate list.
@@ -191467,6 +191484,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Ignore an inferred DEM journey
       tags:
         - DEM
@@ -191474,7 +191496,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/search:
     get:
       description: Search for DEM journeys with optional filtering by query, creator, team, and app.
@@ -191569,6 +191591,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_read
       summary: Search DEM journeys
       tags:
         - DEM
@@ -191576,7 +191603,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_read
+          - dem_journey_read
   /api/v2/dem/journeys/suites/batch:
     post:
       description: Return DEM journeys associated with multiple given test suite IDs.
@@ -191647,6 +191674,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_read
       summary: Batch get DEM journeys by test suite IDs
       tags:
         - DEM
@@ -191654,7 +191686,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_read
+          - dem_journey_read
   /api/v2/dem/journeys/variants/{variant_id}:
     delete:
       description: Delete a variant from a DEM journey.
@@ -191678,6 +191710,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Delete a DEM journey variant
       tags:
         - DEM
@@ -191685,7 +191722,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
     put:
       description: Update an existing variant of a DEM journey.
       operationId: UpdateJourneyVariant
@@ -191755,6 +191792,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Update a DEM journey variant
       tags:
         - DEM
@@ -191762,7 +191804,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/{journey_id}:
     delete:
       description: Delete a DEM journey by its ID.
@@ -191786,6 +191828,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Delete a DEM journey
       tags:
         - DEM
@@ -191793,7 +191840,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
     get:
       description: Retrieve a single DEM journey by its ID.
       operationId: GetJourney
@@ -191850,6 +191897,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_read
       summary: Get a DEM journey
       tags:
         - DEM
@@ -191857,7 +191909,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_read
+          - dem_journey_read
     put:
       description: Update an existing DEM journey by its ID.
       operationId: UpdateJourney
@@ -191942,6 +191994,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Update a DEM journey
       tags:
         - DEM
@@ -191949,7 +192006,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/{journey_id}/recommended-tests:
     get:
       description: >-
@@ -191995,6 +192052,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_read
       summary: Get recommended tests for a DEM journey
       tags:
         - DEM
@@ -192002,7 +192064,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_read
+          - dem_journey_read
   /api/v2/dem/journeys/{journey_id}/variants:
     post:
       description: Create a variant for a DEM journey.
@@ -192073,6 +192135,11 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
       summary: Create a DEM journey variant
       tags:
         - DEM
@@ -192080,7 +192147,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - synthetics_write
+          - dem_journey_write
   /api/v2/dem/journeys/{public_journey_id}/suite:
     post:
       description: Trigger test suite creation for a given DEM journey.
@@ -192131,13 +192198,20 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - dem_journey_write
+            - synthetics_write
       summary: Create a test suite for a DEM journey
       tags:
         - DEM
       x-menu-order: 6
       x-permission:
-        operator: OR
+        operator: AND
         permissions:
+          - dem_journey_write
           - synthetics_write
   /api/v2/deployment_gates:
     get:
