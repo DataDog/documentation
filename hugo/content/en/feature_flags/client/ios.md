@@ -583,95 +583,11 @@ The age starts when the client receives the flags. For flags that the client rec
 
 When the age reaches `maxStaleAge`, the client state changes to `error`, and evaluations return default values. A failed refresh does not restore the old flags. If the response to a context update is already older than the limit, the update completes with `FlagsError.maxStaleAgeExceeded`. A new response changes the state to `ready`. The client applies the limit with a timer and with a check at each flag read.
 
-Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][7].
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][5].
 
 ## Verify flag responses with response signing
 
-{{< callout url="https://www.datadoghq.com/support/" btn_hidden="true" header="Response signing is in Preview" >}}
-Feature Flags response signing is in Preview. It works only with the Datadog staging flag endpoint. Production sites are not supported yet. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your account team.<br><br>The response signing SDK option is experimental. Its name and behavior can change before general availability.
-{{< /callout >}}
-
-Response signing protects flag assignments from response tampering and replay. The SDK verifies that each response comes from Datadog (origin attestation) and answers the current request. The signature uses a profile of RFC 9421 HTTP Message Signatures. For the threat model and trust model, see [Verify Flag Responses with Response Signing][4].
-
-<!-- TODO: set the first SDK release version that includes response signing. -->
-Response signing requires `dd-sdk-ios` version `X.Y.Z` or later.
-
-Response signing works only with the Datadog staging flag endpoint. `DatadogSite` has no staging value, so set `customFlagsEndpoint` to the staging endpoint. Then set `experimentalResponseSigning` in the Flags configuration:
-
-{{< code-block lang="swift" >}}
-Flags.enable(with: .init(
-    customFlagsEndpoint: URL(string: "https://preview.ff-cdn.datad0g.com/precompute-assignments"),
-    experimentalResponseSigning: .init(mode: .required)
-))
-{{< /code-block >}}
-
-`ResponseSigningConfiguration` has these properties:
-
-`mode`
-: `.off` (default): The SDK does not request or verify signatures. Requests and responses are the same as without this option.
-: `.observe`: The SDK requests a signature and verifies it, but it also accepts responses that fail verification. Use this mode to test signing in your application before you enforce it.
-: `.required`: The SDK requests a signature and uses only verified responses. If verification fails, the SDK rejects the response.
-
-`expireVerifiedFlags`
-: `false` (default) or `true`. Applies to `.required` mode only. If `true`, the client returns default values immediately when the signature of the last verified response expires. See [Signature expiry](#signature-expiry).
-
-On an endpoint other than the staging endpoint:
-
-- `.observe` has no effect. The SDK logs a warning, sends the ordinary request, and does not verify flags.
-- `.required` fails closed. The SDK logs an error once, sends no assignment request, puts the client in its error state, and returns `FlagsError.responseSigningFailed(reason: .unsupportedSite)` on every fetch.
-
-You do not need to configure keys or certificates. The SDK contains the Datadog staging root certificate, and Datadog rotates signing certificates automatically.
-
-Response signing does not support a flag proxy. `customFlagsEndpoint` must be the staging endpoint. In `.required` mode, the SDK fails closed for a proxy or custom flag endpoint: it sends no flag request, and evaluations return default values. In `.observe` mode, response signing stays off for it. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail. In `.observe` and `.required` modes, a redirect causes the request to fail.
-
-### Confirm that response signing works
-
-1. Use a network inspector, or route your test device or simulator through an HTTPS debugging proxy that you trust. The proxy must forward traffic without change. Do not use proxy features that rewrite requests or responses.
-1. Find the flag assignment request.
-1. Confirm that the request includes the `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing` headers.
-1. Confirm that the response includes the `Signature-Input`, `Signature`, and `x-datadog-feature-flags-signing-chain` headers.
-1. Confirm that the client state is `ready` and that flag evaluations return assigned values.
-
-The SDK writes response signing warnings and errors to the Xcode console. To see them, set `Datadog.verbosityLevel = .debug`.
-
-### Verification failures
-
-In `.required` mode, the client rejects a response that fails verification. It does not retry the request without signing.
-
-- The evaluation context completion returns `FlagsError.responseSigningFailed(reason:)`. `reason` is a `Flags.ResponseSigningFailureReason` value, such as `.invalidSignature`. Its `rawValue` is the [reason code][5], such as `invalid-signature`. `responseSigningFailed` and `ResponseSigningFailureReason` are part of the experimental API.
-- The SDK logs `Flag response signing failed (<code>): <what failed>. <fix hint>.` once for each reason code, as an error.
-- If no verified assignments are available for the evaluation context, evaluations return the default value.
-- If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `stale` state, not the `error` state.
-- The client keeps verified assignments in memory only. It does not read or write flag data on disk in this mode. After an app restart, or after a change to the evaluation context, evaluations return default values until a new verified response arrives.
-- Verification uses the device clock, raised to at least a floor in the SDK release and a stored high-water mark from earlier verified responses. The SDK rejects a signature if its issue time is more than 30 seconds after that time, or if its expiry time is at or before that time. After verification, the SDK treats the signature as expired if the device clock reads more than 30 seconds earlier than the device time at verification. See [Device clock][6].
-
-In `.observe` mode, the client accepts otherwise valid responses and logs the same message as a warning, followed by `Flags are not verified.`
-
-### Signature expiry
-
-Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `.required` mode, `expireVerifiedFlags` sets what the client does when the signature of the last verified response expires:
-
-- `expireVerifiedFlags: false` (default): The client continues to serve the last verified flags. Its state changes to `stale`. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
-- `expireVerifiedFlags: true`: The client stops serving the verified flags at the expiry time. Its state changes to `error`, and evaluations return default values.
-
-In both settings, a new verified response changes the state to `ready`.
-
-{{< code-block lang="swift" >}}
-// Return default values when the signature expires.
-experimentalResponseSigning: .init(mode: .required, expireVerifiedFlags: true)
-{{< /code-block >}}
-
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags: true</code>, or limit the age of stale flags with <code>maxStaleAge</code>. See <a href="#limit-the-age-of-stale-flags">Limit the age of stale flags</a>.</div>
-
-#### Fetch again before expiry
-
-The SDK does not fetch flag assignments again when a signature expires. To get a new verified response, call `setEvaluationContext` on the `FlagsClient` with the current context. Each call starts a new fetch, also when the context does not change:
-
-{{< code-block lang="swift" >}}
-try await flagsClient.setEvaluationContext(evaluationContext)
-{{< /code-block >}}
-
-If you set `expireVerifiedFlags` to `true`, fetch again before the signature expires. Leave time for network latency. For example, fetch again every 2 minutes while the application is in use.
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][4].
 
 ## Testing
 
@@ -754,8 +670,4 @@ final class CheckoutFlagTests: XCTestCase {
 
 [4]: /feature_flags/guide/prevent_response_tampering/
 
-[5]: /feature_flags/guide/prevent_response_tampering/#verification-failures
-
-[6]: /feature_flags/guide/prevent_response_tampering/#device-clock
-
-[7]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags
+[5]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags

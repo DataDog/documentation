@@ -126,7 +126,7 @@ val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
 
-<div class="alert alert-info">The OpenFeature provider wraps a Datadog <code>FlagsClient</code> internally. This is an implementation detail—once set up, you interact exclusively through the standard OpenFeature API. One exception: with response signing, fetch again through the <code>FlagsClient</code>. See <a href="#fetch-again-before-expiry">Fetch again before expiry</a>.</div>
+<div class="alert alert-info">The OpenFeature provider wraps a Datadog <code>FlagsClient</code> internally. This is an implementation detail—once set up, you interact exclusively through the standard OpenFeature API. One exception: with response signing, fetch again through the <code>FlagsClient</code>. See <a href="/feature_flags/guide/prevent_response_tampering/#fetch-again-before-expiry">Fetch again before expiry</a>.</div>
 
 <div class="alert alert-warning">The OpenFeature Kotlin SDK uses a single global provider and evaluation context. If you need multiple independent evaluation contexts in the same app (for example, for different users in a multi-user app), see <a href="#direct-flagsclient-integration-advanced">Direct FlagsClient Integration</a>.</div>
 
@@ -478,114 +478,11 @@ The age starts when the client receives the flags. For flags in memory, the clie
 
 When the age reaches `maxStaleAge`, the client stops serving the flags. Its state changes to `FlagsClientState.Error` with a `FlagsMaxStaleAgeException`, and evaluations return default values. A new response changes the state to `FlagsClientState.Ready`. The client applies the limit with a timer and with a check at each flag read.
 
-Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][8].
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][6].
 
 ## Verify flag responses with response signing
 
-{{< callout url="https://www.datadoghq.com/support/" btn_hidden="true" header="Response signing is in Preview" >}}
-Feature Flags response signing is in Preview. It works only with the Datadog staging flag endpoint. Production sites are not supported yet. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your account team.<br><br>The response signing SDK option is experimental. Its name and behavior can change before general availability.
-{{< /callout >}}
-
-Response signing protects flag assignments from response tampering and replay. The SDK verifies that each response comes from Datadog (origin attestation) and answers the current request. The signature uses a profile of RFC 9421 HTTP Message Signatures. For the threat model and trust model, see [Verify Flag Responses with Response Signing][5].
-
-<!-- TODO: set the first SDK release version that includes response signing. -->
-Response signing requires `dd-sdk-android-flags` version `X.Y.Z` or later.
-
-Response signing works only when the SDK targets the Datadog staging site. Initialize the Datadog SDK with `.useSite(DatadogSite.STAGING)`. Then set `experimentalResponseSigning` in the global Flags configuration. The response signing API is experimental and requires opt-in with `@OptIn(ExperimentalFlagsApi::class)`:
-
-{{< code-block lang="kotlin" >}}
-@OptIn(ExperimentalFlagsApi::class)
-fun enableFlags() {
-    val config = FlagsConfiguration.Builder()
-        .experimentalResponseSigning(ResponseSigningMode.REQUIRED)
-        .build()
-
-    Flags.enable(config)
-}
-{{< /code-block >}}
-
-`experimentalResponseSigning(mode)` accepts these modes:
-
-`ResponseSigningMode.OFF` (default)
-: The SDK does not request or verify signatures. Requests and responses are the same as without this option.
-
-`ResponseSigningMode.OBSERVE`
-: The SDK requests a signature and verifies it, but it also accepts responses that fail verification. Use this mode to test signing in your application before you enforce it.
-
-`ResponseSigningMode.REQUIRED`
-: The SDK requests a signature and uses only verified responses. If verification fails, the SDK rejects the response.
-
-One more builder option applies to `REQUIRED` mode only. See [Signature expiry](#signature-expiry).
-
-`expireVerifiedFlags(enabled)`
-: If `true`, the client returns default values immediately when the signature of the last verified response expires. The default is `false`.
-
-On a site other than `DatadogSite.STAGING`:
-
-- `OBSERVE` has no effect. The client logs a warning once and sends unchanged requests, so flags are not verified.
-- `REQUIRED` fails closed. The client logs an error once, sends no assignment request, and fails every fetch with `FlagsResponseSigningException` with the reason `unsupported-site`. The client state is `Error`, and evaluations return default values.
-
-You do not need to configure keys or certificates. The SDK contains the Datadog staging root certificate, and Datadog rotates signing certificates automatically.
-
-Response signing does not support a flag proxy or a custom flag endpoint, such as `useCustomFlagEndpoint`. The SDK must send flag assignment requests to the Datadog staging flag endpoint. In `REQUIRED` mode, the SDK fails closed for a proxy or custom flag endpoint: it sends no flag request, and evaluations return default values. In `OBSERVE` mode, response signing stays off for it. A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a covered header causes verification to fail.
-
-### Confirm that response signing works
-
-1. Use a network inspector, or route your test device through an HTTPS debugging proxy that you trust. The proxy must forward traffic without change. Do not use proxy features that rewrite requests or responses.
-1. Find the flag assignment request.
-1. Confirm that the request includes the `Accept-Signature`, `Content-Digest`, and `x-dd-feature-flags-signing` headers.
-1. Confirm that the response includes the `Signature-Input`, `Signature`, and `x-datadog-feature-flags-signing-chain` headers.
-1. Confirm that the client state is `Ready` and that flag evaluations return assigned values.
-
-The SDK writes response signing warnings and errors to Logcat. To see them, set `Datadog.setVerbosity(Log.WARN)` or a lower level.
-
-### Verification failures
-
-In `REQUIRED` mode, the client rejects a response that fails verification. It does not retry the request without signing.
-
-- The fetch fails with `FlagsResponseSigningException`. Its `reason` property is a `ResponseSigningFailureReason` value, such as `ResponseSigningFailureReason.INVALID_SIGNATURE`. `reason.code` is the [reason code][6], such as `invalid-signature`. A signing failure is not reported as a network error. `FlagsResponseSigningException` and `ResponseSigningFailureReason` are part of the experimental API.
-- The SDK logs `Flag response signing failed (<code>): <what failed>. <fix hint>.` once for each reason code, as an error.
-- If no verified assignments are available for the evaluation context, the client state is `Error` and evaluations return the default value.
-- If a refresh fails, also because of a verification failure, and verified assignments for the same evaluation context are available, the client continues to serve them in the `Stale` state, not the `Error` state.
-- The client keeps verified assignments in memory only. It does not read or write flag data on disk in this mode. After an app restart, or after a change to the evaluation context, evaluations return default values until a new verified response arrives.
-- Verification uses the device clock, raised to at least a floor in the SDK release and a stored high-water mark from earlier verified responses. The SDK rejects a signature if its issue time is more than 30 seconds after that time, or if its expiry time is at or before that time. After verification, the SDK treats the signature as expired if the device clock reads more than 30 seconds earlier than the device time at verification. See [Device clock][7].
-
-In `OBSERVE` mode, the client accepts otherwise valid responses and logs the same message as a warning.
-
-### Signature expiry
-
-Each signature expires at most 5 minutes after Datadog issues it. It can expire sooner. In `REQUIRED` mode, `expireVerifiedFlags` sets what the client does when the signature of the last verified response expires:
-
-- `expireVerifiedFlags(false)` (default): The client continues to serve the last verified flags. Its state changes to `FlagsClientState.Stale`, and the OpenFeature provider emits `PROVIDER_STALE`. The SDK does not fetch again by itself. See [Fetch again before expiry](#fetch-again-before-expiry).
-- `expireVerifiedFlags(true)`: The client stops serving the verified flags at the expiry time. Its state changes to `FlagsClientState.Error`, and evaluations return default values.
-
-In both settings, a new verified response changes the state to `FlagsClientState.Ready`.
-
-{{< code-block lang="kotlin" >}}
-@OptIn(ExperimentalFlagsApi::class)
-val config = FlagsConfiguration.Builder()
-    .experimentalResponseSigning(ResponseSigningMode.REQUIRED)
-    .expireVerifiedFlags(true)
-    .build()
-{{< /code-block >}}
-
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags(true)</code>, or limit the age of stale flags with <code>maxStaleAge</code>. See <a href="#limit-the-age-of-stale-flags">Limit the age of stale flags</a>.</div>
-
-#### Fetch again before expiry
-
-The SDK does not fetch flag assignments again when a signature expires. To get a new verified response, call `setEvaluationContext` on the `FlagsClient` with the current context. Each call starts a new fetch, also when the context does not change:
-
-{{< code-block lang="kotlin" >}}
-flagsClient.setEvaluationContext(evaluationContext)
-{{< /code-block >}}
-
-If you use OpenFeature, `OpenFeatureAPI.setEvaluationContext` with an unchanged context does not start a fetch. To fetch again, call `setEvaluationContext` on the `FlagsClient` that the provider wraps. For the default client, use `FlagsClient.get()`. Pass the Datadog `EvaluationContext` that matches the context that the provider already uses. To change the context, continue to use `OpenFeatureAPI.setEvaluationContext`:
-
-{{< code-block lang="kotlin" >}}
-FlagsClient.get().setEvaluationContext(evaluationContext)
-{{< /code-block >}}
-
-If you set `expireVerifiedFlags` to `true`, fetch again before the signature expires. Leave time for network latency. For example, fetch again every 2 minutes while the application is in use.
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][5].
 
 ## Direct FlagsClient integration (advanced)
 
@@ -842,8 +739,4 @@ class CheckoutFlagsTest {
 
 [5]: /feature_flags/guide/prevent_response_tampering/
 
-[6]: /feature_flags/guide/prevent_response_tampering/#verification-failures
-
-[7]: /feature_flags/guide/prevent_response_tampering/#device-clock
-
-[8]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags
+[6]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags
