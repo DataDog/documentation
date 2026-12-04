@@ -93,3 +93,21 @@ entries:
       - UpdateCSMThreatsAgentPolicy
       - UpdateCSMThreatsAgentRule
     title: Deprecate legacy Workload Protection agent rule read endpoints
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateCSMThreatsAgentPolicy
+      - CreateCSMThreatsAgentRule
+      - DeleteCSMThreatsAgentPolicy
+      - DeleteCSMThreatsAgentRule
+      - DownloadCSMThreatsPolicy
+      - GetCSMThreatsAgentPolicy
+      - GetCSMThreatsAgentRule
+      - GetCloudWorkloadSecurityAgentRule
+      - ListCSMThreatsAgentPolicies
+      - ListCSMThreatsAgentRules
+      - ListCloudWorkloadSecurityAgentRules
+      - UpdateCSMThreatsAgentPolicy
+      - UpdateCSMThreatsAgentRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

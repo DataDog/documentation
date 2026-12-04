@@ -9,3 +9,13 @@ entries:
       - UpdateAzureHostFilters
       - UpdateAzureIntegration
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateAzureIntegration
+      - DeleteAzureIntegration
+      - ListAzureIntegration
+      - UpdateAzureHostFilters
+      - UpdateAzureIntegration
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

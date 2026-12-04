@@ -22,3 +22,26 @@ entries:
       - UpdateAzureScanOptions
       - UpdateGcpScanOptions
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateAwsOnDemandTask
+      - CreateAwsScanOptions
+      - CreateAzureScanOptions
+      - CreateGcpScanOptions
+      - DeleteAwsScanOptions
+      - DeleteAzureScanOptions
+      - DeleteGcpScanOptions
+      - GetAwsOnDemandTask
+      - GetAwsScanOptions
+      - GetAzureScanOptions
+      - GetGcpScanOptions
+      - ListAwsOnDemandTasks
+      - ListAwsScanOptions
+      - ListAzureScanOptions
+      - ListGcpScanOptions
+      - UpdateAwsScanOptions
+      - UpdateAzureScanOptions
+      - UpdateGcpScanOptions
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
