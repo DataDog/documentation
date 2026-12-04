@@ -135,7 +135,7 @@ for host in infra['host_list']:
 [3]: /metrics/
 [4]: /infrastructure/livecontainers/?tab=helm#overview
 [5]: /logs/
-[7]: /api/v1/hosts/#get-the-total-number-of-active-hosts
+[7]: /api/latest/hosts/get-all-hosts-for-your-organization/
 [8]: /extend/guide/query-the-infrastructure-list-via-the-api/
 [10]: https://app.datadoghq.com/infrastructure
 [11]: https://docs.datadoghq.com/account_management/billing/
