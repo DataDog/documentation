@@ -11,12 +11,12 @@ further_reading:
   text: "Kubernetes Log Collection"
 ---
 
-<div class="alert alert-warning">Disabling payloads stops all metric submission from the host, including APM runtime metrics and custom metrics. If this host also sends APM data:
+<div class="alert alert-warning">Disabling payloads stops all metric submission from the host, including APM runtime metrics and custom metrics. If this host also sends APM data, follow the guidance for your APM plan:
 <ul>
-<li><strong>If you purchased APM with Infrastructure Monitoring</strong>: Infrastructure Monitoring is a prerequisite for APM. Do not disable payloads.</li>
-<li><strong>If you purchased APM without Infrastructure Monitoring</strong>: Instead of disabling payloads, set the Agent's <a href="/agent/configuration/infrastructure-modes/#none">infrastructure mode</a> to <code>none</code> (Agent v7.77.0+). APM traces, runtime metrics, and custom metrics continue to be sent.</li>
+<li><strong>APM purchased with Infrastructure Monitoring</strong>: Do not disable payloads. Infrastructure Monitoring is a prerequisite for APM.</li>
+<li><strong>APM purchased without Infrastructure Monitoring</strong>: Instead of disabling payloads, set the Agent's <a href="/agent/configuration/infrastructure-modes/#none">infrastructure mode</a> to <code>none</code> (Agent v7.77.0+). The Agent continues to send APM traces, runtime metrics, and custom metrics.</li>
 </ul>
-If you're not sure which plan you have, do not disable payloads, and contact your account representative or <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>.</div>
+If you are not sure which plan you have, do not disable payloads. Contact your account representative or <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>.</div>
 
 To disable payloads, you must be running Agent v6.4+. This disables metric data submission (including Custom Metrics) so that hosts stop showing up in Datadog. Follow these steps:
 
