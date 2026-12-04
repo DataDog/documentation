@@ -17,7 +17,7 @@ title: Feature Flags del lado del cliente
 ---
 ## Descripción general {#overview}
 
-Configure los Feature Flags de Datadog para sus aplicaciones. Siga las guías específicas de la plataforma a continuación para integrar los Feature Flags en su aplicación y comenzar a recopilar datos de Feature Flags:
+Configure los Feature Flags de Datadog para sus aplicaciones. Siga las guías específicas de la plataforma a continuación para integrar los marcadores en su aplicación y comenzar a recopilar datos de marcadores:
 
 Los Feature Flags de Datadog están basados en el estándar [OpenFeature](https://openfeature.dev/docs/reference/intro/), una especificación de código abierto y neutral respecto al proveedor para las API de Feature Flags. Si es nuevo en los conceptos de OpenFeature como proveedores, contexto de evaluación y hooks, consulte la [documentación de conceptos de OpenFeature](https://openfeature.dev/docs/category/concepts).
 
@@ -34,9 +34,15 @@ Los Feature Flags de Datadog están basados en el estándar [OpenFeature](https:
   {{< image-card href="/feature_flags/client/unity/" src="integrations_logos/rum-unity_large.svg" alt="Unity" >}}
 {{< /card-grid >}}
 
+El SDK de JavaScript, `@datadog/openfeature-browser`, admite [ofuscación de clave de flag][2] para asignaciones precalculadas en la versión `2.1.0` o posterior. No se requiere configuración de proveedor adicional.
+
+## Excluir usuarios o dispositivos individuales {#opt-out-individual-users-or-devices}
+
+La exclusión de la evaluación de flags y la exclusión de Experimentation controlan diferentes comportamientos para un sujeto, como un usuario o dispositivo. Consulte [Exclusión de evaluación de flags y Experimentation][3] para conocer los conceptos compartidos y las consideraciones de soporte del SDK.
+
 ## Opciones de telemetría por plataforma {#telemetry-options-by-platform}
 
-Los proveedores web, móviles y de Unity exponen controles de telemetría similares con nombres de opciones específicos de la plataforma. Cada opción expuesta tiene como valor predeterminado `true`, por lo que los comportamientos enumerados están activados de forma predeterminada; establezca la opción en `false` para optar por no participar.
+Los proveedores web, móviles y de Unity exponen controles de telemetría similares con nombres de opciones específicos de la plataforma. Las siguientes opciones booleanas tienen como valor predeterminado `true`; establezca una opción en `false` para deshabilitar su comportamiento. La asociación de RUM de Flutter OpenFeature requiere un hook explícito.
 
 Las opciones web a continuación se aplican a `DatadogProvider`, el proveedor de navegador recomendado. El `DatadogCoreProvider` avanzado no habilita la telemetría automáticamente. Las aplicaciones que lo utilizan registran explícitamente los hooks de seguimiento y gestionan su ciclo de vida. Consulte [Evaluación basada en reglas del navegador][1].
 
@@ -46,14 +52,14 @@ Las opciones web a continuación se aplican a `DatadogProvider`, el proveedor de
 
 Predeterminado: `true`. Establezca en `false` para deshabilitar.
 
-- **Web** (`@datadog/openfeature-browser`): `enableExposureLogging`
+- **Web** (`@datadog/openfeature-browser`): `trackExposures` (versión 2.3.0 o posterior). Las versiones anteriores usan `enableExposureLogging`, que está en desuso.
 - **Android** (`dd-sdk-android-flags`): `trackExposures`
 - **Dart y Flutter** (`datadog_flags`, `datadog_flags_flutter`): `trackExposures`
 - **iOS** (`DatadogFlags`): `trackExposures`
 - **React Native**: `trackExposures`
 - **Unity**: `trackExposures`
 
-### Enviar telemetría de evaluación agregada {#send-aggregated-evaluation-telemetry}
+### Enviar telemetría agregada de evaluación de flags {#send-aggregated-flag-evaluation-telemetry}
 
 Predeterminado: `true`. Establezca en `false` para deshabilitar.
 
@@ -66,11 +72,11 @@ Predeterminado: `true`. Establezca en `false` para deshabilitar.
 
 ### Adjunte las evaluaciones a RUM {#attach-evaluations-to-rum}
 
-Predeterminado: `true`. Establezca en `false` para deshabilitar.
+Las opciones booleanas tienen como valor predeterminado `true`. Establezca en `false` para deshabilitar. Para Flutter OpenFeature, registre el hook de RUM explícitamente.
 
 - **Web** (`@datadog/openfeature-browser`): `enableRumFeatureFlagTracking`
 - **Android** (`dd-sdk-android-flags`): `rumIntegrationEnabled`
-- **Flutter** (`datadog_flags_flutter`): `rumIntegrationEnabled`
+- **Flutter** (`datadog_flags_flutter`): Registre `DatadogRumHook` con la API de OpenFeature. Omita el hook para deshabilitar la asociación de RUM. El plugin heredado utiliza `rumIntegrationEnabled`. Consulte la [configuración de Dart y Flutter][4].
 - **iOS** (`DatadogFlags`): `rumIntegrationEnabled`
 - **React Native**: `rumIntegrationEnabled`
 - **Unity**: No expuesto
@@ -130,3 +136,6 @@ Para despliegues basados en porcentajes y segmentación determinista, consulte [
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/feature_flags/implementation_patterns/browser_rules_based_evaluation/
+[2]: /es/feature_flags/concepts/flag_key_obfuscation/
+[3]: /es/feature_flags/concepts/opt_out/
+[4]: /es/feature_flags/client/flutter/#flutter-integrated-setup

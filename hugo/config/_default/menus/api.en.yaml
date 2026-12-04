@@ -14471,6 +14471,114 @@ menu:
           - GetCodeCoverageBranchSummary
         unstable: []
         order: 1
+    - name: Code Security
+      url: /api/latest/code-security/
+      identifier: code-security
+      generated: true
+    - name: List the revisions of an IaC custom rule
+      url: /api/latest/code-security/list-the-revisions-of-an-iac-custom-rule/
+      identifier: code-security-list-the-revisions-of-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRuleRevisions
+        unstable:
+          - v2
+        order: 7
+    - name: Publish or unpublish an IaC custom rule
+      url: /api/latest/code-security/publish-or-unpublish-an-iac-custom-rule/
+      identifier: code-security-publish-or-unpublish-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PublishSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 6
+    - name: Update an IaC custom rule
+      url: /api/latest/code-security/update-an-iac-custom-rule/
+      identifier: code-security-update-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 4
+    - name: Get an IaC custom rule
+      url: /api/latest/code-security/get-an-iac-custom-rule/
+      identifier: code-security-get-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an IaC custom rule
+      url: /api/latest/code-security/delete-an-iac-custom-rule/
+      identifier: code-security-delete-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 5
+    - name: Validate an IaC custom rule
+      url: /api/latest/code-security/validate-an-iac-custom-rule/
+      identifier: code-security-validate-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 8
+    - name: Create an IaC custom rule
+      url: /api/latest/code-security/create-an-iac-custom-rule/
+      identifier: code-security-create-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 2
+    - name: List IaC custom rules
+      url: /api/latest/code-security/list-iac-custom-rules/
+      identifier: code-security-list-iac-custom-rules
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRules
+        unstable:
+          - v2
+        order: 1
     - name: Compliance
       url: /api/latest/compliance/
       identifier: compliance
