@@ -617,6 +617,31 @@ Additional Git configuration for physical device testing:
 | `GIT_CLONE_COMMIT_COMMITER_EMAIL`  | `$(GIT_CLONE_COMMIT_COMMITER_EMAIL)`  |
 
 {{% /tab %}}
+{{% tab "Buddy CI" %}}
+
+| Environment variable   | Value                     |
+| ---------------------- | ------------------------- |
+| `BUDDY`                | `$(BUDDY)`                |
+| `BUDDY_PIPELINE_ID`    | `$(BUDDY_PIPELINE_ID)`    |
+| `BUDDY_PIPELINE_NAME`  | `$(BUDDY_PIPELINE_NAME)`  |
+| `BUDDY_EXECUTION_ID`   | `$(BUDDY_EXECUTION_ID)`   |
+| `BUDDY_EXECUTION_URL`  | `$(BUDDY_EXECUTION_URL)`  |
+| `BUDDY_RUN_PR_NO`      | `$(BUDDY_RUN_PR_NO)`      |
+
+Additional Git configuration for physical device testing:
+
+| Environment variable                      | Value                                        |
+| ----------------------------------------- | -------------------------------------------- |
+| `BUDDY_SCM_URL`                           | `$(BUDDY_SCM_URL)`                           |
+| `BUDDY_EXECUTION_BRANCH`                  | `$(BUDDY_EXECUTION_BRANCH)`                  |
+| `BUDDY_EXECUTION_TAG`                     | `$(BUDDY_EXECUTION_TAG)`                     |
+| `BUDDY_EXECUTION_REVISION`                | `$(BUDDY_EXECUTION_REVISION)`                |
+| `BUDDY_EXECUTION_REVISION_MESSAGE`        | `$(BUDDY_EXECUTION_REVISION_MESSAGE)`        |
+| `BUDDY_EXECUTION_REVISION_COMMITTER_NAME` | `$(BUDDY_EXECUTION_REVISION_COMMITTER_NAME)` |
+| `BUDDY_EXECUTION_REVISION_COMMITTER_EMAIL`| `$(BUDDY_EXECUTION_REVISION_COMMITTER_EMAIL)`|
+| `BUDDY_RUN_PR_BASE_BRANCH`                | `$(BUDDY_RUN_PR_BASE_BRANCH)`                |
+
+{{% /tab %}}
 {{% tab "Xcode Cloud" %}}
 
 | Environment variable    | Value                   |
