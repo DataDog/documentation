@@ -16,31 +16,14 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog PHP SDK** in your Dockerfile.
-
-   {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
-RUN curl -LO https://github.com/DataDog/dd-trace-php/releases/latest/download/datadog-setup.php \
-  && php datadog-setup.php --php-bin=all
-{{< /code-block >}}
-
-   When running the `datadog-setup.php` script, you can also enable Application Security and Profiling by using the `--enable-appsec` and `--enable-profiling` flags, respectively.
-
-   If you are using Alpine Linux, you need to install `libgcc_s` prior to running the installer:
-
-   {{< code-block lang="shell" disable_copy="false" >}}
-apk add libgcc
-{{< /code-block >}}
-
-   For more information, see [Tracing PHP applications][1].
-
-2. **Install serverless-init as a sidecar**.
+### Instrumentation
 
    {{% serverless-init-install mode="sidecar" %}}
 
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
+   {{% gcr-install-sidecar-datadog-ci language="php" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
@@ -57,9 +40,28 @@ apk add libgcc
 
    {{< /tabs >}}
 
-3. **Set up logs**.
+### APM Tracing
 
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   Install the Datadog PHP SDK in your Dockerfile:
+
+   {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
+RUN curl -LO https://github.com/DataDog/dd-trace-php/releases/latest/download/datadog-setup.php \
+  && php datadog-setup.php --php-bin=all
+{{< /code-block >}}
+
+   When running the `datadog-setup.php` script, you can also enable Application Security and Profiling by using the `--enable-appsec` and `--enable-profiling` flags, respectively.
+
+   If you are using Alpine Linux, you need to install `libgcc_s` prior to running the installer:
+
+   {{< code-block lang="shell" disable_copy="false" >}}
+apk add libgcc
+{{< /code-block >}}
+
+   For more information, see [Tracing PHP applications][1].
+
+### Logs
+
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. For example:
 
@@ -80,9 +82,10 @@ logInfo('Hello World!');
 
    For more information, see [Correlating PHP Logs and Traces][2].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [install the DogStatsD client][3] and [view code examples][4]. In serverless, only the *distribution* metric type is supported.
 

@@ -16,29 +16,14 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Node.js SDK**.
-
-   1. In your main application, install the `dd-trace` package.
-
-      {{< code-block lang="shell" disable_copy="false" >}}
-npm install dd-trace
-{{< /code-block >}}
-
-   2. Initialize the Node.js tracer with the `NODE_OPTIONS` environment variable:
-   {{< code-block lang="dockerfile" disable_copy="false" >}}
-ENV NODE_OPTIONS="--require dd-trace/init"
-{{< /code-block >}}
-
-   For more information, see [Tracing Node.js applications][1].
-
-2. **Install serverless-init as a sidecar**.
+### Instrumentation
 
    {{% serverless-init-install mode="sidecar" %}}
 
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
+   {{% gcr-install-sidecar-datadog-ci language="nodejs" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
@@ -55,9 +40,24 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 
    {{< /tabs >}}
 
-3. **Set up logs**.
+### APM Tracing
 
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   1. In your main application, install the `dd-trace` package.
+
+      {{< code-block lang="shell" disable_copy="false" >}}
+npm install dd-trace
+{{< /code-block >}}
+
+   2. Initialize the Node.js tracer with the `NODE_OPTIONS` environment variable:
+   {{< code-block lang="dockerfile" disable_copy="false" >}}
+ENV NODE_OPTIONS="--require dd-trace/init"
+{{< /code-block >}}
+
+   For more information, see [Tracing Node.js applications][1].
+
+### Logs
+
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
    {{< code-block lang="javascript" disable_copy="false" >}}
@@ -82,13 +82,14 @@ logger.info('Hello world!');
 
    For more information, see [Correlating Node.js Logs and Traces][2].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [view code examples][3]. In serverless, only the *distribution* metric type is supported.
 
-6. **Enable profiling (preview)**.
+### Profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 

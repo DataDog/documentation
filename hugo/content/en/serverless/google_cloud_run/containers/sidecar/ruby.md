@@ -16,24 +16,14 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Ruby SDK**.
-
-   Add the `datadog` gem to your Gemfile:
-   {{< code-block lang="gemfile" disable_copy="false" >}}
-source 'https://rubygems.org'
-gem 'datadog'
-{{< /code-block >}}
-
-   See [Tracing Ruby applications][1] for additional information on how to configure the SDK and enable auto instrumentation.
-
-2. **Install serverless-init as a sidecar**.
+### Instrumentation
 
    {{% serverless-init-install mode="sidecar" %}}
 
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
+   {{% gcr-install-sidecar-datadog-ci language="ruby" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
@@ -50,9 +40,19 @@ gem 'datadog'
 
    {{< /tabs >}}
 
-3. **Set up logs**.
+### APM Tracing
 
-   In the previous step, you created a shared volume. Additionally, you may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   Add the `datadog` gem to your Gemfile:
+   {{< code-block lang="gemfile" disable_copy="false" >}}
+source 'https://rubygems.org'
+gem 'datadog'
+{{< /code-block >}}
+
+   See [Tracing Ruby applications][1] for additional information on how to configure the SDK and enable auto instrumentation.
+
+### Logs
+
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. Additionally, you may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the environment variable `DD_SOURCE=ruby` in your sidecar container to enable advanced Datadog log parsing.
 
@@ -71,9 +71,10 @@ logger.info "Hello World!"
 
    For more information, see [Correlating Ruby Logs and Traces][2].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [install the DogStatsD client][3] and [view code examples][4]. In serverless, only the *distribution* metric type is supported.
 

@@ -16,7 +16,33 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog .NET SDK** in your Dockerfile.
+### Instrumentation
+
+   {{% serverless-init-install mode="sidecar" %}}
+
+   {{< tabs >}}
+
+   {{% tab "Datadog CLI" %}}
+   {{% gcr-install-sidecar-datadog-ci language="csharp" %}}
+   {{% /tab %}}
+
+   {{% tab "Terraform" %}}
+   {{% gcr-install-sidecar-terraform %}}
+   {{% /tab %}}
+
+   {{% tab "YAML Deploy" %}}
+   {{% gcr-install-sidecar-yaml language="csharp" %}}
+   {{% /tab %}}
+
+   {{% tab "Other" %}}
+   {{% gcr-install-sidecar-other %}}
+   {{% /tab %}}
+
+   {{< /tabs >}}
+
+### APM Tracing
+
+   Install the Datadog .NET SDK in your Dockerfile:
 
    {{< tabs >}}
    {{% tab "Standard Linux (glibc)" %}}
@@ -42,33 +68,9 @@ RUN mkdir -p /dd_tracer/dotnet/ && tar -xzvf /tmp/datadog-dotnet-apm.tar.gz -C /
 
    For more information, see [Tracing .NET applications][2].
 
-2. **Install serverless-init as a sidecar**.
+### Logs
 
-   {{% serverless-init-install mode="sidecar" %}}
-
-   {{< tabs >}}
-
-   {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
-   {{% /tab %}}
-
-   {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
-   {{% /tab %}}
-
-   {{% tab "YAML Deploy" %}}
-   {{% gcr-install-sidecar-yaml language="csharp" %}}
-   {{% /tab %}}
-
-   {{% tab "Other" %}}
-   {{% gcr-install-sidecar-other %}}
-   {{% /tab %}}
-
-   {{< /tabs >}}
-
-3. **Set up logs**.
-
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    In this step, configure your logging library to write logs to that file set in `DD_SERVERLESS_LOG_PATH`. In .NET, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
    {{< code-block lang="csharp" disable_copy="false" >}}
@@ -92,9 +94,10 @@ logger.LogInformation("Hello World!");
 
    For more information, see [Correlating .NET Logs and Traces][3].
 
-4. {{% gcr-service-label %}}
+### GCR Service Label
+{{% gcr-service-label %}}
 
-5. **Send custom metrics**.
+### Custom Metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
 
