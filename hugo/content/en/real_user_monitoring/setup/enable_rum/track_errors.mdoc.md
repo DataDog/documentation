@@ -112,6 +112,3 @@ RUM automatically captures crashes, unhandled exceptions, and other errors. You 
 {% partial file="sdk/track_errors/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Track Network Requests](/real_user_monitoring/setup/enable_rum/track_network_requests/).

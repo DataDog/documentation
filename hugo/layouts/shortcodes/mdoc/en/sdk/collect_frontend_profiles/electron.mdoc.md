@@ -44,6 +44,10 @@ Pages loaded from `file://` are not served with this header by default, so profi
 
 3. Add the `Document-Policy: js-profiling` response header to the responses that serve your renderer pages.
 
+#### Step 4 - Upload your source maps
+
+Renderer profiles contain minified function names and locations. Datadog uses JavaScript source maps to resolve them to your original source code in flame graphs, call hierarchies, and function lists. Upload the source maps of your renderer code with [`datadog-ci`][6], as described in [Upload source maps][5]. Debug ID matching is not supported for Electron, so upload your source maps by service and version. The `--service` and `--release-version` values must match your Browser SDK configuration.
+
 ### Explore profiling
 
 Renderer profiling data appears in the same places as browser profiling data. See [Explore profiling][4] for the Browser SDK.
@@ -52,3 +56,5 @@ Renderer profiling data appears in the same places as browser profiling data. Se
 [2]: /real_user_monitoring/setup/install/?platform=electron
 [3]: https://www.electronjs.org/docs/latest/api/protocol#protocolhandlescheme-handler
 [4]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=browser#explore-profiling
+[5]: /real_user_monitoring/setup/enable_rum/track_errors/?platform=electron#upload-source-maps
+[6]: /real_user_monitoring/guide/upload-javascript-source-maps/

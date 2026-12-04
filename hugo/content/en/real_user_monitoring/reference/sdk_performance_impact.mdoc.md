@@ -39,6 +39,3 @@ SDK performance impact benchmarks are not available for the selected SDK.
 {% /alert %}
 {% /if %}
 
-## Next step
-
-Continue to [Troubleshooting](/real_user_monitoring/reference/troubleshooting/).

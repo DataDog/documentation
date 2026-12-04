@@ -244,10 +244,6 @@ Changes to RUM remote configurations appear in [Datadog Audit Trail][3], where y
 {{% /tab %}}
 {{< /tabs >}}
 
-## Next step
-
-Continue to [Additional Plugins and Integrations](/real_user_monitoring/setup/additional_plugins/).
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

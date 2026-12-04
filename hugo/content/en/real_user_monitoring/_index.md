@@ -218,10 +218,6 @@ Watch [browser recordings][12] of real users interacting with your website and s
 Access triggered logs, errors, and performance information when troubleshooting application issues using [Browser Dev Tools][14].
 
 
-## Next step
-
-Continue to [RUM Terms and Concepts](/real_user_monitoring/rum_terms_and_concepts/).
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}

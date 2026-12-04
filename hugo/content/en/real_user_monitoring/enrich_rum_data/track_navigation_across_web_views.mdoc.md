@@ -157,7 +157,3 @@ From here, you can hover over a session event and click {% ui %}Open View waterf
 See [RUM & Session Replay Billing](/account_management/billing/rum/#how-do-webviews-in-mobile-applications-impact-session-recordings-and-billing) for details on how web views in mobile applications impact session recordings and billing.
 {% /if %}
 
-## Next step
-
-Continue to [Track Frontend-to-Backend Traces](/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/).
-

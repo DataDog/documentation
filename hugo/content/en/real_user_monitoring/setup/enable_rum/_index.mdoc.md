@@ -9,16 +9,15 @@ Select your SDK in the **SDK** filter to see its instructions.
 
 ## Overview
 
-After you [install the Datadog SDK][1], some SDKs need an extra step to enable the RUM module and start sending data.
 
 <!-- Browser -->
 {% if equals($platform, "browser") %}
-RUM is enabled automatically when you initialize the SDK. No further action is needed.
+RUM is enabled automatically when you [initialize the Browser SDK][1].
 {% /if %}
 
 <!-- Android -->
 {% if equals($platform, "android") %}
-To enable the Android SDK to start sending data:
+After you [initialize the Android SDK][1], call `Rum.enable` to enable the RUM module and start sending data:
 
 {% tabs %}
 {% tab label="Kotlin" %}
@@ -53,8 +52,7 @@ Rum.enable(rumConfig);
 {% if equals($platform, "ios") %}
 ### Enable RUM on iOS
 
-Configure and start RUM. Do this once, as early as possible, specifically in your `AppDelegate`:
-
+After you [initialize the iOS SDK][1], call `RUM.enable` to enable the RUM module and start sending data. Call it once, as early as possible, in your `AppDelegate`:
 {% tabs %}
 {% tab label="Swift" %}
 
@@ -134,16 +132,18 @@ For the other differences on macOS, see [macOS support][2].
 
 <!-- Flutter -->
 {% if equals($platform, "flutter") %}
-RUM is enabled automatically when you initialize the SDK. No further action is needed.
+RUM is enabled automatically when you [initialize the Flutter SDK][1].
 {% /if %}
 
 <!-- React Native -->
 {% if equals($platform, "react_native") %}
-RUM is enabled automatically when you initialize the SDK. No further action is needed.
+RUM is enabled automatically when you [initialize the React Native SDK][1].
 {% /if %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
+
+After you [initialize the Kotlin Multiplatform SDK][1], call `Rum.enable` from a common source set to enable the RUM module and start sending data. Add platform-specific configuration in your iOS and Android source sets:
 
 ```kotlin
 // in a common source set
@@ -209,7 +209,7 @@ internal actual fun rumPlatformSetup(rumConfigurationBuilder: RumConfiguration.B
 
 ## Configure what RUM collects
 
-After you enable RUM, the SDK collects some data automatically. Some features need an extra step to turn on, and others are optional.
+The SDK collects some data automatically. Some features need an extra step to turn on, and others are optional.
 
 {% whatsnext desc="Use the following pages to review the defaults and configure what the SDK collects" %}
 {% nextlink href="/real_user_monitoring/setup/enable_rum/manage_sessions/" %}Manage Sessions: Configure the session sample rate and retrieve session IDs.{% /nextlink %}
@@ -227,10 +227,10 @@ After you enable RUM, the SDK collects some data automatically. Some features ne
 
 ## Start monitoring
 
-{% if equals($platform, "browser") %}
+{% if includes($platform, ["browser", "flutter", "react_native", "kotlin_multiplatform", "cpp", "electron", "roku", "unity", "maui"]) %}
 Your application appears as pending on the Applications page until Datadog starts receiving data.
 
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
+Run your application, then open the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see its sessions.
 {% /if %}
 {% if equals($platform, "android") %}
 Your application appears as pending on the Applications page until Datadog starts receiving data.
@@ -238,9 +238,9 @@ Your application appears as pending on the Applications page until Datadog start
 Visualize the [data collected](/real_user_monitoring/setup/data_collected/?platform=android) in [dashboards](/real_user_monitoring/administer_and_extend_rum/dashboards/) or create a search query in the [RUM Explorer](https://app.datadoghq.com/rum/list).
 {% /if %}
 {% if equals($platform, "ios") %}
-After completing setup, verify that the iOS SDK is correctly sending data to Datadog.
+Verify that the iOS SDK is sending data to Datadog.
 
-#### Check the Xcode console
+### Check the Xcode console
 
 Enable verbose SDK logging to confirm data is being sent. Add the following in the `DEBUG` build configuration only:
 
@@ -257,60 +257,16 @@ After running your app, look for output similar to the following in the Xcode de
 
 **Note**: Remove `Datadog.verbosityLevel` before building for Release.
 
-#### View your data in Datadog
+### View your data in Datadog
 
 After running your app, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application. You should see session data within a few minutes.
 
 To view crash reports and iOS errors, navigate to [Error Tracking](/error_tracking/). For more details on crash analysis with symbolicated stack traces, see [iOS Crash Reporting and Error Tracking](/error_tracking/frontend/mobile/ios).
 {% /if %}
-{% if equals($platform, "kotlin_multiplatform") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
 
-After running your app, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "maui") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
+### Configure retention filters
 
-After running your app, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "flutter") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "react_native") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "cpp") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-
-<!-- Electron -->
-{% if equals($platform, "electron") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "roku") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-{% if equals($platform, "unity") %}
-Your application appears as pending on the Applications page until Datadog starts receiving data.
-
-After initializing the SDK, navigate to the [RUM Explorer](/real_user_monitoring/investigate_problems/explore_retained_data/) to see sessions from your application.
-{% /if %}
-
-Then, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/) to control which sessions RUM without Limits retains.
-
-## Next step
-
-Continue to [Manage Sessions](/real_user_monitoring/setup/enable_rum/manage_sessions/).
+To control which sessions RUM without Limits retains, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/).
 
 [1]: /real_user_monitoring/setup/install/
 [2]: /real_user_monitoring/setup/install/?platform=ios#macos-support

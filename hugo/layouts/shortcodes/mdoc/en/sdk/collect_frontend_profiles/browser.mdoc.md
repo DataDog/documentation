@@ -11,7 +11,7 @@ To get started, enable browser profiling in your RUM SDK configuration. After en
 #### Step 1 - Set up RUM
 
 {% alert %}
-Browser SDK version 6.12 or later is required.
+Browser SDK version 7.17 or later is *recommended* (version 6.12 or later is required).
 {% /alert %}
 
 To start collecting data, set up [RUM Browser Monitoring][2].
@@ -104,6 +104,28 @@ A script is eligible for attribution in the JS Self-Profiling API only when both
 
 {% /collapse-content %}
 
+#### Step 3 - Upload your source maps
+
+Profiles collected from production code contain minified function names, file paths, and line and column numbers. Datadog uses JavaScript source maps to resolve them to your original source code in flame graphs, call hierarchies, and function lists.
+
+Upload your source maps with [`datadog-ci`][11] or a [Datadog build plugin][12] as part of your build or CI pipeline. Without uploaded source maps, profiles show the minified function names and locations.
+
+Datadog recommends matching source maps with Debug IDs. A Debug ID associates a JavaScript bundle with its source map without relying on the bundle URL, service, or version. Browser SDK version 7.16.0 or later sends Debug IDs with profiles. This minimum is later than the one for unminifying error stack traces, which is described in [Upload JavaScript source maps][11].
+
+To match source maps with Debug IDs, run the following commands after your build. This requires `@datadog/datadog-ci` version 5.24.0 or later:
+
+```shell
+# Inject Debug IDs into your bundles and source maps after the build
+datadog-ci sourcemaps inject /path/to/dist
+
+# Upload the source maps and the corresponding JavaScript bundles
+datadog-ci sourcemaps upload /path/to/dist --debug-id
+```
+
+Do not pass `--service`, `--release-version`, or `--minified-path-prefix` with `--debug-id`.
+
+If you use an earlier Browser SDK version, upload your source maps by service and version instead. The `--service` and `--release-version` values must match the `service` and `version` set in your RUM SDK initialization. For both methods, and for the build plugin options, see [Upload JavaScript source maps][11].
+
 ### Explore profiling
 
 #### Within the Sessions Explorer
@@ -167,3 +189,5 @@ The **Optimization page** surfaces profiling data in several contexts:
 [8]: /mcp_server/tools/#profiling
 [9]: /mcp_server/setup/#toolsets
 [10]: https://app.datadoghq.com/rum/profiling
+[11]: /real_user_monitoring/guide/upload-javascript-source-maps/
+[12]: /real_user_monitoring/setup/additional_plugins/?platform=browser#source-maps

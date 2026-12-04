@@ -72,6 +72,8 @@ further_reading:
   text: 'Data Collected'
 ---
 
+Select your SDK in the **SDK** filter to see its instructions.
+
 {{< include-markdown "client_sdks/setup" >}}
 
 ## Next step

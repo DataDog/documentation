@@ -90,6 +90,3 @@ To control which sessions Datadog retains server-side, use [retention filters](/
 {% partial file="sdk/modify_or_drop_rum_events/unavailable.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Track Navigation Across Web Views](/real_user_monitoring/enrich_rum_data/track_navigation_across_web_views/).

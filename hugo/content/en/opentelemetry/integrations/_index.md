@@ -14,6 +14,8 @@ OpenTelemetry (OTel) integrations are components that enable the collection of o
 
 For a comprehensive list of all OpenTelemetry integrations, see the [OpenTelemetry Registry][1]. This registry provides information on receivers, exporters, and other components in the OpenTelemetry ecosystem.
 
+Datadog-supported OpenTelemetry integrations are built on OpenTelemetry Collector receivers, and their metrics populate out-of-the-box dashboards. When Datadog receives metrics from a receiver configured as its integration page describes, the integration's dashboards load automatically. You don't need to install them.
+
 ## Metric pricing
 
 Datadog collects metrics from supported OpenTelemetry receivers at no extra cost. These no-cost metrics are:
@@ -41,6 +43,7 @@ Monitor the health and performance of your OpenTelemetry Collector:
 
 - [Collector Health Metrics][4] - Track the performance of your OpenTelemetry Collector
 - [Datadog Extension][17] - View Collector configuration and build information in Datadog Infrastructure Monitoring
+- [OpAMP Extension][25] - View Collector configuration and health in Fleet Automation, as an alternative to the Datadog Extension
 
 ### Containers and hosts
 
@@ -110,3 +113,4 @@ To request a new integration or share feedback about an existing one, fill out t
 [22]: /opentelemetry/integrations/mongodb_metrics/
 [23]: /opentelemetry/integrations/redis_metrics/
 [24]: /opentelemetry/integrations/rabbitmq_metrics/
+[25]: /opentelemetry/integrations/opamp_extension/

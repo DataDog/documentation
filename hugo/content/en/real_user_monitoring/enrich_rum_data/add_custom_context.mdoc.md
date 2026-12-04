@@ -97,6 +97,3 @@ To add user and account information, see [Track Users and Accounts](/real_user_m
 {% partial file="sdk/add_custom_context/unity.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Track Users and Accounts](/real_user_monitoring/enrich_rum_data/track_user_ids/).

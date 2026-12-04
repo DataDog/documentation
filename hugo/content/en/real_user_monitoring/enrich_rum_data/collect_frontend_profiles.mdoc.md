@@ -49,3 +49,4 @@ Select your SDK for platform-specific instructions on collecting frontend profil
 {% if equals($platform, "ios") %}
 {% partial file="sdk/collect_frontend_profiles/ios.mdoc.md" /%}
 {% /if %}
+

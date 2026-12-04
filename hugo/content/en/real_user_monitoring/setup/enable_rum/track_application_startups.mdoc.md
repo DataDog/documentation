@@ -84,6 +84,3 @@ RUM measures how fast your mobile app becomes usable after launch. Time to initi
 {% partial file="sdk/track_app_startups/unavailable.mdoc.md" /%}
 {% /if %}
 
-## Next step
-
-Continue to [Track UI Latency](/real_user_monitoring/setup/enable_rum/track_ui_latency/).

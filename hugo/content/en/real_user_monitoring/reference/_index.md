@@ -9,7 +9,7 @@ further_reading:
 
 ## Overview
 
-This section contains reference documentation for Real User Monitoring, including links to external API references, SDK performance impact data, and troubleshooting guidance.
+This section contains reference documentation for Real User Monitoring, including links to external API references, SDK performance impact data, and troubleshooting guidance. For use cases, best practices, and step-by-step tutorials, see the [RUM guides][1].
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/real_user_monitoring/reference/external_resources/" >}}
@@ -29,10 +29,6 @@ This section contains reference documentation for Real User Monitoring, includin
     Learn how RUM handles sensitive data and the options for controlling what the SDK collects.
     {{< /nextlink >}}
 {{< /whatsnext >}}
-
-## Next step
-
-For use cases, best practices, and step-by-step tutorials, see the [RUM guides][1].
 
 ## Further reading
 

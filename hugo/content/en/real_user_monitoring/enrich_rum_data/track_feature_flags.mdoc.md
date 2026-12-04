@@ -207,6 +207,3 @@ You can compare important metrics to you and your teams by grouping your query b
 
 {% img src="real_user_monitoring/feature_flag_tracking/feature-flag-rum-explorer.png" alt="Feature Flag list search bar and filtering" style="width:90%;" /%}
 
-## Next step
-
-Continue to [Define View Owners](/real_user_monitoring/enrich_rum_data/define_view_owners/).
