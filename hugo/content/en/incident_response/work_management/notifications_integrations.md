@@ -96,7 +96,7 @@ To automatically trigger a page, configure automated paging rules in your projec
 1. (Optional) Toggle on the ability to automatically assign the work item to the on-call user when a page is triggered.
 
 ## Third party tickets
-Integration templates define where Work Management creates third-party tickets, such as Jira issues, ServiceNow incidents, and Linear issues, and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Existing project-level Jira, ServiceNow, and Linear settings are converted automatically into an integration template, which becomes the project's default template. Projects that had automatic ticket creation turned on also get an automation rule that routes to it.
+Integration templates define where Work Management creates third-party tickets, such as Jira issues, ServiceNow incidents, and Linear issues, and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Existing project-level Jira, ServiceNow, and Linear settings are converted automatically into an integration template, which becomes the project's default template. Projects that had automatic ticket creation turned on also get an automation rule that routes to the converted template.
 
 To create an integration template:
 1. Navigate to [**Work Management > Settings**][1] and select **Integration Templates**.
@@ -118,7 +118,7 @@ To create an integration template:
 1. Click **Save**.
 
 **Notes**:
-- You can create one Jira template for each Jira project and issue type.
+- You can create only one Jira template for each combination of Jira project and issue type.
 - Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with Jira.
 - Two-way syncing requires [webhook support][2].
 - Issue creation is available for Jira Cloud and Data Center. Field syncing is only available for Jira Cloud.
@@ -138,7 +138,7 @@ To create an integration template:
 1. Select ServiceNow state values that Work Management status values should map to.
 1. Click **Save**.
 
-**Note**: You can create one ServiceNow template for each instance and assignment group. Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with ServiceNow.
+**Note**: You can create only one ServiceNow template for each combination of instance and assignment group. Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with ServiceNow.
 {{% /collapse-content %}}
 
 {{% collapse-content title="Linear Configuration" level="h3" expanded=false id="linear" %}}
@@ -155,7 +155,7 @@ To create an integration template:
 1. Click **Save**.
 
 **Notes**:
-- You can create one Linear template for each Linear team.
+- You can create only one Linear template for each Linear team.
 - Only work items using the core statuses of "Open", "In Progress", and "Closed" can sync with Linear.
 - Two-way syncing requires [webhook support][6].
 {{% /collapse-content %}}
@@ -165,12 +165,12 @@ To create an integration template:
 To create third-party tickets automatically, add an [automation rule][10] that routes matching work items to an integration template:
 1. Navigate to [**Work Management > Settings**][1] and select the project you want to create tickets from.
 1. Select **Automation Rules** and click **Create rule**.
-1. Select the **Work Item Creation** trigger. Routing rules run only when a work item is created.
+1. Select a trigger, such as **Work Item Creation**.
 1. (Optional) Enter a query to scope the rule to specific work items. To route **all work items**, leave the query blank.
 1. Select **Route to Jira**, **Route to ServiceNow**, or **Route to Linear**, and choose the integration template to use.
 1. Name and enable your rule, then save it.
 
-{{< img src="incident_response/work_management/notifications_integrations/automation_template_config.png" alt="Diagram showing how an integration template and a project automation rule create a third-party ticket automatically, and how tickets are created or linked manually from a work item" style="width:100%;" >}}
+{{< img src="incident_response/work_management/notifications_integrations/automation_template_config.png" alt="Diagram showing how an integration template and a project automation rule create a third-party ticket automatically, and how tickets are created or linked manually from a work item." style="width:100%;" >}}
 
 **Note**: If more than one enabled routing rule for the same integration matches a work item, the oldest rule runs and the others are skipped.
 
@@ -178,7 +178,7 @@ To create third-party tickets automatically, add an [automation rule][10] that r
 
 Each project can pin a default template for Jira, ServiceNow, and Linear. The default template is the suggested template in a few flows only, such as when you manually create a ticket from a work item, or when another Datadog product creates a ticket without choosing a template. You can still choose a different template when you create a ticket.
 
-The default template does not create tickets automatically. To create tickets automatically, use an [automation rule](#create-tickets-automatically).
+The default template does not create tickets automatically. To create tickets automatically, use an automation rule, as described in the [Create tickets automatically](#create-tickets-automatically) section.
 
 To set a default template:
 1. Navigate to [**Work Management > Settings**][1] and select a project.

@@ -45,7 +45,7 @@ Add the following to your configuration:
         1. Adding comments
         1. Closing a resolved work item
     1. **Assign agent** - Assign the work item to an agent, such as a [custom agent][3] or [Bits Code][4].
-    1. **Route to Jira**, **Route to ServiceNow**, or **Route to Linear** - Create a third-party ticket from an integration template. For details, see [Third party tickets][5].
+    1. **Route to Jira**, **Route to ServiceNow**, or **Route to Linear** - Create a third-party ticket from an integration template. For details, see the [Third party tickets][5] section of the Notifications and Integrations page.
 1. **Enable and name your rule** - Set a descriptive name for the rule and choose to enable or disable it.
 
 
