@@ -145,13 +145,13 @@ After an investigation updates a signal, Datadog evaluates your notification rul
 To get notified when an investigation finds an attack:
 
 1. On the [Notification Rules][15] page, click {{< ui >}}New Notification Rule{{< /ui >}}.
-1. Enter a **Name** for the notification rule.
-1. Select **Signal** as the source type.
+1. Enter a {{< ui >}}Name{{< /ui >}} for the notification rule.
+1. Select {{< ui >}}Signal{{< /ui >}} as the source type.
 1. Select all severity levels. After the investigation, the signal severity is the investigation severity.
    - To get notified only about the most severe attacks, select the `high` and `critical` severity levels instead of all levels.
 1. In the query, enter `ai_guard_rule:true @workflow.ai_guard.verdict:attack`.
    - To exclude low-confidence results, add `@workflow.ai_guard.confidence:(medium OR high)`.
-1. Under **Destination**, add the recipients.
+1. Under {{< ui >}}Destination{{< /ui >}}, add the recipients.
 1. Click {{< ui >}}Save{{< /ui >}}.
 
 For more information, see [Notification Rules][16].
@@ -177,14 +177,14 @@ When an investigation fails, the investigation section of the signal side panel 
 
 #### Spans restricted by Data Access Control
 
-The investigation reads spans as the **AI Guard** user of your organization. If you use [Data Access Control][18], AI Guard can't read spans in a Restricted Dataset unless you grant it access. The investigation then fails with the reason `No spans for this signal are visible to the investigation. They may be restricted by data access controls.`
+The investigation reads spans as the AI Guard user of your organization. If you use [Data Access Control][18], AI Guard can't read spans in a Restricted Dataset unless you grant it access. The investigation then fails with the reason `No spans for this signal are visible to the investigation. They may be restricted by data access controls.`
 
 To grant AI Guard access to a Restricted Dataset:
 
 1. Log in as a user with the Datadog Admin role, or with a role that has the `user_access_manage` permission.
 1. In Organization Settings, go to [Access Control][19].
 1. In the {{< ui >}}Restricted Datasets{{< /ui >}} section, open the Restricted Dataset that contains the APM traces of your AI application.
-1. Under {{< ui >}}Designate Users with Access{{< /ui >}}, add **AI Guard**. AI Guard is listed under {{< ui >}}Agents and Automated Processes{{< /ui >}}. If it isn't listed, type `AI Guard` in the selector to search for it.
+1. Under {{< ui >}}Designate Users with Access{{< /ui >}}, add AI Guard. AI Guard is listed under {{< ui >}}Agents and Automated Processes{{< /ui >}}. If it isn't listed, type `AI Guard` in the selector to search for it.
 1. Save the policy.
 1. Repeat for each Restricted Dataset that contains the APM traces of your AI applications.
 
@@ -198,7 +198,7 @@ The change applies to signals created after you save the policy. Signals that al
 
 ### Data access
 
-Investigations run as the **AI Guard** managed user of your organization. Its permissions include:
+Investigations run as the AI Guard user of your organization. Its permissions include:
 
 - `apm_read`, to read the spans of the conversation
 - `security_monitoring_signals_read` and `security_monitoring_signals_write`, to read the signal and write the investigation result
@@ -272,7 +272,7 @@ To create AI Guard detection rules:
 
 For more comprehensive detection rule capabilities, see [detection rules][3].
 
-**Note**: Signals created by custom detection rules are not investigated by [dynamic signals](#dynamic-signals).
+**Note**: Datadog doesn't investigate signals created by custom detection rules. See the [Dynamic signals](#dynamic-signals) section.
 
 ## Investigate signals
 
