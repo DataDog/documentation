@@ -125,9 +125,9 @@ Turn them on with the DDOT SDK environment variables above, plus, for example:
 # Continuous Profiler
 export DD_PROFILING_ENABLED=true
 
-# SQL query-level Database Monitoring: full (recommended) passes the trace context to the database,
-# service passes only the service name, disabled turns propagation off
-export DD_DBM_PROPAGATION_MODE=full
+# SQL query-level Database Monitoring: service passes the service name to the database,
+# full also passes the trace context, disabled turns propagation off
+export DD_DBM_PROPAGATION_MODE=service
 
 # Data Streams Monitoring
 export DD_DATA_STREAMS_ENABLED=true
