@@ -20,7 +20,7 @@ AMD GPU metrics use the same names as NVIDIA GPU metrics wherever the two have t
 
 | Component | Minimum version |
 |---|---|
-| Datadog Agent | 7.86.0 (7.87.0 for all the metrics on this page) |
+| Datadog Agent | 7.86.0 |
 | [Datadog Operator][1] (Kubernetes) | 1.33.0, for `features.gpu.vendor` |
 | [Datadog Helm chart][5] (Kubernetes) | 3.280.0, for `datadog.gpuMonitoring.vendor` |
 | GPU | AMD Instinct and Radeon GPUs, and other GPUs the `amdgpu` driver supports. See [Driver and kernel support](#driver-and-kernel-support) for the metrics that need an Instinct GPU. |
