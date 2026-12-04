@@ -96,13 +96,18 @@ To automatically trigger a page, configure automated paging rules in your projec
 1. (Optional) Toggle on the ability to automatically assign the work item to the on-call user when a page is triggered.
 
 ## Third party tickets
-In Project Settings, you can manage membership, configure the auto-closing of work items, and set up third-party integrations like Jira and ServiceNow.
+Integration templates define where Work Management creates third-party tickets, such as Jira issues, ServiceNow incidents, and Linear issues, and how those tickets sync with work items. Templates are shared across projects, so you can create a template once and use it in any project. Existing project-level Jira, ServiceNow, and Linear settings are converted automatically into an integration template, which becomes the project's default template. Projects that had automatic ticket creation turned on also get an automation rule that routes to the converted template.
+
+To create an integration template:
+1. Navigate to [**Work Management > Settings**][1] and select **Integration Templates**.
+1. Select the **Jira**, **Linear**, or **ServiceNow** tab.
+1. Click **Create Integration Template**.
+1. Configure the template for your integration, as described below.
 
 {{% collapse-content title="Jira Configuration" level="h3" expanded=false id="jira" %}}
 1. Ensure the Jira integration is configured.
-1. In Work Management project settings, enable **Jira** for manual Jira issue creation from the project.
-1. Select a Jira account, a project to create issues in, and the desired issue type (such as story, epic, bug, or task).
-1. You can opt into the automatic creation of a Jira issue for each work item created in the project.
+1. Select a Jira account, a Jira project to create issues in, and the desired issue type (such as story, epic, bug, or task).
+1. To keep the Jira issue in sync with the work item, toggle on **Enable synchronization**.
 1. For the following attributes—work item title, description, assignee, comments, status, and priority—select one of the options below:
   | Option                              | Description                                                                                                                                   |
   |-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -110,10 +115,10 @@ In Project Settings, you can manage membership, configure the auto-closing of wo
   | Two-way sync (bi-directional)       | Changes in Work Management are reflected in Jira, and vice versa                                                                              |
   | Don't sync                          | The field does not sync to Jira.                                                                                                              |
 1. For work item status and priority, select which values they map to on the Jira side.
-1. Save changes.
+1. Click **Save**.
 
 **Notes**:
-- A work item can only be synced with one external resource at a time, per project. To enable Jira syncing, ServiceNow automatic creation and syncing must be disabled.
+- You can create only one Jira template for each combination of Jira project and issue type.
 - Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with Jira.
 - Two-way syncing requires [webhook support][2].
 - Issue creation is available for Jira Cloud and Data Center. Field syncing is only available for Jira Cloud.
@@ -121,9 +126,8 @@ In Project Settings, you can manage membership, configure the auto-closing of wo
 
 {{% collapse-content title="ServiceNow Configuration" level="h3" expanded=false id="servicenow" %}}
 1. Configure the ServiceNow integration by following the [ITOM and ITSM setup instructions][3].
-1. In Work Management project settings, enable ServiceNow for manual ServiceNow incident creation from the project.
 1. Select a ServiceNow instance and assignment group.
-1. You can opt into the automatic creation of a ServiceNow incident for each work item created in the project.
+1. To keep the ServiceNow incident in sync with the work item, toggle on **Enable synchronization**.
 1. For the following attributes—status, comments—select one of the options below:
   | Option     | Description    |
   | ---  | ----------- |
@@ -132,16 +136,15 @@ In Project Settings, you can manage membership, configure the auto-closing of wo
   |Two-way sync (bi-directional)|Changes in Work Management are reflected in ServiceNow, and vice versa.|
   |Don't sync|The field does not sync to ServiceNow.|
 1. Select ServiceNow state values that Work Management status values should map to.
-1. Save changes.
+1. Click **Save**.
 
-**Note**: A work item can only be synced with one external resource at a time, per project. To enable ServiceNow syncing, Jira automatic creation and syncing must be disabled. Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with ServiceNow.
+**Note**: You can create only one ServiceNow template for each combination of instance and assignment group. Only work items using the core statuses of "Open", "In Progress" and "Closed" can sync with ServiceNow.
 {{% /collapse-content %}}
 
 {{% collapse-content title="Linear Configuration" level="h3" expanded=false id="linear" %}}
 1. Ensure the [Linear integration][5] is configured.
-1. In Work Management project settings, enable **Linear** for manual Linear issue creation from the project.
-1. Select a Linear workspace and team to create issues in.
-1. You can opt into the automatic creation of a Linear issue for each work item created in the project.
+1. Select a Linear account and team to create issues in.
+1. To keep the Linear issue in sync with the work item, toggle on **Enable synchronization**.
 1. For the following attributes—work item title, description, assignee, comments, status, and priority—select one of the options below:
   | Option                                  | Description                                                                                                                                    |
   |-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -149,12 +152,38 @@ In Project Settings, you can manage membership, configure the auto-closing of wo
   | Two-way sync (bi-directional)           | Changes in Work Management are reflected in Linear, and vice versa.                                                                            |
   | Don't sync                              | The field does not sync to Linear.                                                                                                             |
 1. For work item status, select which states they map to on the Linear side.
-1. Save changes.
+1. Click **Save**.
 
 **Notes**:
+- You can create only one Linear template for each Linear team.
 - Only work items using the core statuses of "Open", "In Progress", and "Closed" can sync with Linear.
 - Two-way syncing requires [webhook support][6].
 {{% /collapse-content %}}
+
+### Create tickets automatically
+
+To create third-party tickets automatically, add an [automation rule][10] that routes matching work items to an integration template:
+1. Navigate to [**Work Management > Settings**][1] and select the project you want to create tickets from.
+1. Select **Automation Rules** and click **Create rule**.
+1. Select a trigger, such as **Work Item Creation**.
+1. (Optional) Enter a query to scope the rule to specific work items. To route **all work items**, leave the query blank.
+1. Select **Route to Jira**, **Route to ServiceNow**, or **Route to Linear**, and choose the integration template to use.
+1. Name and enable your rule, then save it.
+
+{{< img src="incident_response/work_management/notifications_integrations/automation_template_config.png" alt="Diagram showing how an integration template and a project automation rule create a third-party ticket automatically, and how tickets are created or linked manually from a work item." style="width:100%;" >}}
+
+**Note**: If more than one enabled routing rule for the same integration matches a work item, the oldest rule runs and the others are skipped.
+
+### Default template
+
+Each project can pin a default template for Jira, ServiceNow, and Linear. The default template is the suggested template in a few flows only, such as when you manually create a ticket from a work item, or when another Datadog product creates a ticket without choosing a template. You can still choose a different template when you create a ticket.
+
+The default template does not create tickets automatically. To create tickets automatically, use an automation rule, as described in the [Create tickets automatically](#create-tickets-automatically) section.
+
+To set a default template:
+1. Navigate to [**Work Management > Settings**][1] and select a project.
+1. Under **Integrations**, select **Jira**, **ServiceNow**, or **Linear**.
+1. Under **Default template**, select a template.
 
 ## Incident auto-escalation
 
@@ -199,3 +228,4 @@ Slack thread mirroring is enabled by default for all Work Management projects. T
 [7]: /incident_response/work_management/create_work_item#automatic-work-item-creation
 [8]: /incident_response/work_management/notifications_integrations#notifications
 [9]: /integrations/slack/?tab=datadogforslack
+[10]: /incident_response/work_management/automation_rules/
