@@ -117,7 +117,7 @@ const initCodeTabs = () => {
             codeTabsList.forEach((codeTabsElement) => {
                 const navTabsElement = codeTabsElement.querySelector('.nav-tabs');
                 const tabContent = codeTabsElement.querySelector('.tab-content');
-                const tabPaneNodeList = tabContent.querySelectorAll('tab-pane');
+                const tabPaneNodeList = tabContent.querySelectorAll('.tab-pane');
 
                 // Create a map to track unique tab titles
                 const uniqueTabs = new Map();
@@ -152,10 +152,10 @@ const initCodeTabs = () => {
 
         if (activeLang) {
             codeTabsList.forEach((codeTabsElement) => {
-                const tabsList = codeTabsElement.querySelectorAll(':scope > .nav-tabs > li');
-                const tabPanesList = codeTabsElement.querySelectorAll(':scope > .tab-content > .tab-pane');
-                const activeLangTab = codeTabsElement.querySelector(`:scope > .nav-tabs a[data-lang="${activeLang}"]`);
-                const activePane = codeTabsElement.querySelector(`:scope > .tab-content > .tab-pane[data-lang="${activeLang}"]`);
+                const tabsList = codeTabsElement.querySelectorAll('.nav-tabs li');
+                const tabPanesList = codeTabsElement.querySelectorAll('.tab-pane');
+                const activeLangTab = codeTabsElement.querySelector(`a[data-lang="${activeLang}"]`);
+                const activePane = codeTabsElement.querySelector(`.tab-pane[data-lang="${activeLang}"]`);
 
                 if (activeLangTab && activePane) {
                     // Hide all tab content and remove 'active' class from all tab elements.
@@ -178,7 +178,7 @@ const initCodeTabs = () => {
                 if (!currentActiveTab) {
                     const firstTab = tabsList.item(0);
                     const firstTabActiveLang = firstTab.querySelector('a').dataset.lang;
-                    const firstTabPane = codeTabsElement.querySelector(`:scope > .tab-content > .tab-pane[data-lang="${firstTabActiveLang}"]`);
+                    const firstTabPane = codeTabsElement.querySelector(`.tab-pane[data-lang="${firstTabActiveLang}"]`);
                     firstTab.classList.add('active');
                     firstTabPane.classList.add('active', 'show');
                 }
@@ -233,7 +233,7 @@ const initCodeTabs = () => {
     const addEventListeners = () => {
         if (codeTabsList.length > 0) {
             codeTabsList.forEach((codeTabsElement) => {
-                let allTabLinksNodeList = codeTabsElement.querySelectorAll(':scope > .nav-tabs a');
+                let allTabLinksNodeList = codeTabsElement.querySelectorAll('.nav-tabs li a');
                 allTabLinksNodeList.forEach((link) => {
                     link.addEventListener('click', (e) => {
                         e.preventDefault();
