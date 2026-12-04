@@ -126,6 +126,12 @@ If you enabled [disk buffering][24] for destinations and see a Worker pod stuck 
 
 Datadog recommends keeping the Worker StatefulSet's default `podManagementPolicy: Parallel` setting even when you see this error. Switching to `OrderedReady` reduces how often the error appears but it blocks the StatefulSet from scaling up while terminating replicas finish their graceful shutdown. This slows your pipeline's response to a burst of events.
 
+### Disk buffer writer has encountered an unrecoverable error
+
+If the Worker logs `Disk buffer writer has encountered an unrecoverable error` and the pod eventually enters `CrashLoopBackOff`, the volume storing the [disk buffer][24] ran out of space. When the volume is full, partial writes corrupt the buffer, and the Worker repeatedly tries to recover. Recovery requires manually deleting the PVC.
+
+To prevent the volume from running out of space, make it at least 20% larger than the buffer size and set up a monitor on the volume's free space. See [Configure Durable Disk Buffers on Kubernetes][33] for more information.
+
 ### Certificate verify failed
 
 If you see an error with `certificate verify failed` and `self-signed certificate in certificate chain`, see [TLS certificates][16]. Observability Pipelines does not accept self-signed certificates because they are not secure.
@@ -313,3 +319,4 @@ If your log timestamps are in string format and your Databricks table has a time
 [30]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
 [31]: /observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
 [32]: /getting_started/site/
+[33]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/
