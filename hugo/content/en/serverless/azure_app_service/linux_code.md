@@ -43,7 +43,7 @@ Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `da
 
 **Single Step Instrumentation (Preview)**: `--apm-enabled` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the SDK yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 
-The `aas instrument` command needs to run only once, and its configuration persists across deployments. To stop automatic tracing or manage the Datadog SDK yourself while keeping metrics and logs, re-run the command without `--apm-enabled`. To stop sending all telemetry from this Web App, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same specifiers.
+The `aas instrument` command needs to run only once, and its configuration persists across deployments. To stop automatic tracing or manage the Datadog SDK yourself, re-run the command without `--apm-enabled`. To stop sending all telemetry from this Web App, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same specifiers.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
