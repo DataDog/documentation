@@ -23,14 +23,14 @@ Each supported SDK includes an `ExposureHook`, an [OpenFeature hook][1] that cal
 
 | SDK | Minimum version |
 | --- | --- |
-| [Java][2] | `dd-java-agent` and `dd-openfeature` 1.68.0 |
-| [Go][3] | `dd-trace-go` 2.12.0 |
-| [Node.js][9] | `dd-trace` 6.24.0 (6.x) or 5.135.0 (5.x) |
-| [Ruby][10] | `datadog` 2.49.0, with `openfeature-sdk` 0.5.1 |
-| [Python][11] | `ddtrace` 4.18.0 |
 | [.NET][12] | `Datadog.FeatureFlags.OpenFeature` 2.3.3, with the Datadog .NET tracer 3.59.0 |
-| [Flutter][13] (Dart) | `datadog_flags` 1.2.0, or `datadog_flags_flutter` 1.2.0, with `openfeature_dart_client_sdk` 0.0.1 |
 | [Browser][4] (JavaScript, React, Angular) | `@datadog/openfeature-browser` 2.3.0 |
+| [Flutter][13] (Dart) | `datadog_flags` 1.2.0 or `datadog_flags_flutter` 1.2.0, with `openfeature_dart_client_sdk` 0.0.1 |
+| [Go][3] | `dd-trace-go` 2.12.0 |
+| [Java][2] | `dd-java-agent` and `dd-openfeature` 1.68.0 |
+| [Node.js][9] | `dd-trace` 6.24.0 (6.x) or 5.135.0 (5.x) |
+| [Python][11] | `ddtrace` 4.18.0 |
+| [Ruby][10] | `datadog` 2.49.0, with `openfeature-sdk` 0.5.1 |
 
 ## How the SDK identifies exposures
 
@@ -45,33 +45,101 @@ Create an `ExposureHook` with a callback and register it with OpenFeature. The c
 The callback runs on the evaluation thread, inside your request. Do not write to your data store or do other blocking I/O in the callback. Copy the values you need to a background queue, and write them to your data store from that queue. An error in the callback does not affect the flag evaluation.
 
 {{< tabs >}}
-{{% tab "Java" %}}
+{{% tab ".NET" %}}
 
-{{< code-block lang="java" >}}
-import com.datadog.openfeature.ExposureHook;
-import dev.openfeature.sdk.OpenFeatureAPI;
+{{< code-block lang="csharp" >}}
+using System.Collections.Concurrent;
+using Datadog.FeatureFlags.OpenFeature;
+using OpenFeature;
 
-BlockingQueue<ExposureRecord> exposures = new LinkedBlockingQueue<>(10_000);
+var exposures = new BlockingCollection<ExposureRecord>(10_000);
 
-OpenFeatureAPI.getInstance().addHooks(new ExposureHook(evaluation -> {
-    if (!evaluation.shouldSend()) {
+Api.Instance.AddHooks(new ExposureHook(evaluation =>
+{
+    if (!evaluation.ShouldSend)
+    {
         return;
     }
     // ExposureRecord is your application's own type.
-    exposures.offer(new ExposureRecord(
-        Instant.now(),
-        evaluation.getTargetingKey(),
-        evaluation.getFlagKey(),
-        evaluation.getAllocationKey(),
-        evaluation.getVariant(),
-        evaluation.getFeatures()));
+    // TryAdd drops the record when the queue is full, so the evaluation continues without waiting.
+    exposures.TryAdd(new ExposureRecord(
+        DateTimeOffset.UtcNow,
+        evaluation.TargetingKey,
+        evaluation.FlagKey,
+        evaluation.AllocationKey,
+        evaluation.Variant,
+        evaluation.Features));
 }));
 // A background thread takes records from `exposures` and writes them to your data store.
 {{< /code-block >}}
 
-<div class="alert alert-info">The example requires version 1.69.0 or later. In version 1.68.x, import <code>datadog.trace.api.openfeature.ExposureHook</code>, read the flag key, variant, and targeting key from <code>getDetails()</code> and <code>getContext()</code>, and read the allocation key with <code>getDetails().getFlagMetadata().getString("allocationKey")</code>.</div>
+Evaluate flags through an OpenFeature client. A direct call to a `Resolve...ValueAsync` method of the provider runs no hooks, so the SDK records no exposure. To pass callback errors to your logging, give the hook an `ILogger` as its second argument.
 
-Evaluate flags through an OpenFeature client. If you call the Datadog provider directly, the SDK records no exposure.
+To receive evaluations from the provider's experimental synchronous methods, add the hook with `Api.Instance.AddHooks`.
+
+{{% /tab %}}
+{{% tab "Browser" %}}
+
+{{< code-block lang="javascript" >}}
+import { ExposureHook } from '@datadog/openfeature-browser'
+import { OpenFeature } from '@openfeature/web-sdk'
+
+const MAX_QUEUED_EXPOSURES = 10_000
+const exposures = []
+
+OpenFeature.addHooks(
+  new ExposureHook((evaluation) => {
+    if (!evaluation.shouldSend()) return
+    // The queue is full. Drop the record instead of letting memory grow.
+    if (exposures.length >= MAX_QUEUED_EXPOSURES) return
+    exposures.push({
+      timestamp: new Date().toISOString(),
+      subject: evaluation.targetingKey,
+      flag: evaluation.flagKey,
+      allocation: evaluation.allocation,
+      variant: evaluation.variant,
+      features: evaluation.getFeatures(),
+    })
+  })
+)
+// Send the records in `exposures` to your own endpoint in batches, outside the callback.
+{{< /code-block >}}
+
+The browser SDK keeps its exposure cache across page loads. When a page reload gives a subject the same result, the evaluation is a cache hit.
+
+{{% /tab %}}
+{{% tab "Flutter" %}}
+
+{{< code-block lang="dart" >}}
+import 'package:datadog_flags/datadog_flags.dart';
+import 'package:openfeature_dart_client_sdk/openfeature_dart_client_sdk.dart';
+
+const maxQueuedExposures = 10000;
+final exposures = <Map<String, Object?>>[];
+
+OpenFeatureAPI.instance.addHooks([
+  ExposureHook((evaluation) {
+    if (!evaluation.shouldSend) return;
+    // The queue is full. Drop the record instead of letting memory grow.
+    if (exposures.length >= maxQueuedExposures) return;
+    exposures.add({
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+      'subject': evaluation.targetingKey,
+      'flag': evaluation.flagKey,
+      'allocation': evaluation.allocationKey,
+      'variant': evaluation.variant,
+      'features': evaluation.features,
+    });
+  }),
+]);
+// Send the records in `exposures` to your own endpoint in batches, outside the callback.
+{{< /code-block >}}
+
+With `datadog_flags_flutter`, import `package:datadog_flags_flutter/datadog_flags_flutter.dart`, which exports `ExposureHook`.
+
+The SDK keeps its exposure cache in memory. After the app restarts, the first evaluation of each assignment is a new exposure.
+
+The SDK catches exceptions from the callback and writes them to the Dart developer log under the name `datadog_flags`.
 
 {{% /tab %}}
 {{% tab "Go" %}}
@@ -109,6 +177,35 @@ Create the hook once and reuse it. The callback can run concurrently, so make it
 Do not change `e.Details.Value`. For object flags, the value can share data with the provider. Copy it before you change it or process it in the background.
 
 {{% /tab %}}
+{{% tab "Java" %}}
+
+{{< code-block lang="java" >}}
+import com.datadog.openfeature.ExposureHook;
+import dev.openfeature.sdk.OpenFeatureAPI;
+
+BlockingQueue<ExposureRecord> exposures = new LinkedBlockingQueue<>(10_000);
+
+OpenFeatureAPI.getInstance().addHooks(new ExposureHook(evaluation -> {
+    if (!evaluation.shouldSend()) {
+        return;
+    }
+    // ExposureRecord is your application's own type.
+    exposures.offer(new ExposureRecord(
+        Instant.now(),
+        evaluation.getTargetingKey(),
+        evaluation.getFlagKey(),
+        evaluation.getAllocationKey(),
+        evaluation.getVariant(),
+        evaluation.getFeatures()));
+}));
+// A background thread takes records from `exposures` and writes them to your data store.
+{{< /code-block >}}
+
+<div class="alert alert-info">The example requires version 1.69.0 or later. In version 1.68.x, import <code>datadog.trace.api.openfeature.ExposureHook</code>, read the flag key, variant, and targeting key from <code>getDetails()</code> and <code>getContext()</code>, and read the allocation key with <code>getDetails().getFlagMetadata().getString("allocationKey")</code>.</div>
+
+Evaluate flags through an OpenFeature client. If you call the Datadog provider directly, the SDK records no exposure.
+
+{{% /tab %}}
 {{% tab "Node.js" %}}
 
 {{< code-block lang="javascript" >}}
@@ -138,37 +235,6 @@ OpenFeature.addHooks(
 await OpenFeature.setProviderAndWait(tracer.openfeature)
 // A background task writes the records in `exposures` to your data store.
 {{< /code-block >}}
-
-{{% /tab %}}
-{{% tab "Ruby" %}}
-
-{{< code-block lang="ruby" >}}
-require 'datadog'
-require 'open_feature/sdk'
-require 'datadog/open_feature/provider'
-
-exposure_hook = Datadog::OpenFeature::ExposureHook.new do |evaluation|
-  next unless evaluation.should_send?
-
-  # ExposureQueue is your application's own queue.
-  ExposureQueue.push(
-    timestamp: Time.now.utc,
-    subject: evaluation.targeting_key,
-    flag: evaluation.flag_key,
-    allocation: evaluation.allocation_key,
-    variant: evaluation.variant,
-    features: evaluation.features,
-  )
-end
-
-OpenFeature::SDK.configure do |config|
-  config.set_provider(Datadog::OpenFeature::Provider.new)
-  config.hooks << exposure_hook
-end
-# A background thread takes records from ExposureQueue and writes them to your data store.
-{{< /code-block >}}
-
-Register the hook on the OpenFeature API, a client, or a single evaluation. Evaluate flags through an OpenFeature client. A direct call to a `fetch_*_value` method of the provider runs no hooks, so the SDK records no exposure.
 
 {{% /tab %}}
 {{% tab "Python" %}}
@@ -205,104 +271,38 @@ api.add_hooks([ExposureHook(record)])
 # A background thread takes records from `exposures` and writes them to your data store.
 {{< /code-block >}}
 
-Evaluate flags through an OpenFeature client, so that the provider's hooks run.
+Evaluate flags through an OpenFeature client. If you call the Datadog provider directly, no hooks run and the SDK records no exposure.
 
 {{% /tab %}}
-{{% tab ".NET" %}}
+{{% tab "Ruby" %}}
 
-{{< code-block lang="csharp" >}}
-using System.Collections.Concurrent;
-using Datadog.FeatureFlags.OpenFeature;
-using OpenFeature;
+{{< code-block lang="ruby" >}}
+require 'datadog'
+require 'open_feature/sdk'
+require 'datadog/open_feature/provider'
 
-var exposures = new BlockingCollection<ExposureRecord>(10_000);
+exposure_hook = Datadog::OpenFeature::ExposureHook.new do |evaluation|
+  next unless evaluation.should_send?
 
-Api.Instance.AddHooks(new ExposureHook(evaluation =>
-{
-    if (!evaluation.ShouldSend)
-    {
-        return;
-    }
-    // ExposureRecord is your application's own type.
-    // TryAdd drops the record when the queue is full, so the evaluation continues without waiting.
-    exposures.TryAdd(new ExposureRecord(
-        DateTimeOffset.UtcNow,
-        evaluation.TargetingKey,
-        evaluation.FlagKey,
-        evaluation.AllocationKey,
-        evaluation.Variant,
-        evaluation.Features));
-}));
-// A background thread takes records from `exposures` and writes them to your data store.
+  # ExposureQueue is your application's own queue.
+  ExposureQueue.push(
+    timestamp: Time.now.utc,
+    subject: evaluation.targeting_key,
+    flag: evaluation.flag_key,
+    allocation: evaluation.allocation_key,
+    variant: evaluation.variant,
+    features: evaluation.features,
+  )
+end
+
+OpenFeature::SDK.configure do |config|
+  config.set_provider(Datadog::OpenFeature::Provider.new)
+  config.hooks << exposure_hook
+end
+# A background thread takes records from ExposureQueue and writes them to your data store.
 {{< /code-block >}}
 
-Evaluate flags through an OpenFeature client. A direct call to a `Resolve...ValueAsync` method of the provider runs no hooks, so the SDK records no exposure. To pass callback errors to your logging, give the hook an `ILogger` as its second argument.
-
-To receive evaluations from the provider's experimental synchronous methods, add the hook with `Api.Instance.AddHooks`.
-
-{{% /tab %}}
-{{% tab "Flutter" %}}
-
-{{< code-block lang="dart" >}}
-import 'package:datadog_flags/datadog_flags.dart';
-import 'package:openfeature_dart_client_sdk/openfeature_dart_client_sdk.dart';
-
-const maxQueuedExposures = 10000;
-final exposures = <Map<String, Object?>>[];
-
-OpenFeatureAPI.instance.addHooks([
-  ExposureHook((evaluation) {
-    if (!evaluation.shouldSend) return;
-    // The queue is full. Drop the record instead of letting memory grow.
-    if (exposures.length >= maxQueuedExposures) return;
-    exposures.add({
-      'timestamp': DateTime.now().toUtc().toIso8601String(),
-      'subject': evaluation.targetingKey,
-      'flag': evaluation.flagKey,
-      'allocation': evaluation.allocationKey,
-      'variant': evaluation.variant,
-      'features': evaluation.features,
-    });
-  }),
-]);
-// Send the records in `exposures` to your own endpoint in batches, outside the callback.
-{{< /code-block >}}
-
-With `datadog_flags_flutter`, import `package:datadog_flags_flutter/datadog_flags_flutter.dart`, which exports `ExposureHook`.
-
-The SDK keeps its exposure cache in memory. After the app restarts, the first evaluation of each assignment is a new exposure.
-
-The SDK catches exceptions from the callback and writes them to the Dart developer log under the name `datadog_flags`.
-
-{{% /tab %}}
-{{% tab "Browser" %}}
-
-{{< code-block lang="javascript" >}}
-import { ExposureHook } from '@datadog/openfeature-browser'
-import { OpenFeature } from '@openfeature/web-sdk'
-
-const MAX_QUEUED_EXPOSURES = 10_000
-const exposures = []
-
-OpenFeature.addHooks(
-  new ExposureHook((evaluation) => {
-    if (!evaluation.shouldSend()) return
-    // The queue is full. Drop the record instead of letting memory grow.
-    if (exposures.length >= MAX_QUEUED_EXPOSURES) return
-    exposures.push({
-      timestamp: new Date().toISOString(),
-      subject: evaluation.targetingKey,
-      flag: evaluation.flagKey,
-      allocation: evaluation.allocation,
-      variant: evaluation.variant,
-      features: evaluation.getFeatures(),
-    })
-  })
-)
-// Send the records in `exposures` to your own endpoint in batches, outside the callback.
-{{< /code-block >}}
-
-The browser SDK keeps its exposure cache across page loads. When a page reload gives a subject the same result, the evaluation is a cache hit.
+Register the hook on the OpenFeature API, a client, or a single evaluation. Evaluate flags through an OpenFeature client. A direct call to a `fetch_*_value` method of the provider runs no hooks, so the SDK records no exposure.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -327,19 +327,20 @@ Evaluation
 : The flag key, variant, allocation key, and evaluation context, including the targeting key.
 
 Evaluation details
-: The OpenFeature evaluation details, including the flag metadata. Available in the SDKs that list a member in the table.
+: The OpenFeature evaluation details, including the flag metadata. Available in the SDKs that list a member in the following table.
 
-The member names for each SDK:
+The following table lists the member names for each SDK:
 
 | SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation | Evaluation details |
 | --- | --- | --- | --- | --- | --- | --- |
-| Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
-| Node.js and browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
-| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
-| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` |
-| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` |
 | .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, and `Context` | Not available |
+| Browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
 | Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
+| Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
+| Java | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `getFlagKey()`, `getVariant()`, `getAllocationKey()`, `getTargetingKey()`, and `getContext()` | `getDetails()` |
+| Node.js | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
+| Python | `is_exposure` | `is_cache_hit` | `should_send` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `details` |
+| Ruby | `exposure?` | `cache_hit?` | `should_send?` | `features` | `flag_key`, `variant`, `allocation_key`, `targeting_key`, and `evaluation_context` | `evaluation_details` |
 
 In Java, `getFlagKey()`, `getVariant()`, `getAllocationKey()`, and `getTargetingKey()` require version 1.69.0 or later.
 
