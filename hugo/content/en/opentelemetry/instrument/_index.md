@@ -81,7 +81,7 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 | **SDKs** | DDOT SDKs and upstream OpenTelemetry SDKs | DDOT SDKs, with the Datadog Agent deployed alongside the OpenTelemetry setup |
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/instrument/ddot_sdks/api_support/" >}}Use the OpenTelemetry API with DDOT SDKs{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/instrument/code_based_instrumentation/" >}}Create spans with the OpenTelemetry API{{< /nextlink >}}
     {{< nextlink href="/tracing/trace_collection/dynamic_instrumentation/" >}}Add spans with Dynamic Instrumentation{{< /nextlink >}}
 {{< /whatsnext >}}
 

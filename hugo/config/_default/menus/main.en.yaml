@@ -772,16 +772,21 @@ menu:
       identifier: otel_manually_managed_sdks_go
       parent: otel_manually_managed_sdks
       weight: 3005
+    - name: Code-Based Instrumentation
+      url: /opentelemetry/instrument/code_based_instrumentation/
+      identifier: otel_code_based_instrumentation
+      parent: otel-instrumentation
+      weight: 301
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
-      weight: 301
+      weight: 302
     - name: Upstream OpenTelemetry SDKs
       url: /opentelemetry/instrument/upstream_otel_sdks/
       identifier: otel_sdks
       parent: otel-instrumentation
-      weight: 302
+      weight: 303
     - name: APIs
       url: /opentelemetry/instrument/ddot_sdks/api_support/
       identifier: otel-api-dd-sdk
