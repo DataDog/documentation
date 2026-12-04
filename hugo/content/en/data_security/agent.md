@@ -124,9 +124,27 @@ Datadog may collect environmental, performance, and feature-usage information ab
 
 Only the Datadog Agent's own logs are collected and your application logs and host logs are never included as part of this collected information.
 
-To review exactly what your Agent reports at any time, run `agent diagnose show-metadata agent-telemetry`.
+To review exactly what your Agent reports at any time, run the following command:
+```bash
+agent diagnose show-metadata agent-telemetry
+```
 
-You can disable this collection by setting `agent_telemetry.enabled: false` in `datadog.yaml` (or the environment variable `DD_AGENT_TELEMETRY_ENABLED=false`). On government sites, and when the Datadog Agent FIPS Proxy is used, this information collection is disabled automatically.
+You can disable this telemetry collection by updating the `agent_telemetry` setting in the Agent configuration file, as shown in the example below.
+{{< tabs >}}
+{{% tab "datadog.yaml" %}}
+
+```yaml
+agent_telemetry:
+  enabled: false
+```
+{{% /tab %}}
+{{% tab "Environment variables" %}}
+
+```bash
+DD_AGENT_TELEMETRY_ENABLED=false
+```
+{{% /tab %}}
+{{< /tabs >}}
 
 ### Troubleshooting metrics
 
