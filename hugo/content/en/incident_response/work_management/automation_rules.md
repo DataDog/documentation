@@ -39,10 +39,13 @@ Add the following to your configuration:
     1. When a work item's status changes
     1. When a work item attribute is added or deleted
     1. When a work item receives an approval or decline
-1. **Select a workflow** - Use [Workflow Automation][2] to automate actions such as:
-    1. Assigning the work item to a team member
-    1. Adding comments
-    1. Closing a resolved work item
+1. **Choose an action** - Select what the rule does when it runs:
+    1. **Trigger workflow** - Use [Workflow Automation][2] to automate actions such as:
+        1. Assigning the work item to a team member
+        1. Adding comments
+        1. Closing a resolved work item
+    1. **Assign agent** - Assign the work item to an agent, such as a [custom agent][3] or [Bits Code][4].
+    1. **Route to Jira**, **Route to ServiceNow**, or **Route to Linear** - Create a third-party ticket from an integration template. For details, see [Third party tickets][5].
 1. **Enable and name your rule** - Set a descriptive name for the rule and choose to enable or disable it.
 
 
@@ -52,3 +55,6 @@ Add the following to your configuration:
 
 [1]: https://app.datadoghq.com/work/settings
 [2]: /actions/workflows/
+[3]: /incident_response/work_management/ai/custom_agents/
+[4]: /bits_ai/bits_code/
+[5]: /incident_response/work_management/notifications_integrations/#third-party-tickets
