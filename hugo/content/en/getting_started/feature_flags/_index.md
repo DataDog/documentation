@@ -135,7 +135,7 @@ await OpenFeature.setProviderAndWait(provider);
 {{% /tab %}}
 {{% tab "Node.js server" %}}
 
-Install `dd-trace` and the OpenFeature server SDK:
+Use Node.js 22 or later. Install `dd-trace` and the OpenFeature server SDK:
 
 {{< code-block lang="bash" >}}
 npm install dd-trace@^6.24.0 @openfeature/server-sdk@~1.23.0
@@ -171,7 +171,7 @@ const client = OpenFeature.getClient();
 {{% /tab %}}
 {{% tab "Java" %}}
 
-Add the Datadog OpenFeature provider dependency, which includes the OpenFeature SDK:
+Add the Datadog OpenFeature provider dependency (Java 11 or later), which includes the OpenFeature SDK:
 
 {{< code-block lang="groovy" filename="build.gradle" >}}
 dependencies {
@@ -180,7 +180,7 @@ dependencies {
 }
 {{< /code-block >}}
 
-The Datadog OpenFeature provider does not require `dd-java-agent`. Set your Datadog API key and flag environment:
+The Datadog OpenFeature provider does not require `dd-java-agent` to receive flag configuration. Keep `dd-java-agent` if the application uses APM. Set your Datadog API key and flag environment:
 
 {{< code-block lang="bash" >}}
 export DD_API_KEY='<DATADOG_API_KEY>'
@@ -243,7 +243,11 @@ client = api.get_client()
 {{% /tab %}}
 {{< /tabs >}}
 
-If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for server SDKs to {{< region-param key="dd_site" code="true" >}}. To keep or migrate an existing Agent-based setup, see the [Migrate an existing Remote Configuration setup][12] section of the Server SDK Configuration Sources page.
+If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for server SDKs. For the selected site, use {{< region-param key="dd_site" code="true" >}}.
+
+`DD_ENV` must match an environment query in [Feature Flags environments][4]. If it does not match, flags return their default values.
+
+If you set `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` or the Node.js `experimental.flaggingProvider.enabled` option in an earlier setup, the SDK can keep using Agent delivery after you add `DD_API_KEY`. To switch to agentless delivery or stay on Agent delivery, see [Migrate an existing Remote Configuration setup][12] in Server SDK Configuration Sources.
 
 #### Credentials at a glance
 
@@ -255,7 +259,7 @@ If your organization uses a site other than `datadoghq.com`, set `DD_SITE` for s
 
 Do not put API keys in browser, mobile, or game applications.
 
-More information about OpenFeature SDK configuration options can be found in its [documentation][1]. For more information on creating client tokens and application IDs, see [API and Application Keys][3].
+More information about OpenFeature SDK configuration options can be found in its [documentation][1]. For more information on creating API keys, client tokens, and application IDs, see [API and Application Keys][3].
 
 ### Step 2: Create a feature flag
 
@@ -399,7 +403,7 @@ For server-side applications, you can also enable flag evaluation metrics to tra
 
 [1]: https://openfeature.dev/docs/reference/technologies/client/web/
 [2]: https://app.datadoghq.com/feature-flags/create
-[3]: https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens
+[3]: https://docs.datadoghq.com/account_management/api-app-keys/
 [4]: /feature_flags/concepts/environments/
 [5]: /feature_flags/concepts/variants_and_flag_types/
 [6]: /feature_flags/concepts/distribution_channels/
