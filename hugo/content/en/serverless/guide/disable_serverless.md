@@ -51,10 +51,15 @@ To disable Serverless Monitoring for Google Cloud Run containers or functions:
 ### Disable metrics
 1. In Datadog, navigate to the [Google Cloud integration tile][3].
 2. Select your GCP account on the left.
-3. Navigate to the {{< ui >}}Metric Collection{{< /ui >}} tab and toggle off metric collection for the Google Cloud services you wish to stop monitoring.
+3. Navigate to the {{< ui >}}Metric Collection{{< /ui >}} tab and toggle off metric collection for the Google Cloud services you wish to stop monitoring. 
 
    {{< img src="serverless/guide/disable/gcr-off.png" alt="Datadog-Google Cloud integration tile, Metric Collection tab. With 'cloud run' in the search bar, the Cloud Run and Cloud Run functions services appear. Both toggles are in a disabled position." style="width:100%;" >}}
-4. {{< ui >}}Save{{< /ui >}} your changes.
+
+   You can use resource tag-based filtering to select which Google Cloud services to monitor. For example, to disable Google Cloud Run Jobs, exclude Cloud Run Revision resources with the `job_name` resource tag.
+
+{{< img src="serverless/guide/disable/gcr-tags.png" alt="Datadog-Google Cloud integration tile, Metric Collection tab. In the optional 'Limit Metric Collection by Resource Label section', the Cloud Run Revision resource is selected with an resource label specified to exclude metrics with a job_name label." style="width:100%;" >}}
+   
+5. {{< ui >}}Save{{< /ui >}} your changes.
 
 ### Disable tracing
 If you deployed the Datadog Agent in a sidecar container, remove it with the [Datadog CLI][4]'s [`uninstrument` command][5]. If you are using `datadog/serverless-init`, remove it from your Dockerfile.
