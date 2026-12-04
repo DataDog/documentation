@@ -26,8 +26,8 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 
 - A [supported .NET runtime][1].
 - For the DDOT SDK for .NET:
-  - **Minimum version**: v3.41.0 (v3.55.0 or later for the OpenTelemetry Semantic Conventions of HTTP clients and servers). The example below uses v3.59.0.
-  - **Supported protocols**: `http/protobuf` (v3.45.0+, default from v3.58.0), `http/json` (default before v3.58.0)
+  - **Minimum version**: v3.55.0. The example below uses v3.59.0.
+  - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works.
 
 ## Install and run
@@ -51,7 +51,7 @@ export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
 export DD_METRICS_OTEL_ENABLED=true
 export DD_LOGS_OTEL_ENABLED=true
 
-# Let the OpenTelemetry Collector compute the RED metrics (the SDK computes them too by default from v3.49.0)
+# Let the OpenTelemetry Collector compute the RED metrics (the SDK computes them too by default)
 export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
 # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
@@ -118,7 +118,7 @@ On Windows, install the DDOT SDK for .NET with its MSI package, following [Insta
 
 ## Configure
 
-The DDOT SDK and the upstream OpenTelemetry SDK for .NET read the standard OpenTelemetry environment variables, for example `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. DDOT SDKs don't support OpenTelemetry declarative configuration (`OTEL_CONFIG_FILE`): use environment variables. See the [environment variable reference][8].
+The DDOT SDK and the upstream OpenTelemetry SDK for .NET read the standard OpenTelemetry environment variables, for example `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables. See the [environment variable reference][8].
 
 ## Enable Datadog-specific capabilities
 
