@@ -17,7 +17,7 @@ further_reading:
 
 This page covers the problems of application instrumentation, with both setup methods: [automatic injection with the OpenTelemetry Operator][1] and [manually managed OpenTelemetry SDKs][2]. For the problems of the OpenTelemetry Collector, hostnames, and tags, see [OpenTelemetry troubleshooting][3].
 
-Start by checking the effective configuration of the OpenTelemetry SDK. The [startup logs][4] of a DDOT SDK report the effective values of its OpenTelemetry settings, such as the OTLP endpoint and protocol and the enabled signals. A configuration log doesn't confirm that the telemetry is delivered.
+Start by checking the effective configuration of the selected SDK: its OTLP endpoint, protocol, and enabled signals. With DDOT SDKs, use the [startup logs][4]. A configuration log doesn't confirm that telemetry is delivered.
 
 ## The OpenTelemetry Operator doesn't inject the OpenTelemetry SDK
 
@@ -84,7 +84,7 @@ Start by checking the effective configuration of the OpenTelemetry SDK. The [sta
 **Resolution**:
 
 - **Duplicated logs:** with `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDKs for .NET and Python also export the `ILogger` and `logging` logs over OTLP, which duplicates the logs collected from the standard output. Set `DD_LOGS_OTEL_ENABLED=false` for these languages.
-- **No trace ID:** set `DD_LOGS_INJECTION=true`. In Node.js, also set `DD_LOGS_OTEL_ENABLED=false`, which otherwise turns off log injection. Logging in JSON lets Datadog read the trace and span IDs without parsing rules.
+- **No trace ID with DDOT SDKs:** set `DD_LOGS_INJECTION=true`. In Node.js, also set `DD_LOGS_OTEL_ENABLED=false`, which otherwise turns off log injection. Logging in JSON lets Datadog read the trace and span IDs without parsing rules.
 - **Not parsed:** set the `datadog.log.source` resource attribute, for example `java`, to activate the Datadog [log integration pipeline][8]. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation.
 
 ## Datadog-specific capabilities don't work

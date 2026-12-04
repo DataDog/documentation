@@ -23,9 +23,7 @@ further_reading:
 
 Zero-code instrumentation covers the supported frameworks and libraries. To add visibility into your own code, such as business operations or custom attributes, create spans with the OpenTelemetry API.
 
-Your code depends only on the OpenTelemetry API. The OpenTelemetry SDK in the process implements it: a DDOT SDK or an upstream OpenTelemetry SDK, installed with [automatic injection or as a manually managed OpenTelemetry SDK][1]. The same code works with both, so you can switch OpenTelemetry SDKs without changing your instrumentation.
-
-To add spans from the Datadog UI without code changes or redeploys, use [Dynamic Instrumentation][2] with DDOT SDKs.
+Your instrumentation depends on the OpenTelemetry API. The SDK in the application implements that API and exports the spans. Install an upstream OpenTelemetry SDK or a DDOT SDK with [automatic injection or manual setup][1]. The examples below use the same API with either SDK; SDK-specific initialization is shown separately.
 
 ## Create a span
 
@@ -195,7 +193,11 @@ Pass the context to the functions you call, so their spans join the same trace. 
 
 ## Metrics and logs
 
-The OpenTelemetry API also creates metrics, such as counters and histograms, and emits logs. With DDOT SDKs, see the [OpenTelemetry Metrics API][8] and [OpenTelemetry Logs API][9] pages. For span events, links, and context propagation, see the [OpenTelemetry Traces API][6] page. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
+For custom metrics and logs with upstream SDKs, see the [OpenTelemetry documentation for your language][7]. With DDOT SDKs, see the [Metrics API][8], [Logs API][9], and [Traces API][6] references.
+
+## Datadog-specific span customization
+
+With DDOT SDKs and a Datadog Agent, [Dynamic Instrumentation][2] lets you add spans from Datadog without changing or redeploying application code.
 
 ## Further reading
 

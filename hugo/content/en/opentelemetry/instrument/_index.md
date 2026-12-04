@@ -20,7 +20,7 @@ Instrumenting an application with OpenTelemetry involves:
 1. **OpenTelemetry SDK setup**: adding an OpenTelemetry SDK to the application process. As soon as the OpenTelemetry SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries.
 2. **Span customization** (optional): adding custom spans and attributes for your business logic.
 
-Your SDK (DDOT or upstream OpenTelemetry SDK) sends traces, metrics, and logs over OTLP to a Collector. Datadog recommends the DDOT components for added functionality. See [Send OpenTelemetry Data to Datadog][3] for the options, and [OpenTelemetry Architecture][14] for how the OpenTelemetry SDKs, the OpenTelemetry Collectors, and the Datadog Agent for the DDOT SDK add-ons fit together.
+Datadog supports traces, metrics, and logs from upstream OpenTelemetry SDKs and Collectors. Keep your existing OpenTelemetry setup or choose an SDK and Collector independently. See [Send OpenTelemetry Data to Datadog][3] for routing options and [OpenTelemetry Architecture][14] for the telemetry flow.
 
 Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
 
@@ -28,7 +28,7 @@ Run one OpenTelemetry SDK per application process to avoid duplicate instrumenta
 
 ### Automatic injection with the OpenTelemetry Operator (recommended on Kubernetes)
 
-On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK into annotated workloads at startup, with the image and configuration of an `Instrumentation` resource. You don't change the application or its image. Datadog's [OpenTelemetry Kube Stack installer][5] installs the OpenTelemetry Operator, the OpenTelemetry Collectors, and the `Instrumentation` resource with one script, with DDOT SDKs or upstream OpenTelemetry SDKs.
+On Kubernetes, the [OpenTelemetry Operator][4] injects an SDK into annotated workloads at startup, using the image and configuration in an `Instrumentation` resource. Use upstream OpenTelemetry SDKs or configure another compatible image, such as a DDOT SDK. You don't change the application or its image.
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/automatic_injection/" >}}Inject OpenTelemetry SDKs with the OpenTelemetry Operator{{< /nextlink >}}
@@ -38,7 +38,7 @@ On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK int
 
 Install the OpenTelemetry SDK in the application build or deployment, and configure it with environment variables. Use this method outside Kubernetes, or when you need full control over the OpenTelemetry SDK version and configuration.
 
-<div class="alert alert-info">On Kubernetes, Datadog recommends that the OpenTelemetry Operator injects the configuration of manually managed OpenTelemetry SDKs, including all Go applications: annotate the workloads with <code>instrumentation.opentelemetry.io/inject-sdk</code>. The OpenTelemetry Operator then injects only the configuration of the <code>Instrumentation</code> resource, without adding an OpenTelemetry SDK, so you manage the configuration of every workload in one place. See <a href="/opentelemetry/instrument/automatic_injection/#annotate-your-workloads">Annotate your workloads</a>.</div>
+<div class="alert alert-info">On Kubernetes, use the OpenTelemetry Operator to inject the configuration of manually managed OpenTelemetry SDKs, including all Go applications: annotate the workloads with <code>instrumentation.opentelemetry.io/inject-sdk</code>. The OpenTelemetry Operator then injects only the configuration of the <code>Instrumentation</code> resource, without adding an OpenTelemetry SDK, so you manage the configuration of every workload in one place. See <a href="/opentelemetry/instrument/automatic_injection/#annotate-your-workloads">Annotate your workloads</a>.</div>
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/" >}}Use manually managed OpenTelemetry SDKs{{< /nextlink >}}
@@ -56,18 +56,20 @@ Install the OpenTelemetry SDK in the application build or deployment, and config
 
 ## Choose an OpenTelemetry SDK
 
-Each setup method works with both kinds of OpenTelemetry SDKs, with the same steps and the same core configuration: service identity and OTLP export to the OpenTelemetry Collector. A DDOT SDK adds the variables that activate DDOT SDKs and, recommended, a Datadog Agent for the Datadog-specific capabilities. The setup pages show both, in tabs.
+Both setup methods support upstream OpenTelemetry SDKs and DDOT SDKs. The setup pages show each option in a separate tab. Choose an SDK based on its language support and the capabilities you need.
 
-| | DDOT SDKs (Preview) | Upstream OpenTelemetry SDKs |
+| | Upstream OpenTelemetry SDKs | DDOT SDKs (Preview) |
 |---|---|---|
-| **What it is** | Datadog's version of the OpenTelemetry SDKs | The OpenTelemetry SDKs maintained by the OpenTelemetry project |
-| **Telemetry** | Traces, metrics, and logs over OTLP, following the OpenTelemetry Semantic Conventions | Traces, metrics, and logs over OTLP, following the OpenTelemetry Semantic Conventions |
-| **Datadog-specific capabilities** | Adds Live Debugger, Dynamic Instrumentation, Continuous Profiler, SQL query-level Database Monitoring, Data Streams Monitoring, Data Jobs Monitoring, App and API Protection, Code Security, Feature Flags, and remotely configured head sampling. Some of them need the Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. See [Feature Compatibility][8]. | Traces, metrics, and logs in Datadog, without the Datadog-specific capabilities |
-| **Support** | Supported by Datadog | Maintained and supported by the OpenTelemetry community |
-| **Languages** | Java, .NET, Node.js, Python, and Go | All OpenTelemetry languages |
-| **When to use** | Start here for the Datadog-specific capabilities. | Use them if your organization's policy allows only upstream OpenTelemetry components, or for languages DDOT SDKs don't cover yet. |
+| **What it is** | SDKs maintained by the OpenTelemetry project | Datadog's version of the OpenTelemetry SDKs |
+| **Telemetry** | Traces, metrics, and logs over OTLP | Traces, metrics, and logs over OTLP |
+| **Datadog capabilities** | Send OpenTelemetry telemetry to Datadog | Add capabilities such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. See [Feature Compatibility][8] for availability and Datadog Agent requirements. |
+| **Support** | SDKs maintained by the OpenTelemetry community; Datadog supports their telemetry | Supported by Datadog |
+| **Languages** | All OpenTelemetry languages | Java, .NET, Node.js, Python, and Go |
+| **When to use** | Keep an existing upstream setup, use community instrumentation, or cover languages outside DDOT support | Choose Datadog-specific SDK capabilities |
 
-Both use the OpenTelemetry APIs and the same core configuration. You can switch from one to the other by changing the OpenTelemetry SDK package or image, and keep your OpenTelemetry API instrumentation and core configuration. To move existing instrumentation, including Datadog SDKs, see [Migrate an existing setup][12]. To run both kinds of instrumentation side by side, see [Mixed OpenTelemetry and Datadog-native instrumentation][13]. See [DDOT SDKs][6], [Upstream OpenTelemetry SDKs][7], and [Feature Compatibility][8].
+Both use OpenTelemetry APIs and core configuration. You can change the SDK package or image while keeping your OpenTelemetry API instrumentation and core configuration. To adapt existing instrumentation, see [Migrate an existing setup][12]. To run services with OpenTelemetry and Datadog-native instrumentation side by side, see [Mixed OpenTelemetry and Datadog-native instrumentation][13].
+
+For details about the SDK implementations, see [Upstream OpenTelemetry SDKs][7] and [DDOT SDKs][6].
 
 ## Customize spans
 
@@ -78,7 +80,7 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 | **How it works** | Create spans and attributes with the OpenTelemetry API in your code. | Add spans and attributes from the Datadog UI, applied at runtime. |
 | **Code changes** | Yes | No |
 | **Redeploy to change spans** | Yes | No |
-| **OpenTelemetry SDKs** | DDOT SDKs and upstream OpenTelemetry SDKs | DDOT SDKs only, with the Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. Upstream OpenTelemetry SDKs don't support it: it's a Datadog-specific capability of DDOT SDKs. |
+| **SDKs** | Upstream OpenTelemetry SDKs and DDOT SDKs | DDOT SDKs with a Datadog Agent |
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/code_based_instrumentation/" >}}Create spans with the OpenTelemetry API{{< /nextlink >}}
