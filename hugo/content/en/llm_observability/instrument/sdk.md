@@ -2827,7 +2827,7 @@ Configure an ElevenLabs [post-call transcription webhook](https://elevenlabs.io/
 
 The conversation process can exit before the webhook arrives. The webhook handler must finish submitting and flushing its data before it exits. For short-lived handlers, follow your deployment platform's supported flush life cycle. A local queue result does not confirm backend acceptance; retain the verified event in a durable queue when delivery requires application-managed retries.
 
-Managed Agents responses use reported conversation billing by default. Costs remain unknown until a report arrives; the tracer does not detect whether a webhook is configured. No application-level flag is required.
+Managed Agents responses use reported conversation billing by default. Costs remain unknown until a report arrives; the tracer does not detect whether a webhook is configured.
 
 In these examples, read the raw body and signature header from the incoming HTTP request. Load `webhook_secret` or `webhookSecret` from server-side secret storage. The ElevenLabs client verifies the signature locally.
 
