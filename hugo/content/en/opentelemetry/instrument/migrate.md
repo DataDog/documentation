@@ -23,7 +23,7 @@ For a new setup, see [Instrument Your Applications][1].
 
 ## Migration principles
 
-- **Migrate incrementally.** Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context. Roll back a workload by removing its OpenTelemetry configuration.
+- **Migrate incrementally.** Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context (see [Mixed OpenTelemetry and Datadog-native instrumentation][13]). Roll back a workload by removing its OpenTelemetry configuration.
 - **Run one SDK per workload.** A workload runs either a DDOT SDK, with OpenTelemetry semantics over OTLP, or a Datadog SDK, with Datadog semantics over Datadog protocols. Never instrument a workload twice, for example with the Datadog Admission Controller and the OpenTelemetry Operator.
 - **Keep the service identity.** Keep the service name, environment, and version that the workload has in Datadog today, so that its APM service, monitors, and history continue.
 - **Check what changes before you switch.** List the monitors, SLOs, and dashboards of the workload, and update the ones that the migration affects (see [What changes](#what-changes)).
@@ -110,3 +110,4 @@ For problems, see [Troubleshoot application instrumentation][12].
 [10]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
 [11]: /tracing/trace_explorer/
 [12]: /opentelemetry/instrument/troubleshooting/
+[13]: /opentelemetry/instrument/mixed_instrumentation/
