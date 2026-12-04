@@ -29,13 +29,13 @@ further_reading:
   text: 서비스, 리소스, 트레이스 둘러보기
 - link: https://www.datadoghq.com/blog/net-monitoring-apm/
   tag: 블로그
-  text: Datadog APM 및 분산 추적을 사용한 .NET 모니터링
+  text: Datadog APM 및 분산 트레이싱을 사용한 .NET 모니터링
 - link: https://www.datadoghq.com/blog/asp-dotnet-core-monitoring/
   tag: 블로그
   text: 컨테이너화된 ASP.NET Core 애플리케이션 모니터링
 - link: https://www.datadoghq.com/blog/deploy-dotnet-core-azure-app-service/
   tag: 블로그
-  text: ASP.NET Core 애플리케이션을 Azure App Service에 배포
+  text: ASP.NET Core 애플리케이션을 Azure App Service에 배포하기
 - link: https://www.datadoghq.com/blog/dotnet-datadog-continuous-profiler/
   tag: 블로그
   text: Datadog Continuous Profiler로 .NET 애플리케이션 성능 최적화하기
@@ -45,6 +45,9 @@ further_reading:
 - link: https://github.com/DataDog/dd-trace-dotnet
   tag: 소스 코드
   text: 소스 코드
+- link: https://learn.datadoghq.com/courses/configure-manage-apm-sdk
+  tag: 학습 센터
+  text: 애플리케이션용 APM SDK 구성 및 관리하기
 title: .NET Core 애플리케이션 추적
 type: multi-code-lang
 ---
@@ -57,6 +60,8 @@ type: multi-code-lang
 Datadog의 .NET Core 라이브러리 및 프로세서 아키텍처 지원(레거시 버전 및 유지 관리 버전 포함) 전체 목록은 [호환성 요구 사항][1]을 참조하세요.
 
 ## 설치 및 시작하기 {#installation-and-getting-started}
+
+<div class="alert alert-tip">Datadog은 애플리케이션 코드를 변경하지 않고 .NET SDK를 설치하고 Datadog Agent 구성에서 버전을 관리하는 <a href="/tracing/trace_collection/single-step-apm/">단일 단계 계측</a> (SSI)을 권장합니다. <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI가 환경을 지원하지 않거나</a> 애플리케이션 코드에서 SDK를 관리해야 하는 경우 이 페이지의 수동 설정을 사용하세요.</div>
 
 <div class="alert alert-info">
     AWS Lambda 또는 Azure Functions와 같은 Serverless 환경에서 Datadog APM을 설정하려면 <a href="/serverless">Serverless</a>를 참조하세요.
@@ -163,10 +168,10 @@ COPY --chown=$APP_UID --from=<OTHER_STAGE> /empty/ /var/log/datadog/dotnet/
 
 #### Internet Information Services(IIS) {#internet-information-services-iis}
 
-1. .NET Tracer MSI 설치 관리자는 모든 필요한 환경 변수를 추가합니다. 별도로 구성해야 하는 환경 변수는 없습니다.
+1. .NET Tracer MSI 설치 프로그램은 모든 필요한 환경 변수를 추가합니다. 별도로 구성해야 하는 환경 변수는 없습니다.
 
    <div class="alert alert-danger">
-     <strong>참고:</strong><a href='https://learn.microsoft.com/aspnet/core/host-and-deploy/iis/advanced#create-the-iis-site'>Microsoft</a> 권장 사항에 따라 애플리케이션 풀에 대해 <strong>.NET CLR 버전</strong>을 <strong>No Managed Code</strong>로 설정해야 합니다.
+     <strong>참고:</strong> <a href='https://learn.microsoft.com/aspnet/core/host-and-deploy/iis/advanced#create-the-iis-site'>Microsoft</a> 권장 사항에 따라 애플리케이션 풀에 대해 <strong>.NET CLR version</strong>을 <strong>No Managed Code</strong>로 설정해야 합니다.
    </div>
 
 2. IIS에서 호스팅되는 애플리케이션을 자동으로 계측하려면, 다음 명령을 관리자 권한으로 실행하여 IIS를 완전히 중지하고 시작합니다.
@@ -178,7 +183,7 @@ COPY --chown=$APP_UID --from=<OTHER_STAGE> /empty/ /var/log/datadog/dotnet/
    ```
 
    <div class="alert alert-danger">
-     <strong>참고:</strong> SDK를 활성화하려면 항상 위의 명령을 사용하여 IIS를 완전히 중지하고 재시작하세요. IIS Manager GUI 애플리케이션 또는 <code>iisreset.exe</code>사용은 권장되지 않습니다.
+     <strong>참고:</strong> SDK를 활성화하려면 항상 위의 명령을 사용하여 IIS를 완전히 중지하고 재시작하세요. IIS Manager GUI 애플리케이션 또는 <code>iisreset.exe</code>를 사용하지 마세요.
    </div>
 
 
@@ -210,7 +215,7 @@ COPY --chown=$APP_UID --from=<OTHER_STAGE> /empty/ /var/log/datadog/dotnet/
 
 {{% tab "NuGet" %}}
 
-패키지 README 또는 [`dd-trace-dotnet` 리포지토리][1]에서도 제공되는 의 지침을 따르세요.
+패키지 README의 지침을 따르세요. 이 README는 [`dd-trace-dotnet` 리포지토리][1]에서도 확인할 수 있습니다.
 Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 
 [1]: https://github.com/DataDog/dd-trace-dotnet/tree/master/docs/Datadog.Trace.Bundle/README.md
@@ -227,7 +232,7 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 
 2. 애플리케이션 로드를 생성합니다.
 
-3. Datadog에서 [**APM** > **APM Traces**][3]로 이동합니다.
+3. Datadog에서 [{{< ui >}}APM{{< /ui >}} > {{< ui >}}APM Traces{{< /ui >}}][3]로 이동하세요.
 
 ## 구성 {#configuration}
 
@@ -248,8 +253,8 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 .NET 애플리케이션에서 사용자 지정 계측을 사용하려면:
 
 1. 자동 계측을 사용하여 애플리케이션을 계측합니다.
-2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가합니다.
-3. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 Tracer에 접근하고 새로운 스팬을 생성합니다.
+2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가하세요.
+3. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 트레이서에 액세스하고 새 스팬을 생성합니다.
 
 [1]: https://www.nuget.org/packages/Datadog.Trace
 {{% /tab %}}
@@ -262,8 +267,8 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 
 .NET 애플리케이션에서 사용자 지정 계측을 사용하려면:
 1. 자동 계측을 사용하여 애플리케이션을 계측합니다.
-2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가합니다.
-3. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 Tracer에 접근하고 새로운 스팬을 생성합니다.
+2. 애플리케이션에 `Datadog.Trace` [NuGet 패키지][1]를 추가하세요.
+3. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 트레이서에 액세스하고 새 스팬을 생성합니다.
 
 [1]: https://www.nuget.org/packages/Datadog.Trace
 {{% /tab %}}
@@ -272,7 +277,7 @@ Docker 예제도 [리포지토리][2]에서 확인할 수 있습니다.
 
 .NET 애플리케이션에서 사용자 지정 계측을 사용하려면:
 
-1. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 Tracer에 접근하고 새로운 스팬을 생성합니다.
+1. 애플리케이션 코드에서 `Datadog.Trace.Tracer.Instance` 속성을 통해 전역 트레이서에 액세스하고 새 스팬을 생성합니다.
 
 {{% /tab %}}
 
@@ -370,7 +375,7 @@ export DD_RUNTIME_METRICS_ENABLED=true
 dotnet example.dll
 ```
 
-<div class="alert alert-info">Alpine Linux를 사용하는 경우, <code>CORECLR_PROFILER_PATH</code> 환경 변수를 musl 기반 배포판 <code>linux-musl-x64/</code>의 경로로 설정하세요.</div>
+<div class="alert alert-info">Alpine Linux를 사용하는 경우, <code>CORECLR_PROFILER_PATH</code> 환경 변수의 값을 musl 기반 배포판용 경로인 <code>linux-musl-x64/</code>으로 감소합니다.</div>
 
 #### Linux Docker 컨테이너 {#linux-docker-container}
 

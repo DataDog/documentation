@@ -422,7 +422,7 @@ Use the [Agentic Onboarding][9] page to instrument your browser application usin
 
 {% /collapse-content %}
 
-{% collapse-content title="Option 3: Server-side auto-instrumentation (RUM only)" level="h4" %}
+{% collapse-content title="Option 3: Server-side auto-instrumentation (RUM and Session Replay only)" level="h4" %}
 
 Inject the SDK through your web server or proxy when you cannot modify frontend code directly.
 
@@ -433,7 +433,7 @@ RUM Auto-Instrumentation is not available for the selected site ({% region-param
 {% /site-region %}
 
 {% alert level="info" %}
-Server-side auto-instrumentation only supports RUM. For Error Tracking, Session Replay, or Product Analytics, use [manual client-side setup][10].
+Server-side auto-instrumentation only supports RUM and Session Replay. For Error Tracking or Product Analytics, use [manual client-side setup][10].
 {% /alert %}
 
 RUM Auto-Instrumentation allows you to add RUM JS to your web app HTML. It works by injecting the RUM Browser SDK into the HTML responses being served through a web server or proxy. After auto-instrumentation is set up, you can manage configurations from the UI.

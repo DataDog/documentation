@@ -22,7 +22,11 @@ further_reading:
   text: Activar flujos de trabajo
 title: Probar y depurar
 ---
-## Probar un activador de monitor {#test-a-monitor-trigger}
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation está en versión preliminar en su sitio de Datadog seleccionado ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
+
+## Probar un activador de Monitor {#test-a-monitor-trigger}
 
 Puede probar un activador de monitor durante la creación del flujo de trabajo. Probar un monitor genera un fragmento que puede pegar en la ventana de notificación de su monitor para activar el flujo de trabajo.
 

@@ -122,7 +122,7 @@ Pour configurer les mises à jour automatiques pour les rôles personnalisés :
 
 Si le rôle personnalisé est configuré pour recevoir des mises à jour automatiques, votre rôle personnalisé reçoit toutes les nouvelles autorisations dès qu'elles sont publiées pour le modèle de rôle sélectionné. Aucune autorisation déjà publiée n'est ajoutée. Vous pouvez ajouter ou supprimer n'importe quelle autorisation de ce rôle et continuer à recevoir des mises à jour automatiques.
 
-**Remarque** : Lors de l'ajout d'un nouveau rôle personnalisé à un utilisateur, assurez-vous de supprimer le rôle Datadog géré associé à cet utilisateur pour appliquer strictement les autorisations du nouveau rôle.
+**Remarque** : Lors de l'ajout d'un nouveau rôle personnalisé à un utilisateur, assurez-vous de supprimer le rôle Datadog géré associé à cet utilisateur pour appliquer strictement les autorisations du nouveau rôle.
 
 ### Rôles d'accès minimal (aperçu) {#minimal-access-roles-preview}
 
@@ -131,6 +131,8 @@ Si le rôle personnalisé est configuré pour recevoir des mises à jour automat
 Les rôles d'accès minimal offrent à votre organisation un contrôle plus granulaire sur ce que les utilisateurs peuvent faire dans Datadog.
 
 Par défaut, chaque rôle inclut un ensemble fondamental de [autorisations restreintes](#restricted-permissions) qui ne peuvent pas être supprimées car elles prennent en charge les fonctionnalités principales dans Datadog. L'activation des rôles d'accès minimal rend ces autorisations supprimables dans les rôles personnalisés de toute votre organisation. Les utilisateurs disposant uniquement d'un rôle d'accès minimal peuvent rencontrer des fonctionnalités limitées ou des erreurs inattendues sur certaines pages de Datadog.
+
+<div class="alert alert-danger">Si vous utilisez <code>default_permissions_opt_out</code> dans <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role">les ressources de rôle Terraform</a> ou l'automatisation basée sur l'API, ajoutez explicitement toutes les autorisations requises à votre configuration de rôle avant d'activer Minimal Access Roles. Les autorisations restreintes qui ne sont pas explicitement attribuées peuvent être supprimées, entraînant une perte d'accès involontaire.</div>
 
 Une fois activées, les autorisations suivantes deviennent supprimables, vous permettant de créer des rôles restreints pour des workflows spécialisés :
 
@@ -145,8 +147,6 @@ Une fois activées, les autorisations suivantes deviennent supprimables, vous pe
 | Écriture du profil utilisateur | `user_self_profile_write` |
 | Lecture des paramètres d'analyse statique | `static_analysis_settings_read` |
 | Lecture de la Application Security Management Vulnerability Management Library | `appsec_vm_library_read` |
-
-Si vous utilisez `default_permissions_opt_out` dans [des ressources de rôle Terraform][6] ou des appels d'API directs, mettez à jour votre automatisation pour prendre en compte ces autorisations supplémentaires avant d'activer les rôles d'accès minimal.
 
 ## Liste des autorisations {#permissions-list}
 
@@ -168,4 +168,3 @@ Chaque rôle géré hérite de toutes les autorisations des rôles moins puissan
 [3]: /fr/api/latest/roles/#list-permissions
 [4]: /fr/api/latest/roles/#create-role
 [5]: /fr/api/latest/roles/#update-a-role
-[6]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/role
