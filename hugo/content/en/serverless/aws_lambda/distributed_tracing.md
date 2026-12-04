@@ -206,11 +206,7 @@ Both the AWS X-Ray SDK and Datadog APM client libraries (`dd-trace`) add metadat
 3. Third-party libraries are automatically patched by `dd-trace`, so the AWS X-Ray client libraries do not need to be installed.
 4. Set the `DD_MERGE_XRAY_TRACES` environment variable to `true` on your Lambda functions to merge the X-Ray and `dd-trace` traces (`DD_MERGE_DATADOG_XRAY_TRACES` in Ruby).
 
-<div class="alert alert-warning">
-<p><strong>Check the first Lambda's tracing mode before enabling merging.</strong> Without incoming Datadog trace context, enabling merging makes the Datadog trace inherit X-Ray's sampling decision. In <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">PassThrough mode</a>, Lambda does not record X-Ray traces automatically. If there is no upstream X-Ray context, Lambda can generate an unsampled header (<code>Sampled=0</code>), which can cause Datadog traces to be dropped when merging is enabled.</p>
-<p>Therefore, if the first Lambda in a request, such as an API Gateway authorizer, has no upstream X-Ray context and X-Ray tracing is disabled for it, leave <code>DD_MERGE_XRAY_TRACES</code> unset or set it to <code>false</code> (the default). Keep Datadog tracing and trace context propagation enabled on that function.</p>
-<p>You can enable <code>DD_MERGE_XRAY_TRACES=true</code> on downstream Lambdas with X-Ray active tracing enabled. When they receive Datadog trace context from the first Lambda, they continue that trace and its sampling decision. Enabling merging downstream does not require enabling it on the first Lambda.</p>
-</div>
+<div class="alert alert-warning">If the first Lambda function in a request, such as an API Gateway authorizer, has X-Ray active tracing disabled and no upstream X-Ray context, leave <code>DD_MERGE_XRAY_TRACES</code> unset or set to <code>false</code> on that function. In <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">PassThrough mode</a>, Lambda can generate an unsampled X-Ray header (<code>Sampled=0</code>). With merging enabled, the Datadog trace inherits that sampling decision and can be dropped. Downstream functions with active tracing enabled can still enable merging, and they continue the Datadog trace propagated from the first function.</div>
 
 ### Tracing across AWS Lambda and hosts
 
