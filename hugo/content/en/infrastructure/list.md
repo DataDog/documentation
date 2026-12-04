@@ -107,6 +107,7 @@ You can also use the hosts API to list Amazon EC2 (excluding RDS) instances that
 import requests
 
 # stdlib
+import json
 import os
 import time
 
@@ -118,20 +119,16 @@ headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
 
 # Hosts that reported in the last 3 hours
 from_ts = int(time.time()) - 3 * 60 * 60
-page_size = 1000
-start = 0
+params = {'from': from_ts, 'count': 1000}
 
-while True:
-    params = {'from': from_ts, 'start': start, 'count': page_size, 'sort_field': 'name', 'sort_dir': 'asc'}
-    resp = requests.get(url, headers=headers, params=params)
-    hosts = resp.json()['host_list']
-    for host in hosts:
-        if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
-            print(f'HOST: {host["name"]} - TAGS: {host["tags_by_source"]}')
-    if len(hosts) < page_size:
-        break
-    start += page_size
+infra = json.loads(requests.get(url, headers=headers, params=params).text)
+
+for host in infra['host_list']:
+    if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
+        print(f'HOST: {host["name"]} - TAGS: {host["tags_by_source"]}')
 ```
+
+**Note**: This script returns up to 1,000 hosts, the maximum for a single request. To list more hosts, page through the results with the `start` and `count` parameters of the [search hosts API endpoint][7].
 
 ## Further Reading
 
