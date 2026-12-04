@@ -157,3 +157,11 @@ entries:
       - GetOIDCCloudAuthProvider
       - ListOIDCCloudAuthProviders
     title: Add preview Custom OIDC intake mapping APIs
+  - change_type: modified
+    date: '2026-12-02'
+    link: https://github.com/DataDog/documentation/pull/42340
+    operations:
+      - CreateOIDCCloudAuthProvider
+      - DeleteOIDCCloudAuthProvider
+      - GetOIDCCloudAuthProvider
+    title: Generate Terraform resource for Custom OIDC providers
