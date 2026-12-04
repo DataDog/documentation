@@ -6454,7 +6454,7 @@ menu:
       identifier: cicd_test_setup_ruby
       weight: 206
     - name: Swift
-      url: tests/setup/swift/
+      url: cicd/test_optimization/setup/swift/
       parent: cicd_test_setup
       identifier: cicd_test_setup_swift
       weight: 207
@@ -6564,17 +6564,17 @@ menu:
       identifier: cicd_features_early_flake_detection
       weight: 603
     - name: Flaky Management
-      url: tests/flaky_management/
+      url: cicd/features/flaky_management/
       parent: cicd_features
       identifier: cicd_flaky_management
       weight: 604
     - name: Working with Flaky Tests
-      url: tests/flaky_tests/
+      url: cicd/features/flaky_tests/
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_working_with
       weight: 501
     - name: Code Annotations
-      url: tests/flaky_management/code_annotations/
+      url: cicd/features/flaky_management/code_annotations/
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_code_annotations
       weight: 502
