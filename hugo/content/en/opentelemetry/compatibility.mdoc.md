@@ -266,7 +266,7 @@ DDOT SDKs (Java, .NET, Node.js, Python, and Go) support the OpenTelemetry Traces
 
 ## Feature notes
 
-- **Agent Observability**: Datadog automatically converts OpenTelemetry traces with [generative AI attributes](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) into Agent Observability traces. To disable this conversion, see [OpenTelemetry Instrumentation for Agent Observability][10].
+- **Agent Observability**: Datadog converts OpenTelemetry traces with [generative AI attributes](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-spans/) into Agent Observability traces when conversion is enabled. To enable it, see [Enable LLM Observability conversion][62].
 {% if or(includes($otel_destination, ["agents_collector", "datadog_agent", "ddot_collector"]), and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector"))) %}
 - **Cloud Network Monitoring (CNM)**: Datadog does **not** support span-level or endpoint-level monitoring. For setup details, see [Cloud Network Monitoring Setup][37].
 {% /if %}
@@ -382,3 +382,4 @@ Follow these practices when using Datadog with OpenTelemetry:
 [59]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=rust&platform=traces
 [60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
 [61]: /profiler/enabling/full_host/
+[62]: /llm_observability/instrument/otel_instrumentation/#enabling-llm-observability-conversion
