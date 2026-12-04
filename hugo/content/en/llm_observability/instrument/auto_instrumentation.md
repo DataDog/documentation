@@ -734,7 +734,7 @@ The following tags are recorded on server spans:
   - `mcp.server.shared.session.RequestResponder.respond`
 - `mcp` 2.x: a Datadog middleware is added to `Server.middleware`. Requires `ddtrace` 4.17.0 or later.
 
-For setup and the data recorded on server spans, see [MCP servers][7].
+For setup and the data recorded on server spans, see [MCP Observability][7].
 
 [1]: https://modelcontextprotocol.io/docs/getting-started/intro
 [2]: https://github.com/modelcontextprotocol/python-sdk?tab=readme-ov-file#writing-mcp-clients
@@ -742,7 +742,7 @@ For setup and the data recorded on server spans, see [MCP servers][7].
 [4]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#calling-tools
 [5]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools
 [6]: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management
-[7]: /llm_observability/guide/monitor_mcp_server
+[7]: /llm_observability/mcp_observability
 {{% /tab %}}
 
 {{% tab "Node.js" %}}
@@ -772,11 +772,11 @@ The following tags are recorded on server spans:
 - `mcp_session_id`: The MCP session ID, recorded when available in the request.
 - `mcp_client_name`, `mcp_client_title`, `mcp_client_version`: The client identity.
 
-For setup, intent capture, and sessions, see [MCP servers][3].
+For setup, intent capture, and sessions, see [MCP Observability][3].
 
 [1]: https://github.com/modelcontextprotocol/typescript-sdk
 [2]: https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/client.md#tools
-[3]: /llm_observability/guide/monitor_mcp_server
+[3]: /llm_observability/mcp_observability
 {{% /tab %}}
 {{< /tabs >}}
 {{% /collapse-content %}}
