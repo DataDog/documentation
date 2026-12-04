@@ -64,7 +64,7 @@ The process differs depending on whether you're using automatic or manual instru
 
 #### Ensure only delta metrics are sent
 
-The Datadog OTLP metrics intake endpoint accepts monotonic sums, histograms, and exponential histograms only with **delta** temporality. Most SDKs default to **cumulative** temporality. If you send these metric types as cumulative, the endpoint returns a success response but drops the metrics, so they don't appear in Datadog. Cumulative non-monotonic sums, such as those from UpDownCounter instruments, are accepted and stored as gauges. Configure your OpenTelemetry SDK or Collector to produce delta metrics.
+The Datadog OTLP metrics intake endpoint requires **delta** temporality for monotonic sums, histograms, and exponential histograms. These include metrics from Counter and Histogram instruments, which most SDKs export as **cumulative** by default. If you send them as cumulative, the endpoint returns a success response but drops them, so they don't appear in Datadog. The endpoint stores cumulative non-monotonic sums, such as UpDownCounter metrics, as gauges. Configure your OpenTelemetry SDK or Collector to export delta metrics.
 
 - For [supported languages][7], set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `delta`.
 - Otherwise, set the temporality preference in your code. For more information, read [Configure delta temporality in OpenTelemetry][5].
