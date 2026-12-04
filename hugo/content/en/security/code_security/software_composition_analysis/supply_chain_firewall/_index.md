@@ -27,6 +27,27 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 - **Warn**: Reports non-critical findings and prompts you to confirm whether to proceed.
 - **Block**: Reports a critical finding, generally indicating that a package is known to be malicious, and blocks the installation with an actionable message explaining why.
 
+## Capabilities
+
+{{< card-grid card_width="220px" >}}
+  {{< image-card href="#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
+  {{< image-card href="#organization-policies" title="Recently published packages" subtitle="Treat newly published package versions with caution." >}}
+  {{< image-card href="#organization-policies" title="Custom allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
+  {{< image-card href="#install-the-cli" title="Allow, warn, or block" subtitle="Get a clear outcome and an actionable message for every install." >}}
+  {{< image-card href="/security/code_security/dev_tool_int/scfw_github_action/" title="Laptops and CI" subtitle="Protect developer machines and CI runners with the GitHub Action." >}}
+  {{< image-card href="#investigate-installation-outcomes" title="Unified event feed" subtitle="Search and audit every outcome across machines and CI in the Explorer." >}}
+{{< /card-grid >}}
+
+## Supported ecosystems
+
+SCFW inspects installation commands for these package managers:
+
+{{< card-grid card_width="150px" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/npm.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pip.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/poetry.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
+{{< /card-grid >}}
+
 ## Install the CLI
 
 Install the SCFW CLI locally so package manager commands can be inspected before packages are installed. 
