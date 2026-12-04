@@ -92,43 +92,43 @@ To view a host's OpenTelemetry Collector configuration, click the host to open t
 
 ## Export
 
-Click **Export** > **Open in DDSQL Editor**, then download the results from the [DDSQL Editor][18]. You can also export to a dashboard, notebook, or spreadsheet. For a JSON-formatted list of your hosts reporting to Datadog, you can also use one of the following:
-
-- The [host overview report][17].
-- The [search hosts API endpoint][7]. See the [developer guide][8] for an example.
+Click **Export** > **Open in DDSQL Editor**, then download the results from the [DDSQL Editor][18]. You can also export to a dashboard, notebook, or spreadsheet. For a JSON-formatted list of your hosts reporting to Datadog, use the [search hosts API endpoint][7]. See the [developer guide][8] for an example.
 
 ### Audit Agent versions
 
-To audit which Agent versions are running across your hosts, use the [get_host_agent_list script][9]. The script uses the [host overview report][17] to output the running Agents with their version numbers. A `json_to_csv` script also converts the JSON output to CSV.
+To audit which Agent versions are running across your hosts, call the [search hosts API endpoint][7] with `include_hosts_metadata=true`. Each host's Agent version is returned in `meta.agent_version`.
 
 ### List hosts without an Agent
 
-You can also use the JSON export to list Amazon EC2 (excluding RDS) instances that don't have an Agent installed. These instances appear in the Host List when you set up your AWS account in the Datadog AWS integration. The following Python 3 script lists them:
+You can also use the hosts API to list Amazon EC2 (excluding RDS) instances that don't have an Agent installed. These instances appear in the Host List when you set up your AWS account in the Datadog AWS integration. The following Python 3 script lists them:
 
 ```python
 # 3p
 import requests
 
 # stdlib
-import json
-import pprint
 import os
 
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
+site = os.environ.get('DD_SITE', 'datadoghq.com')
 
-url = "https://app.datadoghq.com/reports/v2/overview?\
-window=3h&with_apps=true&with_sources=true&with_aliases=true\
-&with_meta=true&with_tags=true&api_key=%s&application_key=%s"
+url = f"https://api.{site}/api/v1/hosts"
+headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
+page_size = 1000
 
-infra = json.loads(requests.get(url %(api_key,app_key)).text)
-
-for host in infra['rows']:
-    if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
-        try:
-            print(f'HOST: {host["name"]} - TAGS: {host["tags_by_source"]}')
-        except:
-            pass
+start = 0
+while True:
+    resp = requests.get(url, headers=headers, params={'start': start, 'count': page_size})
+    resp.raise_for_status()
+    hosts = resp.json()['host_list']
+    for host in hosts:
+        apps = host.get('apps', [])
+        if 'aws' in apps and 'rds' not in apps and 'agent' not in apps:
+            print(f'HOST: {host["name"]} - TAGS: {host.get("tags_by_source", {})}')
+    if len(hosts) < page_size:
+        break
+    start += page_size
 ```
 
 ## Further Reading
@@ -141,13 +141,11 @@ for host in infra['rows']:
 [5]: /logs/
 [7]: /api/v1/hosts/#get-the-total-number-of-active-hosts
 [8]: /extend/guide/query-the-infrastructure-list-via-the-api/
-[9]: https://github.com/DataDog/Miscellany/tree/master/get_hostname_agentversion
 [10]: https://app.datadoghq.com/infrastructure
 [11]: https://docs.datadoghq.com/account_management/billing/
 [12]: https://app.datadoghq.com/release-notes/fleet-automation-is-now-generally-available
 [14]: /opentelemetry/integrations/datadog_extension/
 [15]: /infrastructure/resource_catalog/#investigate-a-host-or-resource
 [16]: /getting_started/search/
-[17]: https://app.datadoghq.com/reports/v2/overview?metrics=avg%3Aaws.ec2.cpuutilization%2Cavg%3Aazure.vm.percentage_cpu%2Cavg%3Agcp.gce.instance.cpu.utilization%2Cavg%3Asystem.cpu.idle%2Cavg%3Asystem.cpu.iowait%2Cavg%3Asystem.load.norm.15%2Cavg%3Avsphere.cpu.usage%2Cavg%3Avsphere.cpu.usage.avg%2Cavg%3Aalibabacloud.ecs.cpu_utilization.average&with_apps=true&with_sources=true&with_aliases=true&with_meta=true&with_mute_status=true&with_tags=true
 [18]: /ddsql_editor/#save-and-share-queries
 [19]: /account_management/teams/#team-filter
