@@ -217,6 +217,8 @@ agent diagnose show-metadata agent-telemetry
 | **Autodiscovery**                          |                                                                                                                        |
 | autodiscovery.discovery_queue_depth         | Number of services currently in the Agent's integration discovery queue                                                |
 | autodiscovery.discovery_results             | Count of the Agent's integration discovery attempts, tagged by result (success or failure)                             |
+| **Runtime**                                 |                                                                                                                        |
+| runtime.process_running                     | Reported by each running Agent process that sends Agent telemetry, tagged by process, Agent version, installation method, and installation method version |
 | **Process Manager**                         |                                                                                                                        |
 | runtime.procmgr_daemon_reachable            | Whether the Agent can reach the `dd-procmgrd` process manager daemon                                                   |
 | runtime.procmgr_daemon_ready                | Whether `dd-procmgrd` reports that it is ready to supervise processes                                                  |
