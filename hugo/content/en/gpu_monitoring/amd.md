@@ -124,9 +124,9 @@ The **Source** column is the `amdgpu` file under `/sys/class/drm/card<N>/device/
 | Metric | Source | Agent |
 |---|---|---|
 | `gpu.device.total` | 1 for each GPU bound to the `amdgpu` driver | 7.86.0 |
-| `gpu.gr_engine_active` | `gpu_metrics` `GFX_ACTIVITY_ACC`, averaged over the collection interval; otherwise `gpu_busy_percent` | 7.86.0 (interval average: 7.87.0) |
-| `gpu.sm_active` | Same as `gpu.gr_engine_active`. AMD GPUs have no per-compute-unit activity counter, so this is the share of time the GPU was busy, not the share of compute units in use. | 7.86.0 (interval average: 7.87.0) |
-| `gpu.dram_active` | `gpu_metrics` `MEM_ACTIVITY_ACC` (HBM bandwidth utilization in percent of the peak), averaged over the collection interval; otherwise `mem_busy_percent` | 7.86.0 (interval average: 7.87.0) |
+| `gpu.gr_engine_active` | `gpu_metrics` `GFX_ACTIVITY_ACC`, averaged over the collection interval; otherwise `gpu_busy_percent` | 7.86.0 |
+| `gpu.sm_active` | Same as `gpu.gr_engine_active`. AMD GPUs have no per-compute-unit activity counter, so this is the share of time the GPU was busy, not the share of compute units in use. | 7.86.0 |
+| `gpu.dram_active` | `gpu_metrics` `MEM_ACTIVITY_ACC` (HBM bandwidth utilization in percent of the peak), averaged over the collection interval; otherwise `mem_busy_percent` | 7.86.0 |
 
 ### Memory
 
@@ -145,8 +145,8 @@ The **Source** column is the `amdgpu` file under `/sys/class/drm/card<N>/device/
 | `gpu.memory.temperature` | hwmon sensor labeled `mem` (HBM) | 7.86.0 |
 | `gpu.power.usage` | hwmon `power1_average`, or `power1_input` | 7.86.0 |
 | `gpu.power.management_limit` | hwmon `power1_cap` | 7.86.0 |
-| `gpu.clock.speed.graphics` | hwmon `freq` sensor labeled `sclk`; otherwise the marked level of `pp_dpm_sclk` | 7.86.0 (hwmon: 7.87.0) |
-| `gpu.clock.speed.memory` | hwmon `freq` sensor labeled `mclk`; otherwise the marked level of `pp_dpm_mclk` | 7.86.0 (hwmon: 7.87.0) |
+| `gpu.clock.speed.graphics` | hwmon `freq` sensor labeled `sclk`; otherwise the marked level of `pp_dpm_sclk` | 7.86.0 |
+| `gpu.clock.speed.memory` | hwmon `freq` sensor labeled `mclk`; otherwise the marked level of `pp_dpm_mclk` | 7.86.0 |
 
 ### Throttling
 
