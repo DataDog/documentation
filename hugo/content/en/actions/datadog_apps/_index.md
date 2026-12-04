@@ -221,7 +221,7 @@ export async function getItems() {
 When you run the app locally, set the variable in the shell that starts the dev server:
 
 ```shell
-<SECRET_NAME>="<YOUR_LOCAL_VALUE>" npx @datadog/apps-cli dev
+<SECRET_NAME>="<YOUR_LOCAL_VALUE>" npm run dev
 ```
 
 Start the dev server in a trusted project, from a shell that has only the credentials you want the app's code to access.
@@ -240,7 +240,7 @@ Deleting a secret removes it from Datadog, not only from your app. If you delete
 
 #### Give a service account access to secrets
 
-Your app's secrets are stored in a Custom Credentials connection, which has its own [permissions][28]. A service account doesn't automatically get access to this connection. Your app runs as a service account if, for example, a CI/CD pipeline uploaded it for the first time. In that case, grant the service account access to the connection. Otherwise, backend functions that read secrets fail.
+Your app's secrets are stored in a Custom Credentials connection, which has its own [permissions][28]. A service account doesn't automatically get access to this connection. Your app runs as a service account if, for example, a CI/CD pipeline uploaded it for the first time. In that case, the service account needs the `connections_resolve` permission and {{< ui >}}Resolver{{< /ui >}} access to the connection. Otherwise, backend functions that read secrets fail. The Datadog Admin Role and the Datadog Standard Role include the `connections_resolve` permission.
 
 <div class="alert alert-info">To change a connection's permissions, you need <strong>Editor</strong> access to the connection.</div>
 
