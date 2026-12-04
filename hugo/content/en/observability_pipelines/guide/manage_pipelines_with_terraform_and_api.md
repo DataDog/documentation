@@ -80,6 +80,51 @@ curl -X POST "https://api.datadoghq.com/api/v2/remote_config/products/obs_pipeli
 }'
 ```
 
+#### Create a pipeline with multiple sources
+
+To send logs from more than one [source][12] through the same pipeline, add an object for each source to the `sources` array. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
+
+In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to the Datadog Logs destination:
+
+```bash
+curl -X POST "https://api.datadoghq.com/api/v2/remote_config/products/obs_pipelines/pipelines" \
+-H "Accept: application/json" \
+-H "Content-Type: application/json" \
+-H "DD-API-KEY: <DD_API_KEY>" \
+-H "DD-APPLICATION-KEY: <DD_APP_KEY>" \
+-d '{
+  "data": {
+    "attributes": {
+      "config": {
+        "sources": [
+          { "id": "amazon-data-firehose-source", "type": "amazon_data_firehose" },
+          { "id": "datadog-agent-source", "type": "datadog_agent" }
+        ],
+        "processor_groups": [
+          {
+            "id": "my-processor-group",
+            "display_name": "My processor group",
+            "enabled": true,
+            "include": "*",
+            "inputs": [
+              "amazon-data-firehose-source",
+              "datadog-agent-source"
+            ],
+            "processors": []
+          }
+        ],
+        "destinations": [
+          { "id": "datadog-logs-destination", "type": "datadog_logs", "inputs": ["my-processor-group"] }
+        ],
+        "pipeline_type": "logs"
+      },
+      "name": "Multiple Sources Pipeline"
+    },
+    "type": "pipelines"
+  }
+}'
+```
+
 ### Retrieve a pipeline configuration
 
 To [audit or verify an existing pipeline configuration][6], send a `GET` request with the specific pipeline ID.
@@ -206,6 +251,49 @@ resource "datadog_observability_pipeline" "main" {
 
 Replace `service:my-service` with a search query that matches the logs you want the pipeline to process.
 
+#### Configure a pipeline with multiple sources
+
+To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
+
+In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to the Datadog Logs destination:
+
+```hcl
+resource "datadog_observability_pipeline" "multiple_sources" {
+  name = "Multiple Sources Pipeline"
+
+  config {
+    pipeline_type = "logs"
+
+    source {
+      id = "amazon-data-firehose-source"
+
+      amazon_data_firehose {}
+    }
+
+    source {
+      id = "datadog-agent-source"
+
+      datadog_agent {}
+    }
+
+    processor_group {
+      id           = "my-processor-group"
+      display_name = "My processor group"
+      enabled      = true
+      include      = "*"
+      inputs       = ["amazon-data-firehose-source", "datadog-agent-source"]
+    }
+
+    destination {
+      id     = "datadog-logs-destination"
+      inputs = ["my-processor-group"]
+
+      datadog_logs {}
+    }
+  }
+}
+```
+
 ### Deploy a pipeline with Terraform
 
 After you define a new pipeline configuration or update an existing configuration, run the following Terraform commands to deploy your pipeline configuration:
@@ -240,3 +328,4 @@ After you deploy the configuration, [install the Worker][10] to send data throug
 [9]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/observability_pipeline
 [10]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#set-up-a-pipeline-with-the-api
 [11]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#delete-a-pipeline
+[12]: /observability_pipelines/sources/
