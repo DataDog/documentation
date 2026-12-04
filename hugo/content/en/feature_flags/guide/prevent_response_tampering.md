@@ -138,7 +138,7 @@ The signature covers these parts of the response:
 - The leaf certificate and the intermediate certificates.
 - The `DD-Flag-Selection-Ignored` header, when Datadog sends it.
 
-The SDK rejects a response if the signature does not cover each listed request header that the SDK sent. The SDK ignores `DD-Flag-Selection-Ignored` if the signature does not cover it. The signature does not cover request headers outside this list, for example `traceparent`.
+The SDK rejects a response if the signature does not cover each listed request header that the SDK sent. The SDK ignores `DD-Flag-Selection-Ignored` if the signature does not cover it. The signature does not cover request headers outside this list, for example `traceparent` and `x-dd-feature-flags-signing`.
 
 A proxy or CDN that changes, adds, removes, splits, or joins a covered header causes verification to fail.
 
