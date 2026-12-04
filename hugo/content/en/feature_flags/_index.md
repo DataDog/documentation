@@ -69,7 +69,7 @@ Use a client SDK when the flag is evaluated in a browser, mobile app, or game cl
 
 Do not put API keys in browser, mobile, or game applications.
 
-### Server SDKs
+### How server SDKs receive configuration
 
 Server SDKs download the targeting rules for the environment selected by `DD_ENV` and keep them in memory. The [configuration source][1] determines how the rules arrive:
 
@@ -79,11 +79,11 @@ Agentless delivery
 Agent delivery
 : Set `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`. The Datadog Agent receives flag configuration through [Remote Configuration][5], and the SDK's Remote Configuration client polls the Agent, every 5 seconds by default.
 
-To change polling, timeout, or endpoint settings, see [Configure agentless delivery][6].
+To change polling, timeout, or endpoint settings, see the [Configure agentless delivery][6] section of the Server SDK Configuration Sources page.
 
 Each evaluation runs the targeting rules in memory against the evaluation context passed to that evaluation. A single process can evaluate flags for many users, sessions, or requests without downloading additional configuration.
 
-### Client SDKs
+### How client SDKs receive assignments
 
 By default, client SDKs use precomputed assignments. The SDK sends the evaluation context, including the `targetingKey` and other attributes, to Datadog. Datadog evaluates the flags for that context and returns the resulting assignments. The SDK stores the assignments, and evaluations read them locally.
 
@@ -99,20 +99,20 @@ Client SDKs do not poll for flag changes. A change made in Datadog reaches a cli
 
 Browser applications that change evaluation context often can use `DatadogCoreProvider` from `@datadog/openfeature-browser/rules-based`, version 2.0.0 or later. The application fetches the targeting rules and supplies them to the provider. The provider then evaluates the rules locally, including after context changes, without requesting new assignments. It does not poll, and the application controls when to refresh the rules.
 
-Rules-based evaluation requires an organization setting that is disabled by default. Configuration delivered to a browser is inspectable. See [Browser Rules-Based Evaluation][8] for setup, refresh, and tracking options.
+Rules-based evaluation requires the **client rules delivery** organization setting, which is disabled by default. Anyone using the browser can inspect the targeting rules delivered to it, so keep sensitive values and authorization decisions on the server. See [Browser Rules-Based Evaluation][8] for setup, refresh, and tracking options.
 
 ### Caching and behavior when Datadog is unreachable
 
-#### Server SDKs
+#### Server SDK caching
 
 - Server SDKs keep flag configuration in memory and do not write it to disk.
 - If a poll fails because of a network error, an error response, or an invalid payload, the SDK keeps evaluating with the last accepted configuration.
 - Before the SDK receives its first configuration, evaluations return the default value passed in your code with the `PROVIDER_NOT_READY` error code. This also applies after a process restart while Datadog is unreachable.
 - Provider initialization can wait for the first configuration. The wait time and how a timeout is reported differ by language. See the [language setup guide][4].
 
-For Agent delivery, see [Agent availability][9].
+For Agent delivery, see the [Agent availability][9] section of the Server SDK Configuration Sources page.
 
-#### Client SDKs
+#### Client SDK caching
 
 Client SDKs keep assignments for the current evaluation context, so evaluations continue to work without network access after the SDK receives assignments. Because client SDKs do not poll, a Datadog outage does not affect evaluations until the SDK requests new assignments.
 
