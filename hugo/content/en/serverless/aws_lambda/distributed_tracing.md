@@ -206,6 +206,12 @@ Both the AWS X-Ray SDK and Datadog APM client libraries (`dd-trace`) add metadat
 3. Third-party libraries are automatically patched by `dd-trace`, so the AWS X-Ray client libraries do not need to be installed.
 4. Set the `DD_MERGE_XRAY_TRACES` environment variable to `true` on your Lambda functions to merge the X-Ray and `dd-trace` traces (`DD_MERGE_DATADOG_XRAY_TRACES` in Ruby).
 
+<div class="alert alert-warning">
+<p><strong>Check the first Lambda's tracing mode before enabling merging.</strong> Without incoming Datadog trace context, enabling merging makes the Datadog trace inherit X-Ray's sampling decision. In <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html#services-xray-default">PassThrough mode</a>, Lambda does not record X-Ray traces automatically. If there is no upstream X-Ray context, Lambda can generate an unsampled header (<code>Sampled=0</code>), which can cause Datadog traces to be dropped when merging is enabled.</p>
+<p>Therefore, if the first Lambda in a request, such as an API Gateway authorizer, has no upstream X-Ray context and X-Ray tracing is disabled for it, leave <code>DD_MERGE_XRAY_TRACES</code> unset or set it to <code>false</code> (the default). Keep Datadog tracing and trace context propagation enabled on that function.</p>
+<p>You can enable <code>DD_MERGE_XRAY_TRACES=true</code> on downstream Lambdas with X-Ray active tracing enabled. When they receive Datadog trace context from the first Lambda, they continue that trace and its sampling decision. Enabling merging downstream does not require enabling it on the first Lambda.</p>
+</div>
+
 ### Tracing across AWS Lambda and hosts
 
 #### Context propagation with the Datadog SDKs (recommended)
