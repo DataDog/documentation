@@ -210,7 +210,7 @@ Replace `service:my-service` with a search query that matches the logs you want 
 
 To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
 
-In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to Datadog Archives in Amazon S3:
+In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to Datadog Logs:
 
 ```hcl
 resource "datadog_observability_pipeline" "multiple_sources" {
@@ -240,21 +240,14 @@ resource "datadog_observability_pipeline" "multiple_sources" {
     }
 
     destination {
-      id     = "datadog-archives-destination"
+      id     = "datadog-logs-destination"
       inputs = ["my-processor-group"]
 
-      amazon_s3 {
-        bucket        = "my-log-archive-bucket"
-        key_prefix    = "my-pipeline/"
-        region        = "us-east-1"
-        storage_class = "STANDARD"
-      }
+      datadog_logs {}
     }
   }
 }
 ```
-
-Replace `bucket`, `key_prefix`, `region`, and `storage_class` with the values for your S3 bucket. See [Datadog Archives destination][13] for information about setting up the bucket and its permissions.
 
 ### Deploy a pipeline with Terraform
 
@@ -291,4 +284,3 @@ After you deploy the configuration, [install the Worker][10] to send data throug
 [10]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#set-up-a-pipeline-with-the-api
 [11]: /observability_pipelines/configuration/set_up_pipelines/?tab=logs#delete-a-pipeline
 [12]: /observability_pipelines/sources/
-[13]: /observability_pipelines/destinations/datadog_archives/
