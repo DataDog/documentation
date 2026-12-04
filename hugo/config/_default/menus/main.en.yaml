@@ -787,41 +787,41 @@ menu:
       identifier: otel_instrumentation_libraries
       parent: otel-instrumentation
       weight: 302
+    - name: Configuration
+      url: /opentelemetry/instrument/configuration/
+      identifier: otel_env_var
+      parent: otel-instrumentation
+      weight: 303
     - name: Migrate an Existing Setup
       url: /opentelemetry/instrument/migrate/
       identifier: otel_instrument_migrate
       parent: otel-instrumentation
-      weight: 303
+      weight: 304
     - name: Mixed OpenTelemetry and Datadog-Native Instrumentation
       url: /opentelemetry/instrument/mixed_instrumentation/
       identifier: otel_instrument_mixed
       parent: otel-instrumentation
-      weight: 304
+      weight: 305
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
-      weight: 305
+      weight: 306
     - name: Upstream OpenTelemetry SDKs
       url: /opentelemetry/instrument/upstream_otel_sdks/
       identifier: otel_sdks
       parent: otel-instrumentation
-      weight: 306
+      weight: 307
     - name: Troubleshooting
       url: /opentelemetry/instrument/troubleshooting/
       identifier: otel_instrument_troubleshooting
       parent: otel-instrumentation
-      weight: 307
-    - name: APIs
+      weight: 308
+    - name: OpenTelemetry API Reference
       url: /opentelemetry/instrument/ddot_sdks/api_support/
       identifier: otel-api-dd-sdk
-      parent: otel-dd-sdk-parent
-      weight: 3021
-    - name: Configuration
-      url: /opentelemetry/config/environment_variable_support/
-      identifier: otel_env_var
-      parent: otel-dd-sdk-parent
-      weight: 3023
+      parent: otel_code_based_instrumentation
+      weight: 3011
     - name: Send Data to Datadog
       identifier: otel_collect
       url: /opentelemetry/setup/

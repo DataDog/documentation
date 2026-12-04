@@ -5,7 +5,7 @@ further_reading:
     - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
       text: 'Use the OpenTelemetry API with DDOT SDKs'
       tag: 'Documentation'
-    - link: '/opentelemetry/config/environment_variable_support/'
+    - link: '/opentelemetry/instrument/configuration/'
       text: 'OpenTelemetry environment variable support'
       tag: 'Documentation'
     - link: 'https://opentelemetry.io/docs/zero-code/dotnet/'
@@ -173,7 +173,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [5]: https://opentelemetry.io/docs/zero-code/dotnet/
 [6]: https://opentelemetry.io/docs/zero-code/dotnet/
 [7]: /tracing/trace_collection/dd_libraries/dotnet-core/#install-the-sdk
-[8]: /opentelemetry/config/environment_variable_support/
+[8]: /opentelemetry/instrument/configuration/
 [9]: /profiler/enabling/?prog_lang=dot_net
 [10]: /database_monitoring/connect_dbm_and_apm/
 [11]: /data_streams/

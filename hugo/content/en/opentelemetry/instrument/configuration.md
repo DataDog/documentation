@@ -1,7 +1,9 @@
 ---
-title: OpenTelemetry Environment Variables Interoperability
+title: OpenTelemetry SDK Configuration
+description: Configure DDOT SDKs and the OpenTelemetry environment variables that Datadog SDKs read, with the Datadog equivalent and the support of each variable per language.
 aliases:
   - /opentelemetry/interoperability/environment_variable_support
+  - /opentelemetry/config/environment_variable_support/
 further_reading:
     - link: '/tracing/trace_collection/library_config/dotnet-core'
       tag: 'Documentation'
@@ -41,6 +43,29 @@ The precedence rules on this page describe how *DDOT SDKs* resolve configuration
   See the relevant <a href="/tracing/trace_collection/library_config/">SDK Configuration page</a> for default values and more information.
 </div>
 
+## DDOT SDK configuration
+
+DDOT SDKs are configured with environment variables. These variables activate DDOT SDKs, in every language:
+
+```shell
+OTEL_TRACES_EXPORTER=otlp
+DD_TRACE_OTEL_ENABLED=true
+DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+DD_METRICS_OTEL_ENABLED=true
+```
+
+The logs settings depend on the language:
+
+| Language | `DD_LOGS_OTEL_ENABLED` | `DD_LOGS_INJECTION` | Why |
+|---|---|---|---|
+| Java | `true` | `true` | |
+| .NET | `false` | `true` | With `true`, the DDOT SDK also exports the `ILogger` logs over OTLP, which duplicates the logs collected from the standard output |
+| Node.js | `false` | `true` | With `true`, log injection is turned off |
+| Python | `false` | `true` | With `true`, the DDOT SDK also exports the `logging` logs over OTLP, which duplicates the logs collected from the standard output |
+| Go | `true` | Not available | Correlate the logs with the traces in code, for example with a logrus hook |
+
+Each [language page][22] gives the complete configuration, with the core configuration and the Datadog Agent for the DDOT SDK add-ons.
+
 ## Network requirements
 
 {{% otel-network-requirements %}}
@@ -76,7 +101,7 @@ For language-specific defaults and additional settings, see:
 
 `DD_LOGS_OTEL_ENABLED`
 : **Description**: Enables the SDK to collect logs from supported logging APIs and libraries and export them in OTLP format. <br>
-**Configuration**: Set `DD_LOGS_OTEL_ENABLED=true` to enable log collection. Set `DD_LOGS_OTEL_ENABLED=false` to disable automatic log collection.
+**Configuration**: Set `DD_LOGS_OTEL_ENABLED=true` to enable log collection. Set `DD_LOGS_OTEL_ENABLED=false` to disable automatic log collection. The recommended value depends on the language: see [DDOT SDK configuration](#ddot-sdk-configuration).
 
 ### Export runtime metrics over OTLP
 
@@ -340,3 +365,4 @@ A comma-separated list of paths to extension jar files, or folders containing ja
 [18]: #metrics-specific-otlp-configuration
 [20]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
 [21]: /opentelemetry/instrument/ddot_sdks/#opentelemetry-trace-semantics
+[22]: /opentelemetry/instrument/manually_managed_sdks/

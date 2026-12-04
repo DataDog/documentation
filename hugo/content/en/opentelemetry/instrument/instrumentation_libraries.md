@@ -447,7 +447,7 @@ To use OpenTelemetry integrations with the Datadog SDK for Ruby, perform the fol
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[16]: /opentelemetry/config/environment_variable_support/
+[16]: /opentelemetry/instrument/configuration/
 [33]: https://opentelemetry.io/ecosystem/registry/
 [34]: /tracing/trace_collection/compatibility/
 [35]: /opentelemetry/instrument/manually_managed_sdks/

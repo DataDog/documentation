@@ -1978,7 +1978,7 @@ If you are using Datadog's traditional log injection (where `DD_LOGS_INJECTION=t
 [201]: /tracing/metrics/runtime_metrics/
 [202]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-framework/#install-the-sdk
 [203]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core#install-the-sdk
-[204]: /opentelemetry/config/environment_variable_support
+[204]: /opentelemetry/instrument/configuration
 [205]: /opentelemetry/setup/otlp_ingest_in_the_agent/?tab=host#enabling-otlp-ingestion-on-the-datadog-agent
 [206]: https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.metrics
 [207]: /tracing/trace_collection/dd_libraries/java/

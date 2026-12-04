@@ -5,7 +5,7 @@ further_reading:
     - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
       text: 'Use the OpenTelemetry API with DDOT SDKs'
       tag: 'Documentation'
-    - link: '/opentelemetry/config/environment_variable_support/'
+    - link: '/opentelemetry/instrument/configuration/'
       text: 'OpenTelemetry environment variable support'
       tag: 'Documentation'
     - link: 'https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation'
@@ -192,7 +192,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [4]: /opentelemetry/setup/ddot_collector/
 [5]: /opentelemetry/setup/collector_exporter/
 [6]: /tracing/guide/orchestrion_dockerfile/
-[7]: /opentelemetry/config/environment_variable_support/
+[7]: /opentelemetry/instrument/configuration/
 [8]: /profiler/enabling/?prog_lang=go
 [9]: /database_monitoring/connect_dbm_and_apm/
 [10]: /data_streams/

@@ -8,7 +8,7 @@ further_reading:
     - link: '/opentelemetry/instrument/manually_managed_sdks/'
       text: 'Manually Managed SDKs'
       tag: 'Documentation'
-    - link: '/opentelemetry/config/environment_variable_support/'
+    - link: '/opentelemetry/instrument/configuration/'
       text: 'OpenTelemetry environment variable support'
       tag: 'Documentation'
 ---

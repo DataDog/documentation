@@ -5,7 +5,7 @@ further_reading:
     - link: '/opentelemetry/instrument/ddot_sdks/api_support/'
       text: 'Use the OpenTelemetry API with DDOT SDKs'
       tag: 'Documentation'
-    - link: '/opentelemetry/config/environment_variable_support/'
+    - link: '/opentelemetry/instrument/configuration/'
       text: 'OpenTelemetry environment variable support'
       tag: 'Documentation'
     - link: 'https://opentelemetry.io/docs/zero-code/python/'
@@ -159,7 +159,7 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [1]: /tracing/trace_collection/compatibility/python/
 [2]: /opentelemetry/setup/ddot_collector/
 [3]: /opentelemetry/setup/collector_exporter/
-[4]: /opentelemetry/config/environment_variable_support/
+[4]: /opentelemetry/instrument/configuration/
 [5]: /profiler/enabling/?prog_lang=python
 [6]: /database_monitoring/connect_dbm_and_apm/
 [7]: /data_streams/

@@ -5,7 +5,7 @@ further_reading:
     - link: '/opentelemetry/instrument/'
       text: 'Instrument Your Applications'
       tag: 'Documentation'
-    - link: '/opentelemetry/config/environment_variable_support/'
+    - link: '/opentelemetry/instrument/configuration/'
       text: 'OpenTelemetry environment variable support'
       tag: 'Documentation'
 ---
