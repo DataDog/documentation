@@ -442,8 +442,6 @@ This bash script is intended to run as the startup command, which installs the t
 {{% /tab %}}
 {{< /tabs >}}
 
-After adding the SDK, redeploy your application.
-
 ### Deployment slots
 
 <div class="alert alert-info">Deployment slot instrumentation is in Preview. During the Preview, telemetry from slots appears under the main web app. To distinguish between slot and production telemetry, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> with distinct values for each slot.</div>
@@ -717,7 +715,7 @@ The `slotConfigNames` resource does a full replace of the sticky-settings list. 
 
 ### View traces in Datadog
 
-After your application restarts, go to Datadog's [APM Service page][2] and search for the service name you set for your application (`DD_SERVICE`).
+If you modified your application (for example, to add the Datadog SDK or update logging), redeploy it. After your application restarts, go to Datadog's [APM Service page][2] and search for the service name you set for your application (`DD_SERVICE`).
 
 ### Custom metrics
 
