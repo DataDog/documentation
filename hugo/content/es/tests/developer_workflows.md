@@ -16,7 +16,7 @@ further_reading:
   text: Obtenga información sobre la integración con GitHub
 - link: /integrations/guide/source-code-integration
   tag: Documentación
-  text: Obtenga información sobre la integración de código fuente.
+  text: Obtenga información sobre la Source Code Integration.
 - link: /incident_response/work_management
   tag: Documentación
   text: Obtenga información sobre Work Management.
@@ -41,14 +41,14 @@ Test Optimization se integra con GitHub para mostrar resúmenes de los resultado
 
 Con esta información, los desarrolladores obtienen comentarios instantáneos sobre los resultados de sus pruebas y pueden depurar cualquier prueba fallida o inestable sin salir de la pull request view.
 
-<div class="alert alert-info">Esta integración solo está disponible para servicios de prueba alojados en `github.com`.</div>
+<div class="alert alert-info">Esta integración solo está disponible para servicios de prueba alojados en <code>github.com</code>.</div>
 
 ## Habilite los resúmenes de prueba {#enable-test-summaries}
 
 Puede habilitar los resúmenes de prueba en los pull requests con los siguientes pasos:
 
 1. Instale la [Datadog GitHub integration][4]:
-   1. Navegue a la pestaña {{< ui >}}Configuration{{< /ui >}} en el [Datadog GitHub integration tile][6] y haga clic en {{< ui >}}+ Create GitHub App{{< /ui >}}.
+   1. Navegue a la pestaña {{< ui >}}Configuration{{< /ui >}} en la [tarjeta de integración de GitHub][6] y haga clic en {{< ui >}}\+ Create GitHub App{{< /ui >}}.
    1. Otorgue a la aplicación permisos de lectura y escritura para pull requests.
 1. Abra [{{< ui >}}CI/CD Optimization{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Repositories{{< /ui >}}][3].
 1. Elija dónde aplicar la configuración:
@@ -64,11 +64,11 @@ Los comentarios solo aparecen en pull requests que han ejecutado al menos una pr
 
 Con Test Optimization, puede crear y abrir problemas de GitHub prellenados con contexto relevante en sus ejecuciones de prueba, así como enlaces directos a Datadog para flujos de trabajo de depuración más optimizados. Crear problemas directamente desde Test Optimization puede ayudarle a realizar un seguimiento y mantener la responsabilidad de las fallas de las pruebas y las pruebas inestables.
 
-### Puntos de entrada en la aplicación {#in-app-entry-points}
+### In-app entry points {#in-app-entry-points}
 
 Puede crear problemas de GitHub prellenados desde tres áreas dentro de Test Optimization:
 
-- [Commit Overview page (from the {{< ui >}}Commits{{< /ui >}} table)](#commit-overview) 
+- [Página Commit Overview (desde la {{< ui >}}Commits{{< /ui >}}tabla )](#commit-overview) 
 - [Branch Overview page](#branch-overview)
 - [Test Details side panel](#test-details-view)
 
@@ -80,7 +80,7 @@ La página overview de cualquier commit se puede descubrir a través de una bran
 
 Desde la página Commit Overview, haga clic en cualquier fila de las tablas `Failed Tests` o `New Flaky Tests` y seleccione {{< ui >}}Open issue in GitHub{{< /ui >}}. 
 
-#### Branch Overview {#branch-overview}
+#### Resumen de la rama {#branch-overview}
 Desde esta página, haga clic en cualquier fila de la tabla {{< ui >}}Flaky Tests{{< /ui >}} y seleccione {{< ui >}}Open issue in GitHub{{< /ui >}}.
 
 {{< img src="ci/github_issues_flaky_test_updated.png" alt="Vista previa de la tabla de pruebas inestables de problemas de GitHub en Datadog" style="width:100%;">}}
