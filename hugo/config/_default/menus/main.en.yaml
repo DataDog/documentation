@@ -786,22 +786,22 @@ menu:
       url: /opentelemetry/instrument/code_based_instrumentation/
       identifier: otel_code_based_instrumentation
       parent: otel-instrumentation
-      weight: 301
+      weight: 302
     - name: Instrumentation Libraries
       url: /opentelemetry/instrument/instrumentation_libraries/
       identifier: otel_instrumentation_libraries
       parent: otel-instrumentation
-      weight: 302
+      weight: 303
     - name: Configuration
       url: /opentelemetry/instrument/configuration/
       identifier: otel_env_var
       parent: otel-instrumentation
-      weight: 303
+      weight: 304
     - name: Migrate an Existing Setup
       url: /opentelemetry/instrument/migrate/
       identifier: otel_instrument_migrate
       parent: otel-instrumentation
-      weight: 304
+      weight: 301
     - name: Mixed OpenTelemetry and Datadog-Native Instrumentation
       url: /opentelemetry/instrument/mixed_instrumentation/
       identifier: otel_instrument_mixed
