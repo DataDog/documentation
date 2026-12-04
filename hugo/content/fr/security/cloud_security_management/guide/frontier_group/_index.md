@@ -11,9 +11,9 @@ further_reading:
   text: En savoir plus sur Cloud Security Vulnerabilities
 title: Frontier Group
 ---
-{{< learning-center-callout header="Rejoignez le Frontier Group" hide_image="true" btn_title="S'inscrire" btn_url="https://frontier-signup.vercel.app/">}}
+{{< callout url="#" btn_hidden="true" header="Rejoignez le Frontier Group" >}}
 Le Frontier Group est un programme d'adhésion volontaire qui vous donne accès aux dernières fonctionnalités d'IA développées par Datadog. Nous n'activerons que les fonctionnalités que nous serions prêts à activer pour notre propre équipe de sécurité interne.
-{{< /learning-center-callout >}}
+{{< /callout >}}
 
 ## Ce qui est inclus {#whats-included}
 
