@@ -1,0 +1,21 @@
+{
+  "data": {
+    "attributes": {
+      "formulas": [
+        {
+          "formula": "top(a, 1, 'max', 'desc')"
+        }
+      ],
+      "from": 1636625471000,
+      "queries": [
+        {
+          "data_source": "metrics",
+          "query": "avg:system.cpu.user{*} by {host}",
+          "name": "a"
+        }
+      ],
+      "to": 1636629071000
+    },
+    "type": "timeseries_request"
+  }
+}

@@ -1874,6 +1874,11 @@
       "group": "metrics",
       "suffix": "_1116544040",
       "description": "Timeseries cross product query with spans data source returns \"OK\" response"
+    },
+    {
+      "group": "metrics",
+      "suffix": "_873207911",
+      "description": "Timeseries query with top function metadata returns \"OK\" response"
     }
   ],
   "UpdateDerivedMetric": [
