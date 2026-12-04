@@ -742,6 +742,11 @@ menu:
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
       weight: 3
+    - name: Automatic Injection with the OpenTelemetry Operator
+      url: /opentelemetry/instrument/automatic_injection/
+      identifier: otel_automatic_injection
+      parent: otel-instrumentation
+      weight: 299
     - name: Manually Managed SDKs
       url: /opentelemetry/instrument/manually_managed_sdks/
       identifier: otel_manually_managed_sdks

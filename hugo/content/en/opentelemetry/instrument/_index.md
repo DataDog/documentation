@@ -30,10 +30,10 @@ Run one OpenTelemetry SDK per application process to avoid duplicate instrumenta
 
 ### Automatic injection with the OpenTelemetry Operator (recommended on Kubernetes)
 
-On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK into annotated workloads at startup, with the image and configuration of an `Instrumentation` resource. You don't change the application or its image. The [DDOT Kubernetes installation guide][5] installs the OpenTelemetry Operator, the OpenTelemetry Collectors, and the `Instrumentation` resource with one script.
+On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK into annotated workloads at startup, with the image and configuration of an `Instrumentation` resource. You don't change the application or its image. Datadog's [OpenTelemetry Kube Stack installer][5] installs the OpenTelemetry Operator, the OpenTelemetry Collectors, and the `Instrumentation` resource with one script, with DDOT SDKs or upstream OpenTelemetry SDKs.
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/instrument/ddot_sdks/#kubernetes-deployment" >}}Inject OpenTelemetry SDKs with the OpenTelemetry Operator{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/instrument/automatic_injection/" >}}Inject OpenTelemetry SDKs with the OpenTelemetry Operator{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ### Manually managed OpenTelemetry SDKs
@@ -97,7 +97,7 @@ Check the DDOT SDK's [startup logs][9] for the effective OpenTelemetry configura
 [2]: /opentelemetry/setup/collector_exporter/
 [3]: /opentelemetry/setup/
 [4]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
-[5]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot#instrument-kubernetes-workloads-with-ddot-sdks
+[5]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#readme
 [6]: /opentelemetry/instrument/ddot_sdks/
 [7]: /opentelemetry/instrument/upstream_otel_sdks/
 [8]: /opentelemetry/compatibility/#feature-compatibility
