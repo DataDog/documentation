@@ -186,14 +186,9 @@ The ECC totals have no `memory_location` tag, because they are summed over the R
 
 ## Driver and kernel support
 
-The metrics read from plain sysfs files (memory, temperature, power, clocks, PCIe link, ECC) work with any `amdgpu` driver that exposes them. The metrics read from the `gpu_metrics` table (throttle reasons, XGMI throughput, PCIe replay, recovery and NAK counters, and the interval averages of the utilization metrics) require table format 1.9 or later:
+The metrics read from plain sysfs files (memory, temperature, power, clocks, PCIe link, ECC) work with any `amdgpu` driver that exposes them.
 
-| Driver | `gpu_metrics` 1.9 |
-|---|---|
-| Linux 6.19 kernel driver, or `amdgpu-dkms` from ROCm 7.2 | Yes |
-| Linux 7.0 to 7.2 kernel driver, or `amdgpu-dkms` 6.19.14 | Yes |
-| Linux 7.3 kernel driver | Yes |
-| Earlier drivers | No. The utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the `gpu_metrics` metrics are not reported. |
+The other metrics (throttle reasons, XGMI throughput, the PCIe replay, recovery, and NAK counters, and the interval averages of the utilization metrics) require the Linux 6.19 kernel driver or later, or `amdgpu-dkms` from ROCm 7.2 or later. With earlier drivers, the utilization metrics fall back to `gpu_busy_percent` and `mem_busy_percent`, and the other metrics are not reported.
 
 With the Linux 7.0 kernel driver and later, and with `amdgpu-dkms` 6.19.14, `pp_dpm_sclk` and `pp_dpm_mclk` can mark no clock level while the GPU is under load. Use Agent 7.87.0 or later, which reads the clocks from hwmon, to keep `gpu.clock.speed.graphics` and `gpu.clock.speed.memory` under load.
 
