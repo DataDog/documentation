@@ -34,7 +34,7 @@ Datadog Feature Flags server SDKs use agentless delivery: they receive flag conf
 
 The SDKs implement the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/). Register the Datadog provider with OpenFeature to use its evaluation API.
 
-To learn how server SDKs receive configuration, cache it, and differ from client SDKs, see [How Feature Flags SDKs work][20].
+To compare client and server SDKs, or for shared concepts such as evaluation context and bucketing, see [How Feature Flags SDKs work][20].
 
 ## Getting started
 
@@ -81,6 +81,29 @@ export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless
 Java uses the standalone `dd-openfeature` dependency. .NET still requires the tracer to be loaded with automatic instrumentation. PHP still requires the native extension. See each language guide for runtime requirements.
 
 `DD_SERVICE` and `DD_VERSION` are optional attribution settings. Metrics, tracing, and custom polling settings are not required to receive flags.
+
+## How server SDKs receive configuration
+
+Server SDKs download the targeting rules for the environment selected by `DD_ENV` and keep them in memory. The [configuration source][8] determines how the rules arrive:
+
+Agentless delivery
+: The default for new setups. The SDK polls the Datadog-managed content delivery network (CDN) over HTTPS with the API key configured in the application. By default, the SDK waits 30 seconds after each completed poll before starting the next one, so polls do not overlap. Requests include the last ETag, so unchanged configuration is not downloaded again. PHP requires `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless`. In PHP, the Datadog sidecar process polls for configuration and shares it with PHP worker processes on the same host.
+
+Agent delivery
+: Set `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`. The Datadog Agent receives flag configuration through [Remote Configuration][1], and the SDK's Remote Configuration client polls the Agent, every 5 seconds by default.
+
+To change polling, timeout, or endpoint settings, see the [Configure agentless delivery][21] section of the Server SDK Configuration Sources page.
+
+Each evaluation runs the targeting rules in memory against the evaluation context passed to that evaluation. A single process can evaluate flags for many users, sessions, or requests without downloading additional configuration.
+
+## Server SDK caching
+
+- Server SDKs keep flag configuration in memory and do not write it to disk.
+- If a poll fails because of a network error, an error response, or an invalid payload, the SDK keeps evaluating with the last accepted configuration.
+- Before the SDK receives its first configuration, evaluations return the default value passed in your code with the `PROVIDER_NOT_READY` error code. This also applies after a process restart while Datadog is unreachable.
+- Provider initialization can wait for the first configuration. The wait time and how a timeout is reported differ by language. See the setup guide for your language in [Getting started](#getting-started).
+
+For Agent delivery, see the [Agent availability][22] section of the Server SDK Configuration Sources page.
 
 ## Collect traces with flag evaluations
 
@@ -198,3 +221,5 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [18]: /feature_flags/concepts/opt_out/
 [19]: /feature_flags/guide/server_evaluation_events/
 [20]: /feature_flags/#how-feature-flags-sdks-work
+[21]: /feature_flags/concepts/configuration_sources/#configure-agentless-delivery
+[22]: /feature_flags/concepts/configuration_sources/#agent-availability
