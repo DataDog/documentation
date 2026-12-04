@@ -99,13 +99,19 @@ gpu:
 
 ### Verify the setup
 
-Run the check on a GPU node and confirm that it reports no errors:
+Run the check on a GPU node and confirm that it reports no errors.
+
+On Kubernetes, in the `agent` container of a node Agent pod on a GPU node:
 
 ```shell
-agent check amd_gpu
+kubectl exec -it <AGENT_POD_NAME> -c agent -- agent check amd_gpu
 ```
 
-On Kubernetes, run the command in the `agent` container of a node Agent pod on a GPU node.
+On a non-containerized Linux host:
+
+```shell
+sudo -u dd-agent -- datadog-agent check amd_gpu
+```
 
 ## Collected metrics
 
