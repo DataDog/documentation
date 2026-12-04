@@ -63,7 +63,7 @@ You may create a test using one of the following options:
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Define HTTP request" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Snippets
 
