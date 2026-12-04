@@ -3,7 +3,7 @@ title: Image Map Widget
 description: Place live Datadog data on an uploaded image, such as a floor plan or process diagram, to show the status of each entity at its location.
 widget_type: image_map
 further_reading:
-- link: "/dashboards/graphing_json/"
+- link: "/dashboards/guide/graphing_json/"
   tag: "Documentation"
   text: "Building Dashboards using JSON"
 - link: "/dashboards/widgets/geomap/"
