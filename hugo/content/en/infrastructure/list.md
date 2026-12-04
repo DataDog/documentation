@@ -110,14 +110,18 @@ import requests
 import json
 import pprint
 import os
+import time
 
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
 
-url = "https://app.datadoghq.com/api/v1/hosts?\
-count=1000&api_key=%s&application_key=%s"
+# Hosts that reported in the last 3 hours
+from_ts = int(time.time()) - 3 * 60 * 60
 
-infra = json.loads(requests.get(url %(api_key,app_key)).text)
+url = "https://app.datadoghq.com/api/v1/hosts?\
+count=1000&from=%s&api_key=%s&application_key=%s"
+
+infra = json.loads(requests.get(url %(from_ts,api_key,app_key)).text)
 
 for host in infra['host_list']:
     if (('aws' in host['apps']) and ('rds' not in host['apps']) and ('agent' not in host['apps'])):
