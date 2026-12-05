@@ -20,3 +20,24 @@ entries:
       - UpdateApplicationSecurityWafExclusionFilter
       - UpdateApplicationSecurityWafPolicy
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-03'
+    link: https://github.com/DataDog/documentation/pull/42377
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document Application Security WAF custom rules, exclusion filters and
+      policies as served
