@@ -712,10 +712,10 @@ multifiltersearch:
       recommendation_description: VM instances with low usage that can be shutdown.
       recommendation_prerequisites: ""
     - category: Configure
-      cloud_provider: Cursor
-      resource_type: Cursor Seat
-      recommendation_type: Enable Cursor Auto Mode
-      recommendation_description: Identifies Cursor seats with significant non-auto model spend and recommends using Auto Mode as the model choice.
+      cloud_provider: Grok Build
+      resource_type: Grok Build Seat
+      recommendation_type: Enable Grok Build Auto Mode
+      recommendation_description: Identifies Grok Build seats with significant non-auto model spend and recommends using Auto Mode as the model choice.
       recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: AWS
@@ -1043,7 +1043,7 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
   - `jira_issues.issue_key:ABC*` - Filter by specific Jira project prefix
 
 - **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
-- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Cursor, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
+- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
 - **1-click Workflow Automation actions**: Actions are available for a limited set of recommendations, allowing users to execute suggested actions, such as clicking {{< ui >}}Delete EBS Volume{{< /ui >}}, directly within Cloud Cost Management.
 - **[Cost Optimization Automations][15]**: Set up automations that act on recommendations continuously on a recurring schedule. Automations are scoped to specific accounts, regions, and tags and include safeguards such as pre-action snapshots and optional human approval through Slack or Microsoft Teams.
