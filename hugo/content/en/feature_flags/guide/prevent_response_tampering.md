@@ -85,7 +85,9 @@ The SDK verifies the signature against the request that it sent and the response
 
 Datadog issues new signing certificates and rotates them automatically. Each signing certificate is valid for at most 72 hours. Each response carries the certificates that the SDK needs, so rotation needs no SDK update and no application change. A device that was offline during several rotations can verify the next response.
 
-An SDK version stops verifying responses after its built-in root certificate expires. After that time, `required` clients return default values. Keep the SDK in your application up to date, and plan for installed application versions that users do not update.
+Datadog generates each signing key at its edge network, and the signing key does not leave the edge. Datadog keeps the keys of the root and intermediate certificates separately from the edge. The intermediate certificates are valid for 1 year.
+
+The built-in root certificates are valid for 20 years. An SDK version stops verifying responses after its built-in root certificate expires. After that time, `required` clients return default values. Keep the SDK in your application up to date, and plan for installed application versions that users do not update.
 
 ## Enable response signing
 
@@ -354,7 +356,7 @@ Set `maxStaleAge` if a network component, such as a proxy, can block flag refres
 - **Signing does not hide flag values.** The device owner can read the assignments, the flag values, and the signature. Do not put secrets in client-side flag values. To reduce readable flag names in responses, see [Flag Key Obfuscation][5].
 - **Signing does not protect a compromised device.** If an attacker controls the device or the application process, the attacker can change the application code, the SDK, or the evaluated values after verification. Enforce sensitive access decisions on your server.
 - **Signing does not change authorization.** Your client token and targeting rules control which assignments a client receives. Signing proves only that Datadog produced the response.
-- **Key compromise.** In Preview, Datadog does not send certificate revocation data. A party that holds a compromised key must also be on the network path to use it. If a signing certificate key is compromised, the exposure ends when the certificate expires, after at most 72 hours. If a key above the signing certificates is compromised, Datadog publishes a security bulletin and an SDK update. Installed applications stay exposed until they ship that update.
+- **Key compromise.** In Preview, Datadog does not send certificate revocation data. A party that holds a compromised key must also be on the network path to use it. If a signing certificate key is compromised, the exposure ends when the certificate expires, after at most 72 hours. If an intermediate or root key is compromised, Datadog publishes a security bulletin and an SDK update. Installed applications stay exposed until they ship that update, or until the compromised certificate expires.
 - **The check starts at the Datadog edge.** Datadog signs responses at its edge network. The check covers the path from the Datadog edge to the SDK.
 - **Signing applies to flag assignment responses only.** Exposure events, evaluation telemetry, and response signing telemetry that the SDK sends to Datadog are not signed by this feature.
 
