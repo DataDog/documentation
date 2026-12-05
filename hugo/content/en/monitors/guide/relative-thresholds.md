@@ -68,8 +68,6 @@ To configure a relative threshold:
 6. Optionally, configure a recovery threshold.
 7. Verify the calculated thresholds in the preview graph before saving.
 
-For example, set the alert threshold to `1.5x` the historical baseline to detect an increase. Set it to `0.7x` to detect a drop.
-
 ### Query syntax
 
 Relative thresholds are supported in metric monitors using Formulas and Functions queries.
