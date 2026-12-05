@@ -20,7 +20,7 @@ On US1-FED and US2-FED, remote upgrades require Agent 7.85.0 or later on both Li
 </div>
 {{< /site-region >}}
 
-- [Remote Configuration][7] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- [Remote Configuration][7] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
 - [Remote updates][8] enabled on each target VM Agent older than 7.73 (`remote_updates: true`). Remote updates are enabled by default in Agent 7.73 and later.
 - Agent version 7.71.1 or later for Windows and 7.69.0 or later for Linux.
 - Linux VMs or Windows VMs.

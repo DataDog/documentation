@@ -8,6 +8,9 @@ further_reading:
 - link: "/agent/fleet_automation/otel_collectors/"
   tag: "Documentation"
   text: "Manage OpenTelemetry Collectors"
+- link: "/agent/fleet_automation/modify_tags/"
+  tag: "Documentation"
+  text: "Modify Tags"
 - link: "/api/latest/fleet-automation/"
   tag: "Documentation"
   text: "Fleet Automation API"
@@ -17,13 +20,9 @@ Use [Fleet Automation][3] to roll out and manage the configuration of Datadog Ag
 
 ## Prerequisites
 
-- [Remote Configuration][9] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- [Remote Configuration][9] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
 - Agent version 7.73 or later. Configuring the Agent's Collector requires Agent version 7.83.1 or later. Configuring integrations that use secrets requires Agent version 7.76 or later. To upgrade your Agents and their Collectors, see [Upgrade Agents][10].
 - Linux VMs installed with the install script or Ansible Datadog Role, or Windows VMs.
-
-{{< callout url="https://www.datadoghq.com/product-preview/modify-tags-fleet-automation/" header="Join the Preview!" >}}
-Managing Datadog Agent tags with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
-{{< /callout >}}
 
 ## Configure multiple Agents and their Collectors
 

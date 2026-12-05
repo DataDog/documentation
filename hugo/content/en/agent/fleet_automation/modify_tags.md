@@ -11,9 +11,9 @@ further_reading:
 
 ## Prerequisites
 
+- [Remote Configuration][3] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
 - Agent version 7.82 or later. To upgrade your Agents, see [Upgrade Agents][4].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
-- [Remote Configuration][3] enabled for your organization and for the API key your Agents use. Both are enabled by default.
 
 ## Modify tags across multiple Agents
 

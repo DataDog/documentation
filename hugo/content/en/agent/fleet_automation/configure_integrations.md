@@ -17,7 +17,7 @@ Fleet Automation can deploy, update, and remove [integration][1] configuration f
 
 ## Prerequisites
 
-- [Remote Configuration][2] enabled for your organization and for the API key your Agents use. Both are enabled by default.
+- [Remote Configuration][2] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
 - Agent version 7.73 or later (7.76 or later if the integration configuration uses secrets). To upgrade your Agents, see [Upgrade Agents][6].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
 
