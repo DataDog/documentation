@@ -101,7 +101,9 @@ The alert multiplier must be greater than zero, must not equal `1x`, and must ha
 
 Define the optional recovery query in `options.thresholds.critical_recovery_query` using the same syntax as `options.thresholds.critical_query`. The recovery multiplier is optional. If set, it must fall strictly between `1x` and the alert multiplier.
 
-### API example
+### API examples
+
+#### Alert on an increase
 
 The following example alerts when the average job duration over 5 minutes exceeds `1.5x` its historical weekly average, grouped by job.
 
@@ -134,6 +136,40 @@ In this example:
 - The monitor enters `ALERT` when the current average duration exceeds `1.5x` the historical weekly average.
 - The monitor recovers when the current average falls to or below `1.2x` the historical weekly average.
 - Each job has its own calculated threshold.
+
+#### Alert on a drop
+
+The following example alerts when the average service throughput over 15 minutes falls below `0.5x` its historical weekly average, grouped by service. Use `< threshold` in the monitor query for a drop alert.
+
+```json
+{
+  "name": "Service throughput below historical baseline",
+  "type": "query alert",
+  "query": "formula(\"query1\").rollup(\"avg\").last(\"15m\") < threshold",
+  "message": "Service throughput is below its historical baseline.",
+  "options": {
+    "thresholds": {
+      "critical_query": "formula(\"query1\").rollup(\"avg\").last(\"1w\").multiplier(0.5)",
+      "critical_recovery_query": "formula(\"query1\").rollup(\"avg\").last(\"1w\").multiplier(0.9)"
+    },
+    "variables": [
+      {
+        "name": "query1",
+        "data_source": "metrics",
+        "query": "avg:example.service.throughput{env:prod} by {service}"
+      }
+    ]
+  }
+}
+```
+
+Replace `example.service.throughput` with your metric.
+
+In this example:
+
+- The monitor enters `ALERT` when the average throughput over 15 minutes falls below `0.5x` the historical weekly average.
+- The monitor recovers when the current average rises to or above `0.9x` the historical weekly average.
+- Each service has its own calculated threshold.
 
 See the [Monitors API][2] for additional configuration options.
 
