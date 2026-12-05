@@ -93,3 +93,9 @@ entries:
       - UpdateCSMThreatsAgentPolicy
       - UpdateCSMThreatsAgentRule
     title: Deprecate legacy Workload Protection agent rule read endpoints
+  - change_type: added
+    date: '2026-12-02'
+    link: https://github.com/DataDog/documentation/pull/42376
+    operations:
+      - SearchCSMThreatsAgentEvents
+    title: Add Workload Protection agent events search operation

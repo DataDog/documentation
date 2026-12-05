@@ -23938,6 +23938,213 @@ components:
       example: datadog_agent
       type: string
       x-enum-varnames: ["DATADOG_AGENT"]
+    CSMThreatsAgentEvent:
+      description: A Workload Protection agent event.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CSMThreatsAgentEventAttributes"
+        id:
+          description: Unique ID of the event.
+          example: "AAAAAZnQ1W2V7cwaKgAAAABBWm5RMVcyVkFBQmpGa0dfR2tvdkFBQUE"
+          type: string
+        type:
+          $ref: "#/components/schemas/CSMThreatsAgentEventType"
+      type: object
+    CSMThreatsAgentEventAttributes:
+      description: JSON object containing all event attributes and their associated values.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CSMThreatsAgentEventCustomAttributes"
+        service:
+          description: Name of the service that generated the event.
+          example: "runtime-security-agent"
+          type: string
+        tags:
+          description: Array of tags associated with the event.
+          example: ["host:my-host"]
+          items:
+            description: Tag associated with the event.
+            type: string
+          type: array
+        timestamp:
+          description: Timestamp of the event.
+          example: "2019-01-02T09:42:36.320Z"
+          format: date-time
+          type: string
+      type: object
+    CSMThreatsAgentEventCustomAttributes:
+      additionalProperties: {}
+      description: |-
+        JSON object of the agent event attributes, such as `evt`, `process`, and `agent`.
+        Attributes are nested by path: the facet `@evt.name` used in queries is returned as `attributes.evt.name`.
+      example:
+        agent:
+          rule_id: my_agent_rule
+        evt:
+          name: exec
+      type: object
+    CSMThreatsAgentEventType:
+      default: secruntime
+      description: Type of the event.
+      enum:
+        - secruntime
+      example: secruntime
+      type: string
+      x-enum-varnames:
+        - SECRUNTIME
+    CSMThreatsAgentEventsQueryFilter:
+      description: Search and filter query settings.
+      properties:
+        from:
+          default: "now-15m"
+          description: |-
+            Minimum time for the requested events. Supports ISO 8601 dates, date math, and timestamps
+            in milliseconds.
+          example: "now-15m"
+          type: string
+        include_internal_events:
+          default: false
+          description: |-
+            Include internal agent events, such as heartbeats, rule set loads, self-tests, and activity dumps.
+            By default, internal events are excluded, matching the Agent Events explorer.
+          example: false
+          type: boolean
+        query:
+          default: "*"
+          description: |-
+            Search query following the event search syntax. The query is always scoped to
+            Workload Protection agent events.
+          example: "@evt.name:exec"
+          type: string
+        to:
+          default: "now"
+          description: |-
+            Maximum time for the requested events. Supports ISO 8601 dates, date math, and timestamps
+            in milliseconds.
+          example: "now"
+          type: string
+      type: object
+    CSMThreatsAgentEventsQueryOptions:
+      description: |-
+        Global query options that are used during the query.
+      properties:
+        time_offset:
+          default: 0
+          description: |-
+            Time offset from UTC (in seconds) used to resolve date math rounding in `from` and `to`
+            (such as `now/d`) and dates without an explicit timezone. It can be combined with relative
+            `from` and `to` values, but it does not shift durations such as `now-15m`. Defaults to 0 (UTC).
+            Must be between -64800 and 64800 (±18 hours).
+          example: 3600
+          format: int64
+          maximum: 64800
+          minimum: -64800
+          type: integer
+      type: object
+    CSMThreatsAgentEventsQueryPageOptions:
+      description: Paging attributes for listing agent events.
+      properties:
+        cursor:
+          description: Cursor for the next page of results, from `meta.page.after` in the previous response.
+          example: "eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ=="
+          type: string
+        limit:
+          default: 10
+          description: Maximum number of events in the response.
+          example: 25
+          format: int32
+          maximum: 1000
+          minimum: 1
+          type: integer
+      type: object
+    CSMThreatsAgentEventsResponse:
+      description: Response object with all agent events matching the request and pagination information.
+      properties:
+        data:
+          description: Array of agent events matching the request.
+          items:
+            $ref: "#/components/schemas/CSMThreatsAgentEvent"
+          type: array
+        meta:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsResponseMetadata"
+      type: object
+    CSMThreatsAgentEventsResponseMetadata:
+      description: The metadata associated with a request.
+      properties:
+        elapsed:
+          description: Time elapsed in milliseconds.
+          example: 132
+          format: int64
+          type: integer
+        page:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsResponsePage"
+        request_id:
+          description: The identifier of the request.
+          example: "MWlFUjVaWGZTTTZPYzM0VXp1OXU2d3xLSVpEMjZKQ0VKUTI0dEYtM3RSOFVR"
+          type: string
+        status:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsResponseStatus"
+        warnings:
+          description: |-
+            A list of warnings (non-fatal errors) encountered. Partial results might be returned if
+            warnings are present in the response.
+          items:
+            $ref: "#/components/schemas/CSMThreatsAgentEventsWarning"
+          type: array
+      type: object
+    CSMThreatsAgentEventsResponsePage:
+      description: Paging attributes.
+      properties:
+        after:
+          description: |-
+            The cursor to use to get the next results, if any. To make the next request, use the same
+            parameters with `page.cursor` set to this value.
+          example: "eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ=="
+          type: string
+      type: object
+    CSMThreatsAgentEventsResponseStatus:
+      description: The status of the response.
+      enum: ["done", "timeout"]
+      example: "done"
+      type: string
+      x-enum-varnames: ["DONE", "TIMEOUT"]
+    CSMThreatsAgentEventsSearchRequest:
+      description: The request to search Workload Protection agent events.
+      properties:
+        filter:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsQueryFilter"
+        options:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsQueryOptions"
+        page:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsQueryPageOptions"
+        sort:
+          $ref: "#/components/schemas/CSMThreatsAgentEventsSort"
+      type: object
+    CSMThreatsAgentEventsSort:
+      description: Sort order of the agent events.
+      enum:
+        - timestamp
+        - -timestamp
+      type: string
+      x-enum-varnames:
+        - TIMESTAMP_ASCENDING
+        - TIMESTAMP_DESCENDING
+    CSMThreatsAgentEventsWarning:
+      description: Warning message indicating something that went wrong with the query.
+      properties:
+        code:
+          description: Unique code for this type of warning.
+          example: "unknown_index"
+          type: string
+        detail:
+          description: Detailed explanation of this specific warning.
+          example: "indexes: foo, bar"
+          type: string
+        title:
+          description: Short human-readable summary of the warning.
+          example: "One or several indexes are missing or invalid, results hold data from the other indexes"
+          type: string
+      type: object
     CVSS:
       description: Vulnerability severity.
       properties:
@@ -270913,6 +271120,84 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/cloud_workload_security/agent_events/search:
+    post:
+      description: |-
+        Search the events sent by the Workload Protection agent, as shown in the Agent Events explorer.
+        Results are paginated [similarly to logs][1]: pass `meta.page.after` from a response as `page.cursor`
+        to get the next page.
+
+        The query is always scoped to Workload Protection agent events. Internal agent events are excluded
+        unless `filter.include_internal_events` is `true`. Results respect the caller's data access restrictions.
+
+        [1]: https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination
+      operationId: SearchCSMThreatsAgentEvents
+      requestBody:
+        content:
+          "application/json":
+            examples:
+              default:
+                value:
+                  filter:
+                    from: now-15m
+                    query: "@evt.name:exec"
+                    to: now
+                  options:
+                    time_offset: 0
+                  page:
+                    limit: 25
+                  sort: -timestamp
+            schema:
+              $ref: "#/components/schemas/CSMThreatsAgentEventsSearchRequest"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          attributes:
+                            agent:
+                              rule_id: my_agent_rule
+                            evt:
+                              name: exec
+                          service: runtime-security-agent
+                          tags:
+                            - host:my-host
+                          timestamp: "2019-01-02T09:42:36.320Z"
+                        id: AAAAAZnQ1W2V7cwaKgAAAABBWm5RMVcyVkFBQmpGa0dfR2tvdkFBQUE
+                        type: secruntime
+                    meta:
+                      elapsed: 132
+                      page:
+                        after: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
+                      request_id: MWlFUjVaWGZTTTZPYzM0VXp1OXU2d3xLSVpEMjZKQ0VKUTI0dEYtM3RSOFVR
+                      status: done
+              schema:
+                $ref: "#/components/schemas/CSMThreatsAgentEventsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/NotAuthorizedResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Search Workload Protection agent events
+      tags: ["CSM Threats"]
+      x-codegen-request-body-name: body
+      x-menu-order: 14
+      x-pagination:
+        cursorParam: body.page.cursor
+        cursorPath: meta.page.after
+        limitParam: body.page.limit
+        resultsPath: data
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
   /api/v2/security_monitoring/cloud_workload_security/agent_rules:
     get:
       deprecated: true
