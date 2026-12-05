@@ -9704,6 +9704,11 @@ menu:
       parent: synthetics
       identifier: synthetics_test_suites
       weight: 6
+    - name: Health Overview
+      url: synthetics/test_suites/health_overview/
+      parent: synthetics_test_suites
+      identifier: synthetics_test_suites_health_overview
+      weight: 601
     - name: Bits Testing
       url: synthetics/bits_testing/
       parent: synthetics
