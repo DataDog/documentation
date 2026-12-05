@@ -71,25 +71,34 @@ For details on Datadog, community, and custom component support, see [Support le
 
 ### OpenTelemetry Collector components
 
-By default, the DDOT Collector includes these components. This list matches DDOT 7.86. The upstream components are also listed in the [DDOT {{% version key="ddot_version" %}} manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
+By default, the DDOT Collector includes these components. This list matches DDOT 7.87. The upstream components are also listed in the [DDOT {{% version key="ddot_version" %}} manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
 
 {{% collapse-content title="Receivers" level="p" %}}
 
+- [apachereceiver][79] (available since version 7.87.0)
+- [apachesparkreceiver][80] (available since version 7.87.0)
 - [dockerstatsreceiver][58] (available since version 7.81.0)
 - [filelogreceiver][16]
 - [fluentforwardreceiver][17]
+- [haproxyreceiver][81] (available since version 7.87.0)
 - [hostmetricsreceiver][18]
 - [httpcheckreceiver][73] (available since version 7.85.0)
+- [iisreceiver][82] (available since version 7.87.0, Windows only)
 - [jaegerreceiver][19]
 - [k8sclusterreceiver][70] (available since version 7.83.0)
 - [k8seventsreceiver][74] (available since version 7.85.0)
 - [k8sobjectsreceiver][59] (available since version 7.80.0)
+- [kafkametricsreceiver][83] (available since version 7.87.0)
 - [kafkareceiver][75] (available since version 7.85.0)
 - [kubeletstatsreceiver][60] (available since version 7.81.0)
+- [mysqlreceiver][84] (available since version 7.87.0)
+- [nginxreceiver][85] (available since version 7.87.0)
 - [otlpreceiver][20]
 - [podmanreceiver][61] (available since version 7.81.0)
+- [postgresqlreceiver][86] (available since version 7.87.0)
 - [prometheusreceiver][21]
 - [receivercreator][22]
+- [sqlserverreceiver][87] (available since version 7.87.0)
 - [zipkinreceiver][23]
 - [nopreceiver][24]
 
@@ -168,6 +177,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 | DDOT version | Beta version | Stable core version | Stable contrib version |
 |--------------|--------------|---------------------|------------------------|
+| 7.87.x       | v0.165.x     | v1.71.0             | v1.4.1                 |
 | 7.86.x       | v0.163.0     | v1.69.0             | v1.2.0                 |
 | 7.85.x       | v0.159.0     | v1.65.0             | -                      |
 | 7.84.x       | v0.159.0     | v1.65.0             | -                      |
@@ -259,3 +269,12 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 [76]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/deltatorateprocessor/README.md
 [77]: /opentelemetry/compatibility/#feature-compatibility
 [78]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/opampextension/README.md
+[79]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/apachereceiver/README.md
+[80]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/apachesparkreceiver/README.md
+[81]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/haproxyreceiver/README.md
+[82]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/iisreceiver/README.md
+[83]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/kafkametricsreceiver/README.md
+[84]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/mysqlreceiver/README.md
+[85]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/nginxreceiver/README.md
+[86]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/postgresqlreceiver/README.md
+[87]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/sqlserverreceiver/README.md
