@@ -155,6 +155,7 @@ agent diagnose show-metadata agent-telemetry
 | checks.execution_time                       | Check's execution time in milliseconds                                                                                 |
 | checks.metadata_message_oversized           | Number of error and warning messages per check that exceed the size limit for the check metadata payload              |
 | checks.metadata_message_oversized_bytes     | Original size, in bytes, of error and warning messages per check that exceed the size limit for the check metadata payload               |
+| checks.skipped_already_running              | Number of scheduled runs skipped because the previous run of the same check was still running, tagged by check name (Agent 7.88 and later) |
 | pymem.inuse                                 | Number of bytes allocated by the Python interpreter                                                                    |
 | **Logs and metrics**                        |                                                                                                                        |
 | dogstatsd.udp_packets_bytes                 | DogStatsD UDP packets bytes                                                                                            |
