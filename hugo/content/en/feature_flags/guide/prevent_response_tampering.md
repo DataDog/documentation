@@ -1,6 +1,6 @@
 ---
 title: Verify Flag Responses with Response Signing
-description: Protect browser, iOS, and Android flag assignments from response tampering, replay, and spoofing. Response signing uses RFC 9421 HTTP Message Signatures to give each response cryptographic origin attestation from Datadog.
+description: Verify that browser, iOS, and Android flag assignments come from Datadog and answer the current request. In required mode, response signing rejects tampered, spoofed, and replayed responses.
 further_reading:
 - link: "/feature_flags/client/"
   tag: "Documentation"
@@ -16,7 +16,7 @@ algolia:
 Feature Flags response signing is in Preview. To request access, contact <a href="https://www.datadoghq.com/support/">Datadog Support</a> or your account team.<br><br>The response signing SDK option is experimental. Its name and behavior can change before general availability.
 {{< /callout >}}
 
-Response signing verifies that each feature flag assignment response came from Datadog, was not changed in transit, and answers the current request. Without a check from the Datadog edge to the application, a client application cannot confirm these facts about a network response.
+Response signing verifies that each feature flag assignment response came from Datadog, was not changed in transit, and answers the current request. Without a check from the Datadog edge to the application, a client application cannot confirm these facts about a network response. In `required` mode, the SDK never uses a response that fails these checks. By default, it keeps the last verified values when a refresh fails. For kill switches and entitlement flags, also set `expireVerifiedFlags` or `maxStaleAge`.
 
 With response signing, Datadog signs each response with ECDSA P-256. The signature uses a profile of [RFC 9421 HTTP Message Signatures][1]. The SDK verifies the signature against a pinned Datadog root certificate that ships inside the SDK. In `required` mode, this protects your flag assignments against tampered, spoofed, and replayed responses, and against responses moved from one request to another. `observe` mode only reports failures. Response signing is available in the iOS, Android, and browser (JavaScript) SDKs.
 
@@ -50,16 +50,16 @@ Any of these components can change a response, return a different response, or r
 
 ### Threats and protections
 
-The following table lists the threats to flag assignment responses and the protection that response signing gives for each threat in `required` mode. In `observe` mode, the SDK reports these failures but uses the response.
+The following table lists the threats to flag assignment responses and the protection that response signing gives for each threat in `required` mode. In `observe` mode, the SDK reports these failures but uses the response. In the browser, a party that can change your page scripts, such as a TLS-inspecting proxy, can also remove the check. See [Limits of response signing](#limits-of-response-signing).
 
 | Threat | Example | Protected | How |
 | --- | --- | --- | --- |
-| Changed response | A TLS-inspecting network proxy changes a flag value from `false` to `true`. | Yes | The signature covers the exact response body and the response headers that the SDK uses. A change of one byte causes verification to fail. |
+| Changed response | A TLS-inspecting network proxy changes a flag value from `false` to `true`. | Yes | The signature covers the exact response body, the HTTP status, and each response header that affects flag values. A change of one byte causes verification to fail. |
 | Spoofed response | A server that is not Datadog returns its own flag assignments. | Yes | The SDK accepts only a signature from a Datadog certificate that leads to a root built into the SDK. |
 | Replayed response | An attacker stores a valid response and returns it later. | Yes | Each request carries a new random value that the signature covers, and each signature expires after at most 5 minutes. |
 | Response for a different request | An attacker returns a valid response for a different user, client token, or URL. | Yes | The signature covers the request URL, the request body, the client token, and the request headers that select flag assignments. |
 | Removed signature | An attacker removes the signature so that the SDK accepts an unsigned response. | Yes | The SDK rejects a response that has no signature. It does not retry without signing. |
-| Blocked refresh | An attacker blocks new responses so that the application keeps old flag values. | Partly | The attacker cannot change the values. By default, after the signature expires, the SDK serves the last verified flags in a stale state. To use default values instead, enable `expireVerifiedFlags`, or set `maxStaleAge`. See [Signature expiry](#signature-expiry). |
+| Blocked refresh | An attacker blocks new responses so that the application keeps old flag values. | Partly | The attacker cannot change the values. By default, after the signature expires, the SDK serves the last verified flags in a stale state, with no time limit. An attacker can keep a kill switch at its last verified value. To use default values instead, enable `expireVerifiedFlags`, or set `maxStaleAge`. See [Signature expiry](#signature-expiry). |
 | Eavesdropping | A network observer reads flag values. | Not by signing | TLS encrypts the traffic. Signing does not encrypt. |
 | Inspection by the device owner | The user reads flag values in the browser developer tools. | No | The device owner can always read data that the application receives. Do not put secrets in client-side flag values. |
 | Changed application code (browser) | A user changes the SDK script or the page, for example with browser developer tools or a debugging proxy. | No | In the browser, the SDK reaches the page over the network. A party that can change scripts can remove the check. iOS and Android ship the SDK inside the store-signed app. |
@@ -71,7 +71,7 @@ Response signing adds origin attestation to every flag assignment response. When
 
 - **Origin**: Datadog produced the response.
 - **Integrity**: Nobody changed the response, or the parts of the request that select the flag assignments.
-- **Freshness**: The response answers this exact request. It is not a copy of an earlier response.
+- **Request binding**: The response answers this exact request. It is not a copy of an earlier response. Request binding does not mean that the values in use are recent: see [Signature expiry](#signature-expiry).
 
 In `required` mode, the SDK rejects a response that fails any of these checks, and your application does not receive unverified flag values. In `observe` mode, the SDK reports the failure but accepts the response.
 
@@ -81,17 +81,15 @@ Datadog signs each response with a short-lived certificate. Each SDK release con
 
 The SDK verifies the signature against the request that it sent and the response that it received. In `required` mode, it does this before it parses the flag assignments, so unverified data never reaches flag evaluation.
 
-When Datadog does not sign a response, it can send the `x-datadog-feature-flags-signing-skipped` header with a reason. The SDKs report this value in debug logs, but they never act on it.
-
 ### Certificate rotation
 
 Datadog issues new signing certificates and rotates them automatically. Each signing certificate is valid for at most 72 hours. Each response carries the certificates that the SDK needs, so rotation needs no SDK update and no application change. A device that was offline during several rotations can verify the next response.
 
-An SDK version stops verifying responses after its built-in root certificate expires. Update the SDK regularly.
+An SDK version stops verifying responses after its built-in root certificate expires. After that time, `required` clients return default values. Keep the SDK in your application up to date, and plan for installed application versions that users do not update.
 
 ## Enable response signing
 
-To enable response signing, set the response signing mode in the SDK configuration. Use the Datadog flag endpoint for your site. Datadog enables signing for your organization during Preview. No other configuration is necessary, except for the browser CDN bundle. You do not configure keys or certificates.
+To enable response signing, set the response signing mode in the SDK configuration. Use the Datadog flag endpoint for your site. Datadog enables signing for your organization during Preview. You do not configure keys or certificates. Check the platform notes in the tab for your SDK, such as the initialization timeout and, in the browser, the CDN bundle.
 
 {{< tabs >}}
 {{% tab "Browser" %}}
@@ -116,7 +114,7 @@ const provider = new DatadogProvider({
 `expireVerifiedFlags`
 : `false` (default) or `true`. Applies to `'required'` mode only. See [Signature expiry](#signature-expiry).
 
-In `'required'` mode, initialization waits for a verified response. The provider has no default initialization timeout, so a slow response delays the provider for as long as the request takes.
+In `'required'` mode, initialization waits for a verified response. The provider has no default initialization timeout, so a slow response delays the provider for as long as the request takes. To limit the wait, use `withTimeout` and `withRetry`. See [Set a timeout and retries for flag configuration requests][6].
 
 If you set a custom `flagConfigurationFetch`, it must send the request without change and return the exact response bytes and headers.
 
@@ -154,6 +152,8 @@ Flags.enable(with: .init(
 `expireVerifiedFlags`
 : `false` (default) or `true`. Applies to `.required` mode only. See [Signature expiry](#signature-expiry).
 
+In `.required` mode, the client has no cached flags at startup. If the first verified response takes longer than `initializationTimeout` (default: 5 seconds), the first `setEvaluationContext` call times out, and the client is in the error state until the response arrives. To avoid this, set a longer `initializationTimeout`. See [iOS advanced configuration][8].
+
 {{% /tab %}}
 {{% tab "Android" %}}
 
@@ -175,7 +175,9 @@ fun enableFlags() {
 : `ResponseSigningMode.OFF` (default), `ResponseSigningMode.OBSERVE`, or `ResponseSigningMode.REQUIRED`. See [Modes](#modes).
 
 `expireVerifiedFlags(enabled)`
-: `false` (default) or `true`. Applies to `REQUIRED` mode only. See [Signature expiry](#signature-expiry).
+: `false` (default) or `true`. Applies to `REQUIRED` mode only. This option is also experimental and requires the same opt-in. See [Signature expiry](#signature-expiry).
+
+In `REQUIRED` mode, the client has no cached flags at startup. If the first verified response takes longer than `initializationTimeout` (default: 5 seconds), the first `setEvaluationContext` call times out, and the client is in the error state until the response arrives. To avoid this, set a longer `initializationTimeout`. See [Android advanced configuration][9].
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -187,10 +189,10 @@ Each SDK has three modes. The default mode is `off`.
 | Mode | Behavior on a supported Datadog flag endpoint | Behavior on other endpoints |
 | --- | --- | --- |
 | `off` | The SDK does not request or verify signatures. Requests and responses are the same as without this option. | Same as on a supported endpoint. |
-| `observe` | The SDK requests a signature and verifies it. If verification fails, the SDK logs a warning, sends telemetry, and uses the flags as unverified flags. | The SDK logs one warning and sends the ordinary request without signing. |
+| `observe` | The SDK requests a signature and verifies it. If verification fails, the SDK logs a warning on the device and uses the flags as unverified flags. | The SDK logs one warning and sends the ordinary request without signing. |
 | `required` | The SDK requests a signature and uses only verified responses. If verification fails, the SDK rejects the response. | The SDK logs one error, sends no assignment request, and reports `unsupported-site` or `missing-anchor`. Evaluations return default values. In the browser, `missing-anchor` makes the provider constructor throw. |
 
-Use `observe` to test signing in your application before you enforce it with `required`. In `required` mode, the SDK never sends an unsigned request and never accepts unverified flags.
+Use `observe` to test signing in your application before you enforce it with `required`. Observe-mode failures appear only in the logs on each device. Before you switch to `required`, test on your own devices, or forward these warnings to your own logging in a test build. When you change the mode, the SDK does not reuse flags cached in the earlier mode, so evaluations return default values until the first response in the new mode. In `required` mode, the SDK never sends an unsigned request and never accepts unverified flags.
 
 `maxStaleAge` is not a response signing option. It is an optional setting of the local flags cache, and it applies in all modes. See [Limit the age of stale flags](#limit-the-age-of-stale-flags).
 
@@ -208,9 +210,10 @@ If you do not enable response signing, nothing changes. The SDK sends the same r
 1. Find the flag assignment request.
 1. Confirm that the request includes the `Accept-Signature` header.
 1. Confirm that the response includes the `Signature` header.
+1. Confirm that the logs show no `Flag response signing failed` message. In `observe` mode, the client is ready also when verification fails.
 1. Confirm that the client is in the ready state and that flag evaluations return assigned values.
 
-The SDKs write response signing warnings and errors to the browser console, the Xcode console, or Logcat. On iOS, set `Datadog.verbosityLevel = .debug` to see them. On Android, set `Datadog.setVerbosity(Log.WARN)` or a lower level.
+The SDKs write response signing warnings and errors to the browser console, the Xcode console, or Logcat. On iOS, set `Datadog.verbosityLevel = .warn` or a lower level to see them. On Android, set `Datadog.setVerbosity(Log.WARN)` or a lower level.
 
 ## Verification failures
 
@@ -262,7 +265,7 @@ To get the reason code, read the typed value, not the message. The message text 
 {{% /tab %}}
 {{% tab "Android" %}}
 
-- The fetch fails with `FlagsResponseSigningException`. Its `reason` property is a `ResponseSigningFailureReason` value, such as `ResponseSigningFailureReason.INVALID_SIGNATURE`. `reason.code` is the reason code, such as `invalid-signature`. A signing failure is not reported as a network error. `FlagsResponseSigningException` and `ResponseSigningFailureReason` are part of the experimental API.
+- The client state changes to `FlagsClientState.Error` with a `FlagsResponseSigningException`. Read it in a state listener. See [Observe direct client state changes][7]. With OpenFeature, the provider emits `ProviderError`. Its `reason` property is a `ResponseSigningFailureReason` value, such as `ResponseSigningFailureReason.INVALID_SIGNATURE`. `reason.code` is the reason code, such as `invalid-signature`. A signing failure is not reported as a network error. `FlagsResponseSigningException` and `ResponseSigningFailureReason` are part of the experimental API.
 - If no verified assignments are available for the evaluation context, the client state is `Error`.
 
 {{% /tab %}}
@@ -275,9 +278,11 @@ In `required` mode, the SDK keeps verified flag assignments in memory only. It d
 - Before the first verified response, and after an app restart or page reload, flag evaluations return the default value that your code supplies.
 - After a change to the evaluation context, evaluations return default values until a verified response for the new context arrives.
 - In these cases, the evaluation details report an error, and the provider reports an error state. A new verified response restores the ready state.
-- When a refresh fails, also because of a verification failure, and the SDK has usable verified flags for the same evaluation context, the SDK continues to serve them. The provider reports a stale state, not an error state. If `expireVerifiedFlags` is `true`, this fallback stops when the signature of those flags expires. The stale state also follows a normal signature expiry, so it does not by itself show a failure. To detect verification failures, monitor the logged reason codes, and on iOS and Android the telemetry, not only the error state.
+- When a refresh fails, also because of a verification failure, and the SDK has usable verified flags for the same evaluation context, the SDK continues to serve them. The provider reports a stale state, not an error state. If `expireVerifiedFlags` is `true`, this fallback stops when the signature of those flags expires. The stale state also follows a normal signature expiry, so it does not by itself show a failure. To detect verification failures, monitor the logged reason codes, not only the error state.
 
-In `required` mode, the SDK fails closed: when it cannot verify a response, it does not use unverified data. It serves verified flags for the same context when it has them, and your default values in all other cases. Choose default values that are safe for your application.
+In `required` mode, the SDK never uses unverified data. When it cannot verify a response, it serves verified flags for the same context when it has them, and your default values in all other cases. By default, it keeps serving those verified flags for as long as refreshes fail. For kill switches and entitlement flags, set `expireVerifiedFlags` to `true` or set `maxStaleAge`. Choose default values that are safe for your application.
+
+In `required` mode, flag delivery depends on response signing. If Datadog does not sign a response, the SDK rejects it, and the application gets stale verified flags or default values.
 
 ### Device clock
 
@@ -327,7 +332,7 @@ try await flagsClient.setEvaluationContext(evaluationContext)
 FlagsClient.get().setEvaluationContext(evaluationContext)
 {{< /code-block >}}
 
-If you use OpenFeature, `OpenFeatureAPI.setEvaluationContext` with an unchanged context does not start a fetch. Call `setEvaluationContext` on the `FlagsClient` that the provider wraps, as in the example. Pass the Datadog `EvaluationContext` that matches the context that the provider already uses. To change the context, continue to use `OpenFeatureAPI.setEvaluationContext`.
+If you use OpenFeature, `OpenFeatureAPI.setEvaluationContext` with an unchanged context does not start a fetch. Call `setEvaluationContext` on the `FlagsClient` that you passed to the OpenFeature provider. The example uses the default client. Pass a Datadog `EvaluationContext` with the same targeting key and the same attributes as the OpenFeature context. A different context is a context change, and evaluations return default values until its response arrives. To change the context, continue to use `OpenFeatureAPI.setEvaluationContext`.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -344,12 +349,12 @@ Set `maxStaleAge` if a network component, such as a proxy, can block flag refres
 
 ## Limits of response signing
 
-- **In the browser, signing does not protect against the device owner.** It protects against a party on the network path that changes API responses but not your page scripts, for example a CDN or a cache layer. Do not use client-side flags as the only control for entitlements or security kill switches. Enforce them on your server.
+- **In the browser, signing does not protect against the device owner.** A party that can change your page scripts, such as a TLS-inspecting proxy or a debugging proxy, can also remove the check. In the browser, signing protects mainly against components that change API responses but not page scripts, and against accidental changes to responses. Do not use client-side flags as the only control for entitlements or security kill switches. Enforce them on your server.
 - **Signing does not encrypt responses.** TLS encrypts the traffic. Signing adds a check on top of TLS.
 - **Signing does not hide flag values.** The device owner can read the assignments, the flag values, and the signature. Do not put secrets in client-side flag values. To reduce readable flag names in responses, see [Flag Key Obfuscation][5].
 - **Signing does not protect a compromised device.** If an attacker controls the device or the application process, the attacker can change the application code, the SDK, or the evaluated values after verification. Enforce sensitive access decisions on your server.
 - **Signing does not change authorization.** Your client token and targeting rules control which assignments a client receives. Signing proves only that Datadog produced the response.
-- **Key compromise.** In Preview, Datadog does not send certificate revocation data. If a signing key is compromised, a party that holds it can sign responses that pass verification until the certificate expires. Signing certificates are valid for at most 72 hours. For a compromise above the signing certificates, Datadog publishes a security bulletin and an SDK update.
+- **Key compromise.** In Preview, Datadog does not send certificate revocation data. A party that holds a compromised key must also be on the network path to use it. If a signing certificate key is compromised, the exposure ends when the certificate expires, after at most 72 hours. If a key above the signing certificates is compromised, Datadog publishes a security bulletin and an SDK update. Installed applications stay exposed until they ship that update.
 - **The check starts at the Datadog edge.** Datadog signs responses at its edge network. The check covers the path from the Datadog edge to the SDK.
 - **Signing applies to flag assignment responses only.** Exposure events, evaluation telemetry, and response signing telemetry that the SDK sends to Datadog are not signed by this feature.
 
@@ -362,3 +367,7 @@ Set `maxStaleAge` if a network component, such as a proxy, can block flag refres
 [3]: /feature_flags/client/android/#limit-the-age-of-stale-flags
 [4]: /feature_flags/client/javascript/#limit-the-age-of-stale-flags
 [5]: /feature_flags/concepts/flag_key_obfuscation/
+[6]: /feature_flags/client/javascript/#set-a-timeout-and-retries-for-flag-configuration-requests
+[7]: /feature_flags/client/android/#observe-direct-client-state-changes
+[8]: /feature_flags/client/ios/#advanced-configuration
+[9]: /feature_flags/client/android/#advanced-configuration
