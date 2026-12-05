@@ -285,6 +285,47 @@ With agentless delivery, Node.js uses a compatible local telemetry relay when av
 
 The `feature_flag.evaluations` metric uses the separate OTLP setup in the [Server-Side Flag Evaluation Metrics][4] guide. It requires a supported Agent or serverless telemetry receiver. For more information on available graphing, see [Feature Flag Graphs][5].
 
+## Load a subset of flags
+
+In `dd-trace` 6.25.0 and later on 6.x, or 5.136.0 and later on 5.x, use `featureFlags.flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Pass `flagSelection` to your application's own `tracer.init()` call. It accepts two optional lists, `tags` and `keyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+```javascript
+import tracer from 'dd-trace';
+import { OpenFeature } from '@openfeature/server-sdk';
+
+tracer.init({
+  featureFlags: {
+    flagSelection: {
+      tags: ['app:checkout-service'],
+      keyPatterns: ['checkout-*'],
+    },
+  },
+});
+await OpenFeature.setProviderAndWait(tracer.openfeature);
+```
+
+No environment variable sets `flagSelection`. The first `tracer.init()` call in the process sets the selection, and later calls have no effect.
+
+To preload the tracer, put the `tracer.init()` call in your own preload file and load that file instead of `dd-trace/init`:
+
+{{< code-block lang="javascript" filename="dd-trace.js" >}}
+require('dd-trace').init({
+  featureFlags: {
+    flagSelection: { tags: ['app:checkout-service'] },
+  },
+});
+{{< /code-block >}}
+
+{{< code-block lang="bash" >}}
+node --require ./dd-trace.js app.js
+{{< /code-block >}}
+
+A selection cannot be set when only an injected or preloaded tracer calls `tracer.init()`, such as with `node --require dd-trace/init`, `node --import dd-trace/initialize.mjs`, or Single Step Instrumentation of an application that does not install `dd-trace` itself. With Single Step Instrumentation, an application that installs `dd-trace` and calls `tracer.init()` with `flagSelection` sets the selection, because the injected tracer then skips its own initialization.
+
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `featureFlags.flagSelection` as the option name. These messages appear only when `DD_TRACE_DEBUG=true` is set.
+
 ## Evaluation events and privacy
 
 In `dd-trace` 6.20.0 or later on 6.x, the provider sends aggregated flag evaluation events by default. On 5.x, use version 5.131.0 or later. In agentless mode, it uses a local relay or direct fallback. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable only these events. See [Server-Side Evaluation Events and Privacy][14] for targeting-key hashing, context collection, and the Node.js bundling requirements.

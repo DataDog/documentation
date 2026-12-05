@@ -98,6 +98,91 @@ If the custom endpoint setting is invalid, the SDK keeps the provider disabled, 
 
 Agentless delivery is not available for Datadog for Government in the supported SDK versions. Applications on that site continue to use caller-provided default values unless they use Agent delivery.
 
+### Load a subset of flags
+
+By default, the SDK loads every flag in the environment. With agentless delivery, you can give the Datadog provider a flag selection so that the SDK loads only the flags that match a set of tags or key patterns. Loading a subset reduces the size of the flag configuration that the SDK downloads and keeps in memory, which helps when an environment contains flags for many services.
+
+Set the selection in application code. No environment variable sets it, and it cannot change while the provider runs. For the option name, a code sample, and the minimum SDK version, see the language page:
+
+- [.NET][7]
+- [Go][8]
+- [Java][9]
+- [Node.js][10]
+- [Python][11]
+- [Ruby][12]
+
+A selection contains two optional lists:
+
+Tags
+: Flag tags to match, such as `app:checkout-service`. A flag matches if it has any of the listed tags. Tags match exactly and are case-sensitive.
+
+Key patterns
+: Patterns to match against the whole flag key. `*` matches any sequence of characters, including none, anywhere in the pattern. Every other character, including `.`, `?`, `[`, `]`, `{`, and `}`, matches only itself. Matching is case-sensitive. For example, `checkout-*` matches `checkout-banner` but not `new-checkout-banner`, and `*-checkout-*` matches `new-checkout-banner`.
+
+A flag loads if it matches any listed tag **or** any key pattern. Flags outside the selection are not loaded. Evaluating one of these flags returns the default value you supply, with the error code `FLAG_NOT_FOUND`.
+
+To control which flags a service loads, add tags to your flags specifically for selection, such as `app:checkout-service`.
+
+#### Limits and validation
+
+Before sending the selection, the SDK trims leading and trailing whitespace from each value, removes empty values and duplicates, and sorts each list. After this processing, the selection must meet these limits:
+
+- Each list contains at most 31 values.
+- Each tag is at most 200 bytes (UTF-8).
+- Each key pattern is at most 200 bytes (UTF-8).
+- The flag configuration request URL, including the encoded selection, is at most 8,192 bytes.
+
+A selection cannot include a tag longer than 200 bytes, so keep the tags you add to flags for selection at 200 bytes or less.
+
+If both lists are empty after this processing, the SDK sends no selection and loads the full flag configuration without logging an error.
+
+If the selection is malformed or exceeds a limit, the SDK does not send it, logs an error, and loads the full flag configuration. The provider still initializes. A request URL longer than 8,192 bytes is reported with the reason `too_many_values`.
+
+#### When Datadog ignores a selection
+
+Because the SDK checks these limits first, selections that fail them never reach Datadog. Datadog can still ignore a selection that passes these checks. In that case, Datadog returns the full flag configuration with a `DD-Flag-Selection-Ignored` response header that gives one of the following reasons, and the SDK logs an error:
+
+| Reason | Meaning |
+| --- | --- |
+| `too_many_values` | A list contains more than 31 values, or the selection is too long to send in one request. |
+| `invalid_tag` | A tag is longer than 200 bytes. |
+| `invalid_key_pattern` | A key pattern is longer than 200 bytes. |
+| `malformed_selection` | The selection could not be parsed. |
+| `tag_load_failed` | Flag tags could not be loaded for this request. The full configuration is returned so that evaluation can continue. |
+
+If the header contains any other value, the SDK logs the reason as `unknown`.
+
+#### Agent delivery
+
+Flag selection applies only to agentless delivery. With [Agent delivery](#use-agent-remote-configuration), the SDK does not use the selection, logs a warning, and loads every flag.
+
+#### One selection per process
+
+In .NET, Java, Python, and Ruby, all Datadog providers in a process share one flag configuration download, so they share one selection. The first provider to start loading flags sets the selection, and a provider without a selection sets it to every flag. A later provider with a different selection uses the first selection, and the SDK logs a warning. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection. In Java, this applies to each class loader.
+
+In Node.js, the first `tracer.init()` call sets the selection for the process, and later calls have no effect.
+
+In Go, each provider applies its own selection.
+
+#### Log messages
+
+The SDK logs these messages. `<OPTION>` is the option name for the language, such as `flag_selection` in Python. The language page lists the option name and where the messages appear.
+
+| Level | Message | Cause |
+| --- | --- | --- |
+| Error | `` <OPTION> was not sent (<REASON>: <DETAIL>). Loading the full flag configuration. `` | The selection is malformed or exceeds a limit. |
+| Error | `` <OPTION> was ignored by the server (<REASON>). Loaded the full flag configuration. `` | Datadog ignored the selection. See the reasons in the previous table. |
+| Warning | `` <OPTION> is not supported when flags are delivered through Remote Config. Loading the full flag configuration. `` | The SDK uses Agent delivery. |
+| Warning | `` <OPTION> differs from the flag selection already in use in this process. Using the first selection. `` | Another provider in the process already set a different selection. Go and Node.js do not log this message. |
+
+#### Custom endpoints and proxies
+
+The SDK sends the selection as `selected_flag_tags` and `selected_flag_key_patterns` query parameters, with one parameter for each value. If you use a [custom agentless endpoint](#use-a-custom-agentless-endpoint) or route flag configuration requests through a proxy:
+
+- Forward these query parameters unchanged.
+- Return the `DD-Flag-Selection-Ignored` response header to the SDK unchanged. If the header is dropped, the full configuration still loads, but the SDK cannot report that the selection was ignored.
+- If you cache responses, include these query parameters in the cache key so that requests with different selections do not share a cached response.
+
 ### Migrate an existing Remote Configuration setup
 
 Upgrading an SDK does not necessarily change an existing application's configuration source. The deprecated `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` setting can retain Remote Configuration when no source is selected explicitly.
@@ -194,3 +279,9 @@ Use an explicit source during migration to avoid differences in how language SDK
 [3]: /feature_flags/server/
 [4]: /feature_flags/server/java/#use-agent-delivery
 [6]: /feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[7]: /feature_flags/server/dotnet/#load-a-subset-of-flags
+[8]: /feature_flags/server/go/#load-a-subset-of-flags
+[9]: /feature_flags/server/java/#load-a-subset-of-flags
+[10]: /feature_flags/server/nodejs/#load-a-subset-of-flags
+[11]: /feature_flags/server/python/#load-a-subset-of-flags
+[12]: /feature_flags/server/ruby/#load-a-subset-of-flags
