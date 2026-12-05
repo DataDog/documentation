@@ -200,7 +200,7 @@ Use `observe` to test signing in your application before you enforce it with `re
 
 ### Proxies and custom endpoints
 
-Response signing does not support a flag proxy or a custom flag endpoint, such as `flaggingProxy` in the browser, `customFlagsEndpoint` on iOS, or `useCustomFlagEndpoint` on Android. A proxy or custom endpoint has no entry in the built-in endpoint table. In `required` mode, the SDK fails closed for it and sends no flag request. In the browser, the `DatadogProvider` constructor throws with the reason `missing-anchor`, so catch this error. On iOS and Android, the client enters its error state, and evaluations return default values. In `observe` mode, response signing stays off for it.
+Response signing does not support a flag proxy or a custom flag endpoint, such as `flaggingProxy` in the browser, `customFlagsEndpoint` on iOS, or `useCustomFlagEndpoint` on Android. A proxy or custom endpoint has no entry in the built-in endpoint table. In `required` mode, the SDK sends no flag request to it. In the browser, the `DatadogProvider` constructor throws with the reason `missing-anchor`, so catch this error. On iOS and Android, the client enters its error state, and evaluations return default values. In `observe` mode, response signing stays off for it.
 
 A network proxy that forwards requests and responses without change does not affect verification. A proxy that changes the response body or a signed header causes verification to fail. A redirect also causes the request to fail.
 
@@ -307,7 +307,7 @@ In both settings, a new verified response restores the ready state. The SDK dete
 | iOS | Client state `stale`. | Client state `error`. |
 | Android | `FlagsClientState.Stale`. The OpenFeature provider emits `PROVIDER_STALE`. | `FlagsClientState.Error`. |
 
-<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. The guarantee is that Datadog verified the values once, not that they are fresh. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags</code> to <code>true</code>, or set <code>maxStaleAge</code>.</div>
+<div class="alert alert-warning">With the default setting, a network attacker who blocks refreshes can keep the flags at their last verified values. The attacker cannot change the values. Response signing shows that Datadog sent these values. It does not show that the values are recent. If your application must use default values instead of old verified values, set <code>expireVerifiedFlags</code> to <code>true</code>, or set <code>maxStaleAge</code>.</div>
 
 ### Fetch again before expiry
 
