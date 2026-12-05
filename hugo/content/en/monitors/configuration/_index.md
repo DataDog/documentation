@@ -165,7 +165,7 @@ As you change a threshold, the preview graph in the editor displays a marker sho
 Relative thresholds are in Preview for metric monitors.
 {{< /callout >}}
 
-A relative threshold uses historical data from the same monitor query as its baseline. Datadog applies an optional multiplier to the aggregated baseline to calculate the threshold. For monitors grouped by tags, each group has its own baseline and threshold.
+A relative threshold uses historical data from the same monitor query as its baseline. Datadog applies a multiplier to the aggregated baseline to calculate the threshold. For monitors grouped by tags, each group has its own baseline and threshold.
 
 To configure a relative threshold in **Set alert conditions**:
 

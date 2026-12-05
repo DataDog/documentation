@@ -20,7 +20,7 @@ Relative thresholds are useful for metrics whose normal values vary between serv
 A relative threshold compares two values:
 
 - **Current value**: The metric value calculated over the monitor's evaluation window, such as the average over the last 5 minutes.
-- **Historical threshold**: A threshold calculated from historical metric data, optionally multiplied by a factor.
+- **Historical threshold**: A threshold calculated from historical metric data and multiplied by a factor.
 
 For example, configure a monitor to alert when:
 
@@ -64,7 +64,7 @@ To configure a relative threshold:
 2. Define the metric and its evaluation window.
 3. In the alert conditions, select a relative threshold.
 4. Select the threshold aggregation and lookback window.
-5. Set a multiplier that determines how much the current value can deviate from the historical baseline. This can be smaller than one (less than the baseline) or larger than one (greater than the baseline).
+5. Set a multiplier. Use a multiplier greater than one to detect increases, or less than one to detect drops.
 6. Optionally, configure a recovery threshold.
 7. Verify the calculated thresholds in the preview graph before saving.
 
@@ -95,11 +95,13 @@ formula("<EXPRESSION>").rollup("<AGGREGATION>").last("<WINDOW>").multiplier(<FAC
 - `formula`: A formula referencing the metric query variables. Formulas can contain arithmetic expressions.
 - `rollup`: The aggregation used to calculate the historical value, such as `avg` or `percentile`. The monitor query and historical query can use different aggregations.
 - `last`: The historical lookback window, such as `1w` or `1mo`.
-- `multiplier`: An optional numeric multiplier applied to the aggregated historical value.
+- `multiplier`: A numeric multiplier applied to the aggregated historical value. Required for the alert threshold query.
 
 The multiplier applies to the result of the historical aggregation, rather than to individual datapoints. For a `1.5x` threshold, use `.multiplier(1.5)` in the query.
 
-Define the optional recovery query in `options.thresholds.critical_recovery_query` using the same syntax as `options.thresholds.critical_query`.
+The alert multiplier must be greater than zero, must not equal `1x`, and must have no more than two decimal places.
+
+Define the optional recovery query in `options.thresholds.critical_recovery_query` using the same syntax as `options.thresholds.critical_query`. The recovery multiplier is optional. If set, it must fall strictly between `1x` and the alert multiplier.
 
 ### API example
 
