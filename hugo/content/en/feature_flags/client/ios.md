@@ -568,6 +568,27 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 `customFlagsHeaders`
 : Sets additional HTTP headers to attach to requests made to `customFlagsEndpoint`. It can be useful for authentication or routing when using your own flags service.
 
+## Limit the age of stale flags
+
+Use `maxStaleAge` in `Flags.Configuration` to limit how long the client serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `.off`. It applies to flags in memory and to flags that the client loads from its local cache. By default, there is no limit.
+
+{{< code-block lang="swift" >}}
+// Stop serving flags that are more than 24 hours old.
+Flags.enable(with: .init(maxStaleAge: 24 * 60 * 60))
+{{< /code-block >}}
+
+`maxStaleAge` is a `TimeInterval?` in seconds. `nil` (default) and `.infinity` set no limit. If the value is 0 or less, the client logs one warning and sets no limit.
+
+The age starts when the client receives the flags. For flags that the client receives while the app runs, the client also uses a monotonic clock. A change to the device clock cannot make their age longer. For flags from the local cache, the client uses the device clock and the stored receipt time. Cached flags that are older than the limit are not served.
+
+When the age reaches `maxStaleAge`, the client state changes to `error`, and evaluations return default values. A failed refresh does not restore the old flags. If the response to a context update is already older than the limit, the update completes with `FlagsError.maxStaleAgeExceeded`. A new response changes the state to `ready`. The client applies the limit with a timer and with a check at each flag read.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][5].
+
+## Verify flag responses with response signing
+
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][4].
+
 ## Testing
 
 The examples above use Datadog's `FlagsClient` API directly. If you use the [OpenFeature](https://openfeature.dev/) bridge or write tests around the OpenFeature API, substitute an in-memory provider for code-controlled flag values.
@@ -646,3 +667,7 @@ final class CheckoutFlagTests: XCTestCase {
 [2]: /account_management/api-app-keys/#client-tokens
 
 [3]: /feature_flags/concepts/opt_out/
+
+[4]: /feature_flags/guide/prevent_response_tampering/
+
+[5]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags

@@ -126,7 +126,7 @@ val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
 
-<div class="alert alert-info">The OpenFeature provider wraps a Datadog <code>FlagsClient</code> internally. This is an implementation detail—once set up, you interact exclusively through the standard OpenFeature API.</div>
+<div class="alert alert-info">The OpenFeature provider wraps a Datadog <code>FlagsClient</code> internally. This is an implementation detail—once set up, you interact exclusively through the standard OpenFeature API. One exception: with response signing, fetch again through the <code>FlagsClient</code>. See <a href="/feature_flags/guide/prevent_response_tampering/#fetch-again-before-expiry">Fetch again before expiry</a>.</div>
 
 <div class="alert alert-warning">The OpenFeature Kotlin SDK uses a single global provider and evaluation context. If you need multiple independent evaluation contexts in the same app (for example, for different users in a multi-user app), see <a href="#direct-flagsclient-integration-advanced">Direct FlagsClient Integration</a>.</div>
 
@@ -459,6 +459,31 @@ val provider = FlagsClient.Builder()
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
 
+## Limit the age of stale flags
+
+Use `maxStaleAge(maxStaleAgeMs)` on `FlagsConfiguration.Builder` to limit how long the client serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `OFF`. It applies to flags in memory and to flags that the client loads from its local cache. By default, there is no limit.
+
+{{< code-block lang="kotlin" >}}
+val config = FlagsConfiguration.Builder()
+    // Stop serving flags that are more than 1 hour old.
+    .maxStaleAge(60 * 60 * 1000L)
+    .build()
+
+Flags.enable(config)
+{{< /code-block >}}
+
+`maxStaleAgeMs` is a `Long` in milliseconds. If the value is 0 or less, the client logs one warning and sets no limit.
+
+The age starts when the client receives the flags. For flags in memory, the client measures the age on the elapsed-time clock, so a change to the device clock cannot make it longer. For flags from the local cache, the client uses the device clock at the time of storage.
+
+When the age reaches `maxStaleAge`, the client stops serving the flags. Its state changes to `FlagsClientState.Error` with a `FlagsMaxStaleAgeException`, and evaluations return default values. A new response changes the state to `FlagsClientState.Ready`. The client applies the limit with a timer and with a check at each flag read.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][6].
+
+## Verify flag responses with response signing
+
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][5].
+
 ## Direct FlagsClient integration (advanced)
 
 For most applications, the OpenFeature API described above is the recommended approach. However, you can use the Datadog `FlagsClient` directly if you have specific requirements that the OpenFeature abstraction doesn't support.
@@ -711,3 +736,7 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /feature_flags/concepts/opt_out/
+
+[5]: /feature_flags/guide/prevent_response_tampering/
+
+[6]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags

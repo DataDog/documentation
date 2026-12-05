@@ -513,6 +513,31 @@ For setup, configuration formats, and optional tracking, see [Browser Rules-Base
 
 To browse your organization's flags and override them locally while you develop, compose the `DatadogDevtools` wrapper into your provider stack and use the **Feature Flags** tab in the [Datadog Browser SDK developer extension][3].
 
+## Limit the age of stale flags
+
+Use the `maxStaleAge` provider option to limit how long the provider serves flags without a new response. It is not a response signing option, and it applies in all response signing modes, including `'off'`. It applies to flags in memory and to flags from the persistent cache. By default, there is no limit.
+
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  // Stop serving flags that are more than 1 hour old.
+  maxStaleAge: 60 * 60 * 1000,
+})
+{{< /code-block >}}
+
+`maxStaleAge` is a time in milliseconds. A value that is not a finite number greater than 0 causes the error `Invalid maxStaleAge` when you create the provider.
+
+The age starts when the provider fetches the flags. The provider measures it with the device clock and with `performance.now()`, so a device clock that is set back cannot make the age longer.
+
+When the flags are older than `maxStaleAge`, the provider changes to `ERROR` and emits one `PROVIDER_ERROR` event. Evaluations return the default value with reason `ERROR`, error code `GENERAL`, and the message `The flags are older than maxStaleAge.` The evaluation details and the event do not contain `responseSigningFailureReason`. New flags change the status to `READY` and emit `PROVIDER_READY`. The provider does not use cached flags that are already older than `maxStaleAge`.
+
+Set `maxStaleAge` if a network component, such as a proxy, can block flag refreshes. See [Limit the age of stale flags][11].
+
+## Verify flag responses with response signing
+
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][10].
+
 ## Testing
 
 You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for OpenFeature's `InMemoryProvider` to control flag values directly in test code. This section shows the in-memory approach, which keeps tests hermetic and offline. `InMemoryProvider` is exported directly from `@openfeature/web-sdk`, so no additional dependency is required.
@@ -571,3 +596,7 @@ The Web SDK flag shape requires `variants`, `defaultVariant`, and `disabled`. Om
 [8]: /feature_flags/guide/proxy_sdk_traffic/
 
 [9]: /feature_flags/concepts/opt_out/
+
+[10]: /feature_flags/guide/prevent_response_tampering/
+
+[11]: /feature_flags/guide/prevent_response_tampering/#limit-the-age-of-stale-flags
