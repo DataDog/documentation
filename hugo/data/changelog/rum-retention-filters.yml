@@ -32,3 +32,9 @@ entries:
       - UpdatePermanentRetentionFilter
       - UpdateRetentionFilter
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: added
+    date: '2026-12-02'
+    link: https://github.com/DataDog/documentation/pull/42379
+    operations:
+      - ListRUMRetentionFilterRecommendations
+    title: Add an API for RUM retention filter recommendations
