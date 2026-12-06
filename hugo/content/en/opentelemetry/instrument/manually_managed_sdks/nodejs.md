@@ -17,8 +17,8 @@ further_reading:
 
 Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js and loading it before the application code with `--require`. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
+- **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Node.js**: the `@opentelemetry/auto-instrumentations-node` package of the OpenTelemetry project.
-- **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions.
 
 ## Prerequisites
 
@@ -26,35 +26,13 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
 - For the DDOT SDK for Node.js:
   - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest version.
   - **Supported protocols**: `http/json`
-- An OTLP receiver that the application can reach, such as an [upstream OpenTelemetry Collector][3] or the [DDOT Collector][2]. SDK installation and Collector choice are independent.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 ## Install and run
 
 Set the environment variables, install the OpenTelemetry SDK, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
 
 {{< tabs >}}
-{{% tab "Upstream OpenTelemetry SDK" %}}
-
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# Export traces, metrics, and logs over OTLP
-export OTEL_TRACES_EXPORTER=otlp
-export OTEL_METRICS_EXPORTER=otlp
-export OTEL_LOGS_EXPORTER=otlp
-
-# Install the upstream OpenTelemetry SDK for Node.js
-npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
-
-# Start the application with the upstream OpenTelemetry SDK
-node --require @opentelemetry/auto-instrumentations-node/register app.js
-```
-
-{{% /tab %}}
 {{% tab "DDOT SDK" %}}
 
 ```shell
@@ -108,6 +86,28 @@ new tracer.TracerProvider().register()
 [1]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=node_js
 
 {{% /tab %}}
+{{% tab "Upstream OpenTelemetry SDK" %}}
+
+```shell
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# Export traces, metrics, and logs over OTLP
+export OTEL_TRACES_EXPORTER=otlp
+export OTEL_METRICS_EXPORTER=otlp
+export OTEL_LOGS_EXPORTER=otlp
+
+# Install the upstream OpenTelemetry SDK for Node.js
+npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+
+# Start the application with the upstream OpenTelemetry SDK
+node --require @opentelemetry/auto-instrumentations-node/register app.js
+```
+
+{{% /tab %}}
 {{< /tabs >}}
 
 To switch between the two, change the installed package, the `--require` module, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
@@ -147,7 +147,7 @@ See [Feature Compatibility][11] for the capabilities, the minimum versions, and 
 
 ## Verify
 
-1. Check the effective configuration of the selected SDK. With DDOT SDKs, use the [startup logs][12].
+1. Check the effective configuration of the OpenTelemetry SDK. With DDOT SDKs, use the [startup logs][12].
 2. Generate traffic, then find the service's traces in the [Trace Explorer][13], its metrics in the [Metrics Explorer][14], and its logs in the [Log Explorer][15].
 
 For missing telemetry and other problems, see [Troubleshoot application instrumentation][16].

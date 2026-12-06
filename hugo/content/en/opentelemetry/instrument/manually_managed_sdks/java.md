@@ -17,8 +17,8 @@ further_reading:
 
 Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
+- **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Java**: the `opentelemetry-javaagent` JAR of the OpenTelemetry project.
-- **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions.
 
 ## Prerequisites
 
@@ -26,30 +26,13 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - For the DDOT SDK for Java:
   - **Minimum version**: v1.68.0. The download below gets the latest version.
   - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OTLP receiver that the application can reach, such as an [upstream OpenTelemetry Collector][3] or the [DDOT Collector][2]. SDK installation and Collector choice are independent.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 ## Install and run
 
 Set the environment variables, download the Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app.jar` with your values.
 
 {{< tabs >}}
-{{% tab "Upstream OpenTelemetry SDK" %}}
-
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=java
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# Download the upstream OpenTelemetry SDK Java agent
-curl -Lo opentelemetry-javaagent.jar 'https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar'
-
-# Start the application with the upstream OpenTelemetry SDK Java agent
-java -javaagent:./opentelemetry-javaagent.jar -jar my-app.jar
-```
-
-{{% /tab %}}
 {{% tab "DDOT SDK" %}}
 
 ```shell
@@ -89,6 +72,23 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+
+{{% /tab %}}
+{{% tab "Upstream OpenTelemetry SDK" %}}
+
+```shell
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=java
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# Download the upstream OpenTelemetry SDK Java agent
+curl -Lo opentelemetry-javaagent.jar 'https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar'
+
+# Start the application with the upstream OpenTelemetry SDK Java agent
+java -javaagent:./opentelemetry-javaagent.jar -jar my-app.jar
+```
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -131,7 +131,7 @@ See [Feature Compatibility][11] for the capabilities, the minimum versions, and 
 
 ## Verify
 
-1. Check the effective configuration of the selected SDK. With DDOT SDKs, use the [startup logs][12].
+1. Check the effective configuration of the OpenTelemetry SDK. With DDOT SDKs, use the [startup logs][12].
 2. Generate traffic, then find the service's traces in the [Trace Explorer][13], its metrics in the [Metrics Explorer][14], and its logs in the [Log Explorer][15].
 
 For missing telemetry and other problems, see [Troubleshoot application instrumentation][16].

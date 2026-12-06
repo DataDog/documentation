@@ -1,6 +1,6 @@
 ---
 title: OpenTelemetry Architecture
-description: How SDKs, Collectors, and optional add-ons fit together to send OpenTelemetry telemetry to Datadog.
+description: How OpenTelemetry SDKs, OpenTelemetry Collectors, and the optional Datadog Agent for the DDOT SDK add-ons fit together to send OpenTelemetry telemetry to Datadog.
 further_reading:
     - link: '/opentelemetry/instrument/'
       text: 'Instrument your applications'
@@ -17,62 +17,81 @@ further_reading:
 
 An OpenTelemetry setup connects three components:
 
-- **An SDK in each application** creates traces, metrics, and logs, and exports them over OTLP.
+- **An OpenTelemetry SDK in each application** creates traces, metrics, and logs, and exports them over OTLP.
 - **An OpenTelemetry Collector** receives, processes, and routes the telemetry.
-- **One or more backends** store and display the telemetry. The Collector can export to Datadog and other backends from the same pipelines.
+- **One or more backends** store and display the telemetry. The OpenTelemetry Collector can export to Datadog and to other OTLP backends from the same pipelines.
 
-Datadog supports telemetry from upstream OpenTelemetry SDKs and Collectors. You can keep an existing upstream setup or choose SDK and Collector implementations independently. DDOT components add Datadog-specific capabilities; see [Optional DDOT capabilities](#the-datadog-agent-for-the-ddot-sdk-add-ons).
+Datadog recommends the DDOT setup: DDOT SDKs, Datadog's version of the OpenTelemetry SDKs, and the DDOT Collector, Datadog's version of the OpenTelemetry Collector, with a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. DDOT SDKs are in Preview. The DDOT Collector is in Public Preview. The DDOT Collector bundled in the Datadog Agent is generally available.
 
-{{< img src="/opentelemetry/architecture/otel-core-architecture.svg" alt="An application SDK sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector. The Collector processes the telemetry and exports it to Datadog or other backends. Set up the SDK through Operator injection or the application build and startup command." style="width:100%;" >}}
+The upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector also work, and you can keep an existing upstream setup, with some adjustments to its configuration: for example, export to Datadog with the Datadog connector and the Datadog exporter, add the Kubernetes resource attributes with the `k8s_attributes` processor, and use delta temporality for metrics. See [Send OpenTelemetry data to Datadog][1]. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently: DDOT SDKs work with the upstream OpenTelemetry Collector, and upstream OpenTelemetry SDKs work with the DDOT Collector. Each DDOT component can be swapped with its upstream equivalent, without changing the OpenTelemetry configuration of the others.
+
+## Setups {#setups}
+
+{{< tabs >}}
+{{% tab "DDOT (recommended)" %}}
+
+{{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.svg" alt="Your applications run a DDOT SDK, Datadog's version of the OpenTelemetry SDKs, which sends traces, metrics, and logs over OTLP to the DDOT Collector, Datadog's version of the OpenTelemetry Collector, in your infrastructure. The DDOT Collector sends the telemetry to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog. On Kubernetes, the OpenTelemetry Operator injects the DDOT SDK or its configuration." style="width:100%;" >}}
+
+- **OpenTelemetry SDKs:** [DDOT SDKs][7], in Preview. They add Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler, on top of the capabilities of the upstream OpenTelemetry SDKs.
+- **OpenTelemetry Collector:** the [DDOT Collector][8], in Public Preview, with the Datadog connector and the Datadog exporter.
+- **Datadog Agent:** deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. See [The Datadog Agent for the DDOT SDK add-ons](#the-datadog-agent-for-the-ddot-sdk-add-ons).
+- **Host profiling:** the [DDOT Full Host Profiler][9], in Limited Availability (LA), for host-wide CPU profiling.
+
+For policies that allow only OpenTelemetry-based monitoring components, run the DDOT setup without the Datadog Agent: DDOT SDKs keep the add-ons whose data travels in the traces over OTLP.
+
+[7]: /opentelemetry/instrument/ddot_sdks/
+[8]: /opentelemetry/setup/ddot_collector/
+[9]: /profiler/enabling/full_host/
+
+{{% /tab %}}
+{{% tab "Upstream OpenTelemetry" %}}
+
+{{< img src="/opentelemetry/architecture/otel-architecture-upstream.svg" alt="Your applications run an upstream OpenTelemetry SDK, maintained by the OpenTelemetry community, which sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector in your infrastructure. The upstream OpenTelemetry Collector sends the telemetry to Datadog, and optionally to other OTLP backends. On Kubernetes, the OpenTelemetry Operator injects the upstream OpenTelemetry SDK or its configuration." style="width:100%;" >}}
+
+- **OpenTelemetry SDKs:** the [upstream OpenTelemetry SDKs][10], maintained and supported by the OpenTelemetry community. They send traces, metrics, and logs to Datadog, without the Datadog-specific capabilities of DDOT SDKs.
+- **OpenTelemetry Collector:** the [upstream OpenTelemetry Collector][11], with the Datadog components of the OpenTelemetry Collector Contrib, or with only generic OpenTelemetry components.
+- **Datadog Agent:** not used.
+
+Use it for policies that allow only upstream OpenTelemetry components, or to keep an existing upstream setup.
+
+[10]: /opentelemetry/instrument/upstream_otel_sdks/
+[11]: /opentelemetry/setup/collector_exporter/
+
+{{% /tab %}}
+{{< /tabs >}}
+
+On Kubernetes, both setups use the community OpenTelemetry Operator and Helm charts: the OpenTelemetry Operator deploys the OpenTelemetry Collectors and injects the OpenTelemetry SDKs, or only their configuration, into the workloads. Datadog's [OpenTelemetry Kube Stack installer][5] installs the DDOT setup or the upstream setup with one script. See [Automatic injection with the OpenTelemetry Operator][6].
 
 ## Core telemetry: OTLP through an OpenTelemetry Collector
 
 The OpenTelemetry SDKs send their traces, metrics, and logs over OTLP to an OpenTelemetry Collector:
 
-- **On Kubernetes**, run the OpenTelemetry Collector as a DaemonSet, one on each node. It adds the Kubernetes resource attributes, such as `k8s.pod.name`, with the Kubernetes attributes processor, which the trace and infrastructure correlations of Datadog rely on. Add a gateway OpenTelemetry Collector to centralize processing, such as tail-based sampling.
+- **On Kubernetes**, run the OpenTelemetry Collector as a DaemonSet, one on each node. It adds the Kubernetes resource attributes, such as `k8s.pod.name`, with the `k8s_attributes` processor, which the trace and infrastructure correlations of Datadog rely on. Add a gateway OpenTelemetry Collector to centralize processing, such as tail-based sampling.
 - **On hosts and in other containers**, run the OpenTelemetry Collector on each host, or as a sidecar.
 
 The OpenTelemetry Collector computes the trace metrics (requests, errors, and latency of each service), once, and exports the telemetry to Datadog. Pair each connector with its exporter:
 
 | Pipeline | Use it for |
 |---|---|
-| Datadog connector and Datadog exporter | The DDOT Collector, and upstream OpenTelemetry Collectors that include the Datadog components of the OpenTelemetry Collector Contrib |
-| Span metrics connector and OTLP HTTP exporter, to the Datadog OTLP intake | Export to Datadog using generic OpenTelemetry components |
+| Datadog connector and Datadog exporter (recommended) | The DDOT Collector, and upstream OpenTelemetry Collectors that include the Datadog components of the OpenTelemetry Collector Contrib |
+| Span metrics connector and OTLP HTTP exporter, to the Datadog OTLP intake | Policies that allow only generic OpenTelemetry components |
 
 Don't pair the span metrics connector with the Datadog exporter, which bills its metrics as custom metrics, or the Datadog connector with the OTLP HTTP exporter, which produces no trace metrics. See [Send OpenTelemetry data to Datadog][1].
 
 Because the core telemetry is standard OTLP, the OpenTelemetry Collector can also send it to other OTLP-compatible backends, side by side with Datadog. Upstream OpenTelemetry SDKs can also send OTLP to the [OTLP ingest of the Datadog Agent][2] or straight to the [Datadog OTLP intake][3].
 
-## Choose your components {#setups}
+## The Datadog Agent for the DDOT SDK add-ons
 
-| | Upstream OpenTelemetry | DDOT |
-|---|---|---|
-| **SDKs** | SDKs maintained by the OpenTelemetry project | DDOT SDKs (Preview), with Datadog-specific capabilities |
-| **Collector** | Upstream OpenTelemetry Collector, including the Datadog components from Collector Contrib if needed | DDOT Collector |
-| **Datadog Agent** | Not required for the OTLP pipeline | Required only for the DDOT SDK capabilities that use it |
+<span id="optional-ddot-capabilities"></span>
 
-SDK installation and telemetry routing are separate choices: selecting a DDOT SDK doesn't require selecting the DDOT Collector, or the reverse.
-
-On Kubernetes, the community OpenTelemetry Operator can deploy the Collector and inject the SDK or its configuration. Use your existing deployment or follow [Automatic injection with the OpenTelemetry Operator][6].
-
-<span id="the-datadog-agent-for-the-ddot-sdk-add-ons"></span>
-
-## Optional DDOT capabilities
-
-DDOT SDKs add Datadog-specific capabilities to the OpenTelemetry setup. Datadog recommends DDOT components when you want these capabilities. DDOT SDKs are in Preview. The DDOT Collector is in Public Preview, and is planned to become generally available with DDOT Collector 7.87, on December 22. The DDOT Collector bundled in the Datadog Agent is generally available.
-
-Some DDOT SDK capabilities require a Datadog Agent reachable on port `8126`. For these capabilities, the Datadog Agent has two roles:
+The Datadog-specific capabilities of DDOT SDKs that need a Datadog Agent reach it on port `8126`. Datadog recommends deploying one alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It has two roles:
 
 - **It proxies Remote Configuration** for Live Debugger, Dynamic Instrumentation, remotely configured head sampling, feature flags, and the App and API Protection features managed from Datadog.
 - **It transports the data of the add-ons**: Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles, in the Datadog profile format until the OpenTelemetry profiles format is stable.
 
-The Datadog Agent handles only these capabilities; application telemetry continues through the OpenTelemetry Collector. Point DDOT SDKs at it with `DD_AGENT_HOST`. On Kubernetes, the Datadog Operator deploys it.
+It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. So it doesn't change the OpenTelemetry setup or its freedom from vendor lock-in. Point DDOT SDKs at it with `DD_AGENT_HOST`. On Kubernetes, the Datadog Operator deploys it.
 
 Without it, DDOT SDKs still send their core telemetry, and some add-ons still work, because their data travels in the traces over OTLP: SQL query-level Database Monitoring, App and API Protection threat detection with the rules built into the DDOT SDK, and the Runtime Code Analysis (IAST) of Code Security. See [Feature Compatibility][4] for the requirements of each capability.
-
-{{< img src="/opentelemetry/architecture/otel-architecture.svg" alt="Optional DDOT capabilities use a Datadog Agent for Remote Configuration and add-on data. Application traces, metrics, and logs continue through the OpenTelemetry Collector." style="width:100%;" >}}
-
-For host-wide CPU profiling, see [DDOT Full Host Profiler][7], in Limited Availability (LA).
 
 ## Next steps
 
@@ -92,4 +111,3 @@ For host-wide CPU profiling, see [DDOT Full Host Profiler][7], in Limited Availa
 [4]: /opentelemetry/compatibility/?otel_sdk=ddot_sdk#ddot-sdk-setups
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#readme
 [6]: /opentelemetry/instrument/automatic_injection/
-[7]: /profiler/enabling/full_host/

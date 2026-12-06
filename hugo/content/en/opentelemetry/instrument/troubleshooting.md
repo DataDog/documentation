@@ -17,7 +17,7 @@ further_reading:
 
 This page covers the problems of application instrumentation, with both setup methods: [automatic injection with the OpenTelemetry Operator][1] and [manually managed OpenTelemetry SDKs][2]. For the problems of the OpenTelemetry Collector, hostnames, and tags, see [OpenTelemetry troubleshooting][3].
 
-Start by checking the effective configuration of the selected SDK: its OTLP endpoint, protocol, and enabled signals. With DDOT SDKs, use the [startup logs][4]. A configuration log doesn't confirm that telemetry is delivered.
+Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP endpoint, protocol, and enabled signals. With DDOT SDKs, use the [startup logs][4]. A configuration log doesn't confirm that telemetry is delivered.
 
 ## The OpenTelemetry Operator doesn't inject the OpenTelemetry SDK
 

@@ -17,8 +17,8 @@ further_reading:
 
 Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes, and sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
+- **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for .NET**: the OpenTelemetry .NET automatic instrumentation of the OpenTelemetry project.
-- **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions.
 
 This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see [Windows](#windows).
 
@@ -28,38 +28,13 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 - For the DDOT SDK for .NET:
   - **Minimum version**: v3.55.0. The example below uses v3.59.0.
   - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
-- An OTLP receiver that the application can reach, such as an [upstream OpenTelemetry Collector][3] or the [DDOT Collector][2]. SDK installation and Collector choice are independent.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 ## Install and run
 
 Set the environment variables, download and install the OpenTelemetry SDK, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The examples install the Linux x64 packages; for other architectures and distributions, see the release pages linked below.
 
 {{< tabs >}}
-{{% tab "Upstream OpenTelemetry SDK" %}}
-
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
-
-# Download and install the upstream OpenTelemetry SDK for .NET (automatic instrumentation)
-OTEL_DOTNET_AUTO_VERSION=v1.20.0
-curl -sSfL "https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/${OTEL_DOTNET_AUTO_VERSION}/otel-dotnet-auto-install.sh" -o otel-dotnet-auto-install.sh
-VERSION="${OTEL_DOTNET_AUTO_VERSION}" sh ./otel-dotnet-auto-install.sh
-
-# Load the upstream OpenTelemetry SDK into the .NET runtime
-chmod +x "$HOME/.otel-dotnet-auto/instrument.sh"
-. "$HOME/.otel-dotnet-auto/instrument.sh"
-
-# Start the application
-dotnet MyApp.dll
-```
-
-The OpenTelemetry documentation describes how to [verify the installer][5] before running it.
-
-{{% /tab %}}
 {{% tab "DDOT SDK" %}}
 
 ```shell
@@ -114,6 +89,31 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
 
 {{% /tab %}}
+{{% tab "Upstream OpenTelemetry SDK" %}}
+
+```shell
+# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+export OTEL_SERVICE_NAME=my-service
+export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+
+# Download and install the upstream OpenTelemetry SDK for .NET (automatic instrumentation)
+OTEL_DOTNET_AUTO_VERSION=v1.20.0
+curl -sSfL "https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/${OTEL_DOTNET_AUTO_VERSION}/otel-dotnet-auto-install.sh" -o otel-dotnet-auto-install.sh
+VERSION="${OTEL_DOTNET_AUTO_VERSION}" sh ./otel-dotnet-auto-install.sh
+
+# Load the upstream OpenTelemetry SDK into the .NET runtime
+chmod +x "$HOME/.otel-dotnet-auto/instrument.sh"
+. "$HOME/.otel-dotnet-auto/instrument.sh"
+
+# Start the application
+dotnet MyApp.dll
+```
+
+The OpenTelemetry documentation describes how to [verify the installer][5] before running it.
+
+{{% /tab %}}
 {{< /tabs >}}
 
 To switch between the two, change the installed OpenTelemetry SDK, the variables that load it into the .NET runtime, and the DDOT SDK variables. The core configuration and your OpenTelemetry API instrumentation stay the same.
@@ -157,7 +157,7 @@ See [Feature Compatibility][14] for the capabilities, the minimum versions, and 
 
 ## Verify
 
-1. Check the effective configuration of the selected SDK. With DDOT SDKs, use the [startup logs][15].
+1. Check the effective configuration of the OpenTelemetry SDK. With DDOT SDKs, use the [startup logs][15].
 2. Generate traffic, then find the service's traces in the [Trace Explorer][16], its metrics in the [Metrics Explorer][17], and its logs in the [Log Explorer][18].
 
 For missing telemetry and other problems, see [Troubleshoot application instrumentation][19].
