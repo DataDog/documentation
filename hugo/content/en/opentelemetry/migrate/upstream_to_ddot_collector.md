@@ -11,7 +11,7 @@ further_reading:
 ---
 
 {{< callout header="false" btn_hidden="true" >}}
-The DDOT Collector is in Preview.
+The DDOT Collector is in Public Preview.
 {{< /callout >}}
 
 ## Overview

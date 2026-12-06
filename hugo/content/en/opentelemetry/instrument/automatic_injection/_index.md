@@ -42,29 +42,26 @@ The OpenTelemetry Operator only sets up the workloads: the OpenTelemetry SDKs se
 
 ## Prerequisites
 
-- A Kubernetes cluster with the [OpenTelemetry Operator][3] installed.
-- An OpenTelemetry Collector that the pods can reach. Datadog recommends:
-  - running it as a DaemonSet, so that each node's OpenTelemetry Collector enriches the telemetry of its pods with their Kubernetes and host metadata, such as the pod, the workload, and the host name;
-  - the [DDOT Collector][4], which is in Public Preview. The [upstream OpenTelemetry Collector][5] also works.
-- For the Datadog-specific capabilities of DDOT SDKs, recommended: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry. See the [DDOT SDK capabilities that need it][9].
+- A Kubernetes cluster, and `kubectl` access to it with permissions to install cluster-wide components.
+- [Helm][20].
+- A [Datadog API key][21].
 
-Use your existing OpenTelemetry Operator and OpenTelemetry Collector, [install the OpenTelemetry Operator][3], or use the OpenTelemetry Kube Stack installer below.
+The OpenTelemetry Kube Stack installer installs the other components: the OpenTelemetry Operator, the OpenTelemetry Collectors, and with DDOT, the Datadog Agent for the add-ons. To use components already installed in your cluster, see [Set up the OpenTelemetry Operator yourself](#set-up-the-opentelemetry-operator-yourself).
 
 ## Install with the OpenTelemetry Kube Stack installer (recommended)
 
 <span id="install-the-components"></span>
 
-Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and installs the OpenTelemetry Operator with an `Instrumentation` resource, a `daemon` OpenTelemetry Collector (a DaemonSet that receives the telemetry of the pods and enriches it with their Kubernetes and host metadata), and a `cluster` OpenTelemetry Collector for the cluster-level telemetry. It also installs cert-manager, if it isn't installed yet. The installer has two flows, set with `DD_INSTALL_FLOW`:
-
-- **`ddot`** (recommended): DDOT SDKs and DDOT Collectors, with the Datadog exporter. This flow also installs the Datadog Operator, with a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
-- **`upstream`**: upstream OpenTelemetry SDKs and upstream OpenTelemetry Collectors, with the OTLP HTTP exporter.
+Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and installs the OpenTelemetry Operator with an `Instrumentation` resource, a `daemon` OpenTelemetry Collector (a DaemonSet that receives the telemetry of the pods and enriches it with their Kubernetes and host metadata), and a `cluster` OpenTelemetry Collector for the cluster-level telemetry. It also installs cert-manager, if it isn't installed yet.
 
 In Datadog, the OpenTelemetry onboarding page guides you through these steps and generates the commands for your cluster: **TODO: link to the OpenTelemetry onboarding page**.
 
-To run the installer yourself, set the flow, your Datadog API key, your Datadog site, and your Kubernetes platform, then run the script:
+To run the installer yourself, set your Datadog API key, your Datadog site, and your Kubernetes platform, then run the script:
 
 {{< tabs >}}
 {{% tab "DDOT SDKs" %}}
+
+The `ddot` flow installs DDOT SDKs and DDOT Collectors, with the Datadog exporter, and the Datadog Operator with a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
 
 ```shell
 # Download the OpenTelemetry Kube Stack installer
@@ -83,6 +80,8 @@ export K8S_CLUSTER_TYPE=eks
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDKs" %}}
+
+The `upstream` flow installs upstream OpenTelemetry SDKs and upstream OpenTelemetry Collectors, with the OTLP HTTP exporter.
 
 ```shell
 # Download the OpenTelemetry Kube Stack installer
@@ -121,123 +120,11 @@ Verify each enabled signal through the OpenTelemetry Collector and in Datadog.
 Report blocked or untested checks explicitly.
 ```
 
-## Create the Instrumentation resource
+## Set up the OpenTelemetry Operator yourself
 
-To set up the OpenTelemetry Operator yourself, create the `Instrumentation` resource in the namespace of your workloads. Choose the tab of your OpenTelemetry SDK. Replace `<OTEL_COLLECTOR_HOST>` and the deployment environment with your values. With DDOT SDKs, also replace `<DATADOG_AGENT_HOST>` for the add-ons that need the Datadog Agent.
+<span id="create-the-instrumentation-resource"></span>
 
-{{< tabs >}}
-{{% tab "DDOT SDKs" %}}
-
-```shell
-kubectl apply -n my-namespace -f - <<'EOF'
-apiVersion: opentelemetry.io/v1alpha1
-kind: Instrumentation
-metadata:
-  name: ddot-instrumentation
-spec:
-  # Core configuration: OTLP export to the OpenTelemetry Collector, propagation, sampling, and environment
-  exporter:
-    endpoint: http://<OTEL_COLLECTOR_HOST>:4318
-  propagators: [tracecontext, baggage]
-  sampler:
-    type: parentbased_always_on
-  resource:
-    resourceAttributes:
-      deployment.environment.name: production
-  env:
-    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
-      value: delta
-    # Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-    - name: OTEL_TRACES_EXPORTER
-      value: otlp
-    - name: DD_TRACE_OTEL_ENABLED
-      value: "true"
-    - name: DD_TRACE_OTEL_SEMANTICS_ENABLED
-      value: "true"
-    - name: DD_METRICS_OTEL_ENABLED
-      value: "true"
-    # OTLP logs export: on for Java, and for Go through inject-sdk. The dotnet, nodejs, and python sections turn it off
-    - name: DD_LOGS_OTEL_ENABLED
-      value: "true"
-    # Let the OpenTelemetry Collector compute the RED metrics
-    - name: OTEL_TRACES_SPAN_METRICS_ENABLED
-      value: "false"
-    # Recommended: add the trace and span IDs to application logs, for trace-log correlation
-    - name: DD_LOGS_INJECTION
-      value: "true"
-    # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
-    - name: DD_AGENT_HOST
-      value: <DATADOG_AGENT_HOST>
-  # DDOT SDK images. The env of a language section takes precedence over the env list above
-  java:
-    image: datadog/dd-otel-autoinstrumentation-java:1.69.1-preview
-  dotnet:
-    image: datadog/dd-otel-autoinstrumentation-dotnet:3.59.0-preview
-    env:
-      # Load the DDOT SDK for .NET instead of the upstream OpenTelemetry SDK
-      - name: CORECLR_PROFILER
-        value: "{846F5F1C-F9AE-4B07-969E-05C26BC060D8}"
-      - name: CORECLR_PROFILER_PATH
-        value: /otel-auto-instrumentation-dotnet/linux/Datadog.Trace.ClrProfiler.Native.so
-      - name: DD_DOTNET_TRACER_HOME
-        value: /otel-auto-instrumentation-dotnet
-      # Logs are collected from the standard output: OTLP export of the ILogger logs would duplicate them
-      - name: DD_LOGS_OTEL_ENABLED
-        value: "false"
-  nodejs:
-    image: datadog/dd-otel-autoinstrumentation-js:6.27-preview
-    env:
-      # Logs are collected from the standard output: OTLP logs export would turn off the log injection
-      - name: DD_LOGS_OTEL_ENABLED
-        value: "false"
-  python:
-    image: datadog/dd-otel-autoinstrumentation-python:4.17.2-preview
-    env:
-      # Logs are collected from the standard output: OTLP export of the logging module's logs would duplicate them
-      - name: DD_LOGS_OTEL_ENABLED
-        value: "false"
-EOF
-```
-
-Keep the four variables that activate DDOT SDKs. `DD_LOGS_OTEL_ENABLED` depends on the language, for the reasons on each [language page][1]: `true` in the shared `env` list for Java, and for Go workloads annotated with `inject-sdk`, and `false` in the `dotnet`, `nodejs`, and `python` sections, whose `env` takes precedence. The logs of .NET, Node.js, and Python are collected from the standard output, with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
-
-For .NET applications on musl-based images such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl` directory instead.
-
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
-
-[1]: /opentelemetry/instrument/manually_managed_sdks/
-
-{{% /tab %}}
-{{% tab "Upstream OpenTelemetry SDKs" %}}
-
-```shell
-kubectl apply -n my-namespace -f - <<'EOF'
-apiVersion: opentelemetry.io/v1alpha1
-kind: Instrumentation
-metadata:
-  name: upstream-otel-instrumentation
-spec:
-  # Core configuration: OTLP export to the OpenTelemetry Collector, propagation, sampling, and environment
-  exporter:
-    endpoint: http://<OTEL_COLLECTOR_HOST>:4318
-  propagators: [tracecontext, baggage]
-  sampler:
-    type: parentbased_always_on
-  resource:
-    resourceAttributes:
-      deployment.environment.name: production
-  env:
-    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
-      value: delta
-EOF
-```
-
-The OpenTelemetry Operator uses the upstream OpenTelemetry SDK images of its release by default. To pin them, set `image` in the `java`, `dotnet`, `nodejs`, and `python` sections.
-
-{{% /tab %}}
-{{< /tabs >}}
-
-To switch between the two, change the images and the DDOT SDK variables. The core configuration stays the same.
+To use an OpenTelemetry Operator and OpenTelemetry Collectors already installed in your cluster, or to install them without the OpenTelemetry Kube Stack installer, see [Set up the OpenTelemetry Operator yourself][22]. It covers the OpenTelemetry Collector DaemonSet, the Datadog Agent for the DDOT SDK add-ons, and the `Instrumentation` resource. Then [annotate your workloads](#annotate-your-workloads).
 
 ## Annotate your workloads
 
@@ -319,9 +206,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 [1]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
 [2]: /opentelemetry/instrument/manually_managed_sdks/go/
-[3]: https://opentelemetry.io/docs/platforms/kubernetes/operator/
-[4]: /opentelemetry/setup/ddot_collector/
-[5]: /opentelemetry/setup/collector_exporter/
 [6]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#readme
 [7]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
 [8]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
@@ -336,3 +220,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [17]: https://opentelemetry.io/docs/specs/semconv/non-normative/k8s-attributes/
 [18]: /opentelemetry/architecture/
 [19]: /opentelemetry/instrument/migrate/
+[20]: https://helm.sh/docs/intro/install/
+[21]: https://app.datadoghq.com/organization-settings/api-keys
+[22]: /opentelemetry/instrument/automatic_injection/manual_setup/
