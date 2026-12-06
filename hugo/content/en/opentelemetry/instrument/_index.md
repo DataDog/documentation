@@ -30,7 +30,7 @@ Run one OpenTelemetry SDK per application process to avoid duplicate instrumenta
 
 ### Automatic injection with the OpenTelemetry Operator (recommended on Kubernetes)
 
-On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK into annotated workloads at startup, with the image and configuration of an `Instrumentation` resource: the DDOT SDK images, or the upstream OpenTelemetry SDK images, which the OpenTelemetry Operator uses by default. You don't change the application or its image. Datadog's [OpenTelemetry Kube Stack installer][5] installs the OpenTelemetry Operator, the OpenTelemetry Collectors, and the `Instrumentation` resource with one script, with DDOT SDKs or upstream OpenTelemetry SDKs.
+On Kubernetes, the [OpenTelemetry Operator][4] injects the OpenTelemetry SDK into annotated workloads at startup, with the image and configuration of an `Instrumentation` resource. You don't change the application or its image. Datadog's [OpenTelemetry Kube Stack installer][5] installs the OpenTelemetry Operator, the OpenTelemetry Collectors, and the `Instrumentation` resource with one script, for DDOT or upstream components.
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/automatic_injection/" >}}Inject OpenTelemetry SDKs with the OpenTelemetry Operator{{< /nextlink >}}
