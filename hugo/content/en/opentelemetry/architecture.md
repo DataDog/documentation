@@ -84,6 +84,8 @@ Because the core telemetry is standard OTLP, the OpenTelemetry Collector can als
 
 <span id="optional-ddot-capabilities"></span>
 
+This section applies to the DDOT setup.
+
 The Datadog-specific capabilities of DDOT SDKs that need a Datadog Agent reach it on port `8126`. Datadog recommends deploying one alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It has two roles:
 
 - **It proxies Remote Configuration** for Live Debugger, Dynamic Instrumentation, remotely configured head sampling, feature flags, and the App and API Protection features managed from Datadog.
