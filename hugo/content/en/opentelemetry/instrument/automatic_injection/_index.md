@@ -61,7 +61,7 @@ To run the installer yourself, set your Datadog API key, your Datadog site, and 
 {{< tabs >}}
 {{% tab "DDOT SDKs" %}}
 
-The `ddot` flow installs DDOT SDKs and DDOT Collectors, with the Datadog exporter, and the Datadog Operator with a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
+The `ddot` flow installs the OpenTelemetry Operator, DDOT SDKs, DDOT Collectors, and, with the Datadog Operator, a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
 
 ```shell
 # Download the OpenTelemetry Kube Stack installer
@@ -81,7 +81,7 @@ export K8S_CLUSTER_TYPE=eks
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDKs" %}}
 
-The `upstream` flow installs upstream OpenTelemetry SDKs and upstream OpenTelemetry Collectors, with the OTLP HTTP exporter.
+The `upstream` flow installs the OpenTelemetry Operator, upstream OpenTelemetry SDKs, and upstream OpenTelemetry Collectors.
 
 ```shell
 # Download the OpenTelemetry Kube Stack installer
@@ -103,16 +103,17 @@ export K8S_CLUSTER_TYPE=eks
 
 Then [annotate your workloads](#annotate-your-workloads). For the options, the verification steps, and the uninstallation, see the [installer's README][6].
 
-## Adapt an existing setup
+## Install or adapt with a coding agent
 
-Keep the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. Review [Migrate an existing setup][19] before changing instrumentation or exporters.
+<span id="adapt-an-existing-setup"></span>
+<span id="adapt-to-ddot-with-a-coding-agent"></span>
 
-### Adapt to DDOT with a coding agent
+A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT: applications with no instrumentation, with upstream OpenTelemetry SDKs, with Datadog SDKs, or a mix. The [coding agent guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. It keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate an existing setup][19].
 
-To adopt DDOT SDKs, you can use a coding agent to adapt an existing configuration. The [adapt-existing-configuration guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
+Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
 
 ```text
-Adapt this repository's applications and telemetry configuration to DDOT, following
+Install or adapt DDOT for this repository's applications and telemetry configuration, following
 https://raw.githubusercontent.com/DataDog/opentelemetry-examples/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
 Inspect existing instrumentation first. Prefer OpenTelemetry APIs and standard configuration.
 Preserve intentional disables and exporters, and report conflicts before changing them.
@@ -135,8 +136,9 @@ spec:
   template:
     metadata:
       annotations:
-        # Inject the OpenTelemetry SDK: inject-java, inject-dotnet, inject-nodejs, or inject-python
-        instrumentation.opentelemetry.io/inject-java: "true"
+        # Inject the OpenTelemetry SDK: inject-java, inject-dotnet, inject-nodejs, or inject-python.
+        # The value is the <namespace>/<name> of the Instrumentation resource: here, the installer's one
+        instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
         # Service name and log source, as OpenTelemetry resource attributes.
         # The service version comes from the container image tag.
         resource.opentelemetry.io/service.name: my-service
@@ -147,15 +149,17 @@ spec:
         admission.datadoghq.com/enabled: "false"
 ```
 
+The annotation's value is the `Instrumentation` resource that the OpenTelemetry Operator applies, as `<namespace>/<name>`. The OpenTelemetry Kube Stack installer creates `opentelemetry-kube-stack` in the `opentelemetry-operator-system` namespace. With an `Instrumentation` resource that you create, use its namespace and name, or `"true"` when it's the only `Instrumentation` resource in the namespace of the workload.
+
 Datadog recommends deriving the service's resource attributes from the OpenTelemetry [Kubernetes resource attributes conventions][17]. The OpenTelemetry Operator follows them when it injects the OpenTelemetry SDK:
 
 - **`service.name`**: set it with the `resource.opentelemetry.io/service.name` annotation. Without it, it's derived from the `app.kubernetes.io/instance` or `app.kubernetes.io/name` label, or else from the workload name, such as the Deployment name.
-- **`service.version`**: don't set it: it's derived from the container image tag, so each new image is a new version, with no annotation to update.
+- **`service.version`**: use the container image tag, with a new tag for each version of the application. Following the conventions, the OpenTelemetry Operator, and the `k8s_attributes` processor of the OpenTelemetry Collector, derive `service.version` from it, so each new image is a new version, with no annotation to update.
 - **`service.namespace`** and **`service.instance.id`**: let them come from the Kubernetes namespace, and from the namespace, pod, and container names.
 
 The OpenTelemetry Operator injects the OpenTelemetry SDK when the pods restart, for example after `kubectl rollout restart deployment/my-app -n my-namespace`. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][8] that parses the logs: `java`, `csharp`, `nodejs`, or `python`.
 
-For workloads that already include their OpenTelemetry SDK, such as Go applications or applications with a manually managed OpenTelemetry SDK, use `instrumentation.opentelemetry.io/inject-sdk: "true"` instead of `inject-<language>`. The OpenTelemetry Operator then injects only the configuration of the `Instrumentation` resource, as environment variables, and doesn't add an OpenTelemetry SDK:
+For workloads that already include their OpenTelemetry SDK, such as Go applications or applications with a manually managed OpenTelemetry SDK, use the `instrumentation.opentelemetry.io/inject-sdk` annotation instead of `inject-<language>`, with the same value. The OpenTelemetry Operator then injects only the configuration of the `Instrumentation` resource, as environment variables, and doesn't add an OpenTelemetry SDK:
 
 ```yaml
 spec:
@@ -163,7 +167,7 @@ spec:
     metadata:
       annotations:
         # Inject only the OpenTelemetry SDK configuration: the application already includes its OpenTelemetry SDK
-        instrumentation.opentelemetry.io/inject-sdk: "true"
+        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
         resource.opentelemetry.io/service.name: my-service
         resource.opentelemetry.io/datadog.log.source: go
       labels:

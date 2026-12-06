@@ -174,7 +174,7 @@ To switch between the two, change the images and the DDOT SDK variables. The cor
 
 ## Next steps
 
-[Annotate your workloads][2], then [verify the setup][7].
+[Annotate your workloads][2], then [verify the setup][7]. In the annotations, use the namespace and name of your `Instrumentation` resource, for example `my-namespace/ddot-instrumentation` or `my-namespace/upstream-otel-instrumentation`, or `"true"` when it's the only `Instrumentation` resource in the namespace of the workload.
 
 ## Further reading
 
