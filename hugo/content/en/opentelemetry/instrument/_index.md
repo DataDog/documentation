@@ -15,6 +15,8 @@ further_reading:
 
 ## Overview
 
+<div class="alert alert-info"><strong>Already have OpenTelemetry or Datadog instrumentation?</strong> See <a href="/opentelemetry/instrument/migrate/">Migrate an existing setup</a>. With upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector already in place, you don't need to migrate to DDOT: Datadog supports their telemetry, with some adjustments to the OpenTelemetry Collector configuration. Adopt DDOT components when you want their Datadog-specific capabilities.</div>
+
 Instrumenting an application with OpenTelemetry involves:
 
 1. **OpenTelemetry SDK setup**: adding an OpenTelemetry SDK to the application process. As soon as the OpenTelemetry SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries.
