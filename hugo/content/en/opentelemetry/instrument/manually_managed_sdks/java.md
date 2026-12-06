@@ -20,20 +20,27 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Java**: the `opentelemetry-javaagent` JAR of the OpenTelemetry project.
 
-## Prerequisites
-
-- A [supported Java runtime][1].
-- For the DDOT SDK for Java:
-  - **Minimum version**: v1.68.0. The download below gets the latest version.
-  - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-
 ## Install and run
 
-Set the environment variables, download the Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app.jar` with your values.
+<span id="prerequisites"></span>
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
+
+**Prerequisites**
+
+- A [supported Java runtime][30].
+- The DDOT SDK for Java:
+  - **Minimum version**: v1.68.0. The download below gets the latest version.
+  - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+
+Set the environment variables, download the DDOT SDK Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app.jar` with your values.
+
+[30]: /tracing/trace_collection/compatibility/java/
+[31]: /opentelemetry/setup/ddot_collector/
+[32]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -75,6 +82,17 @@ The Datadog Agent is only used for the Datadog-specific capabilities: it proxies
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
+
+**Prerequisites**
+
+- A Java runtime that the [upstream OpenTelemetry SDK Java agent supports][33].
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+
+Set the environment variables, download the upstream OpenTelemetry SDK Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `my-app.jar` with your values.
+
+[33]: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md#jvms-and-operating-systems
+[34]: /opentelemetry/setup/ddot_collector/
+[35]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -140,9 +158,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /tracing/trace_collection/compatibility/java/
-[2]: /opentelemetry/setup/ddot_collector/
-[3]: /opentelemetry/setup/collector_exporter/
 [4]: /tracing/trace_collection/dd_libraries/java/#add-the-java-sdk-to-the-jvm
 [5]: /opentelemetry/instrument/configuration/
 [6]: /profiler/enabling/?prog_lang=java

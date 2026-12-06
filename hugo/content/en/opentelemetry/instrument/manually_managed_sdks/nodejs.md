@@ -20,20 +20,27 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
 - **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Node.js**: the `@opentelemetry/auto-instrumentations-node` package of the OpenTelemetry project.
 
-## Prerequisites
-
-- A [supported Node.js runtime][1].
-- For the DDOT SDK for Node.js:
-  - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest version.
-  - **Supported protocols**: `http/json`
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-
 ## Install and run
 
-Set the environment variables, install the OpenTelemetry SDK, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
+<span id="prerequisites"></span>
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
+
+**Prerequisites**
+
+- A [supported Node.js runtime][30].
+- The DDOT SDK for Node.js:
+  - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest version.
+  - **Supported protocols**: `http/json`
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+
+Set the environment variables, install the DDOT SDK for Node.js, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
+
+[30]: /tracing/trace_collection/compatibility/nodejs/
+[31]: /opentelemetry/setup/ddot_collector/
+[32]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -87,6 +94,17 @@ new tracer.TracerProvider().register()
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
+
+**Prerequisites**
+
+- A Node.js runtime that the [upstream OpenTelemetry SDK for JavaScript supports][33].
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+
+Set the environment variables, install the upstream OpenTelemetry SDK for JavaScript and its automatic instrumentation, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.js` with your values.
+
+[33]: https://github.com/open-telemetry/opentelemetry-js#supported-runtimes
+[34]: /opentelemetry/setup/ddot_collector/
+[35]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -156,9 +174,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /tracing/trace_collection/compatibility/nodejs/
-[2]: /opentelemetry/setup/ddot_collector/
-[3]: /opentelemetry/setup/collector_exporter/
 [5]: /opentelemetry/instrument/configuration/
 [6]: /profiler/enabling/?prog_lang=node
 [7]: /database_monitoring/connect_dbm_and_apm/

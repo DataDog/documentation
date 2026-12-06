@@ -20,20 +20,27 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
 - **DDOT SDK for Python** (Preview): the `ddtrace` package, started with `ddtrace-run`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Python**: the `opentelemetry-distro` package of the OpenTelemetry project, started with `opentelemetry-instrument`.
 
-## Prerequisites
-
-- A [supported Python runtime][1].
-- For the DDOT SDK for Python:
-  - **Minimum version**: v4.17.0. `pip install` gets the latest version.
-  - **Supported protocols**: `http/protobuf` (default), `http/json`, `grpc`
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][2], which is in Public Preview. The [upstream OpenTelemetry Collector][3] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-
 ## Install and run
 
-Set the environment variables, install the OpenTelemetry SDK, and start the application with its launcher. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
+<span id="prerequisites"></span>
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
+
+**Prerequisites**
+
+- A [supported Python runtime][30].
+- The DDOT SDK for Python:
+  - **Minimum version**: v4.17.0. `pip install` gets the latest version.
+  - **Supported protocols**: `http/protobuf` (default), `http/json`, `grpc`
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+
+Set the environment variables, install the DDOT SDK for Python, and start the application with its launcher, `ddtrace-run`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
+
+[30]: /tracing/trace_collection/compatibility/python/
+[31]: /opentelemetry/setup/ddot_collector/
+[32]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -85,6 +92,17 @@ import opentelemetry.metrics  # noqa: F401
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
+
+**Prerequisites**
+
+- A Python version that the [upstream OpenTelemetry SDK for Python supports][33].
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+
+Set the environment variables, install the upstream OpenTelemetry SDK for Python and its instrumentation, and start the application with its launcher, `opentelemetry-instrument`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.py` with your values.
+
+[33]: https://github.com/open-telemetry/opentelemetry-python#python-version-support
+[34]: /opentelemetry/setup/ddot_collector/
+[35]: /opentelemetry/setup/collector_exporter/
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -156,9 +174,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /tracing/trace_collection/compatibility/python/
-[2]: /opentelemetry/setup/ddot_collector/
-[3]: /opentelemetry/setup/collector_exporter/
 [4]: /opentelemetry/instrument/configuration/
 [5]: /profiler/enabling/?prog_lang=python
 [6]: /database_monitoring/connect_dbm_and_apm/

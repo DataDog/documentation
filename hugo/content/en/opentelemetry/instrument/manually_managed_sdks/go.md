@@ -20,22 +20,29 @@ Go applications include the OpenTelemetry SDK and its instrumentation at build t
 - **DDOT SDK for Go** (Preview): `dd-trace-go`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. Datadog recommends adding it at build time with [Orchestrion][1], its compile-time instrumentation tool; manual instrumentation, with `dd-trace-go` and its integration packages set up in your code, is also supported. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDK for Go**: the OpenTelemetry Go SDK, added at build time by the OpenTelemetry Go compile-time instrumentation tool, `otelc`, or set up in your code with manual instrumentation.
 
-## Prerequisites
-
-- A [supported Go version][2]. For `otelc`, see the Go version that its [README][3] requires.
-- For the DDOT SDK for Go:
-  - **Minimum version**: v2.12.0. `orchestrion pin` adds the latest version to your `go.mod`.
-  - **Supported protocols**: `http/protobuf`
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][4], which is in Public Preview. The [upstream OpenTelemetry Collector][5] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-
 ## Build and run
 
-Set the environment variables, install the build tool, build the application with it, and start the binary. Run the commands in your Go module's directory. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app` with your values.
+<span id="prerequisites"></span>
 
 {{< tabs >}}
 {{% tab "DDOT SDK" %}}
 
-Datadog recommends compile-time instrumentation with [Orchestrion][1]: it instruments your code and all its dependencies, including the Go standard library, with no source code changes.
+**Prerequisites**
+
+- A [supported Go version][30].
+- The DDOT SDK for Go:
+  - **Minimum version**: v2.12.0. `orchestrion pin` adds the latest version to your `go.mod`.
+  - **Supported protocols**: `http/protobuf`
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+
+Set the environment variables, install Orchestrion, build the application with it, and start the binary. Run the commands in your Go module's directory. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app` with your values.
+
+[30]: /tracing/trace_collection/compatibility/go/
+[31]: /opentelemetry/setup/ddot_collector/
+[32]: /opentelemetry/setup/collector_exporter/
+
+Datadog recommends compile-time instrumentation with [Orchestrion][38]: it instruments your code and all its dependencies, including the Go standard library, with no source code changes.
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -87,12 +94,24 @@ go build -o my-app .
 
 For the code that starts the tracer, see [Library Configuration][2]. For the integration packages of each library, see [Go compatibility requirements][3].
 
-[1]: https://github.com/DataDog/orchestrion
+[38]: https://github.com/DataDog/orchestrion
 [2]: /tracing/trace_collection/library_config/go/
 [3]: /tracing/trace_collection/compatibility/go/
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
+
+**Prerequisites**
+
+- A Go version that the [upstream OpenTelemetry SDK for Go supports][33]. For `otelc`, see the Go version that its [README][36] requires.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+
+Set the environment variables, install `otelc`, build the application with it, and start the binary. Run the commands in your Go module's directory. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `my-app` with your values.
+
+[33]: https://github.com/open-telemetry/opentelemetry-go#compatibility
+[34]: /opentelemetry/setup/ddot_collector/
+[35]: /opentelemetry/setup/collector_exporter/
+[36]: https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation
 
 ```shell
 # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
@@ -131,9 +150,9 @@ go build -o my-app .
 ./my-app
 ```
 
-For the initialization code, see [OpenTelemetry Go instrumentation][1] in the OpenTelemetry documentation.
+For the initialization code, see [OpenTelemetry Go instrumentation][37] in the OpenTelemetry documentation.
 
-[1]: https://opentelemetry.io/docs/languages/go/instrumentation/
+[37]: https://opentelemetry.io/docs/languages/go/instrumentation/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -187,10 +206,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/DataDog/orchestrion
-[2]: /tracing/trace_collection/compatibility/go/
-[3]: https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation
-[4]: /opentelemetry/setup/ddot_collector/
-[5]: /opentelemetry/setup/collector_exporter/
 [6]: /tracing/guide/orchestrion_dockerfile/
 [7]: /opentelemetry/instrument/configuration/
 [8]: /profiler/enabling/?prog_lang=go
