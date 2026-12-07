@@ -295,10 +295,6 @@ The ServiceNow integration writes from Datadog to interim tables, which transfor
 
 ## Additional configuration options
 
-{{% collapse-content title="Datadog import host auto-flush rule" level="h3" expanded=false id="import-host-auto-flush" %}}
-To prevent the import set table `x_datad_datadog_import_host` from accumulating too many rows, an auto-flush rule has been added to the Table Cleaner tool to keep only the last 24 hours of data. This configuration setting can be changed as needed by navigating to `sys_auto_flush_list.do` in the filter navigator and going into the rule for the `x_datad_datadog_import_host` table. The `Age in seconds` field can be updated accordingly.
-{{% /collapse-content %}}
-
 {{% collapse-content title="Create custom field mappings in ServiceNow" level="h3" expanded=false id="custom-field-mappings" %}}
 To create a custom field mapping in ServiceNow:
 
