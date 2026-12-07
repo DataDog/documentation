@@ -11,9 +11,9 @@ further_reading:
   text: Cloud Security Vulnerabilities について
 title: フロンティアグループ
 ---
-{{< learning-center-callout header="フロンティアグループに参加する" hide_image="true" btn_title="サインアップ" btn_url="https://frontier-signup.vercel.app/">}}
+{{< callout url="#" btn_hidden="true" header="フロンティアグループに参加する" >}}
 フロンティアグループは、Datadog が開発している最新の AI 機能にアクセスできるオプトインプログラムです。弊社は、自社の内部セキュリティチームに対して安心して利用できるもののみを有効にします。
-{{< /learning-center-callout >}}
+{{< /callout >}}
 
 ## 含まれるもの {#whats-included}
 

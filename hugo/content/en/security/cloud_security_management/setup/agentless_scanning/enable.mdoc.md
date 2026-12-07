@@ -552,7 +552,8 @@ If no results appear after two hours, see the [Agentless Scanning troubleshootin
 
 View scan results in the following locations:
 
-- **For host, container, and serverless vulnerabilities**: [Cloud Security Vulnerabilities Explorer][15]. To view only vulnerabilities detected by Agentless Scanning, use the filter `origin:"Agentless scanner"` in the search bar.
+- **For host, container, and serverless vulnerabilities**: [Cloud Security Vulnerabilities Explorer][15]. To view only vulnerabilities detected by Agentless Scanning, use the filter `@origin:agentless-scanner` in the search bar.
+- **For host misconfigurations**: [Misconfigurations Explorer][16]. Agentless Scanning evaluates Linux hosts against [CIS host benchmarks][18]. To view only misconfigurations detected by Agentless Scanning, use the filter `@origin:agentless-scanner` in the search bar.
 - **For sensitive data findings**: [Sensitive Data Scanner][17].
 
 ## Exclude resources from scans
@@ -704,7 +705,9 @@ To uninstall Agentless Scanning, remove the scanner module from your Terraform c
 [13]: https://app.datadoghq.com/security/configuration/csm/setup?active_steps=cloud-accounts&active_sub_step=azure
 [14]: /security/sensitive_data_scanner/setup/cloud_storage
 [15]: https://app.datadoghq.com/security/csm/vm
+[16]: https://app.datadoghq.com/security/compliance
 [17]: https://app.datadoghq.com/sensitive-data-scanner/storage
+[18]: /security/cloud_security_management/misconfigurations/frameworks_and_benchmarks/supported_frameworks
 [20]: /security/cloud_security_management/setup/agentless_scanning#cloud-service-provider-cost
 [21]: https://github.com/DataDog/integrations-management/tree/main/gcp/agentless
 [22]: https://github.com/DataDog/integrations-management/tree/main/azure/agentless

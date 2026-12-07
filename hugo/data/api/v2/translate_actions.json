@@ -1429,7 +1429,7 @@
     "summary": "Get Google Cloud Usage Cost config"
   },
   "UpdateCostGCPUsageCostConfig": {
-    "description": "Update the status of an Google Cloud Usage Cost config (active/archived).",
+    "description": "Update the status of a Google Cloud Usage Cost config (active or archived), or its committed use discount (CUD) metadata export. To set CUD metadata, send `cud_metadata_config` with `is_enabled: true`. To turn the CUD metadata export off, send an empty `cud_metadata_config` object with `is_enabled: true`. A CUD metadata update does not change the account status. `cud_metadata_config` is not available on the Government sites (US1-FED and US2-FED).",
     "summary": "Update Google Cloud Usage Cost config",
     "request_description": "",
     "request_schema_description": "Google Cloud Usage Cost config patch request."
@@ -5642,7 +5642,7 @@
     "request_schema_description": "Request body for a journey funnel analysis."
   },
   "QueryProductAnalyticsJourneyList": {
-    "description": "Return the individual sessions that reached, or dropped off at, a given step of the journey.\nEach row contains the identity join key, the event timestamp, and the columns requested\nin `entity_columns`.",
+    "description": "Return the individual sessions that reached, or dropped off at, a given step of the journey.\nEach row contains the identity join key, the event timestamp, and the columns requested\nin `entity_columns`.\nThis endpoint lists only sessions. Omit `query.search.join_keys`, or set its `primary` to `@session.id`.\nAny other primary join key, such as `@usr.id`, returns a 400 error.\nTo get the users behind the sessions, add `@usr.id` or `@usr.email` to `entity_columns`.",
     "summary": "List journey entities",
     "request_description": "",
     "request_schema_description": "Request body for a journey list query."
@@ -5666,7 +5666,7 @@
     "request_schema_description": "Request body for a retention grid query."
   },
   "QueryProductAnalyticsRetentionList": {
-    "description": "List the individual users or accounts counted in one cell of the retention grid.\nSet `computation_scope` to the cohort and return period you want to examine.",
+    "description": "List the individual users or accounts counted in one cell of the retention grid.\nSet `computation_scope` to the cohort and return period you want to examine.\nIndexes are zero-based, and the cohort index plus the return period index must be lower than the number of\ncohorts between `from` and `to`. Make the window long enough to contain the return period you ask for.",
     "summary": "List the entities behind a retention cell",
     "request_description": "The retention list query.",
     "request_schema_description": "Request body listing the individual entities behind one cell of the retention grid."
@@ -5684,13 +5684,13 @@
     "request_schema_description": "Request body for a retention scalar or retention timeseries query."
   },
   "QueryProductAnalyticsSankey": {
-    "description": "Compute a Sankey diagram of how sessions flow between the values of two facets,\nshowing where users continue and where they drop off at each step.",
+    "description": "Compute a Sankey diagram of how sessions flow from or to one view,\nshowing where users continue and where they drop off at each step.\nSet either `definition.source` or `definition.target`, and send the other one as an empty string.",
     "summary": "Compute a Sankey diagram",
     "request_description": "The Sankey diagram query.",
     "request_schema_description": "Request body for a Sankey diagram query."
   },
   "QueryEventFilteredUsers": {
-    "description": "Query users filtered by both user properties and event platform data",
+    "description": "Query users filtered by both user properties and event platform data.\n`event_query.query` selects users who have matching events in `event_query.time_frame`, which is in\nmilliseconds.\n`query` and `select_columns` use user profile attribute names, not event facets.",
     "summary": "Query event filtered users",
     "request_description": "",
     "request_schema_description": "Request body for querying users filtered by user properties combined with event platform activity."
@@ -5708,7 +5708,7 @@
     "request_schema_description": "Request body for querying users with optional filtering, column selection, and sorting."
   },
   "DeleteUserProfile": {
-    "description": "Delete a Product Analytics user profile.\nDeletion is asynchronous: the request is accepted and the profile is removed shortly after, usually within a few minutes.\nThis only deletes the user profile. To delete the RUM events of the user, use the RUM data deletion API.",
+    "description": "Delete a Product Analytics user profile.\nDeletion is asynchronous: Datadog accepts the request and removes the profile shortly after, usually within a\nfew minutes.\nThis only deletes the user profile. To delete the RUM events of the user, use the RUM data deletion API.",
     "summary": "Delete a user profile"
   },
   "GetMapping": {
@@ -6800,6 +6800,46 @@
   "GetAsmServiceByName": {
     "description": "Retrieve Application Security details for services matching the given name.\nReturns Application Security activation, compatibility, and product enablement\ninformation for each matching `(service, environment)` pair, along with a count\nof services that have Application Security Management (Threats) enabled.",
     "summary": "Get Application Security details for a service"
+  },
+  "ListSecurityIaCCustomRules": {
+    "description": "List the custom IaC (Infrastructure as Code) rules of your organization, with the current revision of each rule.\nThe list doesn't include the Datadog default rules.\nUse this operation to search rules, and `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}` to get a rule by ID.\nResults are sorted by rule ID and paginated with `page[size]` and `page[number]`.\n`meta.page.total_filtered_count` is the number of rules that match the filters, across all pages.",
+    "summary": "List IaC custom rules"
+  },
+  "CreateSecurityIaCCustomRule": {
+    "description": "Create a custom IaC (Infrastructure as Code) rule written in Rego, and store its first revision.\nThe rule is created as a draft, which scans skip.\nPublish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.\nA request that sets `is_published` returns `400`.\nCheck the Rego with `POST /api/v2/security/code_security/iac_custom_rules/validate` before you create the rule.\nThe request returns `409` when a rule with the same ID exists.",
+    "summary": "Create an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to create an IaC custom rule."
+  },
+  "ValidateSecurityIaCCustomRule": {
+    "description": "Compile a Rego rule for an IaC (Infrastructure as Code) platform.\nWhen the request has a `sample_file`, the operation also runs the rule on that file and returns what it detects.\nThis operation doesn't store anything, so use it to check a rule before you create or update it.\n`is_valid` is `true` when the rule compiles and runs without errors.\nAn empty `findings` list with a `sample_file` means that the rule matches nothing in that file.\nWhen the scanner doesn't finish within 30 seconds, the operation returns `200` with `is_valid` set to `false`\nand an entry in `errors` whose `code` is `scanner_timeout`.",
+    "summary": "Validate an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to validate an IaC custom rule."
+  },
+  "DeleteSecurityIaCCustomRule": {
+    "description": "Delete a custom IaC (Infrastructure as Code) rule and all its revisions.\nScans stop running the rule.\nThe deletion is permanent.\nTo stop a rule and keep it, unpublish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.",
+    "summary": "Delete an IaC custom rule"
+  },
+  "GetSecurityIaCCustomRule": {
+    "description": "Get a custom IaC (Infrastructure as Code) rule and its current revision.\nUse `GET /api/v2/security/code_security/iac_custom_rules` to search rules.\nUse `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}/revisions` to get the previous revisions.",
+    "summary": "Get an IaC custom rule"
+  },
+  "UpdateSecurityIaCCustomRule": {
+    "description": "Update a custom IaC (Infrastructure as Code) rule by storing a new revision.\nThe request sets only the fields that the API exposes.\nAttributes that the request omits keep their current values, and so do the fields that the API doesn't\nexpose: overrides, framework associations, aggregation, and test files.\nA `sample_file` replaces all the test files of the rule with that one sample.\nSet `provider`, `cwe_id`, or `sample_file` to an empty string to remove it.\nThe new revision runs in scans when the rule is published.\nWhen the new revision is published, the API compiles its Rego first.\nIf compilation fails, the request returns `400` with the errors in `detail` and stores nothing.\nA published rule whose `platform` doesn't support custom rules can't be updated or published.\nUnpublish it first, or set a supported `platform` in the same request.\nTo change only the publication state, use `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.\nThe request returns `409` when the body `id` doesn't match the `rule_id` path parameter,\nor when another request changes the rule at the same time. In that case, get the rule again and retry.",
+    "summary": "Update an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to update an IaC custom rule."
+  },
+  "PublishSecurityIaCCustomRule": {
+    "description": "Publish a custom IaC (Infrastructure as Code) rule so that scans run it, or unpublish it so that scans skip it.\nSet `is_published` to `true` to publish, and to `false` to unpublish.\nBefore it publishes the rule, the API compiles its Rego.\nIf compilation fails, the request returns `400` with the errors in `detail` and stores nothing.\nA rule whose `platform` doesn't support custom rules can't be published.\nFirst, set a supported `platform` with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`.\nThe operation stores a new revision only when the publication state changes.\nA request that doesn't change the state returns the rule unchanged.\nThe request returns `409` when the body `id` doesn't match the `rule_id` path parameter,\nor when another request changes the rule at the same time. In that case, get the rule again and retry.",
+    "summary": "Publish or unpublish an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to publish or unpublish an IaC custom rule."
+  },
+  "ListSecurityIaCCustomRuleRevisions": {
+    "description": "List the stored revisions of a custom IaC (Infrastructure as Code) rule, newest first.\nEach create, update, and publication change stores one revision.\nResults are paginated with `page[size]` and `page[number]`.\n`meta.page.total_filtered_count` is the number of revisions of the rule, across all pages.\nRevisions show only the fields that the API exposes.\nTo restore the exposed fields of a revision, send them to\n`PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`:\nthe fields that the API doesn't expose (overrides, framework associations, aggregation, and test files)\nkeep their current values,\nand a `sample_file` replaces all the test files of the rule.\nThere is no operation that restores a whole revision.",
+    "summary": "List the revisions of an IaC custom rule"
   },
   "ListSecurityFindings": {
     "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\nThis endpoint takes the query, sort, and pagination as URL query parameters. `SearchSecurityFindings` (`POST /api/v2/security/findings/search`) accepts the same parameters in a JSON request body and returns the same results, so pick by how you want to send them. Use this endpoint when the query fits easily in a URL. To send the query in a JSON body without URL encoding, use `SearchSecurityFindings` instead. A `meta.page.after` cursor from either endpoint works on the other.\n\nUse this endpoint rather than `ListFindings` (`GET /api/v2/posture_management/findings`), which uses the legacy security findings data model and is planned for deprecation.\n\n### Query Syntax\n\nThis endpoint uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
@@ -8407,7 +8447,7 @@
     "request_schema_description": "JSON Patch request for a Synthetic test suite."
   },
   "ListSyntheticsBrowserTestLatestResults": {
-    "description": "Get the latest result summaries for a Synthetic browser test.\nFor browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest result summaries for a Synthetic browser test.\nFor browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.\n\nThe response includes up to 150 of the most recent matching result summaries. If it contains 150 summaries,\nmore runs may match even when you specify `from_ts` and `to_ts`. This endpoint doesn't support pagination.\nTo retrieve all matching summaries, query smaller, non-overlapping time windows.\n\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a browser test's latest results"
   },
   "GetSyntheticsBrowserTestResult": {
@@ -8468,7 +8508,7 @@
     "summary": "Get parent suites for a test"
   },
   "ListSyntheticsTestLatestResults": {
-    "description": "Get the latest run summaries for a Synthetic test, including API and browser tests.\nIf you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.\n\nTo find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values\nin Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.\nPass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest run summaries for a Synthetic test, including API and browser tests.\nIf you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.\n\nThe response includes up to 150 of the most recent matching result summaries. If it contains 150 summaries,\nmore runs may match even when you specify `from_ts` and `to_ts`. This endpoint doesn't support pagination.\nTo retrieve all matching summaries, query smaller, non-overlapping time windows.\n\nTo find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values\nin Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.\nPass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a test's latest results"
   },
   "GetSyntheticsTestResult": {
