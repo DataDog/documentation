@@ -1,5 +1,7 @@
 {{- $language := .Get "language" -}}
 {{- $ssi := in (slice "java" "nodejs" "csharp" "python" "ruby" "php") $language -}}
+{{- $tfLanguage := $language -}}
+{{- if eq $language "nodejs" }}{{ $tfLanguage = "js" }}{{ else if eq $language "csharp" }}{{ $tfLanguage = "dotnet" }}{{ end -}}
 The [Datadog Terraform module for Google Cloud Run][1001] wraps the [`google_cloud_run_v2_service`][1002] resource and automatically configures your Cloud Run app for Datadog Serverless Monitoring by adding required environment variables and the serverless-init sidecar.
 
 If you don't already have Terraform set up, [install Terraform][1003], create a new directory, and make a file called `main.tf`.
@@ -15,7 +17,7 @@ variable "datadog_api_key" {
 
 module "my-cloud-run-app" {
   source  = "DataDog/cloud-run-datadog/google"
-  version = "~> 1.0"
+  version = "~> 2.3"
 
   project  = "my-gcp-project"
   name     = "my-cloud-run-app"
@@ -30,7 +32,7 @@ module "my-cloud-run-app" {
 {{- if $ssi }}
 
   datadog_apm_instrumentation = {
-    language = "{{ $language }}"
+    language = "{{ $tfLanguage }}"
   }
 {{- end }}
 
@@ -68,9 +70,10 @@ module "my-cloud-run-app" {
 See the [Environment Variables](#environment-variables) for more information on the configuration options available through the `env`.
 
 Ensure the container port for the main container is the same as the one exposed in your Dockerfile/service.
-{{ if $ssi }}
-**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the [APM Tracing](#apm-tracing) section. See [Single Step Instrumentation compatibility][1004] for supported runtimes. To speed up deployment times or manage the SDK yourself, remove `datadog_apm_instrumentation`, then install it manually in the [APM Tracing](#apm-tracing) section.
-{{ end }}
+{{- if $ssi }}
+
+**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][1004] for supported runtimes. This can add cold-start latency on scale-to-zero services and may increase the tracer's memory use. To avoid this, or to manage the SDK yourself, remove `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK manually in the [Set up APM tracing](#set-up-apm-tracing) section.
+{{- end }}
 
 If you haven't already, initialize your Terraform project:
 ```shell
@@ -85,4 +88,4 @@ terraform apply
 [1001]: https://github.com/DataDog/terraform-google-cloud-run-datadog
 [1002]: https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_v2_service
 [1003]: https://developer.hashicorp.com/terraform/install
-[1004]: /tracing/trace_collection/single-step-apm/compatibility/
+[1004]: /tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes

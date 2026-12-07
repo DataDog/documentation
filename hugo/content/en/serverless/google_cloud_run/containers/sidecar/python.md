@@ -4,6 +4,9 @@ code_lang: python
 type: multi-code-lang
 code_lang_weight: 10
 further_reading:
+  - link: '/tracing/trace_collection/single-step-apm/'
+    tag: 'Documentation'
+    text: 'Single Step APM Instrumentation'
   - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/python/'
     tag: 'Documentation'
     text: 'Tracing Python Applications'
@@ -40,26 +43,31 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    Add `ddtrace` to your `requirements.txt` or `pyproject.toml`. You can find the latest version on [PyPI][1]:
+
    {{< code-block lang="text" filename="requirements.txt" disable_copy="false" collapsible="true" >}}
 ddtrace==<VERSION>
 {{< /code-block >}}
 
    Alternatively, you can install the SDK in your Dockerfile:
+
    {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
 RUN pip install ddtrace
 {{< /code-block >}}
 
    Then, wrap your start command with `ddtrace-run`:
+
    {{< code-block lang="dockerfile" filename="Dockerfile" disable_copy="false" collapsible="true" >}}
 CMD ["ddtrace-run", "python", "app.py"]
 {{< /code-block >}}
 
    For more information, see [Tracing Python applications][2].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
@@ -69,6 +77,7 @@ CMD ["ddtrace-run", "python", "app.py"]
    - `DD_SOURCE=python`: In your sidecar container. Enable advanced Datadog log parsing.
 
    Then, update your logging library. For example, you can use Python's native `logging` library:
+
    {{< code-block lang="python" disable_copy="false" >}}
 LOG_FILE = "/shared-logs/logs/app.log"
 os.makedirs(os.path.dirname(LOG_FILE), exist_ok=True)
@@ -93,18 +102,23 @@ logger.info('Hello world!')
 
    For more information, see [Correlating Python Logs and Traces][3].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
 
-### Profiling (preview)
+### Enable profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 
    <div class="alert alert-info">Datadog's Continuous Profiler is available in preview for Google Cloud Run services.</div>
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="python" defaultSource="cloudrun" %}}
 

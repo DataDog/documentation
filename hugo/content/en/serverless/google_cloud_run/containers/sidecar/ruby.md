@@ -4,6 +4,9 @@ code_lang: ruby
 type: multi-code-lang
 code_lang_weight: 60
 further_reading:
+  - link: '/tracing/trace_collection/single-step-apm/'
+    tag: 'Documentation'
+    text: 'Single Step APM Instrumentation'
   - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/ruby/'
     tag: 'Documentation'
     text: 'Tracing Ruby Applications'
@@ -40,9 +43,12 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    Add the `datadog` gem to your Gemfile:
+
    {{< code-block lang="gemfile" disable_copy="false" >}}
 source 'https://rubygems.org'
 gem 'datadog'
@@ -50,13 +56,14 @@ gem 'datadog'
 
    See [Tracing Ruby applications][1] for additional information on how to configure the SDK and enable auto instrumentation.
 
-### Logs
+### Set up logs
 
-   In the [Instrumentation](#instrumentation) step, you created a shared volume. Additionally, you may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. You can also set a custom format for log/trace correlation and other features. Datadog recommends setting the environment variable `DD_SOURCE=ruby` in your sidecar container to enable advanced Datadog log parsing.
 
    Then, update your logging library. For example, you can use Ruby's native `logger` library:
+
    {{< code-block lang="ruby" disable_copy="false" >}}
 LOG_FILE = "/shared-logs/logs/app.log"
 FileUtils.mkdir_p(File.dirname(LOG_FILE))
@@ -71,12 +78,17 @@ logger.info "Hello World!"
 
    For more information, see [Correlating Ruby Logs and Traces][2].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][3] and [view code examples][4]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="ruby" defaultSource="cloudrun" %}}
 

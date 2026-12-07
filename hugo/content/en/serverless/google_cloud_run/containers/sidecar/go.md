@@ -40,7 +40,7 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
 
    1. In your main application, add the SDK from `dd-trace-go`.
 
@@ -55,6 +55,7 @@ defer tracer.Stop()
 {{< /code-block >}}
 
    You can also add additional packages:
+
    {{< code-block lang="shell" disable_copy="false" >}}
 # Enable Profiling
 go get github.com/DataDog/dd-trace-go/v2/profiler
@@ -65,11 +66,12 @@ go get github.com/DataDog/dd-trace-go/contrib/net/http/v2
 
    For more information, see [Tracing Go Applications][1] and the [Tracer README][2].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Go, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `logrus`:
+
    {{< code-block lang="go" disable_copy="false" >}}
 const LOG_FILE = "/shared-volume/logs/app.log"
 
@@ -88,12 +90,17 @@ logrus.WithContext(ctx).Info("Hello World!")
 
    For more information, see [Correlating Go Logs and Traces][3].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="go" defaultSource="cloudrun" %}}
 

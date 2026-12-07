@@ -4,6 +4,9 @@ code_lang: dotnet
 type: multi-code-lang
 code_lang_weight: 50
 further_reading:
+  - link: '/tracing/trace_collection/single-step-apm/'
+    tag: 'Documentation'
+    text: 'Single Step APM Instrumentation'
   - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core/?tab=linux'
     tag: 'Documentation'
     text: 'Tracing .NET Core Applications'
@@ -40,7 +43,9 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    Install the Datadog .NET SDK in your Dockerfile:
 
@@ -68,11 +73,12 @@ RUN mkdir -p /dd_tracer/dotnet/ && tar -xzvf /tmp/datadog-dotnet-apm.tar.gz -C /
 
    For more information, see [Tracing .NET applications][2].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In .NET, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `Serilog`:
+
    {{< code-block lang="csharp" disable_copy="false" >}}
 using Serilog;
 
@@ -94,12 +100,17 @@ logger.LogInformation("Hello World!");
 
    For more information, see [Correlating .NET Logs and Traces][3].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="csharp" defaultSource="cloudrun" %}}
 

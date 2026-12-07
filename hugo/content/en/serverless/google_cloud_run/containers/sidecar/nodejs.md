@@ -4,6 +4,9 @@ code_lang: nodejs
 type: multi-code-lang
 code_lang_weight: 20
 further_reading:
+- link: '/tracing/trace_collection/single-step-apm/'
+  tag: 'Documentation'
+  text: 'Single Step APM Instrumentation'
 - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/'
   tag: 'Documentation'
   text: 'Tracing Node.js Applications'
@@ -40,7 +43,9 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    1. In your main application, install the `dd-trace` package.
 
@@ -55,11 +60,12 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 
    For more information, see [Tracing Node.js applications][1].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
    Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
+
    {{< code-block lang="javascript" disable_copy="false" >}}
 const { createLogger, format, transports } = require('winston');
 
@@ -82,18 +88,23 @@ logger.info('Hello world!');
 
    For more information, see [Correlating Node.js Logs and Traces][2].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [view code examples][3]. In serverless, only the *distribution* metric type is supported.
 
-### Profiling (preview)
+### Enable profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 
    <div class="alert alert-info">Datadog's Continuous Profiler is available in preview for Google Cloud Run services.</div>
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="nodejs" defaultSource="cloudrun" %}}
 

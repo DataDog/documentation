@@ -4,6 +4,9 @@ code_lang: java
 type: multi-code-lang
 code_lang_weight: 40
 further_reading:
+  - link: '/tracing/trace_collection/single-step-apm/'
+    tag: 'Documentation'
+    text: 'Single Step APM Instrumentation'
   - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/java/'
     tag: 'Documentation'
     text: 'Tracing Java Applications'
@@ -40,7 +43,9 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    1. Add the Datadog Java SDK to your Dockerfile:
 
@@ -74,7 +79,7 @@ implementation 'com.datadoghq:dd-trace-api:DD_TRACE_JAVA_VERSION_HERE'
 
    For more information, see [Tracing Java Applications][2].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
@@ -101,12 +106,17 @@ logger.info("Hello World!");
 
    For more information, see [Correlating Java Logs and Traces][3].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="java" defaultSource="cloudrun" %}}
 

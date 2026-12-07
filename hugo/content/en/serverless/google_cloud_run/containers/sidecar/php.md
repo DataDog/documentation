@@ -4,6 +4,9 @@ code_lang: php
 type: multi-code-lang
 code_lang_weight: 70
 further_reading:
+  - link: '/tracing/trace_collection/single-step-apm/'
+    tag: 'Documentation'
+    text: 'Single Step APM Instrumentation'
   - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/php/'
     tag: 'Documentation'
     text: 'Tracing PHP Applications'
@@ -40,7 +43,9 @@ further_reading:
 
    {{< /tabs >}}
 
-### APM Tracing
+### Set up APM tracing
+
+   **Note**: Skip this section if you enabled Single Step Instrumentation.
 
    Install the Datadog PHP SDK in your Dockerfile:
 
@@ -59,7 +64,7 @@ apk add libgcc
 
    For more information, see [Tracing PHP applications][1].
 
-### Logs
+### Set up logs
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
@@ -82,12 +87,17 @@ logInfo('Hello World!');
 
    For more information, see [Correlating PHP Logs and Traces][2].
 
-### GCR Service Label
+### Cloud Run service label
+
 {{% gcr-service-label %}}
 
-### Custom Metrics
+### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][3] and [view code examples][4]. In serverless, only the *distribution* metric type is supported.
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
 
 {{% serverless-init-env-vars-sidecar language="php" defaultSource="cloudrun" %}}
 
