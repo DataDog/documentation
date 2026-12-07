@@ -13,13 +13,13 @@ export type FurtherReadingItem = NonNullable<
 
 export const FURTHER_READING_ID = "further-reading";
 
-// MISSING_TRANSLATION_LABEL: Hugo has no i18n key for "Further reading" yet.
+// MISSING_TRANSLATION_LABEL: no i18n key exists for "Further reading" yet.
 export const FURTHER_READING_HEADING = "Further reading";
 
 /**
- * The item's link with the locale prefix, like Hugo's `absLangURL`. External
- * links pass through. Writers sometimes leave off the leading slash
- * (`tracing/guide/...`), but they still mean a root-relative link.
+ * The item's link with the locale prefix. External links pass through.
+ * Writers sometimes leave off the leading slash (`tracing/guide/...`), but they
+ * still mean a root-relative link.
  *
  * The deploy path prefix is left to the caller: the HTML page adds it with
  * `prefixed()`, and the plaintext twin resolves against `siteBase`.

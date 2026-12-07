@@ -35,8 +35,7 @@ const en = defineCollection({
     site_support_id: z.string().optional(),
     // Pages only reachable through a filtered parent view.
     private: z.boolean().optional(),
-    // Rendered as a "Further reading" list at the end of the page. Mirrors the
-    // schema cdocs-hugo-integration validates (FurtherReadingConfigSchema).
+    // Rendered as a "Further reading" list at the end of the page.
     further_reading: z
       .array(
         z.strictObject({

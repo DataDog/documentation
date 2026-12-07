@@ -1,7 +1,6 @@
 /**
  * AST twin of `FurtherReading.astro`: a heading, the lead sentence, and a flat
- * list of links to each item's plaintext twin, as in Hugo's `.md` pages. Tags
- * are dropped, as Hugo does.
+ * list of links to each item's plaintext twin. Tags are dropped.
  */
 
 import type { Node as MarkdocNode } from "@markdoc/markdoc";
