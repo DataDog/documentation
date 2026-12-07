@@ -53,7 +53,7 @@ Datadog resolves code locations most reliably when it can read the Terraform sta
 
 ### Terraform statefiles
 
-To give Datadog access to your statefiles, set up the [Terraform Statefile integration][10]. It reads statefiles from Amazon S3, Google Cloud Storage, Azure Blob Storage, and GitLab-managed Terraform state, and is the recommended way to improve code location coverage. Datadog redacts secrets from each statefile before using it, so no secrets are retained.
+To give Datadog access to your statefiles, set up the [Terraform Statefile integration][10]. It reads statefiles from Amazon S3, Google Cloud Storage, Azure Blob Storage, and GitLab-managed Terraform state, and is the recommended way to improve code location coverage. Before using a statefile, Datadog redacts values your Terraform configuration marks as sensitive and credentials it detects, such as keys and tokens.
 
 If you store Terraform statefiles in Amazon S3 and already use [Agentless Scanning][9], Datadog also finds statefiles in the S3 buckets that Agentless Scanning can read, with no additional configuration.
 
