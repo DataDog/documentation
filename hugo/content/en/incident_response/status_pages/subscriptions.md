@@ -171,7 +171,7 @@ A subscription is **Active** while Datadog delivers updates to it. If Datadog ca
 
 ## Webhook subscriptions
 
-Visitors can subscribe an HTTPS endpoint to status page updates, for example to feed them into their own tools or into [Datadog](#send-updates-to-datadog). Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
+Visitors can subscribe an HTTPS endpoint to status page updates, for example, to feed them into their own tools or into [Datadog](#send-updates-to-datadog). Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
 
 ### Enable webhook subscriptions
 
@@ -185,11 +185,11 @@ From a published page with webhook subscriptions enabled:
 
 1. Click **Subscribe** and open the **Webhook** tab.
 1. In **Webhook URL**, enter the endpoint URL. It must use HTTPS and resolve to a public address. To send updates to Datadog, use the [Event Management intake URL](#send-updates-to-datadog).
-1. In **Email Address**, enter the address that confirms the subscription and is alerted if updates can't be delivered. On **private** status pages, the address must match the page's email rules.
+1. In **Email Address**, enter an email address to confirm the subscription and to receive alerts if updates can't be delivered. On **private** status pages, the address must match the page's email rules.
 1. (Optional) Select **Subscribe to specific services** to choose individual components, or leave it cleared to follow the entire page.
 1. Click **Subscribe**, then click the confirmation link sent to the email address. Updates start after the subscription is confirmed.
 
-A URL can be subscribed to a page only once. Microsoft Teams workflow URLs aren't accepted; use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
+A URL can be subscribed to a page only once. Microsoft Teams workflow URLs aren't accepted. Use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
 
 ### Send updates to Datadog
 
@@ -201,7 +201,7 @@ https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=
 
 - `<DATADOG_SITE>`: Your [Datadog site][6], for example `datadoghq.com`.
 - `<DATADOG_API_KEY>`: An [API key][7] from the Datadog organization that receives the events. If the key is revoked, deliveries fail.
-- `oncall_team=<TEAM_HANDLE>` (optional): The handle of the On-Call team to page. Datadog routes every event from the subscription to this team through its [escalation policy][9], so select **Subscribe to specific services** to limit pages to the components the team owns. Remove `&oncall_team=<TEAM_HANDLE>` to send events without paging.
+- `oncall_team=<TEAM_HANDLE>` (optional): The handle of the On-Call team to page. Datadog routes every event from the subscription to this team through its [escalation policy][9]. To limit pages to the components the team owns, select **Subscribe to specific services**. Remove `&oncall_team=<TEAM_HANDLE>` to send events without paging.
 
 To check the setup, publish a notice with **Notify subscribers** enabled. Within a few minutes, events with `source:status_pages` appear in the [Event Explorer][8].
 
@@ -266,11 +266,11 @@ For example, a new degradation sends:
 
 If your endpoint restricts incoming traffic by IP address, add Datadog's webhook IPs to your allowlist. They're listed in the `webhooks` section at `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
 
-Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff; other responses, such as `4xx`, are not.
+Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff. Other responses, such as `4xx`, are not retried.
 
 After three consecutive failed deliveries, the subscription is marked **Undeliverable**, stops receiving updates, and Datadog emails the subscription's email address. To resume updates, fix the endpoint, then subscribe again with the same URL.
 
-### Manage webhook subscriptions
+### Manage subscriptions
 
 Status page owners can review subscribers under **Settings** > **Subscriptions** > **Webhook**. The list shows each subscription's URL, components, subscription date, and status (**Active** or **Undeliverable**). To remove subscribers, select one or more rows and click **Unsubscribe**.
 
