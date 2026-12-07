@@ -28,7 +28,7 @@ Change Tracking is available on several pages in Datadog.
 | --- | --- | --- |
 | [Dashboards][2] | A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies. | Change overlays require at least one timeseries widget. See [Change Overlays][3]. |
 | [Monitor status pages][4] | A change timeline at the top of the page, aligned with the alert's event graphs. | The service must be named in the monitor query, selected as part of a group, or added as a `service` tag on the monitor. |
-| [Service pages][5] | A changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section. | An APM service. |
+| [Service pages][5] | A changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section. | An APM service. To see deployments, the service needs a `version` tag. See [Tracked Change Types][1]. |
 | [RUM Explorer][6] | Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes. | [RUM deployment tracking][7], and [RUM feature flag tracking][8] for flag changes. |
 
 Click a change on any of these pages to open the side panel.
