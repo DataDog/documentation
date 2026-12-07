@@ -1,0 +1,10 @@
+.checkmark {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.checkmark svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}

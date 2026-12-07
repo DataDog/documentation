@@ -343,9 +343,17 @@ export default defineMarkdocConfig({
       render: component("./src/components/Sup/Sup.astro"),
       ...schema.tags.sup,
     },
+    u: {
+      render: component("./src/components/Underline/Underline.astro"),
+      ...schema.tags.u,
+    },
     nbsp: {
       render: component("./src/components/Nbsp/Nbsp.astro"),
       ...schema.tags.nbsp,
+    },
+    x: {
+      render: component("./src/components/Checkmark/Checkmark.astro"),
+      ...schema.tags.x,
     },
     "agent-only": {
       render: component("./src/components/AgentOnly/AgentOnly.astro"),

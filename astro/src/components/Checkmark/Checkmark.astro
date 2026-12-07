@@ -1,0 +1,22 @@
+---
+// Renders a check mark, usually in a support table cell, for the Hugo `{{< X >}}`
+// shortcode. Self-closing tag: {% x /%}.
+import styles from "./Checkmark.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import checkBoldSvg from "../../assets/images/websites-modules/check-bold.svg?raw";
+
+const cl = classListFactory(styles);
+
+// The icon's own <title> would override the aria-label below.
+const iconSvg = checkBoldSvg.replace(/<title>.*?<\/title>/s, "");
+
+// MISSING_TRANSLATION_LABEL: no Hugo i18n key exists for this string yet.
+const label = "Yes";
+---
+
+<span
+  class={cl("checkmark")}
+  role="img"
+  aria-label={label}
+  set:html={iconSvg}
+/>

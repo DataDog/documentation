@@ -24,4 +24,8 @@
   --letter-spacing-wide: 0.02em;
   --line-height: 1.6;
   --line-height-code: 27px;
+  /* Shared by links and underlined text, with the line below the descenders. */
+  --underline-thickness: var(--border-width);
+  --underline-position: under;
+  --underline-offset: var(--space-2xs);
 }
