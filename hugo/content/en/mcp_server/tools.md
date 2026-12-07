@@ -803,7 +803,7 @@ Deletes a guardrail. Deleting an ask or deny guardrail can let a looser guardrai
 ## Bits Maintenance
 <!-- vale Datadog.headings = YES -->
 
-Tools for [Bits Maintenance][151]. Find Kubernetes software that needs an upgrade, compare software versions, and track upgrade plans and rollout campaigns.
+[Bits Maintenance][151] helps you keep supported open source and vendor-provided software up to date on your Kubernetes clusters. Use these tools to see what's installed, compare changes between releases, and check which upgrades Bits recommends for each cluster and why. Track upgrade plans for individual installations and follow campaigns as Bits rolls out upgrades in stages within your guardrails.
 
 <div class="alert alert-info">The <code>bits-maintenance</code> toolset is in Preview. <a href="https://www.datadoghq.com/product-preview/bits-maintenance/">Sign up for access.</a></div>
 
@@ -940,7 +940,7 @@ Retrieves a plan's scope, versions, risk, generated steps, latest execution, and
 *Permissions Required: `Bits Maintenance Read`*\
 Retrieves a generated plan step's purpose, execution type, timeout, and configuration details.
 
-- What is this plan's pre-flight check designed to do?
+- What is this plan's preflight check designed to do?
 
 ### `search_bits_maintenance_plan_analyses`
 *Toolset: **bits-maintenance***\
@@ -1003,21 +1003,21 @@ Retrieves an execution and the latest state of its steps, including failures and
 *Permissions Required: `Bits Maintenance Read`*\
 Retrieves the latest attempt for an execution step. Results include its state, any error or available output, and whether a health check report is available.
 
-- Why did the post-flight check fail in this execution?
+- Why did the postflight check fail in this execution?
 
 ### `get_bits_maintenance_step_activity`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
 Lists attempts for an execution step and their latest activity, or retrieves a specific attempt.
 
-- Show the attempts for this pre-flight check and the outcome of the latest attempt.
+- Show the attempts for this preflight check and the outcome of the latest attempt.
 
 ### `get_bits_maintenance_health_check_report`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Shows the result of a pre-flight or post-flight health check and the evidence behind it.
+Shows the result of a preflight or postflight health check and the evidence behind it.
 
-- Did the post-flight health check pass, and which signals showed a regression?
+- Did the postflight health check pass, and which signals showed a regression?
 
 ### `search_bits_maintenance_upgrade_rollout_campaigns`
 *Toolset: **bits-maintenance***\
