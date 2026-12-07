@@ -1,99 +1,150 @@
 ---
 further_reading:
+- link: https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy
+  tag: Código fuente
+  text: Instrucciones de implementación del Full-Host Profiler
 - link: getting_started/profiler
   tag: Documentación
-  text: Empezando con Profiler
-private: true
-title: Activación del Full-Host Profiler
+  text: Primeros pasos con Continuous Profiler
+title: Habilitación del Full-Host Profiler
 ---
-
-{{< callout url="https://www.datadoghq.com/product-preview/full-host-profiler/" btn_hidden="false" header="Join the Preview!" >}}
-Full-Host está en la vista previa
+{{< callout url="#" btn_hidden="true" header="Disponibilidad limitada" >}}
+El Full-Host Profiler se encuentra en disponibilidad limitada. Pruébelo gratis durante 14 días, a partir de que el generador de perfiles envíe datos por primera vez. Para seguir utilizándolo después de que finalice la prueba, comuníquese con su equipo de cuenta de Datadog.
 {{< /callout >}}
 
-El Full-Host Profiler es una solución de perfilado basada en eBPF y construida sobre OpenTelemetry que envía datos de perfilado a Datadog utilizando el Datadog Agent. Admite la simbolización para lenguajes compilados y está optimizado para entornos en contenedores como Docker y Kubernetes.
+El Full-Host Profiler recopila perfiles de CPU en todos los procesos de un servidor, independientemente del lenguaje o el entorno de ejecución. Se ejecuta como un DaemonSet en sus nodos de Kubernetes y está basado en el [OpenTelemetry eBPF Profiler][1].
 
-### Casos prácticos
+### Casos de uso {#use-cases}
 
-El Full-Host Profiler es especialmente valioso para:
+El Full-Host Profiler es útil para:
 
-- Creación de perfiles de componentes de software abiertos de source (fuente) que no están instrumentados con las bibliotecas de rastreo de Datadog.
-- Análisis del rendimiento en procesos y tiempos de ejecución de varios lenguajes.
+- Generar perfiles de software que no utiliza los SDK de Datadog, como componentes de código abierto y binarios de terceros.
+- Analizar el rendimiento en procesos y entornos de ejecución multilingües.
 
-## Requisitos
+## Entornos compatibles {#supported-environments}
 
-Sistemas operativos compatibles
-: Linux (5.4+ para amd64, 5.5+ para arm64)
+El Full-Host Profiler es compatible con entornos de Kubernetes que cumplen con estos requisitos:
 
-Arquitectura compatible
-: procesadores `amd64` o `arm64`
+| Requisito              | Valores admitidos                          |
+|---------------------------|--------------------------------------------|
+| Sistema operativo          | Linux                                      |
+| Kernel                    | 5.10 o posterior                              |
+| Arquitectura de CPU          | `amd64` o `arm64`                         |
+| Tipo de carga de trabajo de Kubernetes  | DaemonSet a nivel de servidor con `hostPID: true`  |
 
-Serverless
-: `full-host` no es compatible con plataformas serverless, como AWS Lambda.
+Las configuraciones comunes admitidas incluyen clústeres de Kubernetes autogestionados, Amazon EKS con nodos EC2, GKE Standard y grupos de nodos de VM de AKS.
 
-Información de depuración
-: Los símbolos deben estar disponibles localmente o pueden cargarse en CI con `datadog-ci`
+Esta vista previa no admite la instalación directa en un servidor o una VM, Docker sin Kubernetes, entornos de ejecución sin servidor ni modos de Kubernetes que no puedan ejecutar DaemonSets a nivel de servidor, como Amazon EKS en Fargate, GKE Autopilot y nodos virtuales de AKS.
 
-## Instalación
+## Despliegue {#deployment}
 
-<div class="alert alert-info">Configura siempre <b>DD_SERVICE</b> para cada servicio que desees perfilar e identificar por separado. Esto garantiza una atribución precisa y unos datos de perfilado más procesables. Para obtener más información, consulta <a href="#service-naming">Nomenclatura de servicios</a>.</div>
+Elija una ruta de implementación según cómo se gestione su clúster de Kubernetes:
 
-Full-Host Profiler se distribuye como un ejecutable independiente.
+| Si su clúster...                                                                    | Despliega el generador de perfiles como...                                          |
+|-----------------------------------------------------------------------------------------|-----------------------------------------------------------------------|
+| Ya ejecuta el Datadog Agent con Helm, incluido el Collector del Agent | Un sidecar en el Agent DaemonSet, usando la pestaña **Datadog Helm chart**       |
+| Ya ejecuta el Datadog Agent con el Datadog Operator, incluido el Collector del Agent    | Un sidecar en el Agent DaemonSet, usando la pestaña **Datadog Operator**         |
+| No ejecuta el Datadog Agent y utiliza Helm                                         | Su propio OpenTelemetry Collector DaemonSet, usando la pestaña **OpenTelemetry Helm chart** |
+| No ejecuta el Datadog Agent y utiliza el OpenTelemetry Operator                    | Su propio OpenTelemetry Collector DaemonSet, usando la pestaña **OpenTelemetry Operator** |
 
-### Entornos de contenedores
-Para hosts que ejecutan cargas de trabajo en contenedores, Datadog recomienda ejecutar el perfilador dentro de un contenedor:
+Si el Datadog Agent ya está instalado, utilice una de las rutas de despliegue del Datadog Agent para que el Agent pueda enriquecer los perfiles con metadatos de infraestructura. De lo contrario, utilice una de las rutas de OpenTelemetry.
 
-- **Kubernetes**: Sigue las instrucciones de [ejecución en Kubernetes][7].
-- **Docker**: Sigue las instrucciones de [ejecución en Docker][8].
-- **Imagen de contenedor**: Disponible en el [registro de contenedores][5].
+Las rutas de OpenTelemetry despliegan el Full-Host Profiler como su propio OpenTelemetry Collector DaemonSet. No requieren un Datadog Agent, un DDOT Collector ni otro componente de Datadog del lado del Agent preexistente en el servidor, y puede ejecutar el DaemonSet junto con otras distribuciones de Collector.
 
+Para obtener instrucciones paso a paso para cada ruta, consulte [Instrucciones de implementación del Full-Host Profiler][2].
 
-### Entornos sin contenedores
+## Nombre del servicio {#service-naming}
 
-En el caso de hosts que no dispongan de tiempos de ejecución de contenedores, sigue las instrucciones para [ejecutar directamente en el host][9].
+<div class="alert alert-info">Establezca <b>OTEL_SERVICE_NAME</b> o <b>DD_SERVICE</b> para cada servicio que desee perfilar e identificar por separado. Esto le proporciona una atribución precisa y datos de perfilado más procesables.</div>
 
-## Nombres de servicios
-Cuando se utiliza la creación de perfiles de host completo, Datadog crea perfiles de todos los procesos del host. El nombre de servicio de cada proceso se obtiene de su variable de entorno `DD_SERVICE`.
+El Full-Host Profiler determina el nombre del servicio de cada proceso a partir de la variable de entorno `OTEL_SERVICE_NAME` o `DD_SERVICE`:
 
-Si se configura `DD_SERVICE`, el perfilador utiliza el valor de `DD_SERVICE` como el nombre del servicio. Este es el método recomendado y más fiable.
+```yaml
+env:
+  - name: OTEL_SERVICE_NAME
+    value: my-service
+```
 
-Si no se configura `DD_SERVICE`, Datadog infiere un nombre de servicio a partir del nombre binario. Para lenguajes interpretados, este es el nombre del intérprete. Por ejemplo, para un servicio escrito en Java, el perfilador de host completo establece el nombre del servicio en `service:java`.
-{{< img src="profiler/inferred_service_example.png" alt="Example of an inferred services within Profiling" style="width:50%;">}}
+Si no se establece ninguna variable, el Full-Host Profiler infiere el nombre del servicio a partir del nombre del binario. Para lenguajes interpretados, este es el nombre del intérprete, como `java` o `python`.
 
-Si se ejecutan varios servicios en el mismo intérprete (por ejemplo, dos aplicaciones Java distintas en el mismo host) y ninguno de ellos configura `DD_SERVICE`, Datadog los agrupa en el mismo nombre de servicio. Datadog no puede distinguirlos a menos que proporciones un nombre de servicio único.
+{{< img src="profiler/inferred_service_example.png" alt="Ejemplo de un servicio inferido dentro de Profiling." style="width:50%;">}}
 
-## Símbolos de depuración
+Si varios servicios comparten el mismo intérprete y no establecen un nombre de servicio, sus perfiles se agrupan bajo el mismo nombre inferido. Datadog no puede distinguirlos a menos que proporcione un nombre de servicio único.
 
-Para los lenguajes compilados (como Rust, C, C++, Go, etc.), el perfilador carga los símbolos locales en Datadog para la simbolización, lo que garantiza que los nombres de las funciones estén disponibles en los perfiles. Para Rust, C y C++, los símbolos deben estar disponibles localmente (binarios sin comprimir).
+Configure `DD_ENV` y `DD_VERSION` en sus cargas de trabajo para obtener un filtrado más completo en la interfaz de usuario de [Datadog Profiler][3].
 
-Para los binarios desprovistos de símbolos de depuración, es posible cargar símbolos manualmente o en el CI:
+## Símbolos de depuración {#debug-symbols}
 
-1. Instala la herramienta de línea de comandos [datadog-ci][12].
-2. Proporciona una [clave de API de Datadog][10] a través de la variable de entorno `DD_API_KEY`.
-3. Configura la variable de entorno `DD_SITE` en tu [sitio de Datadog][11].
-4. Instala el paquete `binutils`, que proporciona la herramienta CLI `objcopy`.
-5. Ejecuta:
+Para lenguajes compilados como C, C++, Rust y Go, se requieren símbolos de depuración para que los nombres de las funciones aparezcan en los perfiles.
+
+El Full-Host Profiler carga los símbolos de depuración en Datadog cuando están disponibles localmente. Si se eliminaron los símbolos de depuración de sus binarios de producción, cargue por separado los símbolos de sus artefactos de compilación:
+
+1. Instale la CLI de [datadog-ci][4].
+2. Configure su clave de API y su sitio:
+
+   ```shell
+   export DD_API_KEY=<DATADOG_API_KEY>
+   export DD_SITE=<DATADOG_SITE>
    ```
-   DD_BETA_COMMANDS_ENABLED=1 datadog-ci elf-symbols upload ~/your/build/symbols/
+
+3. Cargue símbolos:
+
+   ```shell
+   DD_BETA_COMMANDS_ENABLED=1 datadog-ci elf-symbols upload /path/to/build/symbols/
    ```
 
+## Privilegios de Security {#security-privileges}
 
-## ¿Qué toca hacer ahora?
+El Full-Host Profiler no se ejecuta como un contenedor privilegiado. En Kubernetes, se ejecuta como un DaemonSet a nivel de servidor con `hostPID: true` para que pueda observar los procesos en el nodo. Los manifiestos de despliegue añaden solo las capacidades de Linux necesarias para la creación de perfiles del servidor basada en eBPF.
 
-Después de instalar Full-Host Profiler, consulta los [Primeros steps (UI) / pasos (generic) con Profiler][6] para aprender a utilizar Continuous Profiler para identificar y solucionar problemas de rendimiento.
+- **SELinux** está configurado con el tipo de contenedor superprivilegiado `spc_t` para que SELinux no bloquee el acceso al servidor y a los procesos que requiere el Full-Host Profiler. Este tipo no proporciona confinamiento adicional de SELinux. Si `spc_t` no está disponible, reemplácelo con un tipo equivalente compatible con su distribución y política de seguridad.
+- **Seccomp** restringe las llamadas al sistema que el contenedor puede realizar más allá de lo que permiten esas capacidades. El perfil de seccomp se incluye en `/etc/dd-host-profiler/seccomp.json` dentro de la imagen y se aplica automáticamente en las rutas basadas en Helm y en la ruta de OpenTelemetry Operator. En la ruta de vista previa de Datadog Operator, seccomp es opcional y debe aprovisionarse manualmente.
+- **AppArmor** es opcional donde esté disponible. El perfil proporcionado restringe qué binarios puede ejecutar el generador de perfiles: solo se permite `objcopy`, utilizado para la extracción de símbolos.
 
-## Referencias adicionales
+Consulte las [instrucciones de implementación del Full-Host Profiler][2] para conocer los ajustes que se aplican a cada ruta de implementación.
+
+## Relación con OpenTelemetry {#relationship-to-opentelemetry}
+
+El Full-Host Profiler está construido como una distribución de OpenTelemetry Collector para la creación de perfiles basada en eBPF en todo el servidor. Utiliza el [OpenTelemetry eBPF Profiler][1] y exporta datos de perfil a Datadog a través de OTLP HTTP.
+
+### Implementación con el Datadog Agent o como un Collector independiente {#deployment-with-the-datadog-agent-or-as-a-standalone-collector}
+
+El Full-Host Profiler es compatible de dos maneras:
+
+- **Con el Datadog Agent, incluido el Collector del Agent**: El Full-Host Profiler se ejecuta como un sidecar en el Agent DaemonSet de Datadog, implementado con el Helm chart de Datadog o el Datadog Operator. Infiere su configuración del Agent, y el Agent enriquece los perfiles con metadatos de infraestructura de Datadog.
+- **Independiente**: El Full-Host Profiler se ejecuta como su propio DaemonSet de OpenTelemetry Collector, implementado con el Helm chart de OpenTelemetry o el OpenTelemetry Operator, y envía perfiles directamente a Datadog. No se requiere el Datadog Agent ni el Collector DDOT.
+
+En ambos casos, el Full-Host Profiler se ejecuta en su propio contenedor enfocado en la creación de perfiles en lugar de dentro del Collector del Agent o del Collector DDOT. La creación de perfiles eBPF en todo el servidor requiere acceso elevado al servidor, como `hostPID: true`, montajes del kernel del servidor y capacidades de Linux relacionadas con eBPF. Mantener el generador de perfiles separado evita otorgar ese acceso a una distribución de Collector de propósito general más grande y reduce la cantidad de código que se ejecuta con privilegios a nivel de servidor.
+
+Ejecutar el generador de perfiles por separado sigue el enfoque de OpenTelemetry upstream: el generador de perfiles eBPF se empaqueta como una distribución dedicada en lugar de incluirse directamente en `otelcol-contrib`.
+
+Para obtener instrucciones sobre cada opción, consulte [las instrucciones de implementación del Full-Host Profiler][2].
+
+### En qué se diferencia el Full-Host Profiler del generador de perfiles eBPF upstream {#how-the-full-host-profiler-differs-from-the-upstream-ebpf-profiler}
+
+El Full-Host Profiler empaqueta el [OpenTelemetry eBPF Profiler][1] upstream con componentes y valores predeterminados para enviar perfiles a Datadog. En comparación con ejecutar el generador de perfiles upstream por su cuenta, el Full-Host Profiler:
+
+- **Carga automáticamente los símbolos de depuración**: Cuando los símbolos están disponibles localmente, el generador de perfiles los carga en Datadog. Los marcos nativos en lenguajes como C, C++, Go y Rust se simbolizan sin un paso de carga de CI independiente. Para los binarios sin símbolos, consulte [Símbolos de depuración](#debug-symbols).
+- **Exporta a Datadog con etiquetas de contenedor**: Incluye la configuración de exportación de Datadog y el etiquetado de contenedores, por lo que no necesita configurar estos componentes del Collector usted mismo.
+- **Utiliza valores predeterminados probados a escala**: Datadog prueba la configuración predeterminada para verificar la sobrecarga y la estabilidad en miles de servidores.
+
+### Madurez de la generación de perfiles de OpenTelemetry {#opentelemetry-profiling-maturity}
+
+La señal OTLP Profiles no es estable en OpenTelemetry. Para conocer su estado de madurez, consulte el [anuncio de perfiles de OpenTelemetry][5]. Datadog contribuye a la señal OTLP Profiles, al generador de perfiles eBPF de OpenTelemetry y a la especificación de OpenTelemetry para el uso compartido de contexto de [proceso][7] e [hilo][8], lo que permite correlacionar los seguimientos con los perfiles.
+
+## ¿Qué sigue? {#whats-next}
+
+Después de implementar el Full-Host Profiler, consulte [Introducción a Profiler][9] para aprender a usar Continuous Profiler para identificar y solucionar problemas de rendimiento.
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[2]: https://github.com/DataDog/dd-otel-host-profiler/releases/
+[1]: https://github.com/open-telemetry/opentelemetry-ebpf-profiler
+[2]: https://github.com/DataDog/datadog-agent/tree/main/cmd/host-profiler/deploy
 [3]: https://app.datadoghq.com/profiling
-[4]: /es/getting_started/tagging/unified_service_tagging
-[5]: https://github.com/DataDog/dd-otel-host-profiler/pkgs/container/dd-otel-host-profiler/.
-[6]: /es/getting_started/profiler/
-[7]: https://github.com/DataDog/dd-otel-host-profiler/blob/main/doc/running-in-kubernetes.md
-[8]: https://github.com/DataDog/dd-otel-host-profiler/blob/main/doc/running-in-docker.md
-[9]: https://github.com/DataDog/dd-otel-host-profiler/blob/main/doc/running-on-host.md
-[10]: https://app.datadoghq.com/organization-settings/api-keys
-[11]: /es/getting_started/site/
-[12]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
+[4]: https://github.com/DataDog/datadog-ci?tab=readme-ov-file#how-to-install-the-cli
+[5]: https://opentelemetry.io/blog/2026/profiles-alpha/
+[7]: https://github.com/open-telemetry/opentelemetry-specification/pull/4719
+[8]: https://github.com/open-telemetry/opentelemetry-specification/pull/4947
+[9]: /es/getting_started/profiler/

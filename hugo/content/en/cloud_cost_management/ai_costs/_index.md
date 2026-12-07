@@ -47,6 +47,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/cursor-cloud-cost-management/"
   tag: "Blog"
   text: "Manage Cursor costs with Datadog Cloud Cost Management"
+- link: "https://www.datadoghq.com/blog/control-ai-costs-evaluate-ai-roi/"
+  tag: "Blog"
+  text: "Control AI costs and evaluate AI ROI with Datadog Cloud Cost Management"
 ---
 
 

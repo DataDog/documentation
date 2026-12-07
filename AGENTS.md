@@ -6,7 +6,7 @@ This file guides AI coding agents, such as Claude Code, Codex, and Cursor, when 
 
 This is the Datadog Documentation repository, built using Hugo (static site generator) and published to docs.datadoghq.com. The codebase consists of markdown content, Hugo themes, Node.js build scripts, and Python automation tools.
 
-The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise. For background, see `REPO_REORG.md`.
+The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise.
 
 The `astro/` directory contains the Astro site, which renders the live API docs (any docs with `/api/` in their URL). All other docs in `astro/` are in development and are not live yet.
 
