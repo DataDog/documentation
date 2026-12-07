@@ -202,3 +202,34 @@ entries:
     operations:
       - SearchCostRecommendations
     title: Document extra fields in cost recommendations
+  - change_type: modified
+    date: '2026-11-23'
+    link: https://github.com/DataDog/documentation/pull/42087
+    operations:
+      - GetCommitmentsCommitmentList
+      - GetCommitmentsCoverageScalar
+      - GetCommitmentsCoverageTimeseries
+      - GetCommitmentsOnDemandHotspotsScalar
+      - GetCommitmentsSavingsScalar
+      - GetCommitmentsSavingsTimeseries
+      - GetCommitmentsUtilizationScalar
+      - GetCommitmentsUtilizationTimeseries
+    title: Fix Cloud Cost Management commitments response schemas
+  - change_type: modified
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42288
+    operations:
+      - GetBudget
+      - ListBudgets
+      - UpsertBudget
+    title: CCM Align budget identifiers and nested anomaly validation
+  - change_type: modified
+    date: '2026-12-03'
+    link: https://github.com/DataDog/documentation/pull/42328
+    operations:
+      - CreateCostGCPUsageCostConfig
+      - GetCostGCPUsageCostConfig
+      - ListCostGCPUsageCostConfigs
+      - UpdateCostGCPUsageCostConfig
+    title: Add `cud_metadata_config` to Google Cloud Usage Cost config create 
+      and update requests

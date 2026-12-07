@@ -3,13 +3,13 @@ description: Utilice el runner de acciones privadas para ejecutar scripts predef
   en su red privada, incluida la configuración necesaria para runners sin propietario
   autorizados por la Directiva de ejecución.
 further_reading:
-- link: actions/private_actions/set_up_agent_based
+- link: /actions/private_actions/set_up_agent_based
   tag: Documentación
-  text: Configure un runner de acciones privadas en el Agente de Datadog
-- link: actions/private_actions/execution_policies
+  text: Configure un ejecutor de acciones privado en el Datadog Agent
+- link: /actions/execution_policies
   tag: Documentación
   text: Políticas de ejecución
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: Documentación
   text: Referencia
 title: Ejecutar un script con el runner de acciones privadas
@@ -27,13 +27,13 @@ El runner de acciones privadas puede ejecutar **scripts predefinidos**, que son 
 | Ejecución de binarios de Linux (`ls`, `rm`, `find`, `curl`) | {{< X >}} | {{< X >}} | Para runners independientes, los archivos relevantes deben ser accesibles para el contenedor. |
 | Ejecución de CLI (`aws`, `terraform`, `kubectl`) | {{< X >}} | {{< X >}} | Para runners independientes, la CLI y las credenciales deben estar disponibles en la imagen. Para runners basados en Agent, las herramientas deben estar instaladas en el servidor. |
 | Ejecución de scripts bash | {{< X >}} | {{< X >}} | Para runners independientes, los scripts pueden montarse dentro del contenedor. Utilice la [imagen grande](#large-image) para un intérprete de Python. |
-| Ejecución de scripts de PowerShell | {{< X >}} | | Compatible solo con runners de Windows basados en el Agente. |
-| Ejecución de comandos privilegiados (`systemctl restart`) | {{< X >}} | | Para runners basados en el Agente, otorgue permisos al usuario del runner. El sandboxing de contenedores evita que los runners independientes tengan acceso privilegiado al servidor. |
+| Ejecución de scripts de PowerShell | {{< X >}} | | Compatible solo con runners de Windows basados en el Agent. |
+| Ejecución de comandos privilegiados (`systemctl restart`) | {{< X >}} | | Para runners basados en el Agent, otorgue permisos al usuario del runner. El sandboxing de contenedores evita que los runners independientes tengan acceso privilegiado al servidor. |
 
 ## Requisitos previos {#prerequisites}
 
-**Para runners basados en el Agente:**
-- Datadog Agent 7.81.0 o superior. Consulte [Configurar un runner de acciones privado en el Datadog Agent][1].
+**Para runners basados en el Agent:**
+- Datadog Agent 7.81.0 o superior. Consulte [Set up a private action runner in the Datadog Agent][1].
 - Agregue `com.datadoghq.script.runPredefinedScript` (Linux) o `com.datadoghq.script.runPredefinedPowershellScript` (Windows) a la lista de permitidos de acciones del runner.
 
 **Para runners independientes:**
@@ -207,7 +207,7 @@ kubectl apply -f datadog-agent.yaml
 {{< tabs >}}
 {{% tab "Linux" %}}
 
-#### Configurar la conexión {#configure-the-connection}
+#### Configure la conexión {#configure-the-connection}
 
 Si seleccionó `com.datadoghq.script.runPredefinedScript` en la lista de permitidos de acciones del runner, ya debería tener una conexión **Script** vinculada a su runner. De lo contrario, cree una conexión y especifique `/etc/datadog-agent/private-action-runner/script-config.yaml` como la **ruta al archivo**. Para obtener más información, consulte [Handling private action credentials][4].
 
@@ -216,7 +216,7 @@ Si seleccionó `com.datadoghq.script.runPredefinedScript` en la lista de permiti
 
 #### Configurar la conexión {#configure-the-connection-1}
 
-Si seleccionó `com.datadoghq.script.runPredefinedPowershellScript` en la lista de permitidos de acciones del runner, ya debería tener una conexión **Script** vinculada a su runner. De lo contrario, cree una conexión y especifique `C:\ProgramData\Datadog\private-action-runner\powershell-script-config.yaml` como la **ruta al archivo**. Para obtener más información, consulte [Handling private action credentials][4].
+Si seleccionó `com.datadoghq.script.runPredefinedPowershellScript` en la lista de permitidos de acciones del runner, ya debería tener una conexión **Script** vinculada a su runner. De lo contrario, cree una conexión y especifique `C:\ProgramData\Datadog\private-action-runner\powershell-script-config.yaml` en **path to file**. Para obtener más información, consulte [Handling private action credentials][4].
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -351,6 +351,6 @@ dentro del runner.
 
 [1]: /es/actions/private_actions/set_up_agent_based/
 [2]: /es/actions/private_actions/set_up_standalone/
-[3]: /es/actions/private_actions/execution_policies/
+[3]: /es/actions/execution_policies/
 [4]: /es/actions/connections/private_action_credentials/
 [5]: /es/actions/connections/

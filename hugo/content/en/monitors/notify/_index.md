@@ -91,10 +91,11 @@ An @notification must have a space between it and the last line character:
 {{% notifications-email %}}
 {{% /collapse-content %}}
 
-### Threading notifications in Slack
-Monitor notifications sent to Slack through [notification rules][22] can be threaded. When threading is enabled, all monitor alerts for a given alert cycle are grouped under a single Slack thread, with the top-level message reflecting the latest status of the monitor. To enable monitor threading, set up or edit a [notification rule][22] scoped to the monitor alerts you want to target. Select Thread Notifications and save.
+### Threading notifications
 
-**Note**: An alert cycle is defined as starting from a non-recovered state to a recovered state. 
+Monitor notifications sent through [notification rules][22] support threading for [Slack][24], [Microsoft Teams][25], and [Google Chat][26]. Notifications sent to `@-handles` directly in the monitor message are not threaded.
+
+For setup instructions, supported handle types, and site availability, see [Notification threading][27].
 
 ### Bulk editing monitor @-handles
 Datadog supports editing alert message recipients across multiple monitors at once. Use this feature to efficiently add, remove, or replace `@-handles` in the monitor message body. Use cases include:
@@ -250,5 +251,9 @@ Message variables auto-populate with a randomly selected group based on the scop
 [19]: /monitors/types
 [20]: /monitors/configuration/
 [21]: /monitors/guide/recovery-thresholds/
-[22]: /monitors/notify/notification_rules
+[22]: /monitors/notify/notification_rules/
 [23]: /synthetics/notifications/template_variables/
+[24]: /integrations/slack/
+[25]: /integrations/microsoft-teams/
+[26]: /integrations/google-hangouts-chat/
+[27]: /monitors/notify/notification_rules/#notification-threading

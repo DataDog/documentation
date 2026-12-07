@@ -527,6 +527,13 @@
       "description": "Create a case type returns \"CREATED\" response"
     }
   ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
+    }
+  ],
   "CreateOIDCCloudAuthPersonaMapping": [
     {
       "group": "cloud_authentication",
@@ -2498,6 +2505,20 @@
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [
