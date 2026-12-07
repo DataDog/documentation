@@ -289,12 +289,12 @@ Memoria asignada
 {{< /programming-lang >}}
 {{< programming-lang lang="full_host" >}}
 
-Una vez que el perfilado está habilitado, se recopilan los siguientes tipos de perfil para [lenguajes y versiones compatibles][1]:
+Después de habilitar la generación de perfiles, el generador de perfiles recopila el siguiente tipo de perfil para [lenguajes y entornos de ejecución compatibles][1]:
 
 Tiempo de CPU (eBPF)
 : Tiempo que cada método o función pasó ejecutándose en la CPU. En programas con múltiples hilos, el tiempo de CPU puede ser mayor que el tiempo transcurrido: si 2 hilos se ejecutan durante 45s cada uno, verá "Tiempo de CPU eBPF, 1m 30s por minuto".
 
-[1]: /es/profiler/enabling/full_host/
+[1]: /es/profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
