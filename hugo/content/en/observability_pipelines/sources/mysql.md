@@ -197,10 +197,6 @@ After you select the MySQL source in the pipeline UI:
 
 ### Worker and pipelines
 
-#### One database per pipeline
-
-- You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
-
 #### Multiple queries
 
 **Notes**:
