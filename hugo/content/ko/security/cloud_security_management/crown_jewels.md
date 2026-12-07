@@ -15,6 +15,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/cisa-bod-26-04-vulnerability-prioritization/
   tag: 블로그
   text: CISA의 BOD 26-04가 취약성 우선순위 지정에 미치는 변화
+- link: https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/
+  tag: 블로그
+  text: Datadog Crown Jewels를 통한 보안 탐지 결과 우선순위 지정
 title: Crown Jewels
 ---
 ## 개요 {#overview}
@@ -50,7 +53,6 @@ Crown Jewels는 특정 리소스에 대해 활성화된 텔레메트리 소스�
 | 민감한 열 이름 | APM의 Sensitive Data Scanner | 이름이 `password`, `ssn`, `email` 등인 열이 있는 데이터베이스 |
 | 저장된 민감한 데이터 | Agentless Scanning + Sensitive Data Scanner | PII, 자격 증명 또는 기타 민감한 콘텐츠가 포함된 S3 버킷 |
 | 서비스 종속성 팬인 | APM 서비스 맵 | 종속성이 광범위하고 팬인이 높은 서비스가 침해되면 피해 범위가 커짐 |
-| API 트래픽의 민감한 데이터 | App and API Protection | PII와 같은 민감한 데이터가 있는 엔드포인트를 노출하는 서비스 |
 
 ## 목록을 사용하여 발견 결과 필터링 {#use-the-list-to-filter-findings}
 
