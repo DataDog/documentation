@@ -99,7 +99,7 @@ The {{< ui >}}Usage{{< /ui >}} tab provides the same views as My Usage, aggregat
 
 ### Tasks
 
-Agent Console classifies AI agent and chat turns into task types and sub-task types. It uses Datadog session intelligence, plus OpenAI's built-in Codex Insights task labels when the Codex turns stream is enabled. Examples include Code Implementation (Bug Fixing, Backend Features, Refactoring), Engineering Operations, Code Validation, and Code Understanding.
+Agent Console classifies AI agent and chat turns into task types and sub-task types. It uses Datadog session intelligence alongside task labels from the Codex turns stream (shown as Codex Insights in the UI). Examples include Code Implementation (Bug Fixing, Backend Features, Refactoring), Engineering Operations, Code Validation, and Code Understanding.
 
 Session intelligence classifies turns from any of the following connected sources:
 

@@ -194,7 +194,7 @@ Session intelligence classifies conversation and turn-level records into task ty
 
 | Source | Covered products | Setup |
 |--------|------------------|-------|
-| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration. This is separate from the [OpenAI][12] usage integration. For Codex turns, select {{< ui >}}Codex turns API{{< /ui >}} there and grant turn-stream access on your [OpenAI Codex][5] integration account. |
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration. This is separate from the [OpenAI][12] usage integration. For Codex turns, select {{< ui >}}Codex turns API{{< /ui >}} there and follow the integration configuration instructions on your [OpenAI Codex][5] integration account. |
 | Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the Anthropic compliance data integration. This is separate from the [Anthropic Usage and Costs][3] integration. |
 | AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][13]. |
 | Claude Code (OTel) | Claude Code | See the [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) section. |
