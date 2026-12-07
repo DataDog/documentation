@@ -127,9 +127,9 @@ svg {
 a {
   color: var(--color-text);
   text-decoration-color: var(--color-text-muted);
-  text-decoration-thickness: var(--border-width);
-  text-underline-position: under;
-  text-underline-offset: var(--space-2xs);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-position: var(--underline-position);
+  text-underline-offset: var(--underline-offset);
 }
 
 a:hover {

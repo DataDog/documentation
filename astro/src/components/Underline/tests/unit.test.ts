@@ -6,11 +6,11 @@ describe("Underline component", () => {
   it("wraps its slot content in a u element", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(Underline, {
-      slots: { default: "Metrics Types" },
+      slots: { default: "exactly" },
     });
 
     expect(html).toContain("<u");
-    expect(html).toContain("Metrics Types");
+    expect(html).toContain("exactly");
     expect(html).toContain("</u>");
   });
 });

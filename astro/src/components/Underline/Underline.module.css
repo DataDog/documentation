@@ -1,0 +1,7 @@
+/* Same underline tokens as links, so it clears the descenders. The color
+   stays the text color. */
+.underline {
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-position: var(--underline-position);
+  text-underline-offset: var(--underline-offset);
+}

@@ -1,6 +1,10 @@
 ---
 // Renders underlined text using the <u> element, for the raw <u> tags in Hugo
-// content. No styling is applied; browser defaults apply.
+// content. The underline sits below the descenders, like a link's.
+import styles from "./Underline.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+
+const cl = classListFactory(styles);
 ---
 
-<u><slot /></u>
+<u class={cl("underline")}><slot /></u>
