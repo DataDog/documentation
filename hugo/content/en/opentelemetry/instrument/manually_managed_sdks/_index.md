@@ -28,6 +28,8 @@ To use the DDOT SDK add-ons, such as Live Debugger and Continuous Profiler, Data
 
 {{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed-upstream.svg" alt="Your build, image, or startup command adds the upstream OpenTelemetry SDK, maintained by the OpenTelemetry community, to your application, and the standard OTEL_* environment variables configure it. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog." style="width:100%;" >}}
 
+The upstream OpenTelemetry SDK sends its traces, metrics, and logs over OTLP to the OpenTelemetry Collector.
+
 {{% /tab %}}
 {{< /tabs >}}
 
