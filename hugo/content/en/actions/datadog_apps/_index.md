@@ -194,7 +194,7 @@ Add a secret and enter its value at the hidden prompt:
 npx @datadog/apps-cli secrets add --name <SECRET_NAME>
 ```
 
-Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. Only connection IDs are stored in this file, never secret values.
+Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. The file stores only connection IDs, never secret values.
 
 In scripts, use `--value-env` to read the value from an environment variable that's already set:
 
@@ -233,7 +233,7 @@ In deployed apps, Datadog resolves your app's secrets with the permissions of th
 | Command | Description |
 |---|---|
 | `secrets list` | List your app's secret names and connection IDs. Secret values are never displayed. |
-| `secrets update --name <SECRET_NAME>` | Change a secret's value. |
+| `secrets update --name <SECRET_NAME>` | Change a secret's value. Deployed apps use the new value without a new upload. |
 | `secrets delete --name <SECRET_NAME>` | Delete a secret. Run without `--name` to choose between deleting one secret and deleting the app's connection with all of its secrets. |
 
 Deleting a secret removes it from Datadog, not only from your app. If you delete the last secret in a connection, the CLI also deletes the connection.
