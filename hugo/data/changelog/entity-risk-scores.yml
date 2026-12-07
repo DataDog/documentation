@@ -13,3 +13,10 @@ entries:
       - GetEntityRiskScore
       - ListEntityRiskScores
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-03'
+    link: https://github.com/DataDog/documentation/pull/42417
+    operations:
+      - GetEntityRiskScore
+      - ListEntityRiskScores
+    title: Fix OpenAPI spec drift on ListEntityRiskScores

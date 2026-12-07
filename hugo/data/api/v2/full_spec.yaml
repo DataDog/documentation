@@ -51198,19 +51198,9 @@ components:
       properties:
         attributes:
           $ref: "#/components/schemas/EventAttributes"
-        host:
-          description: The host associated with the event.
-          example: "example-host"
-          type: string
         message:
           description: The message of the event.
           type: string
-        service:
-          description: The service associated with the event.
-          example: "example-service"
-          type: string
-        status:
-          $ref: "#/components/schemas/EventStatusType"
         tags:
           description: An array of tags associated with the event.
           example: ["team:A"]
@@ -67067,7 +67057,7 @@ components:
         - $ref: "#/components/schemas/GCPServiceAccountUpdate"
     GCPCudMetadataConfig:
       description: >-
-        The BigQuery table that holds the Google Cloud committed use discount (CUD) metadata export. Responses include it only when CUD metadata is configured for the account. CUD metadata is not available on the Government sites (US1-FED and US2-FED).
+        The BigQuery table the committed use discount (CUD) metadata is read from. Only returned when CUD metadata is configured for the account.
       properties:
         dataset_id:
           description: The BigQuery dataset ID of the CUD metadata export.
@@ -67078,32 +67068,13 @@ components:
           example: "my-cud-project-123"
           type: string
         table_id:
-          description: >-
-            The BigQuery table ID of the CUD metadata export. Google names this table, so it is always `cud_subscriptions_export`.
-          example: "cud_subscriptions_export"
+          description: The BigQuery table ID of the CUD metadata export.
+          example: "cud_metadata_export"
           type: string
       required:
         - project_id
         - dataset_id
         - table_id
-      type: object
-    GCPCudMetadataConfigPatch:
-      description: >-
-        The BigQuery table that holds the Google Cloud committed use discount (CUD) metadata export. Send `project_id`, `dataset_id`, and `table_id` to set the export, or an empty object to turn it off.
-      properties:
-        dataset_id:
-          description: The BigQuery dataset ID of the CUD metadata export.
-          example: "billing_cud_metadata"
-          type: string
-        project_id:
-          description: The Google Cloud project ID of the CUD metadata export.
-          example: "my-cud-project-123"
-          type: string
-        table_id:
-          description: >-
-            The BigQuery table ID of the CUD metadata export. Google names this table, so it is always `cud_subscriptions_export`.
-          example: "cud_subscriptions_export"
-          type: string
       type: object
     GCPCudMetadataErrorCodes:
       description: >-
@@ -67573,14 +67544,10 @@ components:
         - data
       type: object
     GCPUsageCostConfigPatchRequestAttributes:
-      description: >-
-        Attributes for Google Cloud Usage Cost config patch request. Send `is_enabled` alone to change the account status, or `is_enabled: true` with `cud_metadata_config` to update the committed use discount (CUD) metadata export. A CUD metadata update never changes the account status.
+      description: Attributes for Google Cloud Usage Cost config patch request.
       properties:
-        cud_metadata_config:
-          $ref: "#/components/schemas/GCPCudMetadataConfigPatch"
         is_enabled:
-          description: >-
-            Whether or not the Cloud Cost Management account is enabled. Must be `true` when `cud_metadata_config` is sent. In that case, the account status doesn't change.
+          description: Whether or not the Cloud Cost Management account is enabled.
           example: true
           type: boolean
       required:
@@ -67624,8 +67591,6 @@ components:
           description: The Google Cloud bucket name used to store the Usage Cost export.
           example: "dd-cost-bucket"
           type: string
-        cud_metadata_config:
-          $ref: "#/components/schemas/GCPCudMetadataConfig"
         export_dataset_name:
           description: The export dataset name used for the Google Cloud Usage Cost report.
           example: "billing"
@@ -135179,6 +135144,104 @@ components:
         - hasPrivilegedRole
         - isPrivileged
       type: object
+    SecurityEntityIdentityAttributes:
+      description: |-
+        Identity-provider attributes associated with the entity.
+        Every field is optional and only present when the underlying identity source provides it.
+        Array-valued fields can hold multiple values when several identity sources map to the same entity.
+      properties:
+        accountStatus:
+          description: Account statuses reported by identity providers.
+          example: ["active"]
+          items:
+            description: Account status reported by an identity provider (for example, active, disabled).
+            type: string
+          type: array
+        accountStatusDetail:
+          description: Account status details reported by identity providers.
+          example: ["enabled"]
+          items:
+            description: Additional detail about the account status.
+            type: string
+          type: array
+        creationTime:
+          description: Timestamps at which the identity was created, one per identity source.
+          example: [1704067200000]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        department:
+          description: Departments reported by identity providers.
+          example: ["Security"]
+          items:
+            description: Department reported by an identity provider.
+            type: string
+          type: array
+        identitySource:
+          description: Identity providers that surfaced this entity.
+          example: ["okta"]
+          items:
+            description: An identity provider name (for example, Okta or Microsoft Entra ID).
+            type: string
+          type: array
+        jobTitle:
+          description: Job titles reported by identity providers.
+          example: ["Software Engineer"]
+          items:
+            description: Job title reported by an identity provider.
+            type: string
+          type: array
+        lastPasswordChange:
+          description: Timestamps of the last password change, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        lastSeen:
+          description: Timestamps at which the identity was last seen, one per identity source.
+          example: [1780064607093]
+          items:
+            description: A Unix millisecond timestamp.
+            format: int64
+            type: integer
+          type: array
+        mfaEnforced:
+          description: MFA enforcement flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enforcement status reported by an identity provider.
+            type: string
+          type: array
+        mfaEnrolled:
+          description: MFA enrollment flags reported by identity providers.
+          example: ["true"]
+          items:
+            description: MFA enrollment status reported by an identity provider (for example, "true", "false").
+            type: string
+          type: array
+        officeLocation:
+          description: Office locations reported by identity providers.
+          example: ["New York"]
+          items:
+            description: Office location reported by an identity provider.
+            type: string
+          type: array
+        principalId:
+          description: Principal identifier used by the identity provider.
+          example: "00u1a2b3c4d5e6f7g8h9"
+          type: string
+        userType:
+          description: User types reported by identity providers.
+          example: ["Employee"]
+          items:
+            description: Identity provider user type, e.g. "Employee" or "Contractor".
+            type: string
+          type: array
+      type: object
     SecurityEntityMetadata:
       description: Metadata about the entity from cloud providers
       properties:
@@ -135262,6 +135325,16 @@ components:
             description: A cloud account ID.
             type: string
           type: array
+        baseRiskScore:
+          description: Pre-modifier risk score, before any entity-level multipliers are applied.
+          example: 72
+          format: double
+          type: number
+        childEntityCount:
+          description: Number of raw entities collapsed under this resolved identity. Absent on unresolved rows.
+          example: 3
+          format: int64
+          type: integer
         configRisks:
           $ref: "#/components/schemas/SecurityEntityConfigRisks"
         entityMetadata:
@@ -135307,6 +135380,8 @@ components:
           example: 1778876604661
           format: int64
           type: integer
+        identityAttributes:
+          $ref: "#/components/schemas/SecurityEntityIdentityAttributes"
         lastActivityTitle:
           description: Title of the most recent signal detected for this entity.
           example: "Suspicious API call detected"
@@ -135316,16 +135391,28 @@ components:
           example: 1780064607093
           format: int64
           type: integer
+        resolvedEntityID:
+          description: |-
+            Grouping key for entities resolved against an identity provider.
+            Set to the resolved identity (for example, an email address) for grouped rows,
+            and absent for unresolved entities.
+          example: "jane.doe@example.com"
+          type: string
+        resolvedEntityName:
+          description: >-
+            Human-readable name of the resolved identity, when the row represents a group of entities collapsed under a single identity.
+          example: "Jane Doe"
+          type: string
         riskScore:
           description: Current risk score for the entity.
           example: 85
-          format: int64
-          type: integer
+          format: double
+          type: number
         riskScoreEvolution:
           description: Change in risk score compared to previous period.
           example: 12
-          format: int64
-          type: integer
+          format: double
+          type: number
         severity:
           $ref: "#/components/schemas/SecurityEntityRiskScoreAttributesSeverity"
         signalsDetected:
@@ -135333,6 +135420,24 @@ components:
           example: 15
           format: int64
           type: integer
+        topContributorNames:
+          description: >-
+            Names of the top contributing entities, ordered by contribution. Populated only in grouped-mode responses.
+          example: ["jane.doe@example.com", "jdoe-admin"]
+          items:
+            description: Name of a contributing entity collapsed under this group.
+            type: string
+          type: array
+        topContributorScores:
+          description: >-
+            Risk scores of the top contributing entities, aligned by index with the top contributor names. Populated only in grouped-mode responses.
+          example: [85, 72]
+          items:
+            description: >-
+              Risk score of a contributing entity in the group, aligned by index with the top contributor names.
+            format: double
+            type: number
+          type: array
       required:
         - entityProviders
         - entitySubTypes
@@ -186555,8 +186660,7 @@ paths:
         - Cloud Cost Management
       x-menu-order: 15
     patch:
-      description: >-
-        Update the status of a Google Cloud Usage Cost config (active or archived), or its committed use discount (CUD) metadata export. To set CUD metadata, send `cud_metadata_config` with `is_enabled: true`. To turn the CUD metadata export off, send an empty `cud_metadata_config` object with `is_enabled: true`. A CUD metadata update does not change the account status. `cud_metadata_config` is not available on the Government sites (US1-FED and US2-FED).
+      description: Update the status of an Google Cloud Usage Cost config (active/archived).
       operationId: UpdateCostGCPUsageCostConfig
       parameters:
         - $ref: "#/components/parameters/CloudAccountID"
@@ -195351,10 +195455,7 @@ paths:
                   value:
                     data:
                       - attributes:
-                          host: "example-host"
                           message: "Test event"
-                          service: "example-service"
-                          status: "info"
                           tags:
                             - "env:prod"
                           timestamp: "2019-01-02T09:42:36.320Z"
@@ -195573,10 +195674,7 @@ paths:
                   value:
                     data:
                       - attributes:
-                          host: "example-host"
                           message: "Test event"
-                          service: "example-service"
-                          status: "info"
                           tags:
                             - "env:prod"
                           timestamp: "2019-01-02T09:42:36.320Z"
@@ -268600,11 +268698,7 @@ paths:
                 $ref: "#/components/schemas/IoCExplorerListResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "429":
@@ -268685,19 +268779,11 @@ paths:
                 $ref: "#/components/schemas/GetIoCIndicatorResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -268752,11 +268838,7 @@ paths:
                 $ref: "#/components/schemas/IoCTriageWriteResponse"
           description: Created
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "429":
