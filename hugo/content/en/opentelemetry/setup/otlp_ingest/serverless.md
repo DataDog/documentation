@@ -22,7 +22,7 @@ Supported platforms:
 - **Azure**: Container Apps, Web Apps (App Service), Azure Functions
 - **GCP**: Cloud Run, Cloud Run Functions, GKE Autopilot
 
-<div class="alert alert-info">Use direct ingest when running a Collector is impractical (for example, Lambda). If you can run a Collector, see <a href="/opentelemetry/setup/collector_exporter/">OpenTelemetry Collector</a> for metadata enrichment, normalization, and centralized sampling.</div>
+<div class="alert alert-info">Use direct ingest when running a Collector is impractical (for example, Lambda). A Collector adds metadata enrichment, normalization, and centralized sampling. On ECS Fargate, run the <a href="/opentelemetry/setup/ddot_collector/install/ecs_fargate/">Agent's Collector</a>, or adapt the <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">upstream Collector configuration</a>. On EKS Fargate, run the <a href="/opentelemetry/setup/ddot_collector/install/eks_fargate/">Agent's Collector</a>. For other platforms, see <a href="/opentelemetry/setup/">Send OpenTelemetry Data to Datadog</a> to choose a setup.</div>
 
 ## Prerequisites
 
@@ -39,6 +39,8 @@ The following configuration applies to all platforms.
 **Service name**: Set `OTEL_SERVICE_NAME` to identify your service. Without it, traces appear as `unknown_service`.
 
 **Resource attributes**: Set platform-specific attributes with `OTEL_RESOURCE_ATTRIBUTES`. See each cloud provider tab below for required and optional attributes.
+
+Identify workloads with the platform attributes on this page, not with `host.name`. For hostname recommendations for direct OTLP intake, see [Hostname and Tagging][6].
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -212,3 +214,4 @@ The GCP Resource Detector SDK automatically populates: `cloud.account.id`, `clou
 [3]: /opentelemetry/setup/otlp_ingest/logs/
 [4]: /opentelemetry/setup/otlp_ingest/metrics/
 [5]: /opentelemetry/setup/otlp_ingest/managed_platforms/
+[6]: /opentelemetry/config/hostname_tagging/#direct-otlp-intake-without-a-collector

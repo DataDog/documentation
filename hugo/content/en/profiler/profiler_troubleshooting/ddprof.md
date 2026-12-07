@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting the Native Profiler for Compiled Languages
-code_lang: ddprof
+private: true
 type: multi-code-lang
 code_lang_weight: 90
 further_reading:

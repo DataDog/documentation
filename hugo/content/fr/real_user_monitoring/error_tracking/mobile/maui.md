@@ -19,7 +19,7 @@ type: multi-code-lang
 
 Error Tracking traite les erreurs collectées à partir du SDK .NET MAUI.
 
-Activez les rapports de plantage .NET MAUI Crash Reporting et Error Tracking pour obtenir des rapports de plantage complets, des traces de pile iOS natives symbolisées et des tendances d'erreurs sur iOS et Android. Vos rapports de plantage apparaissent dans [{{< ui >}}Error Tracking{{< /ui >}}][1].
+Activez Crash Reporting et Error Tracking pour .NET MAUI afin d'obtenir des rapports de plantage complets, des traces de pile C# et iOS natives symbolisées, des traces de pile Android désobfusquées, ainsi que des tendances d'erreurs sur iOS et Android. Vos rapports de plantage apparaissent dans [{{< ui >}}Error Tracking{{< /ui >}}][1].
 
 ### Suivi des erreurs C# {#c-error-tracking}
 
@@ -46,11 +46,10 @@ Pour activer les rapports de plantage natifs, définissez `NativeCrashReportEnab
 })
 ```
 
-{% alert level="info" %}
-Lorsque `NativeCrashReportEnabled = true`, une exception C# non gérée qui fait planter l'application est signalée **deux fois** : une fois en tant qu'erreur C# capturée par `AppDomain.UnhandledException`, et une fois en tant que plantage natif iOS ou Android capturé par le rapporteur de plantage de la plateforme. Les deux événements partagent la même session et la même vue RUM, vous pouvez donc les corréler dans l'Explorer.
-
-Si vous souhaitez n'en conserver qu'une seule version, utilisez [`ErrorEventMapper`][5] pour supprimer celle qui ne correspond pas à votre workflow (par exemple, filtrez par le contenu `Source` ou `Stacktrace`).
-{% /alert %}
+<div class="alert alert-info">
+Quand : <code>NativeCrashReportEnabled = true</code>, une exception C# non gérée qui fait planter une application iOS sur le thread principal est signalée <strong>deux fois</strong>. L'un des rapports est une erreur C# capturée par <code>AppDomain.UnhandledException</code>. L'autre est un plantage natif capturé par l'outil de signalement des plantages d'iOS. Les deux événements partagent la même session et la même vue RUM, vous pouvez donc les corréler dans l'Explorer.
+<br><br>Sur Android, le plantage C# est signalé une fois, bien qu'un plantage natif distinct puisse parfois apparaître pendant que l'application s'arrête.<br><br>Pour n'en conserver qu'un seul des deux, utilisez <a href="/real_user_monitoring/application_monitoring/maui/advanced_configuration/#modify-or-drop-rum-events"><code>ErrorEventMapper</code></a> pour supprimer la copie qui ne correspond pas à votre workflow. Par exemple, filtrez par <code>Source</code> ou <code>Stacktrace</code> contenu.
+</div>
 
 ## Configuration {#setup}
 
@@ -58,17 +57,30 @@ Si vous n'avez pas encore configuré le SDK .NET MAUI, suivez les [instructions 
 
 ## Obtenez des traces de pile symbolisées {#get-symbolicated-stack-traces}
 
-Pour résoudre les noms de méthodes et les adresses de plantage dans les rapports de plantage iOS natifs, téléversez le bundle `.dSYM` de votre application vers Datadog. La symbolisation s'effectue ensuite côté serveur lors de chaque événement de plantage.
+Pour résoudre les noms de fichiers C# et les numéros de ligne, les adresses de plantage iOS natives, ainsi que les noms de classes et de méthodes Android obfusqués, téléversez les fichiers de symboles de votre application vers Datadog. La symbolisation s'effectue ensuite côté serveur lors de chaque événement d'erreur.
 
-| Type de trace de pile | Fichier de symboles | Comment il est résolu |
-|---|---|---|
-| Plantages iOS natifs (et noms de méthodes C# compilés AOT) | `.dSYM` bundle | Téléversé vers Datadog, résolu côté serveur lors de chaque événement de plantage |
+| Plateforme | Fichier de symboles | Ce qu'il couvre | Généré par |
+|---|---|---|---|
+| iOS | `.dSYM` bundle | Plantages natifs et noms de méthodes C# compilées en AOT | `dotnet publish -r ios-arm64` |
+| Android | `mapping.txt` | Noms de classes et de méthodes Java/Kotlin obfusqués par R8/ProGuard | `dotnet publish` avec R8 activé (voir [Activer R8 sur Android](#enable-r8-on-android)) |
+| iOS et Android | PDB portable (`.pdb`) | Noms de fichiers et numéros de ligne pour les traces de pile C# gérées | `dotnet publish` avec symboles de débogage portables activés |
 
-Le bundle `.dSYM` iOS est le seul fichier de symboles que le SDK téléverse. Les fichiers de mappage Android R8/ProGuard et les fichiers PDB portables ne sont pas téléversés — voir [Limitations](#limitations).
+### Comment fonctionne la symbolisation C# {#how-c-symbolication-works}
+
+Les versions de production de .NET MAUI n'incluent pas les fichiers dont l'environnement d'exécution sur l'appareil a besoin pour faire correspondre une trame de pile à un fichier source et à un numéro de ligne. Au lieu de cela, le SDK résout les trames C# côté serveur en utilisant les fichiers PDB portables de votre application :
+
+1. Lors de la compilation, le package `Datadog.Maui` génère un manifeste d'ID de débogage (`dd_debug_ids.json`) qui consigne l'ID de débogage de chaque assembly fourni avec votre application, puis intègre ce manifeste à l'application.
+2. Au moment de l'exécution, lorsque le SDK signale une erreur C#, il joint l'ID de débogage de l'assembly, le jeton de méthode et le décalage IL de chaque trame de pile gérée.
+3. Au moment de la publication, le SDK téléverse le PDB portable qui correspond à chaque assembly distribué. Sur les versions destinées aux appareils iOS, l'éditeur de liens réécrit l'assembly de l'application, si bien que le SDK téléverse le PDB produit par l'éditeur de liens plutôt que la copie antérieure à l'édition des liens présente dans le répertoire de sortie de la compilation.
+4. Datadog fait correspondre chaque trame à son PDB portable par ID de débogage et résout le nom de fichier et le numéro de ligne.
+
+Sur iOS, les numéros de ligne dépendent des décalages IL rapportés par le runtime Mono AOT. Consultez [Numéros de ligne C# sur iOS](#c-line-numbers-on-ios).
+
+Les fichiers PDB portables n'ont pas besoin d'être intégrés à l'application. Sur iOS, lorsque le téléversement des symboles est activé, le SDK supprime par défaut tout PDB portable du bundle d'application publié (voir `DatadogKeepPortablePdbs` dans [Configuration](#configuration)).
 
 ### Téléversez les symboles avec `datadog-ci` {#upload-symbols-with-datadog-ci}
 
-Le package NuGet `Datadog.Maui` fournit une cible MSBuild qui téléverse automatiquement les symboles vers Datadog dans le cadre de `dotnet publish`. Pour l'activer :
+Le package NuGet `Datadog.Maui` fournit des cibles MSBuild qui téléversent automatiquement les symboles vers Datadog dans le cadre de `dotnet publish`. Pour l'activer :
 
 #### 1. Installez `datadog-ci` {#1-install-datadog-ci}
 
@@ -76,7 +88,7 @@ Le package NuGet `Datadog.Maui` fournit une cible MSBuild qui téléverse automa
 npm install -g @datadog/datadog-ci
 ```
 
-Vérifiez l'installation avec `datadog-ci version`.
+Vérifiez l'installation avec `datadog-ci version`. Le téléversement de PDB portables nécessite `datadog-ci` v5.25.0 ou une version ultérieure. Les versions antérieures n'incluent pas la commande `ppdb-symbols upload`.
 
 #### 2. Définissez votre clé d'API Datadog {#2-set-your-datadog-api-key}
 
@@ -88,29 +100,73 @@ export DATADOG_API_KEY=<YOUR_DATADOG_API_KEY>
 
 Pour les environnements CI, définissez `DATADOG_API_KEY` comme variable d'environnement protégée/secrète sur votre exécuteur. Ne validez pas la clé dans le contrôle de code source.
 
-Pour les tests locaux, vous pouvez transmettre la clé en tant que propriété MSBuild (`-p:DatadogApiKey=...`), mais **ne définissez pas `DatadogApiKey` dans votre `.csproj`** — ce fichier est déjà intégré dans le dépôt.
+Pour les tests locaux, vous pouvez transmettre la clé en tant que propriété MSBuild (`-p:DatadogApiKey=...`), mais **ne définissez pas `DatadogApiKey` dans votre `.csproj`**. Ce fichier est enregistré dans le système de gestion de versions.
 
 #### 3. Activez le téléversement {#3-enable-the-upload}
 
-Définissez `DatadogUploadSymbols=true` soit comme une entrée `<PropertyGroup>` dans votre `.csproj`, soit sur la ligne de commande `dotnet publish`. Les cibles MSBuild s'exécutent automatiquement après la publication et sont ignorées silencieusement si `datadog-ci` est manquant ou si la clé d'API n'est pas définie.
+Définissez `DatadogUploadSymbols=true` soit comme une entrée `<PropertyGroup>` dans votre `.csproj`, soit sur la ligne de commande `dotnet publish`. Les cibles MSBuild s'exécutent automatiquement après la publication. Si `datadog-ci` est manquant ou si la clé d'API n'est pas définie, le téléversement est ignoré avec un message et la compilation se poursuit.
+
+{{< tabs >}}
+{{% tab "iOS" %}}
 
 ```bash
 dotnet publish -c Release -f net10.0-ios -r ios-arm64 \
   -p:DatadogUploadSymbols=true
 ```
 
-Le bundle `.dSYM` généré à côté du `.app` est téléversé. Les dSYM ne sont produits que pour les builds d'appareil (`-r ios-arm64`) ; les builds de simulateur (`iossimulator-arm64`) ignorent le téléchargement.
+Le bundle `.dSYM` généré à côté du `.app` et les PDB portables des assemblys de votre application sont téléversés. Les dSYM ne sont produits que pour les builds destinés aux appareils (`-r ios-arm64`). `dotnet publish` ne prend pas en charge les builds de simulateur (`iossimulator-arm64`) ; aucun fichier n'est donc téléversé pour ces builds, y compris les PDB portables. Pour téléverser des PDB portables à partir d'un build de simulateur, exécutez :
+
+```bash
+dotnet build -c Release -f net10.0-ios -r iossimulator-arm64 \
+  -p:DatadogUploadSymbols=true "-t:Build;DatadogUploadPortablePdb"
+```
+
+{{% /tab %}}
+{{% tab "Android" %}}
+
+```bash
+dotnet publish -c Release -f net10.0-android \
+  -p:DatadogUploadSymbols=true
+```
+
+Le fichier `mapping.txt` R8 et les PDB portables des assemblys de votre application sont téléversés. Le fichier de mappage n'est généré que lorsque R8 est activé (voir [Activer R8 sur Android](#enable-r8-on-android)).
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Les PDB portables sont téléversés pour les assemblys propres à votre application et les références de projet, c'est-à-dire pour chaque assembly dont le fichier `.pdb` est écrit dans le répertoire de sortie de build. Pour inclure les PDB fournis dans les packages NuGet, copiez-les dans le répertoire de sortie de build avec `<CopyDebugSymbolFilesFromPackages>true</CopyDebugSymbolFilesFromPackages>`. Le SDK téléverse uniquement les PDB qui correspondent aux assemblys distribués avec votre application. Sur Android, les assemblys réécrits par le trimmer, tels que `Microsoft.Maui`, n'ont pas de PDB correspondant ; leurs trames de pile n'affichent donc que les noms des méthodes.
+
+Le téléversement de PDB portables nécessite des symboles de débogage portables, ce qui est la valeur par défaut de .NET. Si votre projet remplace ce paramètre par défaut, définissez `<DebugType>portable</DebugType>` pour la configuration que vous publiez.
+
+Téléversez les symboles issus de la même build que celle que vous distribuez. Les builds peuvent obtenir de nouveaux ID de débogage même lorsque le code source ne change pas, et c'est toujours le cas pour les builds iOS Release ; les symboles d'une autre build du même code ne correspondent donc pas.
+
+### Activer R8 sur Android {#enable-r8-on-android}
+
+Par défaut, les builds .NET MAUI Android Release n'exécutent pas R8 ; aucun fichier `mapping.txt` n'est donc généré. Pour l'activer, ajoutez ce qui suit à votre `.csproj` :
+
+```xml
+<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <AndroidLinkTool>r8</AndroidLinkTool>
+  <AndroidCreateProguardMappingFile>true</AndroidCreateProguardMappingFile>
+</PropertyGroup>
+```
+
+Le fichier de mappage est généré à `bin/Release/net10.0-android/mapping.txt`.
+
+Le fichier de mappage est téléversé avec la propriété `DatadogServiceName` et le `ApplicationDisplayVersion` de votre application. Pour que Datadog puisse le faire correspondre à vos rapports de plantage, les deux valeurs doivent correspondre au service et à la version que le SDK signale au moment de l'exécution.
 
 ### Configuration {#configuration}
 
-Toute la configuration s'effectue via les propriétés MSBuild — soit dans votre `.csproj` `<PropertyGroup>`, soit sur la ligne de commande `dotnet publish` avec `-p:`.
+Toute la configuration s'effectue via les propriétés MSBuild, soit dans votre `.csproj` `<PropertyGroup>`, soit sur la ligne de commande `dotnet publish` avec `-p:`.
 
 | Propriété | Requis | Par défaut | Description |
 |---|---|---|---|
 | `DatadogUploadSymbols` | Oui | `false` | Défini sur `true` pour activer le téléchargement des symboles après la publication. |
 | `DatadogServiceName` | Non | `$(AssemblyName)` | Nom du service utilisé pour identifier votre application dans Datadog. Doit correspondre au `Service` que vous transmettez à `DdSdkConfiguration` au moment de l'exécution. |
-| `DatadogSite` | Non | `datadoghq.com` | Le site Datadog qui reçoit le téléchargement (par exemple, `datadoghq.eu`, `us5.datadoghq.com`). Doit correspondre à la valeur `Site` définie sur `DdSdkConfiguration`. |
+| `DatadogSite` | Non | — | Le site Datadog qui reçoit le téléversement (par exemple, `datadoghq.eu`, `us5.datadoghq.com`). Doit correspondre à la valeur `Site` définie sur `DdSdkConfiguration`. Si elle n'est pas définie, `datadog-ci` lit la variable d'environnement `DATADOG_SITE` ou `DD_SITE`, et utilise `datadoghq.com` par défaut. La définition de cette propriété remplace les deux variables d'environnement. |
 | `DatadogApiKey` | Non | — | Clé d'API transmise directement. Si elle n'est pas définie, la variable d'environnement `DATADOG_API_KEY` est utilisée à la place. |
+| `DatadogFailOnSymbolUploadError` | Non | `false` | Définissez sur `true` pour faire échouer la build lorsqu'un téléversement de symboles échoue. Par défaut, les échecs sont signalés sous forme d'avertissements MSBuild. |
+| `DatadogKeepPortablePdbs` | Non | `false` | iOS uniquement. S'applique uniquement lorsque `DatadogUploadSymbols=true`. Certaines configurations de débogage (par exemple, `soft-debug`) intègrent le PDB portable à l'intérieur du `.app`. Comme la symbolisation C# utilise le PDB téléversé, le SDK le supprime du bundle par défaut. Définissez sur `true` pour le conserver dans le bundle. |
 
 ```xml
 <PropertyGroup>
@@ -126,47 +182,82 @@ dotnet publish -c Release -f net10.0-ios -r ios-arm64 \
   -p:DatadogUploadSymbols=true -v n -tl:off
 ```
 
+Après la publication, un résumé affiche le résultat de chaque téléversement (`uploaded`, `FAILED`, `skipped` ou `not run`).
+
+### Échecs de téléversement {#upload-failures}
+
+Par défaut, un échec de téléversement produit un avertissement MSBuild et le build réussit tout de même ; ainsi, un problème de téléversement des symboles ne bloque pas la distribution de votre application. Pour que les échecs de téléversement entraînent des erreurs de build, ce qui est recommandé en CI, transmettez `-p:DatadogFailOnSymbolUploadError=true`.
+
 Après le téléchargement, le traitement des symboles peut prendre jusqu'à 5 minutes. Vous pouvez confirmer leur réception sous [{{< ui >}}Error Tracking{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Symbol Files{{< /ui >}}][4].
+
+### Téléverser manuellement des PDB portables {#upload-portable-pdbs-manually}
+
+Datadog recommande d'utiliser les cibles MSBuild ci-dessus, car elles sélectionnent automatiquement les fichiers PDB appropriés pour vous. Si vous devez effectuer le téléversement lors d'une étape distincte, exécutez :
+
+```bash
+datadog-ci ppdb-symbols upload <FOLDER_WITH_PDBS> \
+  --debug-id-manifest obj/<CONFIGURATION>/<TARGET_FRAMEWORK>/<RUNTIME_IDENTIFIER>/dd_debug_ids.json
+```
+
+Pour les builds destinés aux appareils iOS, téléversez les fichiers PDB depuis `obj/.../linked/`, et non depuis `bin/`. L'éditeur de liens réécrit vos assemblys, et seuls les PDB qu'il génère correspondent à l'application que vous distribuez. Le téléversement d'un mauvais PDB produit des numéros de ligne incorrects sans aucun avertissement.
 
 ## Limitations {#limitations}
 
-### Traces de pile C# gérées {#managed-c-stack-traces}
+### Assemblys C# sans PDB portables {#c-assemblies-without-portable-pdbs}
 
-Les traces de pile d'exceptions C# gérées ne sont résolues qu'en noms de méthodes. Les noms de fichiers et les numéros de ligne ne sont pas encore disponibles.
+Les frames C# ne sont résolues en noms de fichiers et numéros de ligne que pour les assemblys dont le PDB portable a été téléversé. Les frames provenant d'assemblys .NET Framework, d'assemblys réécrits par le trimmer Android (tels que `Microsoft.Maui`) et d'assemblys tiers dont le PDB ne se trouve pas dans le répertoire de sortie du build ne sont résolues qu'en noms de méthodes.
 
-Les builds de version .NET MAUI compilent le C# en AOT avant la distribution, de sorte que le runtime sur l'appareil ne peut pas mapper une trame vers un emplacement source.
-- Sur iOS, le runtime minimal ne peut pas lire du tout les fichiers PDB portables. 
-- Sur Android, les frames compilées en AOT rapportent `Unknown Source`. 
-La résolution de ces frames nécessite de combiner le PDB portable de votre application (`.pdb`) avec les informations de débogage natives de la plateforme côté serveur, ce qui n'est pas pris en charge. Les fichiers PDB portables ne sont pas téléchargés vers Datadog, et les inclure dans l'application n'ajoute pas d'informations de fichier ou de ligne aux traces de pile rapportées.
+### Erreurs signalées manuellement {#manually-reported-errors}
 
-### Téléchargement de symboles Android {#android-symbol-upload}
+Les noms de fichiers et numéros de ligne C# ne sont résolus que pour les erreurs que le SDK capture automatiquement : les exceptions non gérées et les exceptions de tâche non observées. Les erreurs que vous signalez avec `DdRum.AddError` transmettent la trace de pile sous forme de texte ; elles sont donc affichées telles qu'elles ont été signalées, sans noms de fichiers ni numéros de ligne.
 
-Le téléchargement de symboles n'est pas pris en charge pour les builds Android. Les fichiers R8/ProGuard `mapping.txt` ne sont pas téléchargés, donc les frames Java/Kotlin obfusquées dans les rapports de crash Android ne sont pas dés-obfusquées. Les crashs Android sont toujours collectés et rapportés — seule l'étape de dés-obfuscation est indisponible.
+### Erreurs C# dans Log Management {#c-errors-in-log-management}
+
+La symbolisation C# s'applique aux erreurs collectées par RUM. Les traces de pile C# envoyées à Log Management ne sont pas symbolisées.
+
+### Numéros de ligne C# sur iOS {#c-line-numbers-on-ios}
+
+Sur iOS, les builds Release signalent les frames C# sans offset IL. Pour ces frames, Datadog affiche le nom du fichier et la première ligne de la méthode, et non la ligne exacte qui a levé l'exception.
+
+Pour obtenir les numéros de ligne exacts, compilez l'application avec des informations de débogage (soft-debug) en publiant avec les deux propriétés suivantes :
+
+```bash
+dotnet publish -c Release -f net10.0-ios -r ios-arm64 \
+  -p:DatadogUploadSymbols=true -p:MtouchDebug=true -p:MtouchUseLlvm=false
+```
+
+Les deux propriétés sont nécessaires : les builds Release utilisent LLVM par défaut, et LLVM désactive le soft-debug. Le soft-debug augmente la taille du binaire de l'application et peut ralentir l'application. Les builds Debug utilisent le soft-debug par défaut.
+
+Les builds avec soft-debug intègrent également le PDB portable dans le `.app`. Lorsque le téléversement des symboles est activé, le SDK le supprime du bundle par défaut, car la symbolisation utilise le PDB téléversé. Pour le conserver, définissez `DatadogKeepPortablePdbs=true`.
+
+Sur Android, les builds Release signalent des offsets IL, de sorte que les frames C# affichent la ligne exacte.
 
 ### Taille des fichiers {#file-sizing}
 
-Les bundles dSYM (iOS) peuvent atteindre jusqu'à **2 Go** chacun.
+Les bundles dSYM (iOS) peuvent atteindre jusqu'à **2 Go** chacun.
 
 ### Collecte {#collection}
 
-Le SDK gère les rapports de panne avec les comportements suivants :
+Le SDK gère les rapports de panne avec les comportements suivants :
 
 - Les crashs ne peuvent être détectés qu'une fois le SDK initialisé. Initialisez le SDK le plus tôt possible dans `MauiProgram.CreateMauiApp`.
 - Les crashs RUM doivent être associés à une vue RUM. Si un crash survient avant qu'une vue ne soit visible (ou après que l'application a été mise en arrière-plan par l'utilisateur), le crash est ignoré et n'est pas rapporté. Pour atténuer cela, définissez `TrackBackgroundEvents = true` sur `DdRumConfiguration`.
 - Seuls les crashs survenant lors de sessions échantillonnées sont conservés.
 
-### Symboles de crash NDK Android {#android-ndk-crash-symbols}
+### Crashs natifs Android {#android-native-crashes}
 
-Lorsque `NativeCrashReportEnabled = true`, les crashs natifs (C/C++) capturés par `dd-sdk-android-ndk` nécessitent des fichiers `.so` non dépouillés pour la symbolisation.
+Lorsque `NativeCrashReportEnabled = true`, le SDK capture également les crashs natifs (C/C++) sur Android. Le SDK ne téléverse aucun fichier `.so` pour ces crashs.
 
-Dans une application MAUI, les fichiers `.so` natifs proviennent généralement du runtime .NET (`libmonosgen-2.0.so`, `libmonodroid.so`) et de la propre bibliothèque NDK de Datadog — Datadog résout ces derniers côté serveur ; aucun téléchargement manuel n'est nécessaire pour l'un ou l'autre. Si vous distribuez des bibliothèques C/C++ natives personnalisées, téléchargez leurs symboles manuellement avec `datadog-ci dsyms upload <path-to-so-directory>`.
+Dans une application MAUI, la plupart du code natif provient du runtime .NET (`libmonosgen-2.0.so`, `libmonodroid.so`), de la propre bibliothèque NDK de Datadog et du code C# compilé de manière anticipée (`libaot-*.dll.so`). Aucune information de débogage n'est disponible pour le runtime et les bibliothèques Datadog, leurs frames ne sont donc pas symbolisées. Les frames C# à l’intérieur d’un crash natif n’affichent pas les noms de fichiers ni les numéros de ligne, même si vous envoyez les fichiers `libaot-*.dll.so`.
+
+Si vous distribuez vos propres bibliothèques C/C++ natives, téléversez leurs fichiers `.so` non dépouillés avec `datadog-ci elf-symbols upload <PATH_TO_SO_DIRECTORY>`.
 
 ## Testez votre implémentation {#test-your-implementation}
 
 Pour vérifier votre configuration de Crash Reporting et d'Error Tracking, déclenchez un crash et confirmez que l'erreur apparaît dans Datadog :
 
-1. Exécutez votre application sur un appareil réel ou un émulateur (les dSYM ne sont générés que pour les builds d'appareil sur iOS).
-2. Exécutez du code qui génère une exception non gérée. Exemple :
+1. Publiez votre application avec `DatadogUploadSymbols=true` et exécutez-la sur un appareil réel ou un émulateur (les dSYM ne sont générés que pour les builds destinés à un appareil physique sur iOS).
+2. Exécutez du code qui génère une exception non gérée. Par exemple :
 
    ```csharp
    void OnButtonClicked(object sender, EventArgs e)
@@ -176,23 +267,41 @@ Pour vérifier votre configuration de Crash Reporting et d'Error Tracking, décl
    ```
 
 3. Après le crash, redémarrez votre application et attendez que le SDK télécharge le rapport de crash.
-4. Confirmez l'événement dans [{{< ui >}}Error Tracking{{< /ui >}}][1]. Pour un crash iOS natif provenant d'un build d'appareil, les frames sont symbolisées.
+4. Confirmez l'événement dans [{{< ui >}}Error Tracking{{< /ui >}}][1]. Les frames C# des assemblys de votre application affichent les noms de fichiers et les numéros de ligne, les frames iOS natives d’un build destiné à un appareil physique sont symbolisées, et les frames Android obscurcies sont désobscurcies.
 
 ## Dépannage {#troubleshooting}
 
-**`Skipping symbol upload — datadog-ci is not installed`**
+**`Skipping symbol upload — datadog-ci is not installed`** :
 Exécutez `npm install -g @datadog/datadog-ci` et vérifiez avec `datadog-ci version`.
 
-**`Skipping symbol upload — DATADOG_API_KEY is not set`**
+**`Skipping symbol upload — DATADOG_API_KEY is not set`** :
 Exportez la clé dans votre shell : `export DATADOG_API_KEY=<YOUR_DATADOG_API_KEY>`. Vérifiez avec `echo $DATADOG_API_KEY`.
 
-**`Skipping dSYM upload — file not found`**
-Les dSYM ne sont générés que pour les builds d'appareil (`-r ios-arm64`). Les builds pour simulateur ne produisent pas de dSYM.
+**`Skipping dSYM upload — file not found`** :
+Les dSYM ne sont générés que pour les builds d'appareil (`-r ios-arm64`). Les builds pour simulateur ne produisent pas de dSYM. Pour téléverser des PDB portables à partir d'un build de simulateur, consultez l'onglet iOS dans [Activer le téléversement](#3-enable-the-upload).
 
-**Aucune sortie Datadog visible lors de la publication**
+**`Skipping mapping upload — mapping.txt not found`** :
+R8 n'est pas activé pour le build. Ajoutez `<AndroidLinkTool>r8</AndroidLinkTool>` et `<AndroidCreateProguardMappingFile>true</AndroidCreateProguardMappingFile>` à votre `.csproj`. Consultez [Activer R8 sur Android](#enable-r8-on-android).
+
+**`Skipping Portable PDB upload — no debug-id manifest found`** :
+Le manifeste d'ID de débogage (`dd_debug_ids.json`) est généré pendant le build que `dotnet publish` exécute. Confirmez que le build a réussi et que les symboles de débogage sont activés avec `<DebugType>portable</DebugType>`.
+
+**`Skipping Portable PDB upload — no Portable PDB found`** :
+Aucun fichier `.pdb` n'a été écrit dans le répertoire de sortie du build. Confirmez que les symboles de débogage sont activés pour la configuration que vous publiez, avec `<DebugType>portable</DebugType>`.
+
+**Avertissement : aucun PDB portable correspondant à l'assembly distribué n'a été trouvé** :
+Pour un ou plusieurs assemblies, aucun des fichiers PDB trouvés ne correspond à l'assembly distribué par l'application, donc les frames C# de ces assemblies ne peuvent pas être associés à des noms de fichiers et à des numéros de ligne. La sortie de publication liste chaque assembly concerné dans une ligne `not uploading a Portable PDB for <assembly>`. Cela peut se produire lorsque les fichiers PDB subsistent d'un build précédent. Supprimez les répertoires `bin/` et `obj/` et publiez à nouveau.
+
+**Les frames C# affichent les noms de méthode mais pas les noms de fichier ni les numéros de ligne** :
+Confirmez que le résumé de publication indique le téléversement du PDB portable comme `uploaded`, et que les frames appartiennent à l'un des assemblys de votre application. Consultez [Assemblys C# sans PDB portables](#c-assemblies-without-portable-pdbs). Si l'erreur a été signalée avec `DdRum.AddError`, consultez [Erreurs signalées manuellement](#manually-reported-errors).
+
+**Les frames C# iOS affichent la première ligne de la méthode au lieu de la ligne qui a levé l'exception** :
+Les builds iOS Release signalent les frames C# sans offset IL. Consultez [Numéros de ligne C# sur iOS](#c-line-numbers-on-ios).
+
+**Aucune sortie Datadog visible lors de la publication** :
 Le logger du terminal masque les messages d'information. Ajoutez `-v n -tl:off` à votre commande `dotnet publish`.
 
-**Le téléchargement se termine mais les symboles n'apparaissent pas dans Datadog**
+**Le téléversement se termine mais les symboles n'apparaissent pas dans Datadog** :
 Le traitement des symboles peut prendre jusqu'à 5 minutes. Vérifiez [{{< ui >}}Error Tracking{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Symbol Files{{< /ui >}}][4].
 
 ## Pour aller plus loin {#further-reading}
@@ -203,4 +312,3 @@ Le traitement des symboles peut prendre jusqu'à 5 minutes. Vérifiez [{{< ui >}
 [2]: https://app.datadoghq.com/rum/application/create
 [3]: /fr/real_user_monitoring/application_monitoring/maui/setup
 [4]: https://app.datadoghq.com/source-code/setup/symbols
-[5]: /fr/real_user_monitoring/application_monitoring/maui/advanced_configuration/#modify-or-drop-rum-events

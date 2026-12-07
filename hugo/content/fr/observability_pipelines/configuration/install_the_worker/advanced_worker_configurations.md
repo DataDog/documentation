@@ -15,7 +15,7 @@ title: Configurations avancées du Worker
 ---
 ## Présentation {#overview}
 
-Ce document explique [ l'amorçage ](#bootstrap-options) de l'Observability Pipelines Worker, [ les autres options de configuration du Worker ](#other-worker-configuration-options), et comment [ activer l'endpoint de check de santé, ainsi que les sondes de vivacité et de préparation ](#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes).
+Ce document explique [ l'amorçage ](#bootstrap-options) de l'Observability Pipelines Worker, [ les autres options de configuration du Worker ](#other-worker-configuration-options), et comment [ activer l'endpoint de check de santé, ainsi que les sondes d'activité et de disponibilité ](#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes).
 
 ## Options d'amorçage {#bootstrap-options}
 
@@ -44,7 +44,7 @@ Voici une liste d'options d'amorçage, avec leurs variables d'environnement de p
 : &nbsp;&nbsp;&nbsp;&nbsp;`api`:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`enabled`: `true`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`address`: `"127.0.0.1:8686" # optional`
 : Remarque: Le paramètre `address` est facultatif. Il s'agit de l'adresse réseau sur laquelle l'API doit se lier. Si vous exécutez le Worker dans un conteneur Docker, liez-le à `0.0.0.0`. Sinon, l'API n'est pas exposée en dehors du conteneur.
 : **Description**: Activez l'API Observability Pipelines Worker afin de pouvoir visualiser les processus du Worker avec la commande `tap` ou `top`. Consultez [Exécutez les commandes run, tap et top sur le Worker][8] pour en savoir plus. Si vous utilisez les charts Helm fournis lors de la [configuration d'un pipeline][7], alors l'API a déjà été activée. Sinon, assurez-vous que la variable d'environnement `DD_OP_API_ENABLED` est définie sur `true` dans `/etc/observability-pipelines-worker/bootstrap.yaml`. Cela configure l'API pour qu'elle écoute sur `localhost` et le port `8686`, ce qui est attendu par l'interface de ligne de commande pour `tap`.
-<br><br>Consultez [Activer la sonde de vivacité et de disponibilité](#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes) pour savoir comment exposer l'endpoint `/health`.
+<br><br>Consultez [Activer la sonde d'activité et de disponibilité](#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes) pour savoir comment exposer l'endpoint `/health`.
 
 `api_key`
 : **Variable d'environnement de pipeline**: `DD_API_KEY`
@@ -71,42 +71,50 @@ Voici une liste d'options d'amorçage, avec leurs variables d'environnement de p
 :
 : Un exemple de configuration de proxy :
 : &nbsp;&nbsp;&nbsp;&nbsp;`proxy`:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`enabled`: `true`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`https`: `https://foo.bar:3128`
-: **Description** : L'Observability Pipelines Worker peut acheminer les requêtes externes via des proxies de transfert, tels que Squid. Les proxies de transfert transmettent les requêtes client de l'Observability Pipelines Worker vers Internet. Vous pouvez les utiliser comme pare-feu web pour interdire ou autoriser certains domaines, ports ou protocoles. Les proxys de transfert ne terminent généralement pas le SSL et n'ont donc pas accès au contenu de la requête. Ils se contentent de transmettre les paquets entre le client et la destination. Les [HTTP tunnels][5] sont utilisés pour sécuriser la communication via un proxy de transfert.
-: **Notes** :
+: **Description** : L'Observability Pipelines Worker peut acheminer les requêtes externes via des proxies de transfert, tels que Squid. Les proxies de transfert transmettent les requêtes client de l'Observability Pipelines Worker vers Internet. Vous pouvez les utiliser comme pare-feu web pour interdire ou autoriser certains domaines, ports ou protocoles. Les proxys de transfert ne terminent généralement pas le SSL et n'ont donc pas accès au contenu de la requête. Ils se contentent de transmettre les paquets entre le client et la destination. Les [HTTP tunnels][5] sont utilisés pour sécuriser la communication via un proxy de transfert.
+: **Notes** :
 : <li style="list-style-type: '- '">Cette option est disponible pour Observability Pipelines Worker 2.1 et versions ultérieures.</li>
 : <li style="list-style-type: '- '">L'Observability Pipelines Worker ne peut pas acheminer les requêtes externes via des proxys inverses, tels que HAProxy et NGINX.</li>
 : <li style="list-style-type: '- '">Les <code>DD_PROXY_HTTP(S)</code> et <code>HTTP(S)_PROXY</code> variables d'environnement doivent déjà être exportées dans votre environnement pour que le Worker puisse les résoudre. Ils ne peuvent pas être ajoutés au début du script d'installation du Worker.</li>
 
 `secret`
-: **Variable d'environnement de pipeline** : Aucune
-: **Priorité** : N/A
-: **Description** : Connecte le Worker à votre gestionnaire de secrets. Consultez [Secrets Management][12] pour obtenir des informations sur la configuration.
+: **Variable d'environnement de pipeline** : Aucune
+: **Priorité** : N/A
+: **Description** : Connecte le Worker à votre gestionnaire de secrets. Consultez [Secrets Management][12] pour obtenir des informations sur la configuration.
 
 `site`
-: **Variable d'environnement de pipeline** : `DD_SITE`
-: **Priorité** : `DD_SITE`
-: **Description** : Votre site Datadog (facultatif, par défaut : `datadoghq.com`).
+: **Variable d'environnement de pipeline** : `DD_SITE`
+: **Priorité** : `DD_SITE`
+: **Description** : Votre site Datadog (facultatif, par défaut : `datadoghq.com`).
 : Consultez [Débuter avec les sites][3] pour plus d'informations.
 
 `tags: []`
-: **Variable d'environnement de pipeline** : `DD_OP_TAGS`
-: **Priorité** : `DD_OP_TAGS`
-: **Description** : Les tags sont signalés avec des métriques internes et peuvent être utilisés pour filtrer les instances d'Observability Pipelines pour les déploiements de Remote Configuration.
+: **Variable d'environnement de pipeline** : `DD_OP_TAGS`
+: **Priorité** : `DD_OP_TAGS`
+: **Description** : Les tags sont signalés avec des métriques internes et peuvent être utilisés pour filtrer les instances d'Observability Pipelines pour les déploiements de Remote Configuration.
 
 `threads`
-: **Variable d'environnement de pipeline** : `DD_OP_THREADS`
-: **Priorité** : `DD_OP_THREADS`
-: **Description** : Le nombre de threads à utiliser pour le traitement (facultatif, par défaut : le nombre de cœurs disponibles).
+: **Variable d'environnement de pipeline** : `DD_OP_THREADS`
+: **Priorité** : `DD_OP_THREADS`
+: **Description** : Le nombre de threads à utiliser pour le traitement (facultatif, par défaut : le nombre de cœurs disponibles).
 
 ## Autres options de configuration du Worker {#other-worker-configuration-options}
 
+### Attribuer un nom de host {#assign-a-hostname}
+
 Utilisez la variable d'environnement `VECTOR_HOSTNAME` pour attribuer un nom de host unique et vous aider à identifier le Worker.
 
-## Activer l'endpoint de check de santé ainsi que les sondes de vivacité et de préparation {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
+### Définir la limite de temps d'arrêt progressif {#set-the-graceful-shutdown-time-limit}
 
-Configurez la vérification de l'état de santé de votre équilibreur de charge avec l'endpoint `/health` pour vérifier que le Worker est opérationnel.
+Utilisez la variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` pour définir la durée pendant laquelle le Worker tente de vider les événements mis en mémoire tampon lors d'un arrêt progressif avant d'arrêter ses composants. La valeur par défaut est de 60 secondes. Consultez [Arrêt progressif et vidage][14] pour plus d'informations.
 
-Pour Kubernetes, les sondes de vivacité et de préparation sont déjà activées dans le [helm chart][9] et le fichier [values.yaml][10].
+**Remarque** : La variable d'environnement `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` est disponible pour les versions 2.19.0 et ultérieures du Worker.
+
+## Activer l'endpoint de check de santé ainsi que les sondes d'activité et de disponibilité {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
+
+Configurez le check de l'état de santé de votre équilibreur de charge avec l'endpoint `/health` pour vérifier que le Worker est opérationnel. Consultez les [configurations de l'équilibreur de charge][13] pour plus de recommandations sur la configuration d'un équilibreur de charge devant le Worker.
+
+Pour Kubernetes, les sondes d'activité et de disponibilité sont activées par défaut dans le [helm chart][9] et dans le fichier [values.yaml][10]. Ces sondes vérifient un socket TCP sur le port de l'API du Worker au lieu de l'endpoint `/health`.
 
 Pour d'autres installations telles que celles basées sur des VM, vous devez définir `DD_OP_API_ENABLED` sur `true` et définir `DD_OP_API_ADDRESS` sur `0.0.0.0:8686` pour exposer l'endpoint `/health`. Un exemple de configuration :
 
@@ -132,3 +140,5 @@ api:
 [10]: https://github.com/DataDog/helm-charts/blob/main/charts/observability-pipelines-worker/values.yaml#L303-L329
 [11]: /fr/remote_configuration/#security-considerations
 [12]: /fr/observability_pipelines/configuration/secrets_management/
+[13]: /fr/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /fr/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining

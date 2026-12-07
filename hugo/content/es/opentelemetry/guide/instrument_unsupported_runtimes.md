@@ -5,7 +5,7 @@ further_reading:
   text: Compatibilidad entre Datadog y OpenTelemetry
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentación
-  text: Utilice componentes personalizados de OpenTelemetry
+  text: Agregue componentes al recopilador del Agent
 - link: /opentelemetry/instrument/
   tag: Documentación
   text: Instrumente su aplicación con OpenTelemetry
@@ -20,12 +20,12 @@ Esta guía explica cómo instrumentar una aplicación de [Bun][2] como ejemplo. 
 ## Nivel de soporte {#support-level}
 
 <div class="alert alert-info">
-Esta guía se encuentra bajo el <strong>nivel de soporte</strong> de <a href="/opentelemetry/compatibility/#support-levels">Componentes personalizados</a>. Datadog proporciona esta documentación como punto de partida, pero no ofrece soporte directo para la funcionalidad del entorno de ejecución ni para el comportamiento del SDK de OpenTelemetry dentro de este. Para problemas específicos del entorno de ejecución, comuníquese con la <a href="https://opentelemetry.io/community/">comunidad de OpenTelemetry</a> o con los mantenedores del entorno de ejecución.
+Esta guía corresponde al nivel de soporte <strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">nivel de soporte</a>. Datadog proporciona esta documentación como punto de partida, pero no ofrece soporte directo para la funcionalidad del entorno de ejecución ni para el comportamiento del SDK de OpenTelemetry dentro de este. Para problemas específicos del entorno de ejecución, comuníquese con la <a href="https://opentelemetry.io/community/">comunidad de OpenTelemetry</a> o con los mantenedores del entorno de ejecución.
 </div>
 
 ## Requisitos previos {#prerequisites}
 
-- Un backend compatible con OpenTelemetry configurado para enviar datos a Datadog. Consulte [Enviar datos de OpenTelemetry a Datadog][4] para conocer las opciones de configuración, incluyendo el colector DDOT, el colector OTel con el exportador de Datadog o la ingesta directa de OTLP.
+- Un backend compatible con OpenTelemetry configurado para enviar datos a Datadog. Consulte [Enviar datos de OpenTelemetry a Datadog][4] para conocer las opciones de configuración, incluyendo el colector DDOT, el colector de OpenTelemetry o la ingesta directa de OTLP.
 - [Bun][2] instalado (v1.0 o posterior).
 - Una aplicación de Bun que desea instrumentar.
 
@@ -114,7 +114,7 @@ export OTEL_SERVICE_NAME="<YOUR_SERVICE_NAME>"
 ```
 
 El valor `OTEL_EXPORTER_OTLP_ENDPOINT` depende de su configuración:
-- **Colector local** (DDOT u OTel Collector): `http://localhost:4318` (HTTP predeterminado) o `http://localhost:4317` (gRPC)
+- **Colector local** (DDOT u OpenTelemetry Collector): `http://localhost:4318` (HTTP predeterminado) o `http://localhost:4317` (gRPC)
 - **Colector remoto**: Utilice la dirección y el puerto del colector
 
 Para opciones de configuración adicionales, consulte la [especificación de variables de entorno de OpenTelemetry][5].

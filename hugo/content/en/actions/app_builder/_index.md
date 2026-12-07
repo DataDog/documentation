@@ -11,6 +11,9 @@ further_reading:
 - link: "/actions/datadog_apps/"
   tag: "Documentation"
   text: "Datadog Apps"
+- link: "/account_management/org_settings/custom_landing/#use-a-datadog-app-as-the-landing-page"
+  tag: "Documentation"
+  text: "Use an app as the landing page"
 - link: "https://www.datadoghq.com/blog/cloud-siem-enterprise-security"
   tag: "Blog"
   text: "Datadog Cloud SIEM: Driving innovation in security operations"
@@ -38,17 +41,7 @@ further_reading:
 - link: "https://learn.datadoghq.com/courses/app-builder-integration"
   tag: "Learning Center"
   text: "Build Self-Serve Apps with App Builder for Third-Party Integrations"
-
-site_support_id: app_builder_override
-cascade:
-    site_support_id: app_builder_override
 ---
-
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App Builder is in Preview on Datadog Government site US1-FED.
-</div>
-{{< /site-region >}}
 
 ## Overview 
 

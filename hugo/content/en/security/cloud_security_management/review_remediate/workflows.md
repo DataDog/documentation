@@ -19,8 +19,11 @@ products:
   - name: Cloud Security Identity Risks
     url: /security/cloud_security_management/identity_risks/
     icon: cloud-security-management
-site_support_id: workflows
 ---
+
+{{< site-region region="gov2" >}}
+<div class="alert alert-info">Workflow Automation is in Preview on your selected Datadog site ({{< region-param key=dd_site_name >}}).</div>
+{{< /site-region >}}
 
 {{< product-availability >}}
 
@@ -166,4 +169,3 @@ After running the workflow, additional information is shown on the side panel. Y
 [5]: /integrations/slack/
 [6]: /integrations/jira/
 [7]: /actions/workflows/variables/#context-variables
-[8]: /api/latest/security-monitoring/#get-a-finding

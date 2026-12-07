@@ -76,48 +76,6 @@ multifiltersearch:
     recommendation_prerequisite: APM + RUM
     recommendation_type: Dependency Timeouts
     scope: Backend services
-  - category: Performance
-    recommendation_description: 서비스가 요청 경로에서 비용이 많이 드는 반복 작업을 수행하고 있습니다. 이를 단기 캐시에서
-      처리하면 테일링 지연 시간과 다운스트림 부하를 줄일 수 있습니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Missing Cache
-    scope: Backend services
-  - category: Performance
-    recommendation_description: 서비스가 임계 경로상의 느린 다운스트림 스팬으로 인해 과도한 테일링 지연 시간을 보이고 있습니다.
-      이는 주로 제한 없는 종속성 레이턴시나 병렬로 실행할 수 있는 순차적 호출 때문입니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Tail Latency
-    scope: Backend services
-  - category: Performance
-    recommendation_description: 서비스가 CPU 집약적인 직렬화 또는 구문 분석 작업에 요청 시간의 상당 부분을 소비하여
-      불필요한 지연 시간과 CPU 오버헤드를 추가하고 있습니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Excessive Serialization
-    scope: Backend services
-  - category: Performance
-    recommendation_description: 서비스가 크기나 범위 제한 없이 요청 매개변수를 허용하여 과도하게 큰 입력값이 비용이 많이
-      드는 다운스트림 작업, 테일링 지연 시간 및 타임아웃을 유발하도록 방치하고 있습니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Unbounded Payload
-    scope: Backend services
-  - category: Performance
-    recommendation_description: 요청 처리가 동기화 기본 요소나 장시간 실행되는 임계 영역 뒤에서 직렬화되어 동시성 환경에서
-      테일링 지연 시간을 유발합니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Resource Contention
-    scope: Backend services
-  - category: Reliability
-    recommendation_description: 서비스가 다운스트림 종속성에 대한 연결 풀을 반복적으로 소진하여 요청을 대기시키고, 부하
-      발생 시 지연 시간 급증이나 실패를 유발합니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Connection Pool Exhaustion
-    scope: Backend services
-  - category: Reliability
-    recommendation_description: 서비스가 예상된 결과를 APM에서 오류로 표시하여 엔드포인트 오류율을 부풀리고 실제 안정성
-      저하를 가리고 있습니다.
-    recommendation_prerequisite: APM + AI Recs (Preview)
-    recommendation_type: Error Misclassification
-    scope: Backend services
   headers:
   - filter_by: true
     id: category
@@ -144,8 +102,8 @@ APM Recommendations는 수집된 텔레메트리에서 최적화 기회를 찾�
 
 {{< img src="/tracing/recommendations/apm_recommendations-3.png" alt="안정성 및 성능 문제에 대한 요약 카드와 검토할 권장 사항 목록이 포함된 APM Recommendations 페이지" style="width:100%;" >}}
 
-{{< callout url="https://www.datadoghq.com/product-preview/apm-ai-recommendations/" header="AI 권장 사항 미리 보기를 사용해 보세요!" >}}
-이제 AI 기반 권장 사항 유형을 사용할 수 있으며, Datadog이 감지할 수 있는 [최적화 기회](?recommendation_prerequisite=APM+%2B+AI+Recs+%28Preview%29#supported-recommendations) 세트가 확장되었습니다.
+{{< callout url="https://www.datadoghq.com/product-preview/apm-recommendations-code-aware/" header="Code Aware 미리 보기에 참여하세요." >}}
+Code Aware는 소스 코드를 기준으로 권장 사항의 유효성을 검사하므로 서비스에 적용되는 권장 사항만 확인할 수 있습니다.
 {{< /callout >}}
 
 ## 전제 조건 {#prerequisites}
@@ -153,6 +111,8 @@ APM Recommendations는 수집된 텔레메트리에서 최적화 기회를 찾�
 특정 권장 사항은 특정 Datadog 제품에 의존합니다. {{< ui >}}Recommendation Prerequisite{{< /ui >}} 드롭다운을 사용하여 설정에 있는 Datadog 제품별로 권장 사항을 필터링합니다.
 
 [Bits Code][3]를 사용하여 권장 사항을 구현하려는 경우 [설정을 완료][4]해야 합니다.
+
+Code Aware(미리 보기)를 사용하려면 서비스에 [Source Code Integration][6]이 설정되어 있어야 합니다.
 
 ## 작동 방식 {#how-it-works}
 
@@ -165,6 +125,8 @@ Recommendations는 스택의 다양한 부분에서 수집된 데이터를 기�
 Datadog은 이러한 소스를 상호 연결하여 성능, 안정성 및 사용자 경험을 개선할 기회를 식별합니다.
 
 Datadog은 텔레메트리 신호(예: 상대적 요청 볼륨 및 성능 추세)를 바탕으로 문제의 잠재적 영향을 평가하여 우선순위 점수를 산출함으로써 권장 사항의 순위를 매깁니다. 서비스 안정성과 성능을 개선하기 위한 가장 중요한 인사이트가 먼저 표시됩니다.
+
+Code Aware(미리 보기)를 사용하면 Datadog이 소스 코드를 기준으로 권장 사항의 유효성을 검사합니다. Datadog은 코드에 적용되지 않는 권장 사항을 숨기고 나머지는 {{< ui >}}Validated{{< /ui >}} 배지로 표시합니다.
 
 ## 권장 사항 사용 {#using-recommendations}
 
@@ -208,3 +170,4 @@ APM Recommendations를 데이터 소스로 사용하는 목록 위젯을 추가�
 [3]: /ko/bits_ai/bits_code/
 [4]: /ko/bits_ai/bits_code/setup/
 [5]: https://app.datadoghq.com/apm/home
+[6]: /ko/source_code/

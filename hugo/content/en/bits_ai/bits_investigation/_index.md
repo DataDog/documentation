@@ -16,6 +16,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/engineering/bits-ai-eval-platform/"
     tag: "Blog"
     text: "How we built a real-world evaluation platform for autonomous SRE agents at scale"
+  - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+    tag: "Blog"
+    text: "Find and fix production issues autonomously with Bits AI"
 cascade:
     site_support_id: bits_investigation
 ---
@@ -34,6 +37,7 @@ Bits Investigation is an autonomous AI agent that investigates production issues
    {{< nextlink href="bits_ai/bits_investigation/knowledge_sources" >}}Knowledge sources{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/chat_bits_investigation" >}}Chat with Bits Investigation{{< /nextlink >}}
    {{< nextlink href="bits_ai/bits_investigation/improve_accuracy" >}}Improve Bits Investigation Accuracy{{< /nextlink >}}
+   {{< nextlink href="bits_ai/bits_investigation/mcp_api_cli" >}}MCP, API, CLI{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading

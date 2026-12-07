@@ -21,14 +21,14 @@ Monitor notification rules are predefined sets of conditions that automate the p
 
 ## Setup
 
-<div class="alert alert-danger">You must have the <a href="/account_management/rbac/permissions/#monitors"><code>monitor_config_policy_write</code> permission</a> to create a rule.</div>
+<div class="alert alert-danger">You must have the <a href="/account_management/rbac/permissions/#monitors"><code>monitor_config_policy_write</code> or <code>monitor_notification_rules_write</code> permission</a> to create a rule. The <code>monitor_notification_rules_write</code> permission is in Preview.</div>
 
 To create a Monitor Notification Rule in Datadog, do the following:
 
 1. Go to [{{< ui >}}Notification Rules{{< /ui >}}][1].
 2. Click {{< ui >}}New Rule{{< /ui >}}.
 3. [Configure the scope](#configure-the-scope): Define the required tags for a monitor notification to be routed to this rule.
-4. [Configure the routing and recipients](#configure-the-routing-and-recipients): Choose how to route notifications and specify recipients.
+4. [Configure the routing and recipients](#configure-the-routing-and-recipients): Choose how to route notifications, specify recipients, and configure notification threading.
 5. Add a clear and identifiable rule name.
 
 ### Configure the scope
@@ -97,6 +97,25 @@ Dynamic routing automatically routes monitor alerts to the right team based on y
 | {{< ui >}}Fallback{{< /ui >}} | If routing cannot resolve (for example, the service has no team assigned or the team has no notification channels configured), the alert goes to the fallback recipients. Fallback recipients behave the same as manual routing recipients. | Required for all dynamic routing rules. |
 
 Both Service-based and Team-based routing support Slack, email, PagerDuty, and Microsoft Teams. Teams can configure their notification channels in [Teams settings][4].
+
+#### Notification threading
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">Monitor notification threading is not supported on the {{< region-param key="dd_site_name" >}} site.</div>
+{{< /site-region >}}
+
+Notification threading groups monitor alerts for one alert cycle (from the first non-recovered state through recovery) into a single thread. Threading is available for [Slack][6], [Microsoft Teams][7], and [Google Chat][8].
+
+- {{< ui >}}Thread Notifications{{< /ui >}} (default for new rules): Updates the top-level message with the monitor's latest status. Each status transition posts as a reply in the thread.
+- {{< ui >}}Separate Notifications{{< /ui >}}: Sends each monitor notification individually.
+
+To enable threading on an existing rule, edit the rule, select {{< ui >}}Thread Notifications{{< /ui >}}, and save.
+
+Threading requires one of the following integration handle types:
+
+- **Slack**: Datadog for Slack app handles. Slack Webhook (Legacy) handles are not supported.
+- **Microsoft Teams**: Tenant-based handles using the Datadog Microsoft Teams app. Microsoft Workflows Webhooks and deprecated Office 365 connectors are not supported.
+- **Google Chat**: Google Organization handles in named spaces. Direct messages and spaces connected without a Google Organization are not supported.
 
 ## Managing notification rules
 
@@ -231,3 +250,6 @@ The following table demonstrates how monitors with different tag combinations ma
 [3]: /getting_started/search/#event-based-queries
 [4]: /account_management/teams/
 [5]: /internal_developer_portal/catalog/
+[6]: /integrations/slack/
+[7]: /integrations/microsoft-teams/
+[8]: /integrations/google-hangouts-chat/

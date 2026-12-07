@@ -33,6 +33,8 @@ The [Datadog MCP Server][1] lets AI agents query your security data through the 
 
 <div class="alert alert-info">This page covers the <code>security</code> toolset of the remote Datadog MCP Server. For the Code Security MCP Server, which runs locally and scans source code during development, see <a href="/security/code_security/dev_tool_int/mcp_server/">Code Security MCP Server</a>.</div>
 
+Query Code Security findings (SAST, secrets, library vulnerabilities, and IaC misconfigurations) with this same `security` toolset. See [Query findings already in Datadog][7].
+
 ### Use cases
 
 You can use the `security` toolset to:
@@ -43,11 +45,12 @@ You can use the `security` toolset to:
 - **Investigate specific findings**: Retrieve full details for a set of findings to understand scope, affected resources, and remediation context.
 - **Triage security findings**: Create Jira issues, ServiceNow tickets, or Case Management cases for findings. Assign findings to team members, or mute false positives and accepted risks.
 - **Correlate signals and findings**: Cross-reference active security signals with open findings to determine whether an alert is tied to a known posture issue.
-- **Inspect and manage detection rules**: List, retrieve, create, update, and delete detection rules to understand and manage the logic generating signals.
+- **Inspect and manage detection rules**: List, retrieve, create, update, delete, and propose detection rules to understand and manage the logic generating signals.
 - **Manage suppressions**: Create, update, and delete suppressions to silence noisy rules for specific conditions without disabling them entirely.
 - **Respond to attacks with App & API Protection**: Block or unblock IPs, users, and user agents on the denylist; suppress false positives with passlist exclusion filters; and create, update, or delete custom WAF rules to protect a specific service or endpoint.
 - **Remediate vulnerabilities with an AI agent**: Pull library vulnerability findings, including code location and remediation guidance, and pass them to your AI agent to apply patches directly in your codebase.
 - **Investigate indicators of compromise (IoCs)**: Search and retrieve IP addresses, domains, URLs, and file hashes matched against threat intelligence feeds. Review individual indicators and update their triage state.
+- **Author IaC custom rules**: Generate, validate, and publish Rego-based Infrastructure as Code custom rules from a natural-language description.
 
 ## Quickstart
 
@@ -139,6 +142,10 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : Assigns or unassigns security findings to a user. Assignment cascades to any linked cases. Omit the assignee ID to unassign.
 : *Permissions required: `Security Monitoring Findings Write`*
 
+`override_datadog_security_findings_severity`
+: Sets or clears the manual severity override on up to 100 security findings. Action `set` requires a severity (`critical`, `high`, `medium`, `low`, or `info`); action `clear` removes the manual override. Supports an optional description. Findings whose severity is set by an automation rule are skipped and listed as warnings in the response.
+: *Permissions required: `Security Monitoring Findings Write`*
+
 `list_datadog_security_findings_automation_rules`
 : Lists security findings automation rules of a given type (`mute`, `due_date`, `ticket_creation`, or `severity_modifier`).
 : *Permissions required: `Security Pipelines Read`*
@@ -162,7 +169,7 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 ### Detection Rules
 
 `get_datadog_security_detection_rules_schema`
-: Returns the authoring reference and schema for detection rules. Covers supported rule types, detection methods, query syntax, tag conventions, and field names that can be used as search facets. Use this before authoring or querying detection rules. Currently supported rule types: log detection and API security.
+: Returns the reference and schema for detection rules. Covers supported rule types, detection methods, query syntax, tag conventions, and field names that can be used as search facets. Use it to explain, check, update, or query detection rules. Currently supported rule types: log detection and API security.
 : *Permissions required: `Security Monitoring Rules Read`*
 
 `get_datadog_security_detection_rules`
@@ -170,7 +177,7 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : *Permissions required: `Security Monitoring Rules Read`*
 
 `create_datadog_security_detection_rule`
-: Creates a new detection rule. Call `get_datadog_security_detection_rules_schema` first to fetch the required payload grammar, then supply a complete rule payload. On success, returns the full rule including its server-assigned ID.
+: Creates a new detection rule from a complete rule payload that you supplied or reviewed. To draft a rule from a description, use `propose_datadog_security_detection_rule`. On success, returns the full rule including its server-assigned ID.
 : *Permissions required: `Security Monitoring Rules Write`*
 
 `update_datadog_security_detection_rule`
@@ -180,6 +187,14 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 `delete_datadog_security_detection_rules`
 : Deletes one or more custom detection rules by ID. Only custom (non-default) rules can be deleted. Each rule is authorized individually; rules that cannot be deleted appear in `failed_rules` without aborting the batch. Returns `deleted_rules` and `failed_rules`.
 : *Permissions required: `Security Monitoring Rules Write`*
+
+`propose_datadog_security_detection_rule`
+: Proposes a Cloud SIEM detection rule from a natural-language description, or translates one from a Splunk SPL query. Doesn't create the rule. Returns a `proposal_id` to pass to `get_datadog_security_detection_rule_proposal`.
+: *Preview. Permissions required: `Security Monitoring Rules Write`*
+
+`get_datadog_security_detection_rule_proposal`
+: Retrieves a detection rule proposal by `proposal_id`. When the proposal is complete, returns the proposed rule, which you can save with `create_datadog_security_detection_rule`.
+: *Preview. Permissions required: `Security Monitoring Rules Read`*
 
 ### Suppressions
 
@@ -241,6 +256,40 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 : Retrieves the organization-wide AAP blocking and denylist enforcement settings.
 : *Permissions required: `Application Security Management Protect Read`*
 
+### Infrastructure as Code custom rules
+
+`get_datadog_security_iac_custom_rules`
+: Retrieves one Infrastructure as Code (IaC) [custom rule][6] by ID or lists the custom rules in your organization. Supports filtering by platform, provider, published state, or a text query. Listing returns the full custom ruleset without pagination.
+: *Permissions required: `Vulnerability Management Read`*
+
+`get_datadog_security_iac_custom_rules_schema`
+: Returns the schema for IaC custom rules: allowed platforms, categories, severities, the rule ID format, and the fields each write tool accepts. Call this tool before generating, validating, or creating a rule.
+: *Permissions required: `Vulnerability Management Read`*
+
+`generate_datadog_security_iac_custom_rule`
+: Generates a Rego IaC custom rule from a natural-language description and validates it with the scanner. Does not save the rule.
+: *Permissions required: `Vulnerability Management Write`*
+
+`validate_datadog_security_iac_custom_rule`
+: Checks that the Rego for an IaC custom rule compiles. When a sample file is provided, also evaluates the rule against it and requires at least one finding. Does not save the rule.
+: *Permissions required: `Vulnerability Management Write`*
+
+`create_datadog_security_iac_custom_rule`
+: Creates a draft IaC custom rule. Rules are always created unpublished. To activate a rule for scans, publish it with `publish_datadog_security_iac_custom_rule`.
+: *Permissions required: `Vulnerability Management Write`*
+
+`update_datadog_security_iac_custom_rule`
+: Creates a new revision of a draft or published IaC custom rule. Omitted fields keep their current values, including the published state. Can also publish or unpublish the rule.
+: *Permissions required: `Vulnerability Management Read` and `Vulnerability Management Write`*
+
+`publish_datadog_security_iac_custom_rule`
+: Publishes a draft IaC custom rule so it becomes active for scans. To unpublish it later, use `update_datadog_security_iac_custom_rule`.
+: *Permissions required: `Vulnerability Management Read` and `Vulnerability Management Write`*
+
+`delete_datadog_security_iac_custom_rule`
+: Permanently deletes an IaC custom rule by ID. This action cannot be undone.
+: *Permissions required: `Vulnerability Management Write`*
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -250,3 +299,5 @@ The `security` toolset exposes the following tools to your AI client. Each tool 
 [3]: /getting_started/site/
 [4]: /mcp_server/setup/
 [5]: /security/cloud_siem/triage_and_investigate/ioc_explorer/
+[6]: /security/code_security/iac_security/custom_rules/
+[7]: /security/code_security/dev_tool_int/mcp_server/#query-findings-already-in-datadog

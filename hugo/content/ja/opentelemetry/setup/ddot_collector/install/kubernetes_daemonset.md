@@ -6,52 +6,50 @@ code_lang: kubernetes_daemonset
 code_lang_weight: 1
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
-  tag: よくあるご質問
-  text: Datadog Agent でカスタム OpenTelemetry コンポーネントを使用する
-title: DDOT Collector を Kubernetes DaemonSet としてインストールする
+  tag: ドキュメント
+  text: エージェントのコレクターにコンポーネントを追加する
+title: エージェントのコレクターを Kubernetes DaemonSet としてセットアップする
 type: multi-code-lang
 ---
 ## 概要 {#overview}
 
-このガイドに従って、Helm または Datadog Operator を使用して、Kubernetes DaemonSet として Datadog Distribution of OpenTelemetry (DDOT) Collector をデプロイします。
+Helm または Datadog Operator を使用して、エージェントのコレクターを Kubernetes DaemonSet としてデプロイします。エージェントのコレクターは、Datadog Agent と並行して別のプロセスとして実行される OpenTelemetry Collector です。エージェントなしで DDOT Collector を実行するには、[Kubernetes への DDOT Collector のインストール][59]を参照します。
 
 <div class="alert alert-info">
-  <strong>追加の OpenTelemetry コンポーネントが必要ですか？</strong>デフォルトパッケージに含まれているコンポーネントを超えるコンポーネントが必要な場合は、<a href="/opentelemetry/setup/ddot_collector/custom_components">カスタム OpenTelemetry コンポーネントの使用</a>に従って、Datadog Agent の機能を拡張してください。デフォルトで含まれているコンポーネントのリストについては、<a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector コンポーネント</a>を参照してください。
+  <strong>追加の OpenTelemetry コンポーネントが必要ですか？</strong>デフォルトパッケージに含まれるもの以外のコンポーネントが必要な場合は、<a href="/opentelemetry/setup/ddot_collector/custom_components">エージェントのコレクターにコンポーネントを追加する</a>に従って、Datadog Agent の機能を拡張します。デフォルトで含まれるコンポーネントの一覧については、<a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector コンポーネント</a>を参照します。
 </div>
 
 ## 要件 {#requirements}
 
-このガイドの手順を実行するには、以下の準備が必要です。
+このガイドを完了するには、以下が必要です。
 
-**Datadog アカウント**:
-1. まだお持ちでない場合は、[Datadog アカウントを作成][1] してください。
-1. [Datadog API キー][2] を見つけるか、作成します。
+**Datadog アカウント**: 
+1. Datadog アカウントがない場合は、[Datadog アカウントを作成][1]します。
+1. [Datadog API キー][2]を探すか、作成します。
 
-**ソフトウェア**:
-次のものをマシンにインストールして設定してください:
+**ソフトウェア**: 
+マシンに以下をインストールして設定します。
 
 - Kubernetes クラスター (v1.29+)
 - [Helm (v3+)][54]
 - [kubectl][5]
 
-**ネットワーク**:{{% otel-network-requirements %}}
+**ネットワーク**: {{% otel-network-requirements %}}
 
 ## OpenTelemetry Collector を使用して Datadog Agent をインストールする {#install-the-datadog-agent-with-opentelemetry-collector}
 
-<div class="alert alert-info">このインストールは、Datadog SDK + DDOT および OpenTelemetry SDK + DDOT 構成の両方に必要です。Datadog SDK は OpenTelemetry API を実装していますが、OTLP メトリクスとログを処理して転送するために DDOT Collector が必要です。</div>
-
 ### インストール方法を選択する {#select-installation-method}
 
-以下のインストール方法のいずれかを使用します。
+以下のいずれかのインストール方法を選択します。
 
-- [Datadog Operator][55]: Datadog の設定を自動的に調整し維持する [Kubernetes ネイティブ][56] アプローチです。カスタムリソースステータスでデプロイ状況、健全性、エラーを報告し、高度なコンフィギュレーションオプションでコンフィギュレーションミスのリスクを抑えます。
-- [Helm チャート][4]: Datadog Agent をデプロイするための簡単な方法です。バージョン管理、ロールバック、テンプレート機能を提供し、デプロイメントの一貫性を保ち、再現を容易にします。
+- [Datadog Operator][55]: Datadog の設定を自動的に調整・維持する [Kubernetes ネイティブ][56]の方法です。デプロイのステータス、正常性、エラーをカスタムリソースのステータスで報告し、より高水準の設定オプションによって設定ミスのリスクを軽減します。
+- [Helm チャート][4]: Datadog Agent をデプロイする簡単な方法です。バージョニング、ロールバック、テンプレート機能を提供し、デプロイの一貫性を保ち、複製を容易にします。
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 ### Datadog Operator をインストールする {#install-the-datadog-operator}
 
-[Datadog Operator Helm チャート][1] を使用して、クラスターに Datadog Operator をインストールできます:
+[Datadog Operator Helm chart][1]を使用して、クラスターに Datadog Operator をインストールできます: 
 
 ```shell
 helm repo add datadog https://helm.datadoghq.com
@@ -64,7 +62,7 @@ helm install datadog-operator datadog/datadog-operator
 {{% tab "Helm" %}}
 ### Datadog Helm リポジトリを追加する {#add-the-datadog-helm-repository}
 
-Datadog リポジトリを Helm リポジトリに追加するには:
+Datadog リポジトリを Helm リポジトリに追加するには、以下を実行します。
 
 ```shell
 helm repo add datadog https://helm.datadoghq.com
@@ -76,21 +74,21 @@ helm repo update
 
 ### Datadog API キーを設定する {#set-up-datadog-api-key}
 
-1. Datadog [API キー][2] を取得します。
-1. API キーを Kubernetes シークレットとして保存します:
+1. Datadog [API キー][2]を取得します。
+1. API キーを Kubernetes シークレットとして保存します: 
    ```shell
    kubectl create secret generic datadog-secret \
      --from-literal api-key=<DD_API_KEY>
    ```
    `<DD_API_KEY>`を実際の Datadog API キーに置き換えます。
 
-### Datadog Agent を構成する {#configure-the-datadog-agent}
+### Datadog Agent を設定する {#configure-the-datadog-agent}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-Datadog Operator をデプロイした後、Kubernetes クラスター内で Datadog Agent、Cluster Agent、および Cluster Checks Runners (使用する場合) のデプロイメントをトリガーする `DatadogAgent` リソースを作成します。Datadog Agent は DaemonSet としてデプロイされ、クラスターのすべてのノードでポッドを実行します。
+Datadog Operator をデプロイした後、Kubernetes クラスター内で Datadog Agent、Cluster Agent、および Cluster Checks Runners (使用する場合)のデプロイをトリガーする `DatadogAgent` リソースを作成します。Datadog Agent は DaemonSet としてデプロイされ、クラスターのすべてのノードでポッドを実行します。
 
-1. `datadog-agent.yaml` ファイルを使用して、`DatadogAgent` デプロイメント構成を指定します。
+1. `datadog-agent.yaml`ファイルを使用して、`DatadogAgent`デプロイメント構成を指定します。
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="true" >}}
    apiVersion: datadoghq.com/v2alpha1
@@ -107,14 +105,14 @@ Datadog Operator をデプロイした後、Kubernetes クラスター内で Dat
            keyName: api-key
 {{< /code-block >}}
 
-  - `<CLUSTER_NAME>` をクラスターの名前に置き換えます。
-  - `<DATADOG_SITE>` を自分の [Datadog サイト][1] に置き換えます。使用するサイトは {{< region-param key="dd_site" code="true" >}}(右側で正しい **DATADOG SITE** が選択されていることを確認してください。)
+  - `<CLUSTER_NAME>`をクラスターの名前に置き換えます。
+  - `<DATADOG_SITE>`を [Datadog サイト][1]に置き換えます。サイトは次のとおりです:  {{< region-param key="dd_site" code="true" >}}。(右側で正しい {{< ui >}}DATADOG SITE{{< /ui >}} が選択されていることを確認します)
 
 {{% site-region region="gov,gov2" %}}
-<div class="alert alert-info">FIPS 準拠の Agent イメージを使用するには、FED 用に <code>useFIPSAgent: true</code> ( <code>spec.global</code> 下) を設定してください。<a href="/agent/configuration/fips-compliance/">FIPS コンプライアンス</a>を参照してください。</div>
+<div class="alert alert-info">FED の場合は、以下も設定します:  <code>useFIPSAgent: true</code> の下の <code>spec.global</code> FIPS 準拠の Agent イメージを使用するため。<a href="/agent/configuration/fips-compliance/">FIPS コンプライアンス</a>を参照します。</div>
 {{% /site-region %}}
 
-2. OpenTelemetry Collector を有効にします:
+2. OpenTelemetry Collector を有効にします: 
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="true" >}}
   # Enable Features
@@ -123,11 +121,11 @@ Datadog Operator をデプロイした後、Kubernetes クラスター内で Dat
       enabled: true
 {{< /code-block >}}
 
-Datadog Operator は、デフォルトで OpenTelemetry Collector をポート `4317` (名前は `otel-grpc`) および `4318` (名前は `otel-http`) に自動的にバインドします。
+Datadog Operator は、デフォルトで OpenTelemetry Collector をポート `4317` (名前は `otel-grpc`)と `4318` (名前は `otel-http`)にバインドします。
 
-3. (オプション) 追加の Datadog 機能を有効にします:
+3. (オプション)追加の Datadog 機能を有効にします: 
 
-<div class="alert alert-warning">これらの機能を有効にすると、追加料金が発生する場合があります。<a href="https://www.datadoghq.com/pricing/">料金ページ</a>を確認し、進む前にカスタマーサクセスマネージャーに相談してください。</div>
+<div class="alert alert-warning">これらの機能を有効にすると、追加料金が発生する場合があります。進める前に、<a href="https://www.datadoghq.com/pricing/">料金ページ</a>を確認し、カスタマーサクセスマネージャーに相談します。</div>
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="true" >}}
   # Enable Features
@@ -147,27 +145,27 @@ Datadog Operator は、デフォルトで OpenTelemetry Collector をポート `
       enabled: true
 {{< /code-block >}}
 
-追加の Datadog 機能を有効にする際は、Datadog 環境変数に依存するのではなく、必ず Datadog または OpenTelemetry Collector の設定ファイルを使用してください。
+追加の Datadog 機能を有効にする際は、Datadog 環境変数に依存せず、必ず Datadog または OpenTelemetry Collector の構成ファイルを使用します。
 
-**注**: operator `v1.22.0` の時点で、DDOT コンテナは `-full` Agent イメージの代わりに `ddot-collector` イメージを使用します。
-- ノード Agent イメージタグを上書きする場合は、OpenTelemetry コンテナがスケジュールされるように、タグ >= `7.67.0` を使用してください (`ddot-collector` イメージは >= `7.67.0` でのみサポートされています)。
-- この `ddot-collector` イメージには `-full` バリアントはありません。`-full` イメージが必要な場合は、`spec.override.nodeAgent.image.name` を完全な Agent イメージ (例: `registry.datadoghq.com/agent:7.72.1-full`) に設定してください。
+**注**: Operator `v1.22.0`以降、Agent の Collector コンテナは `-full` エージェントイメージではなく `ddot-collector` イメージを使用します。
+- ノードエージェントイメージのタグをオーバーライドする場合は、OTel コンテナがスケジュールされるように `7.67.0` 以上のタグを使用します (`ddot-collector` イメージは `7.67.0` 以上でのみサポートされています)。
+- `ddot-collector` イメージには `-full` バリアントがありません。`-full` イメージが必要な場合は、`spec.override.nodeAgent.image.name` を完全な Agent イメージ (例: `registry.datadoghq.com/agent:{{% version key="agent_version" %}}-full`)に設定します。
 
 [1]: /ja/getting_started/site
 [2]: /ja/containers/guide/changing_container_registry/
 {{% /tab %}}
 {{% tab "Helm" %}}
-YAML ファイルを使用して、[Datadog Agent チャート][1] の Helm チャートパラメーターを指定します。
+YAML ファイルを使用して、[Datadog Agent チャート][1]の Helm チャートパラメーターを指定します。
 
-1. 空の `datadog-values.yaml` ファイルを作成します:
+1. 空の`datadog-values.yaml`ファイルを作成します。
 
 ```shell
 touch datadog-values.yaml
 ```
 
-<div class="alert alert-info">未指定のパラメーターは <a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml">values.yaml</a> のデフォルトを使用します。</div>
+<div class="alert alert-info">指定されていないパラメーターは、<a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml">values.yaml</a>のデフォルト値を使用します。</div>
 
-2. Datadog API キーシークレットを構成します:
+2. Datadog API キーシークレットを設定します: 
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -175,13 +173,13 @@ datadog:
   apiKeyExistingSecret: datadog-secret
 {{< /code-block >}}
 
-`<DATADOG_SITE>` を [Datadog サイト][2] に設定します。そうでない場合、デフォルトは `datadoghq.com`、US1 サイトになります。
+`<DATADOG_SITE>`を [Datadog サイト][2]に設定します。設定しない場合、デフォルトでは US1 サイトの `datadoghq.com` が使用されます。
 
 {{% site-region region="gov,gov2" %}}
-<div class="alert alert-info">FED の場合、FIPS 準拠の Agent イメージを使用するために、 <code>useFIPSAgent: true</code> を <code>datadog-values.yaml</code> のルートに設定してください。<a href="/agent/configuration/fips-compliance/">FIPS コンプライアンス</a>を参照してください。</div>
+<div class="alert alert-info">FED の場合は、以下も設定します <code>useFIPSAgent: true</code> お使いのファイルのルートに <code>datadog-values.yaml</code> FIPS 準拠の Agent イメージを使用するために。<a href="/agent/configuration/fips-compliance/">FIPS コンプライアンス</a>を参照します。</div>
 {{% /site-region %}}
 
-3. OpenTelemetry Collector を有効にし、必須のポートを設定します:
+3. OpenTelemetry Collector を有効にし、必要なポートを設定します: 
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -197,11 +195,11 @@ datadog:
         name: otel-http
 {{< /code-block >}}
 
-`hostPort` を設定して、コンテナポートを外部ネットワークに公開します。これにより、OTLP エクスポーターを設定して、Datadog Agent が割り当てられているノードの IP アドレスを指定できるようになります。
+`hostPort`を設定して、コンテナポートを外部ネットワークに公開します。これにより、Datadog Agent が割り当てられているノードの IP アドレスを指すように OTLP エクスポーターを設定できます。
 
-ポートを公開したくない場合は、代わりに Agent サービスを使用できます:
-   -  <code>hostPort</code> のエントリを、 <code>datadog-values.yaml</code> ファイルから削除してください。
-   - アプリケーションのデプロイメントファイル (`deployment.yaml`) で、OTLP エクスポーターを Agent サービスを使用するように設定します:
+ポートを公開したくない場合は、代わりに Agent サービスを使用できます。
+   - 以下の <code>hostPort</code> エントリを、お使いの <code>datadog-values.yaml</code> ファイルから削除します。
+   - アプリケーションのデプロイメントファイル (`deployment.yaml`)で、Agent サービスを使用するように OTLP エクスポーターを設定します: 
       ```yaml
       env:
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
@@ -210,9 +208,9 @@ datadog:
           value: 'grpc'
       ```
 
-4. (オプション) 追加の Datadog 機能を有効にします:
+4. (オプション)追加の Datadog 機能を有効にします: 
 
-<div class="alert alert-warning">これらの機能を有効にすると、追加料金が発生する場合があります。<a href="https://www.datadoghq.com/pricing/">料金ページ</a>を確認し、進む前にカスタマーサクセスマネージャーに相談してください。</div>
+<div class="alert alert-warning">これらの機能を有効にすると、追加料金が発生する場合があります。進める前に、<a href="https://www.datadoghq.com/pricing/">料金ページ</a>を確認し、カスタマーサクセスマネージャーに相談します。</div>
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -227,11 +225,11 @@ datadog:
     processCollection: true
 {{< /code-block >}}
 
-追加の Datadog 機能を有効にする際は、Datadog 環境変数に依存するのではなく、必ず Datadog または OpenTelemetry Collector の設定ファイルを使用してください。
+追加の Datadog 機能を有効にする際は、Datadog 環境変数に依存せず、必ず Datadog または OpenTelemetry Collector の構成ファイルを使用します。
 
-5. (オプション) ポッドラベルを収集し、それらをメトリクス、トレース、およびログに付与するタグとして使用します:
+5. (オプション)ポッドラベルを収集し、タグとしてメトリクス、トレース、ログに付与します: 
 
-<div class="alert alert-warning">カスタムメトリクスは課金に影響する可能性があります。詳細については、<a href="https://docs.datadoghq.com/account_management/billing/custom_metrics">カスタムメトリクスの課金ページ</a>を参照してください。</div>
+<div class="alert alert-warning">カスタムメトリクスは課金に影響する場合があります。詳細については、<a href="https://docs.datadoghq.com/account_management/billing/custom_metrics">カスタムメトリクスの課金ページ</a>を参照してください。</div>
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -242,7 +240,7 @@ datadog:
 {{< /code-block >}}
 
 {{% collapse-content title="完成した datadog-values.yaml ファイル" level="p" %}}
-`datadog-values.yaml` ファイルは次のようになります:
+`datadog-values.yaml`ファイルは、以下のような内容になります。
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="false" >}}
 datadog:
   site: datadoghq.com
@@ -279,18 +277,20 @@ datadog:
 {{% /tab %}}
 {{< /tabs >}}
 
-### OpenTelemetry Collector を構成する {#configure-the-opentelemetry-collector}
+### OpenTelemetry Collector の設定 {#configure-the-opentelemetry-collector}
+
+Agent の Collector は Datadog Agent とは別のプロセスとして実行されるため、受信したテレメトリのホスト名属性が Agent のホスト名とは異なる名前に解決される可能性があります。`infraattributes` プロセッサを使用すると、代わりに Agent のホスト名を適用できます。推奨される設定については、[ホスト名とタグ付け][58] を参照してください。
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-Datadog Operator は、出発点として使用できるサンプルの OpenTelemetry Collector 構成を提供します。この構成を変更する必要がある場合、Datadog Operator はカスタム Collector 構成を提供する 2 つの方法をサポートしています:
+Datadog Operator は、出発点として使用できる OpenTelemetry Collector 設定のサンプルを提供しています。この設定を変更する必要がある場合、Datadog Operator はカスタム Collector 設定を指定するための 2 つの方法をサポートしています。
 
-- **インライン構成**: カスタム Collector 構成を `features.otelCollector.conf.configData` フィールドに直接追加します。
-- **ConfigMap ベースの構成**: Collector 構成を ConfigMap に保存し、`features.otelCollector.conf.configMap` フィールドで参照します。このアプローチにより、Collector の構成を `DatadogAgent` リソースから切り離して保持できます。
+- **インライン設定**: カスタム Collector 設定を `features.otelCollector.conf.configData` フィールドに直接追加します。
+- **ConfigMap ベースの設定**: Collector 設定を ConfigMap に保存し、`features.otelCollector.conf.configMap` フィールドで参照します。このアプローチにより、Collector 設定を `DatadogAgent` リソースから分離した状態で保持できます。
 
-####  インライン Collector 構成 {#inline-collector-configuration}
+####  インライン Collector 設定 {#inline-collector-configuration}
 
-以下のスニペットでは、Collector の構成が `features.otelCollector.conf.configData` パラメータの直下に配置されています:
+以下のスニペットでは、Collector 設定は `features.otelCollector.conf.configData` パラメーターの直下に配置されています。
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="false" >}}
   ...
@@ -335,6 +335,7 @@ Datadog Operator は、出発点として使用できるサンプルの OpenTele
           processors:
             infraattributes:
               cardinality: 2
+            cumulativetodelta:
           connectors:
             datadog/connector:
               traces:
@@ -346,7 +347,7 @@ Datadog Operator は、出発点として使用できるサンプルの OpenTele
                 exporters: [debug, datadog, datadog/connector]
               metrics:
                 receivers: [otlp, datadog/connector, prometheus]
-                processors: [infraattributes]
+                processors: [infraattributes, cumulativetodelta]
                 exporters: [debug, datadog]
               logs:
                 receivers: [otlp]
@@ -356,10 +357,10 @@ Datadog Operator は、出発点として使用できるサンプルの OpenTele
 
 {{% otel-infraattributes-prereq %}}
 
-この `datadog-agent.yaml` ファイルに含まれる `DatadogAgent` リソースを適用すると、Operator は Collector の構成を Agent DaemonSet に自動的にマウントします。
+この `DatadogAgent` リソースを含む `datadog-agent.yaml` ファイルを適用すると、Operator は Collector 設定を Agent DaemonSet に自動的にマウントします。
 
-{{% collapse-content title="インライン Collector 構成を含む datadog-agent.yaml ファイルが完成しました。" level="p" %}}
-インライン Collector 構成を含む `datadog-agent.yaml` が完成したものは、次のようになります:
+{{% collapse-content title="インライン Collector 設定を含む完成した datadog-agent.yaml ファイル" level="p" %}}
+インライン Collector 設定を含む完成した `datadog-agent.yaml` は、以下のような内容になります。
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="false" >}}
 apiVersion: datadoghq.com/v2alpha1
 kind: DatadogAgent
@@ -427,6 +428,7 @@ spec:
           processors:
             infraattributes:
               cardinality: 2
+            cumulativetodelta:
           connectors:
             datadog/connector:
               traces:
@@ -438,7 +440,7 @@ spec:
                 exporters: [debug, datadog, datadog/connector]
               metrics:
                 receivers: [otlp, datadog/connector, prometheus]
-                processors: [infraattributes]
+                processors: [infraattributes, cumulativetodelta]
                 exporters: [debug, datadog]
               logs:
                 receivers: [otlp]
@@ -447,18 +449,17 @@ spec:
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-#### ConfigMap ベースの Collector 構成 {#configmap-based-collector-configuration}
+#### ConfigMap ベースの Collector 設定 {#configmap-based-collector-configuration}
 
-より複雑または頻繁に更新される構成の場合、Collector 構成を ConfigMap に保存することでバージョン管理が簡素化されることがあります。
+より複雑な設定や頻繁に更新される設定の場合、Collector 設定を ConfigMap に保存すると、バージョン管理が簡単になります。
 
-1. Collector 構成を含む ConfigMap を作成します:
+1. Collector 設定を含む ConfigMap を作成します: 
 
 {{< code-block lang="yaml" filename="configmap.yaml" collapsible="false" >}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: otel-agent-config-map
-  namespace: system
 data:
   # must be named otel-config.yaml
   otel-config.yaml: |-
@@ -490,6 +491,7 @@ data:
     processors:
       infraattributes:
         cardinality: 2
+      cumulativetodelta:
     connectors:
       datadog/connector:
         traces:
@@ -501,7 +503,7 @@ data:
           exporters: [debug, datadog, datadog/connector]
         metrics:
           receivers: [otlp, datadog/connector, prometheus]
-          processors: [infraattributes]
+          processors: [infraattributes, cumulativetodelta]
           exporters: [debug, datadog]
         logs:
           receivers: [otlp]
@@ -509,9 +511,9 @@ data:
           exporters: [debug, datadog]
 {{< /code-block >}}
 
-<div class="alert alert-danger">ConfigMap 内の Collector 構成のフィールドは、次のように呼ばれる必要があります。 <code>otel-config.yaml</code>下の Pod テンプレートに追加してください。</div>
+<div class="alert alert-danger">ConfigMap 内の Collector 設定用フィールドの名前は、 <code>otel-config.yaml</code>.</div>
 
-2. パラメータを使用して、`otel-agent-config-map` リソース内の `DatadogAgent` ConfigMap を参照します:`features.otelCollector.conf.configMap`
+2. `features.otelCollector.conf.configMap` パラメーターを使用して、`DatadogAgent` リソース内で `otel-agent-config-map` ConfigMap を参照します: 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="false" >}}
   ...
   # Enable Features
@@ -530,10 +532,10 @@ data:
           name: otel-agent-config-map
 {{< /code-block >}}
 
-Operator は ConfigMap から `otel-config.yaml` を Agent の OpenTelemetry Collector DaemonSet に自動的にマウントします。
+Operator は、ConfigMap から `otel-config.yaml` を Agent の OpenTelemetry Collector DaemonSet に自動的にマウントします。
 
-{{% collapse-content title="ConfigMap 内に Collector 構成を含む datadog-agent.yaml ファイルが完成しました。" level="p" %}}
-ConfigMap として定義された Collector 構成を含む `datadog-agent.yaml` が完成したものは、次のようになります:
+{{% collapse-content title="Collector 設定を ConfigMap に保存した、完成した datadog-agent.yaml ファイル" level="p" %}}
+ConfigMap として定義された Collector 設定を含む完成済みの `datadog-agent.yaml` は、次のようになります。
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="false" >}}
 apiVersion: datadoghq.com/v2alpha1
 kind: DatadogAgent
@@ -579,7 +581,6 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: otel-agent-config-map
-  namespace: system
 data:
   # must be named otel-config.yaml
   otel-config.yaml: |-
@@ -611,6 +612,7 @@ data:
     processors:
       infraattributes:
         cardinality: 2
+      cumulativetodelta:
     connectors:
       datadog/connector:
         traces:
@@ -622,7 +624,7 @@ data:
           exporters: [debug, datadog, datadog/connector]
         metrics:
           receivers: [otlp, datadog/connector, prometheus]
-          processors: [infraattributes]
+          processors: [infraattributes, cumulativetodelta]
           exporters: [debug, datadog]
         logs:
           receivers: [otlp]
@@ -633,9 +635,9 @@ data:
 
 {{% /tab %}}
 {{% tab "Helm" %}}
-Datadog Helm チャートは、出発点として使用できるサンプルの OpenTelemetry Collector 構成を提供します。このセクションでは、事前定義されたパイプラインと含まれている OpenTelemetry コンポーネントについて説明します。
+Datadog Helm チャートは、出発点として使用できる OpenTelemetry Collector 設定のサンプルを提供しています。このセクションでは、定義済みのパイプラインと含まれている OpenTelemetry コンポーネントについて説明します。
 
-これは `otel-config.yaml` における完全な OpenTelemetry Collector 構成です:
+`otel-config.yaml` に含まれる OpenTelemetry Collector の設定全体を以下に示します: 
 
 {{< code-block lang="yaml" filename="otel-config.yaml" disable_copy="false" collapsible="true" >}}
 receivers:
@@ -665,6 +667,7 @@ exporters:
 processors:
   infraattributes:
     cardinality: 2
+  cumulativetodelta:
 connectors:
   datadog/connector:
     traces:
@@ -676,7 +679,7 @@ service:
       exporters: [datadog, datadog/connector]
     metrics:
       receivers: [otlp, datadog/connector, prometheus]
-      processors: [infraattributes]
+      processors: [infraattributes, cumulativetodelta]
       exporters: [datadog]
     logs:
       receivers: [otlp]
@@ -690,15 +693,15 @@ service:
 {{% /tab %}}
 {{< /tabs >}}
 
-#### 主要コンポーネント {#key-components}
+#### 主要コンポーネント{#key-components}
 
-Datadog にテレメトリデータを送信するために、構成内で次のコンポーネントが定義されています:
+テレメトリデータを Datadog に送信するために、設定で以下のコンポーネントが定義されています。
 
-{{< img src="/opentelemetry/embedded_collector/components-3.jpg" alt="Agent のデプロイメントパターンを示す図" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/components-3.jpg" alt="エージェントのデプロイパターンを示す図" style="width:100%;" >}}
 
-##### Datadog コネクタ {#datadog-connector}
+##### Datadog コネクタ{#datadog-connector}
 
-[Datadog コネクタ][6] は Datadog APM トレースメトリクスを計算します。
+[Datadog コネクタ][6] は、Datadog APM トレースメトリクスを計算します。
 
 {{< code-block lang="yaml" filename="otel-config.yaml" disable_copy="false" collapsible="true" >}}
 connectors:
@@ -706,9 +709,9 @@ connectors:
     traces:
 {{< /code-block >}}
 
-##### Datadog エクスポーター {#datadog-exporter}
+##### Datadog エクスポーター{#datadog-exporter}
 
-[Datadog エクスポーター][7] はトレース、メトリクス、およびログを Datadog にエクスポートします。
+[Datadog エクスポーター][7] は、トレース、メトリクス、およびログを Datadog にエクスポートします。
 
 {{< code-block lang="yaml" filename="otel-config.yaml" disable_copy="false" collapsible="true" >}}
 exporters:
@@ -721,11 +724,11 @@ exporters:
         flush_timeout: 10s
 {{< /code-block >}}
 
-**注**: `key` が指定されていないかシークレットに設定されている場合、または `site` が指定されていない場合、システムはコア Agent の設定から値を使用します。デフォルトでは、コア Agent はサイトを `datadoghq.com` (US1) に設定します。
+**注**: `key` が指定されていないかシークレットに設定されている場合、または `site` が指定されていない場合、システムはコア Agent 設定の値を使用します。デフォルトでは、コア Agent はサイトを `datadoghq.com` (US1) に設定します。
 
-##### Prometheus レシーバー {#prometheus-receiver}
+##### Prometheus レシーバー{#prometheus-receiver}
 
-[Prometheus レシーバー][8] はメトリクスパイプラインのために OpenTelemetry Collector からヘルスメトリクスを収集します。
+[Prometheus レシーバー][8] は、メトリクスパイプライン用に OpenTelemetry Collector からヘルスメトリクスを収集します。
 
 {{< code-block lang="yaml" filename="otel-config.yaml" disable_copy="false" collapsible="true" >}}
 receivers:
@@ -738,33 +741,33 @@ receivers:
             - targets: ["0.0.0.0:8888"]
 {{< /code-block >}}
 
-詳細については、[コレクターのヘルスメトリクス][8] ドキュメントを参照してください。
+詳細については、[Collector Health Metrics][8] のドキュメントを参照してください。
 
-### OpenTelemetry Collector を使用して Agent をデプロイする {#deploy-the-agent-with-the-opentelemetry-collector}
+### OpenTelemetry Collector を使用してエージェントをデプロイする{#deploy-the-agent-with-the-opentelemetry-collector}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
-構成ファイルを使用して Datadog Agent をデプロイします:
+設定ファイルを使用して Datadog Agent をデプロイします。
 
 ```shell
 kubectl apply -f datadog-agent.yaml
 ```
 
-これにより、DDOT OpenTelemetry Collector を使用して Datadog Agent が DaemonSet としてデプロイされます。Collector は、[Agent デプロイメントパターン][1] に従って、アプリケーションと同じホスト上で実行されます。[Gateway デプロイメントパターン][2] はプレビュー中です。インストール手順については、[DDOT Kubernetes Gateway インストールガイド][3] に従ってください。
+これにより、Datadog Agent が Agent の Collector とともに DaemonSet としてデプロイされます。Collector は、[Agent デプロイパターン][1]に従い、アプリケーションと同じホスト上で実行されます。[Gateway デプロイパターン][2] については、[Kubernetes ゲートウェイインストールガイド][3] に従います。
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
 [3]: /ja/opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
 {{% /tab %}}
 {{% tab "Helm" %}}
-Kubernetes 環境で OpenTelemetry Collector を使用して Datadog Agent をインストールまたはアップグレードするには、次の Helm コマンドのいずれかを使用してください:
+Kubernetes 環境で OpenTelemetry Collector を伴う Datadog Agent をインストールまたはアップグレードするには、以下のいずれかの Helm コマンドを使用します。
 
-- デフォルトの OpenTelemetry Collector 構成の場合:
+- デフォルトの OpenTelemetry Collector 設定の場合: 
    ```shell
    helm upgrade -i <RELEASE_NAME> datadog/datadog -f datadog-values.yaml
    ```
 
-- カスタム OpenTelemetry Collector 構成の場合:
+- カスタム OpenTelemetry Collector 設定の場合: 
    ```shell
    helm upgrade -i <RELEASE_NAME> datadog/datadog \
      -f datadog-values.yaml \
@@ -772,11 +775,11 @@ Kubernetes 環境で OpenTelemetry Collector を使用して Datadog Agent を�
    ```
    このコマンドを使用すると、独自の `otel-config.yaml` ファイルを指定できます。
 
-`<RELEASE_NAME>` を、使用している Helm リリース名に置き換えてください。
+`<RELEASE_NAME>` を使用している Helm リリース名に置き換えます。
 
-<div class="alert alert-info">デプロイメントプロセス中に警告が表示される場合があります。これらの警告は無視できます。</div>
+<div class="alert alert-info">デプロイプロセス中に警告が表示される場合があります。これらの警告は無視して問題ありません。</div>
 
-この Helm チャートは、OpenTelemetry Collector を使用して Datadog Agent を DaemonSet としてデプロイします。Collector は、[Agent デプロイメントパターン][1] に従って、アプリケーションと同じホストにデプロイされます。[Gateway デプロイメントパターン][2] はプレビュー中です。インストール手順については、[DDOT Kubernetes Gateway インストールガイド][3] に従ってください。
+この Helm チャートは、OpenTelemetry Collector を備えた Datadog Agent を DaemonSet としてデプロイします。Collector は、[Agent デプロイパターン][1] に従い、アプリケーションと同じホスト上にデプロイされます。[Gateway デプロイパターン][2] については、[Kubernetes ゲートウェイインストールガイド][3] に従います。
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
@@ -785,24 +788,24 @@ Kubernetes 環境で OpenTelemetry Collector を使用して Datadog Agent を�
 {{< /tabs >}}
 
 {{% collapse-content title="デプロイメント図" level="p" %}}
-{{< img src="/opentelemetry/embedded_collector/deployment-2.png" alt="Agent のデプロイメントパターンを示す図" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/deployment-2.png" alt="エージェントのデプロイパターンを示す図" style="width:100%;" >}}
 {{% /collapse-content %}}
 
-## Datadog にテレメトリを送信する {#send-your-telemetry-to-datadog}
+## テレメトリを Datadog に送信する {#send-your-telemetry-to-datadog}
 
-テレメトリデータを Datadog に送信するには:
+テレメトリデータを Datadog に送信するには: 
 
-1. [Instrument your application](#instrument-the-application)
-2. [Configure the application](#configure-the-application)
-3. [Correlate observability data](#correlate-observability-data)
-4. [Run your application](#run-the-application)
+1. [アプリケーションをインスツルメントする](#instrument-the-application)
+2. [アプリケーションを設定する](#configure-the-application)
+3. [オブザーバビリティデータを関連付ける](#correlate-observability-data)
+4. [アプリケーションを実行する](#run-the-application)
 
-### アプリケーションをインスツルメントする{#instrument-the-application}
+### アプリケーションをインスツルメントする {#instrument-the-application}
 
-[OpenTelemetry API を使用して][12] アプリケーションをインスツルメントします。
+[OpenTelemetry API][12] を使用してアプリケーションをインスツルメントします。
 
 {{% collapse-content title="OpenTelemetry API でインスツルメントされたアプリケーションの例" level="p" %}}
-例として、すでにインスツルメント済みの [カレンダーサンプルアプリケーション][9] を使用できます。以下のコードは、OpenTelemetry のアノテーションと API を使用して [CalendarService.getDate()][10] メソッドをインスツルメントします:
+例として、すでにインスツルメント済みの [カレンダーサンプルアプリケーション][9] を使用できます。以下のコードは、OpenTelemetry のアノテーションと API を使用して、[CalendarService.getDate()][10] メソッドをインスツルメントします: 
    {{< code-block lang="java" filename="CalendarService.java" disable_copy="true" collapsible="false" >}}
 @WithSpan(kind = SpanKind.CLIENT)
 public String getDate() {
@@ -813,11 +816,11 @@ public String getDate() {
 {{< /code-block >}}
 {{% /collapse-content %}}
 
-### アプリケーションを構成する {#configure-the-application}
+### アプリケーションを設定する {#configure-the-application}
 
-アプリケーションコンテナは、同じホスト上の DDOT Collector にデータを送信する必要があります。Collector は DaemonSet として実行されるため、OTLP エンドポイントとしてローカルホストを指定する必要があります。
+アプリケーションコンテナは、同じホスト上の Agent の Collector にデータを送信する必要があります。Collector は DaemonSet として実行されるため、ローカルホストを OTLP エンドポイントとして指定する必要があります。
 
-`OTEL_EXPORTER_OTLP_ENDPOINT`環境変数がまだ設定されていない場合は、アプリケーションの Deployment マニフェストファイルに追加してください:
+`OTEL_EXPORTER_OTLP_ENDPOINT` 環境変数がまだ設定されていない場合は、アプリケーションの Deployment マニフェストファイルに追加します: 
    {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
 env:
   ...
@@ -833,13 +836,13 @@ env:
     value: 'grpc'
    {{< /code-block >}}
 
-### 可観測性データを相関付けする {#correlate-observability-data}
+### オブザーバビリティデータを関連付ける {#correlate-observability-data}
 
-[統合サービスタグ付け][14] により、Datadog 内の可観測性データ同士が結び付けられ、一貫性のあるタグを使用してメトリクス、トレース、ログを横断的に確認することができます。
+[統合サービスタグ付け][14] により、Datadog 内のオブザーバビリティデータが関連付けられるため、一貫したタグを使用してメトリクス、トレース、ログ間を移動できます。
 
-コンテナ化された環境では、OpenTelemetry Resource Attributes 環境変数を使用して `env`、`service`、および `version` を設定します。DDOT Collector はこのタグ付け構成を検出し、コンテナから収集したデータに適用します。
+コンテナ化された環境では、OpenTelemetry リソース属性の環境変数を使用して、`env`、`service`、および `version` を設定します。Agent の Collector はこのタグ付け設定を検出し、コンテナから収集するデータに適用します。
 
-アプリケーションのデプロイメントマニフェストに次の環境変数を追加する:
+アプリケーションのデプロイメントマニフェストに、以下の環境変数を追加します。
 
 {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
 apiVersion: apps/v1
@@ -858,59 +861,59 @@ spec:
             value: "service.version=<VERSION>,deployment.environment.name=<ENV>"
 {{< /code-block >}}
 
-<div class="alert alert-info">また、<a href="/getting_started/tagging/unified_service_tagging/?tab=kubernetes#configuration">Datadog 専用の Kubernetes ラベル</a>を使用して unified service tagging を構成することもできます。両方のアプローチは使用しないでください。重複したタグが作成されます。</div>
+<div class="alert alert-info">あるいは、<a href="/getting_started/tagging/unified_service_tagging/?tab=kubernetes#configuration">Datadog 固有の Kubernetes ラベル</a>を使用して、統合サービスタグ付けを設定することもできます。両方のアプローチを併用しないでください。タグが重複して作成されます。</div>
 
 ### アプリケーションを実行する {#run-the-application}
 
-デプロイメントマニフェストで行った変更を適用するために、アプリケーションを再デプロイします。更新された構成が有効になると、メトリクス、トレース、ログに対して unified service tagging が完全に有効になります。
+デプロイメントマニフェストに加えた変更を適用するために、アプリケーションを再デプロイします。更新された設定が有効になると、メトリクス、トレース、ログに対して統合サービスタグ付けが完全に有効になります。
 
-## Datadog で可観測性データを確認する {#explore-observability-data-in-datadog}
+## Datadog でオブザーバビリティデータを探索する {#explore-observability-data-in-datadog}
 
-Datadog を使用して、アプリケーションの可観測性データを確認します。
+Datadog を使用して、アプリケーションのオブザーバビリティデータを探索します。
 
 ### Fleet Automation {#fleet-automation}
 
-Datadog Agent と Collector の構成を確認します。
+Datadog Agent と Collector の設定を調べます。
 
-{{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="Fleet Automation ページから Agent と Collector の構成を確認します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="[Fleet Automation](フリートオートメーション) ページで Agent と Collector の設定を確認します。" style="width:100%;" >}}
 
-### Live container monitoring {#live-container-monitoring}
+### Live Container Monitoring {#live-container-monitoring}
 
-Live Container Monitoring 機能を使用して、コンテナのヘルスを監視します。
+Live Container Monitoring 機能を使用して、コンテナの健全性を監視します。
 
-{{< img src="/opentelemetry/embedded_collector/containers.png" alt="Containers ページからコンテナのヘルスを監視します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/containers.png" alt="[Containers](コンテナ) ページでコンテナの健全性を監視します。" style="width:100%;" >}}
 
-### インフラストラクチャーノードのヘルス {#infrastructure-node-health}
+### インフラストラクチャノードの健全性{#infrastructure-node-health}
 
-ランタイムおよびインフラストラクチャーメトリクスを表示して、ノードのパフォーマンスを視覚化、監視、測定します。
+ランタイムおよびインフラストラクチャのメトリクスを表示して、ノードのパフォーマンスを可視化、監視、測定します。
 
-{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="Host List からランタイムおよびインフラストラクチャーメトリクスを表示します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="[Host List](ホストリスト) でランタイムとインフラストラクチャのメトリクスを表示します。" style="width:100%;" >}}
 
-### ログ {#logs}
+### ログ{#logs}
 
-アプリケーションおよびシステムの運用を監視し、トラブルシューティングを行うにはログを確認します。
+ログを表示して、アプリケーションおよびシステムの運用を監視し、トラブルシューティングを行います。
 
-{{< img src="/opentelemetry/embedded_collector/logs.png" alt="Log Explorer からログを表示します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/logs.png" alt="[Log Explorer](ログエクスプローラー) でログを表示します。" style="width:100%;" >}}
 
 ### トレース {#traces}
 
-アプリケーションが処理したリクエストの状態とパフォーマンスを把握するため、トレースとスパンを表示し、同じトレース内でインフラストラクチャーメトリクスを関連付けます。
+トレースとスパンを表示し、同じトレース内に関連付けられたインフラストラクチャメトリクスとともに、アプリケーションが処理したリクエストのステータスとパフォーマンスを観測します。
 
-{{< img src="/opentelemetry/embedded_collector/traces.png" alt="Trace Explorer からトレースを表示します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/traces.png" alt="[Trace Explorer](トレースエクスプローラー) でトレースを表示します。" style="width:100%;" >}}
 
 ### ランタイムメトリクス {#runtime-metrics}
 
-アプリケーションのランタイム (JVM) メトリクスを監視します。
+アプリケーションのランタイム (JVM (Java 仮想マシン)) メトリクスを監視します。
 
-{{< img src="/opentelemetry/embedded_collector/metrics.png" alt="JVM Metrics dashboard から JVM メトリクスを表示します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/metrics.png" alt="[JVM Metrics dashboard](JVM メトリクスダッシュボード) で JVM メトリクスを表示します。" style="width:100%;" >}}
 
-### コレクターのヘルスメトリクス {#collector-health-metrics}
+### Collector の健全性メトリクス {#collector-health-metrics}
 
-DDOT Collector からメトリクスを表示し、Collector のヘルスを監視します。
+Agent の Collector からメトリクスを表示し、Collector の健全性を監視します。
 
-{{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="OTel dashboard からコレクターのヘルスメトリクスを表示します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="[OTel dashboard](OpenTelemetry ダッシュボード) で Collector の健全性メトリクスを表示します。" style="width:100%;" >}}
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -970,3 +973,5 @@ DDOT Collector からメトリクスを表示し、Collector のヘルスを監�
 [55]: /ja/containers/datadog_operator
 [56]: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/
 [57]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/README.md
+[58]: /ja/opentelemetry/config/hostname_tagging/#ddot-collector-exporting-directly-to-datadog
+[59]: /ja/opentelemetry/setup/ddot_collector/kubernetes/

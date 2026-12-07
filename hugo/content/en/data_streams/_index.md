@@ -5,12 +5,6 @@ aliases:
 - /data_streams/data_pipeline_lineage
 - /data_streams/business_transaction_tracking
 further_reading:
-    - link: 'https://www.datadoghq.com/architecture/monitoring-financial-data-mesh-on-aws-using-datadog/'
-      tag: 'Architecture Center'
-      text: 'Monitoring Financial Data Mesh on AWS using Datadog'
-    - link: 'https://www.datadoghq.com/architecture/observability-in-event-driven-architecture/'
-      tag: 'Architecture Center'
-      text: 'Observability in Event-Driven Architectures'
     - link: '/integrations/kafka/'
       tag: 'Documentation'
       text: 'Kafka Integration'
@@ -41,6 +35,15 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/data-pipeline-monitoring/"
       tag: "Blog"
       text: "Data pipeline monitoring 101: Tracking health and performance across the data stack"
+    - link: "https://www.datadoghq.com/blog/kafka-console/"
+      tag: "Blog"
+      text: "Troubleshoot Kafka issues across every layer of your stack with Kafka Console"
+    - link: 'https://www.datadoghq.com/architecture/monitoring-financial-data-mesh-on-aws-using-datadog/'
+      tag: 'Architecture Center'
+      text: 'Monitoring Financial Data Mesh on AWS using Datadog'
+    - link: 'https://www.datadoghq.com/architecture/observability-in-event-driven-architecture/'
+      tag: 'Architecture Center'
+      text: 'Observability in Event-Driven Architectures'
 cascade:
     algolia:
         rank: 70
@@ -57,21 +60,21 @@ Data Streams Monitoring provides a standardized method for teams to understand a
 
 Data Streams Monitoring instruments Kafka _clients_ (consumers/producers). If you can instrument your client infrastructure, you can use Data Streams Monitoring.
 
-|   | Java | Python | .NET | Node.js | Go | Ruby |
-| - | ---- | ------ | ---- | ------- | -- | ---- |
-| Apache Kafka <br/>(self-hosted, Amazon MSK, Confluent Cloud, or any other hosting platform) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
-| Azure Service Bus | | | {{< X >}} | | | |
-| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | |
-| IBM MQ | {{< X >}} | | {{< X >}} | | | |
-| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | |
+|   | Java | Python | .NET | Node.js | Go | Ruby | PHP |
+| - | ---- | ------ | ---- | ------- | -- | ---- | --- |
+| Apache Kafka <br/>(self-hosted, Amazon MSK, Confluent Cloud, or any other hosting platform) | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Amazon Kinesis | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SNS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Amazon SQS | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | |
+| Azure Service Bus | | | {{< X >}} | | | | |
+| Google Pub/Sub | {{< X >}} | {{< X >}} | | {{< X >}} | | | |
+| IBM MQ | {{< X >}} | | {{< X >}} | | | | |
+| RabbitMQ | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | | | {{< X >}} |
 
 Data Streams Monitoring requires minimum Datadog SDK versions. See each setup page for details.
 
 #### Support for OpenTelemetry
-Data Streams Monitoring supports OpenTelemetry. If you have set up Datadog APM to work with OpenTelemetry, no additional setup is required to use Data Streams Monitoring. See [OpenTelemetry Compatibility][11].
+Data Streams Monitoring is not available with upstream OpenTelemetry SDKs. To use Data Streams Monitoring, instrument your services with a Datadog SDK, or with a [DDOT SDK][16] alongside the Datadog Agent. See [OpenTelemetry Compatibility][11].
 
 ## Setup
 
@@ -84,6 +87,7 @@ Data Streams Monitoring supports OpenTelemetry. If you have set up Datadog APM t
   {{< image-card href="/data_streams/nodejs/" src="integrations_logos/node.png" alt="Node" >}}
   {{< image-card href="/data_streams/go" src="integrations_logos/go-metro.png" alt="Go" >}}
   {{< image-card href="/data_streams/ruby" src="integrations_logos/ruby.png" alt="Ruby" >}}
+  {{< image-card href="/data_streams/php" src="integrations_logos/php.png" alt="PHP" >}}
 {{< /card-grid >}}
 
 
@@ -182,3 +186,4 @@ In the Pathways tab, the message **latency values may be approximate for these p
 [13]: /data_streams/java#manual-instrumentation
 [14]: /data_streams/manual_instrumentation/
 [15]: /help/
+[16]: /opentelemetry/instrument/ddot_sdks/
