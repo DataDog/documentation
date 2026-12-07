@@ -96,7 +96,7 @@ Click **Export** > **Open in DDSQL Editor**, then download the results from the 
 
 ### Audit Agent versions
 
-To audit which Agent versions are running across your hosts, call the [search hosts API endpoint][7] with `include_hosts_metadata=true`. Each host's Agent version is returned in `meta.agent_version`.
+To audit which Agent versions are running across your hosts, call the [search hosts API endpoint][7] with `include_hosts_metadata=true`. The response includes each host's Agent version in `meta.agent_version`.
 
 ### List hosts without an Agent
 
