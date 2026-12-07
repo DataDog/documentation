@@ -76,7 +76,7 @@ Usage tracking and product access are managed in [**Plan & Usage > AI Credits**]
 
 To cap AI Credit consumption at the organization, role, per-user, or service account level, see [AI Credit Limits][8].
 
-In Bits Chat, Turbo mode responses consume more AI Credits than Standard mode responses. They count toward the same AI Credit limits as other Bits Chat usage. See the [Turbo mode][14] section of the Bits Chat page.
+In Bits Chat, a {{< ui >}}Turbo{{< /ui >}} mode response can consume up to about twice as many AI Credits as a {{< ui >}}Standard{{< /ui >}} mode response. Turbo usage counts toward the same AI Credit limits as other Bits Chat usage. See the [Turbo mode][14] section of the Bits Chat page.
 
 ### Disable specific products
 
