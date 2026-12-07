@@ -5915,6 +5915,11 @@ menu:
       identifier: quality_monitoring_monitors
       parent: quality_monitoring
       weight: 350000
+    - name: Table Profiling
+      url: data_observability/quality_monitoring/table_profiling
+      identifier: quality_monitoring_table_profiling
+      parent: quality_monitoring
+      weight: 375000
     - name: Guides
       url: data_observability/quality_monitoring/guides
       identifier: quality_monitoring_guides
