@@ -28,7 +28,7 @@ Agent Console is available to all Datadog customers in Preview.
 
 To set up [Agent Console][1], connect the AI tools you want to monitor, optionally connect productivity tools, and map user identities across tools. The {{< ui >}}Setup{{< /ui >}} page in Agent Console {{< ui >}}Settings{{< /ui >}} tracks your progress through each step.
 
-{{< img src="/ai_agents_console/setup_agent_console.png" alt="Agent Console Settings Setup page with a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools" style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console.png" alt="The Agent Console Settings Setup page shows a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools." style="width:100%;" >}}
 
 ## Permissions
 
@@ -190,13 +190,13 @@ If the tool you want to monitor isn't listed, click {{< ui >}}Request an Integra
 
 ## Connect productivity tools
 
-Optionally, connect productivity tools to track pull requests, merge requests, time to merge, cost per pull request, and resolved issues alongside AI spend.
+Optionally, connect productivity tools to track pull or merge requests, time to merge, cost per pull or merge request, and resolved issues alongside AI spend.
 
 - **GitHub**: Set up the [GitHub][10] integration to collect pull request data.
 - **GitLab**: Set up the [GitLab Source Code][13] integration to collect merge request data from GitLab.com groups or self-managed GitLab instances.
 - **Jira**: Set up the [Jira][11] integration to collect issue data.
 
-{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="Agent Console Settings Setup page showing the Connect productivity tools step with buttons to configure GitHub, Jira, and GitLab" style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="The Agent Console Settings Setup page shows the Connect productivity tools step, with buttons to configure GitHub, Jira, and GitLab." style="width:100%;" >}}
 
 ## Map identities
 

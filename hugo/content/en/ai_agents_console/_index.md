@@ -63,7 +63,7 @@ The {{< ui >}}Tracked AI cost{{< /ui >}} chart shows how spend is distributed ac
 
 ### Productivity
 
-The {{< ui >}}Productivity{{< /ui >}} section plots AI cost against merged pull requests, merged merge requests, time to merge, cost per observed pull request, and resolved Jira issues. GitHub and GitLab appear as separate cards so each provider's metrics stay distinct. These metrics come from your connected [productivity tools][9], such as GitHub, GitLab, and Jira.
+The {{< ui >}}Productivity{{< /ui >}} section plots AI cost against merges, time to merge, cost per pull or merge request, and resolved Jira issues. GitHub and GitLab show separate cards for merged pull requests, merged merge requests, and time to merge. Cost per pull or merge request combines all connected providers. These metrics come from your connected [productivity tools][9], such as GitHub, GitLab, and Jira.
 
 {{< img src="/ai_agents_console/agent_console_productivity_overview.png" alt="Productivity section showing merged PRs, time to merge, cost per observed PR, and Jira issues resolved, each plotted against cost" style="width:100%;" >}}
 
