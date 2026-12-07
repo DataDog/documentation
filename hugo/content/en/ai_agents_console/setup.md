@@ -153,7 +153,7 @@ The Microsoft Copilot integration collects daily Microsoft 365 Copilot adoption 
 
 [Trajectory][8] is an open source tool that captures sessions from more than 30 coding and desktop agents, such as Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf, and Zed, and sends them to Datadog. For the full list and version requirements, see [Supported Clients][9].
 
-Trajectory session data powers the {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views in Agent Console.
+Trajectory session data powers the {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views. It also feeds into {{< ui >}}Tasks{{< /ui >}} alongside other [session intelligence](#set-up-session-intelligence) sources.
 
 {{< tabs >}}
 {{% tab "Individual developers" %}}
@@ -187,6 +187,24 @@ To deploy Trajectory to developer computers with an MDM or UEM product such as J
 ### Request an integration
 
 If the tool you want to monitor isn't listed, click {{< ui >}}Request an Integration{{< /ui >}} on the {{< ui >}}Set up your AI tools{{< /ui >}} page.
+
+## Set up session intelligence
+
+Session intelligence classifies conversation and turn-level records into task types and sub-task types in the {{< ui >}}Tasks{{< /ui >}} view. Connect one or more of the following sources to enable task classification for your organization:
+
+| Source | Covered products | Setup |
+|--------|------------------|-------|
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | Connect the OpenAI compliance integration and enable the Codex turns stream on the [OpenAI Codex][5] integration. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | Connect the Anthropic compliance data integration. |
+| AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][13]. |
+| Claude Code (OTel) | Claude Code | Configure [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry). |
+| Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi, and other supported agents | Install [Trajectory](#other-coding-and-desktop-agents-with-trajectory). |
+
+To check the status of your connected session detail and gateway sources, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} in Agent Console.
+
+{{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="Agent Console Settings Data Sources page showing Gateways (AI Gateway) and Session detail with ChatGPT Enterprise, Claude Enterprise, and Trajectory expanded" style="width:100%;" >}}
+
+When multiple sources report turns for the same coding agent, Agent Console prioritizes compliance exports, Codex turns, and AI Gateway. Trajectory serves as a fallback for users not covered by another source.
 
 ## Connect productivity tools
 
@@ -237,3 +255,4 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [10]: /integrations/github/
 [11]: /integrations/jira/
 [12]: /integrations/openai/?tab=apikey
+[13]: /ai_gateway/

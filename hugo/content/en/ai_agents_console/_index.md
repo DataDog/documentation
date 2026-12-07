@@ -89,7 +89,7 @@ The {{< ui >}}My Usage{{< /ui >}} tab shows your own AI usage. It includes your 
 
 {{< img src="/ai_agents_console/agent_console_my_usage.png" alt="My Usage tab showing a personal daily spend chart stacked by provider and a task breakdown chart" style="width:100%;" >}}
 
-Use the side navigation to switch between {{< ui >}}Overview{{< /ui >}}, {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Productivity{{< /ui >}}, {{< ui >}}Models{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}}. The Tasks, Skills, Tools, and Sessions views use session data from [Trajectory][6]. The Models view uses data from your connected integrations.
+Use the side navigation to switch between {{< ui >}}Overview{{< /ui >}}, {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Productivity{{< /ui >}}, {{< ui >}}Models{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}}. The Tasks view uses [session intelligence](#tasks) (task classification) across your connected session detail and gateway sources. The Skills, Tools, and Sessions views use session data from [Trajectory][6] (and Codex turns where connected). The Models view uses data from your connected integrations.
 
 My Usage and Usage share the same views. For a description of each view, see [Usage](#usage).
 
@@ -99,13 +99,25 @@ The {{< ui >}}Usage{{< /ui >}} tab provides the same views as My Usage, aggregat
 
 ### Tasks
 
-Agent Console classifies agent sessions captured with [Trajectory][6] into task categories, such as code implementation, engineering operations, and knowledge artifacts, and into more specific subcategories. The {{< ui >}}Tasks{{< /ui >}} view plots each category by its share of tasks and spend per active user, and lists the cost, cost per task, and number of tasks for each one.
+Agent Console uses Datadog session intelligence and Codex Insights to classify AI agent and chat turns into task types and sub-task types. Examples include Code Implementation (Bug Fixing, Backend Features, Refactoring), Engineering Operations, Code Validation, and Code Understanding.
 
-{{< img src="/ai_agents_console/agent_console_tasks.png" alt="Tasks view with a bubble chart of task categories by share of tasks and spend per active user, and a table of cost, cost per task, and task count" style="width:100%;" >}}
+Session intelligence classifies turns from any of the following connected sources:
 
-Select a task category to open a detail panel with its subcategories, cost per task, total task cost, number of tasks, and average turns.
+- **ChatGPT Enterprise**: OpenAI compliance API and Codex turns API (ChatGPT Chat, ChatGPT Work, and Codex).
+- **Claude Enterprise**: Anthropic compliance API (Claude Chat, Claude Cowork (Web), and Claude Design).
+- **AI Gateway**: Model traffic routed through [Datadog AI Gateway][14].
+- **Claude Code (OTel)**: Claude Code telemetry sent through OpenTelemetry.
+- **Trajectory**: Coding and desktop agent sessions captured on developer workstations (such as Claude Code, Codex, Cursor, OpenCode, and Pi). To avoid double-counting, Agent Console uses Trajectory as a fallback for users not covered by another source.
 
-{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="Task category detail panel for Engineering Operations showing tasks by subcategory, cost per task, total task cost, number of tasks, and average turns" style="width:100%;" >}}
+The {{< ui >}}Tasks{{< /ui >}} view plots each task type by user reach (% of active users) and spend per active user. The table lists the cost, cost per task, and number of tasks for each one. Switch between {{< ui >}}Task Type{{< /ui >}} and {{< ui >}}Sub-Task Type{{< /ui >}} to adjust the level of detail. Compliance API sources do not emit per-turn cost directly. For those sources, Agent Console distributes each user's daily billed product cost across their classified turns.
+
+{{< img src="/ai_agents_console/agent_console_tasks.png" alt="Tasks view showing a bubble chart of task types by user reach and spend per active user, with Task Type and Sub-Task Type toggles and a table of cost, cost per task, and task count" style="width:100%;" >}}
+
+Select a task type to open a detail panel with its subcategories, cost per task, total task cost, and number of tasks. When segmented session data is available, the detail panel also shows average turns and task outcomes.
+
+{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="Task category detail panel for Code Implementation showing tasks by subcategory, cost per task, total task cost, number of tasks, average turns, and task outcomes" style="width:100%;" >}}
+
+To configure data sources for task classification, see [Set up session intelligence][15].
 
 ### User and team productivity
 
@@ -148,3 +160,5 @@ Individual cards summarize activity for each Bits AI agent, including [Bits Inve
 [11]: /bits_ai/bits_code/
 [12]: /actions/agents/
 [13]: /integrations/openai/?tab=apikey
+[14]: /ai_gateway/
+[15]: /ai_agents_console/setup/#set-up-session-intelligence
