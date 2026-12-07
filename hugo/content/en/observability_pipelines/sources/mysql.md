@@ -169,7 +169,7 @@ After you select the MySQL source in the pipeline UI:
 
 - MySQL URI connection string identifier:
 	- References the URI that contains the necessary parameters, such as the database engine, host, port, and credentials, to connect to a database.
-	- The default identifier is `SOURCE_MYSQL_CONNECTION_STRING`.
+	- The default identifier is `SOURCE_DATABASE_CONNECTION_STRING`.
 
 {{% /tab %}}
 

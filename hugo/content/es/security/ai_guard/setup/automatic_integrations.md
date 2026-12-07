@@ -1,175 +1,104 @@
 ---
-further_reading:
-- link: /security/ai_guard/setup/manual_integrations/
-  tag: Documentación
-  text: Manual Integrations
-- link: /security/ai_guard/setup/sdk/
-  tag: Documentación
-  text: SDK
+description: Proteja con AI guard los Agents creados con marcos de trabajo de IA y
+  bibliotecas cliente compatibles, sin agregar llamadas de evaluación a su código.
 title: Automatic Integrations
 ---
-{{< site-region region="gov" >}}<div class="alert alert-danger">AI Guard no está disponible en el {{< region-param key="dd_site_name" >}} sitio.</div>
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI Guard no está disponible en el {{< region-param key="dd_site_name" >}} sitio.</div>
 {{< /site-region >}}
 
-AI guard puede evaluar automáticamente las llamadas a LLM realizadas a través de paquetes compatibles del ecosistema de IA, sin necesidad de realizar llamadas a la API de forma manual. Cuando su aplicación utiliza uno de los paquetes compatibles, el SDK de Datadog lo instrumenta para evaluar esas llamadas a través de AI guard automáticamente. No se requieren cambios en el código.
+Con las integraciones automáticas de AI guard, puede proteger los Agents creados con marcos de trabajo de IA y bibliotecas cliente compatibles sin agregar llamadas de evaluación de AI guard a su código. Si su Agent llama a un paquete compatible, puede habilitar AI guard mediante variables de entorno y la configuración del SDK de Datadog, en lugar de agregar llamadas de evaluación manualmente.
+
+Cuando la aplicación se inicia con el SDK de Datadog cargado, el SDK detecta los paquetes compatibles y los instrumenta. El SDK envía cada llamada instrumentada al modelo y a una herramienta a AI guard para su evaluación.
 
 ## Marcos de trabajo y bibliotecas compatibles {#supported-frameworks-and-libraries}
 
-{{< tabs >}}
-{{% tab "Python" %}}
-| Paquete                      | Versiones compatibles | Versión del SDK |
-|------------------------------|--------------------|-------------|
-| [LangChain](#python)         | >= 0.1.20          | >= 3.14.0   |
-| [OpenAI](#python)            | >= 1.102.0         | >= 4.10.0   |
-| [Anthropic](#python)         | >= 0.28.0          | >= 4.11.0   |
+Las integraciones automáticas funcionan solo con paquetes y versiones específicos. Verifique los paquetes del Agent para confirmar que se aplica una integración automática.
 
-{{% /tab %}}
-{{% tab "Node.js" %}}
-| Paquete                          | Versiones compatibles | Versión del SDK |
-|----------------------------------|--------------------|-------------|
-| [AI SDK](#nodejs)                | v6                 | >= 5.95.0   |
-| [OpenAI](#nodejs)                | >= 4.87.0          | >= 5.105.0  |
-| [Anthropic](#nodejs)             | >= 0.14.0          | >= 6.11.0   |
+| Lenguaje | Paquete | Versión del paquete | Versión del SDK de Datadog |
+| --- | --- | --- | --- |
+| Python | LangChain | 0.1.20 o posterior | `dd-trace-py` 4.13.0 o posterior |
+| Python | OpenAI | 1.102.0 o posterior | `dd-trace-py` 4.13.0 o posterior |
+| Python | Anthropic | 0.28.0 o posterior | `dd-trace-py` 4.13.0 o posterior |
+| Node.js | AI SDK | v6 o posterior | `dd-trace-js` 5.122.0 o posterior, o 6.11.0 o posterior |
+| Node.js | OpenAI | 4.87.0 o posterior | `dd-trace-js` 5.122.0 o posterior, o 6.11.0 o posterior |
+| Node.js | Anthropic | 0.14.0 o posterior | `dd-trace-js` 5.122.0 o posterior, o 6.11.0 o posterior |
+| Ruby | RubyLLM | 2.0.0 o posterior | `dd-trace-rb` 2.44.0 o posterior |
 
-{{% /tab %}}
-{{% tab "Ruby" %}}
-| Paquete                          | Versiones compatibles | Versión del SDK |
-|----------------------------------|--------------------|-------------|
-| [RubyLLM](#ruby)                 | >= 1.0.0           | >= 2.28.0   |
+Las integraciones automáticas no son compatibles con Java. Para los Agents de Java, utilice el [SDK][1]. Para Amazon Strands y LiteLLM Proxy, utilice [integraciones manuales][2].
 
-{{% /tab %}}
-{{< /tabs >}}
+En Python, si LangChain llama a un SDK de proveedor compatible como OpenAI, AI guard evalúa la llamada una vez, a través de la integración de LangChain.
 
-{{< partial name="security-platform/aiguard-sdk-setup.html" target="automatic" >}}
+### Operaciones evaluadas {#evaluated-operations}
 
-## Integrations {#integrations}
+Cada integración automática evalúa un conjunto específico de operaciones, así que revise las operaciones que invoca su Agent para confirmar que AI guard las cubre. Para evaluar otras llamadas, agregue llamadas al [SDK][1] en su código.
 
-### Python {#python}
+| Lenguaje | Paquete | Operaciones evaluadas |
+| --- | --- | --- |
+| Python | LangChain | LLM `invoke()` y `ainvoke()`, modelo de chat `invoke()` y `ainvoke()`, y las llamadas a herramientas que los Agents de LangChain deciden ejecutar. La evaluación de llamadas a herramientas cubre a los Agents de AgentExecutor y, con `dd-trace-py` 4.12.0 o posterior, a los Agents `create_agent` en LangChain 1.0 y posterior. |
+| Python | OpenAI | `client.chat.completions.create()`, `client.chat.completions.parse()`, `client.responses.create()` y `client.responses.parse()`. |
+| Python | Anthropic | `client.messages.create()` y `client.messages.stream()`. Con el paquete `anthropic` 0.37.0 o posterior, también `client.beta.messages.create()` y `client.beta.messages.stream()`. |
+| Node.js | AI SDK | Llamadas a modelos de `generateText`, `streamText`, `generateObject` y `streamObject`, incluyendo las llamadas a herramientas y los resultados de herramientas que contienen. |
+| Node.js | OpenAI | `client.chat.completions.create()`, `client.chat.completions.parse()` y `client.responses.create()`. |
+| Node.js | Anthropic | `client.messages.create()`. Con el paquete `@anthropic-ai/sdk` 0.33.0 o posterior, también `client.beta.messages.create()`. |
+| Ruby | RubyLLM | `RubyLLM::Chat#ask` y `RubyLLM::Chat#complete`, incluyendo las llamadas a herramientas que solicita el modelo. |
 
-{{< tabs >}}
-{{% tab "LangChain" %}}
-La integración de LangChain aplica automáticamente evaluaciones de AI Guard a las llamadas realizadas a través del [SDK de Python de LangChain][1].
+### Respuestas transmitidas {#streamed-responses}
 
-#### Operaciones rastreadas {#traced-operations}
+Una respuesta transmitida llega en partes mientras el modelo la genera, en lugar de toda a la vez. De forma predeterminada, AI guard no evalúa las respuestas de modelo transmitidas, por lo que si su Agent transmite respuestas, la salida del modelo llega al usuario sin una evaluación.
 
-AI Guard evalúa automáticamente las siguientes operaciones de LangChain:
+Para habilitar la evaluación de respuestas transmitidas, configure `DD_AI_GUARD_ANALYZE_STREAM_RESPONSES_ENABLED=true`. El SDK de Datadog luego almacena en búfer cada respuesta transmitida hasta que AI guard devuelve un resultado, y el almacenamiento en búfer retrasa el primer token.
 
-- LLMs:
-  - `llm.invoke()`, `llm.ainvoke()`
-- [Chat models][2]:
-  - `chat_model.invoke()`, `chat_model.ainvoke()`
-- [Tools][3]:
-  - `BaseTool.invoke()`, `BaseTool.ainvoke()`
+La evaluación de respuestas transmitidas es compatible con estos paquetes en las versiones especificadas del SDK de Datadog:
 
-[1]: https://docs.langchain.com/oss/python/langchain/overview
-[2]: https://docs.langchain.com/oss/python/langchain/models
-[3]: https://docs.langchain.com/oss/python/langchain/tools
-{{% /tab %}}
-{{% tab "OpenAI" %}}
-La integración de OpenAI aplica automáticamente evaluaciones de AI guard a las llamadas realizadas a través del [OpenAI Python SDK][1].
+| Lenguaje | Paquete | Versión del SDK de Datadog |
+| --- | --- | --- |
+| Python | OpenAI y Anthropic | `dd-trace-py` 4.12.0 o posterior |
+| Node.js | AI SDK | `dd-trace-js` 5.127.0 o posterior, o 6.16.0 o posterior |
+| Node.js | OpenAI | `dd-trace-js` 5.128.0 o posterior, o 6.17.0 o posterior |
+| Node.js | Anthropic | `dd-trace-js` 5.130.0 o posterior, o 6.19.0 o posterior |
 
-#### Operaciones rastreadas {#traced-operations-1}
+AI guard no evalúa las respuestas transmitidas de LangChain o RubyLLM.
 
-AI guard evalúa automáticamente las siguientes operaciones de OpenAI:
+## Habilitar integraciones automáticas {#enable-automatic-integrations}
 
-- [Chat completions][2]:
-  - `client.chat.completions.create()`
-  - `client.chat.completions.parse()`
-- [Responses API][3]:
-  - `client.responses.create()`
-  - `client.responses.parse()`
+Habilite las integraciones automáticas para que el SDK de Datadog envíe cada llamada a modelo y llamada a herramienta admitida desde el Agent a AI guard para su evaluación.
 
-[1]: https://github.com/openai/openai-python
-[2]: https://platform.openai.com/docs/api-reference/chat
-[3]: https://platform.openai.com/docs/api-reference/responses
-{{% /tab %}}
-{{% tab "Anthropic" %}}
-La integración con Anthropic aplica automáticamente evaluaciones de AI guard a las llamadas realizadas a través del [Anthropic Python SDK][1].
+**Antes de comenzar**: [Consulte los requisitos previos][3], [cree claves de API y de aplicación][4] e instale una [versión del SDK de Datadog compatible](#supported-frameworks-and-libraries) en la aplicación.
 
-#### Operaciones rastreadas {#traced-operations-2}
+1. Configure estas variables de entorno en el entorno de la aplicación:
 
-AI guard evalúa automáticamente las siguientes operaciones de Anthropic:
+   | Variable | Valor |
+   | --- | --- |
+   | `DD_AI_GUARD_ENABLED` | `true`. Sin este valor, AI guard no evalúa nada. |
+   | `DD_API_KEY` | Su clave de API de Datadog. |
+   | `DD_APP_KEY` | Una clave de aplicación con el contexto `ai_guard_evaluate`. |
+   | `DD_SERVICE` | El nombre del servicio que el Agent envía a APM. |
+   | `DD_ENV` | El nombre del entorno. |
 
-- [Messages][2]:
-  - `client.messages.create()`
-  - `client.messages.stream()`
+   <div class="alert alert-tip">En Python, para desactivar AI guard para una integración sin desactivarlo para las demás, establezca las variables correspondientes en <code>false</code>: <code>DD_AI_GUARD_OPENAI_ENABLED</code>, <code>DD_AI_GUARD_ANTHROPIC_ENABLED</code>, o <code>DD_AI_GUARD_LANGCHAIN_ENABLED</code>.</div>
 
-Para el paquete `anthropic` >= 0.37.0, AI guard también evalúa las siguientes operaciones de mensajes beta:
+1. Inicie la aplicación con el SDK de Datadog cargado:
 
-- Beta messages:
-  - `client.beta.messages.create()`
-  - `client.beta.messages.stream()`
+   - **Python**: Ejecute la aplicación con `ddtrace-run`, o añada `import ddtrace.auto` como la primera importación en la aplicación.
+   - **Node.js**: Inicie la aplicación con `node --require dd-trace/init`, o llame a `require('dd-trace').init()` antes de que se cargue cualquier otro módulo.
+   - **Ruby**: Habilite la integración RubyLLM en su configuración de Datadog. RubyLLM no se instrumenta automáticamente, por lo que `require 'datadog/auto_instrument'` por sí solo no habilita la integración RubyLLM. Añada este bloque a su configuración de Datadog:
 
-[1]: https://github.com/anthropics/anthropic-sdk-python
-[2]: https://docs.anthropic.com/en/api/messages
-{{% /tab %}}
-{{< /tabs >}}
+     ```ruby
+     Datadog.configure do |config|
+       config.ai_guard.instrument :ruby_llm
+     end
+     ```
 
-### Node.js {#nodejs}
+   Para otras opciones de carga, consulte [la configuración de rastreo para su lenguaje][5].
 
-{{< tabs >}}
-{{% tab "AI SDK" %}}
-La integración con [AI SDK][1] aplica automáticamente evaluaciones de AI guard a la generación de texto y objetos, embeddings y llamadas a herramientas.
+**¿Qué sigue?** [Cree un filtro de retención para los spans de AI guard][6], opcionalmente [limite el acceso a los spans de AI guard][7] y luego [verifique la configuración][8].
 
-#### Operaciones rastreadas {#traced-operations-3}
-
-- [Generación de texto][2]:
-  - `generateText`
-  - `streamText`
-- [Generación de objetos][3]:
-  - `generateObject`
-  - `streamObject`
-- [Tool calling][4]:
-  - `tool.execute`
-
-[1]: https://ai-sdk.dev/docs/introduction
-[2]: https://ai-sdk.dev/docs/ai-sdk-core/generating-text
-[3]: https://ai-sdk.dev/docs/ai-sdk-core/generating-structured-data
-[4]: https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling
-{{% /tab %}}
-{{% tab "OpenAI" %}}
-La integración con OpenAI aplica automáticamente evaluaciones de AI guard a las llamadas realizadas a través del [OpenAI Node.js SDK][1].
-
-#### Operaciones rastreadas {#traced-operations-4}
-
-AI guard evalúa automáticamente las siguientes operaciones de OpenAI:
-
-- [Chat completions][2]:
-  - `client.chat.completions.create()`
-  - `client.chat.completions.parse()`
-- [Responses API][3]:
-  - `client.responses.create()`
-
-**Nota:** Las solicitudes de streaming (`stream: true`) no son evaluadas por AI guard.
-
-[1]: https://github.com/openai/openai-node
-[2]: https://platform.openai.com/docs/api-reference/chat
-[3]: https://platform.openai.com/docs/api-reference/responses
-{{% /tab %}}
-{{< /tabs >}}
-
-### Ruby {#ruby}
-
-{{< tabs >}}
-{{% tab "RubyLLM" %}}
-La integración de [RubyLLM][1] aplica automáticamente evaluaciones de AI guard a los mensajes de chat y a las llamadas a herramientas.
-
-#### Operaciones rastreadas {#traced-operations-5}
-
-AI guard evalúa automáticamente las siguientes operaciones de RubyLLM:
-
-- [Chat][2]:
-  - `RubyLLM::Chat#ask`
-  - `RubyLLM::Chat#complete`
-- [Llamada a herramientas][3]:
-  - `RubyLLM::Chat#handle_tool_calls`
-
-[1]: https://rubyllm.com/
-[2]: https://rubyllm.com/chat/
-[3]: https://rubyllm.com/tools/
-{{% /tab %}}
-{{< /tabs >}}
-
-## Lecturas adicionales {#further-reading}
-
-{{< partial name="whats-next/whats-next.html" >}}
+[1]: /es/security/ai_guard/setup/sdk/
+[2]: /es/security/ai_guard/setup/manual_integrations/
+[3]: /es/security/ai_guard/setup/#prerequisites
+[4]: /es/security/ai_guard/setup/#create-keys
+[5]: /es/tracing/trace_collection/
+[6]: /es/security/ai_guard/setup/#retention-filter
+[7]: /es/security/ai_guard/setup/#limit-access
+[8]: /es/security/ai_guard/setup/#verify

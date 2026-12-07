@@ -10,6 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { buildMarkdocStr } from "@lib/plaintext/helpers";
 import { getAllowedRegions, appHost } from "@config/regions";
+import { i18n } from "@lib/i18n/i18n";
 import { siteSupportNode } from "../SiteSupportBanner";
 
 function render(regionKeys: string[]): string {
@@ -62,14 +63,10 @@ describe("siteSupportNode", () => {
     }
   });
 
-  it("falls back to English for a locale with no translation yet", () => {
-    // `site_support_banner_plaintext` is Astro-invented and has no Hugo
-    // original, so only `en` is populated. `i18n` falls back to English rather
-    // than emitting the raw key, which is the required behavior until
-    // authoritative translations land.
+  it("uses the locale's translation string", () => {
     const node = siteSupportNode(["gov"], "fr");
     const french = buildMarkdocStr([node!]);
-    expect(french).toBe(render(["gov"]));
+    expect(french).toContain(i18n("site_support_banner_plaintext", "fr"));
     expect(french).not.toContain("site_support_banner_plaintext");
   });
 

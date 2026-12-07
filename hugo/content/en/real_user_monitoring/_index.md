@@ -189,7 +189,7 @@ If you use a [proxy][20] or have a [Content Security Policy (CSP)][21], ensure t
 
 ## Explore Datadog RUM
 
-Access RUM by navigating to [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Performance Summary{{< /ui >}}][1].
+Access RUM by navigating to [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Summary{{< /ui >}}][1].
 
 Select an application from the top navigation, or follow the setup instructions for [browser][15] or [mobile][16] to add your first application.
 
@@ -197,13 +197,13 @@ Select an application from the top navigation, or follow the setup instructions 
 
 **Tip**: To open RUM from Datadog's global search, press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> and search for `real user monitoring`.
 
-## Performance monitoring summary
+## RUM summary
 
-| Browser Performance Summary | Mobile Performance Summary |
+| Browser summary | Mobile summary |
 |---------|---------|
-| {{< img src="real_user_monitoring/performance-summary-browser.png" alt="RUM Performance Monitoring summary page for a browser application" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="RUM Performance Monitoring summary page for a mobile application" >}} | 
+| {{< img src="real_user_monitoring/performance-summary-browser.png" alt="RUM Summary page for a browser application" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="RUM Summary page for a mobile application" >}} | 
 
-The [RUM Performance Monitoring summary][1] page provides relevant and actionable insights for both web and mobile applications. You have a tailored experience for each platform that helps you:
+The [RUM Summary][1] page provides relevant and actionable insights for both web and mobile applications. You have a tailored experience for each platform that helps you:
 
 - **Focus on key datapoints** by platform, such as the UI latency for web or mobile crashes
 - **Monitor application health** through familiar KPIs, such as Core Web Vitals for web apps or hang rate for iOS, to assess app reliability

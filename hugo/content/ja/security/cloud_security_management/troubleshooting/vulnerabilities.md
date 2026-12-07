@@ -2,10 +2,10 @@
 aliases:
 - /ja/security/vulnerabilities/troubleshooting/
 further_reading:
-- link: /infrastructure/containers/container_images/#enable-sbom-collection
+- link: /containers/monitoring/container_images/#enable-sbom-collection
   tag: ドキュメント
   text: Cloud Security Vulnerabilities における SBOM 収集の有効化
-- link: /security/cloud_security_management/setup/csm_enterprise/?tab=aws#hosts
+- link: /security/cloud_security_management/setup/agent/
   tag: ドキュメント
   text: ホストの脆弱性の設定
 - link: https://www.datadoghq.com/blog/datadog-container-image-view/
@@ -21,18 +21,24 @@ Cloud Security Vulnerabilities で問題が発生した場合は、次のトラ�
 
 ### ディスク容量の要件 {#disk-space-requirements}
 
-空きディスク容量が、最も大きいコンテナイメージのサイズと等しいことを確認します。この容量は、Datadog Agent がコンテナイメージの脆弱性をスキャンするために必要です (1 GB はデフォルト)。
+コンテナイメージをスキャンする前に、Datadog Agent はディスクに `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` で設定された最小空き容量以上の容量があることを確認します。デフォルト値は、Agent 7.82 以降では 10 MB、それより前のバージョンでは 1 GB です。Agent が Docker やデフォルトモードの containerd などを使用してイメージをディスクにエクスポートしてスキャンする場合、ディスクにはイメージサイズの 120% 以上の空き容量も必要です。
 
 発生するエラーは次のとおりです。
 
 ```sh
-Error: failed to check current disk usage: not enough disk space to safely collect sbom, 192108482560 available, 1073741824000 required
+Error: failed to check current disk usage: not enough disk space to safely collect sbom, 5242880 available, 10485760 required
+```
+
+イメージのエクスポートの場合は、次のエラーが示されます。
+
+```sh
+not enough disk space to export the image, 524288000 available, 1258291200 required
 ```
 
 回避策:
 
-- 利用可能なディスク容量を少なくとも 1 GB に増やします。イメージが 1 GB を超える場合は、それに応じてディスク容量を増やします。
-- すべてのイメージが 1 GB 未満の場合は、環境変数 `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` (デフォルト値は 1 GB) を使用して、Agent が要求するデフォルトのディスク容量を減らすことができます。
+- 利用可能なディスク容量を `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` の値以上まで増やします。イメージのエクスポートの場合は、最も大きいコンテナイメージのサイズの 120% 以上まで増やします。
+- ディスクの空き容量が最小値未満でも、イメージの処理には十分な場合は、`DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` 環境変数を使用して最小値を小さくしてください。
 
 ### 非圧縮コンテナイメージレイヤー {#uncompressed-container-image-layers}
 
@@ -45,9 +51,9 @@ ERROR | (pkg/workloadmeta/collectors/internal/containerd/image_sbom_trivy.go:80 
 ```
 
 この問題の回避策は、次の構成オプションを設定することです。
-- containerd の場合：containerd の構成ファイルで `discard_unpacked_layers=false` を設定します。
-- Helm の場合：`values.yaml` ファイルで `datadog.sbom.containerImage.uncompressedLayersSupport: true` を設定します。
-- Datadog Operator の場合：DatadogAgent CRD で `features.sbom.containerImage.uncompressedLayersSupport` を `true` に設定します。
+- containerd の場合: containerd の構成ファイルで `discard_unpacked_layers=false` を設定します。
+- Helm の場合: `values.yaml` ファイルで `datadog.sbom.containerImage.uncompressedLayersSupport: true` を設定します。
+- Datadog Operator の場合: DatadogAgent CRD で `features.sbom.containerImage.uncompressedLayersSupport` を `true` に設定します。
 
 ### GKE イメージストリーミング {#gke-image-streaming}
 
@@ -69,28 +75,26 @@ Agent の `datadog-values.yaml` ファイルで、次の構成設定を `false` 
 # datadog-values.yaml file
 datadog:
   sbom:
+    # Disables Cloud Security Vulnerabilities for container images
     containerImage:
       enabled: false
 
       # Uncomment the following line if you are using Google Kubernetes Engine (GKE) or Amazon Elastic Kubernetes (EKS)
       # uncompressedLayersSupport: true
 
-    # Enables Host Vulnerability Management
+    # Disables Cloud Security Vulnerabilities for hosts
     host:
       enabled: false
 
-    # Enables Container Vulnerability Management
-    # Image collection is enabled by default with Datadog Helm version `>= 3.46.0`
-      containerImageCollection:
-        enabled: false
+  # Disables container image collection
+  # Datadog Helm chart 3.46.0 and later enables image collection by default
+  containerImageCollection:
+    enabled: false
 ```
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/help/
-[2]: /ja/security/cloud_security_management/setup/csm_enterprise?tab=aws#configure-the-agent-for-vulnerabilities
-[3]: https://app.datadoghq.com/security/configuration/csm/setup
-[4]: https://app.datadoghq.com/metric/catalog
 [5]: https://cloud.google.com/kubernetes-engine/docs/how-to/image-streaming#disable

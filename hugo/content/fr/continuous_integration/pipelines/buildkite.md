@@ -24,6 +24,8 @@ Configurez CI Visibility pour Buildkite afin d'optimiser l'utilisation de vos re
 | Pipeline Visibility | Plateforme | Définition |
 |---|---|---|
 | [Nouvelles tentatives partielles][9] | Pipelines partiellement relancés | Visualisez les exécutions de pipeline partiellement relancées. |
+| [Logs Analysis][22] | Logs Analysis | Utilise des modèles LLM pour analyser la cause racine des échecs de jobs CI à partir des logs pertinents. |
+| Corrélation des logs | Corrélation des logs | Corrélez les spans de pipeline et de job aux logs. Nécessite [Logs Storage][20]. |
 | Corrélation des métriques d'infrastructure | Corrélation des métriques d'infrastructure | Corrélez les jobs aux [métriques de host d'infrastructure][6] pour les agents Buildkite. |
 | [Étapes manuelles][12] | Étapes manuelles | Visualisez les pipelines déclenchés manuellement. |
 | [Temps d'attente en file][13] | Temps d'attente en file | Visualisez la durée pendant laquelle les jobs de pipeline restent dans la file d'attente avant d'être traités. |
@@ -31,7 +33,6 @@ Configurez CI Visibility pour Buildkite afin d'optimiser l'utilisation de vos re
 | [Spans personnalisés][14] | Spans personnalisés | Configurez des spans personnalisés pour vos pipelines. |
 | [Filtrer les jobs CI sur le chemin critique][17] | Filtrer les jobs CI sur le chemin critique | Filtrez par jobs sur le chemin critique. |
 | [Execution time][18] | Temps d'exécution  | Affichez la durée pendant laquelle les pipelines exécutent des jobs. |
-| Corrélation des logs | Corrélation des logs | Corrélez les spans de pipeline et de job aux logs et activez la [collecte des logs de job][20]. |
 
 
 ### Terminologie {#terminology}
@@ -42,6 +43,7 @@ Ce tableau présente la correspondance des concepts entre Datadog CI Visibility 
 |----------------------------|---------------------------------|
 | Pipeline | Build (exécution d'un pipeline) |
 | Job | Job (exécution d'une étape) |
+| Étape                       | Groupe de logs dans un job (nécessite les logs de job) |
 
 ## Configurer l'intégration Datadog {#configure-the-datadog-integration}
 
@@ -56,11 +58,23 @@ Pour configurer l'intégration Datadog pour [Buildkite][1] :
    * {{< ui >}}Branch filtering{{< /ui >}} : Laissez vide pour tracer toutes les branches ou sélectionnez le sous-ensemble de branches que vous souhaitez tracer.
 3. Cliquez sur {{< ui >}}Add Datadog Pipeline Visibility Notification{{< /ui >}} pour enregistrer l'intégration.
 
-### Collecter les logs des jobs {#collect-job-logs}
+### Gérer les logs de job {#manage-job-logs}
 
-Exportez les logs de job de l'Agent Buildkite en tant que logs OpenTelemetry vers l'[endpoint des logs OTLP Datadog][23]. Pour activer l'exportation, suivez la [documentation d'exportation des logs de job OpenTelemetry][22] de Buildkite.
+#### Logs Analysis {#logs-analysis}
 
-Datadog facture les logs séparément de CI Visibility. Configurez la rétention des logs, les filtres d'exclusion et les index dans [Log Management][21]. Pour limiter ces règles aux logs Buildkite, filtrez sur les tags `datadog.product:cipipeline` et `source:buildkite`.
+Logs Analysis utilise des modèles LLM pour classer les échecs de job par cause racine en fonction des logs pertinents provenant de Buildkite.
+
+Pour une explication complète, consultez le guide sur [l'utilisation de Logs Analysis][22].
+
+La Logs Analysis est activée par défaut dans Datadog. Pour recevoir les logs de job Buildkite pour analyse, exportez les logs de job depuis le Buildkite Agent en tant que logs OpenTelemetry vers l'[endpoint des logs OTLP Datadog][25]. Pour activer l'exportation, suivez la [documentation d'exportation des logs de job OpenTelemetry][24] de Buildkite.
+
+Pour gérer les paramètres de la Logs Analysis, accédez aux [paramètres du dépôt CI/CD][23] et configurez la Logs Analysis au niveau de l'organisation Datadog ou pour les dépôts souhaités.
+
+#### Logs Storage {#logs-storage}
+
+Après avoir exporté les logs de job depuis le Buildkite Agent comme décrit ci-dessus, accédez à [CI/CD Repository settings][23] et activez Logs Storage au niveau de l'organisation Datadog ou pour les dépôts souhaités.
+
+Logs Storage est facturé séparément de CI Visibility. Configurez la rétention des logs, les filtres d'exclusion et les index dans [Log Management][21]. Pour limiter ces règles aux logs Buildkite, filtrez sur les tags `datadog.product:cipipeline` et `source:buildkite`.
 
 {{% collapse-content title="Intégration Datadog Buildkite (héritée)" level="h4" expanded=false id="legacy-buildkite-integration-job-log-collection" %}}
 
@@ -71,6 +85,15 @@ Pour obtenir des instructions d'installation et de configuration, consultez la [
 <div class="alert alert-warning">Cette intégration récupère les logs de job via l'API Buildkite. La collecte de logs peut consommer une part importante de votre limite de débit de l'API Buildkite.</div>
 
 {{% /collapse-content %}}
+
+### Collecter les étapes de job {#collect-job-steps}
+
+Datadog crée des étapes pour chaque job Buildkite à partir des [groupes de logs][26] du job. Chaque groupe de logs devient une étape sous son job, avec le nom et la durée du groupe.
+
+Les étapes nécessitent des logs de job. Pour collecter les étapes :
+
+1. Envoyez vos logs de job Buildkite à Datadog, comme décrit dans [Gérer les logs de job](#manage-job-logs).
+2. Dans [CI/CD Repository settings][23], activez Logs Analysis, Logs Storage ou les deux.
 
 ## Configuration avancée {#advanced-configuration}
 
@@ -116,7 +139,7 @@ steps:
     label: Go build
 ```
 
-Les tags indiqués sous le span de pipeline sont alors appliqués au pipeline obtenu :
+Les tags indiqués sous le span de pipeline sont alors appliqués au pipeline obtenu :
 
 - `binary_size: 502` (la sortie dépend de la taille du fichier)
 
@@ -145,7 +168,7 @@ Vous pouvez également appliquer ces filtres en utilisant le panneau des facette
 
 ## Visualisez les données de pipeline dans Datadog {#visualize-pipeline-data-in-datadog}
 
-Les pages [**Liste des pipelines CI**][3] et [**Exécutions**][4] sont alimentées en données une fois les pipelines terminés.
+Les pages [**CI Pipeline List**][3] et [**Exécutions**][4] sont alimentées en données une fois les pipelines terminés.
 
 La page {{< ui >}}CI Pipeline List{{< /ui >}} affiche uniquement les données de la branche par défaut de chaque dépôt. Pour plus d'informations, consultez [Rechercher et gérer les pipelines CI][16].
 
@@ -172,7 +195,10 @@ La page {{< ui >}}CI Pipeline List{{< /ui >}} affiche uniquement les données de
 [17]: /fr/continuous_integration/guides/identify_highest_impact_jobs_with_critical_path/
 [18]: /fr/glossary/#pipeline-execution-time
 [19]: /fr/integrations/buildkite/
-[20]: /fr/continuous_integration/pipelines/buildkite/#collect-job-logs
+[20]: /fr/continuous_integration/pipelines/buildkite/#logs-storage
 [21]: /fr/logs/
-[22]: https://buildkite.com/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs
-[23]: /fr/opentelemetry/setup/otlp_ingest/logs/
+[22]: /fr/continuous_integration/guides/use_ci_jobs_failure_analysis/
+[23]: https://app.datadoghq.com/ci/settings/ci-cd/repositories
+[24]: https://buildkite.com/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs
+[25]: /fr/opentelemetry/setup/otlp_ingest/logs/
+[26]: https://buildkite.com/docs/pipelines/configure/managing-log-output
