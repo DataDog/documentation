@@ -153,7 +153,7 @@ The Microsoft Copilot integration collects daily Microsoft 365 Copilot adoption 
 
 [Trajectory][8] is an open source tool that captures sessions from more than 30 coding and desktop agents, such as Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf, and Zed, and sends them to Datadog. For the full list and version requirements, see [Supported Clients][9].
 
-Trajectory session data powers the {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views. It also feeds into {{< ui >}}Tasks{{< /ui >}} alongside the other sources listed in the [Set up session intelligence](#set-up-session-intelligence) section.
+Trajectory session data powers the {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views, alongside Codex turns when enabled. It also feeds into {{< ui >}}Tasks{{< /ui >}} alongside the other sources listed in the [Set up session intelligence](#set-up-session-intelligence) section.
 
 {{< tabs >}}
 {{% tab "Individual developers" %}}
