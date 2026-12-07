@@ -100,7 +100,7 @@ To audit which Agent versions are running across your hosts, call the [search ho
 
 ### List hosts without an Agent
 
-You can also use the hosts API to list Amazon EC2 (excluding RDS) instances that don't have an Agent installed. These instances appear in the Host List when you set up your AWS account in the Datadog AWS integration. The following Python 3 script lists them:
+You can also use the search hosts API endpoint to list Amazon EC2 (excluding RDS) instances that don't have an Agent installed. These instances appear in the Host List when you set up your AWS account in the Datadog AWS integration. The following Python 3 script lists them:
 
 ```python
 # 3p
