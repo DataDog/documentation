@@ -115,7 +115,7 @@ The {{< ui >}}Tasks{{< /ui >}} view plots each task type by user reach (% of act
 
 Select a task type to open a detail panel with its subcategories, cost per task, total task cost, and number of tasks. When segmented session data is available, the detail panel also shows average turns and task outcomes.
 
-{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="Task category detail panel for Code Implementation showing tasks by subcategory, cost per task, total task cost, number of tasks, average turns, and task outcomes" style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="Task category detail panel for Code Implementation showing tasks by subcategory, cost per task, total task cost, number of tasks, and average turns" style="width:100%;" >}}
 
 To configure data sources for task classification, see [Set up session intelligence][15].
 
