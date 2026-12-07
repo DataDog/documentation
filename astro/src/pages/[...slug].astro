@@ -17,6 +17,7 @@ import SiteSupportBanner from "@components/SiteSupportBanner/SiteSupportBanner.a
 import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
 import CdocsBareUrlRedirect from "@components/CdocsBareUrlRedirect/CdocsBareUrlRedirect.astro";
 import CopyPageButtonIsland from "@components/CopyPageButton/CopyPageButtonIsland.astro";
+import FurtherReading from "@components/WhatsNext/FurtherReading.astro";
 import { resolvePageFilterValues } from "@lib/cdocs/filters";
 import { findParamRedirect } from "@lib/cdocs/paramRedirect";
 import { buildCanonicalPath } from "@lib/cdocs/canonicalUrl";
@@ -155,6 +156,7 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
       }
       <div class="cdoc__content prose" transition:name="cdoc-content">
         <Content {...valsByTraitId} />
+        <FurtherReading items={entry.data.further_reading} />
       </div>
     </main>
     <nav class="cdoc-rightnav">

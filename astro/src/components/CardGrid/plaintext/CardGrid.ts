@@ -77,7 +77,7 @@ function displayText({ title, subtitle, href }: PlaintextCard): string {
  * The leading slash is stripped before resolving: `new URL("/a/", base)` is
  * root-relative and would drop the branch segment from the base's path.
  */
-function resolveHref(href: string, site?: string | URL): string {
+export function resolveHref(href: string, site?: string | URL): string {
   const twin = rewriteInternalDocLink(href);
   if (!site || isExternalHref(twin)) {
     return twin;
