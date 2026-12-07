@@ -84,8 +84,6 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
   - What creating a grouping sets up: default SLO, notification recipients, and ownership.
   - How often recommendations refresh.
   - Whether the Health Overview "Review Test Suites" button opens this same flow.
-  - Whether the site restriction covers only US1-FED or both government sites.
-  - Screenshots for each entry point. The announcement screenshots show employee names and staging data, so they need new captures or cropping.
 -->
 
 {{% site-region region="gov,gov2" %}}
