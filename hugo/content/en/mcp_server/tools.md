@@ -3121,7 +3121,7 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 
 ## Remote Actions
 
-Tools for running read-only diagnostics on hosts instrumented with the Datadog Agent. Commands reach the host through the Private Action Runner (PAR) using a [restricted shell interpreter][63]. All commands run as safe Go builtins with no write access, no external binary execution, and no network egress. The allowed command list is controlled per Agent version from the Datadog backend.
+Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR). Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress; remediation commands can change the state of the host. Agent status, configuration, diagnostics, and flares run through the Agent's co-located PAR, and Kubernetes resource and event reads go through the Datadog Cluster Agent. The allowed command list is controlled per Agent version from the Datadog backend.
 
 ### `datadog_remote_action_restricted_shell_run_command`
 *Toolset: **remote-actions***\
@@ -3131,6 +3131,60 @@ Runs a read-only shell command on a specified host. Supported commands include: 
 - Show me the last 100 lines of the Datadog Agent log on host `prod-web-01`.
 - Find all ERROR entries in `/var/log/app/` on host `db-replica-3` from the last hour.
 - Get the contents of `/etc/datadog-agent/datadog.yaml` on host `prod-worker-07`.
+
+### `datadog_remote_action_restricted_shell_run_remediation_command`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs a state-changing remediation command on a host through the Private Action Runner, for actions such as restarting a service, deleting a file, or applying a configuration change. Returns the command's exit code, standard output, and standard error. Unlike the read-only shell tool, this command can modify the host.
+
+- Restart the `datadog-agent` service on host `prod-web-01`.
+- Remove the stale file `/opt/datadog-agent/run/agent.pid` on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_status`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the status of the Datadog Agent on a host, through its co-located Private Action Runner. You can restrict the output to a single status section.
+
+- Show the Datadog Agent status on host `prod-web-01`.
+- Get the `collector` status section for the Agent on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_config`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the resolved configuration of the Datadog Agent on a host, through its co-located Private Action Runner. Returns the full configuration, or a single value when a key is provided.
+
+- Show the full Agent configuration on host `prod-worker-07`.
+- What is `log_level` set to for the Agent on host `prod-web-01`?
+
+### `datadog_remote_action_agent_get_diagnose`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs the Datadog Agent's read-only diagnose suites, such as connectivity and configuration checks, on a host through its co-located Private Action Runner.
+
+- Run the Agent diagnostics on host `prod-web-01`.
+- Diagnose Agent connectivity problems on host `db-replica-3`.
+
+### `datadog_remote_action_agent_generate_flare`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Asks the Datadog Agent on a host to build a flare archive, through its co-located Private Action Runner. The archive collects diagnostic data, such as logs and configuration, and is written to the host's filesystem; it is not uploaded to a support case. Because a flare can contain sensitive data, confirm before running.
+
+- Generate a flare for the Agent on host `prod-web-01`.
+
+### `datadog_remote_action_kube_get_resource_command`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources.
+
+- Get the `deployment` named `web` in the `prod` namespace.
+- Show the manifest for the `node` named `ip-10-0-1-5`.
+
+### `datadog_remote_action_kube_get_event_command`
+*Toolset: **remote-actions***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Use an empty namespace for cluster-wide events.
+
+- Get the Kubernetes event `web-5f8-evicted` in the `prod` namespace.
 
 ## RUM
 
