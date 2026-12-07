@@ -30,6 +30,8 @@ further_reading:
 
 Datadog RUM supports profiling for browser, Electron, iOS, and Android applications. Use profiling data to identify performance bottlenecks, optimize slow code paths, and improve rendering performance at both the system and code level.
 
+Datadog retains RUM profiling data for 14 days. For other data types, see [Data Retention Periods][34]. RUM profiling is available on all Datadog sites.
+
 <!-- Browser -->
 {% if equals($platform, "browser") %}
 {% img src="real_user_monitoring/browser/optimizing_performance/browser_profiling_tab_in_explorer.png"
@@ -45,7 +47,7 @@ To get started, enable browser profiling in your RUM SDK configuration. After en
 ### Step 1 - Set up RUM
 
 {% alert %}
-Browser SDK version 6.12 or later is required.
+Browser SDK version 7.17 or later is *recommended* (version 6.12 or later is required).
 {% /alert %}
 
 To start collecting data, set up [RUM Browser Monitoring][2].
@@ -137,6 +139,28 @@ To protect cross-origin script privacy, _both_ sides must agree to share informa
 A script is eligible for attribution in the JS Self-Profiling API only when both of these conditions are met.
 
 {% /collapse-content %}
+
+### Step 3 - Upload your source maps
+
+Profiles collected from production code contain minified function names, file paths, and line and column numbers. Datadog uses JavaScript source maps to resolve them to your original source code in flame graphs, call hierarchies, and function lists.
+
+Upload your source maps with [`datadog-ci`][32] or a [Datadog build plugin][33] as part of your build or CI pipeline. Without uploaded source maps, profiles show the minified function names and locations.
+
+Datadog recommends matching source maps with Debug IDs. A Debug ID associates a JavaScript bundle with its source map without relying on the bundle URL, service, or version. Browser SDK version 7.16.0 or later sends Debug IDs with profiles. This minimum is later than the one for unminifying error stack traces, which is described in [Upload JavaScript source maps][32].
+
+To match source maps with Debug IDs, run the following commands after your build. This requires `@datadog/datadog-ci` version 5.24.0 or later:
+
+```shell
+# Inject Debug IDs into your bundles and source maps after the build
+datadog-ci sourcemaps inject /path/to/dist
+
+# Upload the source maps and the corresponding JavaScript bundles
+datadog-ci sourcemaps upload /path/to/dist --debug-id
+```
+
+Do not pass `--service`, `--release-version`, or `--minified-path-prefix` with `--debug-id`.
+
+If you use an earlier Browser SDK version, upload your source maps by service and version instead. The `--service` and `--release-version` values must match the `service` and `version` set in your RUM SDK initialization. For both methods, and for the build plugin options, see [Upload JavaScript source maps][32].
 
 ## Explore profiling
 
@@ -242,6 +266,10 @@ Pages loaded from `file://` are not served with this header by default, so profi
 
 3. Add the `Document-Policy: js-profiling` response header to the responses that serve your renderer pages.
 
+### Step 4 - Upload your source maps
+
+Renderer profiles contain minified function names and locations. Datadog uses JavaScript source maps to resolve them to your original source code in flame graphs, call hierarchies, and function lists. Upload the source maps of your renderer code with [`datadog-ci`][electron-6], as described in [Upload source maps][electron-5]. Debug ID matching is not supported for Electron, so upload your source maps by service and version. The `--service` and `--release-version` values must match your Browser SDK configuration.
+
 ## Explore profiling
 
 Renderer profiling data appears in the same places as browser profiling data. See [Explore profiling][electron-4] for the Browser SDK.
@@ -250,6 +278,8 @@ Renderer profiling data appears in the same places as browser profiling data. Se
 [electron-2]: /real_user_monitoring/application_monitoring/electron/setup/
 [electron-3]: https://www.electronjs.org/docs/latest/api/protocol#protocolhandlescheme-handler
 [electron-4]: /real_user_monitoring/correlate_with_other_telemetry/profiling/?platform=browser#explore-profiling
+[electron-5]: /real_user_monitoring/application_monitoring/electron/error_tracking/#upload-source-maps
+[electron-6]: /real_user_monitoring/guide/upload-javascript-source-maps/
 
 {% /if %}
 <!-- end Electron -->
@@ -280,7 +310,7 @@ To start collecting data, set up [Mobile RUM for Android][6].
 Initialize the RUM SDK and configure the `setApplicationLaunchSampleRate` and `setContinuousSampleRate` parameters, which are independent of each other:
 
 - `setApplicationLaunchSampleRate` determines how often the time to initial display is profiled (for example, 15 means profiling runs on 15 out of 100 launches).
-- `setContinuousSampleRate` determines whether the time to full display, application not responding (ANR) errors, long tasks, or [RUM Operations][27] are profiled (for example, 15 means that 15 out of 100 sessions have their time to full display, ANRs, long tasks, and operations profiled).
+- `setContinuousSampleRate` determines whether the time to full display, application not responding (ANR) errors, long tasks, or [Critical Operations][27] are profiled (for example, 15 means that 15 out of 100 sessions have their time to full display, ANRs, long tasks, and operations profiled).
 
 Both sample rates are applied on top of the [RUM session sampling rate][17].
 
@@ -385,7 +415,7 @@ Android profiling data is attached to operations events in a RUM session. You ca
 
 The Profiling page, in [**Real User Monitoring > Investigate > Profiles**][28], lets you analyze and compare profiling data across sessions in one place. Use it to spot system-level patterns, compare top-consuming methods, and prioritize optimizations instead of inspecting profiled sessions one by one. The guided experience walks you through:
 
-1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][24] or [time to full display][25]), a long task, or a critical [RUM Operation][27]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
+1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][24] or [time to full display][25]), a long task, or an operation from [Critical Operations][27]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
 {% img src="real_user_monitoring/android/android_profiler_aggregate_experience_step_2.png" alt="Step 2 of the Android profiling aggregate experience showing which measurement to focus on." style="width:100%;" /%}
 
 2. **Compare (Optional)**: Define two groups to compare side by side—for example, different versions, OS types, or percentile ranges—to isolate performance differences between them.
@@ -425,7 +455,7 @@ To start collecting data, set up [Mobile RUM for iOS][11].
 Initialize the RUM SDK and configure the `applicationLaunchSampleRate` and `continuousSampleRate` parameters, which are independent of each other:
 
 - `applicationLaunchSampleRate` determines how often the time to initial display is profiled (for example, 5 means profiling runs on 5 out of 100 launches).
-- `continuousSampleRate` determines whether the time to full display, application hangs, long tasks, or [RUM Operations][26] are profiled (for example, 5 means that 5 out of 100 sessions have their time to full display, application hangs, long tasks, and operations profiled).
+- `continuousSampleRate` determines whether the time to full display, application hangs, long tasks, or [Critical Operations][26] are profiled (for example, 5 means that 5 out of 100 sessions have their time to full display, application hangs, long tasks, and operations profiled).
 
 Both sample rates are applied on top of the [RUM session sampling rate][21].
 
@@ -501,7 +531,7 @@ iOS profiling data is attached to operations events in a RUM session. You can ac
 
 The Profiling page, found under [**Real User Monitoring > Investigate > Profiles**][28], lets you analyze and compare profiling data across sessions in one place. Use it to spot system-level patterns, compare top-consuming methods, and prioritize optimizations instead of inspecting profiled sessions one by one. The guided experience walks you through:
 
-1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][12] or [time to full display][12]), a long task, or a critical [RUM Operation][26]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
+1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][12] or [time to full display][12]), a long task, or an operation from [Critical Operations][26]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
 {% img src="real_user_monitoring/ios/ios_profiler_aggregate_experience_step_2.png" alt="Step 2 of the iOS profiling aggregate experience showing which measurement to focus on." style="width:100%;" /%}
 
 2. **Compare (Optional)**: Define two groups to compare side by side—for example, different versions, OS types, or percentile ranges—to isolate performance differences between them.
@@ -547,3 +577,6 @@ The Profiling page, found under [**Real User Monitoring > Investigate > Profiles
 [29]: /real_user_monitoring/bits_ai/bits_chat/
 [30]: /mcp_server/tools/#profiling
 [31]: /mcp_server/setup/#toolsets
+[32]: /real_user_monitoring/guide/upload-javascript-source-maps/
+[33]: /real_user_monitoring/application_monitoring/browser/build_plugins/source_maps/
+[34]: /data_security/data_retention_periods/

@@ -7,7 +7,7 @@ further_reading:
   text: 'Learn about Journey Monitoring'
 - link: '/real_user_monitoring/operations_monitoring/'
   tag: 'Documentation'
-  text: 'Learn about RUM Operations Monitoring'
+  text: 'Learn about Critical Operations'
 - link: '/journey_monitoring/details_report/#synthetic-monitoring--testing'
   tag: 'Documentation'
   text: 'Learn about Synthetic test coverage'
@@ -34,15 +34,15 @@ Datadog evaluates the [burn rate][3] of each SLO input:
 
 Journey status does not require both input types. A single high-burn SLO from either type makes the journey **Degraded**.
 
-### RUM operation SLOs
+### Critical Operations SLOs
 
-<div class="alert alert-info">Creating RUM operations requires an active trial or paid subscription to <a href="/real_user_monitoring/rum_without_limits/">RUM without Limits&trade;</a>. After you link an operation to a journey, its SLOs can contribute to journey status.</div>
+<div class="alert alert-info">Creating operations requires an active trial or paid subscription to <a href="/real_user_monitoring/rum_without_limits/">RUM without Limits&trade;</a>. After you link an operation to a journey, its SLOs can contribute to journey status.</div>
 
-The RUM operation input has a high burn rate when at least one SLO on a linked operation has a high burn rate. It is healthy when at least one operation SLO is included and every included SLO has a low burn rate or is OK.
+The Critical Operations input has a high burn rate when at least one SLO on a linked operation has a high burn rate. It is healthy when at least one operation SLO is included and every included SLO has a low burn rate or is OK.
 
-A linked RUM operation is explicitly identified as part of the journey's critical path. Linking distinguishes operations that users encounter during the journey from unrelated operations that run at the same time.
+A linked operation is explicitly identified as part of the journey's critical path. Linking distinguishes operations that users encounter during the journey from unrelated operations that run at the same time.
 
-Datadog excludes unlinked operations and linked operations without an SLO from the status calculation. When you link an operation without an SLO, Datadog creates an availability SLO with a 99% objective. Customize this SLO or add more availability and latency SLOs as needed. For guidance, see [Best Practices for Creating SLOs for RUM Operations][4].
+Datadog excludes unlinked operations and linked operations without an SLO from the status calculation. When you link an operation without an SLO, Datadog creates an availability SLO with a 99% objective. Customize this SLO or add more availability and latency SLOs as needed. For guidance, see [Best Practices for Creating SLOs for Critical Operations][4].
 
 Manage links from the operation details report, the journey [details report][5], or the [RUM Operations API][7].
 
@@ -56,13 +56,13 @@ The test suite input has a high burn rate when its uptime SLO has a high burn ra
 
 ## Status calculation
 
-Datadog combines the included RUM operation and test suite inputs:
+Datadog combines the included Critical Operations and test suite inputs:
 
 - **Degraded**: At least one included SLO has a high burn rate
 - **Healthy**: At least one SLO is included, and every included SLO has a low burn rate or is OK
 - **Missing coverage**: No SLO input remains in the calculation. This occurs when the journey has no configured inputs or when all configured inputs report **No Data**
 
-Changes to the journey's inputs affect its status automatically. This includes linking RUM operations and adding or removing tests from the test suite.
+Changes to the journey's inputs affect its status automatically. This includes linking operations and adding or removing tests from the test suite.
 
 ## Investigate journey status
 

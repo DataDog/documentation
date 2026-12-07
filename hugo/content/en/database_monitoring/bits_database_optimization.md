@@ -16,7 +16,7 @@ further_reading:
   text: "How Bits Database Optimization proves a query rewrite is faster"
 ---
 
-<div class="alert alert-info">Bits Database Optimization is only available for PostgreSQL and MySQL. To request support for another database management system, contact your Datadog representative or <a href="/help/">Datadog Support</a>.</div>
+<div class="alert alert-info">Bits Database Optimization is available for PostgreSQL, MySQL, and SQL Server. To request support for another database management system, contact your Datadog representative or <a href="/help/">Datadog Support</a>.</div>
 
 ## Overview
 
@@ -55,6 +55,26 @@ Each analyzed query counts toward this limit even when no optimization is found.
 
 Bits Database Optimization is priced according to AI credits. For details, see the [AI credits pricing page][5].
 
+## SQL Server
+
+### Requirements
+
+In addition to the [prerequisites](#prerequisites), SQL Server requires:
+
+- **Schema collection** enabled on each SQL Server instance. Schema collection is off by default for SQL Server. Set `collect_schemas.enabled: true` in the instance configuration. See [Exploring Database Schemas][8].
+- **Continuous optimizations** turned on. See [Enable continuous optimizations](#enable-continuous-optimizations). SQL Server optimizations come only from continuous optimizations.
+
+If continuous optimizations are already on, eligible SQL Server instances are included automatically and use AI credits. To exclude them, remove them from the included instances in the **Configure** panel.
+
+### Recommended
+
+- **Datadog Agent 7.86 or later.** Upgrading the Agent helps Bits Database Optimization produce higher-quality optimizations for SQL Server.
+
+### Limitations
+
+- Automated pull requests are not available for SQL Server.
+- Queries that use temporary tables or table variables are not analyzed.
+
 ## Viewing optimizations
 
 ### Query list
@@ -70,7 +90,7 @@ To filter the query list by optimization type, select an option from **Optimizat
 The Optimization panel includes a summary of the query issue, the optimized query used in the simulation, and a visualization of the Simulated Performance Impact.
 
 Explore the Simulated Performance Impact visualization for more details about improvements:
-  - Hover over the improvement summary (for example, "96.9x faster") to view before-and-after execution times, logical reads, and shared blocks dirtied. The table shows the average, median, P95, and maximum for each metric.
+  - Hover over the improvement summary (for example, "96.9x faster") to view before-and-after execution times, logical reads, and write activity (dirtied blocks for PostgreSQL, write work for MySQL, or logical writes for SQL Server). The table shows the average, median, P95, and maximum for each metric.
   - Hover over each item in the visualization to view more details.
 
 {{< img src="database_monitoring/database_optimization_simulated_performance_impact.png" alt="An example Simulated Performance Impact visualization, showing a query optimized to 96.9x faster." style="width:100%;">}}
@@ -99,3 +119,4 @@ To review the PR for the optimization fix to your database, select **Review PR b
 [5]: https://www.datadoghq.com/pricing/?product=ai-credits#products
 [6]: /bits_ai/
 [7]: https://app.datadoghq.com/databases/optimizations
+[8]: /database_monitoring/schema_explorer/

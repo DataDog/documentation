@@ -1,5 +1,5 @@
 ---
-title: Operations Monitoring
+title: Critical Operations Monitoring
 description: Monitor critical technical operations within user-facing journeys to identify exactly when and why users fail to complete key workflows.
 further_reading:
 - link: '/monitors/create/types/real_user_monitoring/'
@@ -10,17 +10,20 @@ further_reading:
   text: 'Best practices for setting up Operations Monitoring'
 - link: '/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/'
   tag: 'Guide'
-  text: 'Best practices for creating SLOs for RUM operations'  
+  text: 'Best practices for creating SLOs for Critical Operations'  
 - link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
   tag: "Blog"
   text: "Monitor the performance of critical steps in user journeys with RUM operations"
+- link: "https://www.datadoghq.com/blog/rum-synthetic-slos-slis/"
+  tag: "Blog"
+  text: "Build better SLOs with RUM and synthetic SLIs"
 ---
 
 ## Overview
 
 {{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-overview-2.png" alt="Operations tab under RUM > Performance Monitoring." style="width:100%;" >}}
 
-A RUM operation is a critical step in a [journey][9] that must be available and fast for users to complete the journey. A journey represents a major user-facing area of your application, such as checkout, login, or search. You define RUM operations for the steps that matter in your application. An operation typically starts with a user action and ends when a related technical event completes, such as when an API call resolves.
+Critical Operations monitors the key steps in a [journey][9] that must be available and fast for users to complete the journey. Each step is an operation. A journey represents a major user-facing area of your application, such as checkout, login, or search. You define operations for the steps that matter in your application. An operation typically starts with a user action and ends when a related technical event completes, such as when an API call resolves.
 
 Datadog automatically generates [operation metrics][19] from all ingested, unsampled RUM traffic at no additional cost. Use [operation events][21] in [retention filters][12] or investigate them in retained RUM sessions.
 
@@ -31,9 +34,9 @@ You can create operations in the following ways:
 - [Through the Datadog MCP (Model Context Protocol) Server][17]
 - [Programmatically with the Datadog API][18]
 
-For recommendations on defining and instrumenting operations, see [Best Practices for Setting Up RUM Operations][14].
+For recommendations on defining and instrumenting operations, see [Best Practices for Setting Up Critical Operations][14].
 
-Grouping RUM operations into journeys connects technical performance with business outcomes:
+Grouping operations into journeys connects technical performance with business outcomes:
 
 - Engineering teams use **operations** to monitor and minimize technical failures that affect key moments in a journey.
 - Business teams use **journeys** to track and improve user conversion.
@@ -56,15 +59,17 @@ The table lists additional example journeys and their associated operations by i
   - [Browser (6.20.0)][1]
   - [Android (3.1.0)][2]
   - [iOS (3.1.0)][3]
+  - [Electron (0.2.0)][25]
+      - **Note**: Call the Electron SDK APIs from the main process. In renderer processes, use the Browser SDK APIs.
   - [Flutter (3.0.0)][7]
       - **Note**: On Flutter Web, operations route through the Browser SDK, which requires the `feature_operation_vital` experimental feature to be enabled.
   - [Kotlin Multiplatform (1.4.0)][4]
   - [React Native (3.0.0)][5]
   - [Roku (1.4.0)][6]
 
-## Monitor RUM operations with included metrics
+## Monitor Critical Operations with included metrics
 
-Datadog automatically generates two out-of-the-box metrics for each RUM operation at no additional cost. The metrics use your full, ingested, unsampled traffic and are available to all [RUM without Limits][11] customers who define at least one operation:
+Datadog automatically generates two out-of-the-box metrics for each operation at no additional cost. The metrics use your full, ingested, unsampled traffic and are available to all [RUM without Limits][11] customers who define at least one operation:
 
 - `rum.measure.operation` counts the volume of operations reported to Datadog.
 - `rum.measure.operation.duration` measures the elapsed time between the start and end of operations reported to Datadog.
@@ -75,15 +80,15 @@ Datadog retains both metrics for 15 months. The metrics include these dimensions
 - `operation.status`, either `success` or `failure`
 - `operation.failure_reason`, either `error`, `abandoned`, or `other`
 
-Use these metrics to create [metric monitors][22] and availability or latency Service Level Objectives (SLOs) for RUM operations. For recommended queries, thresholds, and examples, see [Best Practices for Creating SLOs for RUM Operations][23].
+Use these metrics to create [metric monitors][22] and availability or latency Service Level Objectives (SLOs) for operations. For recommended queries, thresholds, and examples, see [Best Practices for Creating SLOs for Critical Operations][23].
 
 To view operation metrics, navigate to {{< ui >}}RUM{{< /ui >}} > {{< ui >}}Performance Monitoring{{< /ui >}} > {{< ui >}}Operations{{< /ui >}}. The Operations catalog groups together all operations with the same name.
 
-{{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-catalog-2.png" alt="RUM Operations catalog showing operation volume, completion rate, and failure rate." style="width:100%;" >}}
+{{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-catalog-2.png" alt="Critical Operations catalog showing operation volume, completion rate, and failure rate." style="width:100%;" >}}
 
-## Use RUM operation events for investigation and retention
+## Use operation events for investigation and retention
 
-Each RUM operation generates a RUM event within its associated RUM session. An operation event can span multiple RUM views.
+Each operation generates a RUM event within its associated RUM session. An operation event can span multiple RUM views.
 
 Query operation events from retained sessions in the [RUM Session Explorer][20] to investigate operation performance and failures. Along with standard RUM event attributes such as country, browser, and service, operation events include these operation-specific attributes:
 
@@ -146,6 +151,21 @@ RUMMonitor.shared().startOperation(
 	operationKey: String?,
 	attributes: [AttributeKey: AttributeValue]?,
 	options: OperationOptions?
+)
+```
+{{% /tab %}}
+
+{{% tab "Electron" %}}
+```javascript
+import { startOperation } from '@datadog/electron-sdk';
+
+startOperation(
+	name: string,
+	options?: {
+		operationKey?: string,
+		context?: Context,
+		description?: string,
+	}
 )
 ```
 {{% /tab %}}
@@ -224,6 +244,23 @@ RUMMonitor.shared().succeedOperation(
 	name: String,
 	operationKey: String?,
 	attributes: [AttributeKey: AttributeValue]?
+)
+```
+
+{{% /tab %}}
+
+{{% tab "Electron" %}}
+
+```javascript
+import { succeedOperation } from '@datadog/electron-sdk';
+
+succeedOperation(
+	name: string,
+	options?: {
+		operationKey?: string,
+		context?: Context,
+		description?: string,
+	}
 )
 ```
 
@@ -314,6 +351,22 @@ RUMMonitor.shared().failOperation(
 	operationKey: String?,
     reason: RUMFeatureOperationFailureReason,  // .error, .abandoned, .other
 	attributes: [AttributeKey: AttributeValue]
+)
+```
+{{% /tab %}}
+
+{{% tab "Electron" %}}
+```javascript
+import { failOperation } from '@datadog/electron-sdk';
+
+failOperation(
+	name: string,
+	failureReason: FailureReason, // 'error' | 'abandoned' | 'other'
+	options?: {
+		operationKey?: string,
+		context?: Context,
+		description?: string,
+	}
 )
 ```
 {{% /tab %}}
@@ -418,13 +471,13 @@ Operations can also be created through the [Datadog API][10].
 
 In the operations catalog, click the pencil icon to edit an operation. You can edit the description of any operation, regardless of how it was created. Operations created through the UI or API can be fully edited (not just the description).
 
-## Link RUM operations to journeys
+## Link operations to journeys
 
-A link marks a RUM operation as part of the critical path of one or more journeys. Links distinguish operations that support a journey from unrelated operations that run at the same time.
+A link marks an operation as part of the critical path of one or more journeys. Links distinguish operations that support a journey from unrelated operations that run at the same time.
 
 Linking an operation to a journey has these effects:
 
-- If the operation has no SLOs, Datadog creates an availability SLO with a 99% objective as a baseline. For guidance on customizing operation SLOs, see [Best Practices for Creating SLOs for RUM Operations][23].
+- If the operation has no SLOs, Datadog creates an availability SLO with a 99% objective as a baseline. For guidance on customizing operation SLOs, see [Best Practices for Creating SLOs for Critical Operations][23].
 - The journey's [health status in Journey Monitoring][9] reflects whether any SLO for the linked operation has a critical burn rate.
 
 ### Manage journey links
@@ -434,7 +487,7 @@ Manage links with one of these methods:
 - In Datadog, from the operation's details report or a journey's [details report][24]
 - With the [RUM Operations API][10]
 
-{{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-journey-link-side-panel.png" alt="Side panel in RUM Operations details report to manage journey links." style="width:100%;" >}}
+{{< img src="/real_user_monitoring/operations_monitoring/operations-monitoring-journey-link-side-panel.png" alt="Side panel in Critical Operations details report to manage journey links." style="width:100%;" >}}
 
 You can unlink an operation from a journey at any time. The operation keeps its SLOs after you unlink it.
 
@@ -464,10 +517,11 @@ When you open an operation, RUM displays recommendation cards ranked by severity
 [16]: #create-operations-from-datadog
 [17]: #create-operations-with-the-datadog-mcp
 [18]: #create-operations-with-the-datadog-api
-[19]: #monitor-rum-operations-with-included-metrics
+[19]: #monitor-critical-operations-with-included-metrics
 [20]: /real_user_monitoring/explorer/
-[21]: #use-rum-operation-events-for-investigation-and-retention
+[21]: #use-operation-events-for-investigation-and-retention
 [22]: /monitors/types/metric/
 [23]: /real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
 [24]: /journey_monitoring/details_report/
+[25]: https://github.com/DataDog/electron-sdk/releases/tag/v0.2.0
 

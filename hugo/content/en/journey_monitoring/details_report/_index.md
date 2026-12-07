@@ -81,11 +81,11 @@ The users table lists the top users who converted or dropped off during the jour
 
 <div class="alert alert-info">The data in this section is available only with an active trial or paid subscription to RUM without Limits&trade;.</div>
 
-{{< img src="journey_monitoring/journey-monitoring-details-report-real-user-monitoring.png" alt="The Journey Monitoring details report section showing a specific journey's RUM operations and a timeseries of frontend issues." style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-details-report-real-user-monitoring.png" alt="The Journey Monitoring details report section showing a specific journey's operations and a timeseries of frontend issues." style="width:100%;" >}}
 
 ### Operations
 
-The [operations][7] table includes linked and unlinked RUM operations. It groups them by [service level objective (SLO)][19] state:
+The [operations][7] table includes linked and unlinked operations. It groups them by [service level objective (SLO)][19] state:
 
 - **Critical**: Operations linked to the journey that have at least one SLO with a high burn rate.
 - **OK**: Operations linked to the journey that have at least one SLO and whose SLOs are all in an OK state.
@@ -99,7 +99,7 @@ When no matching operation represents a critical action, follow [Create operatio
 
 Each operation row also shows its execution count and success rate, calculated using the `rum.measure.operation` metric, and its p75 latency, calculated using the `rum.measure.operation.duration` metric.
 
-<div class="alert alert-tip">If Bits AI is enabled for your organization, launch a <a href="/real_user_monitoring/ai_investigations/operation_ai_investigation/">Bits Investigation</a> from an operation to troubleshoot failures or latency regressions.</div>
+<div class="alert alert-tip">If Bits AI is enabled for your organization, launch a <a href="/real_user_monitoring/bits_ai/optimize_performance/#operations-monitoring">Bits Investigation</a> from an operation to troubleshoot failures or latency regressions.</div>
 
 Click an operation to open its performance side panel. The panel shows:
 - The list of SLOs and monitors configured for the operation
@@ -157,7 +157,7 @@ Click **Manage Tests** to add or remove tests from the suite, or **New Test** to
 [12]: /product_analytics/charts/journey_paths/
 [13]: /synthetics/test_suites/#service-level-objectives
 [14]: /journey_monitoring/configuring_journeys/#review-matching-operations
-[15]: /journey_monitoring/status/#rum-operation-slos
+[15]: /journey_monitoring/status/#critical-operations-slos
 [18]: /real_user_monitoring/rum_without_limits/
 [19]: /service_level_objectives/
 [20]: /journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
