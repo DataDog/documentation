@@ -88,6 +88,9 @@ export default {
     sup: {
       attributes: {},
     },
+    u: {
+      attributes: {},
+    },
     nbsp: {
       attributes: {},
       selfClosing: true,
