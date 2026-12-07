@@ -113,11 +113,11 @@ Agent Console combines turns from compliance exports, Codex turns, AI Gateway, a
 
 The {{< ui >}}Tasks{{< /ui >}} view plots each task type by user reach (% of active users) and spend per active user. The table lists the cost, cost per task, and number of tasks for each one. Switch between {{< ui >}}Task Type{{< /ui >}} and {{< ui >}}Sub-Task Type{{< /ui >}} to adjust the level of detail. Compliance API sources do not emit per-turn cost directly. For those sources, Agent Console distributes each user's daily billed product cost across their classified turns.
 
-{{< img src="/ai_agents_console/agent_console_tasks.png" alt="The Tasks view shows a bubble chart of task types by user reach and spend per active user, with Task Type and Sub-Task Type toggles and a table of cost, cost per task, and task count." style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_tasks_2.png" alt="The Tasks view shows a bubble chart of task types by user reach and spend per active user, with Task Type and Sub-Task Type toggles and a table of cost, cost per task, and task count." style="width:100%;" >}}
 
 Select a task type to open a detail panel with its sub-task types, cost per task, total task cost, and number of tasks. When full session data from Trajectory is available, the detail panel also shows average turns and task outcomes.
 
-{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="The task type detail panel for Code Implementation shows tasks by sub-task type, cost per task, total task cost, number of tasks, and average turns." style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_tasks_view_2.png" alt="The task type detail panel for Code Implementation shows tasks by sub-task type, cost per task, total task cost, number of tasks, and average turns." style="width:100%;" >}}
 
 To configure data sources for task classification, see the [Set up session intelligence][15] section of the Set Up Agent Console page.
 
