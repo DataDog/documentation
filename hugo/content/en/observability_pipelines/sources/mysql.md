@@ -73,14 +73,22 @@ In Worker versions 2.27 and later, the Worker saves checkpoint values in its dat
 - If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
 - On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
 
-To track checkpoint values and recover from an unexpected shutdown, see [Monitor checkpoint values](#monitor-checkpoint-values).
+##### Recover from an unexpected shutdown
+
+To make sure every record reaches the destination at least once after an unexpected shutdown, find the last incremental column value in your destination's logs. Then set the query's starting checkpoint value to it:
+
+1. Navigate to [Observability Pipelines][1].
+1. Click your pipeline.
+1. In the MySQL source, enter the destination's last checkpoint value in the query's {{< ui >}}Checkpoint value{{< /ui >}} field.
+
+To track checkpoint values, see [Checkpoint metrics](#checkpoint-metrics).
 
 ### Multiple queries
 
 The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
 
 - By default, the pool has one connection per query, up to 50 connections.
-- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50 when you. See the [Setup](#setup) section for more information.
+- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
 - When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
 
 **Notes**:
@@ -213,23 +221,13 @@ For [component metrics][5] and [source buffer metrics][6] emitted by all sources
 
 ### Checkpoint metrics
 
-The MySQL source also emits these metrics for each incremental query and tags them with `query_name`. **Note**: Checkpoint metrics are available for Worker versions 2.27 and later.
+The MySQL source also emits these metrics for each incremental query and tags them with `query_name`. **Note**: Checkpoint metrics are available for Worker versions 2.27 and later. For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
 
 `pipelines.database_checkpoint_value`
 : The latest checkpoint value. The Worker emits this metric only when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
 
 `pipelines.database_checkpoint_last_updated_timestamp_seconds`
 : When the checkpoint value was last updated, in Unix seconds.
-
-## Monitor checkpoint values
-
-To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics). For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
-
-To make sure every record reaches the destination at least once after an unexpected shutdown, find the last incremental column value in your destination's logs. Then set the query's starting checkpoint value to it:
-
-1. Navigate to [Observability Pipelines][1].
-1. Click your pipeline.
-1. In the MySQL source, enter the destination's last checkpoint value in the query's {{< ui >}}Checkpoint value{{< /ui >}} field.
 
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
