@@ -79,10 +79,6 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
 
 <!--
   DRAFT for DOCS-16577. Open questions before publishing:
-  - Launch date, given the code freeze.
-  - Whether the banner also appears on the Tests page (the screenshots show only the Test Suites List tab).
-  - What creating a grouping sets up: default SLO, notification recipients, and ownership.
-  - How often recommendations refresh.
   - Whether the Health Overview "Review Test Suites" button opens this same flow.
 -->
 
@@ -148,8 +144,6 @@ Recommendations depend on how your tests are named and tagged. To get more usefu
 
 - Add `team` and `env` tags to your tests.
 - Use a consistent name prefix for tests that belong to the same user journey or feature, for example `[Checkout] Add to cart`.
-
-You can't dismiss recommendations. To create suites in other ways, create them manually, define them as code, or [create them with Bits Testing](#create-test-suites-with-bits-testing).
 
 ## Create test suites with Bits Testing
 
