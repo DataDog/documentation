@@ -336,6 +336,55 @@ Reference Table names and column headers are validated using the following namin
 | Names and headers support only lowercase letters, numbers, and the `_` character. | Unsupported characters are replaced with the underscore `_` character, unless it breaks one of the rules above. In that case, the unsupported characters are normalized by the respective rule.				|
 | Names and headers must be 56 characters or less. 									| No normalization is done. Names and headers that have more than 56 characters are rejected and need to be renamed. |
 
+## Column types
+
+Each column in a Reference Table has a type. Select a type for each column when you create the table. A column's type cannot be changed after the table is created.
+
+| Type        | Values                                                                                                   | Can be the primary key |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `STRING`    | Text.                                                                                                    | Yes                    |
+| `INT32`     | Whole numbers from -2,147,483,648 to 2,147,483,647.                                                      | Yes                    |
+| `INT64`     | Whole numbers from -9,007,199,254,740,991 to 9,007,199,254,740,991.                                      | Yes                    |
+| `FLOAT64`   | 64-bit floating-point numbers (doubles), in decimal or scientific notation, such as `3.14` or `1.5e10`. | No                     |
+| `BOOL`      | `true` or `false`.                                                                                       | No                     |
+| `TIMESTAMP` | [RFC 3339][14] dates and times with a time zone, such as `2026-01-15T10:30:00.123456Z` or `2026-01-15T05:30:00-05:00`. | Yes |
+
+A value that does not match its column's type is rejected.
+
+### Value formats in CSV files and the API
+
+In CSV files, including files imported from cloud storage, every value is written as text:
+
+- `BOOL` values are case-insensitive. For example, `true`, `True`, and `TRUE` are all accepted.
+- Integer values can include a leading `+` or leading zeros. For example, `+42` and `007` are accepted and stored as `42` and `7`.
+
+When you write rows with the [Reference Tables API][8], each value must use the JSON type that matches its column:
+
+| Column type                    | JSON type         | Example                         |
+| ------------------------------ | ----------------- | ------------------------------- |
+| `STRING`                       | String            | `"us-east-1"`                   |
+| `INT32`, `INT64`               | Number            | `42`                            |
+| `FLOAT64`                      | Number            | `3.14`                          |
+| `BOOL`                         | Boolean           | `true`                          |
+| `TIMESTAMP`                    | String            | `"2026-01-15T10:30:00.123456Z"` |
+
+Numbers and booleans sent as JSON strings, such as `"42"` or `"true"`, are rejected. When you read rows through the API, all values are returned as strings.
+
+### Type limitations
+
+- **`INT64`**: Values must have a magnitude below 2<sup>53</sup> (9,007,199,254,740,992). Larger values are rejected because they cannot be represented exactly by tools that read numbers as 64-bit floating-point values.
+- **Integers**: `INT32` and `INT64` values cannot have a fractional part. For example, `1.5` is rejected.
+- **`FLOAT64`**:
+  - `NaN`, `Infinity`, and `-Infinity` are not supported.
+  - Hexadecimal notation, digit separators (such as `1,000.5` or `1_000.5`), currency symbols, and percent signs are not supported.
+  - Values are stored with standard 64-bit floating-point precision. A number with more significant digits than a double can represent is rounded to the nearest representable value.
+- **`TIMESTAMP`**:
+  - Values must include a time zone: `Z` for UTC, or an offset from `-23:59` to `+23:59`. Timestamps without a time zone are rejected.
+  - Precision is limited to microseconds. Timestamps with nanosecond precision, such as `2026-01-15T10:30:00.123456789Z`, are rejected.
+  - Epoch timestamps, such as `1768473000`, are not supported.
+  - Values are stored and returned in UTC. For example, `2026-01-15T05:30:00-05:00` is returned as `2026-01-15T10:30:00Z`.
+  - When a `TIMESTAMP` column is the primary key, timestamps that represent the same instant, to the microsecond, are the same key, even if they are written with different time zone offsets. Make sure each row's timestamp is unique.
+
 ## Modify a Reference Table
 
 ### Edit rows in the UI
@@ -453,4 +502,6 @@ Restrict access to individual tables by specifying a list of teams, roles, or us
 [5]: /help/
 [6]: /account_management/rbac/permissions/#reference-tables
 [7]: /ddsql_editor/#save-and-share-queries
+[8]: /api/latest/reference-tables/
 [13]: /reference_tables/#permissions
+[14]: https://datatracker.ietf.org/doc/html/rfc3339
