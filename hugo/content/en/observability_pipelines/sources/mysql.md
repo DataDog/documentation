@@ -38,7 +38,7 @@ Before you configure the MySQL source, complete the following prerequisites to e
 1. [Create a database role](#1-create-a-database-role).
 1. [Validate the connection string](#2-validate-the-connection-string).
 1. [Write, validate, and test SQL queries](#3-write-validate-and-test-sql-queries).
-1. [Store the SQL query in a local file](#4-store-the-sql-query-in-a-local-file).
+1. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files).
 
 ### 1. Create a database role
 
@@ -59,7 +59,7 @@ The connection string must:
 
 ### 3. Write, validate, and test SQL queries
 
-Write and test your SQL queries. Validate all SQL queries with a [tool](#external-tools-for-validating-queries) external to Observability Pipelines and prior to configuring it in Observability Pipelines. [Store the SQL query in a local file](#store-the-sql-query-in-a-local-file) for the Worker to execute.
+Write and test your SQL queries. Validate all SQL queries with a [tool](#external-tools-for-validating-queries) external to Observability Pipelines and prior to configuring them in Observability Pipelines. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
 
 **Notes**:
 
@@ -104,7 +104,7 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 Each incremental query has its own checkpoint value: the last value of the incremental column that the Worker sent. The checkpoint value advances while the query runs, after each set of up to 1,000 rows sent. If a run fails or times out midway, the next run resumes after the last rows sent.
 
-The Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/var/lib/observability-pipelines-worker` by default) every 5 seconds and when it stops. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its start value. After an unexpected shutdown, such as a crash, the rows sent in the last 5 seconds before the shutdown can be sent again.
+The Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/var/lib/observability-pipelines-worker` by default) every 5 seconds and when it stops. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its start value. After an unexpected shutdown, such as a crash, only the rows sent in the last 5 seconds before it are sent again: earlier rows are not, even if they had not reached your destination yet.
 
 **Notes**:
 
@@ -115,7 +115,7 @@ The Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/va
 
 To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics). Worker versions earlier than 2.27 instead log the message `Checkpoint updated` with the latest checkpoint value.
 
-Rows that the Worker sent more than 5 seconds before an unexpected shutdown are not sent again, even if they had not reached your destination yet. To make sure every record reaches the destination at least once, check the last checkpoint value your destination received, and reset the query's start value to it:
+To make sure every record reaches the destination at least once after an unexpected shutdown, check the last checkpoint value your destination received, and reset the query's start value to it:
 
 1. Navigate to [Observability Pipelines][1].
 1. Click your pipeline.
@@ -132,15 +132,15 @@ Datadog recommends these tools for validating and testing queries:
   - DbVisualizer
 - Native MySQL tool: MySQL Workbench
 
-### 4. Store the SQL query in a local file
+### 4. Store the SQL queries in local files
 
-Store the SQL query that the Worker executes in a local file.
+Store each SQL query that the Worker executes in its own local file.
 
 **Notes**:
 
-- The SQL query file must contain only one query. To run several queries, store each one in its own file.
-- The file must be owned by the `observability-pipelines-worker group` and `observability-pipelines-worker` user, or at least readable by the group or user.
-- The file must be in the configuration data directory, which is `/var/lib/observability-pipelines-worker/config/` by default. See [Advanced Worker Configurations][2] for more information.
+- Each SQL query file must contain only one query.
+- The files must be owned by the `observability-pipelines-worker group` and `observability-pipelines-worker` user, or at least readable by the group or user.
+- The files must be in the configuration data directory, which is `/var/lib/observability-pipelines-worker/config/` by default. See [Advanced Worker Configurations][2] for more information.
 
 ## Setup
 
@@ -151,7 +151,7 @@ Ensure you have completed the [prerequisite steps](#prerequisites) first. Then, 
 After you select the MySQL source in the pipeline UI:
 
 1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
-1. Set the SQL query parameters. To run several queries, add a query for each SQL file. See [Multiple queries](#multiple-queries) for more information.
+1. Set the parameters of each SQL query. To run [multiple queries](#multiple-queries), add one query for each SQL file.
   1. Enter the name of your query. Query names must be unique within the source, and can contain only letters, numbers, `_`, and `-`, up to 64 characters.
   1. Enter the path to the local file containing the validated SQL query.
       - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
@@ -196,11 +196,14 @@ After you select the MySQL source in the pipeline UI:
 #### One database per pipeline
 
 - You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
-- One MySQL source can run up to 1,000 queries. See [Multiple queries](#multiple-queries).
+- One MySQL source can run multiple queries. See [Multiple queries](#multiple-queries).
 
 #### Multiple queries
 
-**Note**: Running multiple queries is available for Worker versions 2.27 or later. Earlier versions run only one query per pipeline.
+**Notes**:
+
+- Running multiple queries is available for Worker versions 2.27 or later. Earlier versions run only one query per pipeline.
+- A MySQL source can run up to 1,000 queries.
 
 The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
 
