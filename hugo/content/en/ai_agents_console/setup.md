@@ -28,7 +28,7 @@ Agent Console is available to all Datadog customers in Preview.
 
 To set up [Agent Console][1], connect the AI tools you want to monitor, optionally connect productivity tools, and map user identities across tools. The {{< ui >}}Setup{{< /ui >}} page in Agent Console {{< ui >}}Settings{{< /ui >}} tracks your progress through each step.
 
-{{< img src="/ai_agents_console/setup_agent_console.png" alt="The Agent Console Settings Setup page shows a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools." style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="The Agent Console Settings Setup page shows a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools." style="width:100%;" >}}
 
 ## Permissions
 
