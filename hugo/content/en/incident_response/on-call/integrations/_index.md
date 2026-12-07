@@ -36,7 +36,7 @@ Datadog On-Call includes native paging support for the following tools:
   {{< image-card href="/integrations/prometheus/?tab=v2preferred#prometheus-alertmanager" integration_id="prometheus" alt="Prometheus Alertmanager" title="Prometheus Alertmanager" style="catalog" >}}
   {{< image-card href="/integrations/sentry/#page-a-datadog-on-call-team" integration_id="sentry" alt="Sentry" title="Sentry" style="catalog" >}}
   {{< image-card href="/incident_response/on-call/pages/#through-slack" integration_id="slack" alt="Slack" title="Slack" style="catalog" >}}
-  {{< image-card href="/incident_response/status_pages/subscriptions/#page-a-datadog-on-call-team" integration_id="status-pages" alt="Datadog Status Pages" title="Status Pages" style="catalog" >}}
+  {{< image-card href="/incident_response/status_pages/subscriptions/#send-updates-to-datadog" integration_id="status-pages" alt="Datadog Status Pages" title="Status Pages" style="catalog" >}}
   {{< image-card href="/integrations/sumo-logic/#trigger-on-call-pages" integration_id="sumo-logic" alt="Sumo Logic" title="Sumo Logic" style="catalog" >}}
   {{< image-card href="/integrations/zabbix/#trigger-on-call-pages" integration_id="zabbix" alt="Zabbix" title="Zabbix" style="catalog" >}}
 {{< /card-grid >}}

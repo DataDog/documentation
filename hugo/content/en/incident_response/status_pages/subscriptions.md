@@ -171,7 +171,7 @@ A subscription is **Active** while Datadog delivers updates to it. If Datadog ca
 
 ## Webhook subscriptions
 
-Visitors can subscribe any HTTPS endpoint to status page updates. When a notice or scheduled maintenance is published with **Notify subscribers** enabled, Datadog sends a JSON `POST` request to each subscribed URL for the components it follows. Use webhook subscriptions to send updates to your own tools, or to [Datadog Event Management and On-Call](#send-updates-to-datadog).
+Visitors can subscribe an HTTPS endpoint to status page updates, for example to feed them into their own tools or into [Datadog](#send-updates-to-datadog). Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
 
 ### Enable webhook subscriptions
 
@@ -179,63 +179,43 @@ Visitors can subscribe any HTTPS endpoint to status page updates. When a notice 
 1. Turn on the **Enable webhook subscriptions** toggle.
 1. Click **Save**.
 
-Click **Subscribe** on the published page to open a modal with a tab for each enabled subscription type. Turn off **Enable webhook subscriptions** to remove the **Webhook** tab and stop sending webhook notifications.
-
 ### Subscribe with a webhook
 
 From a published page with webhook subscriptions enabled:
 
 1. Click **Subscribe** and open the **Webhook** tab.
-1. In **Webhook URL**, enter the URL of the endpoint that receives updates.
-1. In **Email Address**, enter an email address. Datadog sends a confirmation link to this address, and notifies it if updates can't be delivered to the endpoint.
+1. In **Webhook URL**, enter the endpoint URL. It must use HTTPS and resolve to a public address. To send updates to Datadog, use the [Event Management intake URL](#send-updates-to-datadog).
+1. In **Email Address**, enter the address that confirms the subscription and is alerted if updates can't be delivered. On **private** status pages, the address must match the page's email rules.
 1. (Optional) Select **Subscribe to specific services** to choose individual components, or leave it cleared to follow the entire page.
-1. Click **Subscribe**, then click the confirmation link in the email to activate the subscription.
+1. Click **Subscribe**, then click the confirmation link sent to the email address. Updates start after the subscription is confirmed.
 
-The URL must use HTTPS and resolve to a public address. A URL can be subscribed to a page only once. To send updates to a Microsoft Teams channel, use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
+A URL can be subscribed to a page only once. Microsoft Teams workflow URLs aren't accepted; use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
 
 ### Send updates to Datadog
 
-Send status page updates to [Event Management][4] to correlate them with your monitors, incidents, and other events. You can also page a [Datadog On-Call][5] team when a notice is published.
-
-1. Build the Event Management intake URL for your Datadog organization:
-
-   ```text
-   https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=<DATADOG_API_KEY>&integration_id=status-pages
-   ```
-
-   Replace `<DATADOG_SITE>` with your [Datadog site][6] (for example, `datadoghq.com`) and `<DATADOG_API_KEY>` with a [Datadog API key][7] from the organization that should receive the events.
-1. [Subscribe with a webhook](#subscribe-with-a-webhook) and paste the intake URL into **Webhook URL**.
-
-To check the setup, publish a test notice on the status page. Within a few minutes, events with `source:status_pages` appear in the [Event Explorer][8].
-
-Each event uses the notice title and message, links to the notice on your status page, and is tagged with `status_page_id`, `notice_id`, `notice_type`, and one `component:<name>` tag for each affected component. All events for the same notice share an aggregation key, so the event for a resolved degradation closes the alert opened for it. The event status depends on the notice:
-
-| Notice | Event status |
-| ------ | ------------ |
-| Degradation with a component in `partial_outage` or `major_outage` | `error` |
-| Degradation update where all listed components are `operational` | `ok` |
-| Other open degradations, such as one with only `degraded` components | `warn` |
-| Resolved degradation | `ok` |
-| Scheduled maintenance, at any stage | `ok` |
-
-#### Page a Datadog On-Call team
-
-To route status page events to an On-Call team, add the `oncall_team` parameter to the intake URL:
+To send status page updates to [Event Management][4], and optionally page a [Datadog On-Call][5] team, [subscribe with a webhook](#subscribe-with-a-webhook) using this URL:
 
 ```text
 https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=<DATADOG_API_KEY>&integration_id=status-pages&oncall_team=<TEAM_HANDLE>
 ```
 
-Replace `<TEAM_HANDLE>` with your On-Call team handle. Datadog routes every event from this subscription to the team through its [escalation policy][9]. To page the team only for the components it owns, select **Subscribe to specific services** when you subscribe.
+- `<DATADOG_SITE>`: Your [Datadog site][6], for example `datadoghq.com`.
+- `<DATADOG_API_KEY>`: An [API key][7] from the Datadog organization that receives the events. If the key is revoked, deliveries fail.
+- `oncall_team=<TEAM_HANDLE>` (optional): The handle of the On-Call team to page. Datadog routes every event from the subscription to this team through its [escalation policy][9], so select **Subscribe to specific services** to limit pages to the components the team owns. Remove `&oncall_team=<TEAM_HANDLE>` to send events without paging.
+
+To check the setup, publish a notice with **Notify subscribers** enabled. Within a few minutes, events with `source:status_pages` appear in the [Event Explorer][8].
+
+Each event uses the notice title and message, links to the notice on your status page, and is tagged with `status_page_id`, `notice_id`, `notice_type`, and `component:<name>` for each affected component. Events for the same notice share an aggregation key, so a resolved degradation closes the alert it opened. The event status depends on the notice:
+
+| Notice | Event status |
+| ------ | ------------ |
+| Open degradation with a component in `partial_outage` or `major_outage` | `error` |
+| Degradation update where all listed components are `operational` | `ok` |
+| Any other open degradation, such as one with only `degraded` components | `warn` |
+| Resolved degradation | `ok` |
+| Scheduled maintenance, at any stage | `ok` |
 
 ### Webhook payload
-
-Each request has a `Content-Type: application/json` header and one of the following `event_type` values:
-
-| Notice type | `event_type` values |
-| ----------- | ------------------- |
-| Degradation | `degradation.created`, `degradation.updated`, `degradation.resolved` |
-| Scheduled maintenance | `maintenance.scheduled`, `maintenance.updated`, `maintenance.schedule_changed`, `maintenance.canceled`, `maintenance.completed` |
 
 For example, a new degradation sends:
 
@@ -270,7 +250,7 @@ For example, a new degradation sends:
 
 | Field | Description |
 | ----- | ----------- |
-| `event_type` | The change that triggered the request. |
+| `event_type` | `degradation.created`, `degradation.updated`, `degradation.resolved`, `maintenance.scheduled`, `maintenance.updated`, `maintenance.schedule_changed`, `maintenance.canceled`, or `maintenance.completed`. |
 | `event_timestamp` | When the notice was last changed. |
 | `page` | The status page `id`, `name`, and `url`. |
 | `notice.type` | `degradation` or `maintenance`. |
@@ -280,21 +260,17 @@ For example, a new degradation sends:
 | `notice.start`, `notice.end` | Maintenance only. The scheduled window. |
 | `notice.previous_start`, `notice.previous_end` | `maintenance.schedule_changed` only. The window before it moved. |
 | `notice.published_at` | When the notice was first published. |
-| `manage_url`, `unsubscribe_url` | Links to manage or cancel this subscription. |
-
-**Note**: `manage_url` and `unsubscribe_url` let anyone who has them change or cancel the subscription. Don't store them where other people can read them.
+| `manage_url`, `unsubscribe_url` | Links to change the followed components or cancel the subscription. Anyone with these links can manage the subscription, so don't store them where others can read them. |
 
 ### Delivery and retries
 
-Datadog considers a delivery successful when the endpoint returns a `2xx` response within 10 seconds. Requests that time out or receive a `5xx` response are retried with backoff. Other responses, such as `3xx` or `4xx`, are not retried.
+Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff; other responses, such as `4xx`, are not.
 
-After three consecutive failed deliveries, the subscription is marked **Undeliverable**, stops receiving updates, and Datadog sends an email to the subscription's email address. To resume updates, fix the endpoint, then subscribe again with the same URL.
+After three consecutive failed deliveries, the subscription is marked **Undeliverable**, stops receiving updates, and Datadog emails the subscription's email address. To resume updates, fix the endpoint, then subscribe again with the same URL.
 
 ### Manage webhook subscriptions
 
-Subscribers can change the components they follow or unsubscribe at any time with the `manage_url` and `unsubscribe_url` links included in each request.
-
-Status page owners can review subscribers in the status page settings, under **Settings** > **Subscriptions** > **Webhook**. The list shows each subscription's URL, components, subscription date, and status. To remove subscribers, select one or more rows and click **Unsubscribe**.
+Status page owners can review subscribers under **Settings** > **Subscriptions** > **Webhook**. The list shows each subscription's URL, components, subscription date, and status (**Active** or **Undeliverable**). To remove subscribers, select one or more rows and click **Unsubscribe**.
 
 ## RSS and Atom feeds
 
