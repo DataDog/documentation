@@ -64,12 +64,6 @@ Datadog 自動インスツルメンテーションは、.NET CLR Profiling API �
 [2]: /ja/integrations/guide/azure-native-integration/
 
 {{% /tab %}}
-{{% tab "Java" %}}
-Java Web Apps のサポートは、拡張機能 v2.4 以降でプレビュー版として提供されています。
-
-この期間中、Java Web Apps のトレースに対する課金の影響はありません。
-
-{{% /tab %}}
 {{< /tabs >}}
 
 ## インストール {#installation}
@@ -102,7 +96,7 @@ export DD_SITE=<DATADOG_SITE>
 datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
 ```
 
-Datadog サイトを設定します。 {{< region-param key="dd_site" code="true" >}}です。デフォルトは `datadoghq.com` です。
+Datadog サイトを {{< region-param key="dd_site" code="true" >}}に設定します。デフォルトは `datadoghq.com` です。
 
 Datadog CLI は、アプリのランタイムを自動的に推測し、対応するアプリケーションをインストールします。何らかの理由でこれが失敗した場合は、`--windows-runtime` フラグを使用してランタイムを指定することで、この動作をオーバーライドできます。
 
@@ -181,7 +175,7 @@ module "my_web_app" {
 
 最後に `terraform apply` を実行し、プロンプトに従って操作します。
 
-[Datadog Windows Web App モジュール][2] は、Web App リソースと拡張機能のみをデプロイするため、別途 [コードをデプロイ][3] する必要があります。
+[Datadog Windows Web App モジュール][2]は、Web App リソースと拡張機能のみをデプロイするため、別途[コードをデプロイ][3]する必要があります。
 
 [1]: https://developer.hashicorp.com/terraform/install
 [2]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/windows
@@ -235,7 +229,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
 **注**: アプリを手動 (またはスクリプト経由) で停止および開始する必要があります。そうしないと、自動トレースは機能しません。更新を行う際は、テンプレートをデプロイする前にアプリが停止していることを確認し、デプロイ完了後に再度開始してください。
 
-すべての環境変数の説明については、[{{< ui >}}Manual{{< /ui >}} タブ](?tab=manual#instrumentation)を参照してください。
+すべての環境変数の説明については、[[{{< ui >}}Manual{{< /ui >}}] (手動) タブ](?tab=manual#instrumentation)を参照してください。
 
 
 {{% /tab %}}
@@ -299,7 +293,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
 **注**: アプリを手動 (またはスクリプト経由) で停止および開始する必要があります。そうしないと、自動トレースは機能しません。更新を行う際は、テンプレートをデプロイする前にアプリが停止していることを確認し、デプロイ完了後に再度開始してください。
 
-すべての環境変数の説明については、[{{< ui >}}Manual{{< /ui >}} タブ](?tab=manual#instrumentation)を参照してください。
+すべての環境変数の説明については、[[{{< ui >}}Manual{{< /ui >}}] (手動) タブ](?tab=manual#instrumentation)を参照してください。
 
 {{% /tab %}}
 {{% tab "手動" %}}
@@ -312,11 +306,11 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
    `DD_API_KEY`
    : **値**: Datadog API キー。<br>
-   Datadog の [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}API Keys{{< /ui >}}][2] を参照してください。<br>
+   Datadog の [[{{< ui >}}Organization Settings{{< /ui >}}] (組織設定) > [{{< ui >}}API Keys{{< /ui >}}] (API キー)][2] を参照してください。<br>
 
    `DD_SITE`
-   : **値**: Datadog サイト<br>
-   [Datadog サイト][3]。デフォルトは `datadoghq.com` です。<br>
+   : **値**: ご使用の Datadog サイト<br>
+   ご使用の [Datadog サイト][3]。デフォルトは `datadoghq.com` です。<br>
 
    **Unified Service Tagging**
 
@@ -340,25 +334,25 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
    アプリケーションログにトレース ID を挿入することで、トレースとログの相関付けを有効にします。<br>
    これにより、Datadog UI でログとトレースを相関付けることができます。<br>
 
-3. {{< ui >}}Save{{< /ui >}} をクリックします。これでアプリケーションが再起動します。
+3. [{{< ui >}}Save{{< /ui >}}] (保存) をクリックします。これでアプリケーションが再起動します。
 
-4. {{< ui >}}Stop{{< /ui >}} をクリックして、アプリケーションを停止します。
+4. [{{< ui >}}Stop{{< /ui >}}] (停止) をクリックして、アプリケーションを停止します。
    <div class="alert alert-danger">Datadog を正常にインストールするには、<u>アプリケーションを停止する</u>必要があります。</div>
 
-5. Azure ポータルで {{< ui >}}Extensions{{< /ui >}} ページに移動し、Datadog APM 拡張機能を選択します。
+5. Azure ポータルで [{{< ui >}}Extensions{{< /ui >}}] (拡張機能) ページに移動し、Datadog APM 拡張機能を選択します。
 
    {{< img src="infrastructure/serverless/azure_app_services/choose_extension.png" alt="Azure ポータルの [Extensions] ページの例 (.NET Datadog APM 拡張機能が表示されています)。" style="width:100%;" >}}
 
-6. 利用規約に同意し、{{< ui >}}OK{{< /ui >}} をクリックして、インストールが完了するのを待ちます。
+6. 利用規約に同意し、[{{< ui >}}OK{{< /ui >}}] をクリックして、インストールが完了するのを待ちます。
    <div class="alert alert-danger">このステップでは、アプリケーションが停止状態である必要があります。</div>
 
-7.  {{< ui >}}Start{{< /ui >}} をクリックして、メインアプリケーションを起動します。
+7.  [{{< ui >}}Start{{< /ui >}}] (開始) をクリックして、メインアプリケーションを起動します。
 
     {{< img src="infrastructure/serverless/azure_app_services/start.png" alt="Azure の開始ボタン" style="width:100%;" >}}
 
-8.  Azure ポータルの {{< ui >}}Extensions{{< /ui >}} ページを確認し、拡張機能がインストールされ、実行されていることを確認します。
+8.  Azure ポータルの [{{< ui >}}Extensions{{< /ui >}}] ページを確認し、拡張機能がインストールされ、実行されていることを確認します。
 
-<div class="alert alert-info">ダウンタイムを回避するには、<a href="https://learn.microsoft.com/en-us/azure/app-service/deploy-best-practices#use-deployment-slots">デプロイメントスロット</a>を使用します。<a href="https://github.com/marketplace/actions/azure-cli-action">GitHub Action for Azure CLI</a> を使用するワークフローを作成できます。サンプルの <a href="/resources/yaml/serverless/aas-workflow-windows.yaml">GitHub ワークフロー</a> を参照してください。</div>
+<div class="alert alert-info">ダウンタイムを回避するには、<a href="https://learn.microsoft.com/en-us/azure/app-service/deploy-best-practices#use-deployment-slots">デプロイメントスロット</a>を使用します。<a href="https://github.com/marketplace/actions/azure-cli-action">GitHub Action for Azure CLI</a> を使用するワークフローを作成できます。サンプルの <a href="/resources/yaml/serverless/aas-workflow-windows.yaml">GitHub ワークフロー</a>を参照してください。</div>
 
 [1]: https://portal.azure.com/
 [2]: /ja/account_management/api-app-keys/
@@ -411,7 +405,7 @@ datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourc
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-[Datadog Windows Web App Slot モジュール][1] を使用します。
+[Datadog Windows Web App Slot モジュール][1]を使用します。
 
 ```tf
 module "my_web_app_slot" {
@@ -616,7 +610,7 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
 Azure App Service 拡張機能には、Datadog のメトリクス集約サービスである [DogStatsD][1] のインスタンスが含まれています。これにより、拡張機能を使用して Azure Web Apps および Functions からカスタムメトリクス、サービスチェック、イベントを Datadog に直接送信できるようになります。
 
-Azure App Service でカスタムメトリクスやチェックを作成するプロセスは、Datadog Agent が実行されているホスト上のアプリケーションでそれを行うプロセスと似ています。**標準の DogStatsD 設定プロセス**とは異なり、DogStatsD 設定を初期化する際にポートやサーバー名を設定する必要はありません。Azure App Service には、メトリクスの送信方法を決定する環境変数が用意されています (DogStatsD クライアントの v6.0.0 以降が必要です)。
+Azure App Service でカスタムメトリクスやチェックを作成するプロセスは、Datadog Agent が実行されているホスト上のアプリケーションでそれを行うプロセスと似ています。[標準の DogStatsD 設定プロセス][1]**とは異なり**、DogStatsD 設定を初期化する際にポートやサーバー名を設定する必要はありません。Azure App Service には、メトリクスの送信方法を決定する環境変数が用意されています (DogStatsD クライアントの v6.0.0 以降が必要です)。
 
 拡張機能を使用して Azure App Service から Datadog にカスタムメトリクスを送信するには、次の手順に従います。
 
@@ -663,7 +657,7 @@ tracer.dogstatsd.increment('example_metric.increment', 1, { environment: 'dev' }
 tracer.dogstatsd.decrement('example_metric.decrement', 1, { environment: 'dev' });
 ```
 
-<div class="alert alert-info">Datadog の Node.js トレーサーは、<code>dd-trace</code>Azure App Services 拡張機能にパッケージ化されています。これは自動的に <code>NODE_PATH</code>に追加されます。<br/><br/> <code>dd-trace</code> の依存関係として<code>package.json</code><strong>を追加する必要はありません。</strong> <code>dd-trace</code> を依存関係として追加すると、拡張機能によって提供されるバージョンが上書きされる可能性があります。ローカルテストについては、<a href="https://github.com/DataDog/datadog-aas-extension/releases">リリースノート</a>を参照して、お使いの Azure App Service 拡張機能のバージョンに適した Node.js トレーサーのバージョンを確認してください。</div>
+<div class="alert alert-info">Datadog の Node.js トレーサーは、<code>dd-trace</code>Azure App Services 拡張機能にパッケージ化されています。これは自動的に <code>NODE_PATH</code>に追加されます。<br/><br/><code>dd-trace</code> を<code>package.json</code>の<strong>依存関係として</strong><strong>追加する必要はありません</strong>。 <code>dd-trace</code> を依存関係として明示的に追加すると、拡張機能によって提供されるバージョンが上書きされる可能性があります。ローカルテストについては、<a href="https://github.com/DataDog/datadog-aas-extension/releases">リリースノート</a>を参照して、お使いの Azure App Service 拡張機能のバージョンに適した Node.js トレーサーのバージョンを確認してください。</div>
 
 [1]: /ja/extend/dogstatsd/
 
@@ -822,10 +816,10 @@ Azure App Service の Node.js でアプリケーションロギングを構成�
 
 Datadog は、PowerShell を使用して Azure App Service 拡張機能を更新またはインストールするためのスクリプトを提供しています。スクリプトによる拡張機能の管理により、[リソースグループごとに拡張機能を一括更新](#powershell-resource-group)したり、[特定のバージョンのサイト拡張機能のインストールを指定](#powershell-specific-version)したりできます。すでリプトを使用して、CI/CD パイプラインでプログラムから拡張機能を追加したり、すでにインストールされている拡張機能を検出および更新したりすることもできます。
 
-### 前提条件{#prerequisites}
+### 前提条件 {#prerequisites}
 
 - [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli) または [Azure Cloud Shell](https://docs.microsoft.com/en-us/azure/cloud-shell/overview)。
-- Azure App Service [ユーザースコープの資格情報](https://docs.microsoft.com/en-us/azure/app-service/deploy-configure-credentials)。資格情報をまだお持ちでない場合は、[Azure portal](https://portal.azure.com/) に移動し、Web アプリまたは関数アプリにアクセスしてください。{{< ui >}}Deployment{{< /ui >}} > {{< ui >}}Deployment Center{{< /ui >}} に移動して、ユーザースコープの資格情報を作成または取得します。
+- Azure App Service [ユーザースコープの資格情報](https://docs.microsoft.com/en-us/azure/app-service/deploy-configure-credentials)。資格情報をまだお持ちでない場合は、[Azure ポータル](https://portal.azure.com/)に移動し、Web アプリまたは関数アプリにアクセスしてください。[{{< ui >}}Deployment{{< /ui >}}] (デプロイメント) > [{{< ui >}}Deployment Center{{< /ui >}}] (デプロイメントセンター) に移動して、ユーザースコープの資格情報を作成または取得します。
 
 ### 初めて拡張機能をインストールする {#powershell-first-time}
 
@@ -838,7 +832,7 @@ Datadog は、PowerShell を使用して Azure App Service 拡張機能を更新
     Invoke-WebRequest -Uri "https://raw.githubusercontent.com/DataDog/datadog-aas-extension/master/management-scripts/extension/install-latest-extension.ps1" -OutFile "install-latest-extension.ps1"
     ```
 
-3. 必要な引数やオプションの引数を適宜渡し、以下のコマンドを実行してください。
+3. 必要な引数やオプションの引数を適宜渡し、以下のコマンドを実行します。
 
     ```
     .\install-latest-extension.ps1 -Username <USERNAME> -Password <PASSWORD> -SubscriptionId <SUBSCRIPTION_ID> -ResourceGroup <RESOURCE_GROUP_NAME> -SiteName <SITE_NAME> -DDApiKey <DATADOG_API_KEY> -DDSite <DATADOG_SITE> -DDEnv <DATADOG_ENV> -DDService <DATADOG_SERVICE> -DDVersion <DATADOG_VERSION> [-SlotName <SLOT_NAME>]
@@ -853,7 +847,7 @@ Datadog は、PowerShell を使用して Azure App Service 拡張機能を更新
 - `<SITE_NAME>`: アプリの名前。
 - `<DATADOG_API_KEY>`: [Datadog API キー](https://app.datadoghq.com/organization-settings/api-keys)。
 
-また、`DATADOG_SITE` を [Datadog サイト][32]に設定します。`DATADOG_SITE` のデフォルトは `datadoghq.com` です。サイトは以下のとおりです。{{< region-param key="dd_site" code="true" >}}。
+また、`DATADOG_SITE` を [Datadog サイト][32]に設定します。`DATADOG_SITE` のデフォルトは `datadoghq.com` です。使用するサイトは{{< region-param key="dd_site" code="true" >}}です。
 
 メインアプリではなくデプロイメントスロットをターゲットにするには、`-SlotName <SLOT_NAME>` を追加します。Azure Function Apps では、拡張機能のインストール失敗を防ぐために、`WEBSITE_PRIVATE_EXTENSIONS=0` スティッキースロット設定も自動的に適用されます。詳細については、[Azure Functions .NET APM Extension](/serverless/azure_functions/dotnet_extension/) を参照してください。
 
@@ -870,7 +864,7 @@ Datadog は、PowerShell を使用して Azure App Service 拡張機能を更新
     $baseUri="https://raw.githubusercontent.com/DataDog/datadog-aas-extension/master/management-scripts/extension"; Invoke-WebRequest -Uri "$baseUri/update-all-site-extensions.ps1" -OutFile "update-all-site-extensions.ps1"; Invoke-WebRequest -Uri "$baseUri/install-latest-extension.ps1" -OutFile "install-latest-extension.ps1"
     ```
 
-3. 次のコマンドを実行してください。すべての引数が必要です。
+3. 次のコマンドを実行します。すべての引数が必要です。
 
     ```
     .\update-all-site-extensions.ps1 -SubscriptionId <SUBSCRIPTION_ID> -ResourceGroup <RESOURCE_GROUP_NAME> -Username <USERNAME> -Password <PASSWORD>
@@ -902,12 +896,12 @@ Azure App Service UI は、拡張機能の特定のバージョンをインス�
 
 ### ARM テンプレート {#arm-template}
 
-多くの組織では、インフラストラクチャー・アズ・コードの実践を導入するために [Azure Resource Management (ARM) テンプレート](https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/overview) を使用しています。App Service 拡張機能をこれらのテンプレートに組み込むには、[Datadog の App Service 拡張機能インストールテンプレート](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates) をデプロイメントに組み込み、拡張機能を追加して App Service リソースと併せて構成します。
+多くの組織では、インフラストラクチャー・アズ・コードの実践を導入するために [Azure Resource Management (ARM) テンプレート](https://docs.microsoft.com/en-us/azure/azure-resource-manager/templates/overview) を使用しています。App Service 拡張機能をこれらのテンプレートに組み込むには、[Datadog の App Service 拡張機能インストールテンプレート](https://github.com/DataDog/datadog-aas-extension/tree/master/install-templates)をデプロイメントに組み込み、拡張機能を追加して App Service リソースと併せて構成します。
 
 {{% /tab %}}
 {{% tab "Java" %}}
 
-<div class="alert alert-danger">Java Web Apps のサポートは、拡張機能 v2.4 以降でプレビュー版として提供されています。Java Web Apps では、プログラムマネジメントは利用できません。<br/><br/>
+<div class="alert alert-danger">Java Web Apps では、プログラムによる管理は利用できません。<br/><br/>
     他の App Service リソースタイプやランタイムのサポートに関心がありますか?<a href="https://forms.gle/n4nQcxEyLqDBMCDA7">サインアップ</a>して、プレビューが利用可能になった際に通知を受け取ってください。</div>
 
 {{% /tab %}}
@@ -929,9 +923,9 @@ Datadog の Continuous Profiler は、Windows Azure App Service の .NET およ�
 
 ### Serverless ビューでアプリの誤構成が確認された場合、またはトレースに対応するメトリクスが見つからない場合 {#if-your-apps-are-identified-as-being-misconfigured-in-the-serverless-view-andor-you-are-missing-corresponding-metrics-for-your-traces}
 
-アプリケーションを監視するための Azure インテグレーションが構成されていない可能性があります。適切に構成することで、Datadog プラットフォームでメトリクス、トレース、ログを関連付けやすくなります。Azure インテグレーションが構成されていないと、トレースに必要な重要なコンテキストが不足します。これを修正するには、
+アプリケーションを監視するための Azure インテグレーションが構成されていない可能性があります。適切に構成することで、Datadog プラットフォームでメトリクス、トレース、ログを関連付けやすくなります。Azure インテグレーションが構成されていないと、トレースに必要な重要なコンテキストが不足します。これを修正するには、次のようにします。
 
-1. Azure インテグレーションタイルに移動してください。
+1. Azure インテグレーションタイルに移動します。
 
 2. アプリケーションが実行されている Azure サブスクリプションに [Azure インテグレーション][3]がインストールされていることを確認してください。
 

@@ -366,6 +366,16 @@ menu:
       url: getting_started/learning_center/
       parent: getting_started
       weight: 31
+    - name: Course Catalog
+      identifier: getting_started_learning_center_courses
+      url: getting_started/learning_center/courses/
+      parent: getting_started_learning_center
+      weight: 3101
+    - name: Learning Paths
+      identifier: getting_started_learning_center_learning_paths
+      url: getting_started/learning_center/learning_paths/
+      parent: getting_started_learning_center
+      weight: 3102
     - name: Support
       identifier: getting_started_support
       url: getting_started/support/
@@ -6099,41 +6109,46 @@ menu:
       parent: llm_obs_evaluations
       identifier: llm_obs_custom_llm_as_a_judge_evaluations
       weight: 40501
+    - name: LLM Providers
+      url: llm_observability/investigate/evaluations/llm_providers
+      parent: llm_obs_evaluations
+      identifier: llm_obs_llm_providers
+      weight: 40502
     - name: Code Evaluators
       url: llm_observability/investigate/evaluations/code_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_code_evaluations
-      weight: 40502
+      weight: 40503
     - name: Language Mismatch
       url: llm_observability/investigate/evaluations/language_mismatch
       parent: llm_obs_evaluations
       identifier: llm_obs_language_mismatch
-      weight: 40503
+      weight: 40504
     - name: Sensitive Data Scanner
       url: llm_observability/investigate/evaluations/managed_evaluations/security_and_safety_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_sensitive_data_scanner
-      weight: 40504
+      weight: 40505
     - name: End-User Feedback
       url: llm_observability/investigate/evaluations/end_user_feedback
       parent: llm_obs_evaluations
       identifier: llm_obs_end_user_feedback
-      weight: 40505
+      weight: 40506
     - name: External Evaluations
       url: llm_observability/investigate/evaluations/external_evaluations
       parent: llm_obs_evaluations
       identifier: llm_obs_external_evaluations
-      weight: 40506
+      weight: 40507
     - name: Evaluator Developer Guide
       url: llm_observability/investigate/evaluations/evaluation_developer_guide
       parent: llm_obs_evaluations
       identifier: llm_obs_evaluation_developer_guide
-      weight: 40507
+      weight: 40508
     - name: Compatibility
       url: llm_observability/investigate/evaluations/compatibility
       parent: llm_obs_evaluations
       identifier: llm_obs_evaluation_compatibility
-      weight: 40508
+      weight: 40509
     - name: Annotation Queues
       url: llm_observability/investigate/annotation_queues
       parent: llm_obs_monitoring
@@ -6344,192 +6359,192 @@ menu:
       parent: software_delivery_heading
       weight: 5000
     - name: CI Visibility
-      url: continuous_integration/
+      url: cicd/ci_visibility/
       parent: cicd
       identifier: cicd_ci_visibility
       weight: 1
     - name: AWS CodePipeline
-      url: continuous_integration/pipelines/awscodepipeline/
+      url: cicd/ci_visibility/awscodepipeline/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_awscodepipeline
       weight: 101
     - name: Azure Pipelines
-      url: continuous_integration/pipelines/azure/
+      url: cicd/ci_visibility/azure/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_azure
       weight: 102
     - name: Buildkite
-      url: continuous_integration/pipelines/buildkite/
+      url: cicd/ci_visibility/buildkite/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_buildkite
       weight: 103
     - name: CircleCI
-      url: continuous_integration/pipelines/circleci/
+      url: cicd/ci_visibility/circleci/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_circleci
       weight: 104
     - name: Codefresh
-      url: continuous_integration/pipelines/codefresh/
+      url: cicd/ci_visibility/codefresh/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_codefresh
       weight: 105
     - name: GitHub Actions
-      url: continuous_integration/pipelines/github/
+      url: cicd/ci_visibility/github/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_github
       weight: 106
     - name: GitLab
-      url: continuous_integration/pipelines/gitlab/
+      url: cicd/ci_visibility/gitlab/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_gitlab
       weight: 107
     - name: Jenkins
-      url: continuous_integration/pipelines/jenkins/
+      url: cicd/ci_visibility/jenkins/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_jenkins
       weight: 108
     - name: TeamCity
-      url: continuous_integration/pipelines/teamcity/
+      url: cicd/ci_visibility/teamcity/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_teamcity
       weight: 109
     - name: Other CI Providers
-      url: continuous_integration/pipelines/custom/
+      url: cicd/ci_visibility/custom/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom
       weight: 110
     - name: Custom Commands
-      url: continuous_integration/pipelines/custom_commands/
+      url: cicd/ci_visibility/custom_commands/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom_commands
       weight: 112
     - name: Custom Tags and Measures
-      url: continuous_integration/pipelines/custom_tags_and_measures/
+      url: cicd/ci_visibility/custom_tags_and_measures/
       parent: cicd_ci_visibility
       identifier: cicd_pipeline_custom_tags_and_measures
       weight: 113
     - name: Test Optimization
-      url: tests/
+      url: cicd/test_optimization/
       parent: cicd
       identifier: cicd_test_optimization
       weight: 3
     - name: Language Setup
-      url: tests/setup/
+      url: cicd/test_optimization/setup/
       parent: cicd_test_optimization
       identifier: cicd_test_setup
       weight: 200
     - name: .NET
-      url: tests/setup/dotnet/
+      url: cicd/test_optimization/setup/dotnet/
       parent: cicd_test_setup
       identifier: cicd_test_setup_dotnet
       weight: 201
     - name: Go
-      url: tests/setup/go/
+      url: cicd/test_optimization/setup/go/
       parent: cicd_test_setup
       identifier: cicd_test_setup_go
       weight: 202
     - name: Java and JVM Languages
-      url: tests/setup/java/
+      url: cicd/test_optimization/setup/java/
       parent: cicd_test_setup
       identifier: cicd_test_setup_java
       weight: 203
     - name: JavaScript and TypeScript
-      url: tests/setup/javascript/
+      url: cicd/test_optimization/setup/javascript/
       parent: cicd_test_setup
       identifier: cicd_test_setup_javascript
       weight: 204
     - name: Python
-      url: tests/setup/python/
+      url: cicd/test_optimization/setup/python/
       parent: cicd_test_setup
       identifier: cicd_test_setup_python
       weight: 205
     - name: Ruby
-      url: tests/setup/ruby/
+      url: cicd/test_optimization/setup/ruby/
       parent: cicd_test_setup
       identifier: cicd_test_setup_ruby
       weight: 206
     - name: Swift
-      url: tests/setup/swift/
+      url: cicd/test_optimization/setup/swift/
       parent: cicd_test_setup
       identifier: cicd_test_setup_swift
       weight: 207
     - name: JUnit Report Uploads
-      url: tests/setup/junit_xml/
+      url: cicd/test_optimization/setup/junit_xml/
       parent: cicd_test_setup
       identifier: cicd_test_setup_junit_xml
       weight: 208
     - name: Bazel
-      url: tests/setup/bazel/
+      url: cicd/test_optimization/setup/bazel/
       parent: cicd_test_setup
       identifier: cicd_test_setup_bazel
       weight: 209
     - name: Bazel Rules for Go Tests
-      url: tests/setup/bazel/go/
+      url: cicd/test_optimization/setup/bazel/go/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_go
       weight: 20901
     - name: Bazel Rules for Java Tests
-      url: tests/setup/bazel/java/
+      url: cicd/test_optimization/setup/bazel/java/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_java
       weight: 20902
     - name: Bazel Rules for Python Tests
-      url: tests/setup/bazel/python/
+      url: cicd/test_optimization/setup/bazel/python/
       parent: cicd_test_setup_bazel
       identifier: cicd_test_setup_bazel_python
       weight: 20903
     - name: Network Settings
-      url: tests/network/
+      url: cicd/test_optimization/network/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_network
       weight: 210
     - name: Tests in Containers
-      url: tests/containers/
+      url: cicd/test_optimization/containers/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_containers
       weight: 211
     - name: Correlate Logs and Tests
-      url: tests/correlate_logs_and_tests/
+      url: cicd/test_optimization/correlate_logs_and_tests/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_correlate_logs
       weight: 212
     - name: Browser Tests with RUM
-      url: tests/browser_tests/
+      url: cicd/test_optimization/browser_tests/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_browser_tests
       weight: 213
     - name: Swift Tests with RUM
-      url: tests/swift_tests/
+      url: cicd/test_optimization/swift_tests/
       parent: cicd_test_optimization
       identifier: cicd_test_setup_swift_tests
       weight: 214
     - name: Explorer
-      url: continuous_integration/explorer/
+      url: cicd/explorer/
       parent: cicd
       identifier: cicd_explorer
       weight: 6
     - name: Search Syntax
-      url: continuous_integration/explorer/search_syntax/
+      url: cicd/explorer/search_syntax/
       parent: cicd_explorer
       identifier: cicd_explorer_search_syntax
       weight: 401
     - name: Search Pipeline Executions
-      url: continuous_integration/explorer/facets/
+      url: cicd/explorer/facets/
       parent: cicd_explorer
       identifier: cicd_explorer_facets
       weight: 402
     - name: Export
-      url: continuous_integration/explorer/export/
+      url: cicd/explorer/export/
       parent: cicd_explorer
       identifier: cicd_explorer_export
       weight: 403
     - name: Saved Views
-      url: continuous_integration/explorer/saved_views/
+      url: cicd/explorer/saved_views/
       parent: cicd_explorer
       identifier: cicd_explorer_saved_views
       weight: 404
     - name: Search and Manage
-      url: continuous_integration/search/
+      url: cicd/explorer/search_and_manage/
       parent: cicd_explorer
       identifier: cicd_explorer_search_and_manage
       weight: 405
@@ -6539,117 +6554,117 @@ menu:
       identifier: cicd_features
       weight: 8
     - name: Auto Test Retries
-      url: tests/flaky_tests/auto_test_retries/
+      url: cicd/features/auto_test_retries/
       parent: cicd_features
       identifier: cicd_features_auto_test_retries
       weight: 600
     - name: Automatic Job Retries
-      url: continuous_integration/pipelines/automatic_retries/
+      url: cicd/features/automatic_job_retries/
       parent: cicd_features
       identifier: cicd_features_automatic_job_retries
       weight: 601
     - name: Developer Workflows
-      url: tests/developer_workflows/
+      url: cicd/features/developer_workflows/
       parent: cicd_features
       identifier: cicd_features_developer_workflows
       weight: 602
     - name: Early Flake Detection
-      url: tests/flaky_tests/early_flake_detection/
+      url: cicd/features/early_flake_detection/
       parent: cicd_features
       identifier: cicd_features_early_flake_detection
       weight: 603
     - name: Flaky Management
-      url: tests/flaky_management/
+      url: cicd/features/flaky_management/
       parent: cicd_features
       identifier: cicd_flaky_management
       weight: 604
     - name: Working with Flaky Tests
-      url: tests/flaky_tests/
+      url: cicd/features/flaky_tests/
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_working_with
       weight: 501
     - name: Code Annotations
-      url: tests/flaky_management/code_annotations/
+      url: cicd/features/flaky_management/code_annotations/
       parent: cicd_flaky_management
       identifier: cicd_flaky_management_code_annotations
       weight: 502
     - name: Test Impact Analysis
-      url: tests/test_impact_analysis/
+      url: cicd/features/test_impact_analysis/
       parent: cicd_features
       identifier: cicd_features_tia
       weight: 605
     - name: How It Works
-      url: tests/test_impact_analysis/how_it_works/
+      url: cicd/features/test_impact_analysis/how_it_works/
       parent: cicd_features_tia
       identifier: cicd_features_tia_how_it_works
       weight: 60301
     - name: Troubleshooting
-      url: tests/test_impact_analysis/troubleshooting/
+      url: cicd/features/test_impact_analysis/troubleshooting/
       parent: cicd_features_tia
       identifier: cicd_features_tia_troubleshooting
       weight: 60302
     - name: Setup
-      url: tests/test_impact_analysis/setup/
+      url: cicd/features/test_impact_analysis/setup/
       parent: cicd_features_tia
       identifier: cicd_features_tia_setup
       weight: 60303
     - name: .NET
-      url: tests/test_impact_analysis/setup/dotnet/
+      url: cicd/features/test_impact_analysis/setup/dotnet/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_dotnet
       weight: 6030301
     - name: JavaScript and TypeScript
-      url: tests/test_impact_analysis/setup/javascript/
+      url: cicd/features/test_impact_analysis/setup/javascript/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_javascript
       weight: 6030302
     - name: Python
-      url: tests/test_impact_analysis/setup/python/
+      url: cicd/features/test_impact_analysis/setup/python/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_python
       weight: 6030303
     - name: Swift
-      url: tests/test_impact_analysis/setup/swift/
+      url: cicd/features/test_impact_analysis/setup/swift/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_swift
       weight: 6030304
     - name: Java
-      url: tests/test_impact_analysis/setup/java/
+      url: cicd/features/test_impact_analysis/setup/java/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_java
       weight: 6030305
     - name: Ruby
-      url: tests/test_impact_analysis/setup/ruby/
+      url: cicd/features/test_impact_analysis/setup/ruby/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_ruby
       weight: 6030306
     - name: Go
-      url: tests/test_impact_analysis/setup/go/
+      url: cicd/features/test_impact_analysis/setup/go/
       parent: cicd_features_tia_setup
       identifier: cicd_features_tia_setup_go
       weight: 6030307
     - name: Test Parallelization
-      url: tests/test_parallelization/
+      url: cicd/features/test_parallelization/
       parent: cicd_features
       identifier: cicd_features_parallelization
       weight: 606
     - name: Setup
-      url: tests/test_parallelization/setup/
+      url: cicd/features/test_parallelization/setup/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_setup
       weight: 60401
     - name: Configuration
-      url: tests/test_parallelization/configuration/
+      url: cicd/features/test_parallelization/configuration/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_configuration
       weight: 60402
     - name: Best Practices
-      url: tests/test_parallelization/best_practices/
+      url: cicd/features/test_parallelization/best_practices/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_best_practices
       weight: 60403
     - name: Troubleshooting
-      url: tests/test_parallelization/troubleshooting/
+      url: cicd/features/test_parallelization/troubleshooting/
       parent: cicd_features_parallelization
       identifier: cicd_features_parallelization_troubleshooting
       weight: 60404

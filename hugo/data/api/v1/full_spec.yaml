@@ -9731,8 +9731,6 @@ components:
 
         `draft`: The monitor appears as Draft and does not send notifications.
         `published`: The monitor is active and evaluates conditions and notify as configured.
-
-        This field is in preview. The draft value is only available to customers with the feature enabled.
       enum:
         - draft
         - published
@@ -10858,7 +10856,7 @@ components:
           nullable: true
           type: integer
         variables:
-          description: List of requests that can be used in the monitor query. **This feature is currently in beta.**
+          description: List of requests that can be used in the monitor query.
           items:
             $ref: "#/components/schemas/MonitorFormulaAndFunctionQueryDefinition"
           type: array
@@ -10881,7 +10879,7 @@ components:
       readOnly: true
       type: object
     MonitorOptionsCustomSchedule:
-      description: Configuration options for the custom schedule. **This feature is in private beta.**
+      description: Configuration options for the custom schedule.
       properties:
         recurrences:
           description: Array of custom schedule recurrences.
@@ -37564,7 +37562,7 @@ paths:
         your current configuration with the new one sent to your Datadog organization.
       operationId: UpdateLogsPipeline
       parameters:
-        - description: ID of the pipeline to delete.
+        - description: ID of the pipeline to update.
           in: path
           name: pipeline_id
           required: true
@@ -47520,9 +47518,15 @@ paths:
         - Maximum size for a single log: 1MB
         - Maximum array size if sending multiple logs in an array: 1000 entries
 
-        Any log exceeding 1MB is accepted and truncated by Datadog:
-        - For a single log request, the API truncates the log at 1MB and returns a 2xx.
-        - For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.
+        The API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:
+        - Datadog truncates the log at 1MB.
+        - If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.
+
+        A 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.
+        For a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.
+
+        For optimal performance, Datadog recommends that an individual log be no greater than 25KB.
+        See [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).
 
         Datadog recommends sending your logs compressed.
         Add the `Content-Encoding: gzip` header to the request when sending compressed logs.
