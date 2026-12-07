@@ -88,7 +88,7 @@ The queries of a MySQL source run in parallel, each on its own schedule, and sha
 - When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
 
 **Notes**:
-- - A MySQL source can run up to 1,000 queries.
+- A MySQL source can run up to 1,000 queries.
 - Running multiple queries is available for Worker versions 2.27 and later. Earlier versions run only one query per pipeline.
 
 ## Prerequisites
