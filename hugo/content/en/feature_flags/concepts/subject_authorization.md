@@ -5,9 +5,6 @@ further_reading:
 - link: "/feature_flags/client/"
   tag: "Documentation"
   text: "Client-Side SDKs"
-- link: "/account_management/workload_identity_federation/"
-  tag: "Documentation"
-  text: "Workload Identity Federation"
 - link: "/feature_flags/concepts/evaluation_context/"
   tag: "Documentation"
   text: "Evaluation Context"
@@ -32,7 +29,7 @@ The SDK sends the JWT alongside your existing Datadog client token. The client t
 
 ## Requirements
 
-- Access to subject authorization and custom OIDC providers in [Workload Identity Federation (WIF)][8].
+- Access to subject authorization and custom OIDC providers in Workload Identity Federation (WIF).
 - The **Workload Identity Federation Write** permission to register a custom OIDC provider in WIF, and **Feature Flag Environment Write** permission to configure the environment. See [Permissions and Access Control][7].
 - A backend that issues signed JWTs and publishes its public signing keys at a JWKS endpoint.
 
@@ -66,19 +63,28 @@ The JWKS URL must use a public DNS hostname and HTTPS on port 443, without URL c
 
 ### Register an OIDC provider
 
-Register a dedicated custom OIDC provider in the same Datadog organization and site as your Feature Flags environment. Follow [Register the OIDC provider in Datadog][2], or use the [Create a Custom OIDC provider API][9], with these settings:
+Register a dedicated custom OIDC provider in the same Datadog organization and site as your Feature Flags environment. Provider names and issuer URLs must be unique within your organization.
 
-- **Name:** A descriptive name for the provider, such as `Feature Flags Subject Authorization - Staging`.
-- **Issuer URL:** The exact issuer identifier your backend includes in the JWT's `iss` claim, such as `https://auth.example.com`.
-- **Key discovery:** Select **Direct JWKS URL** (`direct_jwks`).
-- **JWKS URL:** The HTTPS endpoint that serves your public signing keys, such as `https://auth.example.com/.well-known/jwks.json`.
-- **Org routing:** Select **Org UUID in the token audience**.
-- **Audiences:** A single value, `datadog/<ORG_UUID>`. Find the organization UUID on **Organization Settings > Workload Identity Federation**.
-- Use the default `sub` identity claim. Custom identity claim mappings are not supported.
-- **Required claims:** Add exactly one claim matcher:
-  - **Claim name:** `feature_flags`
-  - **Match:** **Exact**
-  - **Value:** `true`
+To register the provider in the UI:
+
+1. Navigate to [**Organization Settings > Workload Identity Federation**][2] and click the **OIDC Providers** tab.
+2. Click {{< ui >}}Add Provider{{< /ui >}} and enter these settings:
+
+   - **Name:** A descriptive name for the provider, such as `Feature Flags Subject Authorization - Staging`.
+   - **Issuer URL:** The exact issuer identifier your backend includes in the JWT's `iss` claim, such as `https://auth.example.com`.
+   - **Key discovery:** Select **Direct JWKS URL** (`direct_jwks`).
+   - **JWKS URL:** The HTTPS endpoint that serves your public signing keys, such as `https://auth.example.com/.well-known/jwks.json`.
+   - **Org routing:** Select **Org UUID in the token audience**.
+   - **Audiences:** A single value, `datadog/<ORG_UUID>`. Find the organization UUID on **Organization Settings > Workload Identity Federation**.
+   - Use the default `sub` identity claim. Custom identity claim mappings are not supported.
+   - **Required claims:** Add exactly one claim matcher:
+     - **Claim name:** `feature_flags`
+     - **Match:** **Exact**
+     - **Value:** `true`
+
+3. Click {{< ui >}}Create Provider{{< /ui >}}.
+
+To register the provider through the API, use the [Create a Custom OIDC provider API][9] with the same settings.
 
 The issuer URL must use a public DNS hostname and HTTPS on port 443, without URL credentials, query strings, or fragments.
 
@@ -93,7 +99,7 @@ This flow uses the provider registration directly; it does not require a WIF ide
 
 After registering the provider, allow at least 15 minutes for signing keys to propagate before enabling subject authorization.
 
-Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh client tokens before enabling authorization with the new provider UUID.
+Provider settings cannot be edited. Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh client tokens before enabling authorization with the new provider UUID.
 
 ### Issue subject tokens
 
@@ -224,13 +230,12 @@ To recover, obtain a valid token for the requested subject and environment and s
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /feature_flags/client/
-[2]: /account_management/workload_identity_federation/#register-the-oidc-provider-in-datadog
+[2]: https://app.datadoghq.com/organization-settings/workload-identity-federation
 [3]: /api/latest/feature-flags/#list-environments
 [4]: /feature_flags/client/javascript/#authorize-assignment-downloads
 [5]: /api/latest/feature-flags/update-an-environment/
 [6]: /api/latest/feature-flags/get-an-environment/
 [7]: /feature_flags/concepts/permissions/
-[8]: /account_management/workload_identity_federation/
 [9]: /api/latest/cloud-authentication/create-a-custom-oidc-provider/
 [10]: /api/latest/cloud-authentication/list-all-custom-oidc-providers/
 [11]: /feature_flags/client/ios/#authorize-assignment-downloads
