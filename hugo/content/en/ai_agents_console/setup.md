@@ -194,8 +194,8 @@ Session intelligence classifies conversation and turn-level records into task ty
 
 | Source | Covered products | Setup |
 |--------|------------------|-------|
-| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | Go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration (separate from the [OpenAI][12] usage integration). Enable the Codex turns stream on the [OpenAI Codex][5] integration. |
-| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | Go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the Anthropic compliance data integration. This is separate from the [Anthropic Usage and Costs][3] integration. |
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration. This is separate from the [OpenAI][12] usage integration. Enable the Codex turns stream on the [OpenAI Codex][5] integration. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the Anthropic compliance data integration. This is separate from the [Anthropic Usage and Costs][3] integration. |
 | AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][13]. |
 | Claude Code (OTel) | Claude Code | See the [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) section. |
 | Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi, and other supported agents | See the [Other coding and desktop agents with Trajectory](#other-coding-and-desktop-agents-with-trajectory) section. |
@@ -204,7 +204,7 @@ To check the status of your connected session detail and gateway sources, go to 
 
 {{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="The Agent Console Settings Data Sources page shows Gateways (AI Gateway) and Session detail with ChatGPT Enterprise, Claude Enterprise, and Trajectory expanded." style="width:100%;" >}}
 
-Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel). When the Codex turns stream is active, Agent Console uses it for Codex instead of the OpenAI compliance export or Trajectory. For other coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. Avoid enabling Claude Code (OTel) alongside another source that already reports the same users' Claude Code turns.
+Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel). When the Codex turns stream is active, Agent Console uses it for Codex instead of the OpenAI compliance export or Trajectory. For other coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. If both Claude Code (OTel) and AI Gateway report the same users' Claude Code turns, Agent Console counts those turns twice.
 
 ## Connect productivity tools
 

@@ -109,7 +109,7 @@ Session intelligence classifies turns from any of the following connected source
 - **Claude Code (OTel)**: Claude Code telemetry sent through OpenTelemetry.
 - **Trajectory**: Coding and desktop agent sessions captured on developer workstations (such as Claude Code, Codex, Cursor, OpenCode, and Pi).
 
-Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel) without double-counting Codex turns across sources. For coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source.
+Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel) without double-counting Codex turns across sources. For coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. If both Claude Code (OTel) and AI Gateway report the same users' Claude Code turns, Agent Console counts those turns twice.
 
 The {{< ui >}}Tasks{{< /ui >}} view plots each task type by user reach (% of active users) and spend per active user. The table lists the cost, cost per task, and number of tasks for each one. Switch between {{< ui >}}Task Type{{< /ui >}} and {{< ui >}}Sub-Task Type{{< /ui >}} to adjust the level of detail. Compliance API sources do not emit per-turn cost directly. For those sources, Agent Console distributes each user's daily billed product cost across their classified turns.
 
