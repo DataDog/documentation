@@ -13,7 +13,7 @@ import {
   listItem,
   paragraphFromText,
 } from "@lib/plaintext/helpers";
-import { resolveHref } from "@components/CardGrid/plaintext/CardGrid";
+import { resolvePlaintextDocHref } from "@lib/plaintext/rewriteDocLink";
 import { useTranslations } from "@lib/i18n/i18n";
 import type { Locale } from "@lib/i18n/locale";
 import {
@@ -39,7 +39,7 @@ export function furtherReadingNodes(
         listItem([
           inline([
             link(
-              resolveHref(
+              resolvePlaintextDocHref(
                 furtherReadingPath(item.link, options.lang),
                 options.site,
               ),
