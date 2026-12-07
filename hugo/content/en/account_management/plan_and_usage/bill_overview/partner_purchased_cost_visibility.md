@@ -12,6 +12,10 @@ further_reading:
 
 If you purchase Datadog through a partner, you can get greater visibility into your Datadog costs through the [Bill Overview][1] page in your Datadog organization. Bill Overview provides a single view of your estimated month-to-date and historical costs, a daily cost breakdown, and the ability to group costs by product and sub-organization, so you can understand your Datadog spending at any point during the billing period.
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Cost visibility for customers who purchase through a partner is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 {{< img src="account_management/plan_and_usage/bill-overview-main-light.png" alt="Bill Overview page showing the cost summary header and Daily Cost Breakdown stacked bar chart." >}}
 
 ## Key features
@@ -34,7 +38,6 @@ Your partner shares your rates with Datadog. Datadog uses those rates and your u
 - **Cloud Marketplace customers without a drawdown contract are not supported.** If you purchase Datadog through AWS, Google Cloud, or Azure Marketplace and do not have a drawdown agreement, cost visibility is not available. This is a platform-wide limitation that also affects some direct customers.
 - **Legacy managed service provider (MSP) contracts (many customers under a single contract) are not supported.**
 - **Customers procuring through two channel partners at the same time are not supported.** If your Datadog products flow through two resellers (for example, Datadog to Partner 1 to Partner 2 to you), cost visibility is not available.
-- **GovCloud organizations are not supported.**
 
 ### Estimated cost accuracy
 
