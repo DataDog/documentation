@@ -8,6 +8,18 @@ describe("renderMdocWithTwins", () => {
     expect(out).toContain("A paragraph.");
   });
 
+  it("renders a checkmark as a check mark character in a pipe table", () => {
+    const source = [
+      "| Feature | Linux |",
+      "| ------- | ----- |",
+      "| Logs    | {% x /%} |",
+    ].join("\n");
+    const out = renderMdocWithTwins(source);
+
+    expect(out).toContain("| Logs    | ✓     |");
+    expect(out).not.toContain("{% x");
+  });
+
   it("renders a card grid as a flat link list", () => {
     const source = [
       "{% card-grid %}",

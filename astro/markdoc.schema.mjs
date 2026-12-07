@@ -92,6 +92,10 @@ export default {
       attributes: {},
       selfClosing: true,
     },
+    x: {
+      attributes: {},
+      selfClosing: true,
+    },
     "agent-only": {
       attributes: {},
     },

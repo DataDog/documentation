@@ -26,6 +26,7 @@ import type { HeadingLevel } from "@lib/componentUtils/headingLevels";
 import { collapseContentNode } from "@components/CollapseContent/plaintext/CollapseContent";
 import { alertNode, type AlertLevel } from "@components/Alert/plaintext/Alert";
 import { agentOnlyNode } from "@components/AgentOnly/plaintext/AgentOnly";
+import { checkmarkNode } from "@components/Checkmark/plaintext/Checkmark";
 import {
   stepperNodes,
   type StepInput,
@@ -138,6 +139,8 @@ function buildTwinAdapters(
       ),
 
     "agent-only": (node) => agentOnlyNode(descend(node.children)),
+
+    x: () => checkmarkNode(),
 
     // Markdoc parses `{% table %}` as a tag around a real `table` node. A table
     // of one-line cells unwraps to that node, which `format()` writes as a
