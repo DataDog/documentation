@@ -143,7 +143,7 @@ Replace `<DATADOG_SITE>` with your Datadog site ({{< region-param key="dd_site" 
 
 #### Using the Datadog Agent
 
-If you send traces to the Datadog Agent's OTLP receiver, set `dd_llmobs_enabled=true` as a resource attribute in your application, with [environment variables](#using-environment-variables) or [code](#using-code). The `DD-LLMObs-Enabled` header applies only to direct OTLP exports to Datadog. If your application sends the header to the Agent, Datadog doesn't convert the traces.
+If you send traces to the Datadog Agent's OTLP receiver, set `dd_llmobs_enabled=true` as a resource attribute in your application, with [environment variables](#using-environment-variables) or [code](#using-code). The `DD-LLMObs-Enabled` header has no effect through the Agent, so sending only the header does not enable conversion.
 
 ### 2. Configure the exporter {#configuration}
 
@@ -151,7 +151,7 @@ Any method Datadog supports for ingesting OpenTelemetry traces works with Agent 
 
 If you use the OpenTelemetry Collector, point your application's OTLP exporter at the Collector's OTLP receiver instead. The Collector configuration in [Using the OpenTelemetry Collector](#using-the-opentelemetry-collector) sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers.
 
-If you use the Datadog Agent, point your application's OTLP exporter at the Agent's OTLP receiver instead. To turn on the receiver, see [Set Up the Datadog Agent's OTLP Endpoint][56]. The Agent sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers. For example, to send OTLP/HTTP to an Agent on the same host:
+If you use the Datadog Agent, point your application's OTLP exporter at the Agent's OTLP receiver instead. To turn on the receiver, see [Set Up the Datadog Agent's OTLP Endpoint][56]. The Agent sets the Datadog site and API key, so your application doesn't need the following Datadog endpoint or headers. For example, to send traces over OTLP HTTP to an Agent on the same host:
 
 ```
 OTEL_EXPORTER_OTLP_TRACES_PROTOCOL=http/protobuf
