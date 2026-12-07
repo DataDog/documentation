@@ -8,7 +8,7 @@ further_reading:
   text: 프로파일러 시작하기
 - link: https://www.datadoghq.com/blog/introducing-datadog-profiling/
   tag: 블로그
-  text: DataDog에서 상시 프로덕션 프로파일링 도입
+  text: Datadog에서 상시 프로덕션 프로파일링 도입
 - link: https://learn.datadoghq.com/courses/continuous-profiler-course
   tag: 학습 센터
   text: Continuous Profiler로 코드 성능 문제 진단
@@ -112,13 +112,13 @@ CPU Time
 : 각 함수가 CPU에서 실행되는 데 소요된 시간입니다. 네트워킹, 채널, 뮤텍스 및 절전 대기와 같은 오프 CPU 시간은 이 프로필에서 캡처되지 않습니다. 뮤텍스 및 블록 프로필을 참조하세요.
 
 Allocations
-: 이후에 해제된 할당을 포함하여 프로파일링 기간(기본값: 60초) 동안 힙 메모리에서 각 함수에 의해 할당된 객체 수입니다. Go는 이 `alloc_objects`를 호출합니다. 스택 할당은 추적되지 않습니다. 이는 가비지 컬렉션 부하를 조사하는 데 유용합니다. 이 측정값이 [Delta 프로필](#delta-profiles) `1.33.0` 버전에서 어떻게 변경되는지에 대한 참고 사항도 확인하세요.
+: 이후에 해제된 할당을 포함하여 프로파일링 기간(기본값: 60초) 동안 힙 메모리에서 각 함수에 의해 할당된 객체 수입니다. Go에서는 이를 `alloc_objects`라고 부릅니다. 스택 할당은 추적되지 않습니다. 이는 가비지 컬렉션 부하를 조사하는 데 유용합니다. 이 측정값이 [Delta 프로필](#delta-profiles) `1.33.0` 버전에서 어떻게 변경되는지에 대한 참고 사항도 확인하세요.
 
 Allocated Memory
-: 이후에 해제된 할당을 포함하여 프로파일링 기간(기본값: 60초) 동안 각 함수에 의해 할당된 힙 메모리의 양입니다. Go는 이 `alloc_space`를 호출합니다. 스택 할당은 추적되지 않습니다. 이는 가비지 컬렉션 부하를 조사하는 데 유용합니다. 이 측정값이 [Delta 프로필](#delta-profiles) `1.33.0` 버전에서 어떻게 변경되는지에 대한 참고 사항도 확인하세요.
+: 이후에 해제된 할당을 포함하여 프로파일링 기간(기본값: 60초) 동안 각 함수에 의해 할당된 힙 메모리의 양입니다. Go에서는 이를 `alloc_space`라고 부릅니다. 스택 할당은 추적되지 않습니다. 이는 가비지 컬렉션 부하를 조사하는 데 유용합니다. 이 측정값이 [Delta 프로필](#delta-profiles) `1.33.0` 버전에서 어떻게 변경되는지에 대한 참고 사항도 확인하세요.
 
 Heap Live Objects
-: 가비지 컬렉션 후에도 계속 사용 중이며 힙 메모리에서 각 함수에 의해 할당된 객체 수입니다. Go는 이 `inuse_objects`를 호출합니다. 이는 서비스의 전반적인 메모리 사용량을 조사하고 잠재적인 메모리 누수를 식별하는 데 유용합니다.
+: 가비지 컬렉션 후에도 계속 사용 중이며 힙 메모리에서 각 함수에 의해 할당된 객체 수입니다. Go에서는 이를 `inuse_objects`라고 부릅니다. 이는 서비스의 전반적인 메모리 사용량을 조사하고 잠재적인 메모리 누수를 식별하는 데 유용합니다.
 
 Heap Live Size
 : 가비지 컬렉션 후에도 계속 사용 중이며 각 함수에 의해 할당된 힙 메모리의 양입니다. 기본 설정(GOGC=100)에서 이는 일반적으로 프로세스 RSS 사용량의 약 50%를 나타냅니다. Go는 이 `inuse_space`를 호출합니다. 이 메트릭을 사용하여 메모리 소비를 검토하고 [누수 진단][4]을 실시할 수 있습니다. Go의 메모리 관리 방식에 대한 자세한 내용은 [Go 메모리 메트릭의 이해][5] 및 [Go 가비지 컬렉터 가이드][6]를 참조하세요.
@@ -289,12 +289,12 @@ Allocated Memory
 {{< /programming-lang >}}
 {{< programming-lang lang="full_host" >}}
 
-프로파일링이 활성화되면 [지원되는 언어 및 버전][1]에 대해 다음 프로필 유형이 수집됩니다.
+프로파일링을 활성화하면 프로파일러가 [지원되는 언어 및 런타임][1]에 대해 다음 프로필 유형을 수집합니다.
 
 CPU Time(eBPF)
 : 각 메서드 또는 함수가 CPU에서 실행되는 데 소요된 시간입니다. 멀티스레드 프로그램에서 CPU 시간은 경과 시간보다 클 수 있습니다. 즉, 2개의 스레드가 각각 45초 동안 실행되는 경우 "eBPF CPU Time, 1m 30s per minute"이 표시됩니다.
 
-[1]: /ko/profiler/enabling/full_host/
+[1]: /ko/profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 

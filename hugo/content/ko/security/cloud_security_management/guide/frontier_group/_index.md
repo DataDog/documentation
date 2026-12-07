@@ -11,9 +11,9 @@ further_reading:
   text: Cloud Security Vulnerabilities에 대해 알아보기
 title: 프런티어 그룹
 ---
-{{< learning-center-callout header="프런티어 그룹 가입하기" hide_image="true" btn_title="등록" btn_url="https://frontier-signup.vercel.app/">}}
+{{< callout url="#" btn_hidden="true" header="프런티어 그룹 가입하기" >}}
 프런티어 그룹은 Datadog이 개발 중인 최신 AI 기능을 먼저 이용할 수 있는 자율 참여 프로그램입니다. Datadog은 자체 내부 보안팀에 안심하고 적용할 수 있는 수준으로 검증된 기능만을 활성화합니다.
-{{< /learning-center-callout >}}
+{{< /callout >}}
 
 ## 포함 항목 {#whats-included}
 
