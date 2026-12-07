@@ -15,7 +15,7 @@ Supply Chain Firewall is in preview. Preview access is required to use the SCFW 
 
 Supply Chain Firewall (SCFW) prevents malicious open source packages from entering your development environments at the point of installation, before they reach repositories or CI/CD pipelines.
 
-SCFW wraps supported package manager commands (`npm`, `pnpm`, `yarn`, `bun`, `pip`, `uv`, and `poetry`). SCFW evaluates each package in an installation command in this order:
+SCFW wraps supported package manager commands (`npm`, `pip`, `poetry`, `uv`, `pnpm`, `yarn`, and `bun`). SCFW evaluates each package in an installation command in this order:
 
 1. The [custom allow and block policies](#organization-policies) you configure for your organization.
 1. The Datadog Security Research [threat intelligence feed][1] of known-malicious and compromised open source packages.
@@ -29,18 +29,20 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 
 ## Capabilities
 
+SCFW includes the following capabilities:
+
 {{< card-grid card_width="220px" >}}
   {{< image-card href="#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
-  {{< image-card href="#organization-policies" title="Recently published packages" subtitle="Treat newly published package versions with caution." >}}
-  {{< image-card href="#organization-policies" title="Custom allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
-  {{< image-card href="#install-the-cli" title="Allow, warn, or block" subtitle="Get a clear outcome and an actionable message for every install." >}}
-  {{< image-card href="/security/code_security/dev_tool_int/scfw_github_action/" title="Laptops and CI" subtitle="Protect developer machines and CI runners with the GitHub Action." >}}
-  {{< image-card href="#investigate-installation-outcomes" title="Unified event feed" subtitle="Search and audit every outcome across machines and CI in the Explorer." >}}
+  {{< image-card href="#organization-policies" title="Control recently published packages" subtitle="Block, warn about, or allow package versions published within a set time window." >}}
+  {{< image-card href="#organization-policies" title="Set allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
+  {{< image-card href="#install-the-cli" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
+  {{< image-card href="/security/code_security/dev_tool_int/scfw_github_action/" title="Protect CI pipelines" subtitle="Inspect package installs on CI runners with the GitHub Action." >}}
+  {{< image-card href="#investigate-installation-outcomes" title="Audit every outcome" subtitle="Search installation outcomes across developer machines and CI in the SCFW Explorer." >}}
 {{< /card-grid >}}
 
-## Supported ecosystems
+## Supported package managers
 
-SCFW inspects installation commands for these package managers:
+SCFW inspects installation commands for the following package managers:
 
 {{< card-grid card_width="150px" >}}
   {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
@@ -289,7 +291,7 @@ SCFW supports these package manager versions and subcommands:
 | yarn (proxy mode) | 1.22 and later, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
 | bun (proxy mode) | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
-Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED=1` environment variable. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
+Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED` environment variable to `1`. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
 
 ```bash
 SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
