@@ -216,7 +216,7 @@ Each AI tool identifies users differently, for example by email address, GitHub 
 
    Separate multiple email aliases, GitHub logins, GitLab usernames, or Jira account IDs with semicolons. The first email is the canonical email.
 
-   GitLab usernames are scoped to an instance. If you connect more than one GitLab instance, write `host/username` (for example, `gitlab.example.com/alice`) so each username matches only its instance. A bare username matches across all connected instances.
+   GitLab usernames are scoped to an instance. If you connect more than one GitLab instance, write `<HOST>/<USERNAME>` (for example, `gitlab.example.com/alice`) so each username matches only its instance. A bare username matches across all connected instances.
 
    Choose any column with unique values, such as `email`, as the primary identifier. You can also add your own column for this purpose, such as an employee ID.
 3. Upload the CSV file (maximum 10 MiB), preview the mapping, and save it.
