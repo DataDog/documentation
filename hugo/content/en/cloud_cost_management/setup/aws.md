@@ -151,7 +151,7 @@ Select the following delivery options:
 * Report versioning: {{< ui >}}Create new report version{{< /ui >}}
 * Compression type: {{< ui >}}GZIP{{< /ui >}} or {{< ui >}}Parquet{{< /ui >}}
 
-**Note**: Datadog does not support exports that use {{< ui >}}Overwrite existing report{{< /ui >}}. If your existing export uses it, create a new export with {{< ui >}}Create new report version{{< /ui >}}. To keep your cost history, see [Getting historical data](#getting-historical-data).
+**Note**: Datadog does not support exports that use {{< ui >}}Overwrite existing report{{< /ui >}}. If your existing export uses it, create a new export with {{< ui >}}Create new report version{{< /ui >}}. To keep your cost history, see the [Getting historical data](#getting-historical-data) section.
 
 **Note**: Datadog only supports one Cost and Usage Report per member account.
 
