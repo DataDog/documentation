@@ -114,7 +114,7 @@ import time
 api_key = os.environ['DD_API_KEY']
 app_key = os.environ['DD_APP_KEY']
 
-url = "https://api.datadoghq.com/api/v1/hosts"
+url = "{{< region-param key="dd_api" code="true" >}}/api/v1/hosts"
 headers = {'DD-API-KEY': api_key, 'DD-APPLICATION-KEY': app_key}
 
 # Hosts that reported in the last 3 hours
