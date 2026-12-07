@@ -264,6 +264,8 @@ For example, a new degradation sends:
 
 ### Delivery and retries
 
+If your endpoint restricts incoming traffic by IP address, add Datadog's webhook IPs to your allowlist. They're listed in the `webhooks` section at `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
+
 Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff; other responses, such as `4xx`, are not.
 
 After three consecutive failed deliveries, the subscription is marked **Undeliverable**, stops receiving updates, and Datadog emails the subscription's email address. To resume updates, fix the endpoint, then subscribe again with the same URL.
