@@ -961,7 +961,9 @@ components:
         type: integer
     GetIssueIncludeQueryParameter:
       description: |-
-        Comma-separated list of relationship objects that should be included in the response. Possible values are `assignee`, `bits_investigation`, `case`, `pull_requests`, `samples`, `team_owners`, and `watches`.
+        Comma-separated list of relationship objects that should be included in the response.
+        Possible values are `assignee`, `bits_investigation`, `case`, `lifecycle`, `pull_requests`, `samples`,
+        `team_owners`, and `watches`.
         Values must not contain spaces. `case` and `assignee` return nothing, without an error, if the caller lacks the `cases_read` permission.
       explode: false
       in: query
@@ -68578,6 +68580,7 @@ components:
         - assignee
         - bits_investigation
         - case
+        - lifecycle
         - pull_requests
         - samples
         - team_owners
@@ -68588,6 +68591,7 @@ components:
         - ASSIGNEE
         - BITS_INVESTIGATION
         - CASE
+        - LIFECYCLE
         - PULL_REQUESTS
         - SAMPLES
         - TEAM_OWNERS
@@ -80357,6 +80361,7 @@ components:
         - $ref: "#/components/schemas/IssuePullRequest"
         - $ref: "#/components/schemas/IssueWatch"
         - $ref: "#/components/schemas/IssueSample"
+        - $ref: "#/components/schemas/IssueStateChange"
     IssueLanguage:
       description: Programming language associated with the issue.
       enum:
@@ -80419,6 +80424,41 @@ components:
         - TF
         - TYPESCRIPT
         - UNKNOWN
+    IssueLifecycleEventReference:
+      description: An event in the issue's life cycle.
+      properties:
+        id:
+          description: Event identifier.
+          example: "0b8f3c52-9a1d-4c3e-b2f1-6a7e5d4c3b2a"
+          type: string
+        type:
+          $ref: "#/components/schemas/IssueLifecycleEventType"
+      required:
+        - id
+        - type
+      type: object
+    IssueLifecycleEventType:
+      description: Type of the life cycle event.
+      enum: ["error_tracking_issue_state_change"]
+      example: "error_tracking_issue_state_change"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_STATE_CHANGE
+    IssueLifecycleRelationship:
+      description: |-
+        Relationship between the issue and the events Error Tracking recorded on it.
+        Returned when `lifecycle` is included.
+        Comments and other activity on the issue's case are in the case timeline,
+        `GET /api/v2/cases/{case_id}/timelines`, where `case_id` is the ID in the `case` relationship.
+      properties:
+        data:
+          description: Events in the issue's life cycle, newest first.
+          items:
+            $ref: "#/components/schemas/IssueLifecycleEventReference"
+          type: array
+      required:
+        - data
+      type: object
     IssuePlatform:
       description: Platform associated with the issue.
       enum:
@@ -80570,6 +80610,8 @@ components:
           $ref: "#/components/schemas/IssueBitsInvestigationRelationship"
         case:
           $ref: "#/components/schemas/IssueCaseRelationship"
+        lifecycle:
+          $ref: "#/components/schemas/IssueLifecycleRelationship"
         pull_requests:
           $ref: "#/components/schemas/IssuePullRequestsRelationship"
         samples:
@@ -80934,6 +80976,598 @@ components:
         - RESOLVED
         - IGNORED
         - EXCLUDED
+    IssueStateChange:
+      description: A change in the issue's state.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IssueStateChangeAttributes"
+        id:
+          description: State change identifier.
+          example: "0b8f3c52-9a1d-4c3e-b2f1-6a7e5d4c3b2a"
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IssueStateChangeRelationships"
+        type:
+          $ref: "#/components/schemas/IssueStateChangeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IssueStateChangeAttributes:
+      description: |-
+        Object containing the information of a state change. Its `reason` explains why the state changed and
+        determines which other attributes are present.
+      oneOf:
+        - $ref: "#/components/schemas/IssueStateChangeByUnknownAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByUserAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByPublicApiAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByBitsErrorTrackingAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAssignmentAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByCaseCreationAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByCaseSyncAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveUndetectedRecommendationsAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveNaiveAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveVersionAwareAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByRegressionNaiveAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByRegressionVersionAwareAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByIssueWatchAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByPullRequestLinkAttributes"
+    IssueStateChangeAuthorRelationship:
+      description: |-
+        The user who changed the state. Its `user` resource is included when the caller has the `user_access_read`
+        permission and the user exists.
+        Absent when Error Tracking changed the state: `reason` says why.
+      properties:
+        data:
+          $ref: "#/components/schemas/IssueUserReference"
+      required:
+        - data
+      type: object
+    IssueStateChangeByAssignmentAttributes:
+      description: A state change caused by assigning the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAssignmentReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAssignmentReason:
+      description: Why the issue state changed.
+      enum:
+        - ASSIGNMENT
+      example: "ASSIGNMENT"
+      type: string
+      x-enum-varnames:
+        - ASSIGNMENT
+    IssueStateChangeByAutoResolveNaiveAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the issue stopped occurring, without checking which versions are running.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen:
+          description: Timestamp of the last error of the issue before it was resolved.
+          example: "2024-12-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen_version:
+          description: Version of the last error of the issue before it was resolved.
+          example: "v1.2.3"
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveNaiveReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveNaiveReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_NAIVE
+      example: "AUTO_RESOLVE_NAIVE"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_NAIVE
+    IssueStateChangeByAutoResolveUndetectedRecommendationsAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the recommendation behind the issue is no longer detected.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveUndetectedRecommendationsReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveUndetectedRecommendationsReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS
+      example: "AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS
+    IssueStateChangeByAutoResolveVersionAwareAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the issue stopped occurring and the versions where it was detected no longer run.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen:
+          description: Timestamp of the last error of the issue before it was resolved.
+          example: "2024-12-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen_version:
+          description: Version of the last error of the issue before it was resolved.
+          example: "v1.2.3"
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveVersionAwareReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveVersionAwareReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_VERSION_AWARE
+      example: "AUTO_RESOLVE_VERSION_AWARE"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_VERSION_AWARE
+    IssueStateChangeByBitsErrorTrackingAttributes:
+      description: A state change made by Bits AI on behalf of a user.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByBitsErrorTrackingReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByBitsErrorTrackingReason:
+      description: Why the issue state changed.
+      enum:
+        - BITS_ERROR_TRACKING
+      example: "BITS_ERROR_TRACKING"
+      type: string
+      x-enum-varnames:
+        - BITS_ERROR_TRACKING
+    IssueStateChangeByCaseCreationAttributes:
+      description: A state change caused by creating a case for the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByCaseCreationReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByCaseCreationReason:
+      description: Why the issue state changed.
+      enum:
+        - CASE_CREATION
+      example: "CASE_CREATION"
+      type: string
+      x-enum-varnames:
+        - CASE_CREATION
+    IssueStateChangeByCaseSyncAttributes:
+      description: A state change synced from the status of the case attached to the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByCaseSyncReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByCaseSyncReason:
+      description: Why the issue state changed.
+      enum:
+        - CASE_SYNC
+      example: "CASE_SYNC"
+      type: string
+      x-enum-varnames:
+        - CASE_SYNC
+    IssueStateChangeByIssueWatchAttributes:
+      description: A state change made by a snooze, when the snooze starts or when its conditions are met.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByIssueWatchReason"
+        watch:
+          description: |-
+            Leaf conditions of the watch that were met, flattened out of `ANY` and `ALL`.
+            Present when the snooze ends and absent when it starts.
+          items:
+            $ref: "#/components/schemas/IssueStateChangeWatchCondition"
+          type: array
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByIssueWatchReason:
+      description: Why the issue state changed.
+      enum:
+        - ISSUE_WATCH
+      example: "ISSUE_WATCH"
+      type: string
+      x-enum-varnames:
+        - ISSUE_WATCH
+    IssueStateChangeByPublicApiAttributes:
+      description: A state change made through the Datadog API.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByPublicApiReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByPublicApiReason:
+      description: Why the issue state changed.
+      enum:
+        - PUBLIC_API
+      example: "PUBLIC_API"
+      type: string
+      x-enum-varnames:
+        - PUBLIC_API
+    IssueStateChangeByPullRequestLinkAttributes:
+      description: A state change caused by a pull request linked to the issue, such as the merge of a fix.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        pull_request:
+          $ref: "#/components/schemas/IssueStateChangePullRequest"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByPullRequestLinkReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByPullRequestLinkReason:
+      description: Why the issue state changed.
+      enum:
+        - PULL_REQUEST_LINK
+      example: "PULL_REQUEST_LINK"
+      type: string
+      x-enum-varnames:
+        - PULL_REQUEST_LINK
+    IssueStateChangeByRegressionNaiveAttributes:
+      description: A reopening made by Error Tracking because the resolved issue occurred again.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByRegressionNaiveReason"
+        regression:
+          $ref: "#/components/schemas/IssueStateChangeRegression"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByRegressionNaiveReason:
+      description: Why the issue state changed.
+      enum:
+        - REGRESSION_NAIVE
+      example: "REGRESSION_NAIVE"
+      type: string
+      x-enum-varnames:
+        - REGRESSION_NAIVE
+    IssueStateChangeByRegressionVersionAwareAttributes:
+      description: |-
+        A reopening made by Error Tracking
+        because the resolved issue occurred again, taking versions into account.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByRegressionVersionAwareReason"
+        regression:
+          $ref: "#/components/schemas/IssueStateChangeRegression"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByRegressionVersionAwareReason:
+      description: Why the issue state changed.
+      enum:
+        - REGRESSION_VERSION_AWARE
+      example: "REGRESSION_VERSION_AWARE"
+      type: string
+      x-enum-varnames:
+        - REGRESSION_VERSION_AWARE
+    IssueStateChangeByUnknownAttributes:
+      description: A state change whose reason was not recorded.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByUnknownReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByUnknownReason:
+      description: Why the issue state changed.
+      enum:
+        - UNKNOWN
+      example: "UNKNOWN"
+      type: string
+      x-enum-varnames:
+        - UNKNOWN
+    IssueStateChangeByUserAttributes:
+      description: A state change made by a user in Datadog.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByUserReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByUserReason:
+      description: Why the issue state changed.
+      enum:
+        - USER
+      example: "USER"
+      type: string
+      x-enum-varnames:
+        - USER
+    IssueStateChangePullRequest:
+      description: The pull request event that changed the state.
+      properties:
+        event:
+          $ref: "#/components/schemas/IssueStateChangePullRequestEvent"
+        id:
+          description: Pull request identifier.
+          example: "a8b0a0e0-0e0a-0e0a-0e0a-0e0a0e0a0e0a"
+          type: string
+        url:
+          description: URL of the pull request.
+          example: "https://github.com/DataDog/example/pull/123"
+          type: string
+      required:
+        - id
+        - url
+        - event
+      type: object
+    IssueStateChangePullRequestEvent:
+      description: What happened to the pull request.
+      enum:
+        - linked
+        - unlinked
+        - merged
+        - closed
+        - reopened
+      example: "merged"
+      type: string
+      x-enum-varnames:
+        - LINKED
+        - UNLINKED
+        - MERGED
+        - CLOSED
+        - REOPENED
+    IssueStateChangeRegression:
+      description: The regression that reopened the issue.
+      properties:
+        regressed_at:
+          description: Timestamp when the issue regressed.
+          example: "2024-01-03T08:00:00Z"
+          format: date-time
+          type: string
+        regressed_at_version:
+          description: Version in which the issue regressed.
+          example: "v2.0.0"
+          type: string
+        resolved_at:
+          description: Timestamp when the issue was resolved before the regression.
+          example: "2024-01-01T10:00:00Z"
+          format: date-time
+          type: string
+      type: object
+    IssueStateChangeRelationships:
+      description: Relationship between the state change and other resources.
+      properties:
+        author:
+          $ref: "#/components/schemas/IssueStateChangeAuthorRelationship"
+      type: object
+    IssueStateChangeType:
+      description: Type of the object.
+      enum: ["error_tracking_issue_state_change"]
+      example: "error_tracking_issue_state_change"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_STATE_CHANGE
+    IssueStateChangeWatchCondition:
+      description: |-
+        A leaf condition of the watch that was met. Met conditions inside `ANY` and `ALL` are listed flat,
+        and a composite that was not met contributes none of its conditions.
+      properties:
+        deadline:
+          description: Timestamp when the `ELAPSED_TIME` condition was met.
+          example: "2025-01-08T00:00:00Z"
+          format: date-time
+          type: string
+        duration:
+          description: Time that must elapse for the condition to be met, as a Go duration string.
+          example: "168h0m0s"
+          type: string
+        kind:
+          $ref: "#/components/schemas/IssueStateChangeWatchConditionKind"
+        observed_count:
+          description: Count observed when the condition was met, in the same unit as `threshold`.
+          example: 120
+          format: int64
+          type: integer
+        projection:
+          description: Attributes whose distinct values `CARDINALITY` counts.
+          items:
+            description: Attribute path.
+            example: "@usr.id"
+            type: string
+          type: array
+        threshold:
+          description: Number of occurrences, or of distinct values for `CARDINALITY`, that triggers the condition.
+          example: 100
+          format: int64
+          type: integer
+      required:
+        - kind
+      type: object
+    IssueStateChangeWatchConditionKind:
+      description: Kind of the watch condition that was met.
+      enum:
+        - OCCURRENCES
+        - CARDINALITY
+        - ELAPSED_TIME
+      example: "OCCURRENCES"
+      type: string
+      x-enum-varnames:
+        - OCCURRENCES
+        - CARDINALITY
+        - ELAPSED_TIME
     IssueTeam:
       description: A team that owns an issue.
       properties:
@@ -81104,7 +81738,7 @@ components:
           type: string
       type: object
     IssueUserReference:
-      description: The user the issue is assigned to.
+      description: A reference to a user, such as the user the issue is assigned to.
       properties:
         id:
           description: User identifier.
@@ -116358,7 +116992,7 @@ components:
           description: The templated content of the postmortem, supporting Markdown and incident template variables.
           example: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
           type: string
-        createdAt:
+        created:
           description: When the template was created.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116373,7 +117007,7 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/PostmortemTemplateLocation"
-        modifiedAt:
+        modified:
           description: When the template was last modified.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116387,8 +117021,8 @@ components:
         - content
         - is_default
         - location
-        - createdAt
-        - modifiedAt
+        - created
+        - modified
       type: object
     PostmortemTemplateCreateRelationships:
       description: Relationships for a postmortem template. `incident_type` is required when creating a template and is immutable afterwards.
@@ -210658,10 +211292,10 @@ paths:
                     data:
                       - attributes:
                           content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                          createdAt: "2024-01-01T00:00:00+00:00"
+                          created: "2024-01-01T00:00:00+00:00"
                           is_default: "2024-01-01T00:00:00+00:00"
                           location: datadog_notebooks
-                          modifiedAt: "2024-01-01T00:00:00+00:00"
+                          modified: "2024-01-01T00:00:00+00:00"
                           name: Standard Postmortem Template
                         id: 00000000-0000-0000-0000-000000000001
                         relationships:
@@ -210720,10 +211354,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000002
                       relationships:
@@ -210801,10 +211435,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000003
                       relationships:
@@ -210866,10 +211500,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000004
                       relationships:
@@ -229794,6 +230428,12 @@ paths:
         Without a `rehydration` object, the search only scans the archive and reports how much data
         matched. With one, the matched logs are also indexed into a retained historical view, which
         requires the `logs_write_historical_view` permission.
+
+        The public API does not provide a scan-size estimate before creating an Archive Search.
+        After the search completes, use the [Get an Archive Search][1]
+        endpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.
+
+        [1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/
       operationId: CreateArchiveSearch
       requestBody:
         content:
@@ -255139,8 +255779,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
-        "404":
-          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: List all the RUM applications
@@ -255207,12 +255845,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a new RUM application
@@ -298825,6 +299457,12 @@ tags:
 
       A search requires the `logs_write_historical_view` or `logs_write_archive_search`
       permission. Rehydration requires `logs_write_historical_view`.
+
+      The public API does not provide a scan-size estimate before creating an Archive Search.
+      After the search completes, use the [Get an Archive Search][1]
+      endpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.
+
+      [1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/
     externalDocs:
       description: Find out more at
       url: https://docs.datadoghq.com/logs/explorer/archive_search/
