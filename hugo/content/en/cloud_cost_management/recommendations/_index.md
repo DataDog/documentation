@@ -823,8 +823,8 @@ multifiltersearch:
       cloud_provider: GCP
       resource_type: Dataproc Cluster
       recommendation_type: Delete Idle Dataproc Cluster
-      recommendation_description: Identifies Compute Engine Dataproc clusters without scheduled auto-deletion or persistent optional components that have been stopped, or running or in error with no observed job or YARN activity, throughout the lookback period (minimum 14 days), and recommends deleting them.
-      recommendation_prerequisites: '[Google Cloud Dataproc integration](/integrations/google-cloud-dataproc/)'
+      recommendation_description: Identifies Compute Engine Dataproc clusters that have been stopped or had no job or YARN activity over the lookback, and recommends deleting them.
+      recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: GCP
       resource_type: GKE Node Pool
