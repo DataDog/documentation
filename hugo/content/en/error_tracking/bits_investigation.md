@@ -14,15 +14,16 @@ further_reading:
 - link: '/source_code/'
   tag: 'Documentation'
   text: 'Set up Source Code Integration'
+- link: '/account_management/billing/ai_credits/'
+  tag: 'Documentation'
+  text: 'AI Credits'
 ---
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Bits Investigation in Error Tracking is in Preview.
-{{< /callout >}}
 
 ## Overview
 
 [Bits Investigation][1] is an autonomous AI agent that investigates production issues. When you start an investigation from an Error Tracking issue, Bits analyzes the error, including its stack trace and related telemetry. If you set up [Source Code Integration][3], Bits also analyzes your source code. It then reports the likely root cause and the impact of the issue.
+
+Each investigation uses [AI Credits][10]. This includes investigations that Error Tracking monitors start automatically. To control usage, admins can set [AI Credit limits][11]. To stop investigations, see [Disable Bits Investigation][12].
 
 To list all investigations triggered from Error Tracking, open [Investigations][9] and filter on {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
 
@@ -91,3 +92,6 @@ Bits Code never merges changes automatically. Review and test generated code bef
 [7]: /bits_ai/bits_code/
 [8]: /bits_ai/bits_code/setup/
 [9]: https://app.datadoghq.com/bits-ai/investigations
+[10]: /account_management/billing/ai_credits/
+[11]: /account_management/billing/ai_credit_limits/
+[12]: /bits_ai/bits_investigation/configure/#disable-bits-investigation
