@@ -42,7 +42,7 @@ Manage environments from **Feature Flags > Settings > Environments**:
 
 ## Require subject authorization
 
-Use [Subject Authorization][2] to require a backend-issued credential before Datadog returns assignments for a subject in an environment. Configure this setting through the environment API. The provider registration and authorization policy are local to each Datadog site.
+Use [Subject Authorization][2] to require a backend-issued credential before Datadog returns assignments for a subject in an environment. Configure this setting using the [Subject Authorization API setup instructions][3]. The provider registration and authorization policy are local to each Datadog site.
 
 ## Default environments
 
@@ -107,3 +107,4 @@ These settings apply to all server SDKs. PHP also requires explicit source selec
 
 [1]: https://app.datadoghq.com/feature-flags/settings/environments
 [2]: /feature_flags/concepts/subject_authorization/
+[3]: /feature_flags/concepts/subject_authorization/#enable-authorization-through-the-api

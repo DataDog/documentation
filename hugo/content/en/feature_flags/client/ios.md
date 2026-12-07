@@ -219,7 +219,7 @@ For a different subject, update `targetingKey` and supply a token issued for tha
 
 Each token update triggers an assignment download.
 
-Token expiration alone does not clear assignments already downloaded by the SDK.
+Token expiration or removal does not clear assignments already downloaded by the SDK.
 
 ### Token handling and proxies
 

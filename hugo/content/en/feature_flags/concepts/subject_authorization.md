@@ -99,7 +99,7 @@ This flow uses the provider registration directly; it does not require a WIF ide
 
 After registering the provider, allow at least 15 minutes for signing keys to propagate before enabling subject authorization.
 
-Provider settings cannot be edited. Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh client tokens before enabling authorization with the new provider UUID.
+Provider settings cannot be edited. Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh subject tokens in running applications before enabling authorization with the new provider UUID.
 
 ### Issue subject tokens
 
@@ -119,7 +119,7 @@ For example, the decoded JWT payload contains:
 
 ```json
 {
-  "iss": "https://idp.example.com",
+  "iss": "https://auth.example.com",
   "aud": "datadog/<ORG_UUID>",
   "sub": "user-123",
   "environment_id": "<ENVIRONMENT_ID>",
