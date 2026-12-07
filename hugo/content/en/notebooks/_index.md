@@ -99,17 +99,17 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 
 ### Emoji
 
-Type `:` in notebook rich text to find and insert emoji, such as `:smile`. Use the same trigger placement and [picker controls](#smart-chips) as smart chips.
+To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. To select an emoji from the results, use the controls described in the [Smart chips](#smart-chips) section.
 
 ### Smart chips
 
-In notebook rich text, type these shortcuts at the start of a line or after a space. They work in paragraphs, headings, lists, and table cells.
+To insert a smart chip, type one of the following triggers at the start of a line or after a space. Smart chips work in paragraphs, headings, lists, and table cells.
 
 | Feature    | Description                                                                |
 |------------|----------------------------------------------------------------------------|
-| `@Mention` | Type `@` followed by a user's name or email address, such as `@alex`. |
+| `@Mention` | To mention a user, type `@` followed by their name or email address. For example, type `@alex`. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
-| `+Resource` | Type `+` to search Datadog entities, such as `+production`, and insert a link chip. |
+| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. For example, type `+production`. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
 
 Continue typing to filter results. Click a result, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. Press <kbd>Esc</kbd> to dismiss the picker. The [slash command menu](#slash-commands) uses the same controls.
