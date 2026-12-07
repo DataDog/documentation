@@ -3,19 +3,21 @@ description: Implemente un ejecutor de Private Action en el Datadog Agent con el
   Operator, luego ejecute su primera acción utilizando las Execution Policies predeterminadas
   de Datadog.
 further_reading:
-- link: actions/private_actions
+- link: /actions/private_actions
   tag: Documentación
   text: Descripción general de Private Actions
-- link: actions/private_actions/reference
+- link: /actions/private_actions/reference
   tag: Documentación
   text: Referencia del ejecutor de Private Actions
 title: Introducción a las Private Actions
 ---
 ## Descripción general {#overview}
 
-Siga esta guía para implementar un ejecutor Private Action dentro del Datadog Agent con el Datadog Operator, luego ejecute una acción de solo lectura que Datadog autoriza automáticamente para usted.
+Datadog recomienda implementar el ejecutor de acciones privadas en el Datadog Agent para que pueda administrar ejecutores en toda una flota y autorizarlos con Execution Policies.
 
-Esta es la ruta recomendada para comenzar. Utiliza la siguiente configuración:
+<div class="alert alert-danger">En los sitios US1-FED y US2-FED, el <a href="/actions/private_actions/set_up_standalone">ejecutor independiente</a> es el ejecutor de acciones privadas admitido y las <a href="/actions/connections/">Connections</a> son el modelo de autorización admitido.</div>
+
+Para los sitios de Datadog distintos de US1-FED y US2-FED, siga esta guía para implementar un ejecutor de acciones privadas dentro del Datadog Agent con el Datadog Operator y luego ejecute una acción de solo lectura que Datadog autoriza automáticamente para usted:
 
 - **Ejecute el runner en el Datadog Agent**, en lugar de como un proceso de servidor independiente.
 - **Instale con el Datadog Operator** en Kubernetes.
@@ -131,9 +133,9 @@ Esta guía utiliza los default Execution Policies de Datadog, que autorizan úni
 [4]: /es/actions/private_actions/set_up_agent_based/
 [5]: /es/actions/private_actions/enroll_runner/
 [6]: https://app.datadoghq.com/actions/private-action-runners
-[7]: /es/actions/private_actions/execution_policies/#default-execution-policies
+[7]: /es/actions/execution_policies/#default-execution-policies
 [8]: https://app.datadoghq.com/actions/action-catalog#com.datadoghq.kubernetes/com.datadoghq.kubernetes.core/com.datadoghq.kubernetes.core.listPod
-[9]: /es/actions/private_actions/execution_policies/#use-an-execution-policy-in-a-workflow
-[10]: /es/actions/private_actions/execution_policies/
+[9]: /es/actions/execution_policies/#use-an-execution-policy-in-a-workflow
+[10]: /es/actions/execution_policies/
 [11]: https://app.datadoghq.com/fleet?view_by=clusters
 [12]: /es/actions/private_actions/set_up_agent_based/#debugging-with-logs

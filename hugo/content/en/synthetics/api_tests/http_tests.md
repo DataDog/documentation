@@ -63,7 +63,7 @@ You may create a test using one of the following options:
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Define HTTP request" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Snippets
 
@@ -155,7 +155,7 @@ This script runs before Datadog sends the HTTP request. To read or assert on the
 
 ### Define assertions
 
-Assertions define what an expected test result is. After you click {{< ui >}}Test URL{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
+Assertions define what an expected test result is. After you click {{< ui >}}Send{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
 
 <div class="alert alert-info">The assertions header, body, and JavaScript sections are only for defining assertions. They cannot be used to make additional HTTP requests.</div>
 
@@ -183,6 +183,8 @@ If a test does not contain an assertion on the response body, the body payload d
 The response body is only returned if you have added assertions on its content and these assertions have failed. If a test contains an assertion on the response body and succeeds, the body payload drops and only a snippet of the first 50 characters of the response body is shown.
 
 If a test contains an assertion on the response body and the timeout limit is reached, an `Assertions on the body/response cannot be run beyond this limit` error appears.
+
+If a test contains an assertion on the response body and the response is larger than 150 KB (compressed), the preview shows only the first 150 KB of the body, and body assertions are marked as **not evaluated**. This does not affect scheduled runs.
 
 [4]: https://restfulapi.net/json-jsonpath/
 [5]: https://www.w3schools.com/xml/xpath_syntax.asp
