@@ -34,7 +34,7 @@ You can set up using the [API][21], [Terraform][22], the **Set up with AI Agent*
 
 Navigate to [Setup & Configuration][7], add an AWS account and follow the steps to configure the AWS integration.
 
-**Note**: If your AWS account is already integrated with Datadog, choose {{< ui >}}Use connected AWS account{{< /ui >}} instead of {{< ui >}}Add AWS account{{< /ui >}}. Adding the account again creates a second Datadog integration role in AWS, and Datadog rejects the duplicate integration.
+**Note**: If your AWS account is already connected to Datadog, don't add it again. In the Cloud Cost setup, choose {{< ui >}}Use connected AWS account{{< /ui >}}. Adding an account that is already connected can create an extra IAM role in that AWS account.
 
 **Note**: Datadog recommends configuring a Cost and Usage Report from an [AWS **management account**][2], not a delegated administrator account, for cost visibility into related **member accounts**. A delegated administrator account cannot discover other member accounts.
 
@@ -61,7 +61,7 @@ The CloudFormation stack can be configured in three ways depending on your exist
 
 ### Configure the Cost and Usage Report settings
 
-If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step.
+If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step. The export must use {{< ui >}}Create new report version{{< /ui >}} report versioning.
 
 {{< img src="cloud_cost/setup/aws_data_export_selector.png" alt="CCM Setup Page with Create Cost and Usage Report and Create S3 Bucket unselected, showing the Data Export selector used to select an existing export" style="width:100%" >}}
 
@@ -101,7 +101,7 @@ The Terraform configuration supports three setups depending on your existing AWS
 
 ### Configure the Cost and Usage Report settings
 
-If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step.
+If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step. The export must use {{< ui >}}Create new report version{{< /ui >}} report versioning.
 
 {{< img src="cloud_cost/setup/aws_data_export_selector.png" alt="CCM Setup Page with Create Cost and Usage Report and Create S3 Bucket unselected, showing the Data Export selector used to select an existing export" style="width:100%" >}}
 
@@ -151,7 +151,7 @@ Select the following delivery options:
 * Report versioning: {{< ui >}}Create new report version{{< /ui >}}
 * Compression type: {{< ui >}}GZIP{{< /ui >}} or {{< ui >}}Parquet{{< /ui >}}
 
-**Note**: Report versioning must be set to {{< ui >}}Create new report version{{< /ui >}}. Datadog cannot use exports set to {{< ui >}}Overwrite existing report{{< /ui >}}, and setup fails when you select one. If your existing export uses overwrite, create a new export with {{< ui >}}Create new report version{{< /ui >}}. To keep your history, see [Getting historical data](#getting-historical-data).
+**Note**: Datadog does not support exports that use {{< ui >}}Overwrite existing report{{< /ui >}}. If your existing export uses it, create a new export with {{< ui >}}Create new report version{{< /ui >}}. To keep your cost history, see [Getting historical data](#getting-historical-data).
 
 **Note**: Datadog only supports one Cost and Usage Report per member account.
 
