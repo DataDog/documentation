@@ -28,6 +28,7 @@ A pipeline consists of components that collect, process, and route your observab
     - An Observability Pipelines Worker has high CPU or memory usage, or is dropping data.
     - A component is emitting errors.
     - A defined quota has been reached.
+- Use the out-of-the-box [Observability Pipelines Overview][6] dashboard to view throughput, buffers, errors, and resource usage across your pipelines and Workers.
 - Create your own dashboards, notebooks, and monitors with the available [Observability Pipelines metrics][5].
 
 {{< img src="observability_pipelines/monitoring_and_troubleshooting/pipelines_list.png" alt="The Pipelines list page showing status, events/s, and bytes/s for each pipeline." style="width:100%;" >}}
@@ -85,3 +86,4 @@ To view and enable out-of-the-box monitors:
 [3]: /monitors/types/metric/
 [4]: /notebooks/
 [5]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
+[6]: https://app.datadoghq.com/dash/integration/32326/observability-pipelines-overview
