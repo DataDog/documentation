@@ -1886,6 +1886,19 @@ Cancels an active (running or pending) deployment. The cancellation is irreversi
 
 - Cancel the Agent upgrade deployment that is running right now.
 
+## Fleet Remediation
+
+Tools for inspecting Agent Health issues detected across your fleet, each with its category, severity, type, and affected resources.
+
+### `list_agent_health_issues`
+*Toolset: **fleet-remediation***\
+*Permissions Required: `Hosts Read`*\
+Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, cluster agent, or OTel), and resource ID, and optionally return per-issue-type counts.
+
+- List all open Agent Health issues.
+- Show high-severity Agent Health issues for host `prod-web-01`.
+- Break down open Agent Health issues by issue type.
+
 ## Forms
 
 Tools for creating, publishing, and managing [forms][72], including reading form definitions and submitted responses.
