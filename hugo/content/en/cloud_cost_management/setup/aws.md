@@ -34,6 +34,8 @@ You can set up using the [API][21], [Terraform][22], the **Set up with AI Agent*
 
 Navigate to [Setup & Configuration][7], add an AWS account and follow the steps to configure the AWS integration.
 
+**Note**: If your AWS account is already integrated with Datadog, choose {{< ui >}}Use connected AWS account{{< /ui >}} instead of {{< ui >}}Add AWS account{{< /ui >}}. Adding the account again creates a second Datadog integration role in AWS, and Datadog rejects the duplicate integration.
+
 **Note**: Datadog recommends configuring a Cost and Usage Report from an [AWS **management account**][2], not a delegated administrator account, for cost visibility into related **member accounts**. A delegated administrator account cannot discover other member accounts.
 
 If you send a Cost and Usage Report from an AWS **member account**, ensure that you have selected the following options in your **management account's** [preferences][3]:
@@ -149,7 +151,7 @@ Select the following delivery options:
 * Report versioning: {{< ui >}}Create new report version{{< /ui >}}
 * Compression type: {{< ui >}}GZIP{{< /ui >}} or {{< ui >}}Parquet{{< /ui >}}
 
-**Note**: Report versioning must be set to {{< ui >}}Create new report version{{< /ui >}}. Datadog cannot use exports set to {{< ui >}}Overwrite existing report{{< /ui >}}, and setup fails when you select one. If your existing export uses overwrite, create a new export with {{< ui >}}Create new report version{{< /ui >}}.
+**Note**: Report versioning must be set to {{< ui >}}Create new report version{{< /ui >}}. Datadog cannot use exports set to {{< ui >}}Overwrite existing report{{< /ui >}}, and setup fails when you select one. If your existing export uses overwrite, create a new export with {{< ui >}}Create new report version{{< /ui >}}. To keep your history, see [Getting historical data](#getting-historical-data).
 
 **Note**: Datadog only supports one Cost and Usage Report per member account.
 
