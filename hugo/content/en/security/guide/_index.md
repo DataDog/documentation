@@ -14,6 +14,10 @@ disable_toc: true
 {{< /nextlink >}}
 {{< /whatsnext >}}
 
+{{< whatsnext desc="Compliance Guides:" >}}
+    {{< nextlink href="/security/guide/compliance/pci_dss" >}}PCI DSS Compliance Guide{{< /nextlink >}}
+{{< /whatsnext >}}
+
 {{< whatsnext desc="Cloud SIEM Guides:" >}}
     {{< nextlink href="/getting_started/cloud_siem" >}}Getting Started with Cloud SIEM{{< /nextlink >}}
     {{< nextlink href="/security/cloud_siem/guide/automate-the-remediation-of-detected-threats" >}}Automate the remediation of detected threats with Cloud SIEM{{< /nextlink >}}
