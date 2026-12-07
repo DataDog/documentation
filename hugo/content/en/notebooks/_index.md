@@ -112,7 +112,7 @@ To insert a smart chip, type one of the following triggers at the start of a lin
 | `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. For example, type `+production`. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
 
-Continue typing to filter results. Click a result, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. Press <kbd>Esc</kbd> to dismiss the picker. The [slash command menu](#slash-commands) uses the same controls.
+After you type a trigger, a picker displays matching results. Continue typing to filter the results. To insert a result, click it, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. To close the picker, press <kbd>Esc</kbd>. The slash command menu uses the same controls. For more information, see the [Slash commands](#slash-commands) section.
 
 ### Smart links
 
