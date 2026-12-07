@@ -17,6 +17,8 @@ further_reading:
 
 On Kubernetes, the [OpenTelemetry Operator][1] injects an OpenTelemetry SDK into the pods of annotated workloads when they start. An `Instrumentation` custom resource gives the OpenTelemetry SDK image for each language and the configuration, as environment variables. You don't change your applications or their images, and you configure every workload in one place.
 
+The OpenTelemetry Operator injects two kinds of OpenTelemetry SDKs, which you choose with the images and the configuration of the `Instrumentation` resource. Both follow the OpenTelemetry Semantic Conventions, send their telemetry over standard OTLP, and use the standard OpenTelemetry configuration:
+
 - **DDOT SDKs** (Preview, recommended): set the DDOT SDK images in the `Instrumentation` resource, with the environment variables that activate DDOT SDKs. They add Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
 - **Upstream OpenTelemetry SDKs**: the OpenTelemetry Operator uses the images of the OpenTelemetry project by default.
 
@@ -30,29 +32,39 @@ For each workload, the OpenTelemetry Operator injects either:
 
 {{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.svg" alt="The OpenTelemetry Operator injects the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, or only its configuration, into your applications. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog." style="width:100%;" >}}
 
+The OpenTelemetry Operator only sets up the workloads. Independently of it, the DDOT SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector, and connect to a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. That Datadog Agent proxies Remote Configuration and transports the add-ons' data, such as Live Debugger snapshots and Continuous Profiler profiles, and collects no core OpenTelemetry telemetry.
+
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry" %}}
 
 {{< img src="/opentelemetry/architecture/otel-architecture-upstream.svg" alt="The OpenTelemetry Operator injects the upstream OpenTelemetry SDK, or only its configuration, into your applications. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog, and optionally to other OTLP backends." style="width:100%;" >}}
 
+The OpenTelemetry Operator only sets up the workloads. Independently of it, the upstream OpenTelemetry SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector.
+
 {{% /tab %}}
 {{< /tabs >}}
 
-The OpenTelemetry Operator only sets up the workloads: the OpenTelemetry SDKs send their telemetry to the OpenTelemetry Collector, and DDOT SDKs connect to the Datadog Agent for the add-ons, independently of the OpenTelemetry Operator. See [OpenTelemetry Architecture][18].
+See [OpenTelemetry Architecture][18].
 
 ## Prerequisites
 
 - A Kubernetes cluster, and `kubectl` access to it with permissions to install cluster-wide components.
 - [Helm][20].
 - A [Datadog API key][21].
+- Your [Datadog site][23]: {{< region-param key="dd_site" code="true" >}}.
 
-The OpenTelemetry Kube Stack installer installs the other components: the OpenTelemetry Operator, the OpenTelemetry Collectors, and with DDOT, the Datadog Agent for the add-ons. To use components already installed in your cluster, see [Set up the OpenTelemetry Operator yourself](#set-up-the-opentelemetry-operator-yourself).
+The OpenTelemetry Kube Stack installer installs the other components: the OpenTelemetry Operator and the OpenTelemetry Collectors. When you install DDOT, it also installs, by default, a Datadog Agent for the DDOT SDK add-ons. Datadog recommends it to use the add-ons, but it's optional: without it (`DD_AGENT_ENABLED=false`), the DDOT SDKs still send their traces, metrics, and logs to the OpenTelemetry Collector. The upstream installation doesn't install a Datadog Agent. To use components already installed in your cluster, see [Set up the OpenTelemetry Operator yourself](#set-up-the-opentelemetry-operator-yourself).
 
 ## Install with the OpenTelemetry Kube Stack installer (recommended)
 
 <span id="install-the-components"></span>
 
-Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and installs the OpenTelemetry Operator with an `Instrumentation` resource, a `daemon` OpenTelemetry Collector (a DaemonSet that receives the telemetry of the pods and enriches it with their Kubernetes and host metadata), and a `cluster` OpenTelemetry Collector for the cluster-level telemetry. It also installs cert-manager, if it isn't installed yet.
+Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and sets up two things in one installation:
+
+- **Automatic instrumentation of your workloads**: the OpenTelemetry Operator with an `Instrumentation` resource, and a `daemon` OpenTelemetry Collector, a DaemonSet that receives the telemetry of the pods and enriches it with their Kubernetes and host metadata.
+- **OpenTelemetry-based Kubernetes monitoring**: the `daemon` OpenTelemetry Collector also collects the host and kubelet metrics and the container logs of each node, and a `cluster` OpenTelemetry Collector collects the cluster-level metrics and the Kubernetes events.
+
+It also installs cert-manager, if it isn't installed yet.
 
 In Datadog, the OpenTelemetry onboarding page guides you through these steps and generates the commands for your cluster: **TODO: link to the OpenTelemetry onboarding page**.
 
@@ -227,3 +239,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [20]: https://helm.sh/docs/intro/install/
 [21]: https://app.datadoghq.com/organization-settings/api-keys
 [22]: /opentelemetry/instrument/automatic_injection/manual_setup/
+[23]: /getting_started/site/
