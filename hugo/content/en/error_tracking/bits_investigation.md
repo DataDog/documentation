@@ -25,7 +25,7 @@ further_reading:
 
 Each investigation uses [AI Credits][10]. This includes investigations that Error Tracking monitors start automatically. To control usage, admins can set [AI Credit limits][11]. To stop investigations, see [Disable Bits Investigation][12].
 
-To list all investigations triggered from Error Tracking, open [Investigations][9] and filter on {{< ui >}}Source{{< /ui >}}: {{< ui >}}Error Tracking Issue{{< /ui >}}.
+To list all investigations triggered from Error Tracking, open [Bits AI Activity][9] and filter on `source:error-tracking-issue`.
 
 ## Prerequisites
 
@@ -40,7 +40,7 @@ To investigate an Error Tracking issue with Bits Investigation:
 1. In the [Error Tracking Explorer][4], click an issue to open the issue panel.
 1. On the {{< ui >}}Review{{< /ui >}} tab, click {{< ui >}}Investigate this issue{{< /ui >}} in the {{< ui >}}Bits Investigation{{< /ui >}} banner.
 
-   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="The Bits Investigation banner on the Review tab of an Error Tracking issue, with the Investigate this issue button." style="width:100%;" >}}
+   {{< img src="error_tracking/bits_investigation/start_investigation.png" alt="The Bits Investigation banner on the Review tab of an Error Tracking issue, with the Uses AI Credits label and the Investigate this issue button." style="width:100%;" >}}
 
    While the investigation runs, the banner shows its progress and who triggered it. An investigation usually takes a few minutes.
 1. When the investigation completes, review the findings in the banner:
@@ -91,7 +91,7 @@ Bits Code never merges changes automatically. Review and test generated code bef
 [6]: /bits_ai/bits_investigation/chat_bits_investigation/
 [7]: /bits_ai/bits_code/
 [8]: /bits_ai/bits_code/setup/
-[9]: https://app.datadoghq.com/bits-ai/investigations
+[9]: https://app.datadoghq.com/bits/autonomous-ops/activity?query=source%3Aerror-tracking-issue
 [10]: /account_management/billing/ai_credits/
 [11]: /account_management/billing/ai_credit_limits/
 [12]: /bits_ai/bits_investigation/configure/#disable-bits-investigation
