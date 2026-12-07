@@ -3173,7 +3173,7 @@ Reconstructs the chronological load timeline for a single RUM view occurrence on
 *Permissions Required: `RUM Apps Read` or `Timeseries`*\
 Lists the [operations][73] in your organization, including both SDK-instrumented and UI-configured operations, and resolves an operation name to its `operation_id` and `application_id`. Operations observed only through the SDK have no ID.
 
-- List the RUM operations on the "checkout-web" application.
+- List the operations on the "checkout-web" application.
 - Find the operation ID for the "checkout-flow" operation.
 
 ### `get_rum_operation_summary`

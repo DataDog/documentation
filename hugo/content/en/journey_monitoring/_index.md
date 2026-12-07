@@ -27,7 +27,7 @@ A *journey* represents a user flow from a defined start to a defined end. Journe
 Journey Monitoring requires an active trial or paid subscription to at least one of the following products:
 
 - **[Product Analytics][3]**: Provides starts volume, conversion volume, conversion rate, and average time to convert.
-- **[RUM without Limits&trade;][5]**: Provides [frontend errors][17] and performance data from [RUM operations][11].
+- **[RUM without Limits&trade;][5]**: Provides [frontend errors][17] and performance data from [Critical Operations][11].
 - **[Synthetic Browser Tests][6] or [Synthetic Mobile Tests][7]**: Provides uptime data from a [Synthetic test suite][12].
 
 <div class="alert alert-info">RUM-enabled applications have a Product Analytics Preview enabled by default. The Preview retains Product Analytics events for a rolling 30-day window. Disabling Product Analytics also disables Product Analytics Preview. For questions, contact Datadog Support at <a href="mailto:support@datadoghq.com">support@datadoghq.com</a>.</div>
@@ -46,7 +46,7 @@ If RUM and Product Analytics are not enabled, Synthetic test suites appear autom
 
 ## Get started
 
-Follow [Configure journeys][13] to define an event-based journey, add variants, link RUM operations, and add [Synthetic test coverage][16]. Create a journey manually or start from a [suggested journey][9].
+Follow [Configure journeys][13] to define an event-based journey, add variants, link Critical Operations, and add [Synthetic test coverage][16]. Create a journey manually or start from a [suggested journey][9].
 
 ## Key performance indicators
 
@@ -64,7 +64,7 @@ Use the [Journey Monitoring API][14] to query, create, update, and delete journe
    {{< nextlink href="/journey_monitoring/overview/" >}}<strong>Journey Overview</strong>: Understand a journey's health and its relationships to upstream and downstream journeys.{{< /nextlink >}}
    {{< nextlink href="/journey_monitoring/map/" >}}<strong>Map</strong>: Visualize all your journeys and their traffic and conversion metrics.{{< /nextlink >}}
    {{< nextlink href="/journey_monitoring/suggested_journeys/" >}}<strong>Suggested Journeys</strong>: Get automatically generated journey suggestions based on real user behavior in your application.{{< /nextlink >}}
-   {{< nextlink href="/journey_monitoring/status/" >}}<strong>Status</strong>: Understand a journey's technical health based on RUM operation and Synthetic test suite service level objectives (SLOs).{{< /nextlink >}}
+   {{< nextlink href="/journey_monitoring/status/" >}}<strong>Status</strong>: Understand a journey's technical health based on Critical Operations and Synthetic test suite service level objectives (SLOs).{{< /nextlink >}}
    {{< nextlink href="/journey_monitoring/details_report/" >}}<strong>Details Report</strong>: Analyze a journey's traffic, conversion, errors, and uptime in a unified report.{{< /nextlink >}}
 {{< /whatsnext >}}
 

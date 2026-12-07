@@ -10822,7 +10822,7 @@ menu:
       parent: rum_without_limits
       identifier: rum_without_limits_retention_quotas
       weight: 903
-    - name: Operations Monitoring
+    - name: Critical Operations Monitoring
       url: real_user_monitoring/operations_monitoring/
       parent: rum
       identifier: rum_operations_monitoring
