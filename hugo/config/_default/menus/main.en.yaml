@@ -4188,7 +4188,7 @@ menu:
       parent: serverless_google
       weight: 301
       identifier: serverless_gcr_containers
-    - name: Cloud Run Jobs (Preview)
+    - name: Cloud Run Jobs
       url: serverless/google_cloud_run/jobs
       parent: serverless_google
       weight: 302
