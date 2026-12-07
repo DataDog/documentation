@@ -1,5 +1,11 @@
 ---
 title: Enabling the Full-Host Profiler
+description: "Enable the Datadog Full-Host Profiler, built on the OpenTelemetry (OTel) eBPF Profiler, to collect CPU profiles across all processes on Kubernetes nodes."
+aliases:
+    - /profiler/enabling/ebpf/
+    - /profiler/ebpf/
+algolia:
+    tags: ['ebpf', 'ebpf profiler', 'full-host profiler', 'full host profiler', 'host profiler', 'opentelemetry ebpf profiler', 'otel profiler', 'otel ebpf']
 further_reading:
     - link: 'getting_started/profiler'
       tag: 'Documentation'

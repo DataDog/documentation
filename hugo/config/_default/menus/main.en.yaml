@@ -5274,6 +5274,11 @@ menu:
       parent: profiler_enabling
       identifier: profiler_supported_langs
       weight: 101
+    - name: Full-Host Profiler
+      url: profiler/enabling/full_host/
+      parent: profiler_enabling
+      identifier: profiler_enabling_full_host
+      weight: 102
     - name: Profile Types
       url: profiler/profile_types/
       parent: profiler
