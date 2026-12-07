@@ -803,7 +803,7 @@ Deletes a guardrail. Deleting an ask or deny guardrail can let a looser guardrai
 ## Bits Maintenance
 <!-- vale Datadog.headings = YES -->
 
-Tools for inspecting Kubernetes software inventory and upgrade recommendations, comparing software versions, and tracking plans and rollout campaigns in [Bits Maintenance][151].
+Tools for [Bits Maintenance][151]. Find Kubernetes software that needs an upgrade, compare software versions, and track upgrade plans and rollout campaigns.
 
 <div class="alert alert-info">The <code>bits-maintenance</code> toolset is in Preview. <a href="https://www.datadoghq.com/product-preview/bits-maintenance/">Sign up for access.</a></div>
 
@@ -833,14 +833,14 @@ Finds saved upstream version comparisons by project, version, or assessment stat
 ### `get_bits_maintenance_upgrade_assessment`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Retrieves a saved comparison's status and counts of changes by finding type. If it is queued or running, wait at least two seconds between checks.
+Shows the status of a saved version comparison and the number of changes in each category. If it is queued or running, wait at least two seconds between checks.
 
 - Has the cert-manager upgrade assessment finished, and what kinds of changes did it find?
 
 ### `get_bits_maintenance_upgrade_assessment_changes`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Lists upstream changes for one finding type in a completed assessment, such as metrics, CRDs, or RBAC.
+Lists changes from a completed assessment for one category, such as metrics, CRDs, or RBAC.
 
 - Show the RBAC changes in this completed assessment.
 
@@ -861,7 +861,7 @@ Finds Kubernetes clusters by name, ID, platform, Kubernetes version, cloud regio
 ### `search_bits_maintenance_software_installations`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Finds software installations within a cluster, package, or namespace. Filter the results further by software name or project.
+Lists software installations in a cluster or namespace, or for a specific package. Narrow the results by software name or project.
 
 - Which cert-manager installations are in the `prod-east` cluster?
 
@@ -891,7 +891,7 @@ Retrieves one workload and its classifications, including package, version, and 
 *Permissions Required: `Bits Maintenance Read`*\
 Lists inventory scans for a cluster or retrieves one scan by ID. Results include scan status and errors.
 
-- When did inventory last scan `prod-east`, and did the scan succeed?
+- When did Bits Maintenance last scan `prod-east`, and did the scan succeed?
 
 ### `search_bits_maintenance_source_repositories`
 *Toolset: **bits-maintenance***\
@@ -924,7 +924,7 @@ Finds maintenance tasks by state, priority, project, cluster, or task type. Retu
 ### `search_bits_maintenance_upgrade_plans`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Finds upgrade plans by task, installation, cluster, project, package, or life cycle state. Results include any required human action and the latest execution ID.
+Finds upgrade plans by task, installation, cluster, project, package, or status. Results include any required human action and the latest execution ID.
 
 - Which cert-manager upgrade plans are awaiting review?
 
@@ -952,7 +952,7 @@ Finds the analyses that explain changes in a plan. Results include IDs for assoc
 ### `get_bits_maintenance_plan_artifact`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Retrieves generated content for one analysis artifact. Use the artifact ID from `search_bits_maintenance_plan_analyses`.
+Shows what's in a plan analysis artifact, such as a list of configuration settings that need to change. Use the artifact ID from `search_bits_maintenance_plan_analyses`.
 
 - Show the configuration findings in this plan analysis artifact.
 
@@ -980,9 +980,9 @@ Lists a plan's clarification requests, their state, and any recorded answers or 
 ### `get_bits_maintenance_plan_clarification`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Retrieves one clarification request, including why Bits asked, acceptable answers, and how the answer was resolved.
+Shows what Bits needs to clarify, which answers it accepts, and how it resolved the question.
 
-- What answer does this clarification require, and who last answered it?
+- What did Bits ask about this plan, and who answered?
 
 ### `search_bits_maintenance_plan_executions`
 *Toolset: **bits-maintenance***\
@@ -1015,9 +1015,9 @@ Lists attempts for an execution step and their latest activity, or retrieves a s
 ### `get_bits_maintenance_health_check_report`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Retrieves the verdict and evidence for a pre-flight or post-flight health check attempt.
+Shows the result of a pre-flight or post-flight health check and the evidence behind it.
 
-- What was the post-flight verdict, and which checks reported problems?
+- Did the post-flight health check pass, and which signals showed a regression?
 
 ### `search_bits_maintenance_upgrade_rollout_campaigns`
 *Toolset: **bits-maintenance***\
@@ -1050,7 +1050,7 @@ Lists audit events for a rollout campaign, including approvals, pauses, and othe
 ### `preview_bits_maintenance_campaign`
 *Toolset: **bits-maintenance***\
 *Permissions Required: `Bits Maintenance Read`*\
-Shows the installations and rollout stages that a proposed campaign would include in a read-only preview.
+Shows which installations a proposed campaign would upgrade and how it would group them into rollout stages.
 
 - Preview a cert-manager rollout that starts in staging before moving to production.
 
