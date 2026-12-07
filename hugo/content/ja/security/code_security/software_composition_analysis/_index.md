@@ -18,6 +18,9 @@ further_reading:
 - link: /security/code_security/software_composition_analysis/cve_explorer
   tag: ドキュメント
   text: CVE エクスプローラー
+- link: /security/code_security/runtime_context/
+  tag: ドキュメント
+  text: ランタイムコンテキストを使用して検出結果に優先順位を付ける
 - link: /pr_gates/
   tag: ドキュメント
   text: PR ゲート
@@ -107,16 +110,34 @@ Datadog Security Research は、[新たな脆弱性の基準][36]に基づいて
 
 #### Datadog 重大度スコア {#datadog-severity-score}
 
-修復の優先順位付けを支援するため、Datadog はランタイムコンテキストと悪用可能性のシグナルを組み込むことで、ベースとなる CVSS スコアを **Datadog Severity Score** に変更します。これらの要因は、理論上のリスクと実際の環境で悪用される可能性が高い脆弱性を区別する上で役立ちます。以下の表は、各要因が最終スコアにどのように影響するかを説明しています。
+<!-- The Documentation link in the Severity Breakdown of the product targets #datadog-severity-score through the /security/application_security/vulnerability_management/ alias. Don't rename this heading without updating the product link. -->
 
-| リスク要因                       | 評価方法                                                  | スコアへの影響                                    |
-|-----------------------------------|----------------------------------------------------------------------|--------------------------------------------------------|
-| ベース CVSS スコア                   | 脆弱性に対して公開されている CVSS スコア。                         | 重大度スコアの開始点。                |
-| 到達可能性                      | 脆弱な関数がソースコード内で参照されているかどうか (リポジトリレベルで静的に検出)。| コード内で脆弱な関数への到達が確認された場合に増加します。|
-| 本番環境のランタイムコンテキスト        | 影響を受けるサービスが本番環境で実行されているかどうか。| サービスが本番環境で実行されていない場合は低下します。|
-| 攻撃を受けている                      | サービスを標的としたアクティブな攻撃アクティビティの証拠。           | 攻撃アクティビティが観測されない場合は低下します。    |
-| エクスプロイトの可用性              | その脆弱性に対する公開エクスプロイトの有無。              | エクスプロイトが利用できない場合は減少します。                 |
-| 悪用の可能性 (EPSS)    | EPSS データに基づく、現実世界での悪用の可能性。           | 悪用の可能性が低い場合に減少します。|
+**Datadog 重大度スコア**は、環境内で最も重要な脆弱性にフォーカスする上で役立ちます。基本 CVSS スコアがデフォルトです。Datadog は、脆弱性とその影響を受けるサービスに関するリスク要因に基づいてスコアを調整します。多くの場合、公開エクスプロイトが存在しない場合など、調整によってスコアは下がります。ただし、影響を受けるサービスが機密データにアクセスできる場合や特権アクセスを持つ場合、調整によってスコアは上がります。
+
+| リスク要因 | 評価方法 | スコアへの影響 |
+| --- | --- | --- |
+| 基本スコア | CVSS 3 または CVSS 4 を使用した、脆弱性の公開済み CVSS スコア。| Datadog Severity Score の開始点。|
+| 到達可能 | リポジトリレベルで静的に検出された脆弱な関数をコードが使用しているかどうか。| 到達可能なコードによってスコアが変更されることはありません。{{< ui >}}Not Reachable{{< /ui >}} はスコアを下げます。|
+| 本番環境のサービス | 脆弱性の影響を受けるサービスが本番環境で実行されているかどうか。| {{< ui >}}Service Not In Production{{< /ui >}} はスコアを下げます。|
+| 攻撃を受ける | 脆弱性の影響を受けるサービスが過去 15 日間に攻撃を受けたかどうか。| {{< ui >}}Not Exposed to Attacks{{< /ui >}} はスコアを下げます。|
+| エクスプロイトの有無 | 脆弱性に対する公開エクスプロイトが存在するかどうか。詳細については、[公開エクスプロイトソース](#public-exploit-sources)セクションを参照してください。| {{< ui >}}Exploit Not Available{{< /ui >}} はスコアを下げます。|
+| 高い悪用リスク | 脆弱性の Exploit Prediction Scoring System (EPSS) スコアが、悪用される可能性が高いことを示しているかどうか。| {{< ui >}}Low Exploitation Risk{{< /ui >}} はスコアを下げます。|
+| 機密データ | 脆弱性の影響を受けるサービスが、機密データにアクセスできるインフラストラクチャー上で実行されているかどうか。| スコアを上げます。|
+| 特権アクセス | 脆弱性の影響を受けるサービスが昇格された特権で実行されているか、または特権ロールを引き受けることができるかどうか。| スコアを上げます。|
+
+{{< ui >}}Publicly Accessible{{< /ui >}} ランタイムリスクはフィルターとして利用できますが、スコアは変更されません。
+
+SCA がリポジトリ内で検出した脆弱性は、そのリポジトリに対応付けられたサービスからランタイムリスクを継承します。マッピングの詳細については、[検出結果がサービスにマッピングされる仕組み][39]を参照してください。Code Security 製品全体でランタイムリスクがどのように機能するかについては、[ランタイムコンテキストを使用して検出結果に優先順位を付ける][40]を参照してください。
+
+Vulnerabilities Explorer の {{< ui >}}Severity{{< /ui >}} 列では、スコアの横にある矢印がそのスコアと基本スコアの違いを示します。下向きの矢印は {{< ui >}}Severity Lowered{{< /ui >}} を意味し、上向きの矢印は {{< ui >}}Severity Increased{{< /ui >}} を意味します。矢印にカーソルを合わせて、基本重大度と調整済み重大度を確認します。
+
+どのリスク要因が脆弱性のスコアを変更したかを確認するには、サイドパネルの {{< ui >}}Severity Breakdown{{< /ui >}} セクションを開きます。このセクションには、Vulnerabilities Explorer で適用したフィルターに一致する脆弱性のインスタンスのうち、最も重大度が高いものについて Datadog がどのようにスコアを計算したかが表示されます。フィルターを変更すると、内訳が変わる場合があります。内訳には以下が含まれます。
+
+- 基本スコア
+- 各リスク要因のカード。ラベルは {{< ui >}}Lowering score{{< /ui >}}、{{< ui >}}No change to score{{< /ui >}}、または {{< ui >}}Raising score{{< /ui >}}。
+- 最終的な Datadog Severity Score
+
+単一リポジトリの内訳を確認するには、{{< ui >}}Repositories{{< /ui >}} セクションのリポジトリ行を展開します。
 
 #### 脆弱性の詳細を表示する {#view-vulnerability-details}
 
@@ -160,7 +181,7 @@ Runtime SCA が影響を受けるサービスを検出すると、{{< ui >}}Impa
 
 Datadog SCA は、コーディングエージェントと [Bits Code][31] を使用して脆弱なライブラリの修正を適用することをサポートしています。また、[Bits Code 自動化][32]を使用して、脆弱性が検出された際やスケジュールするときに修正を自動的に生成することもできます。
 
-<div class="alert alert-info">Bits Code での SCA 修復には、ライブラリのアップグレードを適用するためにインターネットアクセスが必要です。インターネットアクセスを構成するには、<a href="/bits_ai/bits_code/setup/#configure-internet-access">インターネットアクセスの構成</a> 参照してください。</div>
+<div class="alert alert-info">Bits Code での SCA 修復には、ライブラリのアップグレードを適用するためにインターネットアクセスが必要です。インターネットアクセスを構成するには、<a href="/bits_ai/bits_code/setup/#configure-internet-access">インターネットアクセスの構成</a>を参照してください。</div>
 
 脆弱性を表示および修復するには、以下の手順を実行します。
 
@@ -209,7 +230,7 @@ Bits Code の代わりに、Cursor などの AI コーディングエージェ�
 
 Cursor ディープリンクを処理するには、[VS Code および Cursor 用の Datadog 拡張機能](/ide_plugins/vscode/?tab=cursor)をインストールしてください。
 
-{{< img src="code_security/software_composition_analysis/fix-with-cursor.png" alt="Cursor で修正するおよび修正プロンプトをコピーするオプションが表示されている、Coding エージェントタブが選択された Remediate with AI ダイアログ" style="width:100%;" >}}
+{{< img src="code_security/software_composition_analysis/fix-with-cursor.png" alt="Cursor で修正するおよび修正プロンプトをコピーするオプションが表示されている、Coding エージェントタブが選択された AI による修復ダイアログ" style="width:100%;" >}}
 
 ### PR Gates でリスクの高い変更を自動的にブロックする {#automatically-block-risky-changes-with-pr-gates}
 
@@ -225,7 +246,7 @@ PR ゲートは、開発者がその PR で新しい違反を導入した場合�
 
 [ライブラリインベントリ][8]は、コードベース全体で検出されたサードパーティライブラリの可視性を提供します。Datadog は、以下のソースからこの情報を収集します。
 
-* **Static SCA**: リポジトリ内で参照されているすべてのライブラリを特定します。および
+* **Static SCA**: リポジトリ内で参照されているすべてのライブラリを特定します。
 * **Runtime SCA**: 実行時にサービスによって実際にロードおよび使用されているライブラリを検出します。
 
 Library Inventory を使用して、どの依存関係があるか、それらがどこで使用されているか、また、既知の脆弱性やライセンスリスクが含まれているかどうかを把握します。
@@ -328,7 +349,7 @@ Static SCA 分析からパスを除外するには、Datadog 内または `code-
 1. リポジトリをスキャンするには、[Static SCA をセットアップ][1]します。
 2. 実行中のサービスによって読み込まれたライブラリを検出するには、[Runtime SCA をセットアップ][2]します。
 3. [脆弱性エクスプローラー][11]で検出結果を確認し、トリアージします。
-4. リスクのある変更がマージされる前にブロックするには、[PR ゲート][16]を構成します。
+4. [tag]リスクのある変更がマージされる前にブロックするには、[PR ゲート][16]を設定します。
 5. [CVE エクスプローラー][15]を使用して、新たに公開された脆弱性への露出を事前に評価します。
 
 ## 参考資料 {#further-reading}
@@ -370,3 +391,5 @@ Static SCA 分析からパスを除外するには、Datadog 内または `code-
 [36]: /ja/security/research_feed/#criteria-for-emerging-vulnerabilities
 [37]: /ja/security/research_feed/
 [38]: /ja/security/cloud_security_management/vulnerabilities/hosts_containers_compatibility/
+[39]: /ja/security/code_security/runtime_context/#how-findings-are-mapped-to-services
+[40]: /ja/security/code_security/runtime_context/
