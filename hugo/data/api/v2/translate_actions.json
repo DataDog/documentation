@@ -4472,7 +4472,7 @@
     "summary": "List Archive Searches"
   },
   "CreateArchiveSearch": {
-    "description": "Start a search over the logs stored in an archive.\n\nWithout a `rehydration` object, the search only scans the archive and reports how much data\nmatched. With one, the matched logs are also indexed into a retained historical view, which\nrequires the `logs_write_historical_view` permission.",
+    "description": "Start a search over the logs stored in an archive.\n\nWithout a `rehydration` object, the search only scans the archive and reports how much data\nmatched. With one, the matched logs are also indexed into a retained historical view, which\nrequires the `logs_write_historical_view` permission.\n\nThe public API does not provide a scan-size estimate before creating an Archive Search.\nAfter the search completes, use the [Get an Archive Search][1]\nendpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/",
     "summary": "Create an Archive Search",
     "request_description": "",
     "request_schema_description": "Request to create an Archive Search."
@@ -8975,7 +8975,7 @@
     "summary": "List AWS cloud authentication intake mappings"
   },
   "CreateAWSCloudAuthIntakeMapping": {
-    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.",
+    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.",
     "summary": "Create an AWS cloud authentication intake mapping",
     "request_description": "",
     "request_schema_description": "Request used to create an AWS cloud authentication intake mapping."
@@ -9047,7 +9047,7 @@
     "summary": "List all Custom OIDC intake mappings"
   },
   "CreateOIDCCloudAuthIntakeMapping": {
-    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Custom OIDC authentication\nmust be enabled for the organization.",
     "summary": "Create a Custom OIDC intake mapping",
     "request_description": "",
     "request_schema_description": "Request to create a Custom OIDC intake mapping."
