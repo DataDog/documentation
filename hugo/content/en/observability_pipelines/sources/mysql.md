@@ -104,18 +104,18 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 Each incremental query has its own checkpoint value: the last value of the incremental column that the Worker sent. The checkpoint value advances while the query runs, after each set of up to 1,000 rows sent. If a run fails or times out midway, the next run resumes after the last rows sent.
 
-The Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/var/lib/observability-pipelines-worker` by default) every 5 seconds and when it stops. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its start value. After an unexpected shutdown, such as a crash, only the rows sent in the last 5 seconds before it are sent again: earlier rows are not, even if they had not reached your destination yet.
+In Worker versions 2.27 or later, the Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/var/lib/observability-pipelines-worker` by default) every 5 seconds and when it stops. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown, such as a crash, the Worker resends only the rows it sent in the 5 seconds before the shutdown. Rows sent earlier are not resent, even if they had not reached your destination yet.
 
 **Notes**:
 
-- Saving checkpoint values on disk is available for Worker versions 2.27 or later. Earlier versions keep checkpoint values in memory only, so queries restart from their start value after the Worker restarts or the pipeline is updated.
-- A query restarts from its start value if you rename it, or change its incremental column or start value. When you remove a query, its saved checkpoint value is deleted.
-- If the Worker cannot write to its data directory, it logs a warning and keeps checkpoint values in memory only.
-- On Kubernetes, checkpoint values are only kept when a pod is rescheduled if the data directory is on a persistent volume. Set `persistence.enabled: true` in the Observability Pipelines Helm chart. See [Persistence and pod scheduling][8] for more information.
+- Earlier Worker versions keep checkpoint values in memory only, so queries restart from their starting checkpoint value after the Worker restarts or the pipeline is updated.
+- A query restarts from its starting checkpoint value if you rename it, or change its incremental column or starting checkpoint value. When you remove a query, its saved checkpoint value is deleted.
+- If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
+- On Kubernetes, checkpoint values are only kept when a pod is rescheduled if the data directory is on a persistent volume. Set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
 
-To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics). Worker versions earlier than 2.27 instead log the message `Checkpoint updated` with the latest checkpoint value.
+To monitor checkpoint values, use the metrics in the [Checkpoint metrics](#checkpoint-metrics) section. Worker versions earlier than 2.27 instead log the message `Checkpoint updated` with the latest checkpoint value.
 
-To make sure every record reaches the destination at least once after an unexpected shutdown, check the last checkpoint value your destination received, and reset the query's start value to it:
+To make sure every record reaches the destination at least once after an unexpected shutdown, find the last incremental column value in your destination's logs. Then set the query's starting checkpoint value to it:
 
 1. Navigate to [Observability Pipelines][1].
 1. Click your pipeline.
@@ -151,7 +151,7 @@ Ensure you have completed the [prerequisite steps](#prerequisites) first. Then, 
 After you select the MySQL source in the pipeline UI:
 
 1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
-1. Set the parameters of each SQL query. To run [multiple queries](#multiple-queries), add one query for each SQL file.
+1. Set the parameters of each SQL query. To run multiple queries, click {{< ui >}}Add query{{< /ui >}} for each SQL file. See the [Multiple queries](#multiple-queries) section for more information.
   1. Enter the name of your query. Query names must be unique within the source, and can contain only letters, numbers, `_`, and `-`, up to 64 characters.
   1. Enter the path to the local file containing the validated SQL query.
       - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
@@ -166,6 +166,8 @@ After you select the MySQL source in the pipeline UI:
     | At minute 45 of every hour | `45 * * * *`    |
     | Every 1 min                | `*/1 * * * *`   |
     | Once daily at 8 AM         | `0 8 * * *`     |
+
+7. Optionally, enter the maximum number of connections that the queries share in the {{< ui >}}Max connections{{< /ui >}} field. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
@@ -196,7 +198,7 @@ After you select the MySQL source in the pipeline UI:
 #### One database per pipeline
 
 - You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
-- One MySQL source can run multiple queries. See [Multiple queries](#multiple-queries).
+- One MySQL source can run multiple queries. See the [Multiple queries](#multiple-queries) section.
 
 #### Multiple queries
 
@@ -208,8 +210,8 @@ After you select the MySQL source in the pipeline UI:
 The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
 
 - By default, the pool has one connection per query, up to 50 connections.
-- To limit the load on your database, set the maximum number of connections, from 1 to 50.
-- When more queries run at the same time than there are connections, a query waits for a free connection for up to the query timeout (5 minutes by default).
+- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field, from 1 to 50.
+- When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
 
 #### Single-node execution requirements
 
