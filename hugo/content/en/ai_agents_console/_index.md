@@ -35,7 +35,7 @@ Agent Console is in Preview and available to all Datadog customers.
 The [Agent Console][1] provides centralized monitoring for AI tools across your organization. It collects usage, cost, and activity data from coding agents, knowledge agents, desktop agents, and Datadog's own [Bits AI agents](#bits-ai-agents). Use it to understand where your AI spend goes, who uses which tools, and how AI-assisted work affects delivery.
 
 {{< youtube id="3SQXi-4oaGc" title="Track AI Coding Agent Costs and Usage with Datadog Agent Console" >}}
-<br/><br/>
+<br/>
 
 ## Supported AI tools
 
