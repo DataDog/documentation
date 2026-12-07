@@ -35,10 +35,17 @@ const en = defineCollection({
     site_support_id: z.string().optional(),
     // Pages only reachable through a filtered parent view.
     private: z.boolean().optional(),
+    // Rendered as a "Further reading" list at the end of the page. Mirrors the
+    // schema cdocs-hugo-integration validates (FurtherReadingConfigSchema).
     further_reading: z
       .array(
-        z.object({ link: z.string().optional(), text: z.string().optional() }),
+        z.strictObject({
+          link: z.string(),
+          text: z.string(),
+          tag: z.string().optional(),
+        }),
       )
+      .min(1)
       .optional(),
   }),
 });
