@@ -1,6 +1,6 @@
 ---
 title: Investigate Relevant Changes
-description: "Find the changes most likely to explain a regression on dashboards, monitor status pages, service pages, and the RUM Explorer, or search for them with Semantic Search, widgets, and Bits AI."
+description: "Find the changes most likely to explain a regression on dashboards, monitor status pages, service pages, and the RUM Explorer, or search for them with Change Explorer, Semantic Search, widgets, and Bits Chat."
 further_reading:
 - link: "/change_tracking/change_types/"
   tag: "Documentation"
@@ -18,7 +18,7 @@ further_reading:
 
 ## Overview
 
-Change Tracking makes changes available across Datadog products, including dashboards, monitor status pages, service pages, and the RUM Explorer. You can also search for changes by symptom, build your own view of change data with Change Tracking widgets, or ask Bits AI. For details on specific types of supported changes and setup requirements, see [Tracked Change Types][1].
+Change Tracking makes changes available across Datadog products, including dashboards, monitor status pages, service pages, and the RUM Explorer. You can also search for changes by symptom, query change data in dashboard and notebook widgets, or ask about changes in Bits Chat. For details on specific types of supported changes and setup requirements, see [Tracked Change Types][1].
 
 ## Investigate changes across Datadog products
 
@@ -95,11 +95,11 @@ Change Analysis is an AI-generated summary in the change side panel that describ
 Change Analysis is available for feature flag changes and deployments. It summarizes what was updated and lists the resources the change affected.
 
 - **Feature flags**: Change Analysis uses your source code when [Source Code Integration][10] is set up. Without it, Change Analysis uses the flag name and other flag metadata.
-- **Deployments**: Change Analysis is generated from your source code and requires [Source Code Integration][10]. Without it, Change Analysis isn't available for deployments.
+- **Deployments**: Change Analysis is generated from your source code and requires [Source Code Integration][10]. Change Analysis for deployments isn't enabled for all organizations. To request access, complete the [Semantic Search for Changes Preview form][11].
 
 To get the most from Change Analysis, set up [Source Code Integration][10] for the services and repositories behind your changes.
 
-## Search for changes with Change Explorer
+## Search for changes with Change Explorer and Semantic Search
 
 {{< callout url="https://www.datadoghq.com/product-preview/change-explorer/" btn_hidden="false" header="Join the Preview!" >}}
 Change Explorer is in Preview. Click <strong>Request Access</strong> and complete the form to request access.
@@ -136,7 +136,7 @@ To open the side panel from a widget, click a datapoint and select {{< ui >}}Vie
 You can ask about changes in natural language, from Datadog or from your own AI tools:
 
 - In [Bits Chat][12], ask Bits what changed on a service.
-- From an external AI client, such as your editor or an agent, use the [Datadog MCP Server][11] tools:
+- From an external AI client, such as your editor or an agent, use the [Datadog MCP Server][13] tools:
   - `get_change_stories` retrieves change events for an APM service over a time range, optionally filtered by environment, tags, or change type.
   - `semantic_search_change_stories` runs Semantic Search for changes, and is subject to the same Preview access.
 
@@ -154,5 +154,6 @@ You can ask about changes in natural language, from Datadog or from your own AI 
 [8]: /real_user_monitoring/feature_flag_tracking/
 [9]: /watchdog/faulty_deployment_detection/
 [10]: /source_code/
-[11]: /mcp_server/
+[11]: https://www.datadoghq.com/product-preview/semantic-search-changes/
 [12]: /bits_ai/bits_chat/
+[13]: /mcp_server/
