@@ -4,7 +4,7 @@ description: "Find the changes most likely to explain a regression on dashboards
 further_reading:
 - link: "https://www.datadoghq.com/blog/ai/investigate-production-alerts/"
   tag: "Blog"
-  text: "Teaching a 9B model to investigate production alerts"
+  text: "How we fine-tuned Qwen3.5-9B for change attribution in production alerts"
 - link: "/change_tracking/change_types/"
   tag: "Documentation"
   text: "Tracked Change Types"

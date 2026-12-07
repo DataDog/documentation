@@ -16,7 +16,7 @@ Change Tracking collects the changes happening across your systems, such as code
 
 With Change Tracking, you can:
 
-- See the changes to a service and its dependencies alongside the graphs you are already looking at.
+- See the changes to a service alongside the graphs you are already looking at.
 - Narrow a regression down to a specific deployment, flag, or configuration edit, and, for deployments, open the commit or CI run behind it.
 - Ask what changed in plain language, in Bits Chat or from your own AI tools with the Datadog MCP Server.
 
@@ -30,12 +30,12 @@ For the full list of change types, the Datadog feature each one comes from, and 
 
 Change Tracking is available on several pages in Datadog:
 
-- [Dashboards][2]: A change timeline above the dashboard and change overlays on timeseries widgets.
+- [Dashboards][2]: A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies.
 - [Monitor status pages][3]: A change timeline aligned with the alert's event graphs.
-- [Service pages][4]: A change timeline in the {{< ui >}}Service Summary{{< /ui >}}, for the service alone or for the service and its dependencies.
-- [RUM Explorer][5]: Change markers at the top of RUM Explorer graphs, for correlating frontend regressions with frontend deployments and frontend feature flag changes.
+- [Service pages][4]: A change timeline in the {{< ui >}}Service Summary{{< /ui >}}.
+- [RUM Explorer][5]: Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes.
 
-When Datadog flags a change as likely faulty, a banner above the change timeline calls it out. Hover over a flagged change to see why it was flagged.
+On monitor status pages, a banner above the change timeline calls out changes that Datadog flags as likely faulty. On monitor status pages and dashboards, these changes are highlighted in pink.
 
 For the full investigation path, including Change Explorer, Semantic Search, widgets, and Bits Chat, see [Investigate Relevant Changes][6].
 
