@@ -298,7 +298,7 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
 
 - **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
-- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Enforces egress rules with a Kubernetes NetworkPolicy.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Firewall rules are enforced with a Kubernetes NetworkPolicy.
 
 #### Standard (single-container)
 
