@@ -37,7 +37,7 @@ For more information, see [Advanced configuration][4].
 
 ### Define your total hardware requirements
 
-After you know which test type you want to execute and the maximum number of test runs you want to execute in parallel, define the total hardware requirements for your private location.  
+Once you know which test type you want to execute and the maximum number of test runs you want to execute in parallel, define the total hardware requirements for your private location.  
 
 The base requirement for CPU is 150mCores (that is, 0.15 of a CPU core), and for memory, it is 150 MiB.
 
@@ -54,7 +54,7 @@ For example, Datadog recommends ~ 8 cores CPU `(150mCores + (800mCores*10 test r
 
 ### Assign resources to your private location
 
-After you have determined the [total requirements for your private location](#define-your-total-hardware-requirements), decide how you want these resources to be distributed: by assigning all resources to a single worker or by distributing all resources across multiple workers.
+Once you have determined the [total requirements for your private location](#define-your-total-hardware-requirements), decide how you want these resources to be distributed: by assigning all resources to a single worker or by distributing all resources across multiple workers.
 To assign all resources to a single worker, run one container for a private location with a configuration file.
 1. Set the [`concurrency` parameter][4] to `maximum number of test runs that can be executed in parallel on your private location`.
 2. Assign your [total private location resource requirements](#define-your-total-hardware-requirements) to your unique container.

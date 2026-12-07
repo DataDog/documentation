@@ -306,7 +306,7 @@ You can set environment variables in your configuration parameters that point to
 
 Alternatively:
 
-1. Add the [Datadog Synthetic Monitoring Private Location][2] chart to your Helm repositories:
+1. Add the [Datadog Synthetics Private Location][2] to your Helm repositories:
 
     ```shell
     helm repo add datadog https://helm.datadoghq.com
