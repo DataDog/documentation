@@ -41,11 +41,13 @@ Ensure your Datadog organization is [connected][3] to a GitHub organization. You
 ## Setup
 
 ### Connect GitHub teams to Datadog Teams
-1. Go to [Teams > Data Sources][4].
+1. Navigate to [Teams > Data Sources][4].
 1. Select {{< ui >}}GitHub{{< /ui >}}.
 1. If prompted, associate your GitHub organization with Datadog.
-1. Choose the import type, select which GitHub teams to include, and choose whether to sync members and how often to sync. To sync team membership, select {{< ui >}}Sync and Maintain Members{{< /ui >}}.
-1. Click {{< ui >}}Create Datadog Teams{{< /ui >}} or {{< ui >}}Link Teams{{< /ui >}}, depending on the import type, and confirm.
+1. Click {{< ui >}}Configure Connection{{< /ui >}}.
+1. Choose the {{< ui >}}Import Type{{< /ui >}}, how to {{< ui >}}Sync Members{{< /ui >}}, and the {{< ui >}}Cadence{{< /ui >}} for syncing.
+1. Choose the {{< ui >}}Scope of connections{{< /ui >}}, which determines which GitHub teams or organizations will be updated in Datadog.
+1. Click {{< ui >}}Save{{< /ui >}}.
 
 To change an existing connection, click {{< ui >}}Configure Connection{{< /ui >}} on the GitHub data source page.
 
