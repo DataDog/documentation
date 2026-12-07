@@ -59,6 +59,17 @@ For example, you can:
 - **Segment users and resources for targeted analytics and cost management:** Group users, customers, or cloud resources into meaningful segments (like user tiers, teams, or business units) for deeper product analytics and precise cost attribution using tools like Tag Pipelines.
 - **Enhance data for advanced querying and reporting:** Join external data from Reference Tables in Sheets, DDSQL Editor, or Notebooks to perform complex queries, aggregations, and build custom reports without technical expertise.
 
+## Supported column types
+
+For Reference Tables backed by a local or cloud storage CSV file, choose from `STRING`, `INT32`, `INT64`, `FLOAT64` (double precision), `BOOL` (boolean), and `TIMESTAMP`. Use a `STRING`, `INT32`, `INT64`, or `TIMESTAMP` column as the primary key.
+
+- `INT64` accepts whole numbers from `-9007199254740991` to `9007199254740991`, inclusive.
+- `FLOAT64` accepts finite numbers.
+- `BOOL` accepts `true` and `false`, regardless of capitalization in CSV files.
+- `TIMESTAMP` accepts RFC 3339 values with a time zone and up to microsecond precision, such as `2026-10-28T12:00:00.123456Z`.
+
+Availability of `INT64`, `FLOAT64`, `BOOL`, and `TIMESTAMP` depends on your organization. Tables sourced from integrations such as Snowflake use the schema determined by the integration.
+
 ## Create a Reference Table
 
 Datadog supports the following data sources, including integrations and manual CSV upload:
