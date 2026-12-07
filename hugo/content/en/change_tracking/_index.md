@@ -30,22 +30,16 @@ For the full list of change types, the Datadog feature each one comes from, and 
 
 Change Tracking is available on several pages in Datadog:
 
-- [Dashboards][2]: A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies.
-- [Monitor status pages][3]: A change timeline aligned with the alert's event graphs.
-- [Service pages][4]: A change timeline in the {{< ui >}}Service Summary{{< /ui >}}.
-- [RUM Explorer][5]: Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes.
+- **Dashboards**: A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies.
+- **Monitor status pages**: A change timeline aligned with the alert's event graphs.
+- **Service pages**: A change timeline in the {{< ui >}}Service Summary{{< /ui >}}.
+- **RUM Explorer**: Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes.
 
-On monitor status pages, a banner above the change timeline calls out changes that Datadog flags as likely faulty. On monitor status pages and dashboards, these changes are highlighted in pink.
-
-For the full investigation path, including Change Explorer, Semantic Search, widgets, and Bits Chat, see [Investigate Relevant Changes][6].
+For the full investigation path, including Change Explorer, Semantic Search, widgets, and Bits Chat, see [Investigate Relevant Changes][2].
 
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /change_tracking/change_types/
-[2]: /dashboards/
-[3]: /monitors/status/
-[4]: /tracing/services/service_page/
-[5]: /real_user_monitoring/explorer/
-[6]: /change_tracking/investigate/
+[2]: /change_tracking/investigate/
