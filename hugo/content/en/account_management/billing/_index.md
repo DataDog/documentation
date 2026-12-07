@@ -97,8 +97,8 @@ This section explains how Datadog reports your usage, why the amount on your mar
 
 Each day, Datadog calculates your month-to-date cost and reports the increase since its last report. Your marketplace adds each reported amount to your bill.
 
-- **Reporting delay**: Usage for a given day reaches your marketplace one day later.
-- **Month boundaries**: Because of the reporting delay, usage from the last day of a month appears on the following month's marketplace invoice. For example, usage on October 31 is reported on November 1, so it appears on your November marketplace invoice.
+- **Reporting delay**: Datadog normally reports usage the following day. Delayed processing can cause several days' usage to appear together.
+- **Month boundaries**: Usage incurred near month-end can appear on a later marketplace invoice because reporting occurs after the usage was incurred. For example, usage on October 31 is normally reported on November 1, so it appears on your November marketplace invoice.
 
 To see the costs Datadog has calculated for your account, see [Bill Overview][14].
 
