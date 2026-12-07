@@ -18,7 +18,7 @@ further_reading:
 
 ## Overview
 
-Change Tracking makes changes available across Datadog products, including dashboards, monitor status pages, service pages, and the RUM Explorer. You can also build your own view of change data with Change Tracking widgets. For details on specific types of supported changes and setup requirements, see [Tracked Change Types][1].
+Change Tracking makes changes available across Datadog products, including dashboards, monitor status pages, service pages, and the RUM Explorer. You can also query change data in dashboard and notebook widgets. For details on specific types of supported changes and setup requirements, see [Tracked Change Types][1].
 
 ## Investigate changes across Datadog products
 
@@ -26,24 +26,28 @@ Change Tracking is available on several pages in Datadog.
 
 | Where | What you see | Requirements |
 | --- | --- | --- |
-| [Dashboards][2] | A change timeline above the dashboard and change overlays on timeseries widgets. | At least one timeseries widget. For APM deployments, an `env` must be set. See [Change Overlays][3]. |
+| [Dashboards][2] | A change timeline above the dashboard, change overlays on timeseries widgets, and changes in the triage card that opens from dashboard anomalies. | Change overlays require at least one timeseries widget. See [Change Overlays][3]. |
 | [Monitor status pages][4] | A change timeline at the top of the page, aligned with the alert's event graphs. | The service must be named in the monitor query, selected as part of a group, or added as a `service` tag on the monitor. |
-| [Service pages][5] | A changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section, for the service alone or for the service and its dependencies. | An APM service. To see deployments, the service needs a `version` tag. See [Tracked Change Types][1]. |
+| [Service pages][5] | A changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section. | An APM service. |
 | [RUM Explorer][6] | Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes. | [RUM deployment tracking][7], and [RUM feature flag tracking][8] for flag changes. |
 
-Click a change on any of these pages to open the side panel. For deployments, the side panel includes {{< ui >}}View Deployment in CI/CD{{< /ui >}}, {{< ui >}}View commit{{< /ui >}}, and {{< ui >}}View deployment diff{{< /ui >}}.
+Click a change on any of these pages to open the side panel.
 
 ### On a dashboard
 
-On dashboards, Datadog can rank changes by likely cause, so that the changes most likely to explain what you are seeing appear first.
+On dashboards, Datadog shows the changes most relevant to what you are viewing.
 
 {{< img src="/change_tracking/change-tracking-dashboard-overlays.png" alt="A dashboard with change overlays turned on, showing a change timeline for the most relevant service" style="width:100%;" >}}
 
 1. Navigate to your dashboard.
 1. If change overlays aren't already on, click {{< ui >}}Show Overlays{{< /ui >}} at the top of the page.
-1. By default, overlays use {{< ui >}}Automatic{{< /ui >}} mode, which shows the changes relevant to each widget's filters.
-1. To choose the changes yourself, switch to {{< ui >}}Manual{{< /ui >}}. Then select a change type and filters, such as {{< ui >}}Service{{< /ui >}} and {{< ui >}}Environment{{< /ui >}}. The service that Datadog detects from your dashboard is marked {{< ui >}}MOST RELEVANT{{< /ui >}}.
+1. By default, overlays use the filters in the search bar. Datadog preselects the most relevant service when one is available, along with any supported template variables.
+1. To choose which changes appear, select an APM or RUM change type and add filters.
 1. Hover over a change indicator or overlay for a summary, or click it to open the side panel.
+
+Changes also appear in the triage card that opens from a highlighted anomaly on a dashboard widget. The {{< ui >}}Relevant changes{{< /ui >}} section shows changes that happened shortly before the anomaly and could have caused it. Click a change to open the side panel, or click {{< ui >}}View all{{< /ui >}} to list every relevant change.
+
+{{< img src="/change_tracking/change-tracking-dashboard-triage-card.png" alt="A triage card opened from a spike on a dashboard graph, with a Relevant changes section listing a deployment that happened 9 minutes before the spike" style="width:100%;" >}}
 
 ### On a monitor status page
 
@@ -54,17 +58,14 @@ On monitor status pages, Datadog can rank changes by likely cause, so that the c
 1. Go to the monitor status page for the monitor you are investigating.
 1. Find the change timeline at the top of the page. If the timeline is collapsed, expand it.
 1. To rank changes by likely cause, select {{< ui >}}Relevant Changes{{< /ui >}}.
-1. For monitors with multiple graphs, filter to an individual group first.
+1. For monitors with multiple graphs (one for each group in the monitor query's group by), filter to an individual group first.
 1. Read the timeline together with the event graphs to line up changes with the alert.
 1. Click a change indicator to open the side panel.
 
 ### On a service page
 
-<!-- IMAGE PLACEHOLDER: The changes timeline in the Service Summary section of a service page. -->
-
 1. Go to the service page for the service you are investigating.
 1. Find the changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section.
-1. Switch between {{< ui >}}Changes by Service{{< /ui >}} for changes to that service alone and {{< ui >}}Changes by Service + Dependencies{{< /ui >}} for changes to services it depends on.
 1. Click a change indicator to open the side panel.
 
 ### On the RUM Explorer
@@ -87,18 +88,22 @@ For example, the banner might read "Datadog has found a faulty deployment on `<S
 1. Find the faulty change banner at the top of the change timeline.
 1. Click the banner to open the side panel with the changes Datadog flagged.
 
-## Build your own view with Change Tracking widgets
+## Query change data in widgets
 
-<!-- IMAGE PLACEHOLDER: A widget that uses Change Tracking as its data source. -->
+Use Change Tracking as a data source in existing dashboard and notebook widgets to query change data directly.
 
-Change Tracking is available as a data source for widgets across Datadog, including dashboards and notebooks.
+{{< img src="/change_tracking/change-tracking-datasource-examples.png" alt="Change Tracking datasource examples" style="width:100%;" >}}
 
 1. In a dashboard or notebook, add or edit a supported widget type: Timeseries, Query Value, Table, Tree Map, Top List, Pie, Change, or Bar Chart.
 1. From the {{< ui >}}data source{{< /ui >}} dropdown, select {{< ui >}}Change Tracking{{< /ui >}}.
 1. Configure your filters. {{< ui >}}Service{{< /ui >}} is required.
 1. (Optional) For widgets that support grouping, use {{< ui >}}Group by{{< /ui >}} to split results.
 
+{{< img src="/change_tracking/change-tracking-datasource-edit-widget.png" alt="Change Tracking datasource widgets" style="width:100%;" >}}
+
 For timeseries widgets, you can also enable Change Tracking as an {{< ui >}}Event Overlay{{< /ui >}} to draw changes on top of the series.
+
+{{< img src="/change_tracking/change-tracking-datasource-edit-overlay.png" alt="Change Tracking datasource as Event Overlay" style="width:100%;" >}}
 
 To open the side panel from a widget, click a datapoint and select {{< ui >}}View changes{{< /ui >}}.
 
