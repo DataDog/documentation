@@ -29,7 +29,7 @@ Change Tracking is available on several pages in Datadog.
 | [Dashboards][2] | A change timeline above the dashboard and change overlays on timeseries widgets. | At least one timeseries widget. For APM deployments, an `env` must be set. See [Change Overlays][3]. |
 | [Monitor status pages][4] | A change timeline at the top of the page, aligned with the alert's event graphs. | The service must be named in the monitor query, selected as part of a group, or added as a `service` tag on the monitor. |
 | [Service pages][5] | A changes timeline in the {{< ui >}}Service Summary{{< /ui >}} section, for the service alone or for the service and its dependencies. | An APM service. To see deployments, the service needs a `version` tag. See [Tracked Change Types][1]. |
-| [RUM Explorer][6] | Change markers at the top of RUM Explorer graphs (for example, when you group by errors), for correlating frontend regressions with frontend deployments and frontend feature flag changes. | [RUM deployment tracking][7], and [RUM feature flag tracking][8] for flag changes. |
+| [RUM Explorer][6] | Change markers at the top of the graph in the RUM Explorer List view, for correlating frontend regressions with frontend deployments and frontend feature flag changes. | [RUM deployment tracking][7], and [RUM feature flag tracking][8] for flag changes. |
 
 Click a change on any of these pages to open the side panel. For deployments, the side panel includes {{< ui >}}View Deployment in CI/CD{{< /ui >}}, {{< ui >}}View commit{{< /ui >}}, and {{< ui >}}View deployment diff{{< /ui >}}.
 
@@ -69,24 +69,23 @@ On monitor status pages, Datadog can rank changes by likely cause, so that the c
 
 ### On the RUM Explorer
 
-{{< img src="/change_tracking/change-tracking-rum-frontend-changes.png" alt="A frontend feature flag change overlaid on dashboard graphs, filtered to a RUM application, view, and environment" style="width:100%;" >}}
+{{< img src="/change_tracking/change-tracking-rum-explorer-list-view.png" alt="The RUM Explorer in List view, with change markers at the top of the Session count graph" style="width:100%;" >}}
 
 1. Go to the [RUM Explorer][6].
-1. Visualize your RUM data as a timeseries, for example by grouping by errors.
-1. Find the change markers at the top of the graph. Each marker represents a frontend deployment or frontend feature flag change.
+1. Set {{< ui >}}Visualize as{{< /ui >}} to {{< ui >}}List{{< /ui >}}. Change markers appear only in the List view.
+1. Find the change markers at the top of the graph. A marker can represent a single change or a group of changes. A marker with a vertical bar is a single change.
 1. Click a marker to open the side panel.
 
 ### Faulty change banners
 
 <!-- IMAGE PLACEHOLDER: Faulty change banner on a monitor status page, and the view it opens showing the flagged changes and their impact. -->
 
-On dashboards and monitor status pages, Datadog displays a banner when a small number of changes are likely causing the behavior you are looking at, such as an increase in errors. These changes are identified by [Watchdog Faulty Deployment Detection][9], which flags deployments that are likely causes of a symptom like an increased error rate.
+On monitor status pages, Datadog displays a banner when a small number of changes are likely causing the behavior you are looking at, such as an increase in errors. These changes are identified by [Watchdog Faulty Deployment Detection][9], which flags deployments that are likely causes of a symptom like an increased error rate. On monitor status pages and dashboards, these changes are highlighted in pink.
 
 For example, the banner might read "Datadog has found a faulty deployment on `<SERVICE_NAME>`."
 
 1. Find the faulty change banner at the top of the change timeline.
-1. Open the banner to see the changes Datadog flagged and the impact of each one.
-1. Click a change to open the side panel and investigate it.
+1. Click the banner to open the side panel with the changes Datadog flagged.
 
 ## Build your own view with Change Tracking widgets
 
