@@ -325,9 +325,9 @@ Alternatively:
 
 Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
 
-This mode requires private location worker image version `1.75.0` or later and Helm chart version `1.1.0` or later.
+This mode requires private location worker image version 1.75.0 and later and Helm chart version 1.1.0 and later.
 
-1. Add the Datadog Helm repository if you have not added it already:
+1. Add the Datadog Helm repository:
 
     ```shell
     helm repo add datadog https://helm.datadoghq.com
@@ -353,7 +353,7 @@ This mode requires private location worker image version `1.75.0` or later and H
       --set 'multiContainer.networkPolicy.dns.to[0].podSelector.matchLabels.k8s-app=kube-dns'
     ```
 
-**Note**: On clusters that enforce the `restricted` Pod Security Standard, set `multiContainer.tracerouteServer.enabled=false`. Traceroute features are unavailable when this container is disabled.
+**Note**: On clusters that enforce the `restricted` Pod Security Standard, set `multiContainer.tracerouteServer.enabled=false`. Disabling this container disables traceroute features.
 
 For the full values reference, see the [Datadog Synthetic Monitoring Private Location Helm chart README][2].
 
@@ -361,14 +361,14 @@ For the full values reference, see the [Datadog Synthetic Monitoring Private Loc
 
 The worker cannot apply its `iptables` firewall in multi-container mode. Instead, `multiContainer.networkPolicy.create` defaults to `true`:
 
-- `true` (default): The chart creates an egress NetworkPolicy that blocks reserved ranges. You must set `multiContainer.networkPolicy.dns.to`. This requires a CNI that enforces NetworkPolicies.
+- `true` (default): The chart creates an egress NetworkPolicy that blocks reserved ranges. You must set `multiContainer.networkPolicy.dns.to`. NetworkPolicy enforcement requires a CNI that supports NetworkPolicies.
 - `false`: The chart creates no policy. You are responsible for egress enforcement.
 
 How the policy evaluates traffic:
 
 - DNS goes to `dns.to` on `dns.ports` (default: port `53` UDP and TCP).
-- All other traffic is allowed except blocked ranges: `defaultBlockedIPRanges` when `enableDefaultBlockedIpRanges` is `true`, plus `blockedIPRanges`. When `allowCriticalInfraRequests` is `false` (default in chart `1.2.0` and later), the policy also blocks the CIDRs you add to `multiContainer.networkPolicy.criticalInfraIPRanges` (empty by default).
-- On Kubernetes `1.25` and later, DNS ports reach only `dns.to`, and the CNI must support NetworkPolicy `endPort`. ICMP (ping and traceroute) and DNS tests to resolvers outside `dns.to` or `allowedIPRanges` do not work. On older Kubernetes versions, DNS to other resolvers is not blocked.
+- The policy allows all other traffic except blocked ranges: `defaultBlockedIPRanges` when `enableDefaultBlockedIpRanges` is `true`, plus `blockedIPRanges`. When `allowCriticalInfraRequests` is `false` (default in chart 1.2.0 and later), the policy also blocks the CIDRs you add to `multiContainer.networkPolicy.criticalInfraIPRanges` (empty by default).
+- On Kubernetes 1.25 and later, DNS ports reach only `dns.to`, and the CNI must support NetworkPolicy `endPort`. ICMP (ping and traceroute) and DNS tests to resolvers outside `dns.to` or `allowedIPRanges` do not work. Older Kubernetes versions do not block DNS to other resolvers.
 - `allowedIPRanges` defines exceptions inside blocked ranges on all ports.
 - `additionalEgress` adds raw NetworkPolicy egress rules, such as opening an exception on one port.
 
@@ -459,13 +459,13 @@ The pod runs each container with a fixed non-root UID:
 
 `podSecurityContext.runAsUser` has no effect because every container sets its own `runAsUser`.
 
-The default `restricted-v2` SCC does not work with this layout. It only allows UIDs from the project range (for example, `1000680000/10000`), and `deno-executor` and `browser-pool` UIDs cannot move into that range. Use the chart SCC, or create a custom SCC that allows:
+The default `restricted-v2` SCC does not work with this layout. The `restricted-v2` SCC only allows UIDs from the project range (for example, `1000680000/10000`), and `deno-executor` and `browser-pool` UIDs cannot move into that range. Use the chart SCC, or create a custom SCC that allows:
 
 - `runAsUser`: `501`, `502`, and `65534` (for example, `MustRunAsRange` with `uidRangeMin: 501` and `uidRangeMax: 65534`)
 - `fsGroup` and `supplementalGroups`: `502`, or the `podSecurityContext.fsGroup` you set
 - The `NET_RAW` capability when `multiContainer.tracerouteServer.enabled` is `true`
 
-OpenShift DNS pods listen on port `5353`. Set `dns.ports` to `5353` (UDP and TCP) when the NetworkPolicy is created:
+OpenShift DNS pods listen on port `5353`. Set `dns.ports` to `5353` (UDP and TCP) when you create the NetworkPolicy:
 
 ```yaml
 multiContainer:
