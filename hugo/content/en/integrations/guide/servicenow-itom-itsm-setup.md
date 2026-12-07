@@ -28,6 +28,8 @@ There are two ways to install the integration:
 - Datadog recommends installing the latest version of the [ITOM/ITSM Integration for Datadog][1] integration from the ServiceNow store.
 - Alternatively, you can download the latest Update Set ([Datadog-Snow_Update_Set_v2.9.3.xml][2]) and upload it to your ServiceNow instance manually.
 
+    **Note**: When you preview the update set before committing it, ServiceNow may report errors such as `Could not find a table field (x_datad_datadog_...)`. These errors are expected, because the update set creates those tables when you commit it. Select all errors in the table, then use the {{< ui >}}Actions on selected rows{{< /ui >}} dropdown to choose {{< ui >}}Accept remote update{{< /ui >}}. Then click {{< ui >}}Commit Update Set{{< /ui >}}.
+
 ## Configure the integration
 
 ### Configure templated monitor notifications {#monitor-notifications}
