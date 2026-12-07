@@ -1,5 +1,5 @@
 ---
-title: Operations Monitoring
+title: Critical Operations Monitoring
 description: Monitor critical technical operations within user-facing journeys to identify exactly when and why users fail to complete key workflows.
 further_reading:
 - link: '/monitors/create/types/real_user_monitoring/'
