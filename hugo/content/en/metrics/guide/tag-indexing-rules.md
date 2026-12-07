@@ -152,7 +152,7 @@ These examples use two rules: one includes `host` and `env` for all metrics usin
 
 #### Order 1: Specific rule first
 
-{{< img src="metrics/guide/tag_indexing_rules/rule_order_1.png" alt="Diagram showing the specific rule evaluated first: Rule 1 excludes host from infra.* metrics using Override, then Rule 2 includes host and env for all metrics using Merge." style="width:100%;">}}
+{{< img src="metrics/guide/tag_indexing_rules/rule_order_1_2026-12-07.png" alt="Diagram showing the specific rule evaluated first: Rule 1 excludes host from infra.* metrics using Override, then Rule 2 includes host and env for all metrics using Merge." style="width:100%;">}}
 
 **Key insight**: Rule 2 indexes `host` again for `infra.metric` and keeps its other tags. For `payments.metric`, Rule 2 is the first matching rule, so only `host` and `env` remain indexed.
 
