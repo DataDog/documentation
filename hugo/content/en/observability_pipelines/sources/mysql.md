@@ -102,15 +102,24 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 ##### Checkpoint values
 
-Checkpoint values are updated every job run. To monitor the checkpoint value, there are Worker logs that contain the message `Checkpoint updated` and the latest value that the Worker queried. If a job fails or the Worker unexpectedly restarts or shuts down, the checkpoint value reverts to the start value set in the MySQL source. To determine the checkpoint value for a job that failed:
+Each incremental query has its own checkpoint value: the last value of the incremental column that the Worker sent. The checkpoint value advances while the query runs, after each set of up to 1,000 rows sent. If a run fails or times out midway, the next run resumes after the last rows sent.
 
-1. Navigate to [Log Explorer][3] and search for Worker logs with the message `Checkpoint updated`.
-1. Check the latest Worker log to see the last checkpoint value the Worker received from querying the database.
-1. Check the logs in your destination to see the last checkpoint value it received from the Worker. This value might not be the same as the checkpoint value seen in the latest Worker log. If you want to ensure that every record is sent to the destination at least once, reset the starting checkpoint value in the MySQL source with the destination's last checkpoint value.
-1. To reset the checkpoint value in the MySQL source:
-    1. Navigate to [Observability Pipelines][1].
-    1. Click on your pipeline and click.
-    1. In the MySQL source, enter the destination's last checkpoint value in the {{< ui >}}Checkpoint value{{< /ui >}} field.
+The Worker saves checkpoint values in its data directory (`DD_OP_DATA_DIR`, `/var/lib/observability-pipelines-worker` by default) every 5 seconds and when it stops. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its start value. After an unexpected shutdown, such as a crash, the rows sent in the last 5 seconds before the shutdown can be sent again.
+
+**Notes**:
+
+- Saving checkpoint values on disk is available for Worker versions 2.27 or later. Earlier versions keep checkpoint values in memory only, so queries restart from their start value after the Worker restarts or the pipeline is updated.
+- A query restarts from its start value if you rename it, or change its incremental column or start value. When you remove a query, its saved checkpoint value is deleted.
+- If the Worker cannot write to its data directory, it logs a warning and keeps checkpoint values in memory only.
+- On Kubernetes, checkpoint values are only kept when a pod is rescheduled if the data directory is on a persistent volume. Set `persistence.enabled: true` in the Observability Pipelines Helm chart. See [Persistence and pod scheduling][8] for more information.
+
+To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics). Worker versions earlier than 2.27 instead log the message `Checkpoint updated` with the latest checkpoint value.
+
+Rows that the Worker sent more than 5 seconds before an unexpected shutdown are not sent again, even if they had not reached your destination yet. To make sure every record reaches the destination at least once, check the last checkpoint value your destination received, and reset the query's start value to it:
+
+1. Navigate to [Observability Pipelines][1].
+1. Click your pipeline.
+1. In the MySQL source, enter the destination's last checkpoint value in the query's {{< ui >}}Checkpoint value{{< /ui >}} field.
 
 #### External tools for validating queries
 
@@ -129,7 +138,7 @@ Store the SQL query that the Worker executes in a local file.
 
 **Notes**:
 
-- The SQL query file must contain only one query.
+- The SQL query file must contain only one query. To run several queries, store each one in its own file.
 - The file must be owned by the `observability-pipelines-worker group` and `observability-pipelines-worker` user, or at least readable by the group or user.
 - The file must be in the configuration data directory, which is `/var/lib/observability-pipelines-worker/config/` by default. See [Advanced Worker Configurations][2] for more information.
 
@@ -142,8 +151,8 @@ Ensure you have completed the [prerequisite steps](#prerequisites) first. Then, 
 After you select the MySQL source in the pipeline UI:
 
 1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
-1. Set the SQL query parameters.
-  1. Enter the name of your query.
+1. Set the SQL query parameters. To run several queries, add a query for each SQL file. See [Multiple queries](#multiple-queries) for more information.
+  1. Enter the name of your query. Query names must be unique within the source, and can contain only letters, numbers, `_`, and `-`, up to 64 characters.
   1. Enter the path to the local file containing the validated SQL query.
       - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
 5. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [Query types](#query-types) for more information.
@@ -187,7 +196,17 @@ After you select the MySQL source in the pipeline UI:
 #### One database per pipeline
 
 - You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
-- One pipeline can run only one SQL query.
+- One MySQL source can run up to 1,000 queries. See [Multiple queries](#multiple-queries).
+
+#### Multiple queries
+
+**Note**: Running multiple queries is available for Worker versions 2.27 or later. Earlier versions run only one query per pipeline.
+
+The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
+
+- By default, the pool has one connection per query, up to 50 connections.
+- To limit the load on your database, set the maximum number of connections, from 1 to 50.
+- When more queries run at the same time than there are connections, a query waits for a free connection for up to the query timeout (5 minutes by default).
 
 #### Single-node execution requirements
 
@@ -203,10 +222,20 @@ After you select the MySQL source in the pipeline UI:
 
 For [component metrics][5] and [source buffer metrics][6] emitted by all sources, see the [Pipelines Usage Metrics][7] documentation. To filter or group by database source metrics, use the tag `component_type:database`.
 
+### Checkpoint metrics
+
+The MySQL source also emits these metrics for each incremental query, tagged with `query_name`. They are available for Worker versions 2.27 or later.
+
+`pipelines.database_checkpoint_value`
+: The latest checkpoint value. Only emitted when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
+
+`pipelines.database_checkpoint_last_updated_timestamp_seconds`
+: When the checkpoint value was last updated, in Unix seconds.
+
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
-[3]: https://app.datadoghq.com/logs
 [4]: https://dev.mysql.com/doc/refman/9.2/en/create-role.html
 [5]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
 [6]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#source-buffer-metrics
 [7]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
+[8]: /observability_pipelines/configuration/install_the_worker/#persistence-and-pod-scheduling
