@@ -1,0 +1,300 @@
+---
+title: Microsoft SQL Server Source
+description: Learn how to use the Microsoft SQL Server source in a logs pipeline.
+disable_toc: false
+products:
+- name: Logs
+  icon: logs
+  url: /observability_pipelines/configuration/?tab=logs#pipeline-types
+---
+
+{{< product-availability >}}
+
+## Overview
+
+<div class="alert alert-info">Microsoft SQL Server source is in Preview. Contact your account manager to request access.</div>
+
+{{% observability_pipelines/database_source/overview source="Microsoft SQL Server" %}}
+
+### When to use this source
+
+{{% observability_pipelines/database_source/when_to_use source="SQL Server" %}}
+
+## How the Worker runs queries
+
+{{% observability_pipelines/database_source/query_types %}}
+
+### Incremental queries
+
+For incremental querying, SQL queries must have the following so that results are consistent.
+
+- A `WHERE <incremental_column> <operation> <placeholder>` clause so that the SQL Server source can replace `placeholder` with the [checkpoint value](#checkpoint-values) during each scheduled run, and retrieve the latest results.
+  - `incremental_column`: A column with incremental values. This value must be the same as the column value set in the SQL Server source configuration.
+  - `operation`: Enter `>` , `<`, `>=`, or `<=` based on your use case.
+  - `placeholder`: Enter `@P1`.
+- An `ORDER BY <incremental_column>` clause so that the database returns the rows in the expected order for the SQL Server source to retrieve the latest values.
+
+This is an example that uses all the options: `SELECT TOP 500 * FROM orders WHERE order_id > @P1 ORDER BY order_id;`. If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
+
+#### Incremental columns
+
+Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
+
+- `Varchar`, `nvarchar`
+- `Int`, `bigint`, `float`, `real`, `decimal`
+- `Datetime`, `datetime2`, `datetimeoffset`
+
+Datadog recommends using a unique incremental identifier for the incremental column. If you use an identifier that is not unique, such as a timestamp, there could be:
+
+- Data loss if you use strict operators, such as `>` or `<`, in your query.
+- Duplicated data if you use inclusive operators, such as `>=`.
+
+#### Checkpoint values
+
+Each incremental query has its own checkpoint, which records the last incremental column value the Worker sent. While the query runs, the Worker updates the checkpoint after sending each set of up to 1,000 rows. If a run fails or times out midway, the next run resumes after the last rows the Worker sent.
+
+The Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown, such as a crash, the Worker resends only the rows it sent in the 5 seconds before the shutdown. Rows sent earlier are not resent, even if they had not reached your destination yet.
+
+**Notes**:
+
+- A query restarts from its starting checkpoint value if you rename it or change its incremental column or starting checkpoint value. When you remove a query, its saved checkpoint value is deleted.
+- If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
+- On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
+
+To track checkpoint values and recover from an unexpected shutdown, see [Monitor checkpoint values](#monitor-checkpoint-values).
+
+### Multiple queries
+
+The queries of a SQL Server source run in parallel, each on its own schedule, and share one pool of database connections:
+
+- By default, the pool has one connection per query, up to 50 connections.
+- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
+- When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
+
+**Note**: A SQL Server source can run up to 1,000 queries.
+
+## Prerequisites
+
+Before you configure the SQL Server source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a [tool](#external-tools-for-validating-queries) external to Observability Pipelines, such as SQL Server Management Studio (SSMS) or third-party tools, to complete these steps.
+
+1. [Create a database role](#1-create-a-database-role).
+1. [Validate the connection string](#2-validate-the-connection-string).
+1. [Write, validate, and test SQL queries](#3-write-validate-and-test-sql-queries).
+1. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files).
+
+### 1. Create a database role
+
+Create a database [role][4] for log collection, if you don't already have one. The role must:
+- Have read-only access, with no permissions to modify or write data.
+- Have permission to execute the target queries used for log collection.
+- Be scoped to only the databases, schemas, and tables required for your log collection.
+
+### 2. Validate the connection string
+
+The connection string must:
+
+- Be able to authenticate using the role from the previous step.
+- Be able to successfully connect to the database from the environment in which the Observability Pipelines Worker runs.
+- Be an [ADO.NET connection string][3]. For example: `Server=myServerAddress;Database=myDataBase;User Id=myUsername;Password=myPassword;Encrypt=True;TrustServerCertificate=False;`.
+- Use the correct host, port, database name, and authentication mechanism.
+- Be tested before you configure it in Observability Pipelines, to avoid runtime failures.
+
+### 3. Write, validate, and test SQL queries
+
+Write and test your SQL queries. Validate all SQL queries with a [tool](#external-tools-for-validating-queries) external to Observability Pipelines and before configuring them in Observability Pipelines. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files) for the Worker to execute.
+
+**Notes**:
+
+- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
+- Parameterized queries are supported for incremental execution. See [Incremental queries](#incremental-queries) for more information.
+- Verify that each query runs successfully using the read-only role and returns the expected schema.
+
+#### External tools for validating queries
+
+Datadog recommends these tools for validating and testing queries:
+
+- Third-party tools:
+  - DBeaver
+  - DataGrip
+  - TablePlus
+  - DbVisualizer
+- Native SQL Server tool: SQL Server Management Studio (SSMS)
+
+### 4. Store the SQL queries in local files
+
+Store each SQL query that the Worker executes in its own local file.
+
+**Notes**:
+
+- Each SQL query file must contain only one query.
+- The files must be owned by the `observability-pipelines-worker` group and `observability-pipelines-worker` user, or at least readable by the group or user.
+- The files must be in the configuration data directory, which is `/var/lib/observability-pipelines-worker/config/` by default. See [Advanced Worker Configurations][2] for more information.
+
+## Setup
+
+<div class="alert alert-danger">For Secrets Management: Only enter the identifiers for the ADO.NET connection string and, if applicable, the Azure authentication client secret and certificate password. Do <b>not</b> enter the actual values.</div>
+
+Complete the [prerequisite steps](#prerequisites) first. Then, set up the SQL Server source and its environment variables when you [set up a pipeline][1]. The information below is configured in the pipelines UI.
+
+After you select the SQL Server source in the pipeline UI:
+
+1. Enter the identifier for your ADO.NET connection string. If you leave it blank, the [default](#secret-defaults) is used.
+1. In the {{< ui >}}Authentication{{< /ui >}} dropdown menu, select {{< ui >}}SQL Server authentication{{< /ui >}} or {{< ui >}}Microsoft Entra ID{{< /ui >}}.
+    - If you select {{< ui >}}Microsoft Entra ID{{< /ui >}}, select the Azure authentication method for the Worker to use and enter its credentials. See [Microsoft Entra ID authentication](#microsoft-entra-id-authentication) for the fields that each method requires.
+1. Set the parameters of each SQL query. To run multiple queries, click {{< ui >}}Add query{{< /ui >}} for each SQL file. See the [Multiple queries](#multiple-queries) section for more information.
+    1. Enter the name of your query. Query names must be unique within each SQL Server source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
+    1. Enter the path to the local file containing the validated SQL query.
+        - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/db_queries/query.sql`, enter the path `db_queries/query.sql`.
+    1. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [How the Worker runs queries](#how-the-worker-runs-queries) for more information.
+        - For {{< ui >}}Incremental{{< /ui >}}:
+            1. Define the [incremental column](#incremental-columns).
+            1. Set the starting [checkpoint value](#checkpoint-values). For example, `2000-01-01T00:00:00` for a timestamp column.
+    1. Define your query scheduling using cron syntax. These are cron syntax examples for different query schedules:
+        | Query Schedule             | Cron Expression |
+        |----------------------------|-----------------|
+        | At minute 17 of every hour | `17 */1 * * *`  |
+        | At minute 45 of every hour | `45 * * * *`    |
+        | Every 1 min                | `*/1 * * * *`   |
+        | Once daily at 8 AM         | `0 8 * * *`     |
+1. (Optional) Enter the maximum number of connections that the queries share in the {{< ui >}}Max connections{{< /ui >}} field. If you leave it blank, the source uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
+
+{{% observability_pipelines/secrets_env_var_note %}}
+
+### Microsoft Entra ID authentication
+
+If you select {{< ui >}}Microsoft Entra ID{{< /ui >}} in the {{< ui >}}Authentication{{< /ui >}} dropdown menu, the credential fields you fill in depend on the Azure authentication method you select.
+
+{{% collapse-content title="Azure CLI" level="h4" expanded=false id="azure-cli" %}}
+
+The Azure CLI authentication method uses the credentials of the account signed in to the [Azure CLI][9] on the host where the Worker runs. No additional fields are required.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Client certificate" level="h4" expanded=false id="client-certificate" %}}
+
+The client certificate authentication method uses a [Microsoft Entra application (service principal)][10] client ID and certificate. Configure the following fields:
+
+- **Client ID**: Enter the client ID of your Microsoft Entra application.
+- **Tenant ID**: Enter your Microsoft Entra tenant ID.
+- **Certificate Path**: Enter the path to the PKCS12 certificate file (`.pfx`) that contains the RSA private key, such as `path/to/certificate.pfx`.
+- (Optional) **Certificate Password**: If the certificate is password protected, enter the identifier that references the certificate password. Do **not** enter the actual value. If you leave the field blank, the [default](#secret-defaults) is used.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Client secret" level="h4" expanded=false id="client-secret" %}}
+
+The client secret authentication method uses a [Microsoft Entra application (service principal)][10] client ID and client secret. Configure the following fields:
+
+- **Client ID**: Enter the client ID of your Microsoft Entra application.
+- **Tenant ID**: Enter your Microsoft Entra tenant ID.
+- **Client Secret**: Enter the identifier that references the client secret of your Microsoft Entra application. Do **not** enter the actual value. If you leave the field blank, the [default](#secret-defaults) is used.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Managed identity" level="h4" expanded=false id="managed-identity" %}}
+
+The managed identity authentication method uses an [Azure managed identity][11] assigned to the resource where the Worker runs. Configure the following fields:
+
+- (Optional) **User-Assigned Managed Identity ID**: Enter the ID of the user-assigned managed identity to use. If left blank, the system-assigned managed identity is used.
+- (Optional) **User-Assigned Managed Identity ID Type**: Select the type of ID you entered for the user-assigned managed identity: **Client ID**, **Object ID**, or **Resource ID**. The default is **Client ID**.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Managed identity (client assertion)" level="h4" expanded=false id="managed-identity-client-assertion" %}}
+
+The managed identity (client assertion) authentication method uses a managed identity to get a client assertion. The client assertion is exchanged for an access token for the target application. Configure the following fields:
+
+- **Client Assertion Client ID**: Enter the client ID of the target application.
+- **Client Assertion Tenant ID**: Enter the tenant ID of the target application.
+- (Optional) **User-Assigned Managed Identity ID**: Enter the ID of the user-assigned managed identity to use. If left blank, the system-assigned managed identity is used.
+- (Optional) **User-Assigned Managed Identity ID Type**: Select the type of ID you entered for the user-assigned managed identity: **Client ID**, **Object ID**, or **Resource ID**. The default is **Client ID**.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Workload identity" level="h4" expanded=false id="workload-identity" %}}
+
+The workload identity authentication method uses a [Microsoft Entra Workload ID][12] federated token, such as a Kubernetes service account token, to authenticate. Configure the following fields:
+
+- (Optional) **Client ID**: Enter the client ID of your Microsoft Entra application or managed identity. If left blank, the `AZURE_CLIENT_ID` environment variable is used.
+- (Optional) **Tenant ID**: Enter your Microsoft Entra tenant ID. If left blank, the `AZURE_TENANT_ID` environment variable is used.
+- (Optional) **Token File Path**: Enter the path to the file containing the Kubernetes service account token, such as `/var/run/secrets/azure/tokens/azure-identity-token`. If left blank, the `AZURE_FEDERATED_TOKEN_FILE` environment variable is used.
+
+{{% /collapse-content %}}
+
+## Secret defaults
+
+{{% observability_pipelines/set_secrets_intro %}}
+
+<!-- TODO: Confirm the default identifiers for the Azure client certificate password and client secret. -->
+{{< tabs >}}
+{{% tab "Secrets Management" %}}
+
+- ADO.NET connection string identifier:
+	- References the ADO.NET connection string that contains the necessary parameters, such as the host, port, database name, and credentials, to connect to a database.
+	- The default identifier is `SOURCE_DATABASE_CONNECTION_STRING`.
+- Azure client certificate password identifier for the [client certificate](#client-certificate) authentication method:
+	- References the password for the PKCS12 certificate file if the certificate is password protected.
+	- The default identifier is `SOURCE_DATABASE_CERTIFICATE_PASSWORD`.
+- Azure client secret identifier for the [client secret](#client-secret) authentication method:
+	- References the client secret of your Microsoft Entra application.
+	- The default identifier is `SOURCE_DATABASE_CLIENT_SECRET`.
+
+{{% /tab %}}
+
+{{% tab "Environment Variables" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
+
+{{% /tab %}}
+{{< /tabs >}}
+
+## Limits and requirements
+
+### Worker and pipelines
+
+#### One database per pipeline
+
+- You can have only one SQL Server source per pipeline. Multiple instances of the SQL Server source require separate pipelines.
+
+#### Single-node execution requirements
+
+- Observability Pipelines Workers are deployed in a share-nothing architecture.
+- Datadog recommends deploying pipelines using the SQL Server source on one Worker node only. Otherwise, you run the risk of pulling duplicate data across multiple Workers.
+
+### Manage credentials and IAM externally
+
+- Database users, roles, and permissions must be created and managed outside of Datadog.
+- Connection strings should reference environment variables for secrets.
+
+## Health metrics
+
+For [component metrics][5] and [source buffer metrics][6] emitted by all sources, see the [Pipelines Usage Metrics][7] documentation. To filter or group by database source metrics, use the tag `component_type:database`.
+
+### Checkpoint metrics
+
+The SQL Server source also emits these metrics for each incremental query and tags them with `query_name`.
+
+`pipelines.database_checkpoint_value`
+: The latest checkpoint value. The Worker emits this metric only when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
+
+`pipelines.database_checkpoint_last_updated_timestamp_seconds`
+: When the checkpoint value was last updated, in Unix seconds.
+
+## Monitor checkpoint values
+
+To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics).
+
+{{% observability_pipelines/database_source/monitor_checkpoint_values source="SQL Server" %}}
+
+[1]: https://app.datadoghq.com/observability-pipelines
+[2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
+[3]: https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/connection-string-syntax
+[4]: https://learn.microsoft.com/en-us/sql/t-sql/statements/create-role-transact-sql
+[5]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
+[6]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#source-buffer-metrics
+[7]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
+[8]: /observability_pipelines/configuration/install_the_worker/?platform=kubernetes#persistence-and-pod-scheduling
+[9]: https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli
+[10]: https://learn.microsoft.com/en-us/entra/identity-platform/app-objects-and-service-principals
+[11]: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+[12]: https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview

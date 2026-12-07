@@ -44,6 +44,9 @@ Some Observability Pipelines components require setting up environment variables
 ### Logstash
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/logstash %}}
 
+### Microsoft SQL Server
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
+
 ### MySQL
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/mysql %}}
 

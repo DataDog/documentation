@@ -44,6 +44,7 @@ These are the available sources:
 - [Lambda Extension][13]
 - [Lambda Forwarder][14]
 - [Logstash][15]
+- [Microsoft SQL Server][26]
 - [MySQL][16]
 - [Okta][17]
 - [OpenTelemetry][18]
@@ -78,6 +79,7 @@ These are the available sources:
 [22]: /observability_pipelines/sources/sumo_logic/
 [23]: /observability_pipelines/sources/syslog/
 [24]: /observability_pipelines/sources/websocket/
+[26]: /observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
 {{% tab "Metrics" %}}
