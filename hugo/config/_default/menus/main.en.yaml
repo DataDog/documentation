@@ -5859,7 +5859,7 @@ menu:
       url: data_observability/quality_monitoring/transactional_databases/oracle
       identifier: data_obs_oracle
       parent: transactional_databases
-      weight: 2000000
+      weight: 4000000
     - name: ELT Integrations
       url: data_observability/quality_monitoring/elt
       identifier: elt_integrations
