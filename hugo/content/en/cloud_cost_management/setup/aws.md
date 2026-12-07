@@ -101,7 +101,7 @@ The Terraform configuration supports three setups depending on your existing AWS
 
 ### Configure the Cost and Usage Report settings
 
-If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step. The export must use {{< ui >}}Create new report version{{< /ui >}} report versioning.
+If using an existing Cost and Usage Report 2.0 and bucket, select your report from the {{< ui >}}Data Export{{< /ui >}} field and continue to the next step. The export must be set to {{< ui >}}Create new report version{{< /ui >}} report versioning.
 
 {{< img src="cloud_cost/setup/aws_data_export_selector.png" alt="CCM Setup Page with Create Cost and Usage Report and Create S3 Bucket unselected, showing the Data Export selector used to select an existing export" style="width:100%" >}}
 
