@@ -106,8 +106,8 @@ Session intelligence classifies turns from any of the following connected source
 - **ChatGPT Enterprise**: OpenAI compliance API and Codex turns API (ChatGPT Chat, ChatGPT Work, and Codex).
 - **Claude Enterprise**: Anthropic compliance API (Claude Chat, Claude Cowork (Web), and Claude Design).
 - **AI Gateway**: Model traffic routed through [Datadog AI Gateway][14].
-- **Claude Code (OTel)**: Claude Code telemetry sent through OpenTelemetry.
-- **Trajectory**: Coding and desktop agent sessions captured on developer workstations (such as Claude Code, Codex, Cursor, OpenCode, and Pi).
+- **Claude Code (OTel)**: Claude Code telemetry sent through OpenTelemetry. See the [Claude Code with OpenTelemetry][16] section of the Set Up Agent Console page.
+- **Trajectory**: Coding and desktop agent sessions captured with [Trajectory][6] (such as Claude Code, Codex, Cursor, OpenCode, and Pi). See the [Other coding and desktop agents with Trajectory][17] section of the Set Up Agent Console page.
 
 Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel) without double-counting Codex turns across sources. For coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. If both Claude Code (OTel) and AI Gateway report the same users' Claude Code turns, Agent Console counts those turns twice.
 
@@ -164,3 +164,5 @@ Individual cards summarize activity for each Bits AI agent, including [Bits Inve
 [13]: /integrations/openai/?tab=apikey
 [14]: /ai_gateway/
 [15]: /ai_agents_console/setup/#set-up-session-intelligence
+[16]: /ai_agents_console/setup/#claude-code-with-opentelemetry
+[17]: /ai_agents_console/setup/#other-coding-and-desktop-agents-with-trajectory
