@@ -87,7 +87,9 @@ The queries of a MySQL source run in parallel, each on its own schedule, and sha
 - To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50 when you. See the [Setup](#setup) section for more information.
 - When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
 
-**Note**: Running multiple queries is available for Worker versions 2.27 and later. Earlier versions run only one query per pipeline.
+**Notes**:
+- - A MySQL source can run up to 1,000 queries.
+- Running multiple queries is available for Worker versions 2.27 and later. Earlier versions run only one query per pipeline.
 
 ## Prerequisites
 
@@ -202,10 +204,6 @@ After you select the MySQL source in the pipeline UI:
 #### One database per pipeline
 
 - You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
-
-#### Query limit
-
-- A MySQL source can run up to 1,000 queries. See [Multiple queries](#multiple-queries) for more information.
 
 #### Single-node execution requirements
 
