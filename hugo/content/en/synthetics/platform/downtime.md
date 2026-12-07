@@ -137,8 +137,6 @@ To restrict access to a downtime:
 
 Downtimes and tests each have their own access settings. The following table lists the access each action requires, in addition to the RBAC permissions above.
 
-<!-- TO CONFIRM: Does the bulk "Add to Downtime" action on the Tests page follow the same rules as the test form? -->
-
 | Action | Downtime access | Test access |
 |--------|-----------------|-------------|
 | View a downtime | Viewer | None |
@@ -162,8 +160,6 @@ Adding a downtime to your test doesn't require access to other tests already ass
 ## Manage downtimes programmatically
 
 You can create, update, list, and delete Synthetic Monitoring downtimes through the [Synthetics API][4]. Use the API to integrate downtime management into your deployment pipelines or automation scripts.
-
-<!-- TO CONFIRM: Exact resource type name for restriction policies, and whether Terraform supports it at launch. -->
 
 To manage access to a downtime programmatically, use the [Restriction Policies API][8] with the `synthetics-downtime` resource type.
 
