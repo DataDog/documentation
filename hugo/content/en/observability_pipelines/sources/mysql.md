@@ -113,6 +113,8 @@ In Worker versions 2.27 and later, the Worker saves checkpoint values in its dat
 - If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
 - On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
 
+###### Monitor checkpoint values
+
 To monitor checkpoint values, use the metrics in the [Checkpoint metrics](#checkpoint-metrics) section. For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
 
 To make sure every record reaches the destination at least once after an unexpected shutdown, find the last incremental column value in your destination's logs. Then set the query's starting checkpoint value to it:
