@@ -355,37 +355,17 @@ Some product pages include a ready-to-use prompt or install command, such as [RU
 
 Then see the [Next steps](#next-steps) section to confirm data is flowing.
 
-### Available skills
+### Use other skills
 
-The orchestrator uses other skills as needed. You can also use a skill on its own for a specific task.
+The orchestrator uses other skills as needed. You can also install a skill on its own for a specific task. Skills cover areas such as Agent installation, APM, RUM and the mobile SDKs, Agent Observability, cloud integrations, Cloud Cost Management, logs, monitors, Audit Trail, and Test Optimization.
 
-| Skill | Use it to |
-|-------|-----------|
-| `dd-orchestrator` | Set up Datadog for a project from a plain-language goal. |
-| `dd-account-setup` | Connect or create a Datadog account and get an API key. |
-| `dd-product-recommender` | Choose Datadog products for an application or goal. |
-| `dd-apm` | Set up APM on Kubernetes or Linux, and investigate service performance. |
-| `dd-instrument-rum` | Add or repair Browser RUM in React, Next.js, Angular, Vue, Nuxt, Svelte, or plain JavaScript apps. |
-| `dd-browser-sdk` | Configure Browser SDK features such as Logs and Session Replay, and upgrade SDK versions. |
-| `dd-aws-integration` | Connect AWS with Terraform. |
-| `dd-azure-integration` | Connect Azure with Terraform. |
-| `dd-gcp-integration` | Connect Google Cloud with Terraform. |
-| `dd-oci-integration` | Connect Oracle Cloud Infrastructure with Terraform. |
-| `dd-logs` | Search logs and manage logging configuration. |
-| `dd-monitors` | Create monitors and manage alerts. |
-| `dd-audit` | Investigate account activity, configuration changes, and usage increases. |
-| `datadog-app` | Build and publish Datadog Apps. |
-| `k9-ownership-byod-setup` | Set ownership preferences for Cloud Security resources. |
-| `dd-pup` | Authenticate and use the Pup CLI. |
-| `dd-docs` | Find Datadog documentation. |
-
-Other skills cover [Agent Observability][34] (experiments, evaluations, and trace analysis) and [Software Delivery][35] (failing pipelines and flaky tests). To see every skill name, run:
+To see every skill name, run:
 
 ```shell
 npx skills add datadog-labs/agent-skills --list --full-depth
 ```
 
-To install a skill, run the following command with its name, then name the skill in your prompt:
+To install a skill, run the following command with its name, then reference the skill in your prompt:
 
 ```shell
 npx skills add datadog-labs/agent-skills --skill <SKILL_NAME> --full-depth
@@ -441,5 +421,3 @@ Confirm data is flowing in the Datadog UI for the product you set up:
 [23]: https://github.com/datadog-labs/agent-skills
 [24]: /real_user_monitoring/application_monitoring/browser/
 [25]: /tracing/trace_collection/single-step-apm/
-[34]: https://github.com/datadog-labs/agent-skills/tree/main/agent-observability
-[35]: https://github.com/datadog-labs/agent-skills/tree/main/dd-software-delivery
