@@ -151,6 +151,7 @@ Complete the [prerequisite steps](#prerequisites) first. Then, set up the MySQL 
 After you select the MySQL source in the pipeline UI:
 
 1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
+    - If you have multiple database sources in the pipeline, each source must use a unique identifier. See [Using multiple database sources in a pipeline](#using-multiple-database-sources-in-a-pipeline) for more information.
 1. Set the parameters of each SQL query.
     1. Enter the name of your query. Query names must be unique within each MySQL source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
     1. Enter the path to the local file containing the validated SQL query.
@@ -170,6 +171,20 @@ After you select the MySQL source in the pipeline UI:
 1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
+
+## Using multiple database sources in a pipeline
+
+You can add multiple MySQL sources or other database sources to a pipeline. Each database source must use a unique identifier for its URI connection string. If two database sources use the same identifier, or both use the default `SOURCE_DATABASE_CONNECTION_STRING` identifier, they use the same connection string.
+
+For each database source, enter a different identifier in the URI connection string field. Then, store each connection string under its own identifier:
+
+- **Secrets Management**: Store each connection string in your secrets manager with the identifier you entered, such as `MYSQL_ORDERS_CONNECTION_STRING` and `MYSQL_BILLING_CONNECTION_STRING`.
+- **Environment variables**: Set an environment variable for each connection string. The environment variable is the identifier you entered prepended with `DD_OP_`. For example, if you entered `MYSQL_ORDERS_CONNECTION_STRING` and `MYSQL_BILLING_CONNECTION_STRING` as the identifiers, set these environment variables:
+
+  ```
+  DD_OP_MYSQL_ORDERS_CONNECTION_STRING=mysql://${DB_USERNAME}:${DB_PASSWORD}@${ORDERS_DB_HOST}:${DB_PORT}/orders
+  DD_OP_MYSQL_BILLING_CONNECTION_STRING=mysql://${DB_USERNAME}:${DB_PASSWORD}@${BILLING_DB_HOST}:${DB_PORT}/billing
+  ```
 
 ## Secret defaults
 
