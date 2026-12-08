@@ -16,11 +16,11 @@ further_reading:
   text: "Bill Overview"
 ---
 
-The [Customer Pricing][2] page lets partners set customer-specific rates that enable cost visibility for their reseller customers. Setting rates is a one-time setup per customer, and you can update pricing at any time. To learn about the customer experience or to find a resource to share with your customers, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
-
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">Customer Pricing is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
+
+The [Customer Pricing][2] page lets partners set customer-specific rates that enable cost visibility for their reseller customers. Setting rates is a one-time setup per customer, and you can update pricing at any time. To learn about the customer experience or to find a resource to share with your customers, see [Cost Visibility for Customers Who Purchase Through a Partner][1].
 
 ## Prerequisites
 
