@@ -78,7 +78,7 @@ In this example, a pipeline ingests 50 TB/day and runs a minimum of 25 Workers. 
 
    $$\text"2.5 TB" / {\text"2.08 TB per hour"} ≈ \text"1.2 hours"$$
 
-**Note**: The maximum disk buffer size is 5 TB. For Worker versions 2.20.x and older, the maximum is 500 GB.
+**Note**: The maximum disk buffer size is 5 TB per worker. For Worker versions 2.20.x and older, the maximum is 500 GB per worker.
 
 ## Configure the destination buffer
 
