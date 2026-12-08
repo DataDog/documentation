@@ -235,8 +235,6 @@ MCP requests do not say why the agent called a tool, or which calls belong to th
 - **Intent**: The agent's reason for each call, in its own words. Find tools that agents call for the wrong reason, and improve their descriptions.
 - **Session ID**: Groups the tool calls of one agent conversation, also for stdio servers and stateless servers, which have no MCP session of their own.
 
-<!-- TODO: confirm that dd-trace-py #22246 (client conversation IDs) ships in 4.18.0. -->
-
 {{< tabs >}}
 {{% tab "Python" %}}
 | Feature               | Tracer Version |
@@ -244,9 +242,9 @@ MCP requests do not say why the agent called a tool, or which calls belong to th
 | Intents and sessions  | >= 4.18.0      |
 {{% /tab %}}
 {{% tab "Node.js" %}}
-| Feature               | Tracer Version |
-|-----------------------|----------------|
-| Intents and sessions  | TBD            |
+| Feature               | Tracer Version                  |
+|-----------------------|---------------------------------|
+| Intents and sessions  | >= 5.139.0 (v5), >= 6.28.0 (v6) |
 {{% /tab %}}
 {{% tab "Go" %}}
 | Feature               | Tracer Version |
