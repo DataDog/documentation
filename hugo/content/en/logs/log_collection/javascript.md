@@ -1186,11 +1186,29 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 
 ### Micro frontend attribution
 
-[Browser Logs SDK version 7.16.0][15] or later supports automatic micro frontend attribution. The SDK uses source code context injected by a Datadog build plugin to identify which micro frontend produced a log.
+[Browser Logs SDK version 7.16.0][15] or later attributes logs to each micro frontend's `service` and `version`. Initialize the Logs SDK once in the shell application.
 
-Initialize the Logs SDK once in the shell application. Configure `rum.sourceCodeContext.service` and `rum.sourceCodeContext.version` in each micro frontend's build plugin, following the [micro frontend setup guide][16]. The Logs SDK reads this metadata independently of the RUM SDK.
+Configure source code context in each micro frontend's Datadog build plugin. For example, install `@datadog/webpack-plugin` and add it to the webpack configuration:
 
-For logs with a matching origin, the micro frontend's `service` and `version` override the shell defaults. The SDK uses the error stack when available, or the handling stack that identifies where the log was sent. Network errors use the request's call site. Logs without matching source code context keep the configured defaults.
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+The RUM SDK is not required. Logs with a matching bundle use its service and version; other logs keep the shell defaults.
 
 ### Filter by status
 
@@ -1405,4 +1423,4 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [12]: /real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
 [14]: /real_user_monitoring/guide/upload-webassembly-symbols/
 [15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
-[16]: /real_user_monitoring/application_monitoring/browser/advanced_configuration/#automatic-service-and-version-attribution
+[16]: /logs/log_collection/javascript/#micro-frontend-attribution
