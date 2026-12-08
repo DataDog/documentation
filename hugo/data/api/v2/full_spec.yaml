@@ -2325,7 +2325,10 @@ components:
         $ref: "#/components/schemas/ServiceDefinitionSchemaVersions"
     SearchIssuesIncludeQueryParameter:
       description: |-
-        Comma-separated list of relationship objects that should be included in the response. Possible values are `issue`, `issue.assignee`, `issue.bits_investigation`, `issue.case`, `issue.impacted_sessions`, `issue.impacted_users`, `issue.pull_requests`, `issue.team_owners`, and `issue.watches`.
+        Comma-separated list of relationship objects that should be included in the response. Possible values are
+        `issue`, `issue.assignee`, `issue.bits_investigation`, `issue.case`, `issue.impacted_sessions`,
+        `issue.impacted_users`, `issue.pull_requests`, `issue.team_owners`, and `issue.watches`.
+        Search results don't include curated samples.
       explode: false
       in: query
       name: include
@@ -79759,7 +79762,9 @@ components:
           example: "builtins.TypeError"
           type: string
         file_path:
-          description: Path of the file where the issue occurred.
+          description: |-
+            Path of the file where the issue occurred. The value is empty when the stack trace is missing, obfuscated,
+            or can't be parsed.
           example: "/django-email/conduit/apps/core/utils.py"
           type: string
         first_seen:
@@ -79772,7 +79777,9 @@ components:
           example: "aaf65cd0"
           type: string
         function_name:
-          description: Name of the function where the issue occurred.
+          description: |-
+            Name of the function where the issue occurred. The value is empty when the stack trace is missing,
+            obfuscated, or can't be parsed.
           example: "filter_forbidden_tags"
           type: string
         is_crash:
@@ -79819,9 +79826,7 @@ components:
         - type
       type: object
     IssueBitsInvestigationRelationship:
-      description: |-
-        Bits AI investigation linked to the issue, returned when `bits_investigation` is requested
-        in the `include` query parameter.
+      description: Bits AI investigation linked to the issue.
       properties:
         data:
           $ref: "#/components/schemas/IssueBitsInvestigationReference"
@@ -80579,7 +80584,7 @@ components:
       x-enum-varnames:
         - ERROR_TRACKING_PULL_REQUEST
     IssuePullRequestsRelationship:
-      description: Relationship between the issue and its linked pull requests. Returned when `pull_requests` is included and the issue has linked pull requests.
+      description: Relationship between the issue and its linked pull requests.
       properties:
         data:
           description: Array of pull requests linked to the issue.
@@ -80603,7 +80608,9 @@ components:
         - type
       type: object
     IssueRegression:
-      description: Regression information for an issue that was previously resolved and then reopened.
+      description: |-
+        Regression information for an issue that was resolved and then reopened. Issues that never regressed don't
+        have this field.
       properties:
         regressed_at:
           description: Timestamp when the issue was reopened (regressed).
@@ -80624,7 +80631,10 @@ components:
         - regressed_at
       type: object
     IssueRelationships:
-      description: Relationship between the issue and other resources, such as an assignee, case, teams, pull requests, watches, samples, or a Bits AI investigation.
+      description: |-
+        Resources linked to the issue, such as its assignee, case, teams, pull requests, watches, samples, and
+        Bits AI investigation. The response omits a relationship the issue doesn't have, except `samples`, which is
+        empty when the issue has no curated samples.
       properties:
         assignee:
           $ref: "#/components/schemas/IssueAssigneeRelationship"
@@ -81922,7 +81932,7 @@ components:
       x-enum-varnames:
         - ERROR_TRACKING_ISSUE_WATCH
     IssueWatchesRelationship:
-      description: Relationship between the issue and its active watches. Returned when `watches` is included and the issue has an active watch.
+      description: Relationship between the issue and its active watches.
       properties:
         data:
           description: Array of active watches on the issue.
@@ -81977,7 +81987,9 @@ components:
           example: "service:orders-* AND @language:go"
           type: string
         states:
-          description: Filter issues by state. Multiple values are combined with OR logic.
+          description: |-
+            States to filter issues by. The search returns issues in any of the listed states, and in all states
+            if you omit this field.
           example:
             - "OPEN"
             - "ACKNOWLEDGED"
@@ -82025,10 +82037,11 @@ components:
         - IMPACTED_ACCOUNTS
     IssuesSearchRequestDataAttributesPersona:
       description: |-
-        Persona for the search. Either `track` or `persona` must be specified.
-        Ignored if `track` is specified.
+        Type of application to search errors from: `BROWSER`, `MOBILE`, `BACKEND`, `AGENT` for Agent Observability,
+        or `ALL`. Unlike `track`, `persona` also matches errors sent directly to Error Tracking.
+        Specify `track` or `persona`. If you specify both, the search uses `track`.
       enum: ["ALL", "BROWSER", "MOBILE", "BACKEND", "AGENT"]
-      example: "BACKEND"
+      example: "ALL"
       type: string
       x-enum-varnames:
         - ALL
