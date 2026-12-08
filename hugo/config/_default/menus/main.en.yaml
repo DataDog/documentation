@@ -5740,11 +5740,6 @@ menu:
       identifier: data_streams_kafka_monitors_and_automation
       parent: data_streams_kafka
       weight: 3
-    - name: Schema Tracking
-      url: data_streams/schema_tracking
-      identifier: data_streams_schema_tracking
-      parent: data_streams
-      weight: 3
     - name: Dead Letter Queues
       url: data_streams/dead_letter_queues
       identifier: data_streams_dead_letter_queues
