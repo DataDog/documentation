@@ -41,6 +41,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-database-research/"
   tag: "Blog"
   text: "How microservice architectures have shaped the usage of database technologies"
+- link: "https://www.datadoghq.com/blog/open-source-pg-proxy/"
+  tag: "Blog"
+  text: "Open sourcing PG Proxy: How we proxy 4 trillion queries a month"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "OpenTelemetry-native database monitoring with Datadog"
 algolia:
   tags: ['database monitoring', 'dbm']
 cascade:

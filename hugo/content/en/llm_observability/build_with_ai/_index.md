@@ -1,6 +1,10 @@
 ---
 title: Build with AI
 description: Use the Datadog MCP server, CLI, and Claude Code skills to build and analyze LLM applications from your development environment.
+further_reading:
+- link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
+  tag: "Blog"
+  text: "Automate the agent improvement loop in Datadog Agent Observability"
 ---
 
 Datadog supports coding agent workflows through the Datadog MCP server, the Pup CLI, and Claude Code skills. Use them to investigate your Agent Observability data and iterate on your LLM application without leaving your development environment.
@@ -56,3 +60,7 @@ For other installation methods, supported commands, and authentication options, 
 
 [1]: /cli/
 [2]: /llm_observability/build_with_ai/mcp_server
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

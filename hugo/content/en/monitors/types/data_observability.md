@@ -20,6 +20,9 @@ further_reading:
   - link: "/monitors/status/"
     tag: "Documentation"
     text: "Consult your monitor status"
+  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+    tag: "Blog"
+    text: "Catch stale AWS Glue data before it impacts your business"
 ---
 
 ## Overview

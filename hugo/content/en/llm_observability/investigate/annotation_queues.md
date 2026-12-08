@@ -16,12 +16,15 @@ further_reading:
   - link: /llm_observability/data_governance/access_control
     tag: Documentation
     text: Restrict a queue to specific teams or roles
-  - link: "https://www.datadoghq.com/blog/automations-annotation-queues"
-    tag: "Blog"
-    text: "Annotate traces to improve LLM quality with Datadog LLM Observability"
   - link: /api/latest/agent-observability/
     tag: API
     text: Agent Observability API reference
+  - link: "https://www.datadoghq.com/blog/automations-annotation-queues"
+    tag: "Blog"
+    text: "Annotate traces to improve LLM quality with Datadog LLM Observability"
+  - link: "https://www.datadoghq.com/blog/datadog-apps/"
+    tag: "Blog"
+    text: "Build the Datadog experience your team needs with Datadog Apps"
 ---
 
 ## Overview

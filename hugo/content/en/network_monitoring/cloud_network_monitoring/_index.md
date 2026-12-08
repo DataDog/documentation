@@ -7,15 +7,18 @@ aliases:
   - /network_performance_monitoring/
   - /network_monitoring/performance/
 further_reading:
-- link: "https://www.datadoghq.com/architecture/hybrid-cloud-network-observability/"
-  tag: "Architecture Center"
-  text: "Hybrid Multi-cloud Network Observability Reference Architecture"
-- link: "https://www.datadoghq.com/blog/cnm-network-health"
-  tag: "Blog"
-  text: "Detect, diagnose, and resolve network issues easily with CNM Network Health"
+- link: "/network_monitoring/cloud_network_monitoring/glossary"
+  tag: "Doc"
+  text: "CNM Terms and Concepts"
 - link: '/network_monitoring/cloud_network_monitoring/guide/detecting_application_availability/'
   tag: 'Guide'
   text: 'Detecting Application Availability using Network Insights'
+- link: "https://learn.datadoghq.com/courses/getting-started-infra-cnm"
+  tag: "Learning Center"
+  text: "Getting Started with Infrastructure and Cloud Network Monitoring (CNM)"
+- link: "https://www.datadoghq.com/blog/cnm-network-health"
+  tag: "Blog"
+  text: "Detect, diagnose, and resolve network issues easily with CNM Network Health"
 - link: "https://www.datadoghq.com/blog/npm-windows-support/"
   tag: "Blog"
   text: "Monitor Windows hosts with Cloud Network Monitoring"
@@ -34,12 +37,15 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/monitor-connection-churn-datadog/"
   tag: "Blog"
   text: "Best practices for monitoring and remediating connection churn"
-- link: "/network_monitoring/cloud_network_monitoring/glossary"
-  tag: "Doc"
-  text: "CNM Terms and Concepts"
-- link: "https://learn.datadoghq.com/courses/getting-started-infra-cnm"
-  tag: "Learning Center"
-  text: "Getting Started with Infrastructure and Cloud Network Monitoring (CNM)"
+- link: "https://www.datadoghq.com/blog/datadog-l1-to-l7-map/"
+  tag: "Blog"
+  text: "Map service dependencies and pinpoint degradation with Datadog’s L1 to L7 Map"
+- link: "https://www.datadoghq.com/blog/on-demand-packet-capture/"
+  tag: "Blog"
+  text: "Investigate network issues with on-demand packet capture"
+- link: "https://www.datadoghq.com/architecture/hybrid-cloud-network-observability/"
+  tag: "Architecture Center"
+  text: "Hybrid Multi-cloud Network Observability Reference Architecture"
 algolia:
   tags: ['Cloud Network Monitoring', 'Network Performance Monitoring', 'CNM', 'NPM']
 ---

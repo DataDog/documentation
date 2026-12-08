@@ -7,6 +7,9 @@ further_reading:
 - link: "/metrics/open_telemetry/query_metrics"
   tag: "Documentation"
   text: "Query Across Datadog and OpenTelemetry Metrics"
+- link: "https://www.datadoghq.com/blog/opentelemetry-semantic-equivalence/"
+  tag: "Blog"
+  text: "Use OpenTelemetry and Datadog semantics in the same queries"
 ---
 
 The Telemetry source query modifier controls whether a metric query uses only the queried metric or combines equivalent Datadog and OpenTelemetry metrics. For more information about querying across both sources, see [Query Across Datadog and OpenTelemetry Metrics][1].

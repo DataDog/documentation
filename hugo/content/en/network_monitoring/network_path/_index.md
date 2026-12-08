@@ -15,6 +15,12 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/network-path/"
   tag: "Blog"
   text: "Identify slowdowns across your entire network with Datadog Network Path"
+- link: "https://www.datadoghq.com/blog/investigate-network-device-issues-with-dependency-maps/"
+  tag: "Blog"
+  text: "Investigate network device issues with dependency maps"
+- link: "https://www.datadoghq.com/blog/datadog-l1-to-l7-map/"
+  tag: "Blog"
+  text: "Map service dependencies and pinpoint degradation with Datadog’s L1 to L7 Map"
 ---
 
 ## Overview

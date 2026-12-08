@@ -5,6 +5,9 @@ further_reading:
   - link: "/llm_observability/sdk"
     tag: "Documentation"
     text: "Agent Observability SDK Reference"
+  - link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
+    tag: "Blog"
+    text: "Automate the agent improvement loop in Datadog Agent Observability"
 algolia:
   tags: ['llmobs', 'ai agents', 'llm']
 ---

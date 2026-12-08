@@ -21,6 +21,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/ai-powered-metrics-monitoring/"
   tag: "Blog"
   text: "Anomaly detection, predictive correlations - Using AI-assisted metrics monitoring"
+- link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+  tag: "Blog"
+  text: "Catch stale AWS Glue data before it impacts your business"
 algolia:
   rank: 70
   tags: ['anomaly', 'anomaly monitor']

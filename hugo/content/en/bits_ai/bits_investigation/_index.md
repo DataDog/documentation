@@ -19,6 +19,12 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
     tag: "Blog"
     text: "Find and fix production issues autonomously with Bits AI"
+  - link: "https://www.datadoghq.com/blog/investigate-hosts-without-ssh-datadog-agent-mcp/"
+    tag: "Blog"
+    text: "Investigate hosts without SSH using Datadog Agent MCP"
+  - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+    tag: "Blog"
+    text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 cascade:
     site_support_id: bits_investigation
 ---
