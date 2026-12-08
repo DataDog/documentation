@@ -283,15 +283,17 @@ For a detailed configuration guide on proxy setup, see [Agent Proxy Configuratio
 
 ## Post-quantum TLS key exchange
 
-Starting with version 7.88.0, the Agent will use hybrid post-quantum key exchange (ML-KEM) by default for TLS connections to Datadog. Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
+Agent 7.88.0 changes the default key exchange that the Agent uses for TLS connections to Datadog. In 7.88.0 and later, it uses hybrid post-quantum key exchange by default, based on ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism).
 
-Agent versions 7.62.0 to 7.63.2 used post-quantum key exchange by default. Starting with version 7.63.3, the Agent disabled it by default after users reported that some firewalls blocked these connections. For details, see [GitHub issue #34323][37].
+Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
 
-On affected networks, the Agent cannot connect to Datadog and logs TLS handshake timeouts or connection resets.
+Agent versions 7.62.0 to 7.63.2 also used post-quantum key exchange by default. Agent 7.63.3 disabled it after users reported that some firewalls blocked these connections. Versions 7.63.3 to 7.87 use classical key exchange by default. For details, see [GitHub issue #34323][37].
+
+On affected networks, the Agent cannot connect to Datadog and logs TLS handshake timeouts or connection resets. If you run an earlier version, check your network before you upgrade.
 
 ### Check whether your network is affected
 
-Run the connectivity check twice from where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent.
+Before you upgrade to Agent 7.88.0 or later, run the connectivity check twice from where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -341,7 +343,7 @@ Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agen
 {{% /tab %}}
 {{< /tabs >}}
 
-Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes. Read the output: the command's exit code does not reflect the result.
+Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` (on Windows, `An existing connection was forcibly closed by the remote host`) or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes. Read the output: the command's exit code does not reflect the result.
 
 <div class="alert alert-info">
 A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. Because the larger ClientHello fills a full-size TCP segment, a path with a smaller MTU can drop it.
@@ -359,8 +361,8 @@ Configure your firewall to wait for the complete ClientHello before it decides t
 
 Set the `GODEBUG` environment variable for all Agent processes, then restart the Agent:
 
-- `GODEBUG=tlsmlkem=1` enables post-quantum key exchange on your current Agent version, so you can test it before you upgrade to 7.88.0.
-- `GODEBUG=tlsmlkem=0` will disable post-quantum key exchange after you upgrade to 7.88.0. Use it as a temporary workaround while you update your firewall rules.
+- `GODEBUG=tlsmlkem=1` enables post-quantum key exchange on Agent versions earlier than 7.88.0, so you can test it before you upgrade.
+- `GODEBUG=tlsmlkem=0` disables post-quantum key exchange on Agent 7.88.0 and later. Use it as a temporary workaround while you update your firewall rules.
 
 Set the variable on every Agent container, including the Cluster Agent. In Kubernetes and Amazon ECS, changing the environment restarts the Agent pods or tasks. If you already set `GODEBUG`, append the value with a comma, for example `GODEBUG=<EXISTING_VALUE>,tlsmlkem=0`.
 
