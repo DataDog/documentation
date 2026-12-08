@@ -36,7 +36,7 @@ The {{< ui >}}Datadog-supported servers{{< /ui >}} section lists servers whose U
 3. If the server URL contains a tenant, enter your {{< ui >}}Tenant{{< /ui >}}. A tenant is 1 to 63 lowercase letters, digits, and hyphens, and starts and ends with a letter or digit.
 4. Enter a {{< ui >}}Gateway slug{{< /ui >}}, and continue with the [Choose credentials](#choose-credentials) section.
 
-Datadog sets the name, description, and URL of a Datadog-supported server, and its authentication method is OAuth. Your organization can add each Datadog-supported server one time. To register a second instance of the same service, add it as a custom server. A server whose status is {{< ui >}}Deprecated{{< /ui >}} does not accept new connections.
+Datadog sets the name, description, and URL of a Datadog-supported server, and its authentication method is OAuth. Your organization can add each Datadog-supported server one time. To register a second instance of the same service, add it as a custom server. You cannot add a server whose status is {{< ui >}}Deprecated{{< /ui >}}. It stays in the list with its removal date, and servers your organization already added from it keep working.
 
 ### Add a custom server
 

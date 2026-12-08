@@ -66,7 +66,7 @@ To investigate, click a chart series, a ranking row, or a table row. The Agent O
 - **Charts by server**: Calls that did not reach a server are left out. Refused calls and calls to unknown tools are not attributed to a server. {{< ui >}}Servers used{{< /ui >}}, {{< ui >}}Error rate by server{{< /ui >}}, and the {{< ui >}}Server{{< /ui >}} grouping exclude them, so the totals by server can be lower than {{< ui >}}Tool calls{{< /ui >}}.
 - **Rankings**: The rankings are not weighted by volume. In {{< ui >}}Error rate by server{{< /ui >}}, a server with one call that failed ranks at 100%. {{< ui >}}Latency by tool{{< /ui >}} ranks by average duration, not by number of calls.
 - **Latency**: The percentiles include calls that ended early. Refused calls and calls to unknown tools take little time and lower the percentiles.
-- **Search mode**: Lookups are not counted as tool calls. This applies to `tool_search`, `list_tools`, and `get_tool_definition`. See the [Search mode][7] section of Call Tools Through MCP Gateway. A tool called through `execute_tool` is counted under the tool's own name.
+- **Search mode**: Lookups are not counted as tool calls. This applies to `tool_search`, `list_tools`, and `get_tool_definition`. An `execute_tool` call whose arguments are malformed is not counted either. See the [Search mode][7] section of Call Tools Through MCP Gateway. A tool called through `execute_tool` is counted under the tool's own name.
 
 ## Find tool calls in Agent Observability
 
@@ -85,13 +85,14 @@ Each span is named for the tool, in the form `<SERVER_SLUG>__<TOOL_NAME>`. By de
 | `mcp_tool` | The tool name in the form `<SERVER_SLUG>__<TOOL_NAME>`. This form is used even when the client connected to one server and called the tool by its own name. |
 | `mcp_server_namespace` | The slug of the server that the call reached. Absent when the call did not reach a server. |
 | `mcp_server_id` | The ID of the server that the call reached. Absent when the call did not reach a server. |
+| `mcp_server_integration` | `mcp-gateway` for every call that reached a server. Absent when the call did not reach a server. To filter by server, use `mcp_server_namespace` or `mcp_server_id`. |
 | `gateway_outcome` | How the call ended. See the [Tool call outcomes](#tool-call-outcomes) section. |
 | `gateway_ingress` | `mcp` for the MCP endpoint, or `api` for the REST endpoints. |
 | `gateway_scope` | `single` when the client connected to one server's URL, or `mux` otherwise. |
 | `user_id`, `user_handle`, `user_email` | The user who made the call. |
 | `error_type` | The outcome of a failed call. |
-| `mcp_policy_decision` | `allow` or `deny`: the result of the access check. |
-| `mcp_policy_id` | The ID of each [policy][8] that lists the tool. Absent when server access decided. |
+| `mcp_policy_decision` | `allow` or `deny`: the result of the access check. Absent when no access decision was made: for `not_found` and `ambiguous` calls, and when MCP Gateway could not check the caller's access. |
+| `mcp_policy_id` | The ID of each [policy][8] that lists the tool. Absent when server access decided, or when `mcp_policy_decision` is absent. |
 | `mcp_tool_blocked` | `true` when a policy refused the call. |
 
 ### Tool call outcomes

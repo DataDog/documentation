@@ -181,7 +181,7 @@ A call refused by server access or a policy returns the same `unknown tool` resp
 
 - Confirm the time range and organization, and that the request reached MCP Gateway. Check the HTTP status and response body.
 - MCP Gateway sends spans asynchronously and on a best-effort basis. When you need a record of each call, use [Audit Trail][20].
-- In search mode, `tool_search`, `list_tools`, and `get_tool_definition` are not recorded as tool calls.
+- In search mode, `tool_search`, `list_tools`, and `get_tool_definition` are not recorded as tool calls. An `execute_tool` call whose arguments are malformed is not recorded either.
 - MCP Gateway does not record a request that it rejects for missing credentials, a missing `mcp_gateway_usage` permission, or an invalid REST request body.
 
 ### MCP Gateway errors
@@ -191,7 +191,7 @@ MCP Gateway returns the following errors on the MCP endpoint (`POST /mcp`) and t
 | Case | MCP endpoint | REST endpoints |
 |---|---|---|
 | Missing or invalid credentials | HTTP `401` | HTTP `401` |
-| The caller does not have `mcp_gateway_usage` | The request is refused | The request is refused |
+| The caller does not have `mcp_gateway_usage` | HTTP `403`. A tool call can also return `-32600` `calling tools requires the MCP Gateway Usage permission`, HTTP `200` | HTTP `403` |
 | MCP Gateway is not enabled for the organization | HTTP `403` with an empty body | HTTP `403` with an empty body |
 | The tool name is unknown or outside the chosen servers, or the caller is not allowed to use the tool | `-32602` `unknown tool`, HTTP `400` | HTTP `404` |
 | The server does not have a tool with that name, or it rejects the arguments | `-32602` `unknown tool or invalid arguments`, HTTP `400` | HTTP `400` |
