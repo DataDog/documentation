@@ -23,9 +23,10 @@ To set up the processor:
 1. Enter a filter query. See [Logs Search Syntax][5] for more information.
     - Only logs that match the filter query are processed.
     - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
-1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. When enabled, the Worker:
-    - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting.
+1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. This option is enabled by default for Worker versions 2.24 and later. When enabled, the Worker:
+    - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting when several points share the same series and timestamp.
     - Adds the `worker_uuid` tag to the generated metrics. The metrics destination uses the tag to aggregate metrics from different Workers instead of deduplicating them.
+    - Drops count and gauge points generated from logs that arrive late. See [Late logs and metric accuracy](#late-logs-and-metric-accuracy) for more information.
 1. Click {{< ui >}}Manage Metrics{{< /ui >}} to create new metrics or edit existing metrics. This opens a side panel.
     - If you have not created any metrics yet, enter the metric parameters as described in the [Add a metric](#add-a-metric) section to create a metric.
     - If you have already created metrics, click on the metric's row in the overview table to edit or delete it. Use the search bar to find a specific metric by its name, and then select the metric to edit or delete it. Click {{< ui >}}Add Metric{{< /ui >}} to add another metric.
@@ -119,6 +120,23 @@ To convert a string timestamp to timestamp format:
     .timestamp = parse_timestamp!(.timestamp, format: "%+")
     ```
     See [parse_timestamp][9] for more information.
+
+## Late logs and metric accuracy
+
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker groups generated metric points by series and by the log's `timestamp`, and waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive more than 10 seconds after their timestamp. As a result, count metrics can be lower than the actual number of matching logs.
+
+Logs can arrive late when, for example:
+- The pipeline has backpressure, such as when a destination is slow or unavailable.
+- The source buffers or batches logs before sending them to the Worker.
+- The Worker restarts and replays logs from a disk buffer.
+
+Distribution metrics are not affected. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
+
+To limit the impact of late logs:
+- Keep {{< ui >}}Aggregate generated metrics{{< /ui >}} enabled. When it is disabled, points from different Workers for the same series and timestamp overwrite each other.
+- If accurate totals matter more than cost, generate a distribution metric instead of a count metric, and query the distribution's `count` aggregation. Distributions are billed differently from counts. See [Custom Metrics Billing][2] for more information.
+- Monitor the [processor buffer metrics][11] to detect backpressure.
+- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric, filtered on `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor.
 
 ## Health metrics
 
