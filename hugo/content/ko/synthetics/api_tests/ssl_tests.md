@@ -69,7 +69,7 @@ SSL 테스트를 사용하면 SSL/TLS 인증서의 유효성과 만료를 사전
 
       {{< img src="synthetics/api_tests/synthetics_ssl_test_cert.png" alt="SSL 요청 정의" style="width:90%;" >}}
 
-   1. {{< ui >}}Create Test{{< /ui >}}를 클릭하여 API 테스트를 제출하세요.
+   1.  {{< ui >}}Save Test{{< /ui >}}를 클릭하여 API 테스트를 제출하세요.
 
    
 
