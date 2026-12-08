@@ -28,7 +28,7 @@ Agent Console is available to all Datadog customers in Preview.
 
 To set up [Agent Console][1], connect the AI tools you want to monitor, optionally connect productivity tools, and map user identities across tools. The {{< ui >}}Setup{{< /ui >}} page in Agent Console {{< ui >}}Settings{{< /ui >}} tracks your progress through each step.
 
-{{< img src="/ai_agents_console/setup_agent_console.png" alt="Agent Console Settings Setup page with a progress bar and steps to validate your data, map identities, connect your first agent, and connect productivity tools" style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="The Agent Console Settings Setup page shows a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools." style="width:100%;" >}}
 
 ## Permissions
 
@@ -190,14 +190,17 @@ If the tool you want to monitor isn't listed, click {{< ui >}}Request an Integra
 
 ## Connect productivity tools
 
-Optionally, connect productivity tools so Agent Console can show merged pull requests, time to merge, cost per pull request, and resolved issues alongside AI spend.
+Optionally, connect productivity tools to track pull or merge requests, time to merge, cost per pull or merge request, and resolved issues alongside AI spend.
 
 - **GitHub**: Set up the [GitHub][10] integration to collect pull request data.
+- **GitLab**: Set up the [GitLab Source Code][13] integration to collect merge request data from GitLab.com groups or self-managed GitLab instances.
 - **Jira**: Set up the [Jira][11] integration to collect issue data.
+
+{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="The Agent Console Settings Setup page shows the Connect productivity tools step, with buttons to configure GitHub, Jira, and GitLab." style="width:100%;" >}}
 
 ## Map identities
 
-Each AI tool identifies users differently, for example by email address, GitHub login, or Microsoft user principal name (UPN). Upload an identity mapping table so that usage and spend from every tool are attributed to the right person.
+Each AI tool identifies users differently, for example by email address, GitHub login, GitLab username, or Microsoft user principal name (UPN). Upload an identity mapping table so that usage and spend from every tool are attributed to the right person.
 
 1. In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Identity Mapping{{< /ui >}}.
 2. Prepare a CSV file with one row per person and the following columns:
@@ -206,11 +209,14 @@ Each AI tool identifies users differently, for example by email address, GitHub 
    |--------|-------------|
    | `email` | Required |
    | `github_login` | Required if you use GitHub |
+   | `gitlab_username` | Required if you use GitLab |
    | `microsoft_upn` | Optional |
    | `jira_account_id` | Optional |
    | `datadog_handle` | Optional |
 
-   Separate multiple email aliases, GitHub logins, or Jira account IDs with semicolons. The first email is the canonical email.
+   Separate multiple email aliases, GitHub logins, GitLab usernames, or Jira account IDs with semicolons. The first email is the canonical email.
+
+   GitLab usernames are scoped to an instance. If you connect more than one GitLab instance, write `<HOST>/<USERNAME>` (for example, `gitlab.example.com/alice`) so each username matches only its instance. A bare username matches across all connected instances.
 
    Choose any column with unique values, such as `email`, as the primary identifier. You can also add your own column for this purpose, such as an employee ID.
 3. Upload the CSV file (maximum 10 MiB), preview the mapping, and save it.
@@ -237,3 +243,4 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [10]: /integrations/github/
 [11]: /integrations/jira/
 [12]: /integrations/openai/?tab=apikey
+[13]: /integrations/gitlab-source-code/

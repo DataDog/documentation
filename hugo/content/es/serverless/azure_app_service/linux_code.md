@@ -2,6 +2,9 @@
 aliases:
 - /es/serverless/azure_app_services/azure_app_services_linux
 further_reading:
+- link: /tracing/trace_collection/single-step-apm/
+  tag: Documentación
+  text: Instrumentación de APM de un solo paso
 - link: https://www.datadoghq.com/blog/monitor-azure-app-service-linux/
   tag: Blog
   text: Haga un seguimiento de sus aplicaciones web de Linux en Azure App Service
@@ -22,135 +25,31 @@ Si prefiere no utilizar el enfoque de sidecar (No recomendado), puede seguir las
 
 Si aún no lo ha hecho, instale la [integración de Datadog-Azure][10] para recopilar métricas y registros.
 
-### Aplicación {#application}
-
-Instale el SDK para su lenguaje:
-
-{{< tabs >}}
-{{% tab "Java" %}}
-
-Java permite agregar código de instrumentación mediante el uso de un argumento de línea de comandos, `javaagent`.
-
-1. Descargue la [versión más reciente del SDK de Java de Datadog][101].
-1. Coloque el SDK dentro de su proyecto. Debe incluirse con su implementación.
-   Si está utilizando el complemento `azure-webapp-maven`, puede agregar el SDK de Java como una entrada de recurso con el tipo `lib`.
-1. Establezca la variable de entorno `JAVA_OPTS` con `--javaagent:/home/site/lib/dd-java-agent.jar`. Cuando se implemente su aplicación, el rastreador de Java se copiará en `/home/site/lib/dd-java-agent.jar`.
-
-La instrumentación comienza cuando se inicia la aplicación.
-
-[101]: https://dtdg.co/latest-java-tracer
-
-{{% /tab %}}
-{{% tab "Node.js" %}}
-
-1. Instale el paquete `dd-trace`
-   ```
-   npm install dd-trace
-   ```
-2. Inicialice el trazador de Node.js con la variable de entorno `NODE_OPTIONS`:
-   ```
-   NODE_OPTIONS='--require dd-trace/init'
-   ```
-
-{{% /tab %}}
-{{% tab ".NET" %}}
-
-Agregue el paquete Nuget `Datadog.Trace.Bundle` a su proyecto. Consulte [la página del paquete Nuget para obtener más detalles][102].
-
-Por ejemplo:
-
-```shell
-dotnet add package Datadog.Trace.Bundle --version 3.21.0
-```
-
-[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
-
-{{% /tab %}}
-{{% tab "PHP" %}}
-
-Ejecute el siguiente script para instalar el SDK de PHP de Datadog:
-startup.sh:
-
-```bash
-#!/usr/bin/env bash
-
-echo "Setting up Datadog tracing for PHP"
-DD_PHP_TRACER_VERSION=1.8.3
-DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
-
-echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
-if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
-    eval "php datadog-setup.php --php-bin=all"
-else
-    echo "Downloading the tracer was unsuccessful"
-    return
-fi
-
-# This line is can be uncommented if the project contains an nginx configuration in the project root
-# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
-
-service nginx reload
-```
-
-Este script de bash está diseñado para ejecutarse como el comando de inicio, el cual instala el módulo de rastreo en PHP y luego reinicia el servicio NGINX.
-
-{{% /tab %}}
-{{% tab "Python" %}}
-
-1. Agregue `ddtrace` a su proyecto.
-1. Modifique su comando de inicio. Su nuevo comando debe ejecutar `ddtrace-run` con su comando anterior como argumento. Es decir: si su comando de inicio es `foo`, modifíquelo para ejecutar `ddtrace-run foo`.
-
-   Por ejemplo:
-   ```ssh
-   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
-   ```
-
-{{% /tab %}}
-{{< /tabs >}}
-
 ### Instrumentación {#instrumentation}
 
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-#### Localmente {#locally}
+Utilice la versión más reciente de [Datadog CLI][201] desde una consola autenticada con Azure (como [Azure Cloud Shell][203] o localmente después de ejecutar `az login` con [Azure CLI][202]).
 
-Instale la [CLI de Datadog][201]
-
-```shell
-npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-aas
-```
-
-Instale la [CLI de Azure][202] y autentíquese con `az login`.
-
-Luego, ejecute el siguiente comando para configurar el contenedor sidecar:
+Ejecute el siguiente comando para configurar el contenedor sidecar e instalar el SDK de Datadog con Single Step Instrumentation (versión preliminar):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
 export DD_SITE=<DATADOG_SITE>
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Establezca su sitio de Datadog en {{< region-param key="dd_site" code="true" >}}. Se establece de forma predeterminada en `datadoghq.com`.
+Establezca `DD_SITE` en {{< region-param key="dd_site" code="true" >}} (se establece de forma predeterminada en `datadoghq.com`). Utilice opciones como `--service`, `--env` y `--version` para Unified Service Tagging. Para todas las opciones, agregue `--help` al comando.
 
-Se pueden usar flags adicionales, como `--service` y `--env`, para establecer las etiquetas de servicio y entorno. Para obtener una lista completa de opciones, ejecute `datadog-ci aas instrument --help`.
+**Single Step Instrumentation (versión preliminar)**: `--apm-enabled` instala automáticamente el SDK de Datadog, por lo que puede omitir la sección Configurar el rastreo de APM. Consulte [Compatibilidad con Single Step Instrumentation][204] para conocer los entornos de ejecución compatibles. Para acelerar los tiempos de implementación o administrar el SDK usted mismo, omita `--apm-enabled` e instálelo manualmente en la sección [Configurar el rastreo de APM](#set-up-apm-tracing).
 
-`datadog-ci aas instrument` solo necesita ejecutarse una vez para configurar la instrumentación. No necesita volver a ejecutarlo en cada implementación de código, solo vuelva a ejecutarlo para cambiar su configuración de Datadog.
-
-#### Azure Cloud Shell {#azure-cloud-shell}
-
-Para usar la CLI de Datadog en [Azure Cloud Shell][203], abra un cloud shell, establezca su clave de API y sitio en las variables de entorno `DD_API_KEY` y `DD_SITE`, y use `npx` para ejecutar la CLI directamente:
-
-```shell
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_SITE=<DATADOG_SITE>
-npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
-```
-
+El comando `aas instrument` solo necesita ejecutarse una vez y su configuración persiste entre implementaciones. Para detener el rastreo automático o administrar el SDK de Datadog usted mismo, vuelva a ejecutar el comando sin `--apm-enabled`. Para dejar de enviar datos y eliminar toda la instrumentación de Datadog de esta aplicación web, ejecute `npx -y @datadog/datadog-ci@latest aas uninstrument` con los mismos especificadores.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 [203]: https://portal.azure.com/#cloudshell/
+[204]: /es/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
@@ -381,7 +280,7 @@ Consulte la pestaña [Manual](?tab=manual#instrumentation) para ver las descripc
    En Azure, agregue los siguientes pares clave-valor en {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Environment Variables{{< /ui >}} > {{< ui >}}App Settings{{< /ui >}}:
 
 `DD_API_KEY`
-: **Valor**: Su clave de Datadog API.<br>
+: **Valor**: Su clave de API de Datadog.<br>
 Consulte [Configuración de la organización > Claves de API][301] en Datadog.<br>
 
 `DD_SITE`
@@ -459,6 +358,94 @@ Ruta a la biblioteca de instrumentación cargada por el tiempo de ejecución de 
 
 {{% svl-tracing-env %}}
 
+### Configurar el rastreo de APM {#set-up-apm-tracing}
+
+**Nota**: Omita esta sección si habilitó Single Step Instrumentation.
+
+Instale el SDK de Datadog para su lenguaje:
+
+{{< tabs >}}
+{{% tab "Java" %}}
+
+Java permite agregar código de instrumentación mediante el uso de un argumento de línea de comandos, `javaagent`.
+
+1. Descargue la [versión más reciente del SDK de Java de Datadog][101].
+1. Coloque el SDK dentro de su proyecto. Debe incluirse con su implementación.
+   Si está utilizando el complemento `azure-webapp-maven`, puede agregar el SDK de Java como una entrada de recurso con el tipo `lib`.
+1. Establezca la variable de entorno `JAVA_OPTS` con `-javaagent:/home/site/libs/dd-java-agent.jar`. Cuando se implemente su aplicación, el rastreador de Java se copiará en `/home/site/libs/dd-java-agent.jar`.
+
+La instrumentación comienza cuando se inicia la aplicación.
+
+[101]: https://dtdg.co/latest-java-tracer
+
+{{% /tab %}}
+{{% tab "Node.js" %}}
+
+1. Instale el paquete `dd-trace`
+   ```
+   npm install dd-trace
+   ```
+2. Inicialice el trazador de Node.js con la variable de entorno `NODE_OPTIONS`:
+   ```
+   NODE_OPTIONS='--require dd-trace/init'
+   ```
+
+{{% /tab %}}
+{{% tab ".NET" %}}
+
+Agregue el paquete Nuget `Datadog.Trace.Bundle` a su proyecto. Consulte [la página del paquete Nuget para obtener más detalles][102].
+
+Por ejemplo:
+
+```shell
+dotnet add package Datadog.Trace.Bundle --version 3.21.0
+```
+
+[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
+
+{{% /tab %}}
+{{% tab "PHP" %}}
+
+Ejecute el siguiente script para instalar el SDK de PHP de Datadog:
+startup.sh:
+
+```bash
+#!/usr/bin/env bash
+
+echo "Setting up Datadog tracing for PHP"
+DD_PHP_TRACER_VERSION=1.8.3
+DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
+
+echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
+if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
+    eval "php datadog-setup.php --php-bin=all"
+else
+    echo "Downloading the tracer was unsuccessful"
+    return
+fi
+
+# This line is can be uncommented if the project contains an nginx configuration in the project root
+# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
+
+service nginx reload
+```
+
+Este script de bash está diseñado para ejecutarse como el comando de inicio, el cual instala el módulo de rastreo en PHP y luego reinicia el servicio NGINX.
+
+{{% /tab %}}
+{{% tab "Python" %}}
+
+1. Agregue `ddtrace` a su proyecto.
+1. Modifique su comando de inicio. Su nuevo comando debe ejecutar `ddtrace-run` con su comando anterior como argumento. Es decir: si su comando de inicio es `foo`, modifíquelo para ejecutar `ddtrace-run foo`.
+
+   Por ejemplo:
+   ```ssh
+   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
+   ```
+
+{{% /tab %}}
+{{< /tabs >}}
+
 ### Ranuras de implementación {#deployment-slots}
 
 <div class="alert alert-info">La instrumentación de ranuras de implementación está en versión preliminar. Durante la versión preliminar, la telemetría de las ranuras aparece bajo la aplicación web principal. Para distinguir entre la telemetría de la ranura y la de producción, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> con valores distintos para cada ranura.</div>
@@ -472,7 +459,7 @@ Para instrumentar una [ranura de implementación][801] en lugar de la aplicació
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-Usando la [CLI de Datadog][1] (v5.9.0+), añada la flag `--slot`. Utilice `--service`, `--env` y `--version` para establecer valores de unified service tagging distintos para la ranura.
+Con la versión más reciente de [Datadog CLI][1], agregue la opción `--slot`. Utilice `--service`, `--env` y `--version` para establecer distintos valores de Unified Service Tagging para la ranura y agregue `--apm-enabled` para usar Single Step Instrumentation (versión preliminar).
 
 Para encontrar los nombres de sus ranuras de implementación, ejecute:
 
@@ -481,19 +468,21 @@ az webapp deployment slot list --query '[].name' -o tsv -g <resource-group> -n <
 ```
 
 ```shell
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
   --slot <slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
 Alternativamente, proporcione el ID de recurso completo de la ranura con la flag `--resource-id`:
 
 ```shell
-datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
-**Nota**: Cuando pasa `--env`, la CLI marca automáticamente `DD_ENV` como una configuración persistente, por lo que su etiqueta `env` persiste a través de los intercambios de ranuras.
+**Nota**: Cuando pasa `--env`, la CLI marca `DD_ENV` como una configuración persistente, por lo que su etiqueta `env` persiste a través de los intercambios de ranuras. Con `--apm-enabled`, la CLI también marca las variables de entorno de inyección del SDK como configuraciones persistentes. Esto evita que un intercambio de ranuras copie la configuración del SDK de una ranura a otra.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
@@ -731,7 +720,7 @@ El recurso `slotConfigNames` realiza un reemplazo completo de la lista de config
 
 ### Visualizar trazas en Datadog {#view-traces-in-datadog}
 
-Después de que su aplicación se reinicie, vaya a la [página de servicios de APM][2] de Datadog y busque el nombre del servicio que configuró para su aplicación (`DD_SERVICE`).
+Si modificó su aplicación (por ejemplo, para agregar el SDK de Datadog o actualizar el registro), vuelva a implementarla. Después de que su aplicación se reinicie, vaya a la [página de servicios de APM][2] de Datadog y busque el nombre del servicio que configuró para su aplicación (`DD_SERVICE`).
 
 ### Métricas personalizadas {#custom-metrics}
 
@@ -765,7 +754,7 @@ Asegúrese de habilitar {{< ui >}}App Service logs{{< /ui >}} para recibir regis
 
 Comparta el contenido de {{< ui >}}Log stream{{< /ui >}} con [Datadog Support][9].
 
-Si el Escalado automático está habilitado en el Plan de App Service y observa trazas no relacionadas combinadas, los sondeos de estado de la plataforma de Azure (`User-Agent: HttpScaleManager`) podrían transportar un contexto de traza W3C obsoleto. Si todos los emisores de llamadas a la aplicación están instrumentados con Datadog, establezca `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` en la aplicación afectada para restringir la extracción del contexto de traza al formato de Datadog. Para aplicaciones con emisores de llamadas que no están instrumentados con Datadog, esta configuración hace que Datadog ignore su contexto de traza W3C, lo que divide esas solicitudes en trazas desconectadas en lugar de combinarlas en la traza principal.
+Si el escalado automático está habilitado en el plan de App Service y ve trazas no relacionadas combinadas, los sondeos de estado de la plataforma de Azure (`User-Agent: HttpScaleManager`) podrían transportar contexto de traza W3C obsoleto. Si todos los llamadores a la aplicación están instrumentados con Datadog, configure `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` en la aplicación afectada para restringir la extracción de contexto de traza al formato de Datadog. Para aplicaciones con llamadores que no están instrumentados con Datadog, esta configuración hace que Datadog ignore su contexto de traza W3C, dividiendo esas solicitudes en trazas desconectadas en lugar de combinarlas en la traza principal.
 
 ## Lecturas adicionales {#further-reading}
 

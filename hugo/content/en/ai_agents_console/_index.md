@@ -34,6 +34,9 @@ Agent Console is in Preview and available to all Datadog customers.
 
 The [Agent Console][1] provides centralized monitoring for AI tools across your organization. It collects usage, cost, and activity data from coding agents, knowledge agents, desktop agents, and Datadog's own [Bits AI agents](#bits-ai-agents). Use it to understand where your AI spend goes, who uses which tools, and how AI-assisted work affects delivery.
 
+{{< youtube id="3SQXi-4oaGc" title="Track AI Coding Agent Costs and Usage with Datadog Agent Console" >}}
+<br/>
+
 ## Supported AI tools
 
 | Tool | Type | Data source |
@@ -63,7 +66,7 @@ The {{< ui >}}Tracked AI cost{{< /ui >}} chart shows how spend is distributed ac
 
 ### Productivity
 
-The {{< ui >}}Productivity{{< /ui >}} section shows merged pull requests, time to merge, cost per observed pull request, and resolved Jira issues, plotted against AI cost. These metrics come from your connected [productivity tools][9], such as GitHub and Jira.
+The {{< ui >}}Productivity{{< /ui >}} section plots AI cost against merged pull and merge requests, time to merge, and resolved Jira issues. It also tracks cost per pull or merge request across all connected providers. GitHub and GitLab show separate cards for merged pull requests, merged merge requests, and time to merge. These metrics come from your connected [productivity tools][9], such as GitHub, GitLab, and Jira.
 
 {{< img src="/ai_agents_console/agent_console_productivity_overview.png" alt="Productivity section showing merged PRs, time to merge, cost per observed PR, and Jira issues resolved, each plotted against cost" style="width:100%;" >}}
 
@@ -113,7 +116,7 @@ The {{< ui >}}Productivity{{< /ui >}} view gives you visibility into how individ
 - Identify your highest spenders and most productive contributors
 - Spot efficiency outliers, such as engineers with high spend but low output
 - See a full cost breakdown by user, agent, and model
-- Examine any individual's spend, pull request history, and model mix
+- Examine any individual's spend, pull request or merge request history, and model mix
 
 {{< img src="/ai_agents_console/user_analytics_user_detail_panel.png" alt="User detail panel showing a breakdown for a selected user, including spend by agent, model mix, and PR history" style="width:100%;" >}}
 

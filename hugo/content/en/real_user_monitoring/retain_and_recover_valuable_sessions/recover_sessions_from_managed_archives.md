@@ -3,6 +3,7 @@ title: Recover Sessions from Managed Archive
 description: Store all ingested RUM sessions and recover specific sessions for full investigation when needed.
 aliases:
   - /real_user_monitoring/managed_archive/
+site_support_id: rum_managed_archive
 further_reading:
 - link: '/real_user_monitoring/investigate_problems/explore_retained_data/'
   tag: Documentation

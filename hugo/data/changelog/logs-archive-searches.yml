@@ -34,3 +34,13 @@ entries:
     operations:
       - CreateArchiveSearch
     title: Clarify scan-size estimation for Create an Archive Search
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42496
+    operations:
+      - CancelArchiveSearch
+      - CreateArchiveSearch
+      - GetArchiveSearch
+      - ListArchiveSearches
+      - RehydrateArchiveSearch
+    title: Add results_url to the Archive Search response
