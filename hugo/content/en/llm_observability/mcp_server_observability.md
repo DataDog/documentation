@@ -1,5 +1,5 @@
 ---
-title: MCP Observability
+title: MCP Server Observability
 description: Learn how to monitor your MCP servers with Agent Observability.
 
 further_reading:
