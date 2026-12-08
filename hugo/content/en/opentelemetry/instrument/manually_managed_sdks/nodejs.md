@@ -29,9 +29,9 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
 
 **Prerequisites**
 
-- A [supported Node.js runtime][30].
+- A [supported Node.js runtime][30]: Node.js 22 or later for the DDOT SDK for Node.js v6, or Node.js 18 or later for the v5 release line. On an older runtime, the DDOT SDK for Node.js v6 doesn't load, and doesn't log it: use the v5 release line on Node.js 18 and 20.
 - The DDOT SDK for Node.js:
-  - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest version.
+  - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest v6 version; on Node.js 18 or 20, use `npm install dd-trace@5`.
   - **Supported protocols**: `http/json`
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
