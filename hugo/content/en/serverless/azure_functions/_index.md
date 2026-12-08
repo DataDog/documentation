@@ -27,6 +27,13 @@ The recommended installation method depends on your Azure Function’s configura
 - For .NET Windows Azure Functions running on Dedicated/App Service or Premium plans: use the [Datadog .NET APM Extension][9].
 - For all other configurations (including different runtimes, operating systems, or hosting plans): Follow the instructions below to install the Serverless Compatibility Layer.
 
+{{< skill-callout
+    title="Set up Azure serverless monitoring with an agent"
+    text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your Functions, App Service apps, and Container Apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and applies the matching Datadog setup, including In-Container and the Serverless Compatibility Layer for Functions."
+    action_name="copy_dd_instrument_azure_serverless_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
+{{< /skill-callout >}}
+
 ## Setup
 
 If you haven't already, install the [Datadog-Azure integration][5] to collect metrics and logs. Then instrument your application with the following steps:

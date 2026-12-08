@@ -25,6 +25,13 @@ Instrument your AWS Lambda applications with a Datadog Lambda Extension to colle
 
 {{< img src="serverless/serverless_tracing_installation_instructions.png" alt="A diagram that shows how Datadog receives telemetry from your instrumented AWS Lambda application. Your Lambda application, instrumented with a Datadog Lambda Library, sends logs, traces, enhanced metrics, and custom metrics to the Datadog Lambda Extension, which then pushes this data to Datadog." style="width:100%;" >}}
 
+{{< skill-callout
+    title="Set up AWS Lambda monitoring with an agent"
+    text="Install the `dd-instrument-lambda` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your functions are deployed (Serverless Framework, AWS SAM, AWS CDK, Terraform, SST v3, or the Datadog CLI) and applies the matching Datadog setup."
+    action_name="copy_dd_instrument_lambda_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-lambda --full-depth -y
+{{< /skill-callout >}}
+
 ## Quick start
 
 {{< site-region region="gov,gov2" >}}

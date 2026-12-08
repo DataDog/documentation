@@ -45,6 +45,13 @@ Then, choose one of two paths to instrument your application with the `serverles
 
 To send traces through Azure's managed OpenTelemetry agent instead of `serverless-init`, see [Send Azure Container Apps Traces with the Managed OpenTelemetry Agent][4].
 
+{% skill-callout
+  title="Set up Azure serverless monitoring with an agent"
+  text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your Functions, App Service apps, and Container Apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and applies the matching Datadog setup, including In-Container and the Serverless Compatibility Layer for Functions."
+  action_name="copy_dd_instrument_azure_serverless_skill_install_cmd" %}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
+{% /skill-callout %}
+
 ## Set up with agentic onboarding
 
 {% site-region region="gov,gov2" %}
