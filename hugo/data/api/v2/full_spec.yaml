@@ -923,6 +923,23 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/RelationType"
+    FolderId:
+      description: The notebook folder UUID.
+      in: path
+      name: folder_id
+      required: true
+      schema:
+        format: uuid
+        type: string
+    FolderItem:
+      description: The item resource type and ID, such as `notebook:1234` or `folder:{uuid}`.
+      in: path
+      name: item
+      required: true
+      schema:
+        example: notebook:1234
+        pattern: "^(notebook:[1-9][0-9]*|folder:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+        type: string
     FromTimestamp:
       description: The starting timestamp for the SLO status query in epoch seconds.
       in: query
@@ -3063,6 +3080,36 @@ components:
           schema:
             $ref: "#/components/schemas/JSONAPIErrorResponse"
       description: "Too many requests: The rate limit set by the API has been exceeded."
+    FolderBadRequest:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Bad Request
+    FolderConflict:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Conflict
+    FolderForbidden:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Forbidden
+    FolderNotFound:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Not Found
+    FolderUnprocessableEntity:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Unprocessable Entity
     ForbiddenResponse:
       content:
         application/json:
@@ -66302,6 +66349,584 @@ components:
       type: string
       x-enum-varnames:
         - FLUTTER_SYMBOL_FILE
+    FolderAttributes:
+      description: Notebook folder metadata.
+      properties:
+        author:
+          $ref: "#/components/schemas/FolderAuthor"
+        author_id:
+          description: The UUID of the user who created the notebook folder.
+          example: ""
+          format: uuid
+          type: string
+        breadcrumbs:
+          $ref: "#/components/schemas/FolderBreadcrumbs"
+        created_at:
+          description: The notebook folder creation time.
+          example: ""
+          format: date-time
+          type: string
+        description:
+          description: Optional freeform text describing the notebook folder.
+          example: ""
+          maxLength: 1000
+          nullable: true
+          type: string
+        folder_count:
+          description: The number of active nested notebook folders.
+          example: 0
+          format: int64
+          minimum: 0
+          type: integer
+        is_favorited:
+          description: Whether the requesting user has favorited the notebook folder.
+          example: false
+          type: boolean
+        modified_at:
+          description: The notebook folder last modification time.
+          example: ""
+          format: date-time
+          type: string
+        name:
+          description: The notebook folder display name.
+          example: ""
+          maxLength: 255
+          type: string
+        notebook_count:
+          description: |-
+            The number of notebooks visible to the requesting user. Mutation responses can return null when the
+            operation does not hydrate authorization-aware counts.
+          example: 0
+          format: int64
+          minimum: 0
+          nullable: true
+          type: integer
+        query:
+          $ref: "#/components/schemas/FolderQuery"
+        root_folder_id:
+          description: The root ancestor UUID, or null when this notebook folder is a root.
+          example: ""
+          format: uuid
+          nullable: true
+          type: string
+      required:
+        - name
+        - author_id
+        - author
+        - description
+        - query
+        - is_favorited
+        - created_at
+        - modified_at
+        - notebook_count
+        - folder_count
+        - breadcrumbs
+        - root_folder_id
+      type: object
+    FolderAuthor:
+      description: The user who created the notebook folder.
+      nullable: true
+      properties:
+        disabled:
+          description: Whether the user is disabled.
+          example: false
+          nullable: true
+          type: boolean
+        email:
+          description: The user's email address.
+          example: ""
+          nullable: true
+          type: string
+        handle:
+          description: The user's handle.
+          example: ""
+          nullable: true
+          type: string
+        icon:
+          description: The URL of the user's icon.
+          example: ""
+          nullable: true
+          type: string
+        id:
+          description: The numeric user ID.
+          example: 0
+          format: int64
+          nullable: true
+          type: integer
+        name:
+          description: The user's display name.
+          example: ""
+          nullable: true
+          type: string
+        title:
+          description: The user's title.
+          example: ""
+          nullable: true
+          type: string
+        uuid:
+          description: The user UUID.
+          example: ""
+          format: uuid
+          nullable: true
+          type: string
+        verified:
+          description: Whether the user is verified.
+          example: false
+          nullable: true
+          type: boolean
+      required:
+        - id
+        - uuid
+        - name
+        - handle
+        - email
+        - icon
+        - title
+        - verified
+        - disabled
+      type: object
+    FolderBreadcrumb:
+      description: A notebook folder in the ancestor path, ordered from the root to the immediate parent.
+      properties:
+        id:
+          description: The notebook folder UUID.
+          example: ""
+          format: uuid
+          type: string
+        name:
+          description: The notebook folder name.
+          example: ""
+          type: string
+      required:
+        - id
+        - name
+      type: object
+    FolderBreadcrumbs:
+      description: Notebook folder ancestors ordered from the root folder to the immediate parent.
+      items:
+        $ref: "#/components/schemas/FolderBreadcrumb"
+      type: array
+    FolderCreateAttributes:
+      additionalProperties: false
+      description: Attributes for a new notebook folder.
+      properties:
+        description:
+          description: Optional freeform text describing the notebook folder.
+          maxLength: 1000
+          nullable: true
+          type: string
+        name:
+          description: The notebook folder display name.
+          example: L
+          maxLength: 255
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    FolderCreateData:
+      additionalProperties: false
+      description: Data for creating a notebook folder.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FolderCreateAttributes"
+        relationships:
+          $ref: "#/components/schemas/FolderCreateRelationships"
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - type
+        - attributes
+      type: object
+    FolderCreateRelationships:
+      additionalProperties: false
+      description: Existing notebooks and folders to add to the new folder.
+      properties:
+        items:
+          $ref: "#/components/schemas/FolderItemsRequest"
+      type: object
+    FolderCreateRequest:
+      additionalProperties: false
+      description: Request to create a notebook folder.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderCreateData"
+      required:
+        - data
+      type: object
+    FolderData:
+      description: A notebook folder resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FolderAttributes"
+        id:
+          description: The notebook folder UUID.
+          example: ""
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    FolderDataList:
+      description: Notebook folders on the requested page.
+      items:
+        $ref: "#/components/schemas/FolderData"
+      type: array
+    FolderDetailData:
+      description: A notebook folder resource with direct-content relationship linkage.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FolderAttributes"
+        id:
+          description: The notebook folder UUID.
+          example: ""
+          format: uuid
+          type: string
+        relationships:
+          $ref: "#/components/schemas/FolderRelationships"
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - id
+        - type
+        - attributes
+        - relationships
+      type: object
+    FolderDetailResponse:
+      description: A notebook folder response with optional included direct contents.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderDetailData"
+        included:
+          $ref: "#/components/schemas/FolderItemDataList"
+      required:
+        - data
+      type: object
+    FolderInclude:
+      description: Related resources to include in a notebook folder response.
+      enum:
+        - items
+      example: items
+      type: string
+      x-enum-varnames:
+        - ITEMS
+    FolderItemData:
+      description: A notebook or nested folder contained directly in a notebook folder.
+      oneOf:
+        - $ref: "#/components/schemas/FolderNotebookData"
+        - $ref: "#/components/schemas/FolderData"
+    FolderItemDataList:
+      description: Visible notebooks and nested folders ordered by membership creation time from newest to oldest.
+      items:
+        $ref: "#/components/schemas/FolderItemData"
+      type: array
+    FolderItemParentAddRequest:
+      additionalProperties: false
+      description: Request to move a notebook or folder into a parent folder.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderResourceIdentifier"
+      required:
+        - data
+      type: object
+    FolderItemParentRequest:
+      additionalProperties: false
+      description: Request to move, file, or detach a notebook or folder by updating its parent relationship.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderNullableResourceIdentifier"
+      required:
+        - data
+      type: object
+    FolderItemParentResponse:
+      description: The updated parent folder relationship.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderNullableResourceIdentifier"
+      required:
+        - data
+      type: object
+    FolderItemRelationship:
+      description: Direct notebooks and nested folders contained in a notebook folder.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderItemResponseResourceIdentifiers"
+      required:
+        - data
+      type: object
+    FolderItemResourceIdentifier:
+      description: A notebook or nested folder resource identifier.
+      oneOf:
+        - $ref: "#/components/schemas/FolderNotebookResourceIdentifier"
+        - $ref: "#/components/schemas/FolderResourceIdentifier"
+    FolderItemResourceIdentifiers:
+      description: Notebook and nested folder resource identifiers.
+      items:
+        $ref: "#/components/schemas/FolderItemResourceIdentifier"
+      maxItems: 100
+      type: array
+    FolderItemResponseResourceIdentifiers:
+      description: Direct notebook and nested folder resource identifiers returned as relationship linkage.
+      items:
+        $ref: "#/components/schemas/FolderItemResourceIdentifier"
+      type: array
+    FolderItemsRequest:
+      additionalProperties: false
+      description: Notebook and nested folder resource identifiers for a create, add, or remove operation.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderItemResourceIdentifiers"
+      required:
+        - data
+      type: object
+    FolderItemsResponse:
+      description: Direct contents of a notebook folder.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderItemDataList"
+      required:
+        - data
+      type: object
+    FolderListMeta:
+      description: Metadata for a notebook folder list.
+      properties:
+        page:
+          $ref: "#/components/schemas/FolderPage"
+      required:
+        - page
+      type: object
+    FolderListResponse:
+      description: A paginated notebook folder list.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderDataList"
+        meta:
+          $ref: "#/components/schemas/FolderListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    FolderNotebookAttributes:
+      description: Public notebook metadata returned when listing or including direct folder contents.
+      properties:
+        author:
+          $ref: "#/components/schemas/FolderAuthor"
+        modified_at:
+          description: The notebook's last modification time, when available.
+          example: "2026-01-15T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        notebook_type:
+          description: The notebook type.
+          example: postmortem
+          nullable: true
+          type: string
+        tags:
+          $ref: "#/components/schemas/FolderTags"
+        title:
+          description: The notebook title, when visible.
+          example: Incident review
+          nullable: true
+          type: string
+      required:
+        - title
+        - author
+        - tags
+        - notebook_type
+        - modified_at
+      type: object
+    FolderNotebookData:
+      description: A notebook resource returned as direct folder content.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FolderNotebookAttributes"
+        id:
+          description: The notebook ID.
+          example: "12345"
+          pattern: "^[1-9][0-9]*$"
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderNotebookType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    FolderNotebookResourceIdentifier:
+      additionalProperties: false
+      description: A notebook resource identifier.
+      properties:
+        id:
+          description: The notebook ID.
+          example: "12345"
+          pattern: "^[1-9][0-9]*$"
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderNotebookType"
+      required:
+        - type
+        - id
+      type: object
+    FolderNotebookType:
+      description: The JSON:API resource type for notebooks.
+      enum:
+        - notebooks
+      example: notebooks
+      maxLength: 9
+      minLength: 9
+      type: string
+      x-enum-varnames:
+        - NOTEBOOKS
+    FolderNullableResourceIdentifier:
+      additionalProperties: false
+      description: A notebook folder resource identifier, or null when an item has no parent folder.
+      nullable: true
+      properties:
+        id:
+          description: The parent folder UUID.
+          example: 44444444-4444-4444-8444-444444444444
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - type
+        - id
+      type: object
+    FolderPage:
+      description: Pagination metadata.
+      properties:
+        number:
+          description: The current page number.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+        size:
+          description: The requested page size.
+          example: 1
+          format: int64
+          maximum: 100
+          minimum: 1
+          type: integer
+        total_count:
+          description: The number of notebook folders matching the supplied filters.
+          example: 0
+          format: int64
+          minimum: 0
+          type: integer
+        total_filtered_count:
+          description: The total number of notebook folders matching the supplied filters across all pages.
+          example: 0
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - number
+        - size
+        - total_count
+        - total_filtered_count
+      type: object
+    FolderQuery:
+      additionalProperties: {}
+      description: A saved query associated with a notebook folder.
+      nullable: true
+      type: object
+    FolderRelationships:
+      description: Relationships from a notebook folder to its direct contents.
+      properties:
+        items:
+          $ref: "#/components/schemas/FolderItemRelationship"
+      required:
+        - items
+      type: object
+    FolderResourceIdentifier:
+      additionalProperties: false
+      description: A notebook folder resource identifier.
+      properties:
+        id:
+          description: The nested folder UUID.
+          example: 44444444-4444-4444-8444-444444444444
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - type
+        - id
+      type: object
+    FolderResponse:
+      description: A single notebook folder response.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderData"
+      required:
+        - data
+      type: object
+    FolderTags:
+      description: Tags associated with a notebook in a folder.
+      example:
+        - ""
+      items:
+        type: string
+      nullable: true
+      type: array
+    FolderType:
+      description: The JSON:API resource type for notebook folders.
+      enum:
+        - folders
+      example: folders
+      type: string
+      x-enum-varnames:
+        - FOLDERS
+    FolderUpdateAttributes:
+      additionalProperties: false
+      description: Attributes to update on an existing notebook folder. At least one property must be provided.
+      minProperties: 1
+      properties:
+        description:
+          description: New freeform text describing the notebook folder. Set this property to null to clear it.
+          maxLength: 1000
+          nullable: true
+          type: string
+        name:
+          description: A new display name for the notebook folder.
+          maxLength: 255
+          minLength: 1
+          type: string
+      type: object
+    FolderUpdateData:
+      additionalProperties: false
+      description: Data for updating a notebook folder.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FolderUpdateAttributes"
+        id:
+          description: The notebook folder UUID. This must match the UUID in the request path.
+          example: 11111111-1111-4111-8111-111111111111
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/FolderType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    FolderUpdateRequest:
+      additionalProperties: false
+      description: Request to update a notebook folder.
+      properties:
+        data:
+          $ref: "#/components/schemas/FolderUpdateData"
+      required:
+        - data
+      type: object
     FormData:
       description: A form resource object.
       properties:
@@ -206804,6 +207429,809 @@ paths:
         operator: OR
         permissions:
           - hosts_read
+  /api/v2/folders:
+    get:
+      description: |-
+        List notebook folders visible in the current organization, with filtering, sorting, and pagination.
+        Favorite metadata and filtering are read-only; this API does not include favorite mutations.
+      operationId: ListFolders
+      parameters:
+        - description: Return only notebook folders favorited by the requesting user when true.
+          in: query
+          name: filter[favorited]
+          schema:
+            default: false
+            type: boolean
+        - description: Case-insensitive literal substring search on the notebook folder name.
+          in: query
+          name: filter[q]
+          schema:
+            maxLength: 255
+            type: string
+        - description: Comma-separated author UUIDs. A notebook folder matches any supplied author.
+          in: query
+          name: filter[author_id]
+          schema:
+            maxLength: 4000
+            type: string
+        - description: |-
+            Comma-separated team UUIDs. A notebook folder matches when its author belongs to any supplied team.
+            Supplying this filter requires the `teams_read` permission in addition to `notebooks_read`.
+          in: query
+          name: filter[team_id]
+          schema:
+            maxLength: 4000
+            type: string
+        - description: Exclude notebook folders nested in another active folder when true.
+          in: query
+          name: filter[root_only]
+          schema:
+            default: false
+            type: boolean
+        - description: Return only notebook folders directly containing this visible notebook ID.
+          in: query
+          name: filter[resource_id]
+          schema:
+            type: string
+        - description: Page number, starting at 1.
+          in: query
+          name: page[number]
+          schema:
+            default: 1
+            format: int64
+            minimum: 1
+            type: integer
+        - description: Maximum notebook folders per page.
+          in: query
+          name: page[size]
+          schema:
+            default: 25
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+        - description: |-
+            Comma-separated fields from name, modified_at, created_at, and is_favorited.
+            Prefix a field with `-` for descending order.
+          in: query
+          name: sort
+          schema:
+            default: -is_favorited,-modified_at
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          author:
+                          author_id: 22222222-2222-4222-8222-222222222222
+                          breadcrumbs: []
+                          created_at: "2026-01-15T12:00:00Z"
+                          description: Shared operational notebooks
+                          folder_count: 0
+                          is_favorited: false
+                          modified_at: "2026-01-15T12:00:00Z"
+                          name: Incident runbooks
+                          notebook_count: 2
+                          query:
+                          root_folder_id:
+                        id: 11111111-1111-4111-8111-111111111111
+                        type: folders
+                    meta:
+                      page:
+                        number: 1
+                        size: 25
+                        total_count: 1
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/FolderListResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_read
+      summary: List notebook folders
+      tags:
+        - Notebook Folders
+      x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create a notebook folder, optionally adding existing notebooks and nesting existing folders.
+      operationId: CreateFolder
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Shared operational notebooks
+                      name: Incident runbooks
+                    relationships:
+                      items:
+                        data:
+                          - id: "12345"
+                            type: notebooks
+                          - id: 44444444-4444-4444-8444-444444444444
+                            type: folders
+                    type: folders
+            schema:
+              $ref: "#/components/schemas/FolderCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        author:
+                        author_id: 22222222-2222-4222-8222-222222222222
+                        breadcrumbs: []
+                        created_at: "2026-01-15T12:00:00Z"
+                        description: Shared operational notebooks
+                        folder_count: 0
+                        is_favorited: false
+                        modified_at: "2026-01-15T12:00:00Z"
+                        name: Incident runbooks
+                        notebook_count: 1
+                        query:
+                        root_folder_id:
+                      id: 11111111-1111-4111-8111-111111111111
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Create a notebook folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/folders/items/{item}/relationships/parent:
+    delete:
+      description: |-
+        Detach one notebook or folder from its parent folder without deleting the item. The detached item becomes a
+        top-level item. The API ignores an item that has no parent.
+      operationId: RemoveFolderItemParent
+      parameters:
+        - $ref: "#/components/parameters/FolderItem"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+              schema:
+                $ref: "#/components/schemas/FolderItemParentResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Detach an item from its parent folder
+      tags:
+        - Notebook Folders
+      x-menu-order: 11
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Move or file one notebook or folder by updating its parent relationship. Set `data` to null to detach the
+        item from its folder. The item URL is stable across moves and has no source-folder precondition.
+      operationId: UpdateFolderItemParent
+      parameters:
+        - $ref: "#/components/parameters/FolderItem"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              detach:
+                value:
+                  data:
+              move:
+                value:
+                  data:
+                    id: 55555555-5555-4555-8555-555555555555
+                    type: folders
+            schema:
+              $ref: "#/components/schemas/FolderItemParentRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      id: 55555555-5555-4555-8555-555555555555
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderItemParentResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Update an item's parent folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 10
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Move one notebook or folder into a destination folder by adding its parent relationship. The item URL uses
+        the item's existing ID, remains stable across moves, and has no source-folder precondition.
+      operationId: AddFolderItemParent
+      parameters:
+        - $ref: "#/components/parameters/FolderItem"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    id: 55555555-5555-4555-8555-555555555555
+                    type: folders
+            schema:
+              $ref: "#/components/schemas/FolderItemParentAddRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      id: 55555555-5555-4555-8555-555555555555
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderItemParentResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Move an item into a notebook folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 9
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/folders/{folder_id}:
+    delete:
+      description: |-
+        Delete an empty notebook folder. A non-empty folder returns `409 folder_not_empty` by default. Set
+        `recursiveDelete=true` to atomically delete the nested folder hierarchy while preserving all notebooks.
+      operationId: DeleteFolder
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+        - description: Delete all nested folders while preserving notebooks when true.
+          in: query
+          name: recursiveDelete
+          schema:
+            default: false
+            type: boolean
+      responses:
+        "204":
+          description: No Content
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Delete a notebook folder
+      tags:
+        - Notebook Folders
+      x-menu-order: 6
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: |-
+        Get notebook folder metadata and direct-content relationship linkage. Set `include=items` to include the
+        visible direct contents as JSON:API included resources. Expanded folder trees are not supported.
+      operationId: GetFolder
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+        - description: Include the visible direct contents in the top-level `included` array.
+          in: query
+          name: include
+          schema:
+            $ref: "#/components/schemas/FolderInclude"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        author:
+                        author_id: 22222222-2222-4222-8222-222222222222
+                        breadcrumbs: []
+                        created_at: "2026-01-15T12:00:00Z"
+                        description: Shared operational notebooks
+                        folder_count: 0
+                        is_favorited: false
+                        modified_at: "2026-01-15T12:00:00Z"
+                        name: Incident runbooks
+                        notebook_count: 1
+                        query:
+                        root_folder_id:
+                      id: 11111111-1111-4111-8111-111111111111
+                      relationships:
+                        items:
+                          data:
+                            - id: "12345"
+                              type: notebooks
+                      type: folders
+                    included:
+                      - attributes:
+                          author:
+                          modified_at: "2026-01-15T12:00:00Z"
+                          notebook_type: postmortem
+                          tags: []
+                          title: Incident review
+                        id: "12345"
+                        type: notebooks
+              schema:
+                $ref: "#/components/schemas/FolderDetailResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_read
+      summary: Get a notebook folder
+      tags:
+        - Notebook Folders
+      x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: |-
+        Rename a notebook folder or update its description. Omit a property to leave it unchanged, or set
+        `description` to null to clear the description.
+      operationId: UpdateFolder
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Updated operational notebooks
+                      name: Updated incident runbooks
+                    id: 11111111-1111-4111-8111-111111111111
+                    type: folders
+            schema:
+              $ref: "#/components/schemas/FolderUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        author:
+                        author_id: 22222222-2222-4222-8222-222222222222
+                        breadcrumbs: []
+                        created_at: "2026-01-15T12:00:00Z"
+                        description: Updated operational notebooks
+                        folder_count: 0
+                        is_favorited: false
+                        modified_at: "2026-01-16T12:00:00Z"
+                        name: Updated incident runbooks
+                        notebook_count:
+                        query:
+                        root_folder_id:
+                      id: 11111111-1111-4111-8111-111111111111
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Update a notebook folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 5
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/folders/{folder_id}/items:
+    get:
+      description: |-
+        List the visible notebooks and nested folders directly contained in a notebook folder. Expanded folder trees
+        are not supported.
+      operationId: ListFolderItems
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          author:
+                          modified_at: "2026-01-15T12:00:00Z"
+                          notebook_type: postmortem
+                          tags: []
+                          title: Incident review
+                        id: "12345"
+                        type: notebooks
+              schema:
+                $ref: "#/components/schemas/FolderItemsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_read
+      summary: List items in a notebook folder
+      tags:
+        - Notebook Folders
+      x-menu-order: 4
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/folders/{folder_id}/relationships/items:
+    delete:
+      description: |-
+        Remove memberships from a notebook folder without deleting the underlying notebooks or nested folders.
+        The API ignores IDs that are not direct members and accepts an empty request as a no-op.
+      operationId: RemoveFolderItems
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    - id: "12345"
+                      type: notebooks
+            schema:
+              $ref: "#/components/schemas/FolderItemsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        author:
+                        author_id: 22222222-2222-4222-8222-222222222222
+                        breadcrumbs: []
+                        created_at: "2026-01-15T12:00:00Z"
+                        description: Shared operational notebooks
+                        folder_count: 0
+                        is_favorited: false
+                        modified_at: "2026-01-15T12:00:00Z"
+                        name: Incident runbooks
+                        notebook_count: 0
+                        query:
+                        root_folder_id:
+                      id: 11111111-1111-4111-8111-111111111111
+                      relationships:
+                        items:
+                          data: []
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderDetailResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Remove items from a notebook folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Add notebooks or nested folders to a notebook folder. Items already filed in another folder return `409`,
+        and the API validates hierarchy constraints before writing. Existing memberships remain unchanged, and an
+        empty request is accepted as a no-op.
+      operationId: AddFolderItems
+      parameters:
+        - $ref: "#/components/parameters/FolderId"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    - id: "12345"
+                      type: notebooks
+                    - id: 44444444-4444-4444-8444-444444444444
+                      type: folders
+            schema:
+              $ref: "#/components/schemas/FolderItemsRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        author:
+                        author_id: 22222222-2222-4222-8222-222222222222
+                        breadcrumbs: []
+                        created_at: "2026-01-15T12:00:00Z"
+                        description: Shared operational notebooks
+                        folder_count: 1
+                        is_favorited: false
+                        modified_at: "2026-01-15T12:00:00Z"
+                        name: Incident runbooks
+                        notebook_count: 1
+                        query:
+                        root_folder_id:
+                      id: 11111111-1111-4111-8111-111111111111
+                      relationships:
+                        items:
+                          data:
+                            - id: "12345"
+                              type: notebooks
+                            - id: 44444444-4444-4444-8444-444444444444
+                              type: folders
+                      type: folders
+              schema:
+                $ref: "#/components/schemas/FolderDetailResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/FolderBadRequest"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/FolderForbidden"
+        "404":
+          $ref: "#/components/responses/FolderNotFound"
+        "409":
+          $ref: "#/components/responses/FolderConflict"
+        "422":
+          $ref: "#/components/responses/FolderUnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - notebooks_write
+      summary: Add items to a notebook folder
+      tags:
+        - Notebook Folders
+      x-codegen-request-body-name: body
+      x-menu-order: 7
+      x-permission:
+        operator: OR
+        permissions:
+          - notebooks_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/forms:
     get:
       description: Get all forms for the authenticated user's organization.
@@ -297020,7 +298448,7 @@ paths:
       x-menu-order: 13
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     post:
-      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.
+      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.
       operationId: CreateAWSCloudAuthIntakeMapping
       requestBody:
         content:
@@ -297756,8 +299184,8 @@ paths:
     post:
       description: |-
         Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC
-        provider submit telemetry when their claims match the mapping. Both Custom OIDC authentication
-        and managed API key rotation must be enabled for the organization.
+        provider submit telemetry when their claims match the mapping. Custom OIDC authentication
+        must be enabled for the organization.
       operationId: CreateOIDCCloudAuthIntakeMapping
       requestBody:
         content:
@@ -299900,6 +301328,11 @@ tags:
   - description: |-
       The Network Device Monitoring API allows you to fetch devices and interfaces and their attributes. See the [Network Device Monitoring page](https://docs.datadoghq.com/network_monitoring/) for more information.
     name: Network Device Monitoring
+  - description: Create and manage notebook folders and organize notebooks and nested folders.
+    externalDocs:
+      description: Notebooks documentation
+      url: https://docs.datadoghq.com/notebooks/
+    name: Notebook Folders
   - description: |-
       Create, read, and edit Datadog notebooks using Notebooks Flavored Markdown, which builds on GitHub
       Flavored Markdown with encodings for notebook content. Full-document Markdown includes the title as

@@ -20392,6 +20392,153 @@ menu:
           - ListDevices
         unstable: []
         order: 1
+    - name: Notebook Folders
+      url: /api/latest/notebook-folders/
+      identifier: notebook-folders
+      generated: true
+    - name: Add items to a notebook folder
+      url: /api/latest/notebook-folders/add-items-to-a-notebook-folder/
+      identifier: notebook-folders-add-items-to-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddFolderItems
+        unstable:
+          - v2
+        order: 7
+    - name: Remove items from a notebook folder
+      url: /api/latest/notebook-folders/remove-items-from-a-notebook-folder/
+      identifier: notebook-folders-remove-items-from-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveFolderItems
+        unstable:
+          - v2
+        order: 8
+    - name: List items in a notebook folder
+      url: /api/latest/notebook-folders/list-items-in-a-notebook-folder/
+      identifier: notebook-folders-list-items-in-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFolderItems
+        unstable:
+          - v2
+        order: 4
+    - name: Update a notebook folder
+      url: /api/latest/notebook-folders/update-a-notebook-folder/
+      identifier: notebook-folders-update-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFolder
+        unstable:
+          - v2
+        order: 5
+    - name: Get a notebook folder
+      url: /api/latest/notebook-folders/get-a-notebook-folder/
+      identifier: notebook-folders-get-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFolder
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a notebook folder
+      url: /api/latest/notebook-folders/delete-a-notebook-folder/
+      identifier: notebook-folders-delete-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFolder
+        unstable:
+          - v2
+        order: 6
+    - name: Move an item into a notebook folder
+      url: /api/latest/notebook-folders/move-an-item-into-a-notebook-folder/
+      identifier: notebook-folders-move-an-item-into-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddFolderItemParent
+        unstable:
+          - v2
+        order: 9
+    - name: Update an item's parent folder
+      url: /api/latest/notebook-folders/update-an-items-parent-folder/
+      identifier: notebook-folders-update-an-items-parent-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFolderItemParent
+        unstable:
+          - v2
+        order: 10
+    - name: Detach an item from its parent folder
+      url: /api/latest/notebook-folders/detach-an-item-from-its-parent-folder/
+      identifier: notebook-folders-detach-an-item-from-its-parent-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveFolderItemParent
+        unstable:
+          - v2
+        order: 11
+    - name: Create a notebook folder
+      url: /api/latest/notebook-folders/create-a-notebook-folder/
+      identifier: notebook-folders-create-a-notebook-folder
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFolder
+        unstable:
+          - v2
+        order: 2
+    - name: List notebook folders
+      url: /api/latest/notebook-folders/list-notebook-folders/
+      identifier: notebook-folders-list-notebook-folders
+      parent: notebook-folders
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListFolders
+        unstable:
+          - v2
+        order: 1
     - name: OAuth2 Client Public
       url: /api/latest/oauth2-client-public/
       identifier: oauth2-client-public

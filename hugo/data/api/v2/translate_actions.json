@@ -2534,6 +2534,62 @@
     "description": "Retrieve detailed information about a specific schedule by its unique identifier.",
     "summary": "Get a schedule by ID"
   },
+  "ListFolders": {
+    "description": "List notebook folders visible in the current organization, with filtering, sorting, and pagination.\nFavorite metadata and filtering are read-only; this API does not include favorite mutations.",
+    "summary": "List notebook folders"
+  },
+  "CreateFolder": {
+    "description": "Create a notebook folder, optionally adding existing notebooks and nesting existing folders.",
+    "summary": "Create a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to create a notebook folder."
+  },
+  "RemoveFolderItemParent": {
+    "description": "Detach one notebook or folder from its parent folder without deleting the item. The detached item becomes a\ntop-level item. The API ignores an item that has no parent.",
+    "summary": "Detach an item from its parent folder"
+  },
+  "UpdateFolderItemParent": {
+    "description": "Move or file one notebook or folder by updating its parent relationship. Set `data` to null to detach the\nitem from its folder. The item URL is stable across moves and has no source-folder precondition.",
+    "summary": "Update an item's parent folder",
+    "request_description": "",
+    "request_schema_description": "Request to move, file, or detach a notebook or folder by updating its parent relationship."
+  },
+  "AddFolderItemParent": {
+    "description": "Move one notebook or folder into a destination folder by adding its parent relationship. The item URL uses\nthe item's existing ID, remains stable across moves, and has no source-folder precondition.",
+    "summary": "Move an item into a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to move a notebook or folder into a parent folder."
+  },
+  "DeleteFolder": {
+    "description": "Delete an empty notebook folder. A non-empty folder returns `409 folder_not_empty` by default. Set\n`recursiveDelete=true` to atomically delete the nested folder hierarchy while preserving all notebooks.",
+    "summary": "Delete a notebook folder"
+  },
+  "GetFolder": {
+    "description": "Get notebook folder metadata and direct-content relationship linkage. Set `include=items` to include the\nvisible direct contents as JSON:API included resources. Expanded folder trees are not supported.",
+    "summary": "Get a notebook folder"
+  },
+  "UpdateFolder": {
+    "description": "Rename a notebook folder or update its description. Omit a property to leave it unchanged, or set\n`description` to null to clear the description.",
+    "summary": "Update a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Request to update a notebook folder."
+  },
+  "ListFolderItems": {
+    "description": "List the visible notebooks and nested folders directly contained in a notebook folder. Expanded folder trees\nare not supported.",
+    "summary": "List items in a notebook folder"
+  },
+  "RemoveFolderItems": {
+    "description": "Remove memberships from a notebook folder without deleting the underlying notebooks or nested folders.\nThe API ignores IDs that are not direct members and accepts an empty request as a no-op.",
+    "summary": "Remove items from a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Notebook and nested folder resource identifiers for a create, add, or remove operation."
+  },
+  "AddFolderItems": {
+    "description": "Add notebooks or nested folders to a notebook folder. Items already filed in another folder return `409`,\nand the API validates hierarchy constraints before writing. Existing memberships remain unchanged, and an\nempty request is accepted as a no-op.",
+    "summary": "Add items to a notebook folder",
+    "request_description": "",
+    "request_schema_description": "Notebook and nested folder resource identifiers for a create, add, or remove operation."
+  },
   "ListForms": {
     "description": "Get all forms for the authenticated user's organization.",
     "summary": "List forms"
@@ -8975,7 +9031,7 @@
     "summary": "List AWS cloud authentication intake mappings"
   },
   "CreateAWSCloudAuthIntakeMapping": {
-    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.",
+    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.",
     "summary": "Create an AWS cloud authentication intake mapping",
     "request_description": "",
     "request_schema_description": "Request used to create an AWS cloud authentication intake mapping."
@@ -9047,7 +9103,7 @@
     "summary": "List all Custom OIDC intake mappings"
   },
   "CreateOIDCCloudAuthIntakeMapping": {
-    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Custom OIDC authentication\nmust be enabled for the organization.",
     "summary": "Create a Custom OIDC intake mapping",
     "request_description": "",
     "request_schema_description": "Request to create a Custom OIDC intake mapping."
