@@ -89,7 +89,7 @@ Datadog automatically generates recommendations for your organization and refres
 
 - Your organization must have more than 10 Synthetic tests.
 - To create suites from recommendations, you need the [Synthetics Write permission][5].
-- You only see recommended suites made of tests you have access to. A suite that includes a test you can't access is not recommended to you.
+- You see only recommended suites made of tests you have access to.
 
 ### Create suites from a recommended grouping
 
@@ -115,7 +115,7 @@ A recommended grouping is a set of suites that organize your tests one way, for 
 
    {{< img src="synthetics/test_suites/test_suite_recommendations_review.png" alt="The Create suites by team review page with a list of suggested suites, the selected Error Tracking Test Suite with its About this suite description, and its tests with Suite Alerting set to Critical." style="width:100%;" >}}
 
-5. Click the create button (for example, {{< ui >}}Create 46 Suites{{< /ui >}}).
+5. Click the create button (for example, {{< ui >}}Create 48 Suites{{< /ui >}}).
 6. Open each suite and add notification recipients in its [monitor settings][2], then save the suite. Suites created from recommendations don't include notification recipients.
 
 Suites created from recommendations work like suites you create manually, including suite-level alerting and an automatically generated service level objective. See the [service level objectives](#service-level-objectives) section.
