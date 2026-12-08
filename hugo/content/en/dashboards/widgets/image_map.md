@@ -20,19 +20,19 @@ further_reading:
   text: "Notebooks"
 ---
 
-The Image Map widget places live Datadog data on an image you upload, such as a floor plan, rack diagram, factory layout, or process diagram. Each point on the image represents one entity, such as a device, a production area, or a step in a business process. The point's color shows that entity's status. It can be used to:
+The Image Map widget places live Datadog data on an image you upload, such as a floor plan, rack diagram, factory layout, or process diagram. Each point on the image represents one entity, such as a device, a production area, or a step in a business process. The point's color shows that entity's status. Use the Image Map widget to:
 - Monitor the health of network devices, such as access points, switches, and firewalls, at their locations on an office floor plan.
 - See which machines or production areas on a factory floor need attention.
 - Track the status of each step in a business process or application flow.
 - Show overall system status on a command center or TV dashboard.
 
-{{< img src="dashboards/widgets/image_map/image_map_overview.mp4" alt="Image Map widget showing colored status points on a floor plan" video=true >}}
+{{< img src="dashboards/widgets/image_map/image_map_overview.mp4" alt="Image Map widget showing colored status points on a floor plan." video=true >}}
 
 ## Setup
 
 ### Configuration
 
-1. Upload an image. Supported formats are PNG, JPEG, JPG, and GIF.
+1. Upload an image. Supported formats are PNG, JPEG (`.jpg` or `.jpeg`), and GIF.
 2. Choose the data to graph. Each group in the query results becomes one point that you can place on the image.
 
    | Data source | Notes |
@@ -53,7 +53,7 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
    | Synthetic Runs | Plot Synthetic test results, such as pass rate or response time for each test or location. See the [Synthetic Monitoring results documentation][13] to configure a query. |
 
    **Note**: To show more than one value for each point, add more queries with the same group by. You can combine queries with formulas.
-3. Place each point on the image. See [Place points on the image](#place-points-on-the-image).
+3. Place each point on the image. See the [Place points on the image](#place-points-on-the-image) section.
 4. (Optional) Under {{< ui >}}Visual formatting rules{{< /ui >}}, add rules to color points by value.
 5. Enter a title for the widget.
 
@@ -70,7 +70,8 @@ To place points on the image:
 1. Find the point that you want to place. You can drag points from any tab except {{< ui >}}Unresolved{{< /ui >}}.
 2. Drag the point onto the image at the entity's location, such as the device's position on a floor plan.
 3. Repeat for each point that you want to show.
-4. To move a point that is already placed, drag it to a new position on the image.
+
+To move a placed point, drag it to a new position on the image.
 
 ### Options
 
@@ -80,7 +81,7 @@ Customize the color of points in your Image Map widget with conditional rules. F
 
 #### Point labels
 
-Each placed point shows a label and the value that drives its color. The label uses the first group by value only. Hover over a point to see all of its group by values.
+Each placed point shows a label and the value that drives its color. The label uses only the first group by value. Hover over a point to see all of its group by values.
 
 ## Further Reading
 
@@ -89,11 +90,11 @@ Each placed point shows a label and the value that drives its color. The label u
 [1]: /tracing/metrics/
 [2]: /tracing/trace_explorer/query_syntax/
 [3]: /llm_observability/
-[4]: /logs/search_syntax/
+[4]: /logs/explorer/search_syntax/
 [5]: /continuous_integration/explorer/search_syntax/
 [6]: /tests/explorer/search_syntax/
 [7]: /database_monitoring/
-[8]: /service_management/events/explorer/searching/
+[8]: /events/explorer/searching/
 [9]: /dashboards/querying/
 [10]: /network_monitoring/netflow/
 [11]: /product_analytics/
