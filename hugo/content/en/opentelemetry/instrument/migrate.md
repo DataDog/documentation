@@ -92,7 +92,7 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
            admission.datadoghq.com/enabled: "false" # label values are strings: keep the quotes
    ```
 4. **Point the workload at an OpenTelemetry Collector.** Datadog recommends the [DDOT Collector][5], which is in Public Preview, as a DaemonSet.
-5. **Once every workload is migrated,** turn off the Datadog Agent features that the OpenTelemetry Collectors duplicate, such as log collection and APM, and keep the Datadog Agent for the Datadog-specific capabilities of DDOT SDKs. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
+5. **Remove duplicate collection after verification.** Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
 
 Custom instrumentation with the OpenTelemetry API keeps working. Spans created with the Datadog API, such as `@Trace` in Java, still go through the DDOT SDK.
 
