@@ -160,7 +160,8 @@ The DDOT SDK for .NET adds Datadog-specific capabilities on top of the OpenTelem
 Turn them on with the DDOT SDK environment variables above, plus, for example:
 
 ```shell
-# Continuous Profiler
+# Continuous Profiler (Linux x64)
+export LD_PRELOAD="/opt/datadog/continuousprofiler/Datadog.Linux.ApiWrapper.x64.so${LD_PRELOAD:+:$LD_PRELOAD}"
 export DD_PROFILING_ENABLED=true
 
 # SQL query-level Database Monitoring: service passes the service name to the database,

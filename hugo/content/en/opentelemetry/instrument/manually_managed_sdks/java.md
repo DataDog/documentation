@@ -78,7 +78,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent handles Remote Configuration and data for features such as Live Debugger and Continuous Profiler. Application telemetry continues through the OpenTelemetry Collector. Features that require the Datadog Agent are unavailable without it.
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}

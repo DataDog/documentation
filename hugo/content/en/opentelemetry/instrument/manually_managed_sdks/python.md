@@ -78,7 +78,9 @@ Keep the four variables that activate DDOT SDKs. The `opentelemetry` extra insta
 
 With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
 
-**Why `DD_LOGS_OTEL_ENABLED=false`**: with `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for Python also exports the `logging` module's logs over OTLP, in parallel with their usual output. When the standard output is collected too, the same logs reach Datadog twice. Keeping OTLP logs export off sends each log line once, through the standard output, with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
+Before running this example, [configure collection from files or standard output][90]. For OTLP-only log collection, set `DD_LOGS_OTEL_ENABLED=true` instead.
+
+[90]: /opentelemetry/config/log_collection/
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
