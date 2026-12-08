@@ -116,10 +116,10 @@ If you verify right after an action runs, the status might show **Not resolved y
 [2]: /bits_ai/bits_code/
 [3]: /bits_ai/bits_code/setup/
 [4]: /bits_ai/bits_code/setup/#enable-auto-push
-[5]: https://app.datadoghq.com/bits-ai/settings/source-code-integration
+[5]: https://app.datadoghq.com/bits/settings/integrations
 [6]: /actions/actions_catalog/
 [7]: /bits_ai/bits_remediation/infrastructure_actions/
-[8]: https://app.datadoghq.com/bits-ai/settings/action-history
+[8]: https://app.datadoghq.com/bits/settings/action-history
 [9]: /bits_ai/bits_remediation/guardrails/
 
 ## Further reading

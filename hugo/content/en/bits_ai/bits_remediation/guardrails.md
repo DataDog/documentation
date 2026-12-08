@@ -54,7 +54,7 @@ If more than one guardrail covers the same action and resource, the more restric
 
 For example, suppose one {{< ui >}}Deny{{< /ui >}} guardrail is scoped to `env:prod`, and one {{< ui >}}Ask{{< /ui >}} guardrail is scoped to `service:checkout` and `env:prod`. For `checkout` resources in `prod`, the {{< ui >}}Deny{{< /ui >}} guardrail applies.
 
-[1]: https://app.datadoghq.com/bits-ai/guardrails
+[1]: https://app.datadoghq.com/bits/settings/guardrails
 [2]: /actions/execution_policies/
 [3]: https://app.datadoghq.com/organization-settings/roles
 [4]: /integrations/slack/
