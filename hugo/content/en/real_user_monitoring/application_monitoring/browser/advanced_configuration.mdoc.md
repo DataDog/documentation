@@ -1707,7 +1707,56 @@ module.exports = {
 Events that don't match any micro frontend fall back to the shell-level service and version.
 {% /alert %}
 
-**Step 3 - [Explore micro frontend data in Datadog](#explore-micro-frontend-data-in-datadog)**
+**Step 3 - Register micro frontend containers for automatic click attribution**
+
+<!-- Publication blocker: attachElementStack() merged in DataDog/browser-sdk#5098 after v7.19.0. Confirm the first published SDK release containing it and add the minimum version here before merging. -->
+
+Automatic click actions do not have an application handling stack. To attribute them, enable [automatic click tracking][26] with `trackUserInteractions: true` in the shell's RUM initialization. After the shell initializes the SDK, call `attachElementStack()` from each micro frontend's browser bundle when its container mounts or hydrates.
+
+The call captures a stack from that bundle. The SDK uses the stack to resolve the micro frontend's `service` and `version` from the source code context injected in Step 1. Share the shell's RUM SDK instance with each micro frontend.
+
+<!-- NPM -->
+{% if equals($lib_src, "npm") %}
+```javascript
+import { datadogRum } from '@datadog/browser-rum';
+
+// Run from the micro frontend's bundle after its container mounts.
+const container = document.getElementById('checkout');
+if (container) {
+    datadogRum.attachElementStack(container);
+}
+```
+{% /if %}
+
+<!-- CDN async -->
+{% if equals($lib_src, "cdn_async") %}
+```javascript
+// Run from the micro frontend's bundle after its container mounts.
+window.DD_RUM.onReady(function() {
+    const container = document.getElementById('checkout');
+    if (container) {
+        window.DD_RUM.attachElementStack(container);
+    }
+});
+```
+{% /if %}
+
+<!-- CDN sync -->
+{% if equals($lib_src, "cdn_sync") %}
+```javascript
+// Run from the micro frontend's bundle after its container mounts.
+const container = document.getElementById('checkout');
+if (window.DD_RUM && container) {
+    window.DD_RUM.attachElementStack(container);
+}
+```
+{% /if %}
+
+Clicks on the container and its descendants use this registration. For nested containers, the closest registered element determines attribution, including across shadow roots. Register a replacement container after it mounts. Calling the API again on the same element replaces its registration for future actions.
+
+For [manual attribution](#manual-service-and-version-attribution), the captured stack is available as `context.elementStack` in `beforeSend`. The stack is not included in the event sent to Datadog.
+
+**Step 4 - [Explore micro frontend data in Datadog](#explore-micro-frontend-data-in-datadog)**
 
 
 <!-- Version must meet 5.22 -->
@@ -1715,19 +1764,19 @@ Events that don't match any micro frontend fall back to the shell-level service 
 
 ### Manual service and version attribution
 
-In the `beforeSend` property, you can override the service and version properties. To help you identify where the event originated, use the `context.handlingStack` property.
+In the `beforeSend` callback, override `event.service` and `event.version` using the event's origin. Use `context.elementStack` for automatic clicks on registered containers, `context.handlingStack` for other events with a handling stack, or `event.error.stack` for errors.
 <!-- NPM -->
 {% if equals($lib_src, "npm") %}
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
 
-const SERVICE_REGEX = /some-pathname\/(?<service>\w+)\/(?<version>\w+)\//;
+const SERVICE_REGEX = /some-pathname\/(?<service>[^/]+)\/(?<version>[^/]+)\//;
 
 datadogRum.init({
     ...,
     beforeSend: (event, context) => {
-        const stack = context?.handlingStack || event?.error?.stack;
-        const { service, version } = stack?.match(SERVICE_REGEX)?.groups;
+        const stack = context?.elementStack || event?.error?.stack || context?.handlingStack;
+        const { service, version } = stack?.match(SERVICE_REGEX)?.groups ?? {};
 
         if (service && version) {
           event.service = service;
@@ -1743,14 +1792,14 @@ datadogRum.init({
 <!-- CDN async -->
 {% if equals($lib_src, "cdn_async") %}
 ```javascript
-const SERVICE_REGEX = /some-pathname\/(?<service>\w+)\/(?<version>\w+)\//;
+const SERVICE_REGEX = /some-pathname\/(?<service>[^/]+)\/(?<version>[^/]+)\//;
 
 window.DD_RUM.onReady(function() {
     window.DD_RUM.init({
         ...,
         beforeSend: (event, context) => {
-            const stack = context?.handlingStack || event?.error?.stack;
-            const { service, version } = stack?.match(SERVICE_REGEX)?.groups;
+            const stack = context?.elementStack || event?.error?.stack || context?.handlingStack;
+            const { service, version } = stack?.match(SERVICE_REGEX)?.groups ?? {};
 
             if (service && version) {
                 event.service = service;
@@ -1767,13 +1816,13 @@ window.DD_RUM.onReady(function() {
 <!-- CDN sync -->
 {% if equals($lib_src, "cdn_sync") %}
 ```javascript
-const SERVICE_REGEX = /some-pathname\/(?<service>\w+)\/(?<version>\w+)\//;
+const SERVICE_REGEX = /some-pathname\/(?<service>[^/]+)\/(?<version>[^/]+)\//;
 
 window.DD_RUM && window.DD_RUM.init({
     ...,
     beforeSend: (event, context) => {
-        const stack = context?.handlingStack || event?.error?.stack;
-        const { service, version } = stack?.match(SERVICE_REGEX)?.groups;
+        const stack = context?.elementStack || event?.error?.stack || context?.handlingStack;
+        const { service, version } = stack?.match(SERVICE_REGEX)?.groups ?? {};
 
         if (service && version) {
           event.service = service;
@@ -1791,22 +1840,28 @@ The regular expression must match your application's file path structure. Adjust
 
 {% /if %}
 
+### Attribute browser logs
+
+[Browser Logs SDK version 7.16.0][27] or later uses the same injected source code context to attribute logs to a micro frontend's `service` and `version`. Initialize the Logs SDK once in the shell and configure the build plugin for each micro frontend as described above. For details, see [Browser Logs micro frontend attribution][28].
+
 ### Limitations
 
 #### Events without an attributed origin
 
-Some events cannot be attributed to an origin because they do not have an associated handling stack:
+The SDK cannot automatically identify a micro frontend origin for the following events:
 
--   Action events collected automatically
+-   Automatic click actions without a registered container or matching source code context
 -   Resource events other than XHR and Fetch
 -   View events collected automatically
 -   CORS and CSP violations
 
 #### Source map resolution across micro frontends
 
-When a stack trace contains frames from multiple micro frontends, the event receives a single `service` and `version` from the topmost frame (where the error was thrown). Source maps are resolved for the event under that single service, so frames from other micro frontends remain minified, even when their source maps were correctly uploaded under their own `service`.
+Service and version attribution identifies the origin of an event. An error receives a single `service` and `version` from the topmost stack frame, even when its stack contains frames from multiple micro frontends.
 
-To control which micro frontend's source maps are used, use the [manual attribution](#manual-service-and-version-attribution) approach with `beforeSend` to set `event.service` and `event.version`. Only frames belonging to the chosen micro frontend are unminified.
+To unminify frames across micro frontends, use [Debug ID source map uploads][29] for every bundle. Debug IDs match each bundle to its source map independently of the event's `service` and `version`. This requires RUM Browser SDK version 7.6.0 or later, or Browser Logs SDK version 7.10.0 or later.
+
+With legacy service and version source map uploads, matching uses the event's `service` and `version`. Frames from other micro frontends can remain minified. Changing these attributes in `beforeSend` selects a different service and version for matching, but does not enable matching across multiple services.
 
 ### Explore micro frontend data in Datadog
 
@@ -1847,3 +1902,7 @@ The `service` and `version` tags representing each micro frontend can also be fo
 [23]: https://github.com/DataDog/build-plugins
 [24]: /real_user_monitoring/rum_without_limits/
 [25]: /real_user_monitoring/application_monitoring/browser/monitoring_resource_performance/#redact-sensitive-data-in-websocket-urls
+[26]: /real_user_monitoring/application_monitoring/browser/tracking_user_actions/
+[27]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[28]: /logs/log_collection/javascript/#micro-frontend-attribution
+[29]: /real_user_monitoring/guide/upload-javascript-source-maps/#debug-id-recommended
