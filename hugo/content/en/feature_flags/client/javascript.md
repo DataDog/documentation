@@ -507,14 +507,32 @@ See [Browser Rules-Based Evaluation][4] for configuration and tracking-hook setu
 
 `DatadogProvider` stores flag assignments in IndexedDB, in the `dd-flagging` database. The provider keeps one entry for each evaluation context. When you call `OpenFeature.setContext()` for a new user, the entry for the previous user stays in storage. The provider also stores the exposure de-duplication cache in IndexedDB.
 
-<!-- TODO: Replace <CLEAR_METHOD> with the released API name and add the minimum @datadog/openfeature-browser version. -->
+<!-- TODO: Add the minimum @datadog/openfeature-browser version for clearCachedData() and clearAllCachedData(). -->
 
-To delete this data when a user logs out or deletes their account, call `<CLEAR_METHOD>`. Then set a new evaluation context:
+### Clear flag data on logout
+
+When a user logs out, call `provider.clearCachedData()`. Then set a logged-out evaluation context:
 
 ```javascript
-await provider.<CLEAR_METHOD>();
+await provider.clearCachedData();
 await OpenFeature.setContext({ targetingKey: '<ANONYMOUS_ID>' });
 ```
+
+`clearCachedData()` deletes the stored flags of all evaluation contexts for the provider's client token. It also clears the exposure de-duplication cache, in memory and in IndexedDB. It removes the flags in memory and stops a context update that is in progress.
+
+After the call, the provider status is `NOT_READY`. Flag evaluations return your default values with the `PROVIDER_NOT_READY` error code. The provider becomes ready again after the next `OpenFeature.setContext()` call completes.
+
+### Clear flag data on account deletion
+
+When a user deletes their account, call `provider.clearCachedData()`. If your application has not created a provider yet, call the static method `DatadogProvider.clearAllCachedData()`. This method deletes the stored data for all client tokens:
+
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+
+await DatadogProvider.clearAllCachedData();
+```
+
+Neither method rejects its promise.
 
 ## Advanced: application-managed configuration
 
