@@ -27,7 +27,7 @@ Datadog shows both in the same traces, service map, and service pages. This page
 
 ## Run one SDK per process
 
-Choose the SDK per service, and run one SDK per application process: a Datadog SDK or an OpenTelemetry SDK, never both. On Kubernetes, when the OpenTelemetry Operator injects the OpenTelemetry SDK, add the `admission.datadoghq.com/enabled: "false"` label to the pod template, so that the Datadog Admission Controller doesn't also inject a Datadog SDK. See [Automatic injection with the OpenTelemetry Operator][1].
+Choose a Datadog SDK or an OpenTelemetry SDK per service, and run one SDK per application process: a Datadog SDK or an OpenTelemetry SDK, never both. On Kubernetes, when the OpenTelemetry Operator injects the OpenTelemetry SDK, add the `admission.datadoghq.com/enabled: "false"` label to the pod template, so that the Datadog Admission Controller doesn't also inject a Datadog SDK. See [Automatic injection with the OpenTelemetry Operator][1].
 
 Datadog SDKs also implement the OpenTelemetry API: code instrumented with the OpenTelemetry API works with Datadog SDKs, DDOT SDKs, and upstream OpenTelemetry SDKs, so it doesn't change when a service moves from one SDK to another. See [Code-based custom instrumentation][2] for Datadog SDKs, and [Code-based instrumentation with the OpenTelemetry API][3] for OpenTelemetry SDKs.
 

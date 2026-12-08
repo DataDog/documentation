@@ -82,7 +82,7 @@ Use the OpenTelemetry Traces API with DDOT SDKs to create custom spans, add attr
 [106]: /tracing/security
 [107]: /tracing/guide/ignoring_apm_resources/
 [110]: /tracing/setup/python/
-[120]: /tracing/trace_collection/dd_libraries/nodejs#integration-instrumentation
+[120]: /tracing/trace_collection/compatibility/nodejs/#supported-integrations
 [121]: https://opentelemetry.io/docs/instrumentation/js/automatic/
 [130]: https://opentelemetry.io/docs/instrumentation/go/manual/
 [140]: https://opentelemetry.io/docs/instrumentation/ruby/manual/

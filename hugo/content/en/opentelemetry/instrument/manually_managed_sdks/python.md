@@ -125,7 +125,7 @@ opentelemetry-bootstrap -a install
 opentelemetry-instrument python app.py
 ```
 
-The upstream distribution uses `grpc` by default; `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` matches the OTLP HTTP port, 4318.
+The upstream OpenTelemetry SDK for Python uses `grpc` by default; `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` matches the OTLP HTTP port, 4318.
 
 {{% /tab %}}
 {{< /tabs >}}

@@ -366,7 +366,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [43]: /opentelemetry/setup/ddot_collector/custom_components
 [44]: /opentelemetry/guide/instrument_unsupported_runtimes
 [45]: https://opentelemetry.io/community/
-[46]: /tracing/trace_collection/custom_instrumentation/otel_instrumentation/
+[46]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api
 [47]: /opentelemetry/instrument/
 [48]: /security/code_security/
 [49]: /tracing/trace_collection/dynamic_instrumentation/

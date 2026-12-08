@@ -232,7 +232,7 @@ func hello(w http.ResponseWriter, req *http.Request) {
 
 [21]: https://github.com/open-telemetry/opentelemetry-go/tree/main/trace
 [22]: https://github.com/open-telemetry/opentelemetry-go-contrib/tree/main/instrumentation
-[23]: https://docs.datadoghq.com/tracing/trace_collection/custom_instrumentation/go/otel/#imports
+[23]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=go
 
 {{% /tab %}}
 
@@ -301,7 +301,7 @@ DD_TRACE_DISABLED_INSTRUMENTATIONS=http,dns,express,net
 ```
 
 [17]: https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/metapackages/auto-instrumentations-node#supported-instrumentations
-[18]: /tracing/trace_collection/custom_instrumentation/otel_instrumentation/nodejs/#setup
+[18]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=node_js
 
 {{% /tab %}}
 
@@ -334,7 +334,7 @@ DD_TRACE_LARAVEL_ENABLED=false
 
 [25]: https://github.com/open-telemetry/opentelemetry-php-contrib/tree/main/src/Instrumentation
 [26]: https://opentelemetry.io/docs/zero-code/php/
-[27]: /tracing/trace_collection/custom_instrumentation/php/otel/#setup
+[27]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=php
 [28]: https://github.com/DataDog/trace-examples/tree/master/php/Slim4OtelDropIn
 [29]: /tracing/trace_collection/library_config/php/#integration-names
 
@@ -435,7 +435,7 @@ To use OpenTelemetry integrations with the Datadog SDK for Ruby, perform the fol
 
 [18]: https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation#opentelemetry-instrumentation-libraries
 [19]: https://github.com/open-telemetry/opentelemetry-ruby-contrib/tree/main/instrumentation/faraday/example
-[20]: /tracing/trace_collection/custom_instrumentation/ruby/otel/#configuring-opentelemetry-to-use-the-datadog-tracing-library
+[20]: /tracing/trace_collection/custom_instrumentation/server-side/?api_type=otel_api&prog_lang=ruby
 
 
 {{% /tab %}}
