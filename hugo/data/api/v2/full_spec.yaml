@@ -82585,9 +82585,27 @@ components:
     JiraAccountAttributes:
       description: Attributes of a Jira account
       properties:
+        atlassian_oauth_account_id:
+          description: The ID of the Atlassian OAuth 2.0 account linked to this Jira account. Only present for accounts connected with OAuth 2.0.
+          example: "6b1c2f4e-3a5d-4e7f-8a9b-0c1d2e3f4a5b"
+          format: uuid
+          type: string
+        cloud_id:
+          description: The Atlassian cloud ID of the Jira site. Only present for accounts connected with OAuth 2.0.
+          example: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+          format: uuid
+          type: string
         consumer_key:
-          description: The consumer key for the Jira account
+          description: The consumer key for the Jira account. Null for accounts connected with OAuth 2.0.
           example: "consumer-key-1"
+          nullable: true
+          type: string
+        external_user_account:
+          $ref: "#/components/schemas/JiraAccountExternalUserAccount"
+        installed_at:
+          description: Timestamp when the OAuth 2.0 connection was installed. Only present for accounts connected with OAuth 2.0.
+          example: "2024-01-15T10:30:00Z"
+          format: date-time
           type: string
         instance_url:
           description: The URL of the Jira instance
@@ -82597,6 +82615,12 @@ components:
           description: Timestamp of the last webhook received
           example: "2024-01-15T10:30:00Z"
           format: date-time
+          type: string
+        status:
+          $ref: "#/components/schemas/JiraAccountStatus"
+        status_message:
+          description: Details about the status of the OAuth 2.0 connection, such as the reason for an error.
+          example: "Token refresh failed"
           type: string
       required:
         - consumer_key
@@ -82618,14 +82642,62 @@ components:
         - type
         - attributes
       type: object
+    JiraAccountExternalUserAccount:
+      description: The Atlassian user that authorized the OAuth 2.0 connection. Only present for accounts connected with OAuth 2.0.
+      properties:
+        email:
+          description: Email address of the Atlassian user
+          example: "jane.doe@example.com"
+          type: string
+        name:
+          description: Display name of the Atlassian user
+          example: "Jane Doe"
+          type: string
+      required:
+        - email
+        - name
+      type: object
+    JiraAccountReference:
+      description: Reference to a Jira account resource
+      properties:
+        id:
+          description: Unique identifier for the Jira account
+          example: "80f16d40-1fba-486e-b1fc-983e6ca19bec"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/JiraAccountType"
+      required:
+        - id
+        - type
+      type: object
+    JiraAccountReferences:
+      description: Array of Jira account references included in the response
+      items:
+        $ref: "#/components/schemas/JiraAccountReference"
+      type: array
     JiraAccountRelationship:
       description: Relationship to a Jira account
       properties:
         data:
-          $ref: "#/components/schemas/JiraAccountData"
+          $ref: "#/components/schemas/JiraAccountReference"
       required:
         - data
       type: object
+    JiraAccountStatus:
+      description: Status of the OAuth 2.0 connection for a Jira account. Only present for accounts connected with OAuth 2.0.
+      enum:
+        - active
+        - error
+        - pending
+        - unspecified
+      example: active
+      type: string
+      x-enum-varnames:
+        - ACTIVE
+        - ERROR
+        - PENDING
+        - UNSPECIFIED
     JiraAccountType:
       description: Type identifier for Jira account resources
       enum:
@@ -82922,7 +82994,7 @@ components:
         data:
           $ref: "#/components/schemas/JiraIssueTemplateData"
         included:
-          $ref: "#/components/schemas/JiraAccountsData"
+          $ref: "#/components/schemas/JiraAccountReferences"
       required:
         - data
       type: object
@@ -82991,7 +83063,7 @@ components:
               id: "65b3341b-0680-47f9-a6d4-134db45c603e"
               type: jira-issue-template
         included:
-          $ref: "#/components/schemas/JiraAccountsData"
+          $ref: "#/components/schemas/JiraAccountReferences"
       required:
         - data
       type: object
@@ -220535,6 +220607,18 @@ paths:
                           consumer_key: consumer-key-1
                           instance_url: "https://example.atlassian.net"
                         id: account-1
+                        type: jira-account
+                      - attributes:
+                          atlassian_oauth_account_id: "6b1c2f4e-3a5d-4e7f-8a9b-0c1d2e3f4a5b"
+                          cloud_id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+                          consumer_key:
+                          external_user_account:
+                            email: "jane.doe@example.com"
+                            name: "Jane Doe"
+                          installed_at: "2024-01-15T10:30:00Z"
+                          instance_url: "https://example2.atlassian.net"
+                          status: active
+                        id: account-2
                         type: jira-account
                     meta:
                       public_key: "c29tZSBkYXRhIHdpdGggACBhbmQg77u/"
