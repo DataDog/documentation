@@ -52,7 +52,7 @@ Policies include these settings:
 
 Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is turned on, AI Guard still scans skipped requests.
 
-<!-- TODO: Confirm that sensitive data scanning still runs on tool calls set to Pass or Block and on custom rule matches. Product code scans every request, whatever the tool behavior. -->
+<!-- TODO: Confirm that sensitive data scanning still runs on tool calls set to Pass or Block, and on messages that match custom rules. The product code suggests it does. -->
 
 ### Enforcement mode
 
