@@ -50,14 +50,18 @@ Policies include these settings:
 - [**Tools policies**](#tools-policies): Whether AI Guard evaluates, passes, or blocks tool calls.
 - [**Custom rules**](#custom-rules): Keywords and regular expressions that AI Guard always flags as unsafe.
 
+Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is turned on, AI Guard still scans skipped requests.
+
+<!-- TODO: Confirm that sensitive data scanning still runs on tool calls set to Pass or Block and on custom rule matches. Product code scans every request, whatever the tool behavior. -->
+
 ### Enforcement mode
 
 Enforcement mode decides whether a `DENY` action stops a request. The default policy starts with enforcement mode set to {{< ui >}}Monitor only{{< /ui >}}, so you can observe AI Guard decisions on real traffic before you let AI Guard block anything.
 
 In both modes, AI Guard returns `ALLOW` or `DENY` for every evaluation. The modes differ in what happens after a `DENY`:
 
-- {{< ui >}}Monitor only{{< /ui >}}: AI Guard detects and tags unsafe requests, but never blocks them.
-- {{< ui >}}Block unsafe{{< /ui >}}: AI Guard rejects requests it judges unsafe.
+- {{< ui >}}Monitor only{{< /ui >}}: AI Guard detects and tags unsafe requests, but never blocks requests, including tool calls set to {{< ui >}}Block{{< /ui >}} and messages that match custom rules.
+- {{< ui >}}Block unsafe{{< /ui >}}: AI Guard rejects requests it judges unsafe, tool calls set to {{< ui >}}Block{{< /ui >}}, and messages that match custom rules.
 
 <div class="alert alert-info">Before you switch a policy to {{< ui >}}Block unsafe{{< /ui >}}, update every agent in the policy scope to handle blocked requests. Otherwise, a blocked request can make the agent fail or let the request through. See the <a href="#blocking-policy">Turn on blocking</a> section.</div>
 
@@ -128,13 +132,16 @@ Each policy sets a default behavior for every tool call in the policy scope, and
 | Behavior | Description |
 | --- | --- |
 | {{< ui >}}Evaluate{{< /ui >}} | AI Guard evaluates every tool call. (Default) |
-| {{< ui >}}Pass{{< /ui >}} | AI Guard allows every tool call. AI Guard still evaluates tool calls set to {{< ui >}}Pass{{< /ui >}} and reports the results, but never blocks them. Tool calls set to {{< ui >}}Pass{{< /ui >}} still count toward usage. |
-| {{< ui >}}Block{{< /ui >}} | AI Guard rejects every tool call in the scope. |
+| {{< ui >}}Pass{{< /ui >}} | AI Guard allows every tool call in the scope. Tool calls set to {{< ui >}}Pass{{< /ui >}} skip AI Guard evaluation and aren't billed. |
+| {{< ui >}}Block{{< /ui >}} | AI Guard rejects every tool call in the scope. Tool calls set to {{< ui >}}Block{{< /ui >}} skip AI Guard evaluation and aren't billed. |
 | {{< ui >}}Inherit{{< /ui >}} | The tool uses the behavior from the parent policy. Available for individual tools in a custom policy. |
 
 Tools with their own behavior appear in the {{< ui >}}Individual policies{{< /ui >}} table. To give a tool its own behavior, see the [Set behavior for specific tools](#set-behavior-for-specific-tools) section.
 
-AI Guard adds the `tool-blocked` attack category to evaluations of a tool set to {{< ui >}}Block{{< /ui >}}, and the `tool-allowed` attack category to evaluations of a tool set to {{< ui >}}Pass{{< /ui >}}.
+AI Guard still records tool calls set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}} on AI Guard spans:
+
+- Spans for tool calls set to {{< ui >}}Block{{< /ui >}} have the `tool-blocked` attack category and the `reason` field `Blocked by tool policy`.
+- Spans for tool calls set to {{< ui >}}Pass{{< /ui >}} have the `tool-allowed` attack category and the `reason` field `Allowed by tool policy`.
 
 ### Custom rules
 
@@ -142,7 +149,7 @@ Custom rules flag messages that contain specific keywords or match a regular exp
 
 Unlike evaluation sensitivity and evaluation context, custom rules are deterministic: AI Guard always flags a message that matches a rule. Custom rules match only the content you specify, so they don't detect paraphrases or other variations of that content.
 
-AI Guard checks custom rules against the last message in each evaluation call, including user prompts, assistant responses, tool call arguments, and tool call results. When a message matches a rule, AI Guard returns `DENY` with the `regexp-blocked` attack category, and the `reason` names the rule that matched. Whether AI Guard blocks the request depends on the enforcement mode. See the [Enforcement mode](#enforcement-mode) section.
+AI Guard checks custom rules against the last message in each evaluation call, including user prompts, assistant responses, tool call arguments, and tool call results. When a message matches a rule, AI Guard skips evaluation and returns `DENY` with the `regexp-blocked` attack category. The `reason` names the rule that matched. Messages that match a custom rule aren't billed. Whether AI Guard blocks the request depends on the enforcement mode. See the [Enforcement mode](#enforcement-mode) section.
 
 There are two kinds of custom rules:
 
@@ -240,3 +247,4 @@ The default policy has no {{< ui >}}Set up alerting{{< /ui >}} button. For other
 [6]: /security/ai_guard/sensitive_data_redaction/
 [7]: /security/sensitive_data_scanner/scanning_rules/custom_rules/
 [8]: /security/ai_guard/signals/#set-up-datadog-monitors
+[10]: /security/ai_guard/#usage-limits
