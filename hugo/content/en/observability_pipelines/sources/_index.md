@@ -44,7 +44,6 @@ These are the available sources:
 - [Lambda Extension][13]
 - [Lambda Forwarder][14]
 - [Logstash][15]
-- [Microsoft SQL Server][26]
 - [MySQL][16]
 - [Okta][17]
 - [OpenTelemetry][18]
@@ -52,6 +51,7 @@ These are the available sources:
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy or Universal Forwarders (TCP)][21]
 - [Sumo Logic Hosted Collector][22]
+- [SQL Server][26]
 - [Syslog][23]
 - [WebSocket][24]
 
