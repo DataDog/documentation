@@ -90,7 +90,7 @@ logger.info('Hello world!');
 
 ### Cloud Run service label
 
-{{% gcr-service-label %}}
+{{% gcr-service-label heading="false" %}}
 
 ### Send custom metrics
 
