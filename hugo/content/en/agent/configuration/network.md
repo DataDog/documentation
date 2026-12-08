@@ -293,7 +293,7 @@ On affected networks, the Agent cannot connect to Datadog and logs TLS handshake
 
 ### Check whether your network is affected
 
-Before you upgrade to Agent 7.88.0 or later, run the connectivity check twice from where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent.
+Before you upgrade to Agent 7.88.0 or later, run the connectivity check twice on the host or in the container where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent.
 
 {{< tabs >}}
 {{% tab "Linux" %}}
@@ -343,10 +343,12 @@ Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agen
 {{% /tab %}}
 {{< /tabs >}}
 
-Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` (on Windows, `An existing connection was forcibly closed by the remote host`) or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes. Read the output: the command's exit code does not reflect the result.
+Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` (on Windows, `An existing connection was forcibly closed by the remote host`) or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes.
+
+**Note**: The command's exit code does not indicate whether the check passed. Check the command output.
 
 <div class="alert alert-info">
-A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. Because the larger ClientHello fills a full-size TCP segment, a path with a smaller MTU can drop it.
+A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. The larger ClientHello fills a full-size TCP segment, so a path with a smaller MTU can drop it.
 </div>
 
 ### Update your firewall rules
