@@ -72,7 +72,7 @@ See the [Environment Variables](#environment-variables) for more information on 
 Ensure the container port for the main container is the same as the one exposed in your Dockerfile/service.
 {{- if $ssi }}
 
-**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][1004] for supported runtimes. This can add cold-start latency on scale-to-zero services and may increase the tracer's memory use. To avoid this, or to manage the SDK yourself, remove `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK manually in the [Set up APM tracing](#set-up-apm-tracing) section.
+**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][1004] for supported runtimes. This can add cold-start latency on scale-to-zero services and increase service memory overhead. To avoid this, or to manage the SDK yourself, omit (or remove) `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 {{- end }}
 
 If you haven't already, initialize your Terraform project:
