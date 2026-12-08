@@ -297020,7 +297020,7 @@ paths:
       x-menu-order: 13
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     post:
-      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.
+      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.
       operationId: CreateAWSCloudAuthIntakeMapping
       requestBody:
         content:
@@ -297756,8 +297756,8 @@ paths:
     post:
       description: |-
         Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC
-        provider submit telemetry when their claims match the mapping. Both Custom OIDC authentication
-        and managed API key rotation must be enabled for the organization.
+        provider submit telemetry when their claims match the mapping. Custom OIDC authentication
+        must be enabled for the organization.
       operationId: CreateOIDCCloudAuthIntakeMapping
       requestBody:
         content:
