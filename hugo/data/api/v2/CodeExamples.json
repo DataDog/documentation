@@ -455,6 +455,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Create a case returns \"CREATED\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_260248341",
+      "description": "Create a case with insights returns \"CREATED\" response"
     }
   ],
   "UnarchiveCase": [
@@ -2505,6 +2510,20 @@
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [

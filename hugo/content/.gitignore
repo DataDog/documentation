@@ -141,3 +141,4 @@
 /*/opentelemetry/instrument/code_based_instrumentation/logs.md
 /*/opentelemetry/instrument/code_based_instrumentation/metrics.md
 /*/opentelemetry/instrument/code_based_instrumentation/traces.md
+/*/cicd/features/test_parallelization/setup.md

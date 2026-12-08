@@ -1,6 +1,7 @@
 ---
 title: Managed Archive
 description: Store all ingested RUM sessions and recover specific sessions for full investigation when needed.
+site_support_id: rum_managed_archive
 further_reading:
 - link: '/real_user_monitoring/explorer/'
   tag: Documentation

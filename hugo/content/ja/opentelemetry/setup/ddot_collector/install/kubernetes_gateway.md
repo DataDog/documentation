@@ -4,78 +4,78 @@ code_lang_weight: 2
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: ドキュメント
-  text: Datadog Agent でカスタム OpenTelemetry コンポーネントを使用する
+  text: Agent の Collector にコンポーネントを追加
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: ブログ
-  text: DDOT ゲートウェイを使用して、OpenTelemetry パイプラインを一元管理します
+  text: DDOT ゲートウェイを使用して OpenTelemetry パイプラインを一元管理および統制
 - link: https://www.datadoghq.com/blog/otel-gateway-topology-view/
   tag: ブログ
-  text: Datadog Fleet Automation で OTel ゲートウェイのトラブルシューティングを行う
+  text: Datadog Fleet Automation を使用した OTel ゲートウェイのトラブルシューティング
 - link: https://opentelemetry.io/docs/collector/deployment/gateway/
   tag: OpenTelemetry
-  text: 'Collector デプロイメント: ゲートウェイ'
+  text: 'Collector のデプロイメント: ゲートウェイ'
 - link: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter
   tag: OpenTelemetry
-  text: ロードバランシングエクスポーター
+  text: 負荷分散エクスポーター
 - link: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   tag: OpenTelemetry
   text: テールサンプリングプロセッサー
-title: Kubernetes にゲートウェイとして DDOT Collector をインストールする
+title: Kubernetes 上で Agent の Collector をゲートウェイとしてセットアップ
 type: multi-code-lang
 ---
 <div class="alert alert-info">
-このガイドでは、DDOT Collector を DaemonSet としてデプロイする方法を理解していることを前提としています。詳細については、<a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">DDOT Collector を Kubernetes に DaemonSet としてインストールする</a>を参照してください。
+このガイドは、Datadog Agent と並行して別プロセスとして実行される OpenTelemetry Collector である Agent の Collector を、DaemonSet としてデプロイする方法を理解していることを前提としています。詳細については、<a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Kubernetes DaemonSet として Agent の Collector をセットアップする</a>を参照してください。
 </div>
 
 ## 概要 {#overview}
 
-OpenTelemetry Collector は、複数の方法でデプロイできます。*daemonset* パターンは、コア Datadog Agent とともに Collector インスタンスをすべての Kubernetes ノードで実行する、一般的なデプロイパターンです。
+OpenTelemetry Collector は、複数の方法でデプロイできます。*daemonset* パターンは、Collector インスタンスがすべての Kubernetes ノード上でコア Datadog Agent と並行して実行される一般的なデプロイメントです。
 
-{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="OpenTelemetry Collector の daemonset パターンのアーキテクチャ図。Kubernetes クラスターには 3 つのノードがあります。各ノードで、OpenTelemetry で計測されたアプリケーションが OTLP データをローカルの Agent DaemonSet に送信します。Agent DaemonSet は、このデータを Datadog バックエンドに直接転送します。" style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="OpenTelemetry Collector daemonset パターンのアーキテクチャ図。Kubernetes クラスターには 3 つのノードが含まれています。各ノードで、OpenTelemetry でインスツルメントされたアプリケーションが、ローカルの Agent DaemonSet に OTLP データを送信します。次に、Agent DaemonSet はこのデータを Datadog バックエンドに直接転送します。" style="width:100%;" >}}
 
-[gateway][6] パターンは、一元化されたスタンドアロンの Collector サービスを使用する追加のデプロイオプションを提供します。このゲートウェイ層は、データを Datadog などの 1 つ以上のバックエンドにエクスポートする前に、テールベースのサンプリング、集計、フィルタリング、ルーティングなどの処理を実行できます。これは、可観測性ポリシーを管理および適用するための中央ポイントとして機能します。
+[ゲートウェイ][6] パターンは、一元化されたスタンドアロンの Collector サービスを使用する追加のデプロイメントオプションを提供します。このゲートウェイレイヤーは、データを Datadog などの 1 つ以上のバックエンドにエクスポートする前に、テールベースのサンプリング、集計、フィルタリング、ルーティングなどを実行できます。これは、オブザーバビリティポリシーを管理および適用するための中心点として機能します。
 
-{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="OpenTelemetry Collector ゲートウェイパターンのアーキテクチャ図。アプリケーションは、各ノードで実行されているローカルの DDOT DaemonSets に OTLP データを送信します。DaemonSets はこのデータを中央のロードバランサーに転送し、ロードバランサーがそれを DDOT ゲートウェイ Pod の別のデプロイメントに分散します。これらのゲートウェイ Pod は、テレメトリデータを Datadog に送信します。" style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="OpenTelemetry Collector ゲートウェイパターンのアーキテクチャ図。アプリケーションは、各ノードで実行されているローカルの Datadog Agent DaemonSet に OTLP データを送信します。DaemonSet はこのデータを中央のロードバランサーに転送し、ロードバランサーがそれをゲートウェイポッドの個別のデプロイメントに分散します。これらのゲートウェイポッドは、テレメトリデータを Datadog に送信します。" style="width:100%;" >}}
 
-ゲートウェイを有効にする場合、
-1.  Kubernetes Deployment (`<RELEASE_NAME>-datadog-otel-agent-gateway-deployment`) が、スタンドアロンの **ゲートウェイ Collector Pod** を管理します。
-2.  Kubernetes Service (`<RELEASE_NAME>-datadog-otel-agent-gateway`) がゲートウェイ Pod を公開し、負荷分散を提供します。
-3.  既存の **DaemonSet Collector Pod** は、テレメトリデータを Datadog に直接送信するのではなく、ゲートウェイサービスに送信するようにデフォルトで構成されています。
+ゲートウェイを有効にする場合: 
+1.  Kubernetes Deployment (`<RELEASE_NAME>-datadog-otel-agent-gateway-deployment`) が、スタンドアロンの **ゲートウェイ Collector ポッド**を管理します。
+2.  Kubernetes Service (`<RELEASE_NAME>-datadog-otel-agent-gateway`) がゲートウェイポッドを公開し、負荷分散を提供します。
+3.  既存の **DaemonSet Collector ポッド**は、デフォルトで、テレメトリデータを Datadog に直接送信するのではなく、ゲートウェイサービスに送信するように構成されています。
 
 ゲートウェイデプロイメントでは、テレメトリがゲートウェイに到達する前にホスト情報を付加します。推奨されるホスト名の構成については、[ホスト名とタグ付け][12]を参照してください。
 
-## 要件 {#requirements}
+## 要件{#requirements}
 
-始める前に、以下があることを確認します。
+開始する前に、以下のものがあることを確認してください。
 
-* **Datadog アカウント**。
+* **Datadog アカウント**: 
     * [Datadog アカウント][1]。
-    * Datadog [API キー][2]。
-* **ソフトウェア**:
-    * Kubernetes クラスター (v1.29+)。EKS Fargate および GKE Autopilot はサポートされていません。
-    * [Helm][3] (v3+)。
+    * お使いの Datadog [API キー][2]。
+* **ソフトウェア**: 
+    * Kubernetes クラスター (v1.29 以降)。EKS Fargate および GKE Autopilot はサポートされていません。
+    * [Helm][3] (v3 以降)。
     * Datadog Helm チャートバージョン 3.160.1 以降、または Datadog Operator バージョン 1.23.0 以降。
-    * [kubectl][4]。
-* **ネットワーク**:
+    * [kubectl][4].
+* **ネットワーク**: 
   {{% otel-network-requirements %}}
 
 ## インストールと構成 {#installation-and-configuration}
 
-このガイドでは、Datadog Operator または Helm チャートを使用して DDOT Collector ゲートウェイを構成する方法を説明します。
+このガイドでは、Datadog Operator または Helm チャートを使用して、Agent の Collector をゲートウェイとして構成する方法を説明します。
 
-<div class="alert alert-info">このインストールは、Datadog SDK + DDOT および OpenTelemetry SDK + DDOT 構成の両方に必要です。Datadog SDK は OpenTelemetry API を実装していますが、OTLP メトリクスとログを処理して転送するために DDOT Collector が必要です。</div>
+<div class="alert alert-info">このインストールは、Datadog SDK + Agent の Collector 構成と、アップストリームの OpenTelemetry SDK + Agent の Collector 構成の両方に必要です。このルートでは、Agent の Collector が OTLP メトリクスとログを受信して転送します。</div>
 
-以下のインストール方法のいずれかを使用します。
+次のいずれかのインストール方法を選択します。
 
-- **Datadog Operator**: Datadog の設定を自動的に調整して維持する Kubernetes ネイティブのアプローチです。カスタムリソースステータスでデプロイ状況、健全性、エラーを報告し、高度な構成オプションで構成ミスのリスクを抑えます。
-- **Helm チャート**: Datadog Agent をデプロイするための簡単な方法です。バージョン管理、ロールバック、テンプレート機能を提供し、デプロイメントの一貫性を保ち、再現を容易にします。
+- **Datadog Operator**: Datadog のセットアップを自動的に調整および維持する、Kubernetes ネイティブなアプローチです。デプロイのステータス、正常性、エラーをカスタムリソースのステータスで報告し、より上位レベルの構成オプションによって設定ミスのリスクを軽減します。
+- **Helm チャート**: Datadog Agent をデプロイするための簡単な方法です。バージョン管理、ロールバック、テンプレート機能を提供し、デプロイの一貫性を保ち、複製を容易にします。
 
-### Datadog Operator または Helm をインストールする {#install-the-datadog-operator-or-helm}
+### Datadog Operator または Helm のインストール {#install-the-datadog-operator-or-helm}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-Datadog Operator をまだインストールしていない場合は、Datadog Operator Helm チャートを使用してクラスターにインストールできます。
+Datadog Operator をまだインストールしていない場合は、Datadog Operator Helm チャートを使用してクラスターにインストールできます: 
 
 ```shell
 helm repo add datadog https://helm.datadoghq.com
@@ -83,35 +83,35 @@ helm repo update
 helm install datadog-operator datadog/datadog-operator
 ```
 
-詳細については、[Datadog Operator のドキュメント][1]を参照してください。
+詳細については、[Datadog Operator ドキュメント][1]を参照してください。
 
 [1]: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Datadog Helm リポジトリをまだ追加していない場合は、今すぐ追加してください。
+Datadog Helm リポジトリをまだ追加していない場合は、追加します: 
 
 ```shell
 helm repo add datadog https://helm.datadoghq.com
 helm repo update
 ```
 
-Helm の構成オプションの詳細については、[Datadog Helm チャート README][1] を参照してください。
+Helm の構成オプションの詳細については、[Datadog Helm チャートの README][1]を参照してください。
 
 [1]: http://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### DaemonSet を使用してゲートウェイをデプロイする {#deploying-the-gateway-with-a-daemonset}
+### DaemonSet を使用したゲートウェイのデプロイ {#deploying-the-gateway-with-a-daemonset}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-開始するには、`DatadogAgent` リソースでゲートウェイと DaemonSet Collector の両方を有効にします。これが最も一般的なセットアップです。
+開始するには、`DatadogAgent`リソースでゲートウェイと DaemonSet Collector の両方を有効にします。これが最も一般的なセットアップです。
 
-`datadog-agent.yaml` という名前のファイルを作成します。
+`datadog-agent.yaml`という名前のファイルを作成します。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -126,7 +126,7 @@ spec:
         keyName: api-key
 
   features:
-    # Enable the Collector in the Agent DaemonSet
+    # Enable the Agent's Collector in the Agent DaemonSet
     otelCollector:
       enabled: true
 
@@ -143,7 +143,7 @@ spec:
         gateway: "true"
 ```
 
-構成を適用します。
+設定を適用します。
 
 ```shell
 kubectl apply -f datadog-agent.yaml
@@ -152,7 +152,7 @@ kubectl apply -f datadog-agent.yaml
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-開始するには、`values.yaml` ファイルでゲートウェイと DaemonSet Collector の両方を有効にします。これが最も一般的なセットアップです。
+開始するには、`values.yaml`ファイルでゲートウェイとDaemonSet Collectorの両方を有効にします。これが最も一般的なセットアップです。
 
 ```yaml
 # values.yaml
@@ -160,7 +160,7 @@ targetSystem: "linux"
 datadog:
   apiKey: <DATADOG_API_KEY>
   appKey: <DATADOG_APP_KEY>
-  # Enable the Collector in the Agent Daemonset
+  # Enable the Agent's Collector Daemonset
   otelCollector:
     enabled: true
 
@@ -176,7 +176,7 @@ otelAgentGateway:
 {{% /tab %}}
 {{< /tabs >}}
 
-この場合、daemonset Collector は、OTLP データをゲートウェイの Kubernetes サービスに送信するデフォルト設定を使用します。
+この場合、daemonset Collector は、OTLP データをゲートウェイの Kubernetes サービスに送信するデフォルト設定を使用します: 
 
 ```yaml
 receivers:
@@ -221,7 +221,7 @@ service:
       exporters: [otlphttp]
 ```
 
-ゲートウェイ Collector は、サービスのポートでリッスンし、データを Datadog に送信するデフォルト設定を使用します。
+ゲートウェイ Collector は、サービスポートでリッスンし、データを Datadog に送信するデフォルト設定を使用します: 
 
 ```yaml
 receivers:
@@ -232,21 +232,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
@@ -260,15 +262,15 @@ service:
 ```
 
 <div class="alert alert-tip">
-<strong>Helm ユーザー向け:</strong> <code>otelAgentGateway.affinity</code> または <code>otelAgentGateway.nodeSelector</code> を構成して Pod の配置を制御し、 <code>otelAgentGateway.replicas</code> を調整してゲートウェイをスケールします。<br>
-<strong>Operator ユーザー向け:</strong> これらの設定には <code>override.otelAgentGateway.affinity</code>、<code>override.otelAgentGateway.nodeSelector</code>、および <code>override.otelAgentGateway.replicas</code> を使用します。</div>
+<strong>Helm ユーザーの場合:</strong>設定するのは <code>otelAgentGateway.affinity</code> または <code>otelAgentGateway.nodeSelector</code> を設定してポッドの配置を制御し、 <code>otelAgentGateway.replicas</code> を調整してゲートウェイをスケーリングします。<br>
+<strong>Operator ユーザーの場合:</strong>使用するのは <code>override.otelAgentGateway.affinity</code>,<code>override.otelAgentGateway.nodeSelector</code>、および <code>override.otelAgentGateway.replicas</code> を使用します。</div>
 
-### スタンドアロンゲートウェイをデプロイする{#deploying-a-standalone-gateway}
+### スタンドアロンゲートウェイのデプロイ {#deploying-a-standalone-gateway}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-既存の DaemonSet デプロイメントがある場合は、他のコンポーネントを無効にすることで、ゲートウェイを個別にデプロイできます。
+既存の DaemonSet デプロイメントがある場合は、他のコンポーネントを無効にすることで、ゲートウェイを個別にデプロイできます: 
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -302,7 +304,7 @@ spec:
       disabled: true
 ```
 
-ゲートウェイをデプロイした後、既存の DaemonSet Collector の構成を更新して、新しいゲートウェイサービスのエンドポイント (例: `http://datadog-gateway-otel-agent-gateway:4318`) にデータを送信するようにする必要があります。
+ゲートウェイをデプロイした後、既存の DaemonSet Collector の設定を更新して、新しいゲートウェイサービスエンドポイント (例: `http://datadog-gateway-otel-agent-gateway:4318`) にデータを送信するようにする必要があります。
 
 {{% /tab %}}
 {{% tab "Helm" %}}
@@ -327,17 +329,17 @@ otelAgentGateway:
     gateway: "true"
 ```
 
-ゲートウェイをデプロイした後、既存の DaemonSet Collector の構成を更新して、新しいゲートウェイサービスのエンドポイント (例: `http://gw-only-otel-agent-gateway:4318`) にデータを送信するようにする必要があります。
+ゲートウェイをデプロイした後、既存の DaemonSet Collector の構成を更新して、新しいゲートウェイサービスエンドポイント (例: `http://gw-only-otel-agent-gateway:4318`) にデータを送信するようにする必要があります。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Collector 構成のカスタマイズ{#customizing-collector-configurations}
+### Collector 構成のカスタマイズ {#customizing-collector-configurations}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-ConfigMap を使用して、ゲートウェイ Collector の構成をカスタマイズできます。カスタム構成を含む ConfigMap を作成します。
+ConfigMap を使用して、ゲートウェイ Collector の構成をカスタマイズできます。カスタム構成で ConfigMap を作成します: 
 
 ```yaml
 apiVersion: v1
@@ -373,7 +375,7 @@ data:
           exporters: [datadog]
 ```
 
-次に、それを `DatadogAgent` リソースで参照します。
+次に、`DatadogAgent`リソースでそれを参照します: 
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -400,14 +402,14 @@ spec:
       replicas: 3
 ```
 
-複数項目の ConfigMap またはインライン構成については、[DatadogAgent の例][1]を参照してください。
+複数の項目を含む ConfigMap またはインライン構成については、[DatadogAgent の例][1]を参照してください。
 
 [1]: https://github.com/DataDog/datadog-operator/tree/main/examples/datadogagent
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-`datadog.otelCollector.config` および `otelAgentGateway.config` の値を使用して、DaemonSet Collector とゲートウェイ Collector の両方のデフォルト構成をそれぞれ上書きできます。
+`datadog.otelCollector.config`と `otelAgentGateway.config` の値を使用して、DaemonSet Collector とゲートウェイ Collector のデフォルト構成をそれぞれ上書きできます。
 
 ```yaml
 # values.yaml
@@ -480,20 +482,20 @@ otelAgentGateway:
 {{% otel-infraattributes-prereq %}}
 
 <div class="alert alert-info">
- <code>fullnameOverride</code>を設定すると、ゲートウェイの Kubernetes サービス名は <code><fullnameOverride>-otel-agent-gateway</code>になります。 <code>otelAgentGateway.ports</code> で定義されたポートが、このサービスで公開されます。これらのポートが、ゲートウェイの OTLP レシーバー構成および DaemonSet の OTLP エクスポーター構成と一致していることを確認してください。
+を設定すると、 <code>fullnameOverride</code>、ゲートウェイの Kubernetes サービス名は <code><fullnameOverride>-otel-agent-gateway</code>になります。次に定義されたポートは、 <code>otelAgentGateway.ports</code> このサービスで公開されます。これらのポートが、ゲートウェイの OTLP レシーバー構成および DaemonSet の OTLP エクスポーター構成と一致していることを確認します。
 </div>
 
 {{% /tab %}}
 {{< /tabs >}}
 
-例の構成では、簡略化のために安全でない TLS を使用しています。TLS を有効にする場合は、[OTel configtls の手順][7]に従ってください。
+構成例では、簡略化のために安全でない TLS を使用しています。TLS を有効にする場合は、[OTel configtls の手順][7]に従います。
 
-### 高度な構成オプション {#advanced-configuration-options}
+### 高度な構成オプション{#advanced-configuration-options}
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-Datadog Operator は、`override.otelAgentGateway` の下に OTel Agent Gateway 用の追加の構成オプションを提供します (`features.otelAgentGateway` **ではなく** `featureGates` を除く):
+Datadog Operator では、`override.otelAgentGateway` の下に OTel Agent Gateway の追加の構成オプションが用意されています (**NOT** `features.otelAgentGateway` の下ではなく、`featureGates` は例外です): 
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -561,7 +563,7 @@ spec:
       # Custom image (optional)
       image:
         name: ddot-collector
-        tag: "{{< version key="ddot_gateway_version" >}}"
+        tag: "{{< version key="agent_version" >}}"
         pullPolicy: IfNotPresent
 
       # Pod-level security context
@@ -588,34 +590,34 @@ spec:
         prometheus.io/scrape: "true"
 ```
 
-利用可能なすべてのオプションの完全なリファレンスについては、[DatadogAgent v2alpha1 構成ドキュメント][1]を参照してください。
+利用可能なすべてのオプションの完全なリファレンスについては、[DatadogAgent v2alpha1 構成ドキュメント][1]を参照します。
 
 [1]: https://github.com/DataDog/datadog-operator/blob/main/docs/configuration.v2alpha1.md
 
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-Helm ベースのデプロイメントの場合、これらの高度な構成オプションの多くは、`values.yaml` ファイルの `otelAgentGateway` セクションで直接設定できます。詳細なリファレンスについては、[Datadog Helm chart README][1] を参照してください。
+Helm ベースのデプロイメントでは、これらの高度な構成オプションの多くを `values.yaml` ファイルの `otelAgentGateway` セクションで直接設定できます。完全なリファレンスについては、[Datadog Helm チャートの README][1]を参照します。
 
 [1]: http://github.com/DataDog/helm-charts/blob/main/charts/datadog/README.md
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## 高度なユースケース {#advanced-use-cases}
+## 高度なユースケース{#advanced-use-cases}
 
-### ロードバランシングエクスポーターを使用したテールサンプリング {#tail-sampling-with-the-load-balancing-exporter}
+### ロードバランシングエクスポーターを使用したテールサンプリング{#tail-sampling-with-the-load-balancing-exporter}
 
-ゲートウェイの主なユースケースは、テールベースのサンプリングです。特定のトレースのすべてのスパンが同じゲートウェイ Pod によって処理されるようにするには、DaemonSet Collector で **ロードバランシングエクスポーター**を使用します。このエクスポーターは、`traceID` などのキーに基づいて一貫してスパンをルーティングします。
+ゲートウェイの主なユースケースは、テールベースのサンプリングです。特定のトレースのすべてのスパンが同じゲートウェイポッドで処理されるように、DaemonSet コレクターで **ロードバランシングエクスポーター**を使用します。このエクスポーターは、`traceID`などのキーに基づいてスパンを一貫してルーティングします。
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-DaemonSet Collector は `loadbalancing` エクスポーターで構成されており、Kubernetes サービスリゾルバーを使用してゲートウェイ Pod を検出し、データをルーティングします。ゲートウェイ Collector は `tail_sampling` プロセッサーを使用して、Datadog にエクスポートする前に定義されたポリシーに基づいてトレースをサンプリングします。
+DaemonSet コレクターは `loadbalancing` エクスポーターで構成されており、このエクスポーターは Kubernetes サービスリゾルバーを使用してゲートウェイポッドを検出し、そこにデータをルーティングします。ゲートウェイコレクターは `tail_sampling` プロセッサを使用し、定義済みのポリシーに基づいてトレースをサンプリングしてから Datadog にエクスポートします。
 
-**注**: ロードバランシングエクスポーターの k8s リゾルバーには、RBAC 権限が必要です。
+**注**: loadbalancing エクスポーターの k8s リゾルバーには、RBAC (ロールベースのアクセス制御) 権限が必要です。
 
-ロードバランシングエクスポーターを使用した DaemonSet Collector の構成を作成します。
+ロードバランシングエクスポーターを使用する DaemonSet コレクター構成用の ConfigMap を作成します。
 
 ```yaml
 apiVersion: v1
@@ -648,7 +650,7 @@ data:
           exporters: [loadbalancing]
 ```
 
-テールサンプリングを使用したゲートウェイ Collector の構成を作成します。
+テールサンプリングを使用するゲートウェイコレクター構成用の ConfigMap を作成します。
 
 ```yaml
 apiVersion: v1
@@ -695,7 +697,7 @@ data:
           exporters: [datadog]
 ```
 
-DatadogAgent の構成を適用します。
+DatadogAgent 構成を適用します。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -732,7 +734,7 @@ spec:
       replicas: 3
 ```
 
-エンドポイントにアクセスするための DaemonSet 用 ClusterRole を作成します。
+DaemonSet がエンドポイントにアクセスするための ClusterRole を作成します。
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -762,7 +764,7 @@ subjects:
 ```
 
 <div class="alert alert-warning">
-サンプリング前にトレースの 100% で APM Stats が計算されるようにするため、 <code>datadog/connector</code> は <code>tail_sampling</code> プロセッサーを含まない別のパイプラインで実行されます。コネクターは、DaemonSet レイヤーまたはゲートウェイレイヤーのいずれかで実行できます。
+サンプリング前に APM (アプリケーションパフォーマンスモニタリング) Stats がトレースの 100% に対して計算されるように、 <code>datadog/connector</code> は、別のパイプラインで <code>tail_sampling</code> プロセッサなしで実行されます。コネクタは、DaemonSet レイヤーまたはゲートウェイレイヤーのいずれかで実行できます。
 </div>
 
 {{% /tab %}}
@@ -770,8 +772,8 @@ subjects:
 
 以下の構成では、
 
-1.  daemonset Collector (`datadog.otelCollector`)は `loadbalancing` エクスポーターで構成されており、Kubernetes サービスリゾルバーを使用してゲートウェイ Pod を検出し、データをルーティングします。
-2.  ゲートウェイ Collector (`otelAgentGateway`) は `tail_sampling` プロセッサーを使用して、Datadog にエクスポートする前に定義されたポリシーに基づいてトレースをサンプリングします。
+1.  DaemonSet コレクター (`datadog.otelCollector`) は `loadbalancing` エクスポーターで構成されており、このエクスポーターは Kubernetes サービスリゾルバーを使用してゲートウェイポッドを検出し、そこにデータをルーティングします。
+2.  ゲートウェイコレクター (`otelAgentGateway`) は `tail_sampling` プロセッサを使用し、定義済みのポリシーに基づいてトレースをサンプリングしてから Datadog にエクスポートします。
 
 ```yaml
 # values.yaml
@@ -853,24 +855,24 @@ otelAgentGateway:
 ```
 
 <div class="alert alert-warning">
-サンプリング前にトレースの 100% で APM Stats が計算されるようにするため、 <code>datadog/connector</code> は <code>tail_sampling</code> プロセッサーを含まない別のパイプラインで実行されます。コネクターは、DaemonSet レイヤーまたはゲートウェイレイヤーのいずれかで実行できます。
+サンプリング前に APM (アプリケーションパフォーマンスモニタリング) Stats がトレースの 100% に対して計算されるように、 <code>datadog/connector</code> は、別のパイプラインで <code>tail_sampling</code> プロセッサなしで実行されます。コネクタは、DaemonSet レイヤーまたはゲートウェイレイヤーのいずれかで実行できます。
 </div>
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### カスタム Collector イメージの使用{#using-a-custom-collector-image}
+### カスタムコレクターイメージの使用 {#using-a-custom-collector-image}
 
-ゲートウェイにカスタムビルドの Collector イメージを使用するには、イメージリポジトリとタグを指定します。カスタムイメージのビルド方法については、[カスタム OpenTelemetry コンポーネントの使用][5]を参照してください。
+ゲートウェイにカスタムビルドのコレクターイメージを使用するには、イメージリポジトリとタグを指定します。カスタムイメージの構築手順については、[Agent の Collector にコンポーネントを追加する][5]を参照します。
 
 <div class="alert alert-info">
-<strong>注:</strong> Datadog Operator は、以下のイメージ名の形式をサポートしています。
+<strong>注:</strong> Datadog Operator は以下のイメージ名の形式をサポートしています。
 <ul>
-  <li><code>name</code> - イメージ名 (例:<code>ddot-collector</code>)</li>
-  <li><code>name:tag</code> - タグ付きイメージ名 (例:<code>ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
-  <li><code>registry/name:tag</code> - 完全なイメージ参照 (例:<code>gcr.io/datadoghq/ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
+  <li><code>name</code> - イメージ名 (例: <code>ddot-collector</code>)</li>
+  <li><code>name:tag</code> - タグ付きイメージ名 (例: <code>ddot-collector:{{% version key="agent_version" %}}</code>)</li>
+  <li><code>registry/name:tag</code> - 完全なイメージ参照 (例: <code>gcr.io/datadoghq/ddot-collector:{{% version key="agent_version" %}}</code>)</li>
 </ul>
- <code>registry/name</code> 形式 (name フィールドにタグを含めない形式) は、別の <code>tag</code> フィールドを使用する場合は<strong>サポートされません</strong>。 <code>name</code> フィールドにタグ付きの完全なイメージ参照を含めるか、イメージ名と別の <code>tag</code> フィールドを使用してください。
+この <code>registry/name</code> 形式 (名前フィールドにタグを含まない形式) は、別のフィールドを使用する場合、<strong>サポートされません</strong>。 <code>tag</code> フィールド。フィールドにタグ付きの完全なイメージ参照を指定するか、別の <code>name</code> フィールドを使用してイメージ名を指定します。 <code>tag</code> フィールド。
 </div>
 
 {{< tabs >}}
@@ -923,16 +925,16 @@ otelAgentGateway:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Horizontal Pod Autoscaler (HPA) によるオートスケーリングを有効にする {#enable-autoscaling-with-horizontal-pod-autoscaler-hpa}
+### Horizontal Pod Autoscaler (HPA) によるオートスケーリングの有効化 {#enable-autoscaling-with-horizontal-pod-autoscaler-hpa}
 
-DDOT Collector ゲートウェイは、Kubernetes の Horizontal Pod Autoscaler (HPA) 機能によるオートスケーリングをサポートしています。
+Agent の Collector ゲートウェイは、Kubernetes Horizontal Pod Autoscaler (HPA) 機能によるオートスケーリングをサポートしています。
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
 **注**: Datadog Operator は、HPA リソースを直接管理しません。HPA リソースを個別に作成し、OTel Agent Gateway デプロイメントをターゲットにするように構成する必要があります。
 
-HPA リソースを作成してください。
+HPA リソースを作成します: 
 
 ```yaml
 apiVersion: autoscaling/v2
@@ -961,7 +963,7 @@ spec:
       stabilizationWindowSeconds: 60
 ```
 
-リソースリクエスト/制限 (HPA に必要) を指定して DatadogAgent 構成を適用してください。
+リソース要求と制限 (HPA に必要) を指定して DatadogAgent 構成を適用します: 
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -996,7 +998,7 @@ spec:
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-HPA を有効にするには、`otelAgentGateway.autoscaling`を構成してください。
+HPA を有効にするには、`otelAgentGateway.autoscaling` を構成します: 
 
 ```yaml
 # values.yaml
@@ -1034,18 +1036,18 @@ otelAgentGateway:
 {{% /tab %}}
 {{< /tabs >}}
 
-オートスケーリングの入力として、リソースメトリクス (CPU またはメモリ)、カスタムメトリクス (Kubernetes Pod または Object)、または外部メトリクスを使用できます。リソースメトリクスを使用する場合は、[Kubernetes metrics server][9] がクラスター内で実行されていることを確認してください。カスタムメトリクスまたは外部メトリクスについては、[Datadog Cluster Agent メトリクスプロバイダー][10]の構成を検討してください。
+オートスケーリングの入力には、リソースメトリクス (CPU またはメモリ)、カスタムメトリクス (Kubernetes Pod または Object)、外部メトリクスを使用できます。リソースメトリクスを使用する場合は、クラスター内で [Kubernetes metrics server][9] が実行されていることを確認します。カスタムメトリクスまたは外部メトリクスを使用する場合は、[Datadog Cluster Agent metrics provider][10] の構成を検討します。
 
-### マルチレイヤーゲートウェイをデプロイする {#deploying-a-multi-layer-gateway}
+### マルチレイヤーゲートウェイのデプロイ {#deploying-a-multi-layer-gateway}
 
 高度なシナリオでは、複数のゲートウェイレイヤーをデプロイして処理チェーンを作成できます。
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
 
-各レイヤーを個別の `DatadogAgent` リソースとして、最終レイヤーから逆順にデプロイします。
+各レイヤーを個別の `DatadogAgent` リソースとして、最終レイヤーから順に逆方向にデプロイします。
 
-1.  **レイヤー 1 (最終レイヤー) をデプロイ:** このレイヤーはレイヤー 2 から受信し、Datadog にエクスポートします。
+1.  **レイヤー 1 (最終レイヤー) のデプロイ:** このレイヤーはレイヤー 2 からデータを受信し、Datadog にエクスポートします。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1105,7 +1107,7 @@ data:
           exporters: [datadog]
 ```
 
-2.  **レイヤー 2 (中間レイヤー) をデプロイ:** このレイヤーは DaemonSet から受信し、レイヤー 1 にエクスポートします。
+2.  **レイヤー 2 (中間レイヤー) のデプロイ:** このレイヤーは DaemonSet からデータを受信し、レイヤー 1 にエクスポートします。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1166,7 +1168,7 @@ data:
           exporters: [otlp]
 ```
 
-3.  **DaemonSet をデプロイ:** DaemonSet がレイヤー 2 にエクスポートするように構成します。
+3.  **DaemonSet のデプロイ:** DaemonSet がレイヤー 2 にエクスポートするように構成します。
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -1219,9 +1221,9 @@ data:
 {{% /tab %}}
 {{% tab "Helm" %}}
 
-各レイヤーを個別の Helm リリースとして、最終レイヤーから逆順にデプロイします。
+各レイヤーを個別の Helm リリースとして、最終レイヤーから順に逆方向にデプロイします。
 
-1.  **レイヤー 1 (最終レイヤー) をデプロイ:** このレイヤーはレイヤー 2 から受信し、Datadog にエクスポートします。
+1.  **レイヤー 1 (最終レイヤー) のデプロイ:** このレイヤーはレイヤー 2 からデータを受信し、Datadog にエクスポートします。
 
     ```yaml
     # layer-1-values.yaml
@@ -1263,7 +1265,7 @@ data:
               exporters: [datadog]
     ```
 
-2.  **レイヤー 2 (中間レイヤー) をデプロイ:** このレイヤーは DaemonSet から受信し、レイヤー 1 にエクスポートします。
+2.  **レイヤー 2 (中間レイヤー) のデプロイ:** このレイヤーは DaemonSet からデータを受信し、レイヤー 1 にエクスポートします。
 
     ```yaml
     # layer-2-values.yaml
@@ -1306,7 +1308,7 @@ data:
               exporters: [otlp]
     ```
 
-3.  **DaemonSet をデプロイ:** DaemonSet がレイヤー 2 にエクスポートするように構成します。
+3.  **DaemonSet のデプロイ:** DaemonSet がレイヤー 2 にエクスポートするように構成します。
 
     ```yaml
     # daemonset-values.yaml
@@ -1343,25 +1345,25 @@ data:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Fleet Automation でゲートウェイ Pod を表示する {#view-gateway-pods-on-fleet-automation}
+## Fleet Automation でゲートウェイポッドを表示 {#view-gateway-pods-on-fleet-automation}
 
-DDOT Collector ゲートウェイには、デフォルトで [Datadog 拡張機能][11]が含まれています。この拡張機能は、Collector のビルド情報と構成を Datadog にエクスポートするため、Infrastructure Monitoring および Fleet Automation からテレメトリパイプラインを監視できます。
+Agent の Collector ゲートウェイには、デフォルトで [Datadog 拡張機能][11]が含まれています。この拡張機能は、Collector のビルド情報と構成を Datadog にエクスポートするため、Infrastructure Monitoring と Fleet Automation からテレメトリパイプラインを監視できます。
 
-ゲートウェイ Pod を表示するには、
+ゲートウェイポッドを表示するには: 
 
-1. {{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}} に移動します。
+1. [{{< ui >}}Integrations{{< /ui >}}] > [{{< ui >}}Fleet Automation{{< /ui >}}] に移動します。
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="DDOT ゲートウェイ Pod を表示する Fleet Automation ページ" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="ゲートウェイポッドを表示する Fleet Automation ページ" style="width:100%;" >}}
 
-2. ゲートウェイ Pod を選択して、詳細なビルド情報と実行中の Collector 構成を表示する。
+2. ゲートウェイポッドを選択して、詳細なビルド情報と実行中の Collector 構成を表示します。
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="1 つの DDOT ゲートウェイ Pod の Collector 構成を表示する Fleet Automation ページ" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="1 つのゲートウェイポッドの Collector 構成を表示する Fleet Automation ページ" style="width:100%;" >}}
 
-## 既知の制限 {#known-limitations}
+## 既知の制限事項 {#known-limitations}
 
-  * **起動時の競合状態**: DaemonSet とゲートウェイを同じリリースでデプロイする場合、ゲートウェイサービスが準備完了になる前に DaemonSet Pod が起動し、初期接続エラーログが発生することがあります。OTLP エクスポーターは自動的に再試行するため、これらのログは無視しても問題ありません。あるいは、ゲートウェイを先にデプロイし、ゲートウェイが準備完了するのを待ってから DaemonSet をデプロイしてください。
+  * **起動時の競合状態**: DaemonSet とゲートウェイを同じリリースでデプロイすると、ゲートウェイサービスが準備できる前に DaemonSet ポッドが起動し、初期接続エラーのログが出力されることがあります。OTLP エクスポーターは自動的に再試行するため、これらのログは無視しても問題ありません。あるいは、先にゲートウェイをデプロイし、準備が完了してから DaemonSet をデプロイします。
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
