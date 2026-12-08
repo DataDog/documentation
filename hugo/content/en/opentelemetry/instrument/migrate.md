@@ -110,7 +110,7 @@ The DDOT SDKs use the same OpenTelemetry API and standard configuration as the u
 - **OpenTelemetry Operator:** change the images of the `Instrumentation` resource to the DDOT SDK images, and add the variables that activate DDOT SDKs. See [Automatic injection with the OpenTelemetry Operator][4].
 - **OpenTelemetry Collector:** keep the existing pipelines and exporters, and add the export to Datadog. Pair each connector with its exporter: the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter. See the [OpenTelemetry Collector rules of the adapt-existing-configuration guide][8].
 
-## Back to the upstream OpenTelemetry SDKs
+## From DDOT SDKs to upstream OpenTelemetry SDKs
 
 Change the DDOT SDK image or package back to the upstream OpenTelemetry SDK, or, for Go, the build tool, and remove the DDOT SDK variables. The OpenTelemetry API instrumentation and the standard configuration stay the same. The Datadog-specific capabilities, such as Live Debugger and Dynamic Instrumentation, are no longer available, and code that uses Datadog-specific APIs may need changes.
 
