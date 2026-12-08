@@ -281,6 +281,89 @@ The APM receiver and the DogStatsD ports are located in the **Trace Collection C
 
 For a detailed configuration guide on proxy setup, see [Agent Proxy Configuration][34].
 
+## Post-quantum TLS key exchange
+
+Starting with version 7.88.0, the Agent will use hybrid post-quantum key exchange (ML-KEM) by default when it connects to Datadog over TLS. Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections when a catch-all drop or reject rule, or a default drop action, applies to the first packet before the complete ClientHello is received. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
+
+Agent versions 7.62.0 to 7.63.2 used post-quantum key exchange by default. Starting with version 7.63.3, the Agent disabled it by default after users reported that some firewalls blocked these connections. For details, see [GitHub issue #34323][37].
+
+On affected networks, the Agent cannot connect to Datadog and logs TLS handshake timeouts or connection resets.
+
+### Check whether your network is affected
+
+Run the connectivity check twice from where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent.
+
+{{< tabs >}}
+{{% tab "Linux" %}}
+
+```shell
+sudo -u dd-agent GODEBUG=tlsmlkem=1 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+sudo -u dd-agent GODEBUG=tlsmlkem=0 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Set `GODEBUG` after `sudo`, as shown. With the default `sudo` configuration, a variable set before `sudo` is removed from the environment, and the check runs without post-quantum key exchange.
+
+If `sudo` reports `you are not allowed to set the following environment variables`, your sudoers rule does not allow setting variables. Run the commands from a root shell (`sudo -i`), or ask your administrator to add the `SETENV` tag to the rule.
+
+{{% /tab %}}
+{{% tab "Kubernetes" %}}
+
+```shell
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Run the check from an Agent pod rather than from the node, so that it uses the same network path as the Agent.
+
+{{% /tab %}}
+{{% tab "Docker" %}}
+
+```shell
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+Run the following commands in PowerShell as an administrator:
+
+```powershell
+$env:GODEBUG = "tlsmlkem=1"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+$env:GODEBUG = "tlsmlkem=0"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+Remove-Item Env:GODEBUG
+```
+
+Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agent services.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes. Read the output: the command's exit code does not reflect the result.
+
+<div class="alert alert-info">
+A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, for example on overlay networks, because the larger ClientHello fills a full-size TCP segment.
+</div>
+
+### Update your firewall rules
+
+Configure your firewall to wait for the complete ClientHello before it decides to drop a connection:
+
+- **AWS Network Firewall**: use one of the application-layer default drop actions, which allow segmented TLS ClientHellos until the SNI is available. See [Drop actions][36] in the AWS Network Firewall Developer Guide.
+- **Suricata-based firewalls**: make sure that catch-all `drop` or `reject` rules are evaluated only after the ClientHello is complete. See [OISF issue #7476][35] for rule examples.
+- **Other firewalls and intrusion prevention systems**: see your vendor's guidance on post-quantum TLS.
+
+### Enable or disable post-quantum key exchange
+
+Set the `GODEBUG` environment variable for all Agent processes, then restart the Agent:
+
+- `GODEBUG=tlsmlkem=1` enables post-quantum key exchange on your current Agent version, so you can test it before you upgrade to 7.88.0.
+- `GODEBUG=tlsmlkem=0` will disable post-quantum key exchange after you upgrade to 7.88.0. Use it as a temporary workaround while you update your firewall rules.
+
+Set the variable on every Agent container, including the Cluster Agent. In Kubernetes and Amazon ECS, changing the environment restarts the Agent pods or tasks. If you already set `GODEBUG`, append the value with a comma, for example `GODEBUG=<EXISTING_VALUE>,tlsmlkem=0`.
+
 ## Data buffering
 
 If the network becomes unavailable, the Agent stores the metrics in memory.
@@ -337,3 +420,6 @@ If you are installing the Datadog Operator in a Kubernetes environment with limi
 [32]: /extend/dogstatsd/
 [33]: /integrations/go_expvar/
 [34]: /agent/configuration/proxy/
+[35]: https://redmine.openinfosecfoundation.org/issues/7476#note-11
+[36]: https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html#suricata-strict-rule-evaluation-order-drop-actions
+[37]: https://github.com/DataDog/datadog-agent/issues/34323
