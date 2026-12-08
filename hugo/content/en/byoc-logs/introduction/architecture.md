@@ -79,16 +79,16 @@ Logs remain in your environment throughout ingestion:
 
 ### Query path
 
-When you search BYOC Logs data in Log Explorer, the query travels over a secure connection between Datadog and the BYOC Logs engine:
+When you search BYOC Logs data, for example in Log Explorer, the query travels over a secure connection between Datadog and the BYOC Logs engine:
 
 1. The Datadog UI sends the search query to Datadog's backend.
 2. Datadog forwards the query to the engine through a reverse connection or ingress.
 3. **Searchers** use metadata from PostgreSQL to retrieve matching data from object storage.
-4. The engine returns only the matching results to Datadog. Datadog uses the results in Log Explorer, dashboards, monitors, and Bits AI.
+4. The engine returns only the matching results to Datadog. Datadog uses the results in Log Explorer, dashboards, monitors, and Bits Investigation.
 
 **Only query results travel between your environment and Datadog.** The full dataset remains in your object storage and is never transferred to Datadog.
 
-Datadog sends query results to the [Datadog site][5] that your organization uses and processes them there. The location of the user who runs the query does not change this. Datadog does not have a site in every country. Make sure that the location of your site meets your data residency requirements.
+Query results go to the [Datadog site][5] that your organization uses, and Datadog processes them there. The location of the user who runs the query does not change this. Datadog does not have a site in every country. Make sure that the location of your site meets your data residency requirements.
 
 ## Connection to Datadog UI
 
