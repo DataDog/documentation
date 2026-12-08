@@ -80,7 +80,7 @@ curl -X POST "https://api.datadoghq.com/api/v2/remote_config/products/obs_pipeli
 }'
 ```
 
-#### Create a pipeline with multiple sources
+#### Create a pipeline with multiple sources using the API
 
 To send logs from more than one [source][12] through the same pipeline, add an object for each source to the `sources` array. Then add each source's `id` to the `inputs` array of the processor group that processes its logs.
 
@@ -251,7 +251,7 @@ resource "datadog_observability_pipeline" "main" {
 
 Replace `service:my-service` with a search query that matches the logs you want the pipeline to process.
 
-#### Create a pipeline with multiple sources
+#### Create a pipeline with multiple sources using Terraform
 
 To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then add each source's `id` to the `inputs` list of the processor group that processes its logs.
 
