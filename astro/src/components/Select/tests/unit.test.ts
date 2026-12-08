@@ -228,3 +228,73 @@ describe("Select — choosing an option", () => {
     expect(getActiveOption()?.dataset.value).toBe("cherry");
   });
 });
+
+describe("Select — reporting the highlighted option", () => {
+  it("reports the current option when the menu opens", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ value: "banana", onActiveChange });
+
+    expect(onActiveChange).not.toHaveBeenCalled();
+    await user.click(getButton());
+
+    expect(onActiveChange).toHaveBeenLastCalledWith("banana");
+  });
+
+  it("reports each option the arrow keys highlight", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ onActiveChange });
+
+    await user.click(getButton());
+    await user.keyboard("{ArrowDown}");
+    expect(onActiveChange).toHaveBeenLastCalledWith("banana");
+
+    await user.keyboard("{ArrowDown}");
+    expect(onActiveChange).toHaveBeenLastCalledWith("cherry");
+  });
+
+  it("reports the option under the pointer", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ onActiveChange });
+
+    await user.click(getButton());
+    await user.hover(getOptions()[2]);
+
+    expect(onActiveChange).toHaveBeenLastCalledWith("cherry");
+  });
+
+  it("doesn't report the same option twice in a row", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ onActiveChange });
+
+    await user.click(getButton());
+    await user.keyboard("{End}{End}");
+
+    expect(onActiveChange.mock.calls).toEqual([["apple"], ["cherry"]]);
+  });
+
+  it("reports null when the menu closes", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ onActiveChange });
+
+    await user.click(getButton());
+    await user.keyboard("{Escape}");
+
+    expect(onActiveChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("reports null when an option is chosen", async () => {
+    const user = userEvent.setup();
+    const onActiveChange = vi.fn();
+    renderSelect({ onActiveChange });
+
+    await user.click(getButton());
+    await user.click(getOptions()[1]);
+
+    expect(onActiveChange).toHaveBeenLastCalledWith(null);
+  });
+});

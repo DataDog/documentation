@@ -15,6 +15,7 @@ import { getEntry, render } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import SiteSupportBanner from "@components/SiteSupportBanner/SiteSupportBanner.astro";
 import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
+import CdocsFilterBarFit from "@components/CdocsFilterBar/CdocsFilterBarFit.astro";
 import CdocsBareUrlRedirect from "@components/CdocsBareUrlRedirect/CdocsBareUrlRedirect.astro";
 import CopyPageButtonIsland from "@components/CopyPageButton/CopyPageButtonIsland.astro";
 import { resolvePageFilterValues } from "@lib/cdocs/filters";
@@ -150,9 +151,11 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
             filtersManifest={clientFiltersManifest}
             contentFilters={contentFilters}
             valsByTraitId={valsByTraitId}
+            filterStyle={entry.data.filter_style ?? "auto"}
           />
         )
       }
+      <CdocsFilterBarFit />
       <div class="cdoc__content prose" transition:name="cdoc-content">
         <Content {...valsByTraitId} />
       </div>

@@ -1,10 +1,42 @@
 .cdocs-filter-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-lg);
+  /* Positions the hidden menu. */
+  position: relative;
   margin-bottom: var(--space-lg);
   padding-bottom: var(--space-md);
   border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.cdocs-filter-bar__menu {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+/* One line that neither wraps nor squeezes its pills, so the bar can tell
+   when the pills don't fit. */
+.cdocs-filter-bar__menu--pills {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.cdocs-filter-bar__menu--pills .cdocs-filter-bar__group,
+.cdocs-filter-bar__pill {
+  flex-shrink: 0;
+}
+
+.cdocs-filter-bar__menu--dropdowns {
+  flex-wrap: wrap;
+}
+
+/* The menu that isn't shown stays rendered offscreen, so the pills can still
+   be measured. `visibility: hidden` also takes it out of the tab order and
+   the accessibility tree. `CdocsFilterBarFit` sets `data-menu-style` before
+   first paint. */
+.cdocs-filter-bar[data-menu-style="dropdowns"] .cdocs-filter-bar__menu--pills,
+.cdocs-filter-bar:not([data-menu-style="dropdowns"])
+  .cdocs-filter-bar__menu--dropdowns {
+  position: absolute;
+  left: -9999px;
+  visibility: hidden;
 }
 
 .cdocs-filter-bar__group {
@@ -23,7 +55,7 @@
 
 .cdocs-filter-bar__pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-xs);
 }
 

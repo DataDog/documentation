@@ -1,0 +1,37 @@
+---
+/**
+ * A blocking script that picks the filter bar's menu before first paint. For
+ * the `auto` filter style, it shows the dropdowns when the pills, on one line,
+ * are wider than the bar. Without it, a narrow screen would show the pills
+ * until the bar hydrates.
+ *
+ * Place it right after the bar. It runs while the page is parsed, and again
+ * after each view-transition swap, before the new page is shown. Astro reruns
+ * inline scripts only after the swap is on screen, so the script also listens
+ * for `astro:after-swap`. Render it on every page that can lead to a Cdocs
+ * page, so the listener is there before the first swap to one.
+ *
+ * Inline, so it can't import the bar's fit logic. Keep it in sync with
+ * `useFittedMenuStyle` in `CdocsFilterBar.tsx`.
+ */
+import { CDOCS_FILTER_BAR_ID } from "@lib/cdocs/filterStyle";
+
+const barId = CDOCS_FILTER_BAR_ID;
+---
+
+<script is:inline define:vars={{ barId }}>
+  const fitFilterBar = () => {
+    const bar = document.getElementById(barId);
+    if (!bar || bar.dataset.filterStyle === "dropdown") return;
+    const pillsMenu = bar.querySelector('[data-cdocs-menu="pills"]');
+    if (!pillsMenu) return;
+    bar.dataset.menuStyle =
+      pillsMenu.scrollWidth > bar.clientWidth ? "dropdowns" : "pills";
+  };
+
+  fitFilterBar();
+  if (!window.cdocsFitsFilterBarOnSwap) {
+    window.cdocsFitsFilterBarOnSwap = true;
+    document.addEventListener("astro:after-swap", fitFilterBar);
+  }
+</script>
