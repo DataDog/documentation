@@ -6,49 +6,49 @@ further_reading:
   text: プロファイラーの有効化
 title: プロファイラー機能の言語およびライブラリのバージョン
 ---
-以下のテーブルは、各言語ランタイムで利用可能な機能をまとめたものです。
-少なくとも 1 つの機能にアクセスするには、- **最小バージョン**が必要です。これより前のバージョンを使用している場合、プロファイリングは利用できません。
+以下の表は、各言語ランタイムで利用可能な機能をまとめたものです。
+- **最小バージョン**は、少なくとも 1 つの機能にアクセスするために必要です。これより前のバージョンを使用している場合、プロファイリングは利用できません。
 - **機能が完全に利用可能なバージョン**では、サポートされている**すべて**の機能にアクセスできます。通常、すべての SDK を最新バージョンに更新することをお勧めします。
 
-<div class="alert alert-info">詳細については、各テーブルの言語見出しをクリックして、その言語のセットアップページに移動してください。</div>
+<div class="alert alert-info">詳細については、各表の言語見出しをクリックすると、その言語のセットアップページに移動できます。</div>
 
-## ランタイムと SDK のバージョン {#runtime-and-sdk-versions}
+## ランタイムおよび SDK のバージョン{#runtime-and-sdk-versions}
 
-Datadog Profiler を使用するには、以下のテーブルにまとめられた最小バージョン以上を使用してください。バージョンごとのプロファイルタイプの利用可否については、[プロファイルタイプ](#profile-types)を参照してください。
+Datadog Profiler を使用するには、以下の表にまとめられた最小バージョン以上を使用します。バージョンごとのプロファイルタイプの可用性については、[プロファイルタイプ](#profile-types)を参照してください。
 
 |                                   |  [Java][1]   |   [Python][2]    |    [Go][3]    |   [Ruby][4]    | [Node.js][5]  |  [.NET][6]  |   [PHP][7]    | [Rust/C/C++][8] |
 |-----------------------------------|:------------:|:----------------:|:-------------:|:--------------:|:-------------:|:-----------------------------------------------------------------------:|:-------------:|:---------------:|
-| <strong>最小ランタイムバージョン</strong> | [JDK 8+][17]  | Python 2.7+ | [以前の主要な Go リリース][21] | Ruby 2.5+ | Node.js 18+ | .NET Core 2.1+、.NET 5+、.NET Framework 4.6.1+ | PHP 7.1+ |                 |
-| <strong>機能が完全に利用可能なランタイムバージョン</strong>       | [JDK 11+][17] | Python 3.6+ | [最新の主要な Go リリース][21] | Ruby 3.2+ | Node.js 18+ |                              .NET 7+                               | PHP 8.0+ |                 |
+| <strong>最小&nbsp;ランタイム&nbsp;バージョン</strong> | [JDK&nbsp;8+][17]  | Python&nbsp;2.7+ | [1 つ前の Go のメジャーリリース][21] | Ruby&nbsp;2.5+ | Node.js&nbsp;18+ | .NET&nbsp;Core&nbsp;2.1+、.NET&nbsp;5+、.NET&nbsp;Framework&nbsp;4.6.1+ | PHP&nbsp;7.1+ |                 |
+| <strong>機能が完全に利用可能なランタイムバージョン</strong>       | [JDK&nbsp;11+][17] | Python&nbsp;3.6+ | [最新の Go のメジャーリリース][21] | Ruby&nbsp;3.2+ | Node.js&nbsp;18+ |                              .NET&nbsp;7+                               | PHP&nbsp;8.0+ |                 |
 | <strong>機能が完全に利用可能な SDK バージョン</strong>        | [最新][9]  |   [最新][10]   | [最新][11]  |  [最新][12]  | [最新][13]  |                              [最新][14]                               | [最新][15]  |  [最新][16]   |
 
 ## プロファイルタイプ {#profile-types}
 
-以下のテーブルは、言語別のプロファイルタイプの利用可否を示しています。最適なパフォーマンスとすべての機能へのアクセスのために、Datadog ではお使いの言語の最新バージョンの SDK を使用することを推奨しています。特定のランタイムバージョンが示されていない場合、そのプロファイルタイプは [ランタイムと SDK のバージョン](#runtime-and-sdk-versions)に記載されている最小ランタイムバージョンで使用可能です。
+以下の表は、言語ごとのプロファイルタイプの対応状況を示しています。最適なパフォーマンスとすべての機能へのアクセスのために、Datadog では各言語の最新バージョンの SDK を使用することを推奨しています。特定のランタイムバージョンが示されていない場合、そのプロファイルタイプは [ランタイムおよび SDK のバージョン](#runtime-and-sdk-versions)に記載されている最小ランタイムバージョンで使用可能です。
 
 
 | <div style="width:150px"><div>    |                     [Java][1]                     | [Python][2]  |  [Go][3]   |  [Ruby][4] |   [Node.js][5]  |  [.NET][6]   |   [PHP][7]  | [Rust/C/C++][8] |
 |-----------------------------------|:-------------------------------------------------:|:-------:|:------------:|:------:|:---------:|:-------:|:------:|:----------:|
-| {{< ci-details title="CPU" >}}各関数／メソッドがCPU上で実行に費やした時間。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}  | {{< tooltip glossary="プレビュー" case="title" >}} |
-| {{< ci-details title="例外" >}}捕捉されたものを含む、発生した例外の数。{{< /ci-details >}}   |                 {{< X >}}                 | | | | | {{< X >}} | {{< X >}}  | |
-| {{< ci-details title="割り当て" >}}各関数／メソッドによって行われたメモリ割り当ての回数およびサイズ（その後解放された割り当てを含む）。{{< /ci-details >}}   |                [JDK 11+][17]                 | Python 3.6+ | {{< X >}} | {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>Node.js 26+ | {{< tooltip glossary="プレビュー" case="title" >}}<br>.NET 6+ <br>(.NET 10 recommended)| {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}} |
-| {{< ci-details title="Heap" >}}割り当てられたヒープメモリのうち、使用中の量。{{< /ci-details >}}   | [JDK 11+][17] | Python 3.6+ | {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>Ruby 3.1+<br>ヒープのライブサイズは現在Ruby 4と互換性がありません {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>.NET 7+ <br>(.NET 10 recommended) | | {{< tooltip glossary="プレビュー" case="title" >}} |
-| {{< ci-details title="ウォールタイム" >}}各関数／メソッドの経過時間。経過時間には、コードがCPUで実行されている時間、I/O待ちの時間、および関数やメソッドの実行中に発生するその他すべての時間が含まれます。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
-| {{< ci-details title="ロック" >}}各関数／メソッドがロックの待機および保持に費やした時間、ならびに各関数がロックを獲得した回数。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | | | .NET 5+ | | |
-| {{< ci-details title="I/O" >}}各メソッドがファイルやソケットの読み書きに費やした時間。{{< /ci-details >}}   |                 {{< X >}}                 | | | | | | {{< tooltip glossary="プレビュー" case="title" >}} | |
+| {{< ci-details title="CPU" >}}各関数/メソッドが CPU での実行に費やした時間です。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}}  | {{< tooltip glossary="プレビュー" case="title" >}} |
+| {{< ci-details title="例外" >}}キャッチされたものを含め、発生した例外の数です。{{< /ci-details >}}   |                 {{< X >}}                 | | | | | {{< X >}} | {{< X >}}  | |
+| {{< ci-details title="割り当て" >}}その後に解放されたものを含め、各関数/メソッドによって行われたメモリ割り当ての数とサイズです。{{< /ci-details >}}   |                [JDK 11+][17]                 | Python 3.6+ | {{< X >}} | {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>Node.js 26+ | {{< tooltip glossary="プレビュー" case="title" >}}<br>.NET 6+ <br>(.NET 10 recommended)| {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}} |
+| {{< ci-details title="ヒープ" >}}割り当てられたヒープメモリのうち、現在も使用されている量です。{{< /ci-details >}}   | [JDK 11+][17] | Python 3.6+ | {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>Ruby 3.1+ | {{< X >}} | {{< tooltip glossary="プレビュー" case="title" >}}<br>.NET 7+ <br>(.NET 10 recommended) | | {{< tooltip glossary="プレビュー" case="title" >}} |
+| {{< ci-details title="ウォールタイム" >}}各関数/メソッドで経過した時間です。経過時間には、コードが CPU で実行されている時間、I/O 待ちの時間、および関数/メソッドの実行中に発生するその他のすべての時間が含まれます。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
+| {{< ci-details title="ロック" >}}各関数/メソッドがロックの待機および保持に費やした時間と、各関数がロックを取得した回数です。{{< /ci-details >}}   |                 {{< X >}}                 | {{< X >}} | {{< X >}} | | | .NET 5+ | | |
+| {{< ci-details title="I/O" >}}各メソッドがファイルやソケットの読み書きに費やした時間です。{{< /ci-details >}}   |                 {{< X >}}                 | | | | | | {{< tooltip glossary="プレビュー" case="title" >}} | |
 
 ## その他の機能 {#other-features}
 
-以下のテーブルは、言語別の追加プロファイリング機能の概要です。すべての機能を最大限に活用し、最高のパフォーマンスを得るために、Datadogでは各言語のSDKの最新バージョンを使用することを推奨しています。特定のランタイムバージョンが指定されていない場合、その機能は [ランタイムおよびSDKバージョン](#runtime-and-sdk-versions)に記載されている最小ランタイムバージョンで使用可能です。
+以下の表は、言語別の追加プロファイリング機能の概要です。すべての機能を利用し、最高のパフォーマンスを得るために、Datadog ではお使いの言語の SDK の最新バージョンを使用することを推奨しています。特定のランタイムバージョンが指定されていない場合、その機能は [ランタイムおよび SDK のバージョン](#runtime-and-sdk-versions)に記載されている最小ランタイムバージョンで使用可能です。
 
 |                                   | [Java][1]  | [Python][2]  |  [Go][3]   |  [Ruby][4] |   [Node.js][5]  |  [.NET][6]   |   [PHP][7]  | [Rust/C/C++][8] |
 |-----------------------------------|:-------:|:-------:|:------------:|:------:|:---------:|:-------:|:------:|:----------:|
-| {{< ci-details title="トレースとプロファイリングの統合" >}}パフォーマンスの問題に関連する特定のコード行を見つけます。<a href="/profiler/connect_traces_and_profiles/#identify-code-hotspots-in-slow-traces">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
-| {{< ci-details title="エンドポイントプロファイリング" >}}ボトルネックとなっている、またはリソースを大量に消費しているエンドポイントを特定します。<a href="/profiler/connect_traces_and_profiles/#endpoint-profiling">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
-| {{< ci-details title="タイムラインビュー" >}}スパンにおける時間ベースのパターンと作業分布を明らかにします。<a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
-| {{< ci-details title="メモリリーク" >}}メモリリークの調査を支援するガイド付きワークフローです。<a href="/profiler/guide/solve-memory-leaks/">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
+| {{< ci-details title="トレースからプロファイリングへの連携" >}}パフォーマンスの問題に関連する特定のコード行を見つけます。<a href="/profiler/connect_traces_and_profiles/#identify-code-hotspots-in-slow-traces">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
+| {{< ci-details title="エンドポイントプロファイリング" >}}ボトルネックとなっている、または大量のリソースを消費しているエンドポイントを特定します。<a href="/profiler/connect_traces_and_profiles/#endpoint-profiling">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
+| {{< ci-details title="タイムラインビュー" >}}スパンの期間における時間ベースのパターンと作業の分散を明らかにします。<a href="/profiler/connect_traces_and_profiles/#span-execution-timeline-view">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | |
+| {{< ci-details title="メモリリーク" >}}メモリリークの調査を支援するガイド付きワークフロー。<a href="/profiler/guide/solve-memory-leaks/">詳細はこちら</a>{{< /ci-details >}}   | {{< X >}} | | {{< X >}} | | {{< X >}} | {{< X >}} | | |
 
-## 参考資料 {#further-reading}
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -12,6 +12,8 @@ This document provides an overview of how BYOC (Bring Your Own Cloud) Logs and D
 
 ## Reverse connection (default)
 
+[Operator-managed BYOC deployments][2] use this connection method. They do not require a public Ingress for Datadog queries or index management.
+
 By default, BYOC Logs **searcher** pods initiate an outbound WebSocket connection to Datadog using your API key. Each searcher pod maintains its own connection to `wss://<DD_SITE>/api/unstable/cloudprem-connection-gateway/connect`.
 
 Datadog recommends this setup because:
@@ -27,7 +29,7 @@ Datadog recommends this setup because:
 | Query results | BYOC Logs → Datadog | Matching log entries for Log Explorer, dashboards, monitors, and Bits AI |
 | Index management | Datadog → BYOC Logs | Index creation, updates, deletion |
 
-Query results go to the Datadog site that your organization uses. For more information, see [Query path][2].
+Query results go to the Datadog site that your organization uses. For more information, see [Query path][3].
 
 ### Network requirements
 
@@ -52,4 +54,5 @@ The public ingress enables Datadog to manage and query BYOC Logs clusters over t
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /byoc-logs/configure/ingress/
-[2]: /byoc-logs/introduction/architecture/#query-path
+[2]: /byoc-logs/install/datadog_operator/
+[3]: /byoc-logs/introduction/architecture/#query-path

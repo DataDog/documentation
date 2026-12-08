@@ -7,6 +7,12 @@ title: Solución de problemas
 ---
 Si experimenta un comportamiento inesperado al usar OpenTelemetry con Datadog, esta guía puede ayudarle a resolver el problema. Si continúa teniendo problemas, comuníquese con el [soporte de Datadog][1] para obtener más ayuda.
 
+## Configuración del DDOT SDK {#ddot-sdk-configuration}
+
+Los registros de inicio del DDOT SDK informan los valores efectivos de los ajustes de configuración importantes de OpenTelemetry. Utilice esta información para verificar si el SDK aplicó la configuración que pretendía al solucionar problemas de telemetría faltante o comportamiento inesperado. Los ajustes informados dependen del lenguaje y la versión del SDK. Un registro de configuración no confirma la entrega exitosa de telemetría.
+
+Para obtener instrucciones sobre cómo habilitar y localizar estos registros, consulte [Registros de inicio del Tracer][18].
+
 ## Nombres de servidor incorrectos o inesperados {#incorrect-or-unexpected-hostnames}
 
 Al usar OpenTelemetry con Datadog, es posible que encuentre varios problemas relacionados con el nombre de servidor. Las siguientes secciones cubren escenarios comunes y sus soluciones.
@@ -275,7 +281,7 @@ Para verificar la configuración:
 1. Reinicie el OpenTelemetry Collector para aplicar los cambios.
 2. Genere registros de prueba y trazas.
 3. Verifique si la etiqueta de equipo aparece en sus registros y trazas de Datadog.
-4. Verifique que la etiqueta de equipo funcione como se espera en el filtrado y en los tableros.
+4. Verifique que la etiqueta de equipo funcione como se espera en el filtrado y en los paneles.
 
 ## Las etiquetas de contenedor no aparecen en la página de Containers {#container-tags-not-appearing-on-containers-page}
 
@@ -285,16 +291,31 @@ Para verificar la configuración:
 
 **Resolución**:
 
-Al utilizar la ingesta OTLP en el Datadog Agent, debe establecer atributos de recurso específicos para asegurar la asociación correcta de metadatos de contenedor. Para obtener más información, consulte [Asignación de atributos de recurso][4].
+Al utilizar el punto de conexión OTLP del Agent, debe establecer atributos de recurso específicos para asegurar la asociación correcta de metadatos de contenedor. Para obtener más información, consulte [Asignación de atributos de recurso][4].
 
 Para verificar la configuración:
 
 1. Verifique los datos de traza sin procesar para confirmar que los ID y las etiquetas de contenedor se traduzcan correctamente al formato de Datadog (por ejemplo, `container.id` debería convertirse en `container_id`).
 2. Verifique que los metadatos del container aparezcan en la página de containers.
 
+## Faltan servicios o métricas de traza en APM {#services-or-trace-metrics-are-missing-in-apm}
+
+**Síntoma**: Las trazas llegan a Datadog, pero los servicios no aparecen en Catalog o en las páginas de servicio, o faltan métricas de traza como la tasa de solicitudes, los errores y la latencia.
+
+**Causa**: Datadog no recibió métricas de traza para las trazas, o las trazas no identifican su servicio y entorno.
+
+**Resolución**: Verifique el elemento que coincida con su configuración:
+
+- **Collector ascendente con el exportador OTLP HTTP**: Agregue el conector `span_metrics`. Genera las métricas de traza que impulsan Catalog y las páginas de servicio. Debe ser un exportador en su canalización de trazas y un receptor en una canalización de métricas que exporte a Datadog. También debe recibir tramos antes de cualquier muestreo para que cuente todos los tramos. Consulte [Conector de métricas de tramo][10] y [Conector de reenvío de trazas][15].
+- **Collector ascendente con Datadog Exporter**: Agregue Datadog Connector para calcular métricas de traza. Debe ser un exportador en su canalización de trazas y un receptor en su canalización de métricas. Consulte [Datadog Exporter and Connector][11].
+- **DDOT Collector o el Collector del Agent**: Mantenga Datadog Connector en su configuración. Debe ser un exportador en su canalización de trazas y un receptor en su canalización de métricas. Consulte [Instalar DDOT Collector en Kubernetes][16] o [Configurar el Collector del Agent][14].
+- **Punto de conexión OTLP del Agent**: El Agent calcula métricas de traza de forma predeterminada. Verifique que APM esté habilitado en el Agent. También verifique que su SDK no establezca el atributo de recurso `_dd.stats_computed`, el cual le indica al Agent que omita el cálculo. Consulte [Punto de conexión OTLP del Agent][17].
+- **SDK que envían directamente al intake de OTLP, sin un Collector**: Datadog no calcula métricas de traza de forma predeterminada para las trazas enviadas al punto de conexión de intake de trazas de OTLP. Agregue el encabezado `compute_stats=true` a la configuración de su exporter. El intake calcula métricas de traza solo a partir de los tramos que recibe, por lo que el muestreo antes del intake las reduce. No combine este encabezado con el conector `span_metrics` en un Collector. Consulte [Punto de conexión de trazas][12].
+- **Todas las configuraciones**: Establezca los atributos de recurso `service.name` y `deployment.environment.name`. Sin `service.name`, los SDK de OpenTelemetry reportan un nombre predeterminado como `unknown_service`. Consulte [Etiquetado unificado de servicios][13].
+
 ## Métricas faltantes en el Catálogo y en los tableros {#missing-metrics-in-catalog-and-dashboards}
 
-**Síntoma**: Las métricas no aparecen en el Catálogo ni en los tableros a pesar de ser recolectadas correctamente.
+**Síntoma**: Las métricas no aparecen en el Catálogo ni en los paneles a pesar de ser recolectadas correctamente.
 
 **Causa**: Esto ocurre generalmente debido a convenciones semánticas incorrectas o mal asignadas.
 
@@ -310,13 +331,13 @@ Para verificar la configuración:
 
 ## Errores de enlace de puertos y fallas de conexión {#port-binding-errors-and-connection-failures}
 
-**Síntoma**: Experimenta conflictos de puertos o problemas de enlace al implementar el DDOT Collector, o las aplicaciones no pueden conectarse al DDOT Collector.
+**Síntoma**: Experimenta conflictos de puertos o problemas de enlace al implementar el Collector del Agent, o las aplicaciones no pueden conectarse al Collector del Agent.
 
 **Causa**: Esto ocurre normalmente debido a conflictos de nomenclatura de puertos, configuraciones de puertos incorrectas o cuando varios servicios intentan utilizar los mismos puertos.
 
 **Resolución**:
 
-El Datadog Operator vincula automáticamente el OpenTelemetry Collector a los puertos `4317` (llamado `otel-grpc`) y `4318` (llamado `otel-http`) de forma predeterminada.
+El Datadog Operator vincula automáticamente el Collector del Agent al puerto `4317` (denominado `otel-grpc`) y al puerto `4318` (denominado `otel-http`) de forma predeterminada.
 
 Para anular explícitamente los puertos predeterminados, utilice el parámetro `features.otelCollector.ports`:
 
@@ -349,3 +370,12 @@ features:
 [7]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [8]: https://pkg.go.dev/go.opentelemetry.io/otel/sdk/resource#WithContainerID
 [9]: /es/opentelemetry/config/hostname_tagging/#hostname-recommendations
+[10]: /es/opentelemetry/setup/collector_exporter/#span-metrics-connector
+[11]: /es/opentelemetry/setup/collector_exporter/datadog_exporter/
+[12]: /es/opentelemetry/setup/otlp_ingest/traces/
+[13]: /es/opentelemetry/correlate/#prerequisite-unified-service-tagging
+[14]: /es/opentelemetry/setup/ddot_collector/install/
+[15]: /es/opentelemetry/setup/collector_exporter/#trace-forward-connector
+[16]: /es/opentelemetry/setup/ddot_collector/kubernetes/
+[17]: /es/opentelemetry/setup/otlp_ingest_in_the_agent/
+[18]: /es/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration

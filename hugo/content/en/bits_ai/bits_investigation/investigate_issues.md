@@ -124,7 +124,9 @@ Bits is able to run investigations on the following monitor types:
   - Outlier
   - Logs
   - APM (`APM Metrics` type only; `Trace Analytics` is not supported)
-  - Composites
+  - Composites. For automatic investigations:
+    - At least one child monitor must be a supported type.
+    - Metric and log child monitors count only if the child monitor has a `service` tag, or its query filters or groups by `service`.
   - SLOs
   - Synthetics API and Browser tests
   - RUM
@@ -195,8 +197,8 @@ The {{< ui >}}Reports{{< /ui >}} tab enables you to track the number of investig
 [16]: https://app.datadoghq.com/bits-ai/investigations/new
 [17]: /source_code/#tag-your-apm-telemetry-with-git-information
 [18]: https://app.datadoghq.com/synthetics/tests
-[19]: /real_user_monitoring/bits_ai/optimize_performance/
-[20]: /real_user_monitoring/bits_ai/investigate_regressions/
+[19]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/
+[20]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/investigate_regressions/
 [21]: /error_tracking/bits_investigation/
 [22]: /bits_ai/bits_investigation/configure/#microsoft-teams-preview
 [23]: /bits_ai/bits_remediation/

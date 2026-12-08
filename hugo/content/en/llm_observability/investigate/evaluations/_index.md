@@ -22,6 +22,14 @@ Agent Observability offers several ways to support evaluations. Evaluators can b
 
 [Custom LLM-as-a-judge evaluators][1] allow you to define your own evaluation logic using natural language prompts. You can create custom evaluators to assess subjective or objective criteria (like tone, helpfulness, or factuality) and run them at scale across your traces and spans.
 
+### LLM providers
+
+Custom LLM-as-a-judge evaluators run on a model from an LLM provider account you connect. See [LLM Providers][16] for the supported providers and how to choose one.
+
+### Code evaluators
+
+[Code evaluators][15] run a JavaScript function you write on your spans, traces, or sessions instead of calling an LLM judge. Use them for checks with a definite answer, such as detecting empty tool results or matching keywords.
+
 ### Managed evaluators
 
 Datadog builds and supports [managed evaluators][2] to support common use cases. You can enable and configure them within the Agent Observability application.
@@ -83,3 +91,5 @@ Agent Observability offers an [Export API][9] that you can use to retrieve spans
 [12]: /security/sensitive_data_scanner/scanning_rules/library_rules/
 [13]: /llm_observability/investigate/evaluations/end_user_feedback
 [14]: /llm_observability/data_governance/access_control/
+[15]: /llm_observability/investigate/evaluations/code_evaluations
+[16]: /llm_observability/investigate/evaluations/llm_providers

@@ -11,7 +11,7 @@ description: Datadog Static Code Analysis について学ぶことで、コー�
 further_reading:
 - link: https://www.datadoghq.com/blog/secure-your-github-ecosystem/
   tag: ブログ
-  text: 'CI/CD Security: GitHub エコシステムを保護する方法'
+  text: 'CI/CD セキュリティ: GitHub エコシステムを保護する方法'
 - link: https://www.datadoghq.com/blog/bitsai-dev-agent-code-security
   tag: ブログ
   text: Code Security 向け Bits Code のご紹介
@@ -26,12 +26,12 @@ title: Static Code Analysis (SAST)
 ---
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-warning">
-    Code Security は、このサイトでは利用できません。 {{< region-param key="dd_site_name" >}} Code Security は、このサイトでは利用できません。
+    Code Security は、この {{< region-param key="dd_site_name" >}} サイトでは利用できません。
 </div>
 {{% /site-region %}}
 
 
-## 概要{#overview}
+## 概要 {#overview}
 
 Static Code Analysis は、Datadog の Static Application Security Testing (SAST) 機能です。SAST は、プログラムを実行することなく本番前のコードを解析するクリアボックス型のソフトウェアテスト手法です。
 
@@ -64,23 +64,23 @@ Static Code Analysis は、以下の言語や技術におけるセキュリテ�
 {{< /card-grid >}}
 
 スキャンは、CI/CD パイプライン経由で実行することも、Datadog のホスト型スキャンを使用して直接実行することもできます。 
-開始するには、[{{< ui >}}Code Security{{< /ui >}} セットアップページ][12]に移動するか、「[セットアップドキュメント][9]」を参照してください。
+開始するには、[{{< ui >}}Code Security{{< /ui >}} セットアップページ][12]に移動するか、[セットアップドキュメント][9]を参照してください。
 
 ## 開発ライフサイクルにインテグレーションする{#integrate-into-the-development-lifecycle}
 
-### ソースコード管理{#source-code-management}
+### ソースコード管理 {#source-code-management}
 {{< whatsnext desc="コードレビュー中、Datadog はプルリクエスト内の関連するコード行にインラインレビューコメントを追加することで、静的コード解析の違反を自動的にフラグ付けできます。これは、GitHub、GitLab、および Azure DevOps リポジトリ (クラウドホスト型) でサポートされています。該当する場合、Datadog はプルリクエスト内で直接適用できる修正案も提供します。" >}}
     {{< nextlink href="static_analysis/github_pull_requests" >}}プルリクエスト{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ### IDE{#ides}
-{{< whatsnext desc="統合開発環境 (IDE) でファイルを編集しながら、リアルタイムでコードの脆弱性を特定できます。詳細については、各統合機能のドキュメントを参照してください。">}}
+{{< whatsnext desc="統合開発環境 (IDE) でファイルを編集しながら、リアルタイムでコードの脆弱性を特定できます。詳細については、各インテグレーション機能のドキュメントを参照してください。">}}
     {{< nextlink href="ide_plugins/idea/code_security/" >}}JetBrains IDE 用 Datadog プラグイン{{< /nextlink >}}
     {{< nextlink href="ide_plugins/vscode/code_security/" >}}Visual Studio Code および Cursor 用 Datadog 拡張機能{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## 結果を検索してフィルターする{#search-and-filter-results}
-Static Code Analysis をセットアップすると、対象リポジトリへのコミットごとにスキャンが実行されます。違反はリポジトリごとに [{{< ui >}}Code Security Repositories{{< /ui >}} ページ][1] にまとめられます。リポジトリをクリックすると、Static Code Analysis からの {{< ui >}}Code Vulnerabilities{{< /ui >}} および {{< ui >}}Code Quality{{< /ui >}} 結果を分析できます。
+Static Code Analysis をセットアップすると、対象リポジトリへのコミットごとにスキャンが実行されます。違反はリポジトリごとに [{{< ui >}}Code Security Repositories{{< /ui >}} ページ][1]にまとめられます。リポジトリをクリックすると、Static Code Analysis からの {{< ui >}}Code Vulnerabilities{{< /ui >}} および {{< ui >}}Code Quality{{< /ui >}} 結果を分析できます。
 
 * [{{< ui >}}Code Vulnerabilities{{< /ui >}}] タブには、[Security カテゴリー][2]における Datadog のルールによって検出された違反が表示されます。
 [* {{< ui >}}Code Quality{{< /ui >}}] タブには、[Best Practices、Code Style、Error Prone、または Performance のカテゴリー][3]における Datadog のルールによって検出された違反が表示されます。
@@ -95,20 +95,24 @@ Static Code Analysis をセットアップすると、対象リポジトリへ�
 
 違反の内容は以下のタブに表示されます。
 
-- {{< ui >}}Details{{< /ui >}}: 違反の説明と、その原因となったコード行。問題のあるコードスニペットを確認するには、ご利用のプロバイダー ([GitHub][4]、[GitLab][5]、Azure[6]) に合わせて適切なソースコード統合を設定してください。
+- {{< ui >}}Details{{< /ui >}}: 違反の説明と、その原因となったコード行。問題のあるコードスニペットを確認するには、ご利用のプロバイダー ([GitHub][4]、[GitLab][5]、Azure[6]) に合わせて適切なソースコードインテグレーションを設定してください。
 - {{< ui >}}Remediation{{< /ui >}}: 違反を解消するための 1 つ以上の修正案と、その修正オプションが表示されます。
 - {{< ui >}}Event{{< /ui >}}: 違反に関する JSON メタデータです。
 
 ### 誤検知を除外する{#filter-out-false-positives}
 一部の SAST 脆弱性については、Bits AI がコンテキストを分析し、それが真の脆弱性か誤検知である可能性が高いかを判断するとともに、その理由を簡潔に説明します。
 
-詳細については、「[AI を活用した Static Code Analysis][17]」を参照してください。
+詳細については、[AI を活用した Static Code Analysis][17] を参照してください。
 
 ## 構成をカスタマイズする {#customize-your-configuration}
 リポジトリまたは組織全体で、どの Static Code Analysis ルールを設定するかをカスタマイズする場合は、[セットアップのドキュメント][8]を参照してください。
 
+## ランタイムコンテキストを使用して検出結果に優先順位を付ける {#prioritize-findings-with-runtime-context}
+
+Static Code Analysis の検出結果には、各検出結果がマッピングされるサービスと、それらのサービスが抱えるランタイムのリスク ({{< ui >}}Service in Production{{< /ui >}} や {{< ui >}}Service Exposed to Attacks{{< /ui >}} など) が表示されます。{{< ui >}}Risks{{< /ui >}} ファセットを使用して、稼働中で外部に公開されているサービスの検出結果に絞り込んでください。詳細については、[ランタイムコンテキストを使用して検出結果に優先順位を付ける][18]を参照してください。
+
 ## Datadog のサービスとチームに検出結果をリンクする{#link-findings-to-datadog-services-and-teams}
-検出結果を Datadog サービスおよびチームにリンクする方法については、「[セットアップドキュメント][13]」を参照してください。
+検出結果を Datadog サービスおよびチームにリンクする方法については、[セットアップドキュメント][13]を参照してください。
 
 ## 提示された修正案を適用する{#apply-suggested-fixes}
 <!-- {{< img src="code_security/static_analysis/static-analysis-fixes.png" alt="Static Analysis 違反の [修正] タブ" style="width:80%;">}} -->
@@ -134,9 +138,9 @@ GitHub アプリの {{< ui >}}Pull Requests{{< /ui >}} 権限が {{< ui >}}Read 
 脆弱性を修正し、プルリクエストを開くには次の手順に従います。
 1. Code Security で特定の SAST 結果を表示します。
 2. 結果のサイドパネルで {{< ui >}}Fix Violation{{< /ui >}} をクリックします。
-3. [{{< ui >}}Open a Pull Request{{< /ui >}}] を選択します。
+3. {{< ui >}}Open a Pull Request{{< /ui >}}を選択します。
 4. プルリクエストタイトルとコミットメッセージを入力します。
-5. [{{< ui >}}Create PR{{< /ui >}}] をクリックします。
+5. {{< ui >}}Create PR{{< /ui >}}をクリックします。
 
 #### 現在のブランチに直接コミットする{#commit-directly-to-the-current-branch}
 違反が検出されたブランチに直接コミットを行うことで脆弱性を修正できます。
@@ -145,9 +149,9 @@ GitHub アプリの {{< ui >}}Pull Requests{{< /ui >}} 権限が {{< ui >}}Read 
 
 1. Code Security で特定の SAST 結果を表示します。
 2. 結果のサイドパネルで {{< ui >}}Fix Violation{{< /ui >}} をクリックします。
-3. [{{< ui >}}Commit to current branch{{< /ui >}}] をクリックします。
+3. {{< ui >}}Commit to current branch{{< /ui >}} をクリックします。
 
-### Cursor で修正する{#fix-with-cursor}
+### Cursor で修正する {#fix-with-cursor}
 SAST の検出結果の修正を Cursor などの AI コーディングエージェントに引き継ぐことができます。
 
 1. Code Security で特定の SAST 結果を表示します。
@@ -159,7 +163,7 @@ SAST の検出結果の修正を Cursor などの AI コーディングエージ
 
 Cursor ディープリンクを処理するには、[VS Code および Cursor 用の Datadog 拡張機能](/ide_plugins/vscode/?tab=cursor)をインストールしてください。
 
-{{< img src="code_security/static_analysis/fix-with-cursor.png" alt="Cursor で修正するおよび修正プロンプトをコピーするオプションが表示されている、Coding エージェントタブが選択された Remediate with AI ダイアログ" style="width:100%;" >}}
+{{< img src="code_security/static_analysis/fix-with-cursor.png" alt="[Fix with Cursor] (Cursor で修正する) および [Copy fix prompt] (修正プロンプトをコピーする) オプションが表示されている、[Coding agent] (Coding エージェント) タブが選択された [Remediate with AI] ダイアログ" style="width:100%;" >}}
 
 ## 誤検知を報告する{#report-false-positives}
 特定の違反が誤検知であると思われる場合は、理由を添えて誤検知としてフラグを立てることができます。これにより、レポートが Datadog に直接送信されます。提出された内容は定期的にレビューされ、ルールセットの品質が継続的に向上します。
@@ -187,3 +191,4 @@ Cursor ディープリンクを処理するには、[VS Code および Cursor �
 [15]: /ja/integrations/github/#connect-github-teams-to-datadog-teams
 [16]: /ja/integrations/azure-devops-source-code/
 [17]: /ja/security/code_security/static_analysis/ai_enhanced_sast/
+[18]: /ja/security/code_security/runtime_context/

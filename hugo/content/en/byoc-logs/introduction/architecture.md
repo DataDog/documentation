@@ -88,11 +88,11 @@ When you search BYOC Logs data in Log Explorer, the query travels over a secure 
 
 **Only query results travel between your environment and Datadog.** The full dataset remains in your object storage and is never transferred to Datadog.
 
-Datadog sends query results to the [Datadog site][4] that your organization uses and processes them there. The location of the user who runs the query does not change this. Datadog does not have a site in every country. Make sure that the location of your site meets your data residency requirements.
+Datadog sends query results to the [Datadog site][5] that your organization uses and processes them there. The location of the user who runs the query does not change this. Datadog does not have a site in every country. Make sure that the location of your site meets your data residency requirements.
 
 ## Connection to Datadog UI
 
-Connect the Datadog UI to the BYOC Logs engine in one of two ways:
+Connect the Datadog UI to the BYOC Logs engine in one of the following ways. Deployments managed by the [Datadog Operator][4] support only the reverse connection:
 
 - **[Reverse connection][2]**: Let the engine initiate a secure connection to Datadog.
 - **[External requests from Datadog][3]**: Provide Datadog with a DNS endpoint and configure a public ingress to accept requests.
@@ -104,4 +104,5 @@ Connect the Datadog UI to the BYOC Logs engine in one of two ways:
 [1]: /observability_pipelines/
 [2]: /byoc-logs/introduction/network/
 [3]: /byoc-logs/configure/ingress/
-[4]: /getting_started/site/
+[4]: /byoc-logs/install/datadog_operator/
+[5]: /getting_started/site/

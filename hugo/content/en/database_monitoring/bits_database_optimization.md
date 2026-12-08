@@ -16,7 +16,7 @@ further_reading:
   text: "How Bits Database Optimization proves a query rewrite is faster"
 ---
 
-<div class="alert alert-info">Bits Database Optimization is available for PostgreSQL and MySQL, and in Preview for SQL Server. To request support for another database management system, contact your Datadog representative or <a href="/help/">Datadog Support</a>.</div>
+<div class="alert alert-info">Bits Database Optimization is available for PostgreSQL, MySQL, and SQL Server. To request support for another database management system, contact your Datadog representative or <a href="/help/">Datadog Support</a>.</div>
 
 ## Overview
 
@@ -55,11 +55,7 @@ Each analyzed query counts toward this limit even when no optimization is found.
 
 Bits Database Optimization is priced according to AI credits. For details, see the [AI credits pricing page][5].
 
-## SQL Server (Preview)
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Bits Database Optimization for SQL Server is in Preview. To request access, click <strong>Get Early Access</strong> in the SQL Server banner on the <a href="https://app.datadoghq.com/databases/optimizations">Optimizations</a> page, or contact your Datadog representative.
-{{< /callout >}}
+## SQL Server
 
 ### Requirements
 
@@ -68,13 +64,15 @@ In addition to the [prerequisites](#prerequisites), SQL Server requires:
 - **Schema collection** enabled on each SQL Server instance. Schema collection is off by default for SQL Server. Set `collect_schemas.enabled: true` in the instance configuration. See [Exploring Database Schemas][8].
 - **Continuous optimizations** turned on. See [Enable continuous optimizations](#enable-continuous-optimizations). SQL Server optimizations come only from continuous optimizations.
 
+If continuous optimizations are already on, eligible SQL Server instances are included automatically and use AI credits. To exclude them, remove them from the included instances in the **Configure** panel.
+
 ### Recommended
 
-- **Datadog Agent 7.86 or later.** Upgrading the Agent helps Bits Database Optimization produce higher-quality optimizations for SQL Server. During the Preview, the Datadog team can provide a custom Agent build.
+- **Datadog Agent 7.86 or later.** Upgrading the Agent helps Bits Database Optimization produce higher-quality optimizations for SQL Server.
 
 ### Limitations
 
-- Automated pull requests are not available for SQL Server during the Preview.
+- Automated pull requests are not available for SQL Server.
 - Queries that use temporary tables or table variables are not analyzed.
 
 ## Viewing optimizations
