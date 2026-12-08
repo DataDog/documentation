@@ -54,64 +54,6 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 Each incremental query has its own checkpoint, which records the last incremental column value the Worker sent. While the query runs, the Worker updates the checkpoint after sending each set of up to 1,000 rows. If a run fails or times out midway, the next run resumes after the last rows the Worker sent.
 
-In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown, such as a crash, the Worker resends only the rows it sent in the 5 seconds before the shutdown. Rows sent earlier are not resent, even if they had not reached your destination yet.
-
-**Notes**:
-
-- Worker versions 2.26.x and earlier store checkpoint values only in memory. After a Worker restart or a pipeline update, each query restarts from its starting checkpoint value.
-- A query restarts from its starting checkpoint value if you rename it or change its incremental column or starting checkpoint value. When you remove a query, its saved checkpoint value is deleted.
-- If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
-- On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
-
-### Multiple queries
-
-The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
-
-- By default, the pool has one connection per query, up to 50 connections.
-- To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
-- When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
-
-**Notes**:
-- A MySQL source can run up to 1,000 queries.
-- Running multiple queries is available for Worker versions 2.27 and later. Earlier versions run only one query per pipeline.
-
-## How the Worker runs queries
-
-The Worker can run two kinds of queries:
-
-- **Batch queries**: The Worker executes the same database query each time and returns all the results specified. This option does not keep track of the rows you queried previously. An example use case is if you wanted to pull the same table of monthly financial statements from a database.
-- **Incremental queries**: The Worker tracks which rows of data have already been pulled. The Worker uses an [incremental column](#incremental-columns) and the [checkpoint value](#checkpoint-values) to determine the latest set of data to pull.
-
-### Incremental queries
-
-For incremental querying, SQL queries must have the following so that results are consistent.
-
-- A `WHERE <incremental_column> <operation> <placeholder>` clause so that the MySQL source can replace `placeholder` with the [checkpoint value](#checkpoint-values) during each scheduled run, and retrieve the latest results.
-  - `incremental_column`: A column with incremental values. This value must be the same as the column value set in the MySQL source configuration.
-  - `operation`: Enter `>` , `<`, `>=`, or `<=` based on your use case.
-  - `placeholder`: Enter `?`.
-- An `ORDER BY <incremental_column>` clause so that the database returns the rows in the expected order for the MySQL source to retrieve the latest values.
-
-This is an example that uses all the options: `SELECT * FROM orders WHERE order_id > ? ORDER BY order_id LIMIT 500;`. If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
-
-#### Incremental columns
-
-Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
-
-- `Varchar`
-- `Int`, `float`, `real`, `bigint`, `number`
-- `Timestamp`
-- `Datetime`
-
-Datadog recommends using a unique incremental identifier for the incremental column. If you use an identifier that is not unique, such as `timestamp`, there could be:
-
-- Data loss if you use strict operators, such as `>` or `<`, in your query.
-- Duplicated data if you use inclusive operators, such as `>=`.
-
-#### Checkpoint values
-
-Each incremental query has its own checkpoint, which records the last incremental column value the Worker sent. While the query runs, the Worker updates the checkpoint after sending each set of up to 1,000 rows. If a run fails or times out midway, the next run resumes after the last rows the Worker sent.
-
 In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown or crash, the Worker resumes from the saved checkpoint.
 
 **Notes**:
