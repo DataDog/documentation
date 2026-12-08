@@ -6513,6 +6513,14 @@
     "request_description": "",
     "request_schema_description": "Request body for the aggregated waterfall endpoint."
   },
+  "QueryRUMTimeseries": {
+    "description": "Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "summary": "Query RUM session timeseries"
+  },
+  "AggregateRUMTimeseries": {
+    "description": "Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "summary": "Aggregate RUM session timeseries"
+  },
   "GetRUMRecoverySessionCount": {
     "description": "Return the full estimated number of recoverable sessions and the configured maximum per batch. The estimate is not capped at that maximum. This endpoint does not create a recovery request. Narrow the query or time range if the estimate exceeds max_recoverable_sessions. Creation checks a fresh estimate and returns 400 if it exceeds the configured maximum.",
     "summary": "Estimate recoverable sessions",
