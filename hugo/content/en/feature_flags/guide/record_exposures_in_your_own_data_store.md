@@ -24,6 +24,7 @@ Each supported SDK includes an `ExposureHook`, an [OpenFeature hook][1] that cal
 | SDK | Minimum version |
 | --- | --- |
 | [.NET][12] | `Datadog.FeatureFlags.OpenFeature` 2.3.3, with the Datadog .NET tracer 3.59.0 |
+| [Android][14] | `dd-sdk-android-flags` and `dd-sdk-android-flags-openfeature` 3.17.0 |
 | [Browser][4] (JavaScript, React, Angular) | `@datadog/openfeature-browser` 2.3.0 |
 | [Flutter][13] (Dart) | `datadog_flags` 1.2.0 or `datadog_flags_flutter` 1.2.0, with `openfeature_dart_client_sdk` 0.0.1 |
 | [Go][3] | `dd-trace-go` 2.12.0 |
@@ -76,6 +77,43 @@ Api.Instance.AddHooks(new ExposureHook(evaluation =>
 Evaluate flags through an OpenFeature client. A direct call to a `Resolve...ValueAsync` method of the provider runs no hooks, so the SDK records no exposure. To pass callback errors to your logging, give the hook an `ILogger` as its second argument.
 
 To receive evaluations from the provider's experimental synchronous methods, add the hook with `Api.Instance.AddHooks`.
+
+{{% /tab %}}
+{{% tab "Android" %}}
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.openfeature.ExposureHook
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import java.util.concurrent.ArrayBlockingQueue
+
+val exposures = ArrayBlockingQueue<ExposureRecord>(10_000)
+
+OpenFeatureAPI.addHooks(
+    listOf(
+        ExposureHook { evaluation ->
+            if (evaluation.shouldSend()) {
+                // ExposureRecord is your application's own type.
+                // offer() drops the record when the queue is full, so the evaluation continues without waiting.
+                exposures.offer(
+                    ExposureRecord(
+                        timestamp = System.currentTimeMillis(),
+                        subject = evaluation.targetingKey,
+                        flag = evaluation.flagKey,
+                        allocation = evaluation.allocationKey,
+                        variant = evaluation.variant,
+                        features = evaluation.features
+                    )
+                )
+            }
+        }
+    )
+)
+// A background worker takes records from `exposures` and writes them to your data store.
+{{< /code-block >}}
+
+Evaluate flags through an OpenFeature client. A direct call to a `get...Evaluation` method of the provider records no exposure.
+
+The SDK keeps its exposure cache in memory. The cache resets when the app restarts, and when the tracking consent changes from `NOT_GRANTED` to `PENDING` or `GRANTED`. After a reset, the next evaluation of each flag for each subject is a new exposure.
 
 {{% /tab %}}
 {{% tab "Browser" %}}
@@ -334,6 +372,7 @@ The following table lists the member names for each SDK:
 | SDK | Is exposure | Is cache hit | Should send | Split features | Evaluation | Evaluation details |
 | --- | --- | --- | --- | --- | --- | --- |
 | .NET | `IsExposure` | `IsCacheHit` | `ShouldSend` | `Features` | `FlagKey`, `Variant`, `AllocationKey`, `TargetingKey`, and `Context` | Not available |
+| Android | `isExposure` | `isCacheHit` | `shouldSend()` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Browser | `isExposure()` | `isCacheHit()` | `shouldSend()` | `getFeatures()` | `flagKey`, `variant`, `allocation`, `targetingKey`, and `context` | `details` |
 | Flutter | `isExposure` | `isCacheHit` | `shouldSend` | `features` | `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` | Not available |
 | Go | `IsExposure()` | `IsCacheHit()` | `ShouldSend()` | `Features()` | `Details.FlagKey`, `Details.Variant`, `AllocationKey()`, and `Context` | `Details` |
@@ -373,7 +412,7 @@ To analyze exposures in Datadog Experiments with an [Exposure SQL Model][6], rec
 | Timestamp | The time of the evaluation. |
 | Subject | The targeting key of the evaluation context. |
 | Flag key | The evaluation details. |
-| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Flutter: `allocationKey`. |
+| Allocation key | Java: `getAllocationKey()`, or the `allocationKey` flag metadata key in 1.68.x. Go: `AllocationKey()`. Node.js and browser: `allocation`. Ruby and Python: `allocation_key`. .NET: `AllocationKey`. Android and Flutter: `allocationKey`. |
 | Variant | The evaluation details. |
 | `holdout.key`, `holdout.assignment_group`, `holdout.should_include_in_holdout_analysis` | The split features, for flags in a holdout. |
 
@@ -398,6 +437,19 @@ This setting stops only the exposures sent to Datadog. It does not stop the aggr
 {{< code-block lang="bash" >}}
 DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false
 {{< /code-block >}}
+
+### Android SDK
+
+Set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`:
+
+{{< code-block lang="kotlin" >}}
+val config = FlagsConfiguration.Builder()
+    .trackExposures(false)
+    .build()
+Flags.enable(config)
+{{< /code-block >}}
+
+`FlagsClient.Builder` also has `trackExposures(false)`. It turns off exposures for that client: its evaluations are not exposures, so `ExposureHook` reports `isExposure` as `false` for them.
 
 ### Browser SDK
 
@@ -438,6 +490,7 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
 - **.NET**:
   - Inside an OpenFeature `MultiProvider`, the provider's hooks run before your client's `after` hooks. When one of those hooks fails the evaluation, the SDK has already recorded the exposure and queued it for Datadog, and `ExposureHook` reports the evaluation as failed. With a strategy that can return another provider's result, such as `ComparisonStrategy`, the SDK can record an exposure for a value that your application does not receive.
   - If you wrap `DatadogProvider` in your own provider, return its `GetProviderHooks()` from your wrapper and pass its `FlagMetadata` through unchanged. Otherwise, the SDK sends no exposures, and the `ExposureHook` exposure decisions are unreliable.
+- **Android**: Under a composed provider, such as `MultiProvider`, the SDK records no exposures. Register the Datadog provider directly with OpenFeature.
 - **Flutter**: `ExposureHook` handles evaluations from `DatadogProvider`, or from a provider that wraps it and returns its `hooks` and `metadata`. It skips evaluations from other providers and logs a warning. Register `DatadogProvider` directly with OpenFeature.
 - **Java agent version**: Split features require `dd-java-agent` 1.68.0 or later. With an earlier agent, `getFeatures()` is empty.
 
@@ -458,3 +511,4 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
 [11]: /feature_flags/server/python/
 [12]: /feature_flags/server/dotnet/
 [13]: /feature_flags/client/flutter/
+[14]: /feature_flags/client/android/
