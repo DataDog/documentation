@@ -255,8 +255,6 @@ Replace `service:my-service` with a search query that matches the logs you want 
 
 To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then add each source's `id` to the `inputs` list of the processor group that processes its logs.
 
-A pipeline can have up to 10 sources. If you add more than one source of the same type, you must use [Secrets Management][13] for the source's environment variables.
-
 In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to the Datadog Logs destination:
 
 ```hcl
