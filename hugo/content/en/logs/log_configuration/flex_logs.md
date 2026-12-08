@@ -128,7 +128,7 @@ To enable Flex Logs:
 1. Navigate to the [Flex Logs Control][5] page.
 1. Select {{< ui >}}Compute Type{{< /ui >}}.
     - Datadog recommends the {{< ui >}}Starter{{< /ui >}} compute size for organizations with less than 10B logs stored.
-    - Datadog recommends the scalable compute options (For example, XS, XS+, S, M, and L) for organizations with greater than 10B (or 2-3B per month) of logs stored.
+    - Datadog recommends the scalable compute options (For example, XS, XS+, S, M, and L) for organizations with greater than 10B of logs stored.
 1. Select the compute size you want. See [Determine the compute size that you need](#determine-the-compute-size-that-you-need) for more information.
 1. Click {{< ui >}}Enable Flex Logs{{< /ui >}}.
 
@@ -151,7 +151,7 @@ If you select one of the scalable compute options for Flex Logs (for example, XS
 
 ## Configure storage tiers
 
-Flex Logs is set up within log index configurations. [Index filters][1] that apply to that index also apply to Flex Logs. With Flex Logs Starter, you can store logs for 3, 6, 12, or 15 months. With a scalable compute option, you can store logs for 30-450 days. 
+Flex Logs is set up within log index configurations. [Index filters][1] that apply to that index also apply to Flex Logs. With Flex Logs Starter, you can store logs for 1, 2, 3, 6, 12, or 15 months. With a scalable compute option, you can store logs for 30-450 days. 
 
 Configure Flex Tier in the [Flex Logs Controls][5] page:
 
