@@ -444,6 +444,9 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 
   You can adjust `gracefulModeEnabled()` depending on your development or QA phase.
 
+`flagSelection(tags, keyPatterns)`
+: Loads only the flags that match a set of tags or key patterns. See [Load a subset of flags](#load-a-subset-of-flags).
+
 ### Per-provider configuration
 
 You can configure individual providers with custom endpoints before creating them:
@@ -458,6 +461,119 @@ val provider = FlagsClient.Builder()
 
 OpenFeatureAPI.setProviderAndWait(provider)
 {{< /code-block >}}
+
+### Load a subset of flags
+
+<!-- TODO: minimum version once released -->
+In `dd-sdk-android-flags` X.Y.Z and later, use `flagSelection` to load only the flags your application needs instead of every flag in the environment. Loading a subset reduces the size of the flag configuration that the SDK downloads and caches, which helps when an environment contains flags for many applications.
+
+Call `flagSelection(tags, keyPatterns)` on `FlagsConfiguration.Builder` and pass the configuration to `Flags.enable()`. The selection is fixed when `Flags.enable()` runs and applies to every provider and `FlagsClient`. If a later launch of your app uses a different selection, the SDK does not load flags cached under the previous selection, and each client starts without cached flags until it fetches flags for the new selection.
+
+`flagSelection` accepts two lists. Pass `null` for a list you don't use:
+
+`tags`
+: Flag tags to match, such as `app:checkout-android`. A flag matches if it has any of the listed tags. Tags match exactly and are case-sensitive.
+
+`keyPatterns`
+: Patterns to match against the whole flag key. `*` matches any sequence of characters, including none, anywhere in the pattern. Every other character, including `?`, `[`, `]`, `{`, and `}`, matches only itself. For example, `checkout-*` matches `checkout-banner` but not `new-checkout-banner`, and `*-checkout-*` matches `new-checkout-banner`.
+
+A flag loads if it matches any listed tag **or** any key pattern. In the following example, the SDK loads every flag tagged `app:checkout-android` and every flag whose key starts with `checkout-`:
+
+{{< tabs >}}
+{{% tab "Kotlin" %}}
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.Flags
+import com.datadog.android.flags.FlagsConfiguration
+
+val config = FlagsConfiguration.Builder()
+    .flagSelection(
+        tags = listOf("app:checkout-android"),
+        keyPatterns = listOf("checkout-*")
+    )
+    .build()
+
+Flags.enable(config)
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "Java" %}}
+
+{{< code-block lang="java" >}}
+import com.datadog.android.flags.Flags;
+import com.datadog.android.flags.FlagsConfiguration;
+import java.util.Collections;
+
+FlagsConfiguration config = new FlagsConfiguration.Builder()
+    .flagSelection(
+        Collections.singletonList("app:checkout-android"),
+        Collections.singletonList("checkout-*")
+    )
+    .build();
+
+Flags.enable(config);
+{{< /code-block >}}
+
+{{% /tab %}}
+{{< /tabs >}}
+
+<div class="alert alert-info">To control which flags your application loads, add tags to your flags specifically for selection, such as <code>app:checkout-android</code>, instead of reusing tags that serve another purpose.</div>
+
+#### Limits and validation
+
+Before sending the selection, the SDK trims leading and trailing whitespace from each value, removes empty values and duplicates, and sorts each list. After this processing, the selection must meet these limits:
+
+- `tags` contains at most 31 values.
+- `keyPatterns` contains at most 31 values.
+- Each tag is at most 200 bytes (UTF-8).
+- Each key pattern is at most 200 bytes (UTF-8).
+
+A selection cannot include a tag longer than 200 bytes, so keep the tags you add to flags for selection at 200 bytes or less.
+
+If both lists are `null` or empty after this processing, the SDK sends no selection and loads the full flag configuration without logging an error.
+
+If the selection is malformed, for example because a list contains a `null` value, or exceeds a limit, the SDK does not send it in the flag configuration request, logs an error, and loads the full flag configuration.
+
+Because the SDK checks these limits first, selections that fail them never reach Datadog. Datadog can still ignore a selection that passes these checks, for example when the selection is too large. In that case, Datadog returns the full flag configuration with a `DD-Flag-Selection-Ignored` header that gives one of the following reasons, and the SDK logs an error:
+
+| Reason | Meaning |
+| --- | --- |
+| `too_many_values` | A list contains more than 31 values, or the selection is too large. |
+| `invalid_tag` | A tag is longer than 200 bytes. |
+| `invalid_key_pattern` | A key pattern is longer than 200 bytes. |
+| `malformed_selection` | The selection could not be parsed. |
+| `tag_load_failed` | Flag tags could not be loaded for this request. The full configuration is returned so that evaluation can continue. |
+
+If the header contains any other value, the SDK logs the reason as `unknown`.
+
+The SDK logs these errors:
+
+| Message | Cause |
+| --- | --- |
+| `` flagSelection was not sent (<REASON>: <DETAIL>). Loading the full flag configuration. `` | The selection is malformed or exceeds a limit. |
+| `` flagSelection was ignored by the server (<REASON>). Loaded the full flag configuration. `` | Datadog ignored the selection. See the reasons in the previous table. |
+
+The SDK writes these errors to Logcat with the `Datadog` tag. To print them, call `Datadog.setVerbosity(Log.ERROR)`, or a lower level such as `Log.WARN` or `Log.DEBUG`, before you call `Flags.enable()`.
+
+If you route flag configuration requests through a proxy with `useCustomFlagEndpoint`, your proxy must return the `DD-Flag-Selection-Ignored` response header to the app unchanged. If your proxy drops the header, the full configuration still loads, but the SDK cannot report that the selection was ignored. For more information about proxies, see [Proxy Feature Flag SDK Traffic][5].
+
+#### Evaluate flags outside the selection
+
+Flags outside the selection are not loaded. Evaluating one of these flags returns the default value you supply, with the error code `FLAG_NOT_FOUND`:
+
+{{< code-block lang="kotlin" >}}
+val client = OpenFeatureAPI.getClient()
+// "search-ranking" has no app:checkout-android tag and does not match checkout-*
+val details = client.getBooleanDetails(
+    key = "search-ranking",
+    defaultValue = false
+)
+
+print(details.value)      // false (the supplied default)
+print(details.errorCode)  // FLAG_NOT_FOUND
+{{< /code-block >}}
+
+If you use [`FlagsClient` directly](#direct-flagsclient-integration-advanced), `resolve()` also returns the default value you supply for these flags, with `ErrorCode.FLAG_NOT_FOUND`.
 
 ## Direct FlagsClient integration (advanced)
 
@@ -711,3 +827,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /feature_flags/concepts/opt_out/
+[5]: /feature_flags/guide/proxy_sdk_traffic/
