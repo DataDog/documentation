@@ -5,12 +5,6 @@ Fixes WEB-XXXXX
 
 <!-- Describe the problem from the reader's or reviewer's point of view, then what this PR changes. Keep it short: the reviewer can read the diff. -->
 
-#### How to test
-
-<!-- Give numbered steps a reviewer can follow, with the expected result for each step. Link to the branch preview, or give the local commands (for example, `yarn build:en && yarn preview`) and localhost URLs. -->
-
-1.
-
 ### Review checklist
 
 - [ ] The branch name follows the `<name>/<description>` convention, so that a preview build runs.
@@ -20,6 +14,12 @@ Fixes WEB-XXXXX
 - [ ] If I changed a component's HTML content, I made the same change in its plaintext twin.
 - [ ] If I changed code marked `HUGO_DUPLICATE`, or the same issue exists in Hugo, I updated Hugo or noted the difference below.
 - [ ] Ready for merge
+
+#### Review steps
+
+<!-- Give numbered steps a reviewer can follow, with the expected result for each step. Link to the branch preview, or give the local commands (for example, `yarn build:en && yarn preview`) and localhost URLs. -->
+
+1.
 
 ### Additional notes
 
