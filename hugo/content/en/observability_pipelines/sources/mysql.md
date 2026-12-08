@@ -219,15 +219,6 @@ The MySQL source also emits these metrics for each incremental query and tags th
 `pipelines.database_checkpoint_last_updated_timestamp_seconds`
 : When the checkpoint value was last updated, in Unix seconds.
 
-<<<<<<< HEAD
-## Monitor checkpoint values
-
-To monitor checkpoint values, use the [checkpoint metrics](#checkpoint-metrics). For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
-
-{{% observability_pipelines/database_source/monitor_checkpoint_values source="MySQL" %}}
-
-=======
->>>>>>> may/mysql-multi-queries-restructure
 [1]: https://app.datadoghq.com/observability-pipelines
 [2]: /observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/
 [4]: https://dev.mysql.com/doc/refman/9.2/en/create-role.html
