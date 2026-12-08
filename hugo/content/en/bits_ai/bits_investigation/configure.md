@@ -39,13 +39,13 @@ Bits Investigation integrates with the following observability platforms to quer
 - Sentry
 - Splunk
 
-To connect a platform, go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
+To connect a platform, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
 
 ### ServiceNow
 
 Bits Investigation integrates with ServiceNow to search incidents, knowledge base articles, change requests, and CMDB configuration item dependencies during investigations.
 
-To connect ServiceNow, go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
+To connect ServiceNow, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
 
 ## Send investigation findings to ITSM and collaboration platforms
 
@@ -140,7 +140,7 @@ For multi alert monitors, each alerting group triggers its own investigation. Ev
 ### Set a rate limit
 
 To set a rate limit:
-1. Navigate to [{{< ui >}}Bits Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10] and find the {{< ui >}}Investigation rate limits{{< /ui >}} section.
+1. Navigate to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10].
 2. Toggle on the rate limit you want to enable.
 3. Set the maximum number of investigations you want to run within a rolling 24-hour window.
 4. Click {{< ui >}}Save{{< /ui >}}.
