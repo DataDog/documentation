@@ -9,6 +9,9 @@ aliases:
 description: 'Send OpenTelemetry data to Datadog using the OpenTelemetry Collector and OTLP'
 site_support_id: opentelemetry_collector_otlp_export
 further_reading:
+- link: "https://opentelemetry.io/docs/collector/"
+  tag: "External Site"
+  text: "Collector documentation"
 - link: "/opentelemetry/config/log_collection"
   tag: "Documentation"
   text: "Set up Log Collection"
@@ -24,12 +27,6 @@ further_reading:
 - link: "/opentelemetry/compatibility/"
   tag: "Documentation"
   text: "Feature Compatibility"
-- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
-  tag: "Blog"
-  text: "OpenTelemetry-native database monitoring with Datadog"
-- link: "https://opentelemetry.io/docs/collector/"
-  tag: "External Site"
-  text: "Collector documentation"
 - link: "https://www.datadoghq.com/architecture/opentelemetry-collector-in-kubernetes/"
   tag: "Architecture Center"
   text: "OpenTelemetry Collector in Kubernetes"

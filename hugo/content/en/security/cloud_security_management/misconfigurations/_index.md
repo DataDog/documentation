@@ -7,10 +7,6 @@ aliases:
   - /security/misconfigurations/
 algolia:
   tags: ['cspm']
-further_reading:
-- link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
-  tag: "Blog"
-  text: "Prioritize security findings with Datadog Crown Jewels"
 ---
 
 Cloud Security Misconfigurations makes it easier to assess and visualize the current and historic security posture of your cloud resources, automate audit evidence collection, and remediate misconfigurations that leave your organization vulnerable to attacks. By continuously surfacing security weaknesses resulting from misconfigurations, teams can mitigate risks while ensuring compliance with industry standards.
@@ -86,7 +82,3 @@ To remediate a misconfiguration, you can:
 [13]: /security/cloud_security_management/review_remediate/mute_issues
 [14]: /security/cloud_security_management/review_remediate/workflows/
 [15]: /security/ticketing_integrations
-
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}

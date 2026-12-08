@@ -7,9 +7,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/bits-code/"
   tag: "Blog"
   text: "Turn Datadog findings into automated code fixes with Bits Code"
-- link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
-  tag: "Blog"
-  text: "Automate the agent improvement loop in Datadog Agent Observability"
 ---
 
 ## Overview

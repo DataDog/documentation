@@ -16,15 +16,12 @@ further_reading:
 - link: "/security/cloud_security_management/troubleshooting/vulnerabilities"
   tag: "Documentation"
   text: "Troubleshooting Cloud Security Vulnerabilities"
-- link: "/security/cloud_security_management/setup/dockerfile_labels"
-  tag: "Documentation"
-  text: "Link container images to Dockerfiles"
 - link: "https://www.datadoghq.com/blog/datadog-container-image-view/"
   tag: "Blog"
   text: "Enhance your troubleshooting workflow with Container Images in Datadog Container Monitoring"
-- link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
-  tag: "Blog"
-  text: "Prioritize security findings with Datadog Crown Jewels"
+- link: "/security/cloud_security_management/setup/dockerfile_labels"
+  tag: "Documentation"
+  text: "Link container images to Dockerfiles"
 ---
 
 ## Overview

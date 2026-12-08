@@ -3,9 +3,6 @@ title: Bits Guardrails
 description: "Define which remediation actions Bits can take, where they apply, and who must approve them."
 site_support_id: bits_remediation
 further_reading:
-- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
-  tag: "Blog"
-  text: "Find and fix production issues autonomously with Bits AI"
 - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
   tag: "Blog"
   text: "Fix infrastructure issues automatically with Bits Autonomous Operations"

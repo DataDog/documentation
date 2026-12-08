@@ -5,9 +5,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/auto-detected-endpoint-issues/"
   tag: "Blog"
   text: "Detect and resolve endpoint issues across your fleet with Datadog"
-- link: "https://www.datadoghq.com/blog/investigate-network-device-issues-with-dependency-maps/"
-  tag: "Blog"
-  text: "Investigate network device issues with dependency maps"
 ---
 
 {{< img src="/infrastructure/end_user_device_monitoring/end_user_device_monitoring.png" alt="End User Devices page showing four healthy devices, charts for device types and operating systems, and a device table with one laptop marked for system crashes." style="width:100%;" >}}

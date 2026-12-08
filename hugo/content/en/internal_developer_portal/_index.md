@@ -33,9 +33,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/idp-campaigns/"
   tag: "Blog"
   text: "Coordinate large-scale engineering initiatives with IDP Campaigns"
-- link: "https://www.datadoghq.com/blog/datadog-apps/"
-  tag: "Blog"
-  text: "Build the Datadog experience your team needs with Datadog Apps"
 - link: 'https://app.datadoghq.com/idp/get-started'
   tag: 'App'
   text: 'Exploring IDP in Datadog'

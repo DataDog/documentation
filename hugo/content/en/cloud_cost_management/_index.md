@@ -49,12 +49,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/flexible-sheets-cloud-cost-management/"
     tag: "Blog"
     text: "Analyze cloud costs with flexible spreadsheets in Datadog Sheets"
-  - link: "https://www.datadoghq.com/blog/control-ai-costs-evaluate-ai-roi/"
-    tag: "Blog"
-    text: "Control AI costs and evaluate AI ROI with Datadog Cloud Cost Management"
-  - link: "https://www.datadoghq.com/blog/how-watermark-pod-autoscaler-cut-kubernetes-costs-by-45/"
-    tag: "Blog"
-    text: "How Watermark Pod Autoscaler cut Kubernetes costs by 45%"
 cascade:
     algolia:
       subcategory: 'Cloud Cost Management'

@@ -22,9 +22,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/online-experiments-agent-observability/"
   tag: "Blog"
   text: "Compare AI agent changes with Online Experiments in Agent Observability"
-- link: "https://www.datadoghq.com/blog/automate-improvements-datadog-agent-observability/"
-  tag: "Blog"
-  text: "Automate the agent improvement loop in Datadog Agent Observability"
 ---
 
 ## Overview

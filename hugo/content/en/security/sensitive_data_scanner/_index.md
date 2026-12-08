@@ -45,9 +45,6 @@ further_reading:
     - link: "https://www.datadoghq.com/blog/datadog-cloud-security-compliance"
       tag: "Blog"
       text: "Scale compliance across global frameworks with Datadog Cloud Security"
-    - link: "https://www.datadoghq.com/blog/prioritize-security-findings-crown-jewels/"
-      tag: "Blog"
-      text: "Prioritize security findings with Datadog Crown Jewels"
 ---
 
 ## Overview

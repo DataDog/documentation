@@ -8,9 +8,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/monitor-snmp-with-datadog/"
     tag: "Blog"
     text: "Monitor SNMP with Datadog"
-  - link: "https://www.datadoghq.com/blog/investigate-network-device-issues-with-dependency-maps/"
-    tag: "Blog"
-    text: "Investigate network device issues with dependency maps"
 ---
 
 ## Overview

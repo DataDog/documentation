@@ -2,10 +2,6 @@
 title: Integrations and Settings
 aliases:
 - /bits_ai/bits_ai_sre/configure/
-further_reading:
-- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
-  tag: "Blog"
-  text: "Find and fix production issues autonomously with Bits AI"
 ---
 
 Set up integrations to extend Bits Investigation's capabilities:
@@ -192,7 +188,3 @@ You can trigger and retrieve investigations programmatically [via API][18].
 [18]: /api/latest/bits-ai/
 [19]: https://app.datadoghq.com/bits-ai/monitors/supported?auto_only=true
 [20]: /bits_ai/bits_detection/#permissions
-
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}
