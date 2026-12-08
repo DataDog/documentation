@@ -167,7 +167,7 @@ After you select the MySQL source in the pipeline UI:
     | Every 1 min                | `*/1 * * * *`   |
     | Once daily at 8 AM         | `0 8 * * *`     |
 
-7. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database . See the [Multiple queries](#multiple-queries) section for more information.
+7. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the source uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
