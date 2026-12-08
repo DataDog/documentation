@@ -92,7 +92,7 @@ The {{< ui >}}My Usage{{< /ui >}} tab shows your own AI usage. It includes your 
 
 {{< img src="/ai_agents_console/agent_console_my_usage.png" alt="My Usage tab showing a personal daily spend chart stacked by provider and a task breakdown chart" style="width:100%;" >}}
 
-Use the side navigation to switch between {{< ui >}}Overview{{< /ui >}}, {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Productivity{{< /ui >}}, {{< ui >}}Models{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}}. The Tasks, Skills, Tools, and Sessions views use session data from [Trajectory][6]. The Models view uses data from your connected integrations.
+Use the side navigation to switch between {{< ui >}}Overview{{< /ui >}}, {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Productivity{{< /ui >}}, {{< ui >}}Models{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}}. The Tasks view uses session intelligence to classify turns from your connected sources, as described in the [Tasks](#tasks) section. The Skills, Tools, and Sessions views use session data from [Trajectory][6], and from Codex turns when connected. The Models view uses data from your connected integrations.
 
 My Usage and Usage share the same views. For a description of each view, see [Usage](#usage).
 
@@ -102,13 +102,27 @@ The {{< ui >}}Usage{{< /ui >}} tab provides the same views as My Usage, aggregat
 
 ### Tasks
 
-Agent Console classifies agent sessions captured with [Trajectory][6] into task categories, such as code implementation, engineering operations, and knowledge artifacts, and into more specific subcategories. The {{< ui >}}Tasks{{< /ui >}} view plots each category by its share of tasks and spend per active user, and lists the cost, cost per task, and number of tasks for each one.
+Agent Console classifies AI agent and chat turns into task types and sub-task types. It uses Datadog session intelligence alongside task labels from the Codex turns stream (shown as Codex Insights in the UI). Examples include Code Implementation (Bug Fixing, Backend Features, Refactoring), Engineering Operations, Code Validation, and Code Understanding.
 
-{{< img src="/ai_agents_console/agent_console_tasks.png" alt="Tasks view with a bubble chart of task categories by share of tasks and spend per active user, and a table of cost, cost per task, and task count" style="width:100%;" >}}
+Session intelligence classifies turns from any of the following connected sources:
 
-Select a task category to open a detail panel with its subcategories, cost per task, total task cost, number of tasks, and average turns.
+- **ChatGPT Enterprise**: OpenAI compliance API and Codex turns API (ChatGPT Chat, ChatGPT Work, and Codex).
+- **Claude Enterprise**: Anthropic compliance API (Claude Chat, Claude Cowork (Web), and Claude Design).
+- **AI Gateway**: Model traffic routed through [Datadog AI Gateway][14].
+- **Claude Code (OTel)**: Claude Code telemetry sent through OpenTelemetry. See the [Claude Code with OpenTelemetry][16] section of the Set Up Agent Console page.
+- **Trajectory**: Coding and desktop agent sessions captured with [Trajectory][6] (such as Claude Code, Codex, Cursor, OpenCode, and Pi). See the [Other coding and desktop agents with Trajectory][17] section of the Set Up Agent Console page.
 
-{{< img src="/ai_agents_console/agent_console_tasks_view.png" alt="Task category detail panel for Engineering Operations showing tasks by subcategory, cost per task, total task cost, number of tasks, and average turns" style="width:100%;" >}}
+Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel) without double-counting Codex turns across sources. For coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. If both Claude Code (OTel) and AI Gateway report the same users' Claude Code turns, Agent Console counts those turns twice.
+
+The {{< ui >}}Tasks{{< /ui >}} view plots each task type by user reach (% of active users) and spend per active user. The table lists the cost, cost per task, and number of tasks for each one. Switch between {{< ui >}}Task Type{{< /ui >}} and {{< ui >}}Sub-Task Type{{< /ui >}} to adjust the level of detail. Compliance API sources do not emit per-turn cost directly. For those sources, Agent Console distributes each user's daily billed product cost across their classified turns.
+
+{{< img src="/ai_agents_console/agent_console_tasks_2.png" alt="The Tasks view shows a bubble chart of task types by user reach and spend per active user, with Task Type and Sub-Task Type toggles and a table of cost, cost per task, and task count." style="width:100%;" >}}
+
+Select a task type to open a detail panel with its sub-task types, cost per task, total task cost, and number of tasks. When full session data from Trajectory is available, the detail panel also shows average turns and task outcomes.
+
+{{< img src="/ai_agents_console/agent_console_tasks_view_2.png" alt="The task type detail panel for Code Implementation shows tasks by sub-task type, cost per task, total task cost, number of tasks, and average turns." style="width:100%;" >}}
+
+To configure data sources for task classification, see the [Set up session intelligence][15] section of the Set Up Agent Console page.
 
 ### User and team productivity
 
@@ -151,3 +165,7 @@ Individual cards summarize activity for each Bits AI agent, including [Bits Inve
 [11]: /bits_ai/bits_code/
 [12]: /actions/agents/
 [13]: /integrations/openai/?tab=apikey
+[14]: /ai_gateway/
+[15]: /ai_agents_console/setup/#set-up-session-intelligence
+[16]: /ai_agents_console/setup/#claude-code-with-opentelemetry
+[17]: /ai_agents_console/setup/#other-coding-and-desktop-agents-with-trajectory
