@@ -136,3 +136,12 @@ entries:
       - UpdateIncidentUserDefinedRole
       - UpdateTimestampOverride
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42470
+    operations:
+      - CreateIncidentPostmortemTemplate
+      - GetIncidentPostmortemTemplate
+      - ListIncidentPostmortemTemplates
+      - UpdateIncidentPostmortemTemplate
+    title: Match postmortem template timestamp fields to the API response

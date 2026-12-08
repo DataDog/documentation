@@ -832,7 +832,7 @@ Instrument your application with a DDOT SDK or an upstream OpenTelemetry SDK. Ei
 
 ### DDOT SDK
 
-Activate OpenTelemetry mode in the DDOT SDK for your language, as described in [Activate OpenTelemetry mode][66]. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to the Collector on the node, as in the [upstream OpenTelemetry SDK](#upstream-opentelemetry-sdk) example. Then continue to [Verify the setup](#verify-the-setup).
+Configure the DDOT SDK for your language, as described in [Enable OTLP export and OpenTelemetry semantics][66]. Set `OTEL_EXPORTER_OTLP_ENDPOINT` to the Collector on the node, as in the [upstream OpenTelemetry SDK](#upstream-opentelemetry-sdk) example. Then continue to [Verify the setup](#verify-the-setup).
 
 ### Upstream OpenTelemetry SDK
 
