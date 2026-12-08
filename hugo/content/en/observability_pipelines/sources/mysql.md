@@ -64,7 +64,7 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 Each incremental query has its own checkpoint, which records the last incremental column value the Worker sent. While the query runs, the Worker updates the checkpoint after sending each set of up to 1,000 rows. If a run fails or times out midway, the next run resumes after the last rows the Worker sent.
 
-In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown, such as a crash, the Worker resends only the rows it sent in the 5 seconds before the shutdown. Rows sent earlier are not resent, even if they had not reached your destination yet.
+In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown or crash, the Worker resumes from the saved checkpoint.
 
 **Notes**:
 
@@ -151,23 +151,23 @@ Complete the [prerequisite steps](#prerequisites) first. Then, set up the MySQL 
 After you select the MySQL source in the pipeline UI:
 
 1. Enter the identifier for your URI connection string. If you leave it blank, the [default](#secret-defaults) is used.
-1. Set the parameters of each SQL query. To run multiple queries, click {{< ui >}}Add query{{< /ui >}} for each SQL file. See the [Multiple queries](#multiple-queries) section for more information.
-  1. Enter the name of your query. Query names must be unique within each MySQL source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
-  1. Enter the path to the local file containing the validated SQL query.
-      - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
-5. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [How the Worker runs queries](#how-the-worker-runs-queries) for more information.
-    - For {{< ui >}}Incremental{{< /ui >}}:
-      1. Define the [incremental column](#incremental-columns).
-      1. Set the starting [checkpoint value](#checkpoint-values).
-6. Define your query scheduling using cron syntax. These are cron syntax examples for different query schedules:
-    | Query Schedule             | Cron Expression |
-    |----------------------------|-----------------|
-    | At minute 17 of every hour | `17 */1 * * *`  |
-    | At minute 45 of every hour | `45 * * * *`    |
-    | Every 1 min                | `*/1 * * * *`   |
-    | Once daily at 8 AM         | `0 8 * * *`     |
-
-7. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the source uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
+1. Set the parameters of each SQL query.
+    1. Enter the name of your query. Query names must be unique within each MySQL source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
+    1. Enter the path to the local file containing the validated SQL query.
+        - **Note**: All file paths are made relative to the configuration data directory. For example, if the SQL file path is `/var/lib/observability-pipelines-worker/config/config/db_queries/query.sql`, enter the path `/db_queries/query.sql`.
+    1. Select your query type ({{< ui >}}Batch{{< /ui >}} or {{< ui >}}Incremental{{< /ui >}}). See [How the Worker runs queries](#how-the-worker-runs-queries) for more information.
+        - For {{< ui >}}Incremental{{< /ui >}}:
+          1. Define the [incremental column](#incremental-columns).
+          1. Set the starting [checkpoint value](#checkpoint-values).
+    1. Define your query scheduling using cron syntax. These are cron syntax examples for different query schedules:
+      | Query Schedule             | Cron Expression |
+      |----------------------------|-----------------|
+      | At minute 17 of every hour | `17 */1 * * *`  |
+      | At minute 45 of every hour | `45 * * * *`    |
+      | Every 1 min                | `*/1 * * * *`   |
+      | Once daily at 8 AM         | `0 8 * * *`     |
+    1. Click {{< ui >}}Add query{{< /ui >}} to add another query. See the [Multiple queries](#multiple-queries) section for more information.
+1. (Optional) In the {{< ui >}}Max connections{{< /ui >}} field, enter the maximum number of concurrent connections the Worker can open to the database. If you leave it blank, the Worker uses one connection per query, up to 50. See the [Multiple queries](#multiple-queries) section for more information.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
