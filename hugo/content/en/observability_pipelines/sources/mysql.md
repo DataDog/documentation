@@ -100,7 +100,7 @@ Datadog recommends using a unique incremental identifier for the incremental col
 
 Each incremental query has its own checkpoint, which records the last incremental column value the Worker sent. While the query runs, the Worker updates the checkpoint after sending each set of up to 1,000 rows. If a run fails or times out midway, the next run resumes after the last rows the Worker sent.
 
-In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown, such as a crash, the Worker resends only the rows it sent in the 5 seconds before the shutdown. Rows sent earlier are not resent, even if they had not reached your destination yet.
+In Worker versions 2.27 and later, the Worker saves checkpoint values in its data directory every 5 seconds and when it stops. The data directory is set by `DD_OP_DATA_DIR` and defaults to `/var/lib/observability-pipelines-worker`. After the Worker restarts or the pipeline is updated, each query resumes from its saved checkpoint value instead of its starting checkpoint value. After an unexpected shutdown or crash, the Worker resumes from the saved checkpoint.
 
 **Notes**:
 
