@@ -111,7 +111,7 @@ agent_ipc:
   config_refresh_interval: 60
 {{< /code-block >}}
 
-**Note**: Starting with Agent v7.87, the Agent and the Agent's Collector communicate over a Unix socket. Earlier versions use a TCP port instead and set `agent_ipc.port: 5009` rather than `use_socket` and `socket_path`.
+**Note**: Starting with Agent v7.87, the Agent and the Agent's Collector communicate over a UNIX socket. Earlier versions use a TCP port instead and set `agent_ipc.port: 5009` rather than `use_socket` and `socket_path`.
 
 The Agent's Collector binds to ports 4317 (grpc) and 4318 (http) by default.
 
