@@ -1779,7 +1779,7 @@ menu:
       identifier: bits_security_analyst_respond
       parent: bits_ai_bits_security_analyst
       weight: 1004
-    - name: MCP and API
+    - name: API and MCP
       url: bits_ai/bits_security_analyst/mcp_api
       identifier: bits_security_analyst_mcp_api
       parent: bits_ai_bits_security_analyst

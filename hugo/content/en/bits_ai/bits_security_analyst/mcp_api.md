@@ -1,5 +1,5 @@
 ---
-title: MCP and API
+title: API and MCP
 description: Access Bits Security Analyst investigations through the API and from AI agents connected to the Datadog MCP Server.
 further_reading:
 - link: "/api/latest/bits-security-analyst"

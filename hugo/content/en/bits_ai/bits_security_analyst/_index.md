@@ -55,7 +55,7 @@ Bits Security Analyst is an autonomous AI agent that investigates Cloud SIEM sig
   {{< nextlink href="/bits_ai/bits_security_analyst/investigate_signals" >}}<u>Investigate with Bits Security Analyst</u>: Review investigations, verdicts, evidence, user outreach, and notifications.{{< /nextlink >}}
   {{< nextlink href="/bits_ai/bits_security_analyst/knowledge_sources" >}}<u>Knowledge Sources</u>: Give Bits organization context, situational context, and skills.{{< /nextlink >}}
   {{< nextlink href="/bits_ai/bits_security_analyst/respond" >}}<u>Respond with Bits Security Analyst</u>: Tune noisy rules, run mitigation actions, and use custom mitigation workflows.{{< /nextlink >}}
-  {{< nextlink href="/bits_ai/bits_security_analyst/mcp_api" >}}<u>MCP and API</u>: Access investigations programmatically.{{< /nextlink >}}
+  {{< nextlink href="/bits_ai/bits_security_analyst/mcp_api" >}}<u>API and MCP</u>: Access investigations programmatically.{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
