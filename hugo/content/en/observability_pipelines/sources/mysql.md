@@ -73,16 +73,6 @@ In Worker versions 2.27 and later, the Worker saves checkpoint values in its dat
 - If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
 - On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
 
-##### Recover from an unexpected shutdown
-
-To make sure every record reaches the destination at least once after an unexpected shutdown, find the last incremental column value in your destination's logs. Then set the query's starting checkpoint value to it:
-
-1. Navigate to [Observability Pipelines][1].
-1. Click your pipeline.
-1. In the MySQL source, enter the destination's last checkpoint value in the query's {{< ui >}}Checkpoint value{{< /ui >}} field.
-
-To track checkpoint values, see [Checkpoint metrics](#checkpoint-metrics).
-
 ### Multiple queries
 
 The queries of a MySQL source run in parallel, each on its own schedule, and share one pool of database connections:
