@@ -60,7 +60,7 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
 
 1. **Keep the installed Datadog SDK**, and add the [DDOT SDK configuration][3] of its language page: the core configuration, the variables that activate DDOT SDKs, and the recommended Datadog Agent for the Datadog-specific capabilities.
 2. **Keep the service identity:** keep the `service`, `env`, and `version` that the workload has in Datadog today, from `DD_SERVICE`, `DD_ENV`, and `DD_VERSION`, or the `tags.datadoghq.com/*` labels. Otherwise, the migrated workload can appear as a new service in Datadog APM.
-   - **On Kubernetes,** Datadog recommends the OpenTelemetry [Kubernetes resource attributes conventions][14]: set the service's resource attributes with the `resource.opentelemetry.io/*` pod annotations, such as `resource.opentelemetry.io/service.name` and `resource.opentelemetry.io/deployment.environment.name`. The OpenTelemetry Operator, when it injects the OpenTelemetry SDK, and the `k8s_attributes` processor of the OpenTelemetry Collector read them. For `service.version`, use the container image tag, with a new tag for each version. See [Annotate your workloads][15].
+   - **On Kubernetes,** Datadog recommends the OpenTelemetry [Kubernetes resource attributes conventions][14]: set the service's resource attributes with the `resource.opentelemetry.io/*` pod annotations, such as `resource.opentelemetry.io/service.name` and `resource.opentelemetry.io/deployment.environment.name`. The OpenTelemetry Operator, when it injects the OpenTelemetry SDK, and the `k8s_attributes` processor of the OpenTelemetry Collector read them. For `service.version`, use the container image tag, with a new tag for each version: the OpenTelemetry Operator and the `k8s_attributes` processor derive `service.version` from it, with no annotation to update on each release. If the version was set manually to a value that differs from the image tag, for example with `DD_VERSION` or the `tags.datadoghq.com/version` label, Datadog recommends keeping it, and setting it in three places with the same value: the `tags.datadoghq.com/version` pod label, the `resource.opentelemetry.io/service.version` pod annotation, and the `service.version` entry of `OTEL_RESOURCE_ATTRIBUTES`. See [Annotate your workloads][15].
    - **Elsewhere,** set `OTEL_SERVICE_NAME`, and `deployment.environment.name` and `service.version` in `OTEL_RESOURCE_ATTRIBUTES`.
 3. **If Single Step Instrumentation injects the Datadog SDK** in a Java, .NET, Node.js, or Python workload, move the workload to the [OpenTelemetry Operator][4], which injects the DDOT SDK. Add the injection annotation and the `admission.datadoghq.com/enabled: "false"` label to its pod template, so that the Datadog Admission Controller stops injecting the Datadog SDK. Keep the `tags.datadoghq.com/*` labels, with the same values as the `resource.opentelemetry.io/*` annotations: the Datadog Agent tags the telemetry it collects about the containers from them. Ruby and PHP workloads have no DDOT SDK: keep them on Single Step Instrumentation.
 
@@ -73,6 +73,7 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
        # Datadog Unified Service Tagging: keep the current values
        tags.datadoghq.com/service: my-service
        tags.datadoghq.com/env: prod
+       # Only if the version was set manually to a value that differs from the image tag
        tags.datadoghq.com/version: "1.2.3"
    spec:
      template:
@@ -83,14 +84,38 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
            # OpenTelemetry service identity: the same values as the Datadog labels
            resource.opentelemetry.io/service.name: my-service
            resource.opentelemetry.io/deployment.environment.name: prod
+           # Only if the version was set manually; otherwise service.version comes from the image tag
            resource.opentelemetry.io/service.version: "1.2.3"
          labels:
            tags.datadoghq.com/service: my-service
            tags.datadoghq.com/env: prod
-           tags.datadoghq.com/version: "1.2.3"
+           tags.datadoghq.com/version: "1.2.3" # only if the version was set manually
            # Stop the injection of the Datadog SDK by the Datadog Admission Controller
            admission.datadoghq.com/enabled: "false" # label values are strings: keep the quotes
+       spec:
+         containers:
+           - name: my-service
+             image: registry.example.com/my-service:1.2.3
+             env:
+               # The OpenTelemetry service identity, read from the pod annotations, so that each value is set once
+               - name: OTEL_SERVICE_NAME
+                 valueFrom:
+                   fieldRef:
+                     fieldPath: metadata.annotations['resource.opentelemetry.io/service.name']
+               - name: OTEL_RESOURCE_ATTRIBUTES_DEPLOYMENT_ENVIRONMENT_NAME
+                 valueFrom:
+                   fieldRef:
+                     fieldPath: metadata.annotations['resource.opentelemetry.io/deployment.environment.name']
+               # Only if the version was set manually; otherwise remove it and its OTEL_RESOURCE_ATTRIBUTES entry
+               - name: OTEL_RESOURCE_ATTRIBUTES_SERVICE_VERSION
+                 valueFrom:
+                   fieldRef:
+                     fieldPath: metadata.annotations['resource.opentelemetry.io/service.version']
+               - name: OTEL_RESOURCE_ATTRIBUTES
+                 value: deployment.environment.name=$(OTEL_RESOURCE_ATTRIBUTES_DEPLOYMENT_ENVIRONMENT_NAME),service.version=$(OTEL_RESOURCE_ATTRIBUTES_SERVICE_VERSION)
    ```
+
+   The OpenTelemetry Operator also sets the service identity from the `resource.opentelemetry.io/*` annotations when it injects the OpenTelemetry SDK. Setting `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` in the container makes the identity explicit, and keeps it when the workload is configured without the OpenTelemetry Operator.
 4. **Point the workload at an OpenTelemetry Collector.** Datadog recommends the [DDOT Collector][5], which is in Public Preview, as a DaemonSet.
 5. **Remove duplicate collection after verification.** Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
 
