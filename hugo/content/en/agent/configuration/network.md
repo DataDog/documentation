@@ -351,9 +351,9 @@ A <code>TLS handshake timeout</code> can also come from an MTU issue on the netw
 
 Configure your firewall to wait for the complete ClientHello before it decides to drop a connection:
 
-- **AWS Network Firewall**: use one of the application-layer default drop actions, which allow segmented TLS ClientHellos until the SNI is available. See [Drop actions][36] in the AWS Network Firewall Developer Guide.
-- **Suricata-based firewalls**: make sure that catch-all `drop` or `reject` rules are evaluated only after the ClientHello is complete. See [OISF issue #7476][35] for rule examples.
-- **Other firewalls and intrusion prevention systems**: see your vendor's guidance on post-quantum TLS.
+- **AWS Network Firewall**: Use one of the application-layer default drop actions, which allow segmented TLS ClientHellos until the SNI is available. See [Drop actions][36] in the AWS Network Firewall Developer Guide.
+- **Suricata-based firewalls**: Configure catch-all `drop` or `reject` rules so that they are evaluated only after the ClientHello is complete. See [OISF issue #7476][35] for rule examples.
+- **Other firewalls and intrusion prevention systems**: See your vendor's guidance on post-quantum TLS.
 
 ### Enable or disable post-quantum key exchange
 
