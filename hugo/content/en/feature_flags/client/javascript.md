@@ -503,6 +503,19 @@ For precomputed configuration, pass the same `experimentationOptOutMode` to `fet
 
 See [Browser Rules-Based Evaluation][4] for configuration and tracking-hook setup.
 
+## Clear cached flag data
+
+`DatadogProvider` stores flag assignments in IndexedDB, in the `dd-flagging` database. The provider keeps one entry for each evaluation context. When you call `OpenFeature.setContext()` for a new user, the entry for the previous user stays in storage. The provider also stores the exposure de-duplication cache in IndexedDB.
+
+<!-- TODO: Replace <CLEAR_METHOD> with the released API name and add the minimum @datadog/openfeature-browser version. -->
+
+To delete this data when a user logs out or deletes their account, call `<CLEAR_METHOD>`. Then set a new evaluation context:
+
+```javascript
+await provider.<CLEAR_METHOD>();
+await OpenFeature.setContext({ targetingKey: '<ANONYMOUS_ID>' });
+```
+
 ## Advanced: application-managed configuration
 
 Use `DatadogCoreProvider` from `@datadog/openfeature-browser/rules-based` in SDK 2.0.0 and later only when your application needs to own configuration delivery or evaluate rules locally across context changes. Your application supplies and refreshes configuration with `setConfiguration()` and explicitly registers and manages any tracking hooks.
