@@ -41,6 +41,22 @@ Adding a resource to another access policy does not remove access granted by the
 
 Access to a routing rule follows that rule's targets, so a change to the targets changes what its runners can reach. A routing rule that routes to another routing rule needs its own access. A request to `<PROVIDER_SLUG>/<MODEL_ID>` and a request to `router/<RULE_SLUG>` can be allowed or denied separately. Test both with the user or service account that sends them.
 
+## Inspect model access
+
+Open [{{< ui >}}AI Gateway > Policies > Model access{{< /ui >}}][8] and select {{< ui >}}Access inspector{{< /ui >}}. You need the `ai_gateway_config_read`, `user_access_read`, and `teams_read` permissions.
+
+### Which models can a person or team use?
+
+1. Under {{< ui >}}What can they use?{{< /ui >}}, select a user, service account, or team.
+2. Expand a provider account to see its models. Search the results by provider account or model name. For a team, you can also search by a member's name or email address.
+3. For a large team, select {{< ui >}}Check remaining members{{< /ui >}}. After the inspector checks all active members, {{< ui >}}Everyone{{< /ui >}} lists models every active member can use. {{< ui >}}Some members{{< /ui >}} lists each model alongside the members who can use it.
+
+### Who can use a model or provider?
+
+1. Under {{< ui >}}Who can use it?{{< /ui >}}, select a model, provider, or provider account. If several accounts offer the same model, choose one account or select all accounts to see access across them.
+2. Expand a team to see which members have access. To find a specific person, search the results by name or email.
+3. Select {{< ui >}}Check next 25 people{{< /ui >}} to continue a partial scan. For example, **1 confirmed member** means the inspector has found one team member with access so far. After the inspector checks the full directory, **1 of 3 members** means one of the team's three active members can use the selection.
+
 ## Recommended setup
 
 For tighter control over who can call models:
