@@ -511,7 +511,7 @@ The `core` toolset included in the setup URL gives your AI agent access to addit
 
 ### Count, rank, and join spans with code execution
 
-Questions such as "which models cost the most" or "how many conversations had a failed tool call" need counts and joins across many spans. Paging through `search_llmobs_spans` results to answer them takes many tool calls and fills the agent's context. The `core` toolset includes [code execution][16], so the agent can run one [DDSQL][17] query over the `dd.llm_observability` table and get back only the answer rows. The agent loads the `datadog/ddsql` skill for the table's fields and example queries.
+To find which models cost the most or how many conversations had a failed tool call, the agent has to count and join data across many spans. Paging through `search_llmobs_spans` to get there takes many tool calls and fills the agent's context. With [code execution][16] in the `core` toolset, the agent can run one [DDSQL][17] query against the `dd.llm_observability` table and get back only the rows it needs. The `datadog/ddsql` skill gives the agent the table's fields and example queries.
 
 For example, LLM calls and estimated cost per model for one application over the past day:
 
