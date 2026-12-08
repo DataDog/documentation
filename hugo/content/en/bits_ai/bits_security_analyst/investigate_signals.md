@@ -18,9 +18,9 @@ further_reading:
 
 Bits Security Analyst investigations are autonomous. When a detection rule is enabled for Bits Security Analyst, Bits investigates each eligible signal the rule generates. It queries security signals, logs, and any connected third-party sources, reasons over the results, and recommends one of the following verdicts:
 
-- **Benign**: <!-- TK: one-line definition -->
-- **Suspicious**: <!-- TK: one-line definition -->
-- **Malicious**: <!-- TK: one-line definition -->
+- Benign
+- Suspicious
+- Malicious
 
 Bits applies your [knowledge sources][1] during the investigation, so its reasoning reflects your organization's policies and environment. By default, Bits investigates signals of medium severity and above. To change which rules and severities Bits investigates, see [Set up Bits Security Analyst][2].
 
