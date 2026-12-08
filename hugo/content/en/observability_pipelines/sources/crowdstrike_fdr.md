@@ -32,7 +32,7 @@ When an FDR feed uses a CrowdStrike-hosted storage bucket, CrowdStrike triggers 
 
 {{< img src="observability_pipelines/sources/crowdstrike_fdr_flow.png" alt="The Worker polls the CrowdStrike SQS queue, reads and processes the S3 files, then deletes the processed message." style="width:80%;" >}}
 
-<div class="alert alert-warning">An FDR feed supports only one consumer, and messages cannot be replayed. Do not connect multiple log pipelines or tools to the same FDR queue. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source.</div>
+<div class="alert alert-warning">Each FDR message is delivered to only one consumer, and messages cannot be replayed. If multiple consumers read from the same queue, each one receives only part of the data. If another tool already reads from your FDR feed, stop it before setting up this source if you want your pipeline to receive all of the data.</div>
 
 To use the CrowdStrike FDR source:
 
@@ -87,8 +87,9 @@ After you select the CrowdStrike FDR source in the pipeline UI:
 #### SQS settings
 
 - {{< ui >}}Visibility timeout{{< /ui >}}: Enter the number of seconds an SQS message is hidden from other receivers while the Worker processes the files listed in the message.
-    - Minimum value is `0`. Maximum value is `43200` (12 hours). Default is `300` (5 minutes).
+    - Minimum value is `0`. Maximum value is `43200` (12 hours). Default is `600` (10 minutes) for Worker version 2.27.0 and later, and `300` (5 minutes) for earlier supported versions.
     - If the Worker takes longer than the timeout to process the files in a message, the message is delivered again, which can result in duplicate logs. Increase the visibility timeout value if your feed contains large files.
+    - If you set this to `0`, messages are visible to other receivers right away, which can result in duplicate logs.
 - {{< ui >}}Number of receivers{{< /ui >}}: Enter the number of concurrent tasks polling the SQS queue.
     - Minimum value is `1`. Default is the number of Worker threads.
 - {{< ui >}}Messages per poll{{< /ui >}}: Enter the maximum number of SQS messages the Worker can receive per poll.
