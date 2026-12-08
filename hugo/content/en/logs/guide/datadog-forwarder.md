@@ -144,12 +144,12 @@ does. Confirm the v6 template URLs. The publish script suggests aws/forwarder/v6
 <!-- Nabil: I got rid of the buttons and opted for embedded links -->
 This deployment method is dedicated to a single AWS account and region. If you're looking to deploy the Forwarder in multiple regions or accounts, we recommend using [CloudFormation (Multi-Region)](#CloudFormation StackSets) and  [CloudFormation (Multi-Account)](#CloudFormation StackSets) to avoid repeating the steps below.
 
-### UI
+### AWS Console
 1. Open [CloudFormation Stacks](https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/latest.yaml) in the AWS Console.
 6. Under **Parameters**, specify your API key in `DdApiKey` and (TODO: DD-Site-aware) in `DdSite` (you can also configure other optional parameters).
 6. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Create stack**.
 
-### CLI
+### AWS CLI
 1. Create the stack (replace `<datadog-api-key>`):
    ```bash
    aws cloudformation create-stack \
@@ -167,7 +167,7 @@ This deployment method is dedicated to a single AWS account and region. If you'r
 {{% tab "CloudFormation (Multi-Region)" %}}
 This deployment method is dedicated to multiple regions within a single AWS account. If you're looking to deploy the Forwarder in multiple accounts and regions, we recommend using [CloudFormation (Multi-Account)](#CloudFormation StackSets) to avoid repeating the steps below.
 
-### UI
+### AWS Console
 1. Open [CloudFormation StackSets](https://console.aws.amazon.com/cloudformation/home#/stacksets/create) in the AWS Console.
 2. In the **Permissions** section, optionally provide an IAM admin role ARN, or leave the default IAM execution role name (`AWSCloudFormationStackSetExecutionRole`).
 3. In the **Specify template** section:
@@ -190,7 +190,7 @@ This deployment method is dedicated to multiple regions within a single AWS acco
     1. Click **Next**.
 7. Review the details, and click **Submit**.
 
-### CLI
+### AWS CLI
 1. Create the stack set (replace `<datadog-api-key>`):
    ```bash
    aws cloudformation create-stack-set \
@@ -220,7 +220,7 @@ This deployment method is dedicated to multiple accounts and regions.
 
 You must be logged into your **AWS Organizations management account** to use this deployment method, and [trusted access for CloudFormation StackSets](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-activate-trusted-access.html) must already be enabled in AWS Organizations (this is a one-time setup).
 
-### UI
+### AWS Console
 1. Deploy from the organization management account using [CloudFormation StackSets](https://console.aws.amazon.com/cloudformation/home#/stacksets/create).
 2. In the **Permissions** section, choose **Service-managed permissions**. This option allows CloudFormation StackSets to create the necessary IAM roles in target accounts automatically.
 3. In the **Specify template** section:
@@ -235,7 +235,7 @@ You must be logged into your **AWS Organizations management account** to use thi
     1. Click **Next**.
 5. Choose **Deploy to organization** and specify target organizational units (OUs) or individual accounts, along with the regions where you want to deploy the Forwarder.
 
-### CLI
+### AWS CLI
 1. Create the stack set with service-managed permissions (replace `<datadog-api-key>`):
    ```bash
    aws cloudformation create-stack-set \
@@ -296,29 +296,44 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
 
-### UI
-1. Open [CloudFormation Stacks](https://console.aws.amazon.com/cloudformation/home#/stacks/) in the AWS Console.
-1. Find your Forwarder deployment (which defaults to `datadog-forwarder` during the installation).
-2. Under **Update stack**, click **Create a change set**.
-3. Under **Specify template**, select **Amazon S3 URL** and enter the latest template URL: `https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml` (TODO: DD-Site-aware). You can also pin to a specific version, such as `v6/6.1.0.yaml`, instead of `latest`.
-4. Click **Next** through the remaining steps, review the change set, then click **Update stack**.
+### AWS Console
+1. Open [CloudFormation Stacks](https://console.aws.amazon.com/cloudformation/home#/stacks/) in the console.
+1. Find your Datadog Forwarder stack name (defaults to `datadog-forwarder` during installation), and select it.
+2. Under **Stack actions**, click **Create change set for current stack**.
+3. Under **Change set type**, select **Drift aware change set**.
+3. Under **Prepare template**, select **Replace existing template**.
+4. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml`(TODO: DD-Site-aware). You can also replace `latest` with a specific version published from in our [Github releases](https://github.com/DataDog/datadog-serverless-functions/releases). Click **Next**.
+5. Under **Parameters**, change the parameters values if needed, then click **Next**.
+6. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
+6. Review the change set, then click **Create change set**.
+6. Wait until the change set creation, then click **Execute change set**.
 
-### CLI
-1. Create a change set (only add `--parameters` if you're also changing a parameter value):
+### AWS CLI
+1. Find your Datadog Forwarder stack name (defaults to `datadog-forwarder` during installation):
+   ```bash
+   aws resourcegroupstaggingapi get-resources \
+     --tag-filters Key=dd_forwarder_version \
+     --resource-type-filters lambda:function \
+     --query "ResourceTagMappingList[].{Function:ResourceARN, StackName:Tags[?Key=='aws:cloudformation:stack-name']|[0].Value}"
+   ```
+   Replace `datadog-forwarder` with your stack name in the steps below if needed.
+1. Create a change set:
    ```bash
    aws cloudformation create-change-set \
      --stack-name datadog-forwarder \
      --template-url https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml \
      --change-set-name upgrade-forwarder \
+     --deployment-mode REVERT_DRIFT \
      --capabilities CAPABILITY_IAM
    ```
-2. Review the change set before applying it:
+  Optionally, you can add `--parameters` to change parameter values.
+1. Review the change set:
    ```bash
    aws cloudformation describe-change-set \
      --stack-name datadog-forwarder \
      --change-set-name upgrade-forwarder
    ```
-3. Execute the change set:
+2. Execute the change set:
    ```bash
    aws cloudformation execute-change-set \
      --stack-name datadog-forwarder \
@@ -326,15 +341,30 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
    ```
 
 {{% /tab %}}
-{{% tab "CloudFormation (Multi-Region)" %}}
+{{% tab "CloudFormation (Multi-Region & Multi-Account)" %}}
 
-### UI
-1. Open the `datadog-forwarder` stack set in the [CloudFormation StackSets console](https://console.aws.amazon.com/cloudformation/home#/stacksets).
-2. Select **Edit stack set**.
-3. Under **Specify template**, select **Amazon S3 URL** and enter the latest template URL: `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml` (TODO: DD-Site-aware).
-4. Click **Next** through the remaining steps, review the changes, then submit the update. CloudFormation applies the update to every stack instance in the stack set.
+If your stack set uses service-managed permissions (deployed across multiple AWS accounts via AWS Organizations), you must be logged into your **AWS Organizations management account** to upgrade it.
 
-### CLI
+### AWS Console
+1. Open [CloudFormation StackSets](https://console.aws.amazon.com/cloudformation/home#/stacksets) in the console.
+1. Find your Datadog Forwarder stack set name (defaults to `datadog-forwarder` during installation), and select it.
+2. Under **Actions**, click **Edit StackSet details**.
+3. Under **Prepare template**, choose **Replace current template**.
+4. Under **Specify template**, select **Amazon S3 URL** and enter `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml` (TODO: DD-Site-aware). You can also replace `latest` with a specific version published in our [Github releases](https://github.com/DataDog/datadog-serverless-functions/releases). Click **Next**.
+5. Under **Parameters**, change the parameters values if needed, then click **Next**.
+6. Under **Capabilities**, enable AWS CloudFormation to create IAM resources, then click **Next**.
+7. Update the accounts and regions if needed, then click **Next**.
+8. Review your changes, then click **Submit**.
+
+### AWS CLI
+1. Find your Datadog Forwarder stack set name (defaults to `datadog-forwarder` during installation):
+   ```bash
+   aws resourcegroupstaggingapi get-resources \
+     --tag-filters Key=dd_forwarder_version \
+     --resource-type-filters lambda:function \
+     --query "ResourceTagMappingList[].{Function:ResourceARN, StackSetName:Tags[?Key=='aws:cloudformation:stack-set-name']|[0].Value}"
+   ```
+   Replace `datadog-forwarder` with your stack set name in the steps below if needed.
 1. Update the stack set:
    ```bash
    aws cloudformation update-stack-set \
@@ -342,33 +372,8 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
      --template-url https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml \
      --capabilities CAPABILITY_IAM
    ```
+   Optionally, you can add `--parameters` to change parameter values.
 2. Wait for the operation to finish applying to every stack instance:
-   ```bash
-   aws cloudformation describe-stack-set-operation \
-     --stack-set-name datadog-forwarder \
-     --operation-id <operation-id>
-   ```
-
-{{% /tab %}}
-{{% tab "CloudFormation (Multi-Account)" %}}
-
-You must be logged into your **AWS Organizations management account** to upgrade a service-managed stack set.
-
-### UI
-1. Open the `datadog-forwarder` stack set in the [CloudFormation StackSets console](https://console.aws.amazon.com/cloudformation/home#/stacksets).
-2. Select **Edit stack set**.
-3. Under **Specify template**, select **Amazon S3 URL** and enter the latest template URL: `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml` (TODO: DD-Site-aware).
-4. Click **Next** through the remaining steps, review the changes, then submit the update. CloudFormation applies the update across every account and region in the stack set's deployment targets.
-
-### CLI
-1. Update the stack set:
-   ```bash
-   aws cloudformation update-stack-set \
-     --stack-set-name datadog-forwarder \
-     --template-url https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/v6/latest.yaml \
-     --capabilities CAPABILITY_IAM
-   ```
-2. Wait for the operation to finish applying across the organization:
    ```bash
    aws cloudformation describe-stack-set-operation \
      --stack-set-name datadog-forwarder \
@@ -382,9 +387,8 @@ You must be logged into your **AWS Organizations management account** to upgrade
 Running <code>terraform plan</code> (or direct <code>terraform apply</code>) will fetch the latest minor Forwarder version.
 </div>
 
-1. Check the latest version published by the [module](https://registry.terraform.io/modules/DataDog/log-lambda-forwarder-datadog/aws/latest).
-2. Within your Terraform stack importing the `datadog_forwarder` module, update the `version` argument to the latest version. We recommend pinning the major version with  `~> <MAJOR>.0` to avoid unattended breaking changes.
-1. Run `terraform plan` and review the plan, especially when you're bumping the major.
+2. Within your Terraform stack importing the `datadog_forwarder` module, update the `version` argument to the [latest module version](https://registry.terraform.io/modules/DataDog/log-lambda-forwarder-datadog/aws/latest). We recommend pinning the major version with  `~> <MAJOR>.0` to avoid unattended breaking changes.
+1. Run `terraform plan` and review the plan, especially when you're upgrading to a new major module version.
 2. Run `terraform apply`.
 
 {{% /tab %}}
@@ -425,6 +429,10 @@ to CHANGELOG.md for the rest.
 <!-- Nabil: I'm still wondering if we should use a CHANGELOG.md or just enumerate briefly all the major changes -->
 
 ## Configuration
+
+<div class="alert alert-info">
+Configure the Forwarder through CloudFormation or Terraform, and avoid editing its resources (the Lambda function, its IAM role, or its environment variables) directly in the AWS console or CLI. Manual changes can be silently reverted the next time you deploy an update, and they make your deployment harder to reproduce or audit.
+</div>
 
 <!--
 TODO: One table per group. Each row maps the CloudFormation parameter to its environment variable
