@@ -23,7 +23,7 @@ To start collecting data, set up [Mobile RUM for iOS][3].
 Initialize the RUM SDK and configure the `applicationLaunchSampleRate` and `continuousSampleRate` parameters, which are independent of each other:
 
 - `applicationLaunchSampleRate` determines how often the time to initial display is profiled (for example, 5 means profiling runs on 5 out of 100 launches).
-- `continuousSampleRate` determines whether the time to full display, application hangs, long tasks, or [RUM Operations][7] are profiled (for example, 5 means that 5 out of 100 sessions have their time to full display, application hangs, long tasks, and operations profiled).
+- `continuousSampleRate` determines whether the time to full display, application hangs, long tasks, or [Critical Operations][7] are profiled (for example, 5 means that 5 out of 100 sessions have their time to full display, application hangs, long tasks, and operations profiled).
 
 Both sample rates are applied on top of the [RUM session sampling rate][4].
 
@@ -101,7 +101,7 @@ iOS profiling data is attached to operations events in a RUM session. You can ac
 
 The Profiling page, in [**Real User Monitoring > Investigate > Profiles**][8], lets you analyze and compare profiling data across sessions in one place. Use it to spot system-level patterns, compare top-consuming methods, and prioritize optimizations instead of inspecting profiled sessions one by one. The guided experience walks you through:
 
-1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][5] or [time to full display][5]), a long task, or a critical [RUM Operation][7]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
+1. **Select a measurement**: Pick an application launch measurement (either the [time to initial display][5] or [time to full display][5]), a long task, or an operation from [Critical Operations][7]. Optionally, filter by RUM attributes such as version or OS, or narrow to a specific distribution such as p95.
 {% img src="real_user_monitoring/ios/ios_profiler_aggregate_experience_step_2.png" alt="Step 2 of the iOS profiling aggregate experience showing which measurement to focus on." style="width:100%;" /%}
 
 2. **Compare (Optional)**: Define two groups to compare side by side—for example, different versions, OS types, or percentile ranges—to isolate performance differences between them.

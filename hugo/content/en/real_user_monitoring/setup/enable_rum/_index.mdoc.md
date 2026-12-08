@@ -53,6 +53,7 @@ Rum.enable(rumConfig);
 ### Enable RUM on iOS
 
 After you [initialize the iOS SDK][1], call `RUM.enable` to enable the RUM module and start sending data. Call it once, as early as possible, in your `AppDelegate`:
+
 {% tabs %}
 {% tab label="Swift" %}
 
@@ -264,7 +265,7 @@ After running your app, navigate to the [RUM Explorer](/real_user_monitoring/inv
 To view crash reports and iOS errors, navigate to [Error Tracking](/error_tracking/). For more details on crash analysis with symbolicated stack traces, see [iOS Crash Reporting and Error Tracking](/error_tracking/frontend/mobile/ios).
 {% /if %}
 
-### Configure retention filters
+## Configure retention filters
 
 To control which sessions RUM without Limits retains, [configure retention filters](/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/).
 

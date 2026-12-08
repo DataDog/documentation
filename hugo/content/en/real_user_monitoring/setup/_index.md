@@ -32,7 +32,7 @@ Real User Monitoring (RUM) collects data about how real users experience your we
     Create a RUM application in Datadog to generate the application ID and client token your SDK uses to send data.
     {{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/setup/install/" >}}
-    <h3>2. Install and initialize the Datadog SDK</h3>
+    <h3>2. Install and Initialize the Datadog SDK</h3>
     Add the Datadog SDK to your application and initialize it.
     {{< /nextlink >}}
     {{< nextlink href="/real_user_monitoring/setup/enable_rum/" >}}

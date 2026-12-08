@@ -58,5 +58,4 @@ Take a tour of key Error Tracking features in the [Error Tracking Explorer][3] d
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/rum/error-tracking
-[2]: /real_user_monitoring/
 [3]: /error_tracking/explorer

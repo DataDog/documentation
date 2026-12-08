@@ -1,6 +1,6 @@
 ---
-title: Best Practices for Creating SLOs for RUM Operations
-description: Learn how to create availability and latency SLOs from RUM operation metrics.
+title: Best Practices for Creating SLOs for Critical Operations
+description: Learn how to create availability and latency SLOs from Critical Operations metrics.
 further_reading:
 - link: '/real_user_monitoring/guide/best-practices-for-operations-setup/'
   tag: 'Guide'
@@ -16,7 +16,7 @@ further_reading:
   text: 'Learn about Journey Monitoring'
 - link: '/real_user_monitoring/guide/best-practices-for-operations-setup/'
   tag: 'Guide'
-  text: 'Best practices for setting up RUM operations'
+  text: 'Best practices for setting up Critical Operations'
 - link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
   tag: "Blog"
   text: "Monitor the performance of critical steps in user journeys with RUM operations"
@@ -27,7 +27,7 @@ further_reading:
 
 ## Overview
 
-[RUM operations][1] measure the availability and latency of technical steps in a [user journey][2]. For example, an operation can track whether a checkout request succeeds and how long the request takes to complete.
+[Critical Operations][1] measures the availability and latency of technical steps in a [user journey][2]. For example, an operation can track whether a checkout request succeeds and how long the request takes to complete.
 
 Use two operation metrics to create [metric-based SLOs][3]:
 
@@ -41,7 +41,7 @@ Create separate availability and latency SLOs to measure these distinct aspects 
 ## Prerequisites
 
 - [RUM without Limits][4] is enabled for your organization.
-- You have [configured at least one RUM operation][5].
+- You have [configured at least one operation][5].
 
 ## Understand operation outcomes
 

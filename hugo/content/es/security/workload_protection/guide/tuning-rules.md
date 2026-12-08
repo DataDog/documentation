@@ -1,7 +1,7 @@
 ---
 aliases:
 - /es/security_platform/cloud_workload_security/guide/tuning-rules/
-- /es/security_platform/cloud_security_management/guide/
+- /es/security_platform/cloud_security_management/guide/tuning-rules/
 - /es/security/cloud_security_management/guide/tuning-rules
 description: Prácticas recomendadas para crear supresiones de señales que reduzcan
   el ruido de Workload Protection sin perder la cobertura de detección.

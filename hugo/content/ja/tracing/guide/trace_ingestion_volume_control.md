@@ -1,144 +1,144 @@
 ---
-description: APM トレーシングメカニズムを使用してスパンの取り込み量を制御し、監視可能性を維持しながらコストを管理する方法を学びます。
+description: APMトレーシングの仕組みを使ってスパンのインジェスト量を制御し、オブザーバビリティを維持しながらコストを管理する方法を学びます。
 further_reading:
 - link: /tracing/trace_pipeline/ingestion_controls/
   tag: ドキュメント
-  text: Ingestion Control ページ
+  text: インジェスト制御ページ
 - link: https://www.datadoghq.com/architecture/mastering-distributed-tracing-data-volume-challenges-and-datadogs-approach-to-efficient-sampling/
-  tag: Architecture Center
-  text: '分散型トレーシングの習得: データ量の課題と、Datadog の効率的なサンプリングのアプローチ'
-title: APM 分散型トレーシングによる取り込み量制御
+  tag: アーキテクチャセンター
+  text: '分散トレーシングの習得: データ量の課題と、効率的なサンプリングに対する Datadog のアプローチ'
+title: APM分散トレーシングによるインジェスト量制御
 ---
 ## 概要 {#overview}
 
-[取り込み制御ページ][1]では、Agent および SDK 内のすべてのサービスの取り込み構成を詳細に可視化できます。すべての[取り込みメカニズム][2]は公開されており、構成可能です。
+[インジェスト制御ページ][1]では、エージェントと SDK における全サービスのインジェスト設定を詳細に確認できます。すべての[インジェストメカニズム][2]についてのドキュメントが公開されており、設定も可能です。
 
-[取り込み制御ページ] では、スパンボリュームを完全に可視化し、完全に制御することができます。その結果、以下のことが可能になります。
-- ビジネスと監視可能性の目標に最も関連性の高いデータを取り込みます。
-- 未使用のトレースデータを Datadog プラットフォームに送信しないようにすることで、ネットワークコストを削減します。
-- 全体のコストをコントロールし、管理します。
+インジェスト制御ページを使用すると、スパンのインジェスト量を完全に把握し、制御できます。その結果、以下のことが可能になります。
+- ビジネスおよびオブザーバビリティの目標に最も関連性の高いデータを取り込みます。
+- 使用しないトレースデータを Datadog プラットフォームに送信しないことで、ネットワークコストを削減します。
+- 全体的なコストを制御および管理します。
 
-## トレース取り込み量低減の効果 {#effects-of-reducing-trace-ingestion-volume}
+## トレースインジェスト量を削減した場合の影響 {#effects-of-reducing-trace-ingestion-volume}
 
-{{< img src="/tracing/guide/trace_ingestion_volume_control/sampling_25_percent.png" alt="25% の完全なトレースが取り込まれたことを表示する APM 取り込みサンプリング" style="width:70%;" >}}
+{{< img src="/tracing/guide/trace_ingestion_volume_control/sampling_25_percent.png" alt="25%の完全なトレースがインジェストされていることを示すAPMインジェストサンプリング" style="width:70%;" >}}
 
-特定のサービスの取り込み量を減らすことにしても、**リクエスト、エラー、およびレイテンシーの[メトリクス][3]** (Requests、Errors、Duration の頭文字をとって RED メトリクスと呼ばれる) は、サンプリング構成に関係なく、アプリケーションの 100% のトラフィックに基づいて計算されるため、100% の精度を維持します。これらのメトリクスは、Datadog APM の購入時に含まれています。アプリケーションのトラフィックを完全に可視化するため、これらのメトリクスを使用して、ダッシュボード、モニター、SLO を作成することで、サービスやリソースの潜在的なエラーを特定できます。
+特定のサービスのインジェスト量を削減することにした場合でも、**リクエスト、エラー、レイテンシの[メトリクス][3]** (Requests、Errors、Duration の頭文字をとった RED (Requests、Errors、Duration) メトリクス)は、サンプリング設定に関係なく、アプリケーションのトラフィックの 100% に基づいて計算されるため、精度は 100% のままです。これらのメトリクスは Datadog APM の購入プランに含まれています。アプリケーションのトラフィックを完全に把握できるよう、これらのメトリクスを使ってダッシュボード、モニター、SLO (サービスレベル目標)を作成し、サービスやリソースで発生する可能性のあるエラーを検出できます。
 
-**注**: アプリケーションやサービスが OpenTelemetry ライブラリでインスツルメントされ、SDK レベルやコレクターレベルでサンプリングを設定した場合、APM メトリクスはデフォルトで**サンプリングされた**データセットに基づきます。詳しくは [OpenTelemetry による取り込みサンプリング][4]をご覧ください。
+**注**: アプリケーションやサービスが OpenTelemetry ライブラリでインストルメント化されており、SDK レベルやコレクターレベルでサンプリングを設定している場合、APM メトリクスはデフォルトで **サンプリングされた**データセットに基づきます。詳細については、[Ingestion Sampling with OpenTelemetry][4] を参照します。
 
-<div class="alert alert-info">サンプリングされていない OpenTelemetry データから APM メトリクスを計算するには、サンプリングプロセッサーの前に<a href="/opentelemetry/setup/collector_exporter/#span-metrics-connector"><code>span_metrics</code> コネクタ</a>を配置します。Datadog Connector は、既存の構成でも同じ結果を実現します。詳細については、<a href="/opentelemetry/ingestion_sampling/">OpenTelemetry による取り込みサンプリング</a>をご覧ください。</div>
+<div class="alert alert-info">サンプリングされていない OpenTelemetry データから APM メトリクスを計算するには、<a href="/opentelemetry/setup/collector_exporter/#span-metrics-connector"><code>span_metrics</code> connector</a> をサンプリングプロセッサより前に配置します。Datadog Connector は、既存の設定で同じ結果を実現します。詳細については、<a href="/opentelemetry/ingestion_sampling/">Ingestion Sampling with OpenTelemetry</a> を参照してください。</div>
 
-トレースデータは非常に反復性が高いため、取り込みサンプリングでも問題を調査するためのトレースサンプルは利用可能です。高スループットのサービスでは通常、すべてのリクエストを収集する必要はありません。十分重要な問題は、常に複数のトレースで症状を示すはずです。取り込み制御は、予算の範囲内で問題のトラブルシューティングに必要な可視性を確保する上で役立ちます。
+トレースデータは非常に反復性が高いため、インジェストサンプリングを行っても、問題を調査するためのトレースサンプルは引き続き利用できます。高スループットのサービスでは、すべてのリクエストを収集する必要は通常なく、重要な問題であれば複数のトレースに兆候が現れるはずです。インジェスト制御は、予算内に収めながら、問題のトラブルシューティングに必要な可視性を確保するのに役立ちます。
 
-#### スパンからのメトリクス {#metrics-from-spans}
+#### スパンから生成されるメトリクス{#metrics-from-spans}
 
-[スパンからのメトリクス][5]は、取り込まれたスパンに基づいています。
+[スパンから生成されるメトリクス][5]は、インジェストされたスパンに基づいています。
 
-取り込みサンプリングレートを下げると、**count** タイプのメトリクスすべてに影響します。**Distribution** タイプのメトリクス (例: `duration` メジャー) は、サンプリングがほぼ均一で、レイテンシーの分布がトラフィックを代表するままであるため、影響を受けません。
+インジェストサンプリングレートを下げると、**count** タイプのメトリクスすべてに影響します。**Distribution** タイプのメトリクス(例: `duration` measures)は、サンプリングがほぼ均一であり、レイテンシの分布がトラフィックを代表するため、影響を受けません。
 
-#### モニター {#monitors}
+#### モニター{#monitors}
 
-[スパンからのメトリクス](#metrics-from-spans)を使用するすべての **metric** モニターは、取り込み量の減少の影響を受けます。**trace.__** メトリクスに基づくメトリクスモニターは、100% のトラフィックに基づいて計算されるため、正確さを維持します。
+**メトリクス**モニターのうち、[スパンから生成されるメトリクス](#metrics-from-spans)を使用するものはすべて、インジェスト量の削減による影響を受けます。**trace.__** メトリクスに基づくメトリクスモニターは、これらのメトリクスがトラフィックの 100% に基づいて計算されるため、正確なままです。
 
-カウントベースの [{{< ui >}}Trace analytics{{< /ui >}}][6] モニターにも影響があります。モニター管理ページで `type:trace-analytics` モニターを探して、トレース分析モニターが作成されているかどうかをチェックしてください。
+カウントベースの [{{< ui >}}Trace analytics{{< /ui >}}][6] モニターも同様に影響を受けます。モニター管理ページで `type:trace-analytics` モニターを探し、トレース分析モニターが作成されているかどうかを確認します。
 
-## サービスの取り込み構成を評価する {#assess-your-services-ingestion-configuration}
+## サービスのインジェスト設定の評価 {#assess-your-services-ingestion-configuration}
 
-アプリケーションのインスツルメンテーションの現状を評価するために、Agent および SDK の構成に関する詳細な情報を提供する[トレース取り込み制御ページ][1]を活用してください。
+アプリケーションのインストルメンテーションの現状を評価するには、エージェントと SDK の設定に関する詳細情報を提供する [Trace Ingestion Control page][1] を活用します。
 
-### 月間の取り込み割り当ての範囲内かどうかの把握 {#understanding-if-you-are-within-your-monthly-ingestion-allocation}
+### 月間インジェスト割り当て量内に収まっているかの確認 {#understanding-if-you-are-within-your-monthly-ingestion-allocation}
 
-取り込み月間使用量 KPI を使用して、APM ホストごとに取り込まれるスパンの月間割り当て 150 GB (すべての APM ホストで合計) と比較して、使用量を推定します。
+インジェストの月間使用量 KPI を使用して、APM ホスト 1 台あたり 150 GB のインジェストされたスパンという月間割り当て量(全 APM ホスト分を合算)に対する使用量の見積もりを確認します。
 
-{{< img src="/tracing/guide/trace_ingestion_volume_control/ingestion_overage.png" alt="全インフラストラクチャーで月間 23.3 TB の推定使用量の 170% が表示されている取り込みオーバー KPI" style="width:40%;" >}}
+{{< img src="/tracing/guide/trace_ingestion_volume_control/ingestion_overage.png" alt="インジェスト超過 KPI: インフラストラクチャ全体の月間利用可能量 23.3 TB に対して推定月間使用量が 170% であることを示す表示" style="width:40%;" >}}
 
-### APM の高度な使用量調査 {#advanced-apm-usage-investigation}
+### 高度な APM 使用量の調査 {#advanced-apm-usage-investigation}
 
-各サービスごとに取り込み構成を調べることができます。サービス行をクリックすると、Service Ingestion Summary が表示され、以下が示されます。
-- {{< ui >}}Ingestion reason breakdown{{< /ui >}}: どの[取り込みメカニズム][2]が取り込み量を担っているか
-- {{< ui >}}Top sampling decision makers{{< /ui >}}: [デフォルトの取り込みメカニズム][7]に関して、取り込まれたスパンに対してどの上流サービスがサンプリング決定をしているか
+インジェスト設定は、サービスごとに調査できます。サービスの行をクリックすると、次の情報を示す [Service Ingestion Summary](サービスインジェストの概要)が表示されます:
+- {{< ui >}}Ingestion reason breakdown{{< /ui >}}: インジェスト量に関与している[インジェストメカニズム][2]
+- {{< ui >}}Top sampling decision makers{{< /ui >}}: [デフォルトのインジェストメカニズム][7]に関して、どのアップストリームサービスがインジェストされたスパンのサンプリングを決定しているか
 
-また、取り込みの使用や量に関する過去の傾向をより深く理解するための[すぐに使えるダッシュボード][8]も利用可能です。このダッシュボードを複製すると、ウィジェットの編集やさらなる分析が可能になります。
+[すぐに使えるダッシュボード][8]も利用でき、インジェストの使用量とボリュームに関する過去の傾向をさらに詳しく確認できます。このダッシュボードを複製すると、ウィジェットを編集して詳細な分析を実行できます。
 
-## 取り込み量を減らす {#reduce-your-ingestion-volume}
+## インジェスト量の削減 {#reduce-your-ingestion-volume}
 
-### 取り込み量の大部分を占めるサービスを特定する {#identify-services-responsible-for-most-of-the-ingestion-volume}
+### インジェスト量の大部分を占めるサービスの特定 {#identify-services-responsible-for-most-of-the-ingestion-volume}
 
-どのサービスが取り込み量の大部分を占めているかを確認するには、テーブルを {{< ui >}}Downstream Bytes/s{{< /ui >}} でソートします。この列では、どのサービスがサンプリング決定の大部分を行い、それが下流のサービスにも影響を及ぼしているかを見分けることができます。
+インジェスト量の大部分を占めるサービスを特定するには、テーブルを {{< ui >}}Downstream Bytes/s{{< /ui >}} で並べ替えます。この列では、ダウンストリームサービスにも影響するサンプリングの決定を最も多く行っているサービスを特定できます。
 
-サービスがトレースを開始している場合、**Downstream Bytes/s** には、サービスがサンプリング決定を行った下流サービスからのスパン量も含まれます。
+サービスがトレースを開始している場合、**Downstream Bytes/s** には、そのサービスがサンプリングを決定したダウンストリームサービスからのスパン量も含まれます。
 
-{{< ui >}}Traffic Breakdown{{< /ui >}} 列を見ると、サービスのサンプリング構成がよくわかります。
+{{< ui >}}Traffic Breakdown{{< /ui >}}列は、サービスのサンプリング設定の適切な指標となります。
 
-Downstream Bytes/s レートが高く、サンプリングレートも高いサービス (トラフィック内訳列の青く塗りつぶされた部分として表示) の場合、このサービスのサンプリングレートを下げると、取り込み量に高い影響を与えることが予想されます。
+サービスの Downstream Bytes/s の値とサンプリングレート(トラフィック内訳列の青色で塗りつぶされた部分)がともに高い場合、このサービスのサンプリングレートを下げると、インジェスト量が大幅に減少すると予想されます。
 
-{{< img src="/tracing/guide/trace_ingestion_volume_control/sampling_99_percent.png" alt="99% のトレースが取り込まれたことが表示されている APM 取り込みサンプリング、つまりサンプリングがない" style="width:70%;" >}}
+{{< img src="/tracing/guide/trace_ingestion_volume_control/sampling_99_percent.png" alt="完全なトレースの 99% がインジェストされ、サンプリングが行われていないことを示す APM インジェストサンプリング" style="width:70%;" >}}
 
-### Agent レベルで取り込みサンプリングレートをグローバルに構成する {#globally-configure-the-ingestion-sampling-rate-at-the-agent-level}
+### Agent レベルでのインジェストサンプリングレートのグローバル設定 {#globally-configure-the-ingestion-sampling-rate-at-the-agent-level}
 
-{{< ui >}}Configuration{{< /ui >}} 列は、サービスにサンプリングルールが構成されているかどうかを示します。上位のサービスが `AUTOMATIC` 構成でラベル付けされている場合、**Agent 構成** を変更すると、サービス全体でボリュームが減少します。
+{{< ui >}}Configuration{{< /ui >}}列は、サービスにサンプリングルールが設定されているかどうかを示します。上位のサービスに`AUTOMATIC`設定のラベルが付いている場合、**エージェント設定**を変更すると、サービス全体でボリュームが削減されます。
 
-Agent レベルで取り込み量を減らすには、`DD_APM_TARGET_TPS` (デフォルトでは `10` に設定) を構成して、ヘッドベースのサンプリング量のシェアを減らしてください。[デフォルトのサンプリングメカニズム][7]についての詳細を参照してください。
+Agent レベルでインジェスト量を削減するには、`DD_APM_TARGET_TPS` (デフォルトでは `10` に設定)を構成して、ヘッドベースサンプリングによる量の割合を減らします。[デフォルトのサンプリングメカニズム][7]の詳細を参照します。
 
-**注**: この構成オプションは、**Datadog SDK** を使用している場合にのみ有効になります。Agent の OTLP Ingest が OpenTelemetry でインスツルメントされたアプリケーションからデータを収集する場合、`DD_APM_TARGET_TPS` を変更しても SDK に適用されるサンプリングレートは変更されません。
+**注**: この構成オプションは、**Datadog SDKs** を使用している場合にのみ有効になります。Agent の OTLP エンドポイントが OpenTelemetry でインストルメント化されたアプリケーションからデータを受信する場合、`DD_APM_TARGET_TPS` を変更しても、SDK で適用されるサンプリングレートは変更されません。
 
-さらに、[エラー][9]や[レア][10]トレースの量を減らすには以下を行います。
-- エラーサンプリングのシェアを減らすために、`DD_APM_ERROR_TPS` を構成します。
-- `DD_APM_DISABLE_RARE_SAMPLER` を true に設定すると、レアトレースのサンプリングが停止します。
+さらに、[エラー][9]および[レア][10]トレースの量を削減するには: 
+- `DD_APM_ERROR_TPS` を構成して、エラーサンプリングの割合を減らします。
+- `DD_APM_DISABLE_RARE_SAMPLER` を true に設定して、まれなトレースのサンプリングを停止します。
 
-### ライブラリレベルでサービスの取り込みサンプリングレートを独立して構成する {#independently-configure-the-ingestion-sampling-rate-for-services-at-the-library-level}
+### ライブラリレベルでサービスの取り込みサンプリングレートを個別に構成します{#independently-configure-the-ingestion-sampling-rate-for-services-at-the-library-level}
 
-一部の高スループットサービスのサンプリングレートを構成することで、「超過」取り込み量の大部分を低減することができます。
+少数の高スループットサービスのサンプリングレートを構成することで、「超過」している取り込み量の大部分を削減できます。
 
-サービスをクリックして {{< ui >}}Service Ingestion Summary{{< /ui >}} を表示します。サイドパネルの {{< ui >}}Ingestion reasons breakdown{{< /ui >}} を確認すると、各メカニズムに起因する取り込み量のシェアの概要を確認することができます。
+サービスをクリックして、{{< ui >}}Service Ingestion Summary{{< /ui >}}を表示します。サイドパネルの {{< ui >}}Ingestion reasons breakdown{{< /ui >}} で、各メカニズムに起因する取り込み量の割合の概要を確認します。
 
-取り込み量のほとんどの主な理由がヘッドベースサンプリング (`auto` または `rule`) である場合、SDK レベルでサンプリングルールを設定することで、取り込み量を構成することができます。
+取り込み量の大部分の主な原因がヘッドベースのサンプリング（`auto`または`rule`）である場合、SDKレベルでサンプリングルールを設定することで、取り込み量を調整できます。
 
-サービスのサンプリングレートを構成するには、{{< ui >}}Manage Ingestion Rate{{< /ui >}} ボタンをクリックします。サービス言語と、適用する取り込みサンプリングレートを選択します。
+{{< ui >}}Manage Ingestion Rate{{< /ui >}}ボタンをクリックして、サービスのサンプリングレートを構成します。サービスの言語と、適用する取り込みサンプリングレートを選択します。
 
-**注:** 構成の変更を適用するには、アプリケーションを再デプロイする必要があります。Datadog では、[環境変数][11]を設定して変更を適用することを推奨しています。
+**注:**  構成の変更を適用するには、アプリケーションを再デプロイする必要があります。Datadogでは、[環境変数][11]を設定して変更を適用することを推奨しています。
 
-### OpenTelemetry によるトレースサンプリング {#trace-sampling-with-opentelemetry}
+### OpenTelemetry を使用したトレースサンプリング {#trace-sampling-with-opentelemetry}
 
-アプリケーションやサービスが OpenTelemetry ライブラリでインスツルメントされ、OpenTelemetry コレクターを使用している場合、以下の OpenTelemetry サンプリング機能を使用することができます。
+アプリケーションやサービスがOpenTelemetryライブラリでインストルメント化されており、OpenTelemetryコレクターを使用している場合は、以下のOpenTelemetryサンプリング機能を使用できます。
 
-- [TraceIdRatioBased][12] と [ParentBased][13] は、**SDK** レベルで trace_id に基づく決定論的なヘッドベースサンプリングを実装することができる 2 つの組み込みサンプラーです。
-- [Tail Sampling Processor][14] と [Probabilistic Sampling Processor][15] は、**コレクター**レベルで一連のルールに基づいてトレースをサンプリングすることが可能です。
+- [TraceIdRatioBased][12] および [ParentBased][13] は、**SDK** レベルで trace_id に基づいた決定論的なヘッドベースのサンプリングを実装できる 2 つの組み込みサンプラーです。
+- [Tail Sampling Processor][14]および[Probabilistic Sampling Processor][15]を使用すると、**コレクター**レベルで一連のルールに基づいてトレースをサンプリングできます。
 
-2 つのオプションのいずれかを使用すると、[APM メトリクス](#effects-of-reducing-trace-ingestion-volume) のサンプリングが行われます。
+2 つのオプションのいずれを使用しても、サンプリングされた [APM Metrics](#effects-of-reducing-trace-ingestion-volume) が生成されます。
 
-## 取り込み理由の用語集 {#ingestion-reasons-glossary}
+## インジェスト理由の用語集 {#ingestion-reasons-glossary}
 
-_どの取り込みメカニズムが取り込み量の大部分を担っているのかを把握する_
+_どのインジェストメカニズムがインジェストボリュームの大部分を占めているかを把握する_
 
-トレースをサンプリングするデフォルトのメカニズムは、ヘッドベースサンプリングです。トレースをサンプリングするかどうかの判断はライフサイクルの最初に行われ、常に完全なトレースを表示して分析できるようにするために、リクエストのコンテキストで下流に伝搬されます。
+トレースをサンプリングするデフォルトのメカニズムは、ヘッドベースのサンプリングです。トレースをサンプリングするかどうかの決定は、そのライフサイクルの開始時に行われ、完全なトレースを常に表示および分析できるように、リクエストのコンテキスト内でダウンストリームに伝播されます。
 
-ヘッドベースサンプリングは、SDK または Datadog Agent から構成可能です。
+ヘッドベースのサンプリングは、SDK または Datadog Agent で設定可能です:
 
-| 取り込み理由   | 場所             | 取り込みメカニズムの説明 | デフォルト |
+| インジェスト理由   | 場所             | インジェストメカニズムの説明 | デフォルト |
 |--------------------|-------------------|-----------------------|---------|
-| `auto`             | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             | Datadog Agent は、サンプリングレートを SDK に配布します。   | 10 トレース/秒/Agent |
-| `rule`             | [トレーシングライブラリ](#independently-configure-the-ingestion-sampling-rate-for-services-at-the-library-level) | 特定のサービスに対してライブラリが定めたサンプリング率。  | null                 |
+| `auto`             | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             | Datadog Agent がサンプリングレートを SDK に配布します。   | Agent あたり毎秒 10 トレース |
+| `rule`             | [トレーシングライブラリ](#independently-configure-the-ingestion-sampling-rate-for-services-at-the-library-level) | 特定のサービスに対してライブラリで定義されたサンプリング率。  | null                 |
 
 
-その他のいくつかの取り込み理由は、Ingestion Control ページと `datadog.estimated_usage.apm.ingested_bytes` メトリクスのタグとして表示されます。これらの取り込み理由は、取り込み量の原因になっている可能性があります。
+その他いくつかのインジェスト理由は、[Ingestion Control] ページおよび `datadog.estimated_usage.apm.ingested_bytes` メトリクスのタグとして表示されます。これらのインジェスト理由が、インジェストボリュームの原因となっている可能性があります。
 
-| 取り込み理由   | 場所             | 取り込みメカニズムの説明 | デフォルト |
+| インジェスト理由   | 場所             | インジェストメカニズムの説明 | デフォルト |
 |--------------------|-------------------|-----------------------|---------|
-| `error`            | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             | ヘッドベースサンプリングで捕捉できないエラーのサンプリング。            | 10 トレース/秒/Agent (ルールが定義されている場合は null) |
-| `rare`            | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             |  レアトレースのサンプリング (一連のスパンタグのすべての組み合わせを捕捉)。       | 5 トレース/秒/Agent (ルールが定義されている場合は null) |
-| `manual`             | In-code         | スパンとその子を保持/削除するための、コード内決定のオーバーライド。   | null |
-| `analytics`          | Agent とトレーシングライブラリ | フルトレースなしで単一スパンをサンプリングする[非推奨の取り込みメカニズム][16]。  | null                 |
+| `error`            | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             | ヘッドベースのサンプリングで捕捉されなかったエラーのサンプリング。            | Agent あたり毎秒 10 トレース (ルールが定義されている場合は null) |
+| `rare`            | [Agent](#globally-configure-the-ingestion-sampling-rate-at-the-agent-level)             |  まれなトレースのサンプリング (スパンタグのセットのすべての組み合わせを捕捉)。       | Agent あたり毎秒 5 トレース (ルールが定義されている場合は null) |
+| `manual`             | コード内         | スパンとその子スパンを保持/破棄するためのコード内での決定のオーバーライド。   | null |
+| `analytics`          | Agent およびトレーシングライブラリ | 完全なトレースなしで単一のスパンをサンプリングする[非推奨のインジェストメカニズム][16]。  | null                 |
 
-さらに、サンプリングされたスパン量には、他の製品が関与している可能性があります。
+さらに、他の製品もサンプリングされたスパンの量に影響する場合があります。
 
-- `synthetics` および `synthetics-browser`: API およびブラウザテストは、テストによって生成されたトレースに接続されています。
-- `rum`: Web アプリケーションやモバイルアプリケーションからのリクエストは、対応するバックエンドのトレースとリンクしています。
-- `lambda`および `xray`: X-Ray または Datadog ライブラリでインスツルメントされた AWS Lambda 関数から生成されたトレース。
+- `synthetics` および `synthetics-browser`: API テストとブラウザテストは、テストによって生成されたトレースに接続されます。
+- `rum`: Web アプリケーションおよびモバイルアプリケーションからのリクエストは、対応するバックエンドのトレースにリンクされます。
+- `lambda`および `xray`: X-Ray または Datadog ライブラリでインストルメント化された AWS Lambda 関数から生成されたトレース。
 
-取り込みの理由については、[取り込みメカニズムに関するドキュメント][2]を参照してください。
+インジェストの理由の詳細については、[インジェストメカニズムのドキュメント][2]を参照してください。
 
-## 参考資料 {#further-reading}
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

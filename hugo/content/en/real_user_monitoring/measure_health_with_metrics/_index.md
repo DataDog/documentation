@@ -11,8 +11,8 @@ further_reading:
 
 RUM computes metrics over 100% of your ingested traffic, even when you retain only a subset of sessions with retention filters. Use these metrics to track the health of your frontend applications over time:
 
-- [Create dashboards][1] to build visualizations on top of your RUM metrics
-- [Set up monitors][2] to get alerted when metrics cross thresholds
+- [Create dashboards][1] to build visualizations on top of your RUM metrics.
+- [Set up monitors][2] to get alerted when metrics cross thresholds.
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/" >}}

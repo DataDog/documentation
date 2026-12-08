@@ -154,5 +154,4 @@ For the remaining visualization options, click on the graph and click {{< ui >}}
 [4]: /real_user_monitoring/investigate_problems/explore_retained_data/saved_views/
 [5]: /real_user_monitoring/investigate_problems/explore_retained_data/search#setup-facets-and-measures
 [6]: /notebooks
-[7]: /real_user_monitoring/investigate_problems/explore_retained_data/export/
 [8]: /dashboards/widgets/list/
