@@ -65,7 +65,7 @@ Both setup methods support DDOT SDKs and upstream OpenTelemetry SDKs, with the s
 | **What it is** | Datadog's version of the OpenTelemetry SDKs | The OpenTelemetry SDKs maintained by the OpenTelemetry project |
 | **Telemetry** | Traces, metrics, and logs over OTLP, following the OpenTelemetry Semantic Conventions | Traces, metrics, and logs over OTLP, following the OpenTelemetry Semantic Conventions |
 | **Datadog-specific capabilities** | Adds Live Debugger, Dynamic Instrumentation, Continuous Profiler, SQL query-level Database Monitoring, Data Streams Monitoring, Data Jobs Monitoring, App and API Protection, Code Security, Feature Flags, and remotely configured head sampling. Some of them need the Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. See [Feature Compatibility][8]. | Traces, metrics, and logs in Datadog, without the Datadog-specific capabilities |
-| **Support** | Supported by Datadog | Maintained and supported by the OpenTelemetry community; Datadog supports their telemetry |
+| **Support** | Supported by Datadog | Maintained by the OpenTelemetry community. Best-effort support by Datadog |
 | **Languages** | Java, .NET, Node.js, Python, and Go | All OpenTelemetry languages |
 | **When to use** | Start here for the Datadog-specific capabilities. | Keep an existing upstream setup, follow a policy that allows only upstream OpenTelemetry components, or cover languages DDOT SDKs don't support yet. |
 
