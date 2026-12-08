@@ -1,5 +1,5 @@
 ---
-description: 계절성 패턴, 참조 메트릭, 복합 조건 모니터를 사용하여 동적 경보 시나리오의 가변 임계값을 모니터링하세요.
+description: 상대 임계값, 계절성 패턴, 참조 메트릭, 복합 조건 모니터를 사용하여 가변 임계값을 모니터링하세요.
 further_reading:
 - link: /monitors/types/composite/
   tag: 설명서
@@ -15,9 +15,26 @@ title: 비정적 임계값을 모니터링하는 방법
 
 Watchdog 기반 모니터(특히 [이상][1] 및 [이상치][2] 모니터)는 메트릭이 정상 범위를 벗어났다는 명확한 정의가 없을 때 특히 유용합니다. 그러나 가능하면 특정 사용 사례에 맞게 경보 조건을 설정한 일반 모니터를 사용하여 정확도를 극대화하고 경보가 발생하기까지 걸리는 시간을 최소화해야 합니다.
 
-이 가이드는 비정적 임계값에 따른 경보의 일반적인 사용 사례를 다룹니다.
+필요한 비교에 따라 접근 방식을 선택하세요.
+  - [**상대 임계값(미리 보기)**을 사용하여 메트릭을 과거 기준선과 비교하세요.](#relative-thresholds)
   - [메트릭이 **계절적 변동**](#seasonal-threshold)  범위를 벗어나 예상과 다르게 움직일 때 경보 설정
   - [다른 **참조** 메트릭의 값을 기반으로 경보 설정](#reference-threshold)
+
+## 상대 임계값{#relative-thresholds}
+
+{{< callout url="#" btn_hidden="true" header="미리 보기" >}}
+상대 임계값은 메트릭 모니터에 대해 미리 보기로 제공됩니다.
+{{< /callout >}}
+
+상대 임계값은 메트릭 모니터의 평가된 값을 동일한 쿼리의 과거 기준선과 비교합니다. Datadog은 각 그룹에 대해 별도의 임계값을 계산하므로, 하나의 모니터로 정상 값이 서로 다른 리소스를 모니터링할 수 있습니다.
+
+예를 들어, 5분 동안의 평균 작업 소요 시간이 지난주 평균을 `1.5x` 초과할 때 경고하세요.
+
+현재 값과 과거 기준선은 서로 다른 집계 방식을 사용할 수 있습니다. 분포 메트릭의 경우, 백분위수를 과거 백분위수 또는 과거 평균과 비교하세요. `p95:` 메트릭 변수를 사용하면 `avg` 롤업이 p95 시계열 값을 평균화합니다. 세 가지 비교 예시를 모두 보려면 [상대 임계값 가이드의 백분위수 쿼리][7]를 참조하세요.
+
+과거 집계 방식과 1주에서 6개월 사이의 과거 조회 기간을 선택하세요. 과거 임계값은 매일 자정(UTC)에 다시 계산되며 업데이트 사이에는 일정하게 유지됩니다. 모니터는 구성된 평가 빈도에 따라 현재 값을 계속 평가합니다.
+
+구성 단계, 쿼리 구문, 심각 경보의 복구 임계값 및 미리 보기 제한 사항은 [상대 임계값 가이드][6]를 참조하세요.
 
 ## 계절적 임계값 {#seasonal-threshold}
 
@@ -187,3 +204,5 @@ The second monitor calculates the error rate. Create a query on the number of er
 [3]: /ko/integrations/nginx/?tab=host#data-collected
 [4]: /ko/account_management/billing/usage_metrics/estimated_usage_metrics/#types-of-usage
 [5]: /ko/logs/log_configuration/logs_to_metrics/#logs-usage-metrics
+[6]: /ko/monitors/guide/relative-thresholds/
+[7]: /ko/monitors/guide/relative-thresholds/#percentile-queries

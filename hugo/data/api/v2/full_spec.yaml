@@ -961,7 +961,9 @@ components:
         type: integer
     GetIssueIncludeQueryParameter:
       description: |-
-        Comma-separated list of relationship objects that should be included in the response. Possible values are `assignee`, `bits_investigation`, `case`, `pull_requests`, `samples`, `team_owners`, and `watches`.
+        Comma-separated list of relationship objects that should be included in the response.
+        Possible values are `assignee`, `bits_investigation`, `case`, `lifecycle`, `pull_requests`, `samples`,
+        `team_owners`, and `watches`.
         Values must not contain spaces. `case` and `assignee` return nothing, without an error, if the caller lacks the `cases_read` permission.
       explode: false
       in: query
@@ -2323,7 +2325,10 @@ components:
         $ref: "#/components/schemas/ServiceDefinitionSchemaVersions"
     SearchIssuesIncludeQueryParameter:
       description: |-
-        Comma-separated list of relationship objects that should be included in the response. Possible values are `issue`, `issue.assignee`, `issue.bits_investigation`, `issue.case`, `issue.impacted_sessions`, `issue.impacted_users`, `issue.pull_requests`, `issue.team_owners`, and `issue.watches`.
+        Comma-separated list of relationship objects that should be included in the response. Possible values are
+        `issue`, `issue.assignee`, `issue.bits_investigation`, `issue.case`, `issue.impacted_sessions`,
+        `issue.impacted_users`, `issue.pull_requests`, `issue.team_owners`, and `issue.watches`.
+        Search results don't include curated samples.
       explode: false
       in: query
       name: include
@@ -18731,6 +18736,14 @@ components:
           type: string
         rehydration:
           $ref: "#/components/schemas/ArchiveSearchRehydration"
+        results_url:
+          description: |-
+            Link to the results of the Archive Search in Datadog. Only returned when the search is
+            retrieved or listed, and only when `status` is `COMPLETED`, `QUOTA_REACHED` or
+            `CANCELLED`. It points to the Log Explorer for a search with `rehydration`, and to the
+            Archive Search results page otherwise.
+          example: "https://app.datadoghq.com/logs?index=checkout-latency-investigation&from_ts=1767225600000&to_ts=1767312000000&live=false"
+          type: string
         status:
           $ref: "#/components/schemas/ArchiveSearchStatus"
         to:
@@ -24297,6 +24310,11 @@ components:
         description:
           description: Description
           type: string
+        insights:
+          description: Insights attached to the work item.
+          items:
+            $ref: "#/components/schemas/CaseInsight"
+          type: array
         jira_issue:
           $ref: "#/components/schemas/JiraIssue"
         key:
@@ -24548,6 +24566,12 @@ components:
         description:
           description: Description
           type: string
+        insights:
+          description: Insights attached to the work item when it is created.
+          items:
+            $ref: "#/components/schemas/CaseInsight"
+          maxItems: 500
+          type: array
         priority:
           $ref: "#/components/schemas/CasePriority"
         status_name:
@@ -24608,15 +24632,24 @@ components:
         - data
       type: object
     CaseInsight:
-      description: A reference to an external Datadog resource that provides investigative context for a work item, such as a security signal, monitor alert, error tracking issue, or incident.
+      description: |-
+        A link from a work item to a related resource, in Datadog or at an external URL, which gives the work item
+        its context.
+        The `type` and `resource_id` pair identifies the insight, so a work item holds each resource at most once.
       properties:
         ref:
-          description: "The URL path or deep link to the insight resource within Datadog (for example, `/monitors/12345?q=total`)."
-          example: "/monitors/12345?q=total"
+          description: |-
+            The path of the resource in Datadog (for example, `/security/signals?event=<signal_id>`,
+            `/error-tracking/issue/<issue_id>`, or `/monitors/<monitor_id>`), or an absolute URL
+            for `EXTERNAL_URL` insights.
+          example: "/security/signals?event=AQAAAYvzExampleSignalId"
           type: string
         resource_id:
-          description: The unique identifier of the referenced Datadog resource (for example, a monitor ID, incident ID, or signal ID).
-          example: "12345"
+          description: |-
+            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue ID,
+            or a monitor ID.
+            Products that link their resources back to the work item find it through this ID.
+          example: "AQAAAYvzExampleSignalId"
           type: string
         type:
           $ref: "#/components/schemas/CaseInsightType"
@@ -24644,6 +24677,7 @@ components:
         - APM_RECOMMENDATION
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
+        - EXTERNAL_URL
       example: SECURITY_SIGNAL
       type: string
       x-enum-varnames:
@@ -24663,6 +24697,7 @@ components:
         - APM_RECOMMENDATION
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
+        - EXTERNAL_URL
     CaseInsightsAttributes:
       description: Attributes for adding or removing insights from a work item.
       properties:
@@ -51657,6 +51692,30 @@ components:
       required:
         - count
       type: object
+    ExecutionPolicyAWSScope:
+      description: Restricts the policy to specific AWS regions.
+      properties:
+        rules:
+          description: The AWS scope rules.
+          items:
+            $ref: "#/components/schemas/ExecutionPolicyAWSScopeRule"
+          type: array
+      required:
+        - rules
+      type: object
+    ExecutionPolicyAWSScopeRule:
+      description: A rule restricting an AWS scope to specific regions.
+      properties:
+        target_regions:
+          description: The AWS regions this rule applies to.
+          example:
+            - "us-east-1"
+          items:
+            type: string
+          type: array
+      required:
+        - target_regions
+      type: object
     ExecutionPolicyActionPattern:
       description: The set of actions this policy applies to.
       properties:
@@ -51729,6 +51788,30 @@ components:
         - created_by
         - updated_by
       type: object
+    ExecutionPolicyAzureScope:
+      description: Restricts the policy to specific Azure subscriptions.
+      properties:
+        rules:
+          description: The Azure scope rules.
+          items:
+            $ref: "#/components/schemas/ExecutionPolicyAzureScopeRule"
+          type: array
+      required:
+        - rules
+      type: object
+    ExecutionPolicyAzureScopeRule:
+      description: A rule restricting an Azure scope to specific subscriptions.
+      properties:
+        target_subscriptions:
+          description: The Azure subscription IDs this rule applies to.
+          example:
+            - "11111111-1111-1111-1111-111111111111"
+          items:
+            type: string
+          type: array
+      required:
+        - target_subscriptions
+      type: object
     ExecutionPolicyCreateRequest:
       description: Request object that includes the execution policy to create.
       properties:
@@ -51765,6 +51848,8 @@ components:
         - INTEGRATION_SCRIPT
         - INTEGRATION_REMOTE_ACTION
         - INTEGRATION_SLACK
+        - INTEGRATION_AWS
+        - INTEGRATION_AZURE
       example: INTEGRATION_SCRIPT
       type: string
       x-enum-varnames:
@@ -51772,6 +51857,8 @@ components:
         - INTEGRATION_SCRIPT
         - INTEGRATION_REMOTE_ACTION
         - INTEGRATION_SLACK
+        - INTEGRATION_AWS
+        - INTEGRATION_AZURE
     ExecutionPolicyKubernetesScope:
       description: Restricts the policy to specific Kubernetes namespaces.
       properties:
@@ -51898,6 +51985,10 @@ components:
         and it must match the action pattern's integration. An empty object means
         the policy has no scope restriction.
       properties:
+        aws:
+          $ref: "#/components/schemas/ExecutionPolicyAWSScope"
+        azure:
+          $ref: "#/components/schemas/ExecutionPolicyAzureScope"
         kubernetes:
           $ref: "#/components/schemas/ExecutionPolicyKubernetesScope"
         remote_action_rshell:
@@ -51967,7 +52058,11 @@ components:
       description: A target this policy is scoped to, expressed as a set of tags.
       properties:
         agent_tags:
-          description: The tags identifying the target.
+          description: |-
+            The tags identifying the resource target. For on-premises actions,
+            such as Kubernetes actions, use agent tags to select the target Agents.
+            For AWS, use `aws_integration_id:<account-integration-uuid>`. For Azure,
+            use `azure_tenant_id:<tenant-id>` and `azure_client_id:<client-id>`.
           example:
             - "env:prod"
           items:
@@ -68578,6 +68673,7 @@ components:
         - assignee
         - bits_investigation
         - case
+        - lifecycle
         - pull_requests
         - samples
         - team_owners
@@ -68588,6 +68684,7 @@ components:
         - ASSIGNEE
         - BITS_INVESTIGATION
         - CASE
+        - LIFECYCLE
         - PULL_REQUESTS
         - SAMPLES
         - TEAM_OWNERS
@@ -79733,7 +79830,9 @@ components:
           example: "builtins.TypeError"
           type: string
         file_path:
-          description: Path of the file where the issue occurred.
+          description: |-
+            Path of the file where the issue occurred. The value is empty when the stack trace is missing, obfuscated,
+            or can't be parsed.
           example: "/django-email/conduit/apps/core/utils.py"
           type: string
         first_seen:
@@ -79746,7 +79845,9 @@ components:
           example: "aaf65cd0"
           type: string
         function_name:
-          description: Name of the function where the issue occurred.
+          description: |-
+            Name of the function where the issue occurred. The value is empty when the stack trace is missing,
+            obfuscated, or can't be parsed.
           example: "filter_forbidden_tags"
           type: string
         is_crash:
@@ -79793,9 +79894,7 @@ components:
         - type
       type: object
     IssueBitsInvestigationRelationship:
-      description: |-
-        Bits AI investigation linked to the issue, returned when `bits_investigation` is requested
-        in the `include` query parameter.
+      description: Bits AI investigation linked to the issue.
       properties:
         data:
           $ref: "#/components/schemas/IssueBitsInvestigationReference"
@@ -80357,6 +80456,7 @@ components:
         - $ref: "#/components/schemas/IssuePullRequest"
         - $ref: "#/components/schemas/IssueWatch"
         - $ref: "#/components/schemas/IssueSample"
+        - $ref: "#/components/schemas/IssueStateChange"
     IssueLanguage:
       description: Programming language associated with the issue.
       enum:
@@ -80419,6 +80519,41 @@ components:
         - TF
         - TYPESCRIPT
         - UNKNOWN
+    IssueLifecycleEventReference:
+      description: An event in the issue's life cycle.
+      properties:
+        id:
+          description: Event identifier.
+          example: "0b8f3c52-9a1d-4c3e-b2f1-6a7e5d4c3b2a"
+          type: string
+        type:
+          $ref: "#/components/schemas/IssueLifecycleEventType"
+      required:
+        - id
+        - type
+      type: object
+    IssueLifecycleEventType:
+      description: Type of the life cycle event.
+      enum: ["error_tracking_issue_state_change"]
+      example: "error_tracking_issue_state_change"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_STATE_CHANGE
+    IssueLifecycleRelationship:
+      description: |-
+        Relationship between the issue and the events Error Tracking recorded on it.
+        Returned when `lifecycle` is included.
+        Comments and other activity on the issue's case are in the case timeline,
+        `GET /api/v2/cases/{case_id}/timelines`, where `case_id` is the ID in the `case` relationship.
+      properties:
+        data:
+          description: Events in the issue's life cycle, newest first.
+          items:
+            $ref: "#/components/schemas/IssueLifecycleEventReference"
+          type: array
+      required:
+        - data
+      type: object
     IssuePlatform:
       description: Platform associated with the issue.
       enum:
@@ -80517,7 +80652,7 @@ components:
       x-enum-varnames:
         - ERROR_TRACKING_PULL_REQUEST
     IssuePullRequestsRelationship:
-      description: Relationship between the issue and its linked pull requests. Returned when `pull_requests` is included and the issue has linked pull requests.
+      description: Relationship between the issue and its linked pull requests.
       properties:
         data:
           description: Array of pull requests linked to the issue.
@@ -80541,7 +80676,9 @@ components:
         - type
       type: object
     IssueRegression:
-      description: Regression information for an issue that was previously resolved and then reopened.
+      description: |-
+        Regression information for an issue that was resolved and then reopened. Issues that never regressed don't
+        have this field.
       properties:
         regressed_at:
           description: Timestamp when the issue was reopened (regressed).
@@ -80562,7 +80699,10 @@ components:
         - regressed_at
       type: object
     IssueRelationships:
-      description: Relationship between the issue and other resources, such as an assignee, case, teams, pull requests, watches, samples, or a Bits AI investigation.
+      description: |-
+        Resources linked to the issue, such as its assignee, case, teams, pull requests, watches, samples, and
+        Bits AI investigation. The response omits a relationship the issue doesn't have, except `samples`, which is
+        empty when the issue has no curated samples.
       properties:
         assignee:
           $ref: "#/components/schemas/IssueAssigneeRelationship"
@@ -80570,6 +80710,8 @@ components:
           $ref: "#/components/schemas/IssueBitsInvestigationRelationship"
         case:
           $ref: "#/components/schemas/IssueCaseRelationship"
+        lifecycle:
+          $ref: "#/components/schemas/IssueLifecycleRelationship"
         pull_requests:
           $ref: "#/components/schemas/IssuePullRequestsRelationship"
         samples:
@@ -80934,6 +81076,598 @@ components:
         - RESOLVED
         - IGNORED
         - EXCLUDED
+    IssueStateChange:
+      description: A change in the issue's state.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/IssueStateChangeAttributes"
+        id:
+          description: State change identifier.
+          example: "0b8f3c52-9a1d-4c3e-b2f1-6a7e5d4c3b2a"
+          type: string
+        relationships:
+          $ref: "#/components/schemas/IssueStateChangeRelationships"
+        type:
+          $ref: "#/components/schemas/IssueStateChangeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    IssueStateChangeAttributes:
+      description: |-
+        Object containing the information of a state change. Its `reason` explains why the state changed and
+        determines which other attributes are present.
+      oneOf:
+        - $ref: "#/components/schemas/IssueStateChangeByUnknownAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByUserAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByPublicApiAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByBitsErrorTrackingAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAssignmentAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByCaseCreationAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByCaseSyncAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveUndetectedRecommendationsAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveNaiveAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByAutoResolveVersionAwareAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByRegressionNaiveAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByRegressionVersionAwareAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByIssueWatchAttributes"
+        - $ref: "#/components/schemas/IssueStateChangeByPullRequestLinkAttributes"
+    IssueStateChangeAuthorRelationship:
+      description: |-
+        The user who changed the state. Its `user` resource is included when the caller has the `user_access_read`
+        permission and the user exists.
+        Absent when Error Tracking changed the state: `reason` says why.
+      properties:
+        data:
+          $ref: "#/components/schemas/IssueUserReference"
+      required:
+        - data
+      type: object
+    IssueStateChangeByAssignmentAttributes:
+      description: A state change caused by assigning the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAssignmentReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAssignmentReason:
+      description: Why the issue state changed.
+      enum:
+        - ASSIGNMENT
+      example: "ASSIGNMENT"
+      type: string
+      x-enum-varnames:
+        - ASSIGNMENT
+    IssueStateChangeByAutoResolveNaiveAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the issue stopped occurring, without checking which versions are running.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen:
+          description: Timestamp of the last error of the issue before it was resolved.
+          example: "2024-12-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen_version:
+          description: Version of the last error of the issue before it was resolved.
+          example: "v1.2.3"
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveNaiveReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveNaiveReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_NAIVE
+      example: "AUTO_RESOLVE_NAIVE"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_NAIVE
+    IssueStateChangeByAutoResolveUndetectedRecommendationsAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the recommendation behind the issue is no longer detected.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveUndetectedRecommendationsReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveUndetectedRecommendationsReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS
+      example: "AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_UNDETECTED_RECOMMENDATIONS
+    IssueStateChangeByAutoResolveVersionAwareAttributes:
+      description: |-
+        A resolution made by Error Tracking
+        because the issue stopped occurring and the versions where it was detected no longer run.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen:
+          description: Timestamp of the last error of the issue before it was resolved.
+          example: "2024-12-01T00:00:00Z"
+          format: date-time
+          type: string
+        issue_last_seen_version:
+          description: Version of the last error of the issue before it was resolved.
+          example: "v1.2.3"
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByAutoResolveVersionAwareReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByAutoResolveVersionAwareReason:
+      description: Why the issue state changed.
+      enum:
+        - AUTO_RESOLVE_VERSION_AWARE
+      example: "AUTO_RESOLVE_VERSION_AWARE"
+      type: string
+      x-enum-varnames:
+        - AUTO_RESOLVE_VERSION_AWARE
+    IssueStateChangeByBitsErrorTrackingAttributes:
+      description: A state change made by Bits AI on behalf of a user.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByBitsErrorTrackingReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByBitsErrorTrackingReason:
+      description: Why the issue state changed.
+      enum:
+        - BITS_ERROR_TRACKING
+      example: "BITS_ERROR_TRACKING"
+      type: string
+      x-enum-varnames:
+        - BITS_ERROR_TRACKING
+    IssueStateChangeByCaseCreationAttributes:
+      description: A state change caused by creating a case for the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByCaseCreationReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByCaseCreationReason:
+      description: Why the issue state changed.
+      enum:
+        - CASE_CREATION
+      example: "CASE_CREATION"
+      type: string
+      x-enum-varnames:
+        - CASE_CREATION
+    IssueStateChangeByCaseSyncAttributes:
+      description: A state change synced from the status of the case attached to the issue.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByCaseSyncReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByCaseSyncReason:
+      description: Why the issue state changed.
+      enum:
+        - CASE_SYNC
+      example: "CASE_SYNC"
+      type: string
+      x-enum-varnames:
+        - CASE_SYNC
+    IssueStateChangeByIssueWatchAttributes:
+      description: A state change made by a snooze, when the snooze starts or when its conditions are met.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByIssueWatchReason"
+        watch:
+          description: |-
+            Leaf conditions of the watch that were met, flattened out of `ANY` and `ALL`.
+            Present when the snooze ends and absent when it starts.
+          items:
+            $ref: "#/components/schemas/IssueStateChangeWatchCondition"
+          type: array
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByIssueWatchReason:
+      description: Why the issue state changed.
+      enum:
+        - ISSUE_WATCH
+      example: "ISSUE_WATCH"
+      type: string
+      x-enum-varnames:
+        - ISSUE_WATCH
+    IssueStateChangeByPublicApiAttributes:
+      description: A state change made through the Datadog API.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByPublicApiReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByPublicApiReason:
+      description: Why the issue state changed.
+      enum:
+        - PUBLIC_API
+      example: "PUBLIC_API"
+      type: string
+      x-enum-varnames:
+        - PUBLIC_API
+    IssueStateChangeByPullRequestLinkAttributes:
+      description: A state change caused by a pull request linked to the issue, such as the merge of a fix.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        pull_request:
+          $ref: "#/components/schemas/IssueStateChangePullRequest"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByPullRequestLinkReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByPullRequestLinkReason:
+      description: Why the issue state changed.
+      enum:
+        - PULL_REQUEST_LINK
+      example: "PULL_REQUEST_LINK"
+      type: string
+      x-enum-varnames:
+        - PULL_REQUEST_LINK
+    IssueStateChangeByRegressionNaiveAttributes:
+      description: A reopening made by Error Tracking because the resolved issue occurred again.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByRegressionNaiveReason"
+        regression:
+          $ref: "#/components/schemas/IssueStateChangeRegression"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByRegressionNaiveReason:
+      description: Why the issue state changed.
+      enum:
+        - REGRESSION_NAIVE
+      example: "REGRESSION_NAIVE"
+      type: string
+      x-enum-varnames:
+        - REGRESSION_NAIVE
+    IssueStateChangeByRegressionVersionAwareAttributes:
+      description: |-
+        A reopening made by Error Tracking
+        because the resolved issue occurred again, taking versions into account.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByRegressionVersionAwareReason"
+        regression:
+          $ref: "#/components/schemas/IssueStateChangeRegression"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByRegressionVersionAwareReason:
+      description: Why the issue state changed.
+      enum:
+        - REGRESSION_VERSION_AWARE
+      example: "REGRESSION_VERSION_AWARE"
+      type: string
+      x-enum-varnames:
+        - REGRESSION_VERSION_AWARE
+    IssueStateChangeByUnknownAttributes:
+      description: A state change whose reason was not recorded.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByUnknownReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByUnknownReason:
+      description: Why the issue state changed.
+      enum:
+        - UNKNOWN
+      example: "UNKNOWN"
+      type: string
+      x-enum-varnames:
+        - UNKNOWN
+    IssueStateChangeByUserAttributes:
+      description: A state change made by a user in Datadog.
+      properties:
+        created_at:
+          description: Timestamp of the state change.
+          example: "2025-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        next:
+          $ref: "#/components/schemas/IssueState"
+        previous:
+          $ref: "#/components/schemas/IssueState"
+        reason:
+          $ref: "#/components/schemas/IssueStateChangeByUserReason"
+      required:
+        - created_at
+        - previous
+        - next
+        - reason
+      type: object
+    IssueStateChangeByUserReason:
+      description: Why the issue state changed.
+      enum:
+        - USER
+      example: "USER"
+      type: string
+      x-enum-varnames:
+        - USER
+    IssueStateChangePullRequest:
+      description: The pull request event that changed the state.
+      properties:
+        event:
+          $ref: "#/components/schemas/IssueStateChangePullRequestEvent"
+        id:
+          description: Pull request identifier.
+          example: "a8b0a0e0-0e0a-0e0a-0e0a-0e0a0e0a0e0a"
+          type: string
+        url:
+          description: URL of the pull request.
+          example: "https://github.com/DataDog/example/pull/123"
+          type: string
+      required:
+        - id
+        - url
+        - event
+      type: object
+    IssueStateChangePullRequestEvent:
+      description: What happened to the pull request.
+      enum:
+        - linked
+        - unlinked
+        - merged
+        - closed
+        - reopened
+      example: "merged"
+      type: string
+      x-enum-varnames:
+        - LINKED
+        - UNLINKED
+        - MERGED
+        - CLOSED
+        - REOPENED
+    IssueStateChangeRegression:
+      description: The regression that reopened the issue.
+      properties:
+        regressed_at:
+          description: Timestamp when the issue regressed.
+          example: "2024-01-03T08:00:00Z"
+          format: date-time
+          type: string
+        regressed_at_version:
+          description: Version in which the issue regressed.
+          example: "v2.0.0"
+          type: string
+        resolved_at:
+          description: Timestamp when the issue was resolved before the regression.
+          example: "2024-01-01T10:00:00Z"
+          format: date-time
+          type: string
+      type: object
+    IssueStateChangeRelationships:
+      description: Relationship between the state change and other resources.
+      properties:
+        author:
+          $ref: "#/components/schemas/IssueStateChangeAuthorRelationship"
+      type: object
+    IssueStateChangeType:
+      description: Type of the object.
+      enum: ["error_tracking_issue_state_change"]
+      example: "error_tracking_issue_state_change"
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_ISSUE_STATE_CHANGE
+    IssueStateChangeWatchCondition:
+      description: |-
+        A leaf condition of the watch that was met. Met conditions inside `ANY` and `ALL` are listed flat,
+        and a composite that was not met contributes none of its conditions.
+      properties:
+        deadline:
+          description: Timestamp when the `ELAPSED_TIME` condition was met.
+          example: "2025-01-08T00:00:00Z"
+          format: date-time
+          type: string
+        duration:
+          description: Time that must elapse for the condition to be met, as a Go duration string.
+          example: "168h0m0s"
+          type: string
+        kind:
+          $ref: "#/components/schemas/IssueStateChangeWatchConditionKind"
+        observed_count:
+          description: Count observed when the condition was met, in the same unit as `threshold`.
+          example: 120
+          format: int64
+          type: integer
+        projection:
+          description: Attributes whose distinct values `CARDINALITY` counts.
+          items:
+            description: Attribute path.
+            example: "@usr.id"
+            type: string
+          type: array
+        threshold:
+          description: Number of occurrences, or of distinct values for `CARDINALITY`, that triggers the condition.
+          example: 100
+          format: int64
+          type: integer
+      required:
+        - kind
+      type: object
+    IssueStateChangeWatchConditionKind:
+      description: Kind of the watch condition that was met.
+      enum:
+        - OCCURRENCES
+        - CARDINALITY
+        - ELAPSED_TIME
+      example: "OCCURRENCES"
+      type: string
+      x-enum-varnames:
+        - OCCURRENCES
+        - CARDINALITY
+        - ELAPSED_TIME
     IssueTeam:
       description: A team that owns an issue.
       properties:
@@ -81104,7 +81838,7 @@ components:
           type: string
       type: object
     IssueUserReference:
-      description: The user the issue is assigned to.
+      description: A reference to a user, such as the user the issue is assigned to.
       properties:
         id:
           description: User identifier.
@@ -81266,7 +82000,7 @@ components:
       x-enum-varnames:
         - ERROR_TRACKING_ISSUE_WATCH
     IssueWatchesRelationship:
-      description: Relationship between the issue and its active watches. Returned when `watches` is included and the issue has an active watch.
+      description: Relationship between the issue and its active watches.
       properties:
         data:
           description: Array of active watches on the issue.
@@ -81321,7 +82055,9 @@ components:
           example: "service:orders-* AND @language:go"
           type: string
         states:
-          description: Filter issues by state. Multiple values are combined with OR logic.
+          description: |-
+            States to filter issues by. The search returns issues in any of the listed states, and in all states
+            if you omit this field.
           example:
             - "OPEN"
             - "ACKNOWLEDGED"
@@ -81369,10 +82105,11 @@ components:
         - IMPACTED_ACCOUNTS
     IssuesSearchRequestDataAttributesPersona:
       description: |-
-        Persona for the search. Either `track` or `persona` must be specified.
-        Ignored if `track` is specified.
+        Type of application to search errors from: `BROWSER`, `MOBILE`, `BACKEND`, `AGENT` for Agent Observability,
+        or `ALL`. Unlike `track`, `persona` also matches errors sent directly to Error Tracking.
+        Specify `track` or `persona`. If you specify both, the search uses `track`.
       enum: ["ALL", "BROWSER", "MOBILE", "BACKEND", "AGENT"]
-      example: "BACKEND"
+      example: "ALL"
       type: string
       x-enum-varnames:
         - ALL
@@ -116358,7 +117095,7 @@ components:
           description: The templated content of the postmortem, supporting Markdown and incident template variables.
           example: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
           type: string
-        createdAt:
+        created:
           description: When the template was created.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116373,7 +117110,7 @@ components:
           type: string
         location:
           $ref: "#/components/schemas/PostmortemTemplateLocation"
-        modifiedAt:
+        modified:
           description: When the template was last modified.
           example: "2026-01-13T17:15:53.208340Z"
           format: date-time
@@ -116387,8 +117124,8 @@ components:
         - content
         - is_default
         - location
-        - createdAt
-        - modifiedAt
+        - created
+        - modified
       type: object
     PostmortemTemplateCreateRelationships:
       description: Relationships for a postmortem template. `incident_type` is required when creating a template and is immutable afterwards.
@@ -123960,18 +124697,28 @@ components:
       type: object
     RemediationGroupAttributes:
       description: |-
-        Attributes of a remediation group. Each group includes one kind object, depending on its grouping definition.
+        Attributes of a remediation group. Each group includes one remediation kind object, `package_update` or
+        `image_update`, depending on its grouping definition.
       properties:
+        assignee_id:
+          description: UUID of the user assigned to the group's case. Omitted when the group has no case or no assignee.
+          example: 6a1f0c3e-8b2d-4e5f-9a7c-1d2e3f4a5b6c
+          type: string
         findings:
           $ref: "#/components/schemas/RemediationGroupFindings"
         grouping_definition_id:
-          description: Grouping definition that formed the group, such as `sca.package_update`.
+          description: |-
+            Grouping definition that formed the group: `sca.package_update` or `cloudvm.image_update`.
           example: sca.package_update
           type: string
+        image_update:
+          $ref: "#/components/schemas/RemediationGroupImageUpdate"
         owners:
           $ref: "#/components/schemas/RemediationGroupOwners"
         package_update:
           $ref: "#/components/schemas/RemediationGroupPackageUpdate"
+        status:
+          $ref: "#/components/schemas/RemediationGroupStatus"
         title:
           description: Title of the group, which describes the change to make.
           example: Update lodash to 4.17.21 in github.com/acme/api
@@ -123979,6 +124726,7 @@ components:
       required:
         - grouping_definition_id
         - title
+        - status
         - findings
         - owners
       type: object
@@ -124029,25 +124777,40 @@ components:
       description: Value of the findings' `@finding_type` attribute that a grouping definition covers.
       enum:
         - library_vulnerability
+        - host_and_container_vulnerability
       example: library_vulnerability
       type: string
       x-enum-varnames:
         - LIBRARY_VULNERABILITY
+        - HOST_AND_CONTAINER_VULNERABILITY
     RemediationGroupFindings:
       description: |-
-        Counts of the group's open findings. The counts include every finding in the group, including findings that
-        don't match `filter[query]`.
+        The group's findings details.
       properties:
         by_severity:
           $ref: "#/components/schemas/RemediationGroupFindingsBySeverity"
+        query:
+          description: |-
+            Query that selects exactly the findings that the counts cover, to use with the
+            [search security findings endpoint](https://docs.datadoghq.com/api/latest/security-monitoring/#search-security-findings).
+            It contains the grouping definition's search, the `@finding_type` it covers, and one exact term for each
+            field that identifies the group, such as `repository_id`, `ecosystem`, and `package_name` for
+            `package_update`. It searches for `@status:auto_closed` findings when the counts are of auto-closed
+            findings. For `cloudvm.image_update`, it matches findings with no `@git.repository_id` when
+            `repository_id` is `unknown`, and matches `grouping_location` against `@code_location.filename`, or
+            against `@container_image.repository` for findings with no file.
+          example: >-
+            @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
+          type: string
         total:
-          description: Number of open findings in the group.
+          description: Number of findings in the group.
           example: 12
           format: int64
           type: integer
       required:
         - total
         - by_severity
+        - query
       type: object
     RemediationGroupFindingsBySeverity:
       description: |-
@@ -124097,6 +124860,83 @@ components:
         - info
         - none
         - unknown
+      type: object
+    RemediationGroupImageUpdate:
+      description: |-
+        A container image, base image, or package to upgrade, for a group of host and container vulnerabilities
+        (`cloudvm.image_update`). The group gathers the open vulnerabilities of running production images that have
+        a fix available, and groups them by `repository_id`, `grouping_location`, `remediation_kind`, and `action`.
+      properties:
+        action:
+          description: |-
+            Name of the container image, base image, or package to upgrade. The value comes from the first of these
+            attributes that the findings have: `@remediation.container_image.latest_major.name`,
+            `@remediation.base_image.latest_major.name`, or `@remediation.recommended.name`.
+          example: alpine
+          type: string
+        advisory_count:
+          description: Number of distinct values of `@advisory.id` across the group's findings.
+          example: 25
+          format: int64
+          type: integer
+        exploitable_cve_count:
+          description: |-
+            Number of distinct values of `@advisory.id` across the group's findings that have
+            `@risk.has_exploit_available` set to `true`.
+          example: 2
+          format: int64
+          type: integer
+        file_count:
+          description: |-
+            Number of distinct values of `@code_location.filename` across the group's findings. The count is 0 when
+            `grouping_location` is an image repository.
+          example: 1
+          format: int64
+          type: integer
+        grouping_location:
+          description: |-
+            File that contains the findings, from their `@code_location.filename` attribute. When no file is known,
+            the value is the findings' `@container_image.repository`, which is the image reference without its
+            registry and digest. The same image pulled from different registries or at different digests is in one
+            group. Findings that have neither attribute are not in any group.
+          example: Dockerfile
+          type: string
+        location_is_filename:
+          description: |-
+            Whether `grouping_location` is a `@code_location.filename` rather than a `@container_image.repository`.
+          example: true
+          type: boolean
+        remediation_kind:
+          description: |-
+            Kind of upgrade: `image_update` when the findings have a `@remediation.container_image.latest_major.name`,
+            `base_image_bump` when they have `@vulnerability.is_inherited_from_base_image` set to `true`, and
+            `package_update` otherwise.
+          example: image_update
+          type: string
+        repository_id:
+          description: |-
+            Repository of the findings, from their `@git.repository_id` attribute. The value is `unknown` when the
+            findings have no repository, so findings without a repository share a group when their
+            `grouping_location`, `remediation_kind`, and `action` match.
+          example: github.com/acme/api
+          type: string
+        target_version:
+          description: |-
+            Version to upgrade to: the `@remediation.container_image.latest_major.tag` or
+            `@remediation.base_image.latest_major.tag` of the image in `action`, or else the highest
+            `@remediation.recommended.version` across the group's findings. Omitted when no version is recommended
+            or when the recommended versions can't be ordered.
+          example: 3.20.3
+          type: string
+      required:
+        - repository_id
+        - grouping_location
+        - location_is_filename
+        - remediation_kind
+        - action
+        - advisory_count
+        - exploitable_cve_count
+        - file_count
       type: object
     RemediationGroupInclude:
       description: Related resource to add to `included`.
@@ -124200,6 +125040,22 @@ components:
       required:
         - case
       type: object
+    RemediationGroupStatus:
+      description: |-
+        Status of the remediation group: `triage` when the group has no case, or `open`, `in_progress`, or `closed`,
+        following the status of its case.
+      enum:
+        - triage
+        - open
+        - in_progress
+        - closed
+      example: in_progress
+      type: string
+      x-enum-varnames:
+        - TRIAGE
+        - OPEN
+        - IN_PROGRESS
+        - CLOSED
     RemediationGroupType:
       default: remediation_groups
       description: Remediation groups resource type.
@@ -163306,7 +164162,11 @@ components:
         - item_key
       type: object
     UpdateAppsDatastoreItemRequestDataAttributesItemChanges:
-      description: Changes to apply to a datastore item using set operations.
+      additionalProperties: {}
+      description: |-
+        Changes to apply to a datastore item using set operations.
+        Top-level keys other than `ops_set` are treated as implicit set operations, so `{"status": "active"}` is equivalent to `{"ops_set": {"status": "active"}}`.
+        Keys starting with `ops_` other than `ops_set` are rejected.
       properties:
         ops_set:
           additionalProperties: {}
@@ -176441,7 +177301,10 @@ paths:
         - $ref: "#/components/parameters/PageSize"
         - $ref: "#/components/parameters/PageNumber"
         - $ref: "#/components/parameters/CaseSortableFieldParameter"
-        - description: Search query
+        - description: |-
+            Search query, in the syntax of the Work Management search bar. Insight filters match work items of any type
+            that hold a given resource, for example `security_signal_id:<signal_id>` or
+            `error_tracking_issue_id:<issue_id>`.
           in: query
           name: filter
           required: false
@@ -176521,6 +177384,13 @@ paths:
                 value:
                   data:
                     attributes:
+                      insights:
+                        - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                          resource_id: "AQAAAYvzExampleSignalId"
+                          type: SECURITY_SIGNAL
+                        - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          type: ERROR_TRACKING
                       priority: NOT_DEFINED
                       status_name: Open
                       title: Security breach investigation
@@ -176549,6 +177419,13 @@ paths:
                     data:
                       attributes:
                         created_at: "2024-01-01T00:00:00+00:00"
+                        insights:
+                          - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                            resource_id: "AQAAAYvzExampleSignalId"
+                            type: SECURITY_SIGNAL
+                          - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            type: ERROR_TRACKING
                         key: CASEM-1234
                         priority: NOT_DEFINED
                         status: OPEN
@@ -178474,6 +179351,13 @@ paths:
                     data:
                       attributes:
                         created_at: "2024-01-01T00:00:00+00:00"
+                        insights:
+                          - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            type: ERROR_TRACKING
+                          - ref: "/monitors/12345"
+                            resource_id: "12345"
+                            type: MONITOR
                         key: CASEM-1234
                         priority: NOT_DEFINED
                         status: OPEN
@@ -179087,7 +179971,9 @@ paths:
       x-menu-order: 25
   /api/v2/cases/{case_id}/insights:
     delete:
-      description: Removes one or more previously added insights from a work item by specifying their type and resource identifier in the request body.
+      description: |-
+        Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the
+        server ignores `ref`.
       operationId: RemoveCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -179100,9 +179986,12 @@ paths:
                   data:
                     attributes:
                       insights:
-                        - ref: "/monitors/12345?q=total"
+                        - ref: "/monitors/12345"
                           resource_id: "12345"
-                          type: SECURITY_SIGNAL
+                          type: MONITOR
+                        - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          type: ERROR_TRACKING
                     type: case
             schema:
               $ref: "#/components/schemas/CaseInsightsRequest"
@@ -179170,8 +180059,10 @@ paths:
       x-displayName: Remove insights from a work item
       x-menu-order: 34
     put:
-      description: >-
-        Adds one or more insights to a work item. Insights are references to related Datadog resources (such as monitors, security signals, incidents, or error tracking issues) that provide investigative context. Up to 100 insights can be added per request. Each insight requires a type (see `CaseInsightType` for allowed values), a ref (URL path to the resource), and a resource_id.
+      description: |-
+        Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,
+        that insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up
+        to 500.
       operationId: AddCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -179184,9 +180075,12 @@ paths:
                   data:
                     attributes:
                       insights:
-                        - ref: "/monitors/12345?q=total"
-                          resource_id: "12345"
+                        - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                          resource_id: "AQAAAYvzExampleSignalId"
                           type: SECURITY_SIGNAL
+                        - ref: "/monitors/12345"
+                          resource_id: "12345"
+                          type: MONITOR
                     type: case
             schema:
               $ref: "#/components/schemas/CaseInsightsRequest"
@@ -210658,10 +211552,10 @@ paths:
                     data:
                       - attributes:
                           content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                          createdAt: "2024-01-01T00:00:00+00:00"
+                          created: "2024-01-01T00:00:00+00:00"
                           is_default: "2024-01-01T00:00:00+00:00"
                           location: datadog_notebooks
-                          modifiedAt: "2024-01-01T00:00:00+00:00"
+                          modified: "2024-01-01T00:00:00+00:00"
                           name: Standard Postmortem Template
                         id: 00000000-0000-0000-0000-000000000001
                         relationships:
@@ -210720,10 +211614,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000002
                       relationships:
@@ -210801,10 +211695,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000003
                       relationships:
@@ -210866,10 +211760,10 @@ paths:
                     data:
                       attributes:
                         content: "# Overview\n\n# What Happened\n\n# Timeline\n\n# Action Items"
-                        createdAt: "2024-01-01T00:00:00+00:00"
+                        created: "2024-01-01T00:00:00+00:00"
                         is_default:
                         location: datadog_notebooks
-                        modifiedAt: "2024-01-01T00:00:00+00:00"
+                        modified: "2024-01-01T00:00:00+00:00"
                         name: Standard Postmortem Template
                       id: 00000000-0000-0000-0000-000000000004
                       relationships:
@@ -229794,6 +230688,12 @@ paths:
         Without a `rehydration` object, the search only scans the archive and reports how much data
         matched. With one, the matched logs are also indexed into a retained historical view, which
         requires the `logs_write_historical_view` permission.
+
+        The public API does not provide a scan-size estimate before creating an Archive Search.
+        After the search completes, use the [Get an Archive Search][1]
+        endpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.
+
+        [1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/
       operationId: CreateArchiveSearch
       requestBody:
         content:
@@ -229896,6 +230796,7 @@ paths:
                           max_rehydrated_events: 1000000
                           retention_days: 15
                           tier: standard
+                        results_url: "https://app.datadoghq.com/logs?index=checkout-latency-investigation&from_ts=1767225600000&to_ts=1767312000000&live=false"
                         status: COMPLETED
                         to: "2026-01-02T00:00:00Z"
                       id: nv2eu4srgyzdkulggjzg2zkmmzifa2rum5iq
@@ -255139,8 +256040,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
-        "404":
-          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: List all the RUM applications
@@ -255207,12 +256106,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a new RUM application
@@ -267950,23 +268843,24 @@ paths:
     get:
       description: |-
         Search the remediation groups of your organization. A remediation group gathers the open security findings
-        that one change fixes, such as updating a package in a repository.
+        that one change fixes, such as updating a package in a repository or upgrading an image.
 
-        Each group comes from a grouping definition, which sets the finding type it covers and the kind object the
-        group returns:
+        Each group comes from a grouping definition, which sets the finding type it covers and the remediation kind
+        object the group returns:
 
-        | Grouping definition  | Finding type            | Kind object      |
-        | -------------------- | ----------------------- | ---------------- |
-        | `sca.package_update` | `library_vulnerability` | `package_update` |
+        | Grouping definition    | Finding type                       | Remediation kind object |
+        | ---------------------- | ---------------------------------- | ----------------------- |
+        | `sca.package_update`   | `library_vulnerability`            | `package_update`        |
+        | `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |
 
         Groups are computed from the attributes of security findings, described in the
         [security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of
-        each kind object lists the findings its grouping definition reads and the attribute each field comes from.
+        each remediation kind object lists the findings its grouping definition reads and the attribute each field
+        comes from.
 
-        The search includes all open findings, regardless of when they were first detected.
+        For a closed group with no open findings, the counts and query cover its auto-closed findings.
 
-        This endpoint requires the `cases_read` permission and either the `security_monitoring_findings_read` or
-        `appsec_vm_read` permission.
+        In addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.
       operationId: SearchRemediationGroups
       parameters:
         - description: |-
@@ -267994,10 +268888,36 @@ paths:
           schema:
             type: string
         - description: |-
+            Returns only groups with this status. To match more than one status, repeat the parameter. Without it,
+            groups of every status are returned. A closed group with neither open nor auto-closed findings is
+            returned with zero counts, unless the request has `filter[query]`.
+          example: ["triage", "open"]
+          in: query
+          name: filter[status]
+          required: false
+          schema:
+            items:
+              $ref: "#/components/schemas/RemediationGroupStatus"
+            type: array
+        - description: |-
+            Returns only groups whose case is assigned to this user, given as a user UUID. `unassigned` returns the
+            groups whose case has no assignee and the groups with no case. To match more than one assignee, repeat
+            the parameter, with at most 50 distinct values.
+          example: ["6a1f0c3e-8b2d-4e5f-9a7c-1d2e3f4a5b6c", "unassigned"]
+          in: query
+          name: filter[assignee_id]
+          required: false
+          schema:
+            items:
+              type: string
+            maxItems: 50
+            type: array
+        - description: |-
             Comma-separated list of sort fields. Prefix a field with `-` to sort in descending order.
             `findings.by_severity` sorts by the critical count, then high, medium, low, info, none, and unknown.
             `findings.total` sorts by the total finding count. By default, groups are sorted by critical count,
-            then high count, then total finding count, all in descending order.
+            then high count, then total finding count, all in descending order. Closed groups with no open findings
+            come after the other groups, the group whose case changed most recently first.
           example: "-findings.by_severity,-findings.total"
           in: query
           name: sort
@@ -268037,11 +268957,61 @@ paths:
           content:
             application/json:
               examples:
+                cloud_vm_group_without_case:
+                  summary: A host and container vulnerability group without a case
+                  value:
+                    data:
+                      - attributes:
+                          findings:
+                            by_severity:
+                              critical: 1
+                              high: 9
+                              info: 0
+                              low: 10
+                              medium: 20
+                              none: 0
+                              unknown: 0
+                            query: >-
+                              @status:open @remediation.is_available:true @risk.is_production:true @risk.is_image_running:true @resource_type:image @finding_type:(host_and_container_vulnerability) @git.repository_id:"github.com/acme/api" (@code_location.filename:"Dockerfile" OR (-@code_location.filename:* @container_image.repository:"Dockerfile")) @remediation.container_image.latest_major.name:"alpine"
+                            total: 40
+                          grouping_definition_id: cloudvm.image_update
+                          image_update:
+                            action: alpine
+                            advisory_count: 25
+                            exploitable_cve_count: 2
+                            file_count: 1
+                            grouping_location: Dockerfile
+                            location_is_filename: true
+                            remediation_kind: image_update
+                            repository_id: github.com/acme/api
+                            target_version: 3.20.3
+                          owners:
+                            codeowners:
+                              items:
+                                - "@acme/platform"
+                              total: 1
+                            teams:
+                              items:
+                                - platform
+                              total: 1
+                          status: triage
+                          title: Upgrade alpine to 3.20.3
+                        id: cloudvm.image_update:eyJhY3Rpb24iOiJhbHBpbmUiLCJncm91cGluZ19sb2NhdGlvbiI6IkRvY2tlcmZpbGUiLCJyZW1lZGlhdGlvbl9raW5kIjoiaW1hZ2VfdXBkYXRlIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                        relationships:
+                          case:
+                            data:
+                        type: remediation_groups
+                    meta:
+                      page:
+                        number: 1
+                        size: 50
+                        total_filtered_count: 134
                 default:
                   summary: A library vulnerability group with a case, with include=case
                   value:
                     data:
                       - attributes:
+                          assignee_id: 6a1f0c3e-8b2d-4e5f-9a7c-1d2e3f4a5b6c
                           findings:
                             by_severity:
                               critical: 2
@@ -268051,6 +269021,8 @@ paths:
                               medium: 4
                               none: 0
                               unknown: 0
+                            query: >-
+                              @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
                             total: 12
                           grouping_definition_id: sca.package_update
                           owners:
@@ -268071,6 +269043,7 @@ paths:
                             package_name: lodash
                             repository_id: github.com/acme/api
                             target_version: 4.17.21
+                          status: in_progress
                           title: Update lodash to 4.17.21 in github.com/acme/api
                         id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
                         relationships:
@@ -298825,6 +299798,12 @@ tags:
 
       A search requires the `logs_write_historical_view` or `logs_write_archive_search`
       permission. Rehydration requires `logs_write_historical_view`.
+
+      The public API does not provide a scan-size estimate before creating an Archive Search.
+      After the search completes, use the [Get an Archive Search][1]
+      endpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.
+
+      [1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/
     externalDocs:
       description: Find out more at
       url: https://docs.datadoghq.com/logs/explorer/archive_search/

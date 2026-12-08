@@ -477,6 +477,12 @@ multifiltersearch:
       recommendation_type: Delete Container Registry
       recommendation_description: A Container Registry that has never received successful pulls.
       recommendation_prerequisites: ""
+    - category: Downsize
+      cloud_provider: Azure
+      resource_type: Cosmos DB Account
+      recommendation_type: Downsize Cosmos DB Throughput
+      recommendation_description: Identifies Cosmos DB accounts with containers whose peak request unit consumption fits within less provisioned throughput, and recommends lowering their manual throughput to cut on-demand charges.
+      recommendation_prerequisites: ""
     - category: Configure
       cloud_provider: Azure
       resource_type: Microsoft Fabric Capacity
@@ -818,6 +824,12 @@ multifiltersearch:
       resource_type: Compute Instance Group
       recommendation_type: Reduce Minimum Capacity
       recommendation_description: A Compute Instance Group Autoscaler with a minimum capacity of instances that can be reduced.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: GCP
+      resource_type: Dataproc Cluster
+      recommendation_type: Delete Idle Dataproc Cluster
+      recommendation_description: Identifies Compute Engine Dataproc clusters that have been stopped or had no job or YARN activity over the lookback period and recommends deleting them.
       recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: GCP
