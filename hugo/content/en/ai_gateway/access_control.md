@@ -47,16 +47,15 @@ If your organization has access to the inspector, open [{{< ui >}}AI Gateway > P
 
 ### Which models can a person or team use?
 
-1. Under {{< ui >}}What can they use?{{< /ui >}}, select a user, service account, or team.
-2. Expand a provider account to see its models. Search the results by provider account or model name. For a team, you can also search by a member's name or email address.
-3. For a large team, select {{< ui >}}Check remaining members{{< /ui >}}. After the inspector checks all active members, {{< ui >}}Everyone{{< /ui >}} lists models every active member can use. {{< ui >}}Some members{{< /ui >}} lists each model alongside the members who can use it.
+1. Search for a user, service account, or team and select the matching result.
+2. Filter the table by model or provider account. For a user or service account, the table shows effective access, including access through teams and roles. For a team, the table shows grants to the team and the organization from policies you can view. Members can have additional access through other grants.
+3. Select a result to see the granting policies you can view. Close the side panel to return to your results.
 
 ### Who can use a model or provider?
 
-1. Under {{< ui >}}Who can use it?{{< /ui >}}, select a model, provider, or provider account. If several accounts offer the same model, choose one account or select all accounts to see access across them.
-2. Select a person or team under {{< ui >}}What can they use?{{< /ui >}} to check that selection. To check everyone, select {{< ui >}}Check entire organization{{< /ui >}}.
-3. Expand a team to see the members with confirmed access. Search the results by name or email, including members in collapsed rows. For long lists, select {{< ui >}}View all{{< /ui >}} to see the full list.
-4. During a partial check, the results include only the people checked so far. Select {{< ui >}}Check remaining members{{< /ui >}} to continue or {{< ui >}}Stop checking{{< /ui >}} to pause after the current batch. You can filter the results while the check is paused.
+1. Search for a model, provider, or provider account. Select a model to see grants that apply to it directly or through its provider account. The account column distinguishes the same model on different accounts.
+2. Select a provider or provider account to see grants covering an entire account. Individual model grants appear when you search for the model.
+3. Select a row to see its granting policies. Organization-wide grants appear as {{< ui >}}Everyone{{< /ui >}}. Teams appear as a single grant. The table includes grants from policies you can view.
 
 ## Recommended setup
 
