@@ -118,7 +118,7 @@ logger.info('Hello world!')
 
 ### Redeploy your application
 
-   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service.
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service. If you instrumented with the Datadog CLI and your deployment replaces the Cloud Run service configuration, run the `datadog-ci cloud-run instrument` command again after redeploying.
 
 {{% serverless-init-env-vars-sidecar language="python" defaultSource="cloudrun" %}}
 
