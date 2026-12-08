@@ -81,9 +81,7 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
 <div class="alert alert-warning">Test suite recommendations are not supported for this <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{% /site-region %}}
 
-Datadog analyzes your existing Synthetic tests using test names and `team` and `env` tags to recommend how to group them into suites. When you create a recommended suite, you get suite-level alerting and an automatically generated [service level objective (SLO)](#service-level-objectives).
-
-Datadog automatically generates recommendations for your organization and refreshes them regularly.
+Datadog analyzes your existing Synthetic tests using test names and `team` and `env` tags to recommend how to group them into suites. When you create a recommended suite, you get suite-level alerting and an automatically generated [service level objective (SLO)](#service-level-objectives). Recommendations are powered by [Bits Testing][4].
 
 ### Requirements
 
@@ -93,7 +91,7 @@ Datadog automatically generates recommendations for your organization and refres
 
 ### Create suites from a recommended grouping
 
-A recommended grouping is a set of suites that organize your tests one way, for example one suite for each team. Recommendations are powered by [Bits Testing][4].
+A recommended grouping is a set of suites that organize your tests one way, for example one suite for each team.
 
 1. Navigate to [{{< ui >}}Test Suites{{< /ui >}}][6] and select the {{< ui >}}List{{< /ui >}} tab. When Datadog has recommendations for your tests, a banner shows the share of your tests that are in suites, and the recommended groupings.
 
@@ -102,8 +100,6 @@ A recommended grouping is a set of suites that organize your tests one way, for 
 2. In the banner, click {{< ui >}}Create Suites{{< /ui >}}. A panel lists each recommended grouping with its number of suites and tests. For example, groupings can include {{< ui >}}By naming pattern{{< /ui >}} and {{< ui >}}By team and environment{{< /ui >}}.
 
    {{< img src="synthetics/test_suites/test_suite_recommendations_groupings.png" alt="The recommended groupings panel listing By naming pattern with 45 suites and By team and environment with 48 suites, each with Review Suites and Create Suites buttons, and an Ask Bits Testing option at the bottom." style="width:100%;" >}}
-
-   To get more insights on your test suites, click {{< ui >}}Ask Bits Testing{{< /ui >}} at the bottom of the panel to open Bits Testing. See [Create test suites with Bits Testing](#create-test-suites-with-bits-testing).
 
 3. For a grouping, do one of the following:
    - To see the names of its suites, expand the list (for example, {{< ui >}}Show 45 suites{{< /ui >}}).
@@ -118,7 +114,7 @@ A recommended grouping is a set of suites that organize your tests one way, for 
 5. Click the create button (for example, {{< ui >}}Create 48 Suites{{< /ui >}}).
 6. Open each suite and add notification recipients in its [monitor settings][2], then save the suite. Suites created from recommendations don't include notification recipients.
 
-Suites created from recommendations work like suites you create manually, including suite-level alerting and an automatically generated service level objective. See the [service level objectives](#service-level-objectives) section.
+To get more insights on your test suites, click {{< ui >}}Ask Bits Testing{{< /ui >}} at the bottom of the recommended groupings panel. See [Create test suites with Bits Testing](#create-test-suites-with-bits-testing).
 
 ### Recommendations for a test or a suite
 
