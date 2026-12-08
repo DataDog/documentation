@@ -840,7 +840,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `product-analytics`: Tools for interacting with [Product Analytics][41] queries.
 - `profiling`: Tools for discovering, exploring, and analyzing [Continuous Profiler][58] data.
 - `reference-tables`: Tools for managing [Reference Tables][48], including listing tables, reading rows, appending rows, and creating tables from cloud storage.
-- `remote-actions`: Tools for on-host diagnostics and remediation through the Agent's Private Action Runner, including read-only and remediation shell commands, Agent status, configuration, diagnostics, and flares, Kubernetes resource and event reads through the Cluster Agent, and Windows disk-usage analysis.
+- `remote-actions`: Tools for on-host diagnostics and remediation through the Agent's Private Action Runner, including read-only and remediation shell commands, Agent status, configuration, and diagnostics, Kubernetes resource and event reads through the Cluster Agent, and Windows disk-usage analysis.
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].

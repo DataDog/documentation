@@ -3121,7 +3121,7 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 
 ## Remote Actions
 
-Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR). Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress; remediation commands can change the state of the host. Agent status, configuration, diagnostics, flares, and DogStatsD context dumps run through the Agent's co-located PAR, Kubernetes resource and event reads go through the Datadog Cluster Agent, and disk-usage analysis is available on Windows hosts. The allowed command list is controlled per Agent version from the Datadog backend.
+Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR). Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress; remediation commands can change the state of the host. Agent status, configuration, diagnostics, and DogStatsD context dumps run through the Agent's co-located PAR, Kubernetes resource and event reads go through the Datadog Cluster Agent, and disk-usage analysis is available on Windows hosts. The allowed command list is controlled per Agent version from the Datadog backend.
 
 ### `datadog_remote_action_restricted_shell_run_command`
 *Toolset: **remote-actions***\
@@ -3186,13 +3186,6 @@ Returns the resolved configuration of the Datadog Agent on a host, through its c
 
 - Show the full Agent configuration on host `prod-worker-07`.
 - What is `log_level` set to for the Agent on host `prod-web-01`?
-
-### `datadog_remote_action_agent_generate_flare`
-*Toolset: **remote-actions***\
-*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
-Asks the Datadog Agent on a host to build a flare archive, through its co-located Private Action Runner. The archive collects potentially sensitive diagnostic data, such as logs and configuration, and is written to the host's filesystem; it is not uploaded to a support case. Because it collects sensitive data, confirm before running.
-
-- Generate a flare for the Agent on host `prod-web-01`.
 
 ### `dump_datadog_agent_dogstatsd_contexts`
 *Toolset: **remote-actions***\
