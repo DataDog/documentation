@@ -43,7 +43,7 @@ Access to a routing rule follows that rule's targets, so a change to the targets
 
 ## Inspect model access
 
-Open [{{< ui >}}AI Gateway > Policies > Model access{{< /ui >}}][8] and select {{< ui >}}Access inspector{{< /ui >}}. You need the `ai_gateway_config_read`, `user_access_read`, and `teams_read` permissions.
+If your organization has access to the inspector, open [{{< ui >}}AI Gateway > Policies > Model access{{< /ui >}}][8] and select {{< ui >}}Access inspector{{< /ui >}}. You need the `ai_gateway_config_read`, `user_access_read`, and `teams_read` permissions.
 
 ### Which models can a person or team use?
 
@@ -54,8 +54,9 @@ Open [{{< ui >}}AI Gateway > Policies > Model access{{< /ui >}}][8] and select {
 ### Who can use a model or provider?
 
 1. Under {{< ui >}}Who can use it?{{< /ui >}}, select a model, provider, or provider account. If several accounts offer the same model, choose one account or select all accounts to see access across them.
-2. Expand a team to see which members have access. To find a specific person, search the results by name or email.
-3. Select {{< ui >}}Check next 25 people{{< /ui >}} to continue a partial scan. For example, **1 confirmed member** means the inspector has found one team member with access so far. After the inspector checks the full directory, **1 of 3 members** means one of the team's three active members can use the selection.
+2. Select a person or team under {{< ui >}}What can they use?{{< /ui >}} to check that selection. To check everyone, select {{< ui >}}Check entire organization{{< /ui >}}.
+3. Expand a team to see the members with confirmed access. Search the results by name or email, including members in collapsed rows. For long lists, select {{< ui >}}View all{{< /ui >}} to see the full list.
+4. During a partial check, the results include only the people checked so far. Select {{< ui >}}Check remaining members{{< /ui >}} to continue or {{< ui >}}Stop checking{{< /ui >}} to pause after the current batch. You can filter the results while the check is paused.
 
 ## Recommended setup
 
