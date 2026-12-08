@@ -105,6 +105,11 @@ On the Worker installation page:
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/splunk_tcp %}}
 
 {{% /tab %}}
+{{% tab "SQL Server" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
+
+{{% /tab %}}
 {{% tab "Sumo Logic" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/sumo_logic %}}

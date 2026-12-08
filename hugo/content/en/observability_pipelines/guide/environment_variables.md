@@ -44,9 +44,6 @@ Some Observability Pipelines components require setting up environment variables
 ### Logstash
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/logstash %}}
 
-### Microsoft SQL Server
-{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
-
 ### MySQL
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/mysql %}}
 
@@ -74,6 +71,9 @@ Some Observability Pipelines components require setting up environment variables
 - TCP keepalive idle time (optional):
     - The number of seconds a connection can be idle before the Worker sends a TCP keepalive probe. Defaults to `60`.
     - The environment variable is `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS`.
+
+### SQL Server
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/sql_server %}}
 
 ### Sumo Logic
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/sumo_logic %}}
