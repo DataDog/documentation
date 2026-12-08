@@ -61842,6 +61842,11 @@ components:
           example: Datadog Read Only Role
           readOnly: true
           type: string
+        primary:
+          description: Datadog returns true when this is the user's only role. If the user has multiple roles, Datadog omits this attribute.
+          example: true
+          readOnly: true
+          type: boolean
         value:
           description: Datadog role UUID.
           example: 00000000-0000-0000-0000-000000000001
@@ -91777,6 +91782,7 @@ components:
               formatted: John Doe
             roles:
               - display: Datadog Read Only Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000001
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -91797,6 +91803,7 @@ components:
               formatted: Jane Doe
             roles:
               - display: Datadog Standard Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000002
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -261877,6 +261884,7 @@ paths:
                           formatted: Example Name
                         roles:
                           - display: Datadog Read Only Role
+                            primary: true
                             value: 00000000-0000-0000-0000-000000000001
                         schemas:
                           - urn:ietf:params:scim:schemas:core:2.0:User
@@ -261962,6 +261970,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262043,6 +262052,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262132,6 +262142,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262225,6 +262236,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -297020,7 +297032,7 @@ paths:
       x-menu-order: 13
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     post:
-      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.
+      description: Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.
       operationId: CreateAWSCloudAuthIntakeMapping
       requestBody:
         content:
@@ -297756,8 +297768,8 @@ paths:
     post:
       description: |-
         Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC
-        provider submit telemetry when their claims match the mapping. Both Custom OIDC authentication
-        and managed API key rotation must be enabled for the organization.
+        provider submit telemetry when their claims match the mapping. Custom OIDC authentication
+        must be enabled for the organization.
       operationId: CreateOIDCCloudAuthIntakeMapping
       requestBody:
         content:
