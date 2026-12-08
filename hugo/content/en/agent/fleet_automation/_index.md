@@ -23,9 +23,6 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/fleet-automation/"
   tag: "Blog"
   text: "Centrally govern and remotely manage Datadog Agents at scale with Fleet Automation"
-- link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
-  tag: "Blog"
-  text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 ---
 
 ## Overview

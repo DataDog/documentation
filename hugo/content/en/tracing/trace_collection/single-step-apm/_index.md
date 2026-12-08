@@ -32,9 +32,6 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/choosing-apm-instrumentation/"
     tag: "Blog"
     text: "From zero to traces: Choosing the right APM instrumentation method for your stack"
-  - link: "https://www.datadoghq.com/blog/how-american-family-insurance-untangled-service-detection-for-hundreds-of-java-apps-with-datadog-apm/"
-    tag: "Blog"
-    text: "How American Family Insurance untangled service detection for hundreds of Java apps with Datadog APM"
 ---
 ## Overview
 
