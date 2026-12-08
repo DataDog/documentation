@@ -37,9 +37,9 @@ further_reading:
 In Datadog, use the [{{< ui >}}Serverless{{< /ui >}} > {{< ui >}}Azure{{< /ui >}}][4] page to troubleshoot all your Azure resources.
 
 {{< skill-callout
-    title="Set up Azure serverless monitoring with an agent"
-    text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your Functions, App Service apps, and Container Apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and applies the matching Datadog setup, including In-Container and the Serverless Compatibility Layer for Functions."
-    action_name="copy_dd_instrument_azure_serverless_skill_install_cmd" >}}
+    title="Set up Azure App Service monitoring with an agent"
+    text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your web apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and applies the matching Datadog setup: the Datadog site extension on Windows, or the `serverless-init` sidecar or In-Container on Linux."
+    action_name="copy_dd_instrument_azure_serverless_skill_install_cmd_app_service" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
 {{< /skill-callout >}}
 

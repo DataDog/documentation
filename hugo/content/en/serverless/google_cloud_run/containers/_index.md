@@ -23,8 +23,8 @@ further_reading:
 
 {{< skill-callout
     title="Set up Cloud Run monitoring with an agent"
-    text="Install the `dd-instrument-cloud-run` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your services, functions, and jobs are deployed (Terraform, service YAML, or gcloud and source deploys) and applies the matching Datadog setup: the Terraform module, the YAML sidecar, the Datadog CLI, or In-Container."
-    action_name="copy_dd_instrument_cloud_run_skill_install_cmd" >}}
+    text="Install the `dd-instrument-cloud-run` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your services are deployed (Terraform, service YAML, or gcloud and source deploys) and applies the matching Datadog setup: the Terraform module, the YAML sidecar, the Datadog CLI, or In-Container."
+    action_name="copy_dd_instrument_cloud_run_skill_install_cmd_containers" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-cloud-run --full-depth -y
 {{< /skill-callout >}}
 

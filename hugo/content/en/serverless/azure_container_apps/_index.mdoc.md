@@ -38,17 +38,18 @@ containerized applications. Datadog monitors Container Apps in two layers:
 
 First, [set up the Azure Integration](/integrations/azure/) to collect metrics and logs.
 
-Then, choose one of two paths to instrument your application with the `serverless-init` Agent:
+Then, choose one of these paths to instrument your application with the `serverless-init` Agent:
 
+- **Set up with an agent skill**: Install the `dd-instrument-azure-serverless` skill in your AI coding agent, as shown below, and it instruments your service for you.
 - **[Set up with agentic onboarding](#set-up-with-agentic-onboarding)**: An AI assistant instruments your service for you, using the Pup CLI or the Datadog MCP Server.
 - **[Set up with manual instrumentation][3]**: Instrument your service yourself, with per-runtime steps for the in-container and sidecar approaches. 
 
 To send traces through Azure's managed OpenTelemetry agent instead of `serverless-init`, see [Send Azure Container Apps Traces with the Managed OpenTelemetry Agent][4].
 
 {% skill-callout
-  title="Set up Azure serverless monitoring with an agent"
-  text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your Functions, App Service apps, and Container Apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and applies the matching Datadog setup, including In-Container and the Serverless Compatibility Layer for Functions."
-  action_name="copy_dd_instrument_azure_serverless_skill_install_cmd" %}
+  title="Set up Azure Container Apps monitoring with an agent"
+  text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your container apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar or the In-Container setup."
+  action_name="copy_dd_instrument_azure_serverless_skill_install_cmd_container_apps" %}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
 {% /skill-callout %}
 
