@@ -318,6 +318,30 @@ gem 'opentelemetry-exporter-otlp-metrics', '>= 0.4.0'
 
 Set `DD_METRICS_OTEL_ENABLED=true` and configure the exporter as described in [Set Up Server-Side Flag Evaluation Metrics][5]. Enabling agentless delivery does not configure metrics export.
 
+## Load a subset of flags
+
+Use `flag_selection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `datadog` X.Y.Z or later. <!-- TODO: minimum version once released --> Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Pass `flag_selection` to `Datadog::OpenFeature::Provider.new`. It accepts a hash with two optional keys, `tags` and `key_patterns`, as symbols or strings. The SDK ignores other keys, such as `keyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="ruby" >}}
+require 'datadog'
+require 'open_feature/sdk'
+require 'datadog/open_feature/provider'
+
+provider = Datadog::OpenFeature::Provider.new(
+  flag_selection: {
+    tags: ['app:checkout-service'],
+    key_patterns: ['checkout-*']
+  }
+)
+OpenFeature::SDK.set_provider_and_wait(provider)
+{{< /code-block >}}
+
+`flag_selection` is a provider option only. No environment variable or `Datadog.configure` setting sets it. The selection is fixed when you create the provider. All Datadog providers in a process share one selection, including providers in different OpenFeature domains: the first provider to start loading flags sets it. To use a different selection, shut down every Datadog provider in the process, then set a provider with the new selection.
+
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `flag_selection` as the option name. By default, these messages appear on stderr through `Datadog.logger`.
+
 ## Evaluation events and privacy
 
 Use `datadog` 2.46.0 or later for targeting-key hashing and environment-controlled context collection in EVP flag evaluation events. These events are enabled by default. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable only this event path. See [Server-Side Evaluation Events and Privacy][14] for the data collected, opt-out scope, and delivery requirements.

@@ -284,6 +284,28 @@ See [Server SDK Configuration Sources][12] for custom endpoints, source selectio
 
 Set `DD_EXPERIMENTAL_FLAGGING_PROVIDER_INITIALIZATION_TIMEOUT_MS` to a positive number of milliseconds to change the default 10-second initialization wait. A deadline passed to `SetProviderWithContextAndWait` takes precedence.
 
+## Load a subset of flags
+
+Use `FlagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `dd-trace-go` X.Y.Z or later. <!-- TODO: minimum version once released --> Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Set `FlagSelection` on `ProviderConfig` when you create the provider. `FlagSelection` has two optional lists, `Tags` and `KeyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
+
+```go
+provider, err := ddopenfeature.NewDatadogProvider(ddopenfeature.ProviderConfig{
+    FlagSelection: &ddopenfeature.FlagSelection{
+        Tags:        []string{"app:checkout-service"},
+        KeyPatterns: []string{"checkout-*"},
+    },
+})
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+No environment variable sets the selection. The selection is fixed when you create the provider. Each provider applies its own selection, so providers in the same process can load different sets of flags. To use a different selection, create a new provider.
+
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) through the tracer's logger, with an `openfeature: ` prefix and `ProviderConfig.FlagSelection` as the option name. These messages appear by default. The logger groups repeated error messages, so an error can appear up to a minute after it occurs.
+
 ## Evaluation events and privacy
 
 Go sends aggregated EVP flag evaluation events by default. Set `DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` to disable only these events. In agentless mode, both evaluation events and experiment exposures prefer a compatible local relay. They can fall back to direct intake with the application's `DD_API_KEY` and `DD_SITE`.
