@@ -2083,6 +2083,49 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/SecurityMonitoringSignalsSort"
+    RUMTimeseriesApplicationIdParameter:
+      description: Identifier of the RUM application.
+      in: query
+      name: application_id
+      required: true
+      schema:
+        example: 134f6c05-7da5-42bf-93d6-5f8f17166b21
+        format: uuid
+        type: string
+    RUMTimeseriesFromParameter:
+      description: Inclusive window start in Unix milliseconds.
+      in: query
+      name: from
+      required: true
+      schema:
+        example: 1785924000000
+        format: int64
+        type: integer
+    RUMTimeseriesSessionIdParameter:
+      description: Identifier of the RUM session.
+      in: query
+      name: session_id
+      required: true
+      schema:
+        example: 2e3e5d49-2833-4fdf-944d-dc73cd6676c8
+        format: uuid
+        type: string
+    RUMTimeseriesTimeseriesNameParameter:
+      description: Name of the `object-v2` timeseries to query.
+      in: query
+      name: timeseries_name
+      required: true
+      schema:
+        $ref: "#/components/schemas/RUMTimeseriesName"
+    RUMTimeseriesToParameter:
+      description: Inclusive window end in Unix milliseconds. Must be greater than or equal to `from`.
+      in: query
+      name: to
+      required: true
+      schema:
+        example: 1785924001000
+        format: int64
+        type: integer
     RelationInclude:
       description: Include relationship data.
       explode: true
@@ -123510,6 +123553,184 @@ components:
       x-enum-varnames:
         - "ASCENDING"
         - "DESCENDING"
+    RUMTimeseriesAggregateAttributes:
+      description: Aggregations for the requested session timeseries.
+      properties:
+        aggregations:
+          $ref: "#/components/schemas/RUMTimeseriesAggregations"
+        count:
+          description: Number of timestamps included in the aggregation window.
+          example: 2
+          format: int64
+          type: integer
+        name:
+          description: Requested timeseries name.
+          example: cpu
+          type: string
+        schema:
+          description: Stored timeseries schema (`object-v2`).
+          example: object-v2
+          type: string
+      required:
+        - name
+        - schema
+        - count
+        - aggregations
+      type: object
+    RUMTimeseriesAggregateResource:
+      description: JSON:API resource for the query result.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RUMTimeseriesAggregateAttributes"
+        id:
+          description: Deterministic identifier for the request parameters.
+          example: 3563bd5c34379654
+          type: string
+        type:
+          $ref: "#/components/schemas/RUMTimeseriesAggregateType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RUMTimeseriesAggregateResponse:
+      description: JSON:API response for the session timeseries query.
+      properties:
+        data:
+          $ref: "#/components/schemas/RUMTimeseriesAggregateResource"
+      required:
+        - data
+      type: object
+    RUMTimeseriesAggregateType:
+      default: timeseries_aggregate
+      description: JSON:API resource type for RUM session timeseries aggregations.
+      enum: [timeseries_aggregate]
+      example: timeseries_aggregate
+      type: string
+      x-enum-varnames: [TIMESERIES_AGGREGATE]
+    RUMTimeseriesAggregation:
+      description: Aggregation operation to compute.
+      enum: [min, max, avg, sum]
+      example: avg
+      type: string
+      x-enum-varnames: ["MIN", "MAX", "AVG", "SUM"]
+    RUMTimeseriesAggregationValues:
+      additionalProperties:
+        format: double
+        nullable: true
+        type: number
+      description: Requested aggregation names (min, max, avg, sum) mapped to their values. Values are null for empty columns.
+      example:
+        avg: 15.375
+        max: 18.25
+        min: 12.5
+        sum: 30.75
+      type: object
+    RUMTimeseriesAggregations:
+      additionalProperties:
+        $ref: "#/components/schemas/RUMTimeseriesAggregationValues"
+      description: Aggregation results keyed by value column name.
+      example:
+        cpu_usage:
+          avg: 15.375
+          max: 18.25
+          min: 12.5
+          sum: 30.75
+      type: object
+    RUMTimeseriesAttributes:
+      description: Samples for the requested session timeseries.
+      properties:
+        data:
+          $ref: "#/components/schemas/RUMTimeseriesColumns"
+        name:
+          description: Requested timeseries name.
+          example: cpu
+          type: string
+        schema:
+          description: Stored timeseries schema (`object-v2`).
+          example: object-v2
+          type: string
+      required:
+        - name
+        - schema
+        - data
+      type: object
+    RUMTimeseriesColumns:
+      description: Aligned timestamp and value columns.
+      properties:
+        timestamps:
+          $ref: "#/components/schemas/RUMTimeseriesTimestamps"
+        values:
+          $ref: "#/components/schemas/RUMTimeseriesValueColumns"
+      required:
+        - timestamps
+        - values
+      type: object
+    RUMTimeseriesName:
+      description: Name of the RUM session timeseries.
+      enum:
+        - cpu
+        - memory
+      example: cpu
+      type: string
+      x-enum-varnames: ["CPU", "MEMORY"]
+    RUMTimeseriesResource:
+      description: JSON:API resource for the query result.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RUMTimeseriesAttributes"
+        id:
+          description: Deterministic identifier for the request parameters.
+          example: 43ee4d82e15353d0
+          type: string
+        type:
+          $ref: "#/components/schemas/RUMTimeseriesType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RUMTimeseriesResponse:
+      description: JSON:API response for the session timeseries query.
+      properties:
+        data:
+          $ref: "#/components/schemas/RUMTimeseriesResource"
+      required:
+        - data
+      type: object
+    RUMTimeseriesTimestamps:
+      description: Sorted Unix nanosecond timestamps encoded as decimal strings. Duplicate timestamps are retained.
+      example:
+        - "1785924000000000000"
+        - "1785924001000000000"
+      items:
+        type: string
+      type: array
+    RUMTimeseriesType:
+      default: timeseries
+      description: JSON:API resource type for RUM session timeseries.
+      enum: [timeseries]
+      example: timeseries
+      type: string
+      x-enum-varnames: [TIMESERIES]
+    RUMTimeseriesValueColumn:
+      description: Numeric samples aligned with the timestamp array.
+      example:
+        - 12.5
+        - 18.25
+      items:
+        format: double
+        type: number
+      type: array
+    RUMTimeseriesValueColumns:
+      additionalProperties:
+        $ref: "#/components/schemas/RUMTimeseriesValueColumn"
+      description: Value columns keyed by signal dimension. Every column has the same length as the timestamp array.
+      example:
+        cpu_usage:
+          - 12.5
+          - 18.25
+      type: object
     RUMWarning:
       description: A warning message indicating something that went wrong with the query.
       properties:
@@ -259493,6 +259714,150 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/rum/query/timeseries:
+    get:
+      description: Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      operationId: QueryRUMTimeseries
+      parameters:
+        - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesApplicationIdParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesTimeseriesNameParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesFromParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesToParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        data:
+                          timestamps:
+                            - "1785924000000000000"
+                            - "1785924001000000000"
+                          values:
+                            cpu_usage:
+                              - 12.5
+                              - 18.25
+                        name: cpu
+                        schema: object-v2
+                      id: 43ee4d82e15353d0
+                      type: timeseries
+              schema:
+                $ref: "#/components/schemas/RUMTimeseriesResponse"
+          description: Successful response
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - rum_apps_read
+      summary: Query RUM session timeseries
+      tags:
+        - RUM
+      x-menu-order: 15
+      x-permission:
+        operator: OR
+        permissions:
+          - rum_apps_read
+  /api/v2/rum/query/timeseries/aggregate:
+    get:
+      description: Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      operationId: AggregateRUMTimeseries
+      parameters:
+        - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesApplicationIdParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesTimeseriesNameParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesFromParameter"
+        - $ref: "#/components/parameters/RUMTimeseriesToParameter"
+        - description: Comma-separated operations per value column. Surrounding spaces and empty entries are ignored.
+          explode: false
+          in: query
+          name: aggregations
+          required: true
+          schema:
+            example: [min, max, avg, sum]
+            items:
+              $ref: "#/components/schemas/RUMTimeseriesAggregation"
+            minItems: 1
+            type: array
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        aggregations:
+                          cpu_usage:
+                            avg: 15.375
+                            max: 18.25
+                            min: 12.5
+                            sum: 30.75
+                        count: 2
+                        name: cpu
+                        schema: object-v2
+                      id: 3563bd5c34379654
+                      type: timeseries_aggregate
+              schema:
+                $ref: "#/components/schemas/RUMTimeseriesAggregateResponse"
+          description: Successful response
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - rum_apps_read
+      summary: Aggregate RUM session timeseries
+      tags:
+        - RUM
+      x-menu-order: 16
+      x-permission:
+        operator: OR
+        permissions:
+          - rum_apps_read
   /api/v2/rum/recover/count:
     post:
       description: >-
