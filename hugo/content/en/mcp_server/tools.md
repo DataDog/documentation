@@ -3143,6 +3143,7 @@ Runs a read-only shell command on a specified host. Supported commands include: 
 
 ### `datadog_remote_action_restricted_shell_run_remediation_command`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Runs a remediation shell command on a host through the Private Action Runner, for commands that change the state of the host, such as restarting a service, deleting a file, or applying a configuration change. Returns the command's exit code, standard output, and standard error.
 
@@ -3153,6 +3154,7 @@ The command runs in the same sandbox as the read-only tool: only the commands an
 
 ### `datadog_remote_action_kube_get_resource_command`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources and an empty group for core Kubernetes resources. Requires `com.datadoghq.kubernetes.customresources.getCustomObject` in the Cluster Agent's `private_action_runner.actions_allowlist`.
 
@@ -3161,6 +3163,7 @@ Gets a Kubernetes resource through the Datadog Cluster Agent running in the clus
 
 ### `datadog_remote_action_kube_get_event_command`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Provide the event's namespace; events about cluster-scoped resources, such as nodes, are usually in the `default` namespace. Requires `com.datadoghq.kubernetes.core.getEvent` in the Cluster Agent's `private_action_runner.actions_allowlist`.
 
@@ -3168,6 +3171,7 @@ Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster
 
 ### `datadog_remote_action_agent_get_status`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Returns the status of the Datadog Agent on a host, through its co-located Private Action Runner. You can restrict the output to a single status section.
 
@@ -3176,6 +3180,7 @@ Returns the status of the Datadog Agent on a host, through its co-located Privat
 
 ### `datadog_remote_action_agent_get_diagnose`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Runs the Datadog Agent's diagnose suites (read-only self-checks such as connectivity and configuration) on a host, through its co-located Private Action Runner.
 
@@ -3184,6 +3189,7 @@ Runs the Datadog Agent's diagnose suites (read-only self-checks such as connecti
 
 ### `datadog_remote_action_agent_get_config`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Returns the resolved configuration of the Datadog Agent on a host, through its co-located Private Action Runner. Returns the full configuration, or a single value when a key is provided.
 
@@ -3192,6 +3198,7 @@ Returns the resolved configuration of the Datadog Agent on a host, through its c
 
 ### `dump_datadog_agent_dogstatsd_contexts`
 *Toolset: **remote-actions***\
+*Tool status: **Preview***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Writes the Agent's active DogStatsD contexts to a compressed file in the Agent's run directory and returns the full path of the file on the host. The tool does not return the file contents. Requires `com.datadoghq.remoteaction.datadogagent.dumpDogstatsdContexts` in `private_action_runner.actions_allowlist`.
 
