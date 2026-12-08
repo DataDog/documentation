@@ -45,6 +45,61 @@ Saved filters contain only attribute conditions and cannot be nested or referenc
 
 The saved filter is available to apply to any flag in your organization.
 
+## Manage saved filters with the API
+
+You can also create and manage saved filters through the API. This is useful when you migrate a large number of existing conditions from another feature flagging or remote configuration system, where recreating each filter by hand is impractical.
+
+| Operation | Request |
+|-----------|---------|
+| Create a saved filter | `POST /api/v2/feature-flags/saved-filters` |
+| List saved filters | `GET /api/v2/feature-flags/saved-filters` |
+| Get a saved filter | `GET /api/v2/feature-flags/saved-filters/{saved_filter_id}` |
+| Update a saved filter | `PATCH /api/v2/feature-flags/saved-filters/{saved_filter_id}` |
+| Archive a saved filter | `POST /api/v2/feature-flags/saved-filters/{saved_filter_id}/archive` |
+| Unarchive a saved filter | `POST /api/v2/feature-flags/saved-filters/{saved_filter_id}/unarchive` |
+
+All requests authenticate with an API key and an application key. Write operations require feature flag write access. Request and response bodies use the JSON:API document format, with the filter's fields under `data.attributes`. For the full schemas, see the [Feature Flags API reference][3].
+
+To create a saved rule:
+
+```shell
+curl -X POST "https://api.{{< region-param key="dd_site" >}}/api/v2/feature-flags/saved-filters" \
+  -H "Content-Type: application/json" \
+  -H "DD-API-KEY: ${DD_API_KEY}" \
+  -H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
+  -d '{
+    "data": {
+      "type": "saved-filters",
+      "attributes": {
+        "name": "Premium users",
+        "description": "Accounts on the premium tier",
+        "creation_type": "RULES",
+        "targeting_rules": [
+          {
+            "conditions": [
+              {
+                "operator": "ONE_OF",
+                "attribute": "user.tier",
+                "value": ["premium"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }'
+```
+
+Use `"creation_type": "LIST"` to create a saved list instead of a saved rule. A successful request returns `201` with the new filter, including the `id` you reference from a flag's targeting rules.
+
+### Importing filters in bulk
+
+When you script an import of many filters, plan for the following:
+
+- **Filter names must be unique.** Creating a filter whose name is already taken returns `409`. If a partial import fails partway through, list the existing filters and skip the ones already created rather than retrying every request.
+- **Use `migration_metadata` to make imports repeatable.** This optional attribute accepts arbitrary JSON and is returned by both the create and list operations. Store the identifier your source system uses for each condition, then match on it to detect what you have already imported.
+- **Saved filters cannot reference other saved filters.** Including a saved filter reference inside another filter's conditions returns `400`. If your source system composes conditions out of other conditions, flatten them into attribute conditions before importing. Only a flag's targeting rules can reference a saved filter.
+
 ## Reuse a saved filter in a targeting rule
 
 After you create a saved filter, reference it when you configure a flag's targeting rules:
@@ -93,3 +148,4 @@ Flags that already use the filter continue to work. You can unarchive a filter a
 
 [1]: /feature_flags/concepts/targeting_rules/#filters-and-evaluation-context
 [2]: /feature_flags/concepts/targeting_rules/
+[3]: /api/latest/feature-flags/
