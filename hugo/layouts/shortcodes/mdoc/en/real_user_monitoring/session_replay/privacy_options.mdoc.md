@@ -811,7 +811,7 @@ final configuration = DatadogConfiguration(
 
 <!-- .NET MAUI -->
 {% if equals($platform, "maui") %}
-View-level privacy overrides are not supported in the .NET MAUI SDK. Use the global privacy settings above.
+View-level privacy overrides are not supported in the .NET MAUI SDK. Use the global privacy settings in the previous sections.
 {% /if %}
 <!-- end .NET MAUI -->
 
