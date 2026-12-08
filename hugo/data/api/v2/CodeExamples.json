@@ -893,6 +893,16 @@
     },
     {
       "group": "execution_policy",
+      "suffix": "_1824268270",
+      "description": "Create an AWS execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3383566602",
+      "description": "Create an Azure execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
       "suffix": "",
       "description": "Create an execution policy returns \"Created\" response"
     },
