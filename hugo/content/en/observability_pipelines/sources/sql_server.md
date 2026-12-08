@@ -62,12 +62,6 @@ The Worker saves checkpoint values in its data directory every 5 seconds and whe
 - If the Worker cannot write to its data directory, it keeps checkpoint values in memory only and logs this warning: `Cannot store checkpoints in the data directory, keeping them in memory.`
 - On Kubernetes, checkpoint values persist after a pod is rescheduled only if the data directory is on a persistent volume. To enable persistent volumes, set `persistence.enabled: true` in the Observability Pipelines Helm chart. See the [Persistence and pod scheduling][8] section of the Install the Worker page for more information.
 
-##### Recover from an unexpected shutdown
-
-{{% observability_pipelines/database_source/monitor_checkpoint_values source="SQL Server" %}}
-
-To track checkpoint values, see [Checkpoint metrics](#checkpoint-metrics).
-
 ### Multiple queries
 
 The queries of a SQL Server source run in parallel, each on its own schedule, and share one pool of database connections:
