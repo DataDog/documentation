@@ -283,7 +283,7 @@ For a detailed configuration guide on proxy setup, see [Agent Proxy Configuratio
 
 ## Post-quantum TLS key exchange
 
-Starting with version 7.88.0, the Agent will use hybrid post-quantum key exchange (ML-KEM) by default when it connects to Datadog over TLS. Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections when a catch-all drop or reject rule, or a default drop action, applies to the first packet before the complete ClientHello is received. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
+Starting with version 7.88.0, the Agent will use hybrid post-quantum key exchange (ML-KEM) by default for TLS connections to Datadog. Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
 
 Agent versions 7.62.0 to 7.63.2 used post-quantum key exchange by default. Starting with version 7.63.3, the Agent disabled it by default after users reported that some firewalls blocked these connections. For details, see [GitHub issue #34323][37].
 
@@ -344,7 +344,7 @@ Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agen
 Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes. Read the output: the command's exit code does not reflect the result.
 
 <div class="alert alert-info">
-A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, for example on overlay networks, because the larger ClientHello fills a full-size TCP segment.
+A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. Because the larger ClientHello fills a full-size TCP segment, a path with a smaller MTU can drop it.
 </div>
 
 ### Update your firewall rules
