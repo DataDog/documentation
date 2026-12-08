@@ -84,7 +84,9 @@ When you search BYOC Logs data, the query travels over a secure connection betwe
 1. The Datadog UI sends the search query to Datadog's backend.
 2. Datadog forwards the query to the engine through a reverse connection or ingress.
 3. **Searchers** use metadata from PostgreSQL to retrieve matching data from object storage.
-4. The engine returns only the matching results to Datadog. Datadog uses the results in Log Explorer, dashboards, monitors, and Bits Investigation.
+4. The engine returns only the matching results to Datadog, which displays them in Log Explorer.
+
+Notebooks, dashboards, monitors, Bits Investigation, and MCP Server query BYOC Logs data through the same path. For more information, see [Supported Features][6].
 
 **Only query results travel between your environment and Datadog.** The full dataset remains in your object storage and is never transferred to Datadog.
 
@@ -106,3 +108,4 @@ Connect the Datadog UI to the BYOC Logs engine in one of the following ways. Dep
 [3]: /byoc-logs/configure/ingress/
 [4]: /byoc-logs/install/datadog_operator/
 [5]: /getting_started/site/
+[6]: /byoc-logs/introduction/features/
