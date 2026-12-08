@@ -37,9 +37,9 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 
    | Data source | Notes |
    | ----------- | ----- |
+   | Agent Observability | Plot data from your LLM applications and agents, such as error count or latency for each application. See the [Agent Observability documentation][3] to configure a query. |
    | APM Metrics | Plot trace metrics, such as request count, error rate, or latency, for each service or resource. See the [APM metrics documentation][1] to configure a query. |
    | APM Spans | Plot values computed from indexed spans, such as error count or duration for each service. See the [Trace Explorer query syntax documentation][2] to configure a span query. |
-   | Agent Observability | Plot data from your LLM applications and agents, such as error count or latency for each application. See the [Agent Observability documentation][3] to configure a query. |
    | Audit Trail | Plot activity from Audit Trail events, such as the number of actions for each user or resource. See the [Log search documentation][4] to configure a query. |
    | CI Pipelines | Plot CI pipeline results, such as failure count or duration for each pipeline. See the [CI Visibility search syntax documentation][5] to configure a query. |
    | CI Tests | Plot test results, such as failure count or duration for each test service. See the [Test Optimization search syntax documentation][6] to configure a query. |
