@@ -455,6 +455,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Create a case returns \"CREATED\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_260248341",
+      "description": "Create a case with insights returns \"CREATED\" response"
     }
   ],
   "UnarchiveCase": [
@@ -527,6 +532,13 @@
       "description": "Create a case type returns \"CREATED\" response"
     }
   ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
+    }
+  ],
   "CreateOIDCCloudAuthPersonaMapping": [
     {
       "group": "cloud_authentication",
@@ -546,6 +558,13 @@
       "group": "cloud_authentication",
       "suffix": "",
       "description": "Create an AWS cloud authentication intake mapping returns \"Created\" response"
+    }
+  ],
+  "CreateTerraformCloudAuthPersonaMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create an HCP Terraform persona mapping returns \"Created\" response"
     }
   ],
   "CreateCostAWSCURConfig": [
@@ -874,6 +893,16 @@
     },
     {
       "group": "execution_policy",
+      "suffix": "_1824268270",
+      "description": "Create an AWS execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3383566602",
+      "description": "Create an Azure execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
       "suffix": "",
       "description": "Create an execution policy returns \"Created\" response"
     },
@@ -900,6 +929,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Cancel experiment returns \"The experiment was canceled and unlinked from its feature flag allocations.\" response"
+    }
+  ],
+  "CreateBandit": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create bandit returns \"Created\" response"
     }
   ],
   "CreateExperimentMetricGroup": [
@@ -963,6 +999,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Replace experiment protocol returns \"OK\" response"
+    }
+  ],
+  "PatchBandit": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update bandit returns \"OK\" response"
     }
   ],
   "UpdateExperimentAnalysisPlanAttributes": [
@@ -2079,6 +2122,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_989273865",
+      "description": "Validate an observability pipeline with CrowdStrike FDR source returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1785209526",
       "description": "Validate an observability pipeline with HTTP server source valid_tokens returns \"OK\" response"
     },
@@ -2149,6 +2197,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_33892008",
+      "description": "Validate an observability pipeline with named and unnamed parse grok include rules returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3928499240",
       "description": "Validate an observability pipeline with parse grok processor include rules returns \"OK\" response"
     },
@@ -2190,6 +2243,13 @@
       "group": "okta_integration",
       "suffix": "",
       "description": "Update Okta account returns \"OK\" response"
+    }
+  ],
+  "CreateOnCallPageComment": [
+    {
+      "group": "on-call",
+      "suffix": "",
+      "description": "Create On-Call Page comment returns \"No Content\" response"
     }
   ],
   "CreateOnCallEscalationPolicy": [
@@ -2460,6 +2520,20 @@
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [

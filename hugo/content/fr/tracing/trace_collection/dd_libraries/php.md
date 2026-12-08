@@ -40,11 +40,13 @@ Pour obtenir la liste complète des frameworks et versions PHP pris en charge pa
 
 ## Mise en route {#getting-started}
 
+<div class="alert alert-tip">Datadog recommande <a href="/tracing/trace_collection/single-step-apm/">Single Step Instrumentation</a> (SSI), qui installe le SDK PHP et gère sa version depuis la configuration de votre Datadog Agent, sans modification de votre code d'application. Utilisez la configuration manuelle sur cette page si <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI ne prend pas en charge votre environnement</a> ou si vous devez gérer le SDK dans votre code d'application.</div>
+
 Avant de commencer, vérifiez que vous avez bien [installé et configuré l'Agent][14].
 
 ### Installez l'extension {#install-the-extension}
 
-Téléchargez le programme d'installation officiel :
+Téléchargez le programme d'installation officiel :
 
 ```shell
 curl -LO https://github.com/DataDog/dd-trace-php/releases/latest/download/datadog-setup.php
@@ -83,7 +85,7 @@ Redémarrez PHP (PHP-FPM ou le SAPI Apache) et visitez un endpoint de votre appl
 Lorsque vous ne spécifiez pas `--enable-appsec`, l'extension AppSec se charge brièvement au démarrage et n'est pas activée par défaut. Elle court-circuite immédiatement, entraînant une surcharge de performance négligeable.
 
 <div class="alert alert-info">
-Il peut s'écouler quelques minutes avant que les traces n'apparaissent dans l'interface utilisateur. Si les traces n'apparaissent toujours pas après quelques minutes, créez une <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info"><code>phpinfo()</code></a> page depuis la machine hôte et faites défiler la page vers le bas jusqu'à la <code>ddtrace</code>. Les contrôles de diagnostic ayant échoué apparaissent dans cette section pour aider à identifier tout problème.
+Il peut s'écouler quelques minutes avant que les traces n'apparaissent dans l'interface utilisateur. Si les traces n'apparaissent toujours pas après quelques minutes, créez une <a href="/tracing/troubleshooting/tracer_startup_logs?tab=php#php-info"><code>phpinfo()</code></a> page depuis la machine host et faites défiler jusqu'à la <code>ddtrace</code>. Les contrôles de diagnostic ayant échoué apparaissent dans cette section pour aider à identifier tout problème.
 </div>
 
 <div class="alert alert-danger">
@@ -105,7 +107,7 @@ Le traçage est automatiquement activé par défaut. Une fois l'extension instal
 
 Datadog prend en charge tous les frameworks web nativement. L'instrumentation automatique fonctionne en modifiant l'exécution de PHP pour envelopper certaines fonctions et méthodes afin de les tracer. Le traceur PHP prend en charge l'instrumentation automatique pour plusieurs bibliothèques.
 
-L'instrumentation automatique capture :
+L'instrumentation automatique capture :
 
 * Temps d'exécution de la méthode
 * Données de trace pertinentes, telles que l'URL et les codes de réponse de statut pour les requêtes web ou les requêtes SQL pour l'accès à la base de données
@@ -132,7 +134,7 @@ Une fois l'installation terminée, redémarrez PHP (PHP-FPM ou le SAPI Apache).
 
 ## Suppression {#removing}
 
-Pour supprimer le tracer PHP :
+Pour supprimer le tracer PHP :
 
 1. Pour php-fpm, arrêtez le service php-fpm, sinon arrêtez le serveur web Apache.
 2. Supprimez les liens vers les fichiers `98-ddtrace.ini` et `99-ddtrace-custom.ini` de votre dossier de configuration php.
@@ -199,7 +201,7 @@ Installez les symboles de débogage. Par exemple pour le paquet `php-fpm` :
 debuginfo-install -y php-fpm
 ```
 
-**Remarque** : Si le dépôt qui fournit les binaires PHP n'est pas activé par défaut, il peut être activé lors de l'exécution de la commande `debuginfo-install`. Exemple :
+**Remarque** : Si le dépôt qui fournit les binaires PHP n'est pas activé par défaut, il peut être activé lors de l'exécution de la commande `debuginfo-install`. Par exemple :
 
 ```
 debuginfo-install --enablerepo=remi-php74 -y php-fpm
@@ -314,7 +316,7 @@ echo "deb http://ddebs.ubuntu.com $(lsb_release -cs) main restricted universe mu
 echo "deb http://ddebs.ubuntu.com $(lsb_release -cs)-updates main restricted universe multiverse" | tee -a /etc/apt/sources.list.d/ddebs.list
 ```
 
-Importez la clé de signature (assurez-vous qu'[elle est correcte][12]) :
+Importez la clé de signature (assurez-vous qu'[elle est correcte][12]) :
 
 ```
 apt install ubuntu-dbgsym-keyring
@@ -359,18 +361,18 @@ Obtenir un core dump pour les applications PHP peut être délicat, surtout avec
    - Recherchez `(SIGSEGV)` car un message de ce type indique que le core n'a pas été généré : `WARNING: [pool www] child <pid> exited on signal 11 (SIGSEGV) after <duration> seconds from start`.
 1. Localisez le core dump en exécutant `cat /proc/sys/kernel/core_pattern`. La valeur par défaut est généralement `core`, ce qui signifie qu'un fichier nommé `core` sera généré dans le dossier racine du site web.
 
-Si aucun vidage système n'a été généré, vérifiez les configurations suivantes et modifiez-les en fonction de vos besoins :
+Si aucun vidage système n'a été généré, vérifiez les configurations suivantes et modifiez-les en fonction de vos besoins :
 
 1. Si `/proc/sys/kernel/core_pattern` contient un chemin incluant des répertoires imbriqués, assurez-vous que le chemin complet du répertoire existe.
 1. Si l'utilisateur exécutant les processus du pool PHP-FPM est différent de `root` (un nom d'utilisateur courant est `www-data`), donnez à cet utilisateur les permissions d'écriture dans le répertoire des core dumps.
 1. Assurez-vous que la valeur de `/proc/sys/fs/suid_dumpable` n'est pas `0`. Définissez-la sur `1` ou `2` à moins que vous n'exécutiez le pool de processus PHP-FPM en tant que `root`. Vérifiez vos options auprès de votre administrateur système.
-1. Assurez-vous d'avoir un `rlimit_core` approprié dans la section de configuration du pool PHP-FPM. Vous pouvez le définir sur illimité : `rlimit_core = unlimited`.
+1. Assurez-vous d'avoir un `rlimit_core` approprié dans la section de configuration du pool PHP-FPM. Vous pouvez le définir sur illimité : `rlimit_core = unlimited`.
 1. Assurez-vous d'avoir un `ulimit` approprié défini dans votre système. Vous pouvez le définir sur illimité : `ulimit -c unlimited`.
 1. Si votre application s'exécute dans un conteneur Docker, les modifications apportées à `/proc/sys/*` doivent être effectuées sur la machine du host. Contactez votre administrateur système pour connaître les options qui s'offrent à vous. Si vous en avez la possibilité, essayez de reproduire le problème dans vos environnements de test ou de préproduction.
 
 ### Obtention d'un core dump depuis un conteneur Docker {#obtaining-a-core-dump-from-within-a-docker-container}
 
-Utilisez les informations ci-dessous pour savoir comment obtenir un core dump dans un conteneur Docker :
+Utilisez les informations ci-dessous pour savoir comment obtenir un core dump dans un conteneur Docker :
 
 1. Le conteneur Docker doit être exécuté en tant que conteneur privilégié, et la valeur `ulimit` pour les fichiers core doit être définie sur son maximum, comme indiqué dans les exemples ci-dessous.
    - Si vous utilisez la commande `docker run`, ajoutez les arguments `--privileged` et `--ulimit core=99999999999`
@@ -394,25 +396,25 @@ echo 1 > /proc/sys/fs/suid_dumpable
 Pour obtenir plus de détails sur le plantage, exécutez l'application avec Valgrind. Contrairement aux core dumps, cette approche fonctionne toujours dans un conteneur non privilégié.
 
 <div class="alert alert-warning">
-<strong>Remarque</strong> : Une application exécutée via Valgrind est beaucoup plus lente que lorsqu'elle est exécutée nativement. Cette méthode est recommandée pour les environnements hors production.
+<strong>Remarque</strong> : Une application exécutée via Valgrind est beaucoup plus lente que lorsqu'elle est exécutée nativement. Cette méthode est recommandée pour les environnements hors production.
 </div>
 
 Installez Valgrind avec votre gestionnaire de paquets. Exécutez l'application avec Valgrind suffisamment longtemps pour générer quelques requêtes.
 
-Pour une application CLI, exécutez :
+Pour une application CLI, exécutez :
 {{< code-block lang=shell >}}
 USE_ZEND_ALLOC=0 valgrind -- php path/to/script.php
 {{< /code-block >}}
-Lors de l'exécution de `php-fpm`, exécutez :
+Lors de l'exécution de `php-fpm`, exécutez :
 {{< code-block lang="shell" >}}
 USE_ZEND_ALLOC=0 valgrind --trace-children=yes -- php-fpm -F --fpm-config <CONFIG_FILE_PATH> <MORE_OPTIONS>
 {{< /code-block >}}
-Lors de l'utilisation d'Apache, exécutez :
+Lors de l'utilisation d'Apache, exécutez :
 {{< code-block lang="shell" >}}
 (. /etc/apache2/envvars; USE_ZEND_ALLOC=0 valgrind --trace-children=yes -- apache2 -X)`
 {{< /code-block >}}
 
-La trace Valgrind résultante est imprimée par défaut sur l'erreur standard ; suivez la [documentation officielle][13] pour imprimer vers une cible différente. La sortie attendue est similaire à l'exemple ci-dessous pour un processus PHP-FPM :
+La trace Valgrind résultante est imprimée par défaut sur l'erreur standard ; suivez la [documentation officielle][13] pour imprimer vers une cible différente. La sortie attendue est similaire à l'exemple ci-dessous pour un processus PHP-FPM :
 
 ```
 ==322== Conditional jump or move depends on uninitialised value(s)
@@ -463,17 +465,17 @@ Certains problèmes sont causés par des facteurs externes, il peut donc être u
 
 Installez `strace` avec votre gestionnaire de paquets. Lors de la génération d'un `strace` à envoyer au support Datadog, assurez-vous d'utiliser l'option `-f` pour suivre les processus enfants.
 
-Pour une application CLI, exécutez :
+Pour une application CLI, exécutez :
 {{< code-block lang="shell" >}}
 strace -f php path/to/script.php
 {{< /code-block >}}
 
-Pour `php-fpm`, exécutez :
+Pour `php-fpm`, exécutez :
 {{< code-block lang="shell" >}}
 strace -f php-fpm -F --fpm-config <CONFIG_FILE_PATH> <MORE_OPTIONS>
 {{< /code-block >}}
 
-Pour Apache, exécutez :
+Pour Apache, exécutez :
 {{< code-block lang="shell" >}}
 (. /etc/apache2/envvars; strace -f apache2 -X)
 {{< /code-block >}}

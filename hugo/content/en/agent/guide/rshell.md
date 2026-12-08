@@ -11,6 +11,9 @@ further_reading:
 - link: "actions/private_actions"
   tag: "Documentation"
   text: "Private Action Runner"
+- link: "https://www.datadoghq.com/blog/investigate-hosts-without-ssh-datadog-agent-mcp/"
+  tag: "Blog"
+  text: "Investigate hosts without SSH using Datadog Agent MCP"
 ---
 
 ## Overview

@@ -6,7 +6,7 @@ This file guides AI coding agents, such as Claude Code, Codex, and Cursor, when 
 
 This is the Datadog Documentation repository, built using Hugo (static site generator) and published to docs.datadoghq.com. The codebase consists of markdown content, Hugo themes, Node.js build scripts, and Python automation tools.
 
-The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise. For background, see `REPO_REORG.md`.
+The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise.
 
 The `astro/` directory contains the Astro site, which renders the live API docs (any docs with `/api/` in their URL). All other docs in `astro/` are in development and are not live yet.
 
@@ -174,6 +174,10 @@ The full Vale linter rules are at https://github.com/DataDog/datadog-vale. Key s
 | quick/quickly | (remove) |
 
 Avoid temporal words: currently, now, will, won't
+
+## Jira cards
+
+After opening a PR against this repo, do not create an associated Jira card on the DOCS board to prompt an editorial review. Doing so may interfere with the Docs team's own processes for creating Jira cards to track PR reviews.
 
 ## Hugo-Specific Details
 

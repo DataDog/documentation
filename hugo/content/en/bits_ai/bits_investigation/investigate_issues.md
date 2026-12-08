@@ -190,8 +190,8 @@ From [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}C
 [16]: /bits_ai/bits_chat/
 [17]: /source_code/#tag-your-apm-telemetry-with-git-information
 [18]: https://app.datadoghq.com/synthetics/tests
-[19]: /real_user_monitoring/bits_ai/optimize_performance/
-[20]: /real_user_monitoring/bits_ai/investigate_regressions/
+[19]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/
+[20]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/investigate_regressions/
 [21]: /error_tracking/bits_investigation/
 [22]: /bits_ai/bits_investigation/configure/#microsoft-teams-preview
 [23]: /bits_ai/bits_remediation/

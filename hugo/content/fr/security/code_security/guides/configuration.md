@@ -11,7 +11,7 @@ further_reading:
   text: Configuration de Software Composition Analysis (SCA)
 - link: /security/code_security/iac_security/configuration/
   tag: Documentation
-  text: Configuration de la sécurité de l'infrastructure en tant que code (IaC)
+  text: Configuration d'Infrastructure as Code (IaC) Security
 - link: /security/code_security/secret_scanning/configuration/
   tag: Documentation
   text: Configuration de Secret Scanning
@@ -23,21 +23,23 @@ Datadog Code Security peut être configuré dans Datadog, dans un fichier à la 
 
 Le fichier de configuration doit commencer par une clé `schema-version`, suivie des clés de premier niveau pour chaque produit que vous souhaitez configurer. Utilisez la version du schéma qui correspond aux produits que vous souhaitez configurer :
 
-| Version du schéma | Produits pris en charge |
-|---|---|
-| `v1.0` | SAST |
-| `v1.1` | SAST, SCA |
-| `v1.2` | SAST, SCA, IaC Security |
-| `v1.3` | SAST, SCA, IaC Security |
-| `v1.4` | SAST, SCA, IaC Security |
-| `v1.5` | SAST, SCA, IaC Security, Secret Scanning |
+| Version du schéma | Produits pris en charge | Ajouté dans cette version |
+|---|---|---|
+| `v1.0` | SAST | Configuration SAST |
+| `v1.1` | SAST, SCA | Exclusions de chemins pour SCA |
+| `v1.2` | SAST, SCA, IaC Security | Configuration d'IaC Security |
+| `v1.3` | SAST, SCA, IaC Security | Configuration par règle pour IaC, notamment la délimitation des chemins, les dérogations aux niveaux de gravité et les filtres de plateformes |
+| `v1.4` | SAST, SCA, IaC Security | Par règle `arguments` pour les règles IaC |
+| `v1.5` | SAST, SCA, IaC Security, Secret Scanning | Configuration des fichiers pour Secret Scanning |
+| `v1.6` | SAST, SCA, IaC Security, Secret Scanning | Filtrage expérimental basé sur l'AST pour Secret Scanning |
+| `v1.7` | SAST, SCA, IaC Security, Secret Scanning | Exclusions d'écosystème et de paquets SCA |
 
-Utilisez `schema-version: v1.5` pour toutes les nouvelles configurations. Il prend en charge les mêmes produits que `v1.4` et ajoute Secret Scanning. La version `v1.4` a ajouté `arguments` par règle pour les règles IaC, et `v1.3` a ajouté des options de configuration IaC telles que la définition de périmètre par chemin de règle, les remplacements de sévérité par règle et les filtres de plateforme. Consultez [Infrastructure as Code (IaC) Security Configuration][3] pour les champs spécifiques à IaC et [Secret Scanning Configuration][4] pour les champs spécifiques aux secrets.
+Utilisez `schema-version: {{< version key="code_security_schema_version" >}}` for all new configurations. Each field also has its own minimum `schema-version`. Utilisez la version la plus élevée requise par les champs que vous configurez. La version minimale de chaque champ est indiquée sur les pages de configuration des produits : [SAST][1], [SCA][2], [IaC Security][3] et [Secret Scanning][4].
 
 L'exemple suivant montre la structure de haut niveau :
 
 ```yaml
-schema-version: v1.5
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   # Static Code Analysis (SAST) configuration
 sca:
@@ -99,7 +101,7 @@ L'exemple suivant montre comment les configurations sont fusionnées :
 #### Niveau organisation {#org-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:
@@ -126,7 +128,7 @@ iac:
 #### Au niveau du dépôt {#repo-level}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-rulesets:
     - B
@@ -155,7 +157,7 @@ iac:
 #### Résultat fusionné {#merged-result}
 
 ```yaml
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 sast:
   use-default-rulesets: false
   use-rulesets:

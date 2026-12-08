@@ -15,14 +15,14 @@ Fleet Automation le permite actualizar de forma remota los Agents de Datadog en 
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-info">
-En US1-FED y US2-FED, las actualizaciones remotas requieren Agent 7.85.0 o posterior tanto en Linux como en Windows. Si ejecuta una versión anterior, utilice las <a href="https://app.datadoghq.com/fleet/install-agent/latest?platform=overview">instrucciones de instalación de Agent</a> para actualizarla antes de realizar la actualización a través de Fleet Automation.
+En US1-FED y US2-FED, las actualizaciones remotas requieren el Agent 7.85.0 o posterior tanto en Linux como en Windows. Si ejecuta una versión anterior, utilice las <a href="https://app.datadoghq.com/fleet/install-agent/latest?platform=overview">instrucciones de instalación del Agent</a> para actualizarla antes de realizar la actualización a través de Fleet Automation.
 </div>
 {{< /site-region >}}
 
-- [Remote Configuration][7] habilitada para su organización y la clave de API del Agent
-- [Actualizaciones remotas][8] habilitadas en cada Agent de VM de destino (`remote_updates: true`)
-- Agent versión 7.71.1 o posterior para Windows y 7.69.0 o posterior para Linux
-- VM con Linux o VM con Windows
+- [Remote Configuration][7] habilitada para su organización y para la clave de API que utilizan sus Agents. Ambas están habilitadas de forma predeterminada.
+- La opción [Remote updates][8] habilitada en cada Agent de una VM de destino con una versión anterior a la 7.73 (`remote_updates: true`). Las actualizaciones remotas están habilitadas de forma predeterminada en el Agent 7.73 y versiones posteriores.
+- Agent de la versión 7.71.1 o posterior para Windows y de la versión 7.69.0 o posterior para Linux.
+- VM con Linux o VM con Windows.
 - Al menos 2 GB de espacio en disco para la instalación inicial del Agent, más 2 GB adicionales para las actualizaciones. (La actualización requiere 1,3 GB en `/opt/datadog-packages` en Linux o `C:\ProgramData\Datadog\Installer\packages` en Windows. El espacio adicional mantiene dos instalaciones del Agent temporalmente durante la actualización en caso de que se necesite una reversión.)
 
 <div class="alert alert-info">
@@ -42,8 +42,8 @@ La actualización remota de Agents en cargas de trabajo contenerizadas no es com
 
    {{< img src="/agent/fleet_automation/agent-upgrades-staged.png" alt="Vista del plan de implementación que muestra la lista de Agents preparados para la actualización." style="width:100%;" >}}
 
-1. Siga el progreso en el tablero de [Deployments][2]. Haga clic en un Agent en la tabla de implementaciones para visualizar la duración, el progreso y el usuario que inició la actualización.
-   {{< img src="/agent/fleet_automation/deployments.png" alt="Tablero de Deployments que muestra el progreso de la actualización y los detalles de cada Agent." style="width:100%;" >}}
+1. Siga el progreso en el panel de [Deployments][2]. Haga clic en un Agent en la tabla de implementaciones para visualizar la duración, el progreso y el usuario que inició la actualización.
+   {{< img src="/agent/fleet_automation/deployments.png" alt="Panel de Deployments que muestra el progreso de la actualización y los detalles de cada Agent." style="width:100%;" >}}
 
 ## Programe actualizaciones de Agent {#schedule-agent-upgrades}
 
@@ -77,17 +77,17 @@ La actualización remota de Agents en cargas de trabajo contenerizadas no es com
 
 Fleet Automation proporciona una API para activar actualizaciones de Agent de forma programática o en un horario recurrente. Inicie actualizaciones para cualquier conjunto de servidores con consultas de filtro, o cree horarios que se ejecuten durante ventanas de mantenimiento definidas con una versión de Agent especificada. Para obtener todos los detalles, consulte la [Fleet Automation API][3].
 
-## Programe las actualizaciones de Agent con Terraform {#schedule-agent-upgrades-with-terraform}
+## Programe las actualizaciones del Agent con Terraform {#schedule-agent-upgrades-with-terraform}
 
-Utilice el proveedor de Datadog para Terraform para crear y administrar como código los horarios de actualización de Agent. El recurso `datadog_fleet_schedule` define los servidores de destino, la versión de Agent y la ventana de mantenimiento recurrente. Fleet Automation realiza las actualizaciones de acuerdo con el horario.
+Utilice el proveedor de Terraform de Datadog para crear y gestionar los horarios de actualización del Agent como código. El recurso `datadog_fleet_schedule` define los servidores de destino, la versión del Agent y la ventana de mantenimiento recurrente. Fleet Automation realiza las actualizaciones de acuerdo con el horario.
 
 Antes de comenzar:
 
 - Verifique que los Agents cumplan con los [requisitos previos de actualización](#prerequisites).
-- [Configure el proveedor de Datadog para Terraform][9] (versión 4.22.0 o posterior).
+- [Configure el proveedor de Terraform de Datadog][9] (versión 4.22.0 o posterior).
 - Utilice una clave de aplicación con los permisos `agent_upgrade_write` y `hosts_read`.
 
-El siguiente ejemplo define un horario inactivo para los servidores que coinciden con `env:staging service:example`. El horario apunta a la versión más reciente de Agent (`version_to_latest = 0`). Especifica una ventana de mantenimiento de dos horas (`maintenance_window_duration = 120`, en minutos), que comienza a las 03:00 los martes y jueves en la zona horaria `America/New_York`.
+El siguiente ejemplo define un horario inactivo para los servidores que coinciden con `env:staging service:example`. El horario apunta a la versión más reciente del Agent (`version_to_latest = 0`). Especifica una ventana de mantenimiento de dos horas (`maintenance_window_duration = 120`, en minutos), que comienza a las 03:00 los martes y jueves en la zona horaria `America/New_York`.
 
 ```hcl
 resource "datadog_fleet_schedule" "staging" {
@@ -105,9 +105,9 @@ resource "datadog_fleet_schedule" "staging" {
 }
 ```
 
-Reemplace la consulta de servidores y la ventana de mantenimiento con los valores para su entorno. Ejecute `terraform plan` para revisar los cambios y, luego, `terraform apply` para crear el horario. Cuando esté listo para habilitar las actualizaciones programadas, establezca `status` en `active` y aplique el cambio.
+Reemplace la consulta de servidores y la ventana de mantenimiento con los valores para su entorno. Ejecute `terraform plan` para revisar los cambios y luego `terraform apply` para crear el horario. Cuando esté listo para habilitar las actualizaciones programadas, establezca `status` en `active` y aplique el cambio.
 
-Para ver todas las opciones admitidas e instrucciones para importar un horario existente, consulte la [documentación del recurso `datadog_fleet_schedule`][10].
+Para conocer todas las opciones admitidas e instrucciones para importar un horario existente, consulte la [documentación del recurso `datadog_fleet_schedule`][10].
 
 ## Proceso de actualización {#upgrade-process}
 

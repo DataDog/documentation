@@ -10,7 +10,7 @@ further_reading:
   text: "Set Up the Agent's Collector"
 - link: "/opentelemetry/setup/ddot_collector/custom_components"
   tag: "Documentation"
-  text: "Use Custom OpenTelemetry Components with the Agent's Collector"
+  text: "Add Components to the Agent's Collector"
 - link: "/opentelemetry/migrate/ddot_collector"
   tag: "Documentation"
   text: "Migrate to the Agent's Collector"
@@ -31,7 +31,7 @@ To send OpenTelemetry data without the Agent, see [Send OpenTelemetry Data to Da
 
 Your applications, instrumented with OpenTelemetry SDKs, send telemetry to the Datadog Agent over OTLP.
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Datadog Agent, which sends it to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Datadog Agent's OTLP endpoint. The Datadog Agent sends it to Datadog." style="width:100%;" >}}
 
 **Best for**: Teams that want to send OTLP to Datadog with little configuration and no pipelines to manage.
 
@@ -49,13 +49,13 @@ For the DDOT Collector that runs without the Agent, see [DDOT Collector][10].
 Remote Configuration for the Agent's Collector is <strong>in Preview</strong>. Use this form to request access.
 {{< /callout >}}
 
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Architecture overview of the Agent's Collector, an OpenTelemetry Collector deployed with the Datadog Agent." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Agent's Collector, which sends it to Datadog. The Datadog Agent runs beside the Agent's Collector as a separate process and sends its own data to Datadog." style="width:100%;" >}}
 
 **Best for**: Teams that want to control their OpenTelemetry pipelines, or send OTLP to other destinations as well as Datadog.
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Set up the Agent's Collector{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Use custom OpenTelemetry components{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Add components to the Agent's Collector{{< /nextlink >}}
     {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Migrate to the Agent's Collector{{< /nextlink >}}
 {{< /whatsnext >}}
 
