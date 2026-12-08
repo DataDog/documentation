@@ -84,7 +84,7 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 | **How it works** | Create spans, metrics, logs, and attributes with the OpenTelemetry API in your code. | Add spans, span attributes, metrics, and logs from the Datadog UI, applied at runtime. |
 | **Code changes** | Yes | No |
 | **Redeploy to change them** | Yes | No |
-| **OpenTelemetry SDKs** | DDOT SDKs and upstream OpenTelemetry SDKs | DDOT SDKs only, with the Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. Upstream OpenTelemetry SDKs don't support it: it's a Datadog-specific capability of DDOT SDKs. |
+| **OpenTelemetry SDKs** | DDOT SDKs and upstream OpenTelemetry SDKs | DDOT SDKs with a Datadog Agent |
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/code_based_instrumentation/" >}}Add spans, metrics, and logs with the OpenTelemetry API{{< /nextlink >}}
