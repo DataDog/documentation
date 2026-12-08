@@ -40,7 +40,7 @@ SaaS and AI Costs allow you to send cost data **directly from your providers** b
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=openai#configure-your-saas-accounts" src="integrations_logos/openai_small.svg" alt="openai" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=anthropic#configure-your-saas-accounts" src="integrations_logos/anthropic_small.svg" alt="anthropic" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=chatgptenterprise#configure-your-saas-accounts" src="integrations_logos/chatgpt-enterprise-lockup.svg" alt="ChatGPT Enterprise" >}}
-  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="cursor" >}}
+  {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts" src="integrations_logos/cursor_small.svg" alt="Grok Build" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=temporalcloud#configure-your-saas-accounts" src="integrations_logos/temporal_small.svg" alt="temporal cloud" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts" src="integrations_logos/github_small.svg" alt="github" >}}
   {{< image-card href="/cloud_cost_management/setup/saas_costs/?tab=confluentcloud#configure-your-saas-accounts" src="integrations_logos/confluent-cloud_small.svg" alt="confluent cloud" >}}
@@ -56,7 +56,7 @@ If your provider is not supported, use [Custom Costs][1] to upload any cost data
 
 Navigate to [**Cloud Cost** > **Settings**, select **Accounts**][8] and then click {{< ui >}}Configure{{< /ui >}} on a provider to collect cost data.
 
-{{< img src="cloud_cost/saas_costs/all_accounts.png" alt="Add your accounts with AWS, Azure, Google Cloud to collect cost data. You can also add your accounts for Fastly, Snowflake, Confluent Cloud, MongoDB, Databricks, OpenAI, Twilio, GitHub, Cursor, and Temporal Cloud" style="width:100%" >}}
+{{< img src="cloud_cost/saas_costs/all_accounts.png" alt="Add your accounts with AWS, Azure, Google Cloud to collect cost data. You can also add your accounts for Fastly, Snowflake, Confluent Cloud, MongoDB, Databricks, OpenAI, Twilio, GitHub, Grok Build, and Temporal Cloud" style="width:100%" >}}
 
 {{< tabs >}}
 
@@ -225,25 +225,25 @@ Model and user breakdowns depend on the fields OpenAI provides. For the availabl
 
 {{% /tab %}}
 
-{{% tab "Cursor" %}}
+{{% tab "Grok Build" %}}
 
-<div class="alert alert-warning">An Enterprise plan and team admin role are required to generate a Cursor Admin API key. Standard team plan accounts return access denied errors.</div>
+<div class="alert alert-warning">An Enterprise plan and team admin role are required to generate a Grok Build Admin API key. Standard team plan accounts return access denied errors.</div>
 
 ### 1. Generate an Admin API key
 
-Begin by getting an Admin API key from Cursor. This key allows access to usage and cost reports across your team.
+Begin by getting an Admin API key from Grok Build. This key allows access to usage and cost reports across your team.
 
-1. In the Cursor dashboard, navigate to **Settings > Advanced > Admin API Keys**.
+1. In the Grok Build dashboard, navigate to **Settings > Advanced > Admin API Keys**.
 2. Create a new Admin API key and copy it to a secure location.
 
 ### 2. Configure the Datadog integration
 
 1. In Datadog, go to [**Integrations > Cursor**][101].
-2. On the {{< ui >}}Configure{{< /ui >}} tab, under {{< ui >}}Account details{{< /ui >}}, paste in the {{< ui >}}Admin API Key{{< /ui >}} from Cursor.
-3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Cursor in Cloud Cost Management`.
+2. On the {{< ui >}}Configure{{< /ui >}} tab, under {{< ui >}}Account details{{< /ui >}}, paste in the {{< ui >}}Admin API Key{{< /ui >}} from Grok Build.
+3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Collect cost data to view in Cloud Cost Management`.
 4. Click {{< ui >}}Save{{< /ui >}}.
 
-After you save your configuration, Datadog begins polling Cursor usage and cost endpoints using this key, and populates metrics in your environment. Your Cursor cost data for the past 15 months can be accessed in Cloud Cost Management after 24 hours. To access the available data collected by each SaaS Cost Integration, see the [Data Collected section](#data-collected).
+After you save your configuration, Datadog begins polling Grok Build usage and cost endpoints using this key, and populates metrics in your environment. Your Grok Build cost data for the past 15 months can be accessed in Cloud Cost Management after 24 hours. To access the available data collected by each SaaS Cost Integration, see the [Data Collected section](#data-collected).
 
 [101]: https://app.datadoghq.com/integrations/cursor
 
@@ -667,16 +667,16 @@ Available tags depend on the source record. Credit-priced usage contributes an e
 
 {{% /tab %}}
 
-{{% tab "Cursor" %}}
+{{% tab "Grok Build" %}}
 
 | Tag Name | Tag Description |
 |---|---|
-| `billing_group` | The billing group within the Cursor organization to which the usage is attributed. |
-| `charge_type` | The category of the Cursor charge (for example, `fast_premium`, `slow_premium`). |
+| `billing_group` | The billing group within the Grok Build organization to which the usage is attributed. |
+| `charge_type` | The category of the Grok Build charge (for example, `fast_premium`, `slow_premium`). |
 | `hour` | The hour during which the usage was recorded, in UTC. |
-| `is_headless` | Indicates whether the usage was generated by a headless session, such as a background agent running outside the Cursor editor (`true` or `false`). |
-| `max_mode` | Indicates whether the request used Cursor Max, which routes queries to frontier models at higher cost (`true` or `false`). |
-| `user` | The email address of the Cursor user who incurred the cost. |
+| `is_headless` | Indicates whether the usage was generated by a headless session, such as a background agent running outside the Grok Build editor (`true` or `false`). |
+| `max_mode` | Indicates whether the request used Grok Build Max, which routes queries to frontier models at higher cost (`true` or `false`). |
+| `user` | The email address of the Grok Build user who incurred the cost. |
 
 {{% /tab %}}
 
