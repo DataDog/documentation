@@ -266,10 +266,6 @@ The workload identity authentication method uses a [Microsoft Entra Workload ID]
 
 ### Worker and pipelines
 
-#### One database per pipeline
-
-- You can have only one SQL Server source per pipeline. Multiple instances of the SQL Server source require separate pipelines.
-
 #### Single-node execution requirements
 
 - Observability Pipelines Workers are deployed in a share-nothing architecture.
