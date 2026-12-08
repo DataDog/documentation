@@ -1711,50 +1711,41 @@ Events that don't match any micro frontend fall back to the shell-level service 
 
 <!-- Publication blocker: attachElementStack() merged in DataDog/browser-sdk#5098 after v7.19.0. Confirm the first published SDK release containing it and add the minimum version here before merging. -->
 
-Automatic click actions do not have an application handling stack. To attribute them, enable [automatic click tracking][26] with `trackUserInteractions: true` in the shell's RUM initialization. After the shell initializes the SDK, call `attachElementStack()` from each micro frontend's browser bundle when its container mounts or hydrates.
+After the shell initializes the SDK, call `attachElementStack()` from each micro frontend's browser bundle when its container mounts or hydrates. The call captures a stack from that bundle. The SDK uses this stack to resolve the micro frontend's `service` and `version` from the source code context injected in Step 1.
 
-The call captures a stack from that bundle. The SDK uses the stack to resolve the micro frontend's `service` and `version` from the source code context injected in Step 1. Share the shell's RUM SDK instance with each micro frontend.
+This API works with any frontend framework.
 
-<!-- NPM -->
-{% if equals($lib_src, "npm") %}
+{% tabs %}
+{% tab label="Vanilla JavaScript" %}
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
 
-// Run from the micro frontend's bundle after its container mounts.
 const container = document.getElementById('checkout');
 if (container) {
     datadogRum.attachElementStack(container);
 }
 ```
-{% /if %}
+{% /tab %}
 
-<!-- CDN async -->
-{% if equals($lib_src, "cdn_async") %}
-```javascript
-// Run from the micro frontend's bundle after its container mounts.
-window.DD_RUM.onReady(function() {
-    const container = document.getElementById('checkout');
-    if (container) {
-        window.DD_RUM.attachElementStack(container);
-    }
-});
-```
-{% /if %}
+{% tab label="React" %}
+```jsx
+import { useEffect, useRef } from 'react';
+import { datadogRum } from '@datadog/browser-rum';
 
-<!-- CDN sync -->
-{% if equals($lib_src, "cdn_sync") %}
-```javascript
-// Run from the micro frontend's bundle after its container mounts.
-const container = document.getElementById('checkout');
-if (window.DD_RUM && container) {
-    window.DD_RUM.attachElementStack(container);
+export function Checkout({ children }) {
+    const containerRef = useRef(null);
+
+    useEffect(() => {
+        if (containerRef.current) {
+            datadogRum.attachElementStack(containerRef.current);
+        }
+    }, []);
+
+    return <div ref={containerRef}>{children}</div>;
 }
 ```
-{% /if %}
-
-Clicks on the container and its descendants use this registration. For nested containers, the closest registered element determines attribution, including across shadow roots. Register a replacement container after it mounts. Calling the API again on the same element replaces its registration for future actions.
-
-For [manual attribution](#manual-service-and-version-attribution), the captured stack is available as `context.elementStack` in `beforeSend`. The stack is not included in the event sent to Datadog.
+{% /tab %}
+{% /tabs %}
 
 **Step 4 - [Explore micro frontend data in Datadog](#explore-micro-frontend-data-in-datadog)**
 
@@ -1902,7 +1893,6 @@ The `service` and `version` tags representing each micro frontend can also be fo
 [23]: https://github.com/DataDog/build-plugins
 [24]: /real_user_monitoring/rum_without_limits/
 [25]: /real_user_monitoring/application_monitoring/browser/monitoring_resource_performance/#redact-sensitive-data-in-websocket-urls
-[26]: /real_user_monitoring/application_monitoring/browser/tracking_user_actions/
 [27]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
 [28]: /logs/log_collection/javascript/#micro-frontend-attribution
 [29]: /real_user_monitoring/guide/upload-javascript-source-maps/#debug-id-recommended
