@@ -825,6 +825,12 @@ multifiltersearch:
       recommendation_type: Reduce Minimum Capacity
       recommendation_description: A Compute Instance Group Autoscaler with a minimum capacity of instances that can be reduced.
       recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: GCP
+      resource_type: Dataproc Cluster
+      recommendation_type: Delete Idle Dataproc Cluster
+      recommendation_description: Identifies Compute Engine Dataproc clusters that have been stopped or had no job or YARN activity over the lookback period and recommends deleting them.
+      recommendation_prerequisites: ""
     - category: Downsize
       cloud_provider: GCP
       resource_type: GKE Node Pool
