@@ -81,6 +81,7 @@ These repositories are dependencies of or closely related to this project. They 
 - **NEVER force-push any branch.** Do not use `git push --force`, `git push -f`, or `--force-with-lease`. Force-pushing rewrites history and destroys commit history in open PRs.
 - **The rules above are enforced mechanically.** A `PreToolUse` hook (`.claude/hooks/block-master-git.py`) blocks commits and pushes that target `master`, along with `--no-verify`, `HUSKY=0`, and force-push flags. The `.husky` git hooks enforce the same rules for commits made outside Claude Code. A block from either layer is intentional. Do not work around it.
 - **This is a PUBLIC repository. NEVER include internal or sensitive information in documentation content, commit messages, PR titles, PR descriptions, or code comments.** This includes: customer names, incident details (Sev 1s, outages, etc.), internal URLs, internal Slack conversations, Jira ticket details beyond the ticket key, internal bugs or implementation details, or any context that isn't appropriate for public visibility. Documentation should describe how to use features, not reference internal issues (e.g., not "there's currently a bug in the backend that processes this"). PR descriptions should describe *what changed in the docs*, not *why internally* (e.g., not "a customer hit a Sev 1 because..."). Keep all content concise and focused on the user-facing documentation change itself.
+- **NEVER create a Jira card on the DOCS board unless the user explicitly asks you to.** This applies before and after you open a PR, including when a PR title or description needs a ticket key. If no DOCS ticket exists for the work, leave the key out. See [Jira cards](#jira-cards).
 - Before changing anything in the `astro` directory, see [the `astro` README](/astro/README.md) and [agent instructions](/astro/AGENTS.md) to verify that the changes are appropriate, since a contributor might try to update these files out of confusion.
 - Astro renders the API docs (any docs with `/api/` in their URL), not Hugo. If you are asked to change these docs or how they render, tell the user that their PR should change [the `astro` folder](astro/). Changes to the API docs in the `hugo` folder do not affect the live site. If they are Datadog employees, they can reach out for help in the #webops-platform channel on Slack.
 
@@ -96,9 +97,11 @@ CRITICAL: Always use format `<name>/<description>` with forward slash. Without t
 - Leave the "Ready for merge" checkbox unchecked unless explicitly requested.
 
 ### PR Title Format
-Use the Jira ticket key in square brackets: `[DOCS-XXXXX] Brief description`
+If a DOCS Jira ticket already exists for the work (for example, the user gives you the key or the branch name includes it), start the title with the key in square brackets: `[DOCS-XXXXX] Brief description`. Otherwise, use only the brief description. Don't create a Jira ticket to get a key.
 
 ### PR Description Template
+
+Include the `Fixes DOCS-XXXXX` line only if a DOCS Jira ticket already exists for the work. Otherwise, delete the line.
 
 ```
 <!-- *Note: Please remember to review the Datadog Documentation [Contribution Guidelines](https://github.com/DataDog/documentation/blob/master/CONTRIBUTING.md) if you have not yet done so.* -->
@@ -140,7 +143,7 @@ Fix any warnings before committing. Common issues:
 - Keep messages concise and descriptive
 
 ### Jira Workflow
-- When a PR is created, transition the Jira ticket to **Reviewable** status. Resolve the transition ID from the issue's available transitions; IDs vary by workflow.
+- If the PR has an existing Jira ticket, transition the ticket to **Reviewable** status after you create the PR. Resolve the transition ID from the issue's available transitions; IDs vary by workflow.
 
 ### Content Guidelines
 Follow the CONTRIBUTING.md style guide:
@@ -177,7 +180,9 @@ Avoid temporal words: currently, now, will, won't
 
 ## Jira cards
 
-After opening a PR against this repo, do not create an associated Jira card on the DOCS board to prompt an editorial review. Doing so may interfere with the Docs team's own processes for creating Jira cards to track PR reviews.
+Don't create a Jira card on the DOCS board for a PR unless the user explicitly asks you to. This applies before and after you open the PR. The Docs team has its own processes for creating Jira cards to track PR reviews, and agent-created cards lead to duplicates.
+
+A PR doesn't need a Jira ticket. If no DOCS ticket exists for the work, leave the key out of the PR title and description.
 
 ## Hugo-Specific Details
 
