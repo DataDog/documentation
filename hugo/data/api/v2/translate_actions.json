@@ -7116,7 +7116,7 @@
     "summary": "List ownership history by owner type"
   },
   "SearchRemediationGroups": {
-    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the kind object the\ngroup returns:\n\n| Grouping definition  | Finding type            | Kind object      |\n| -------------------- | ----------------------- | ---------------- |\n| `sca.package_update` | `library_vulnerability` | `package_update` |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach kind object lists the findings its grouping definition reads and the attribute each field comes from.\n\nThe search includes all open findings, regardless of when they were first detected.\n\nThis endpoint requires the `cases_read` permission and either the `security_monitoring_findings_read` or\n`appsec_vm_read` permission.",
+    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository or upgrading an image.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the remediation kind\nobject the group returns:\n\n| Grouping definition    | Finding type                       | Remediation kind object |\n| ---------------------- | ---------------------------------- | ----------------------- |\n| `sca.package_update`   | `library_vulnerability`            | `package_update`        |\n| `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach remediation kind object lists the findings its grouping definition reads and the attribute each field\ncomes from.\n\nFor a closed group with no open findings, the counts and query cover its auto-closed findings.\n\nIn addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.",
     "summary": "Search remediation groups"
   },
   "ListAssetsSBOMs": {
@@ -8975,7 +8975,7 @@
     "summary": "List AWS cloud authentication intake mappings"
   },
   "CreateAWSCloudAuthIntakeMapping": {
-    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.",
+    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.",
     "summary": "Create an AWS cloud authentication intake mapping",
     "request_description": "",
     "request_schema_description": "Request used to create an AWS cloud authentication intake mapping."
@@ -9047,7 +9047,7 @@
     "summary": "List all Custom OIDC intake mappings"
   },
   "CreateOIDCCloudAuthIntakeMapping": {
-    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Custom OIDC authentication\nmust be enabled for the organization.",
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Both Custom OIDC authentication\nand managed API key rotation must be enabled for the organization.",
     "summary": "Create a Custom OIDC intake mapping",
     "request_description": "",
     "request_schema_description": "Request to create a Custom OIDC intake mapping."
