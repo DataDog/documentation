@@ -809,6 +809,15 @@ final configuration = DatadogConfiguration(
 
 ## Privacy overrides
 
+<!-- .NET MAUI -->
+{% if equals($platform, "maui") %}
+View-level privacy overrides are not supported in the .NET MAUI SDK. Use the global privacy settings in the previous sections.
+{% /if %}
+<!-- end .NET MAUI -->
+
+<!-- Privacy overrides (not supported in .NET MAUI) -->
+{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter"]) %}
+
 The sections above describe the global masking levels that apply to the entire application. However, it is also possible to override these settings at the view level. The same privacy levels as above are available for text and inputs, images, touches, and an additional setting to completely hide a specific view.
 
 To ensure overrides are recognized properly, they should be applied as early as possible in the view lifecycle. This prevents scenarios where Session Replay might process a view before applying the overrides.
@@ -819,7 +828,7 @@ Overrides operate using a "nearest parent" principle: if a view has an override,
 
 
 <!-- Android, iOS, Kotlin Multiplatform, or Flutter -->
-{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "flutter", "maui"]) %}
+{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "flutter"]) %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
@@ -1459,6 +1468,8 @@ const App = () => {
 
 - Privacy overrides, aside from the `hidden` and `touch` options, are not supported for WebViews. You can primarily manage their privacy using the [browser SDK privacy settings][1].
 - When a WebView is marked as `hidden`, it is replaced by a placeholder in the replay. However, the WebView itself continues to collect and send data. To avoid this, it is recommended to use [browser SDK privacy settings][1] for managing WebView privacy, as they provide more targeted control.
+{% /if %}
+<!-- end Privacy overrides (not supported in .NET MAUI) -->
 
 ## How and what data is masked
 

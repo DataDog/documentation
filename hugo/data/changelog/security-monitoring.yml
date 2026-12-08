@@ -475,3 +475,10 @@ entries:
       - GetIndicatorOfCompromise
       - ListIndicatorsOfCompromise
     title: Correct IoC Explorer error response schemas
+  - change_type: modified
+    date: '2026-12-04'
+    link: https://github.com/DataDog/documentation/pull/42440
+    operations:
+      - SearchRemediationGroups
+    title: Document the cloud VM grouping definition in the search remediation 
+      groups endpoint

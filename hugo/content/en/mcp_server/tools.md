@@ -1319,6 +1319,89 @@ Retrieves full details of a specific Data Observability recommendation by ID, in
 
 - Get the details of recommendation `abc123`.
 
+## Data Streams Monitoring
+
+Tools for [Data Streams Monitoring][151], including inspecting Kafka topic, broker, and client configurations; browsing Schema Registry schemas; reading messages; and creating, updating, and deleting topics.
+
+To use these tools, set up [Kafka Console](/data_streams/kafka/setup/). The `read_kafka_messages`, `create_kafka_topic`, `update_kafka_topic_config`, and `delete_kafka_topic` tools run actions on your Kafka cluster through the Datadog Agent. To use them, follow the steps in [Enable Kafka actions](/data_streams/kafka/setup/#enable-kafka-actions).
+
+### `list_kafka_topic_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists Kafka topic configuration overrides for a cluster, such as `cleanup.policy`, `retention.ms`, and `max.message.bytes`. You can optionally filter to a single topic. Use this to check whether topic-level settings explain producer or consumer behavior.
+
+- Show me the topic config for `checkout-orders`.
+- What is the retention setting on the orders Kafka topic?
+- Compare `max.message.bytes` across all topics in the payments cluster.
+
+### `list_kafka_broker_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists Kafka broker-level configuration for a cluster, optionally filtered to a single broker. Use this to inspect broker tuning when consumers across multiple topics are affected.
+
+- Show me the broker configs for my Kafka cluster.
+- What's the `num.io.threads` setting on broker 3?
+- Compare broker configs between two clusters.
+
+### `get_kafka_client_configs`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Returns Kafka client (producer and consumer) configurations for a cluster, including consumer-group settings and client-side tuning.
+
+- Show me the consumer config for service `checkout-api` on the payments cluster.
+- What's the `session.timeout.ms` for consumer group `orders-processor`?
+- Compare producer configs across services on my Kafka cluster.
+
+### `list_all_kafka_schemas`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Lists all subjects for a cluster's Schema Registry. Use this when you don't know which subject name to inspect.
+
+- List all Schema Registry subjects.
+- What schemas are registered for the orders topic?
+
+### `get_subject_kafka_schemas`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read`*\
+Returns all schema versions for a single Schema Registry subject (schema body, ID, version, and references). Use this after `list_all_kafka_schemas` to inspect the version history of a specific subject.
+
+- Show every version of the `orders-value` schema.
+- What changed in the latest version of the `payments-key` schema?
+- Get the schema body for `checkout-orders-value` version 7.
+
+### `read_kafka_messages`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Capture Messages`*\
+Reads messages from a Kafka cluster and topic, optionally from a single partition, through the Datadog Agent. The tool sends the request to the Agent through Remote Configuration and waits for the response. This tool is rate-limited to 10 calls per minute per user. Use this to inspect message payloads when investigating poison messages or stuck consumer offsets.
+
+- What are the last messages on topic `checkout-orders`?
+- Show me the most recent payloads produced to the orders Kafka topic.
+- Read the message at offset 12345 on partition 3 of the `payments` topic.
+
+### `create_kafka_topic`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Create Topic`*\
+Creates a Kafka topic on a cluster through the Datadog Agent, with the partition count, replication factor, and optional topic-level settings that you specify, such as retention and cleanup policy. Settings you don't specify use the broker defaults. The tool summarizes the request and requires explicit confirmation before it creates the topic. Requires Datadog Agent 7.78 or later.
+
+- Create a topic named `orders-v2` on the payments cluster with 6 partitions and replication factor 3.
+- Create a compacted topic `user-profiles` with 7-day retention.
+
+### `update_kafka_topic_config`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Configure Topic`*\
+Changes topic-level settings on an existing Kafka topic through the Datadog Agent, such as `retention.ms`, `cleanup.policy`, and `max.message.bytes`. Settings you don't specify keep their current values. Lowering retention or changing the cleanup policy can delete messages. The tool requires explicit confirmation before it applies the change. Requires Datadog Agent 7.84 or later.
+
+- Set the retention on `checkout-orders` to 7 days.
+- Change the cleanup policy of `user-profiles` to `compact`.
+
+### `delete_kafka_topic`
+*Toolset: **data-streams***\
+*Permissions Required: `APM Read` and `Data Streams Monitoring Kafka Delete Topic`*\
+Permanently deletes a Kafka topic and all of its messages through the Datadog Agent. This action cannot be undone. The tool requires explicit confirmation of the exact topic and cluster before it deletes anything. Requires Datadog Agent 7.78 or later.
+
+- Delete the topic `legacy-events` on the payments cluster.
+- Remove the unused `orders-test` topic.
+
 ## Database Monitoring
 
 Tools for interacting with [Database Monitoring][26].
@@ -1885,6 +1968,20 @@ Pushes configuration changes, and optionally installs or pins packages, across h
 Cancels an active (running or pending) deployment. The cancellation is irreversible and requires `confirm:true`.
 
 - Cancel the Agent upgrade deployment that is running right now.
+
+## Fleet Remediation
+
+Tools for inspecting Agent Health issues detected across your fleet, each with its category, severity, type, and affected resources.
+
+### `list_agent_health_issues`
+*Toolset: **fleet-remediation***\
+*Tool status: **Preview***\
+*Permissions Required: `Hosts Read`*\
+Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, Cluster Agent, or OTel), and resource ID, and optionally return per-issue-type counts.
+
+- List all open Agent Health issues.
+- Show high-severity Agent Health issues for host `prod-web-01`.
+- Break down open Agent Health issues by issue type.
 
 ## Forms
 
@@ -3121,7 +3218,16 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 
 ## Remote Actions
 
-Tools for running read-only diagnostics on hosts instrumented with the Datadog Agent. Commands reach the host through the Private Action Runner (PAR) using a [restricted shell interpreter][63]. All commands run as safe Go builtins with no write access, no external binary execution, and no network egress. The allowed command list is controlled per Agent version from the Datadog backend.
+Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR).
+
+- Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress.
+- Remediation shell commands can change the state of the host.
+- Agent status, configuration, diagnostics, and DogStatsD context dumps run through the Agent's co-located PAR.
+- Kubernetes resource and event reads go through the Datadog Cluster Agent's PAR.
+
+The allowed command list is controlled per Agent version from the Datadog backend.
+
+<div class="alert alert-info">Of the tools in this section, the PAR allows only the read-only shell, Agent status, Agent configuration, and Agent diagnostics actions by default. To use the other tools, add their actions to <code>private_action_runner.actions_allowlist</code> on the Agent or Cluster Agent. For details, see <a href="/actions/private_actions/set_up_agent_based/#change-the-allowlist">Change the allowlist</a>.</div>
 
 ### `datadog_remote_action_restricted_shell_run_command`
 *Toolset: **remote-actions***\
@@ -3131,6 +3237,71 @@ Runs a read-only shell command on a specified host. Supported commands include: 
 - Show me the last 100 lines of the Datadog Agent log on host `prod-web-01`.
 - Find all ERROR entries in `/var/log/app/` on host `db-replica-3` from the last hour.
 - Get the contents of `/etc/datadog-agent/datadog.yaml` on host `prod-worker-07`.
+
+### `datadog_remote_action_restricted_shell_run_remediation_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs a remediation shell command on a host through the Private Action Runner, for commands that change the state of the host, such as restarting a service, deleting a file, or applying a configuration change. Returns the command's exit code, standard output, and standard error.
+
+The command runs in the same sandbox as the read-only tool: only the commands and paths allowed by the Datadog backend, narrowed by any local allowlists on the Agent. The PAR does not allow this action by default. Add `com.datadoghq.remoteaction.rshell.runRemediationCommand` to `private_action_runner.actions_allowlist` to enable it. Datadog does not ask for confirmation before it runs the command. The tool is marked as destructive, so your MCP client can ask you to confirm each call.
+
+- Restart the `datadog-agent` service on host `prod-web-01`.
+- Apply the updated `log_level` setting by restarting the Agent on host `db-replica-3`.
+
+### `datadog_remote_action_kube_get_resource_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources and an empty group for core Kubernetes resources. Requires `com.datadoghq.kubernetes.customresources.getCustomObject` in the Cluster Agent's `private_action_runner.actions_allowlist`.
+
+- Get the `deployment` named `web` in the `prod` namespace in cluster `prod-us1`.
+- Show the manifest for the `node` named `ip-10-0-1-5` in cluster `prod-us1`.
+
+### `datadog_remote_action_kube_get_event_command`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Provide the event's namespace; events about cluster-scoped resources, such as nodes, are usually in the `default` namespace. Requires `com.datadoghq.kubernetes.core.getEvent` in the Cluster Agent's `private_action_runner.actions_allowlist`.
+
+- Get the Kubernetes event `web-5f8-evicted` in the `prod` namespace in cluster `prod-us1`.
+
+### `datadog_remote_action_agent_get_status`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the status of the Datadog Agent on a host, through its co-located Private Action Runner. You can restrict the output to a single status section.
+
+- Show the Datadog Agent status on host `prod-web-01`.
+- Get the `collector` status section for the Agent on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_diagnose`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Runs the Datadog Agent's diagnose suites (read-only self-checks such as connectivity and configuration) on a host, through its co-located Private Action Runner.
+
+- Run the Agent diagnostics on host `prod-web-01`.
+- Diagnose Agent connectivity problems on host `db-replica-3`.
+
+### `datadog_remote_action_agent_get_config`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Returns the resolved configuration of the Datadog Agent on a host, through its co-located Private Action Runner. Returns the full configuration, or a single value when a key is provided.
+
+- Show the full Agent configuration on host `prod-worker-07`.
+- What is `log_level` set to for the Agent on host `prod-web-01`?
+
+### `dump_datadog_agent_dogstatsd_contexts`
+*Toolset: **remote-actions***\
+*Tool status: **Preview***\
+*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
+Writes the Agent's active DogStatsD contexts to a compressed file in the Agent's run directory and returns the full path of the file on the host. The tool does not return the file contents. Requires `com.datadoghq.remoteaction.datadogagent.dumpDogstatsdContexts` in `private_action_runner.actions_allowlist`.
+
+<div class="alert alert-warning">The dump can contain sensitive tag values, and DogStatsD metric processing pauses briefly while the dump runs.</div>
+
+- Dump the active DogStatsD contexts on host `prod-web-01`.
 
 ## RUM
 
@@ -3745,7 +3916,7 @@ Permanently deletes an IaC custom rule by ID. This action cannot be undone.
 
 ## Session Replay
 
-Tools for searching [Session Replay][69] recordings and summarizing session activity.
+Tools for searching [Session Replay][69] recordings, summarizing session activity, and linking to specific moments in a replay.
 
 ### `search_replays`
 *Toolset: **session-replay***\
@@ -3762,6 +3933,14 @@ Generates an AI-powered, time-based play-by-play of what a user did during a spe
 
 - Summarize what happened in session `abc-123-def`.
 - Give me a play-by-play of the replay for the user who reported a checkout error.
+
+### `get_replay_link`
+*Toolset: **session-replay***\
+*Permissions Required: `RUM Apps Read` and `RUM Session Replay Read`*\
+Returns links that open a session replay at specific moments. Each moment can be an offset from the start of the replay (such as a chapter from `get_replay_summary`), the timestamp of an event in the session (such as an error, click, or request found in RUM events), or the start of a visit to a view. Accepts up to 20 moments per call. If no moments are provided, returns a link to the start of the replay. Moments outside the recording are moved to the start or end of the recording.
+
+- Show me exactly where checkout fails in john@example.com's replay from yesterday.
+- Give me links to both visits to `/pricing` in this session.
 
 ## Sheets
 
@@ -4389,6 +4568,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [142]: /cloudcraft/
 [149]: /mcp_server/code_execution/#review-and-retry-write-operations-safely
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
+[151]: /data_streams/
 
 ## Further reading
 

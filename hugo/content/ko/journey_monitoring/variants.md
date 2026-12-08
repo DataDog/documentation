@@ -4,13 +4,13 @@ aliases:
 description: 여정의 시작 이벤트와 종료 이벤트 사이에서 사용자가 이동하는 경로를 정의하고 비교하세요.
 further_reading:
 - link: /journey_monitoring/
-  tag: 문서
+  tag: 설명서
   text: Journey Monitoring에 대해 알아보기
 - link: /journey_monitoring/configuring_journeys/
-  tag: 문서
+  tag: 설명서
   text: 여정 구성
 - link: /journey_monitoring/details_report/
-  tag: 문서
+  tag: 설명서
   text: 여정 세부 보고서에 대해 알아보기
 title: 여정 변형
 ---
@@ -39,7 +39,7 @@ Datadog은 중간 action 및 view 이벤트에서 자주 발생하는 순서를 
 
 ## 변형 분석 {#analyze-variants}
 
-[여정 세부 정보 보고서][2]에서 변형을 선택하여 해당 경로의 메트릭과 텔레메트리 데이터만 표시하도록 필터링하세요. 필터링된 데이터를 사용하여 경로별 규모, 전환율, 평균 전환 시간, [프런트엔드 오류][5], [RUM 작업][6] 및 [Synthetic 테스트 적용 범위][7]를 비교하세요.
+[여정 세부 정보 보고서][2]에서 변형을 선택하여 해당 경로의 메트릭과 텔레메트리 데이터만 표시하도록 필터링하세요. 필터링된 데이터를 사용하여 경로별 규모, 전환율, 평균 전환 시간, [프런트엔드 오류][5], [중요 작업][6] 및 [Synthetic 테스트 적용 범위][7]를 비교합니다.
 
 ## 변형 삭제 {#delete-a-variant}
 
