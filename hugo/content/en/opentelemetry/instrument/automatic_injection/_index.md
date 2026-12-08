@@ -66,7 +66,7 @@ Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTel
 
 It also installs cert-manager, if it isn't installed yet.
 
-In Datadog, the OpenTelemetry onboarding page guides you through these steps and generates the commands for your cluster: **TODO: link to the OpenTelemetry onboarding page**.
+To set it up from the Datadog UI, [install OpenTelemetry on Kubernetes][24]: Datadog generates the commands for your cluster. To set it up with your coding agent instead, see [Install or adapt with a coding agent](#install-or-adapt-with-a-coding-agent).
 
 To run the installer yourself, set your Datadog API key, your Datadog site, and your Kubernetes platform, then run the script:
 
@@ -240,3 +240,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [21]: https://app.datadoghq.com/organization-settings/api-keys
 [22]: /opentelemetry/instrument/automatic_injection/manual_setup/
 [23]: /getting_started/site/
+[24]: https://app.datadoghq.com/fleet/install-agent/latest?platform=kubernetes&telemetry_source=collector
