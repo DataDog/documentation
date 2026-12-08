@@ -44,15 +44,15 @@ Select a requirement to see how each product supports it:
 
 | Requirement | Datadog security products |
 |---|---|
-| [1. Install and maintain network security controls](#requirement-1-install-and-maintain-network-security-controls) | Sensitive Data Scanner, App and API Protection |
-| [2. Apply secure configurations to all system components](#requirement-2-apply-secure-configurations-to-all-system-components) | Cloud Security Vulnerabilities, Workload Protection |
-| [3. Protect stored account data](#requirement-3-protect-stored-account-data) | Sensitive Data Scanner, Code Security |
+| [1. Install and maintain network security controls](#requirement-1-install-and-maintain-network-security-controls) | Cloud Security Misconfigurations, Sensitive Data Scanner, App and API Protection |
+| [2. Apply secure configurations to all system components](#requirement-2-apply-secure-configurations-to-all-system-components) | Cloud Security Misconfigurations, Cloud Security Vulnerabilities, Workload Protection |
+| [3. Protect stored account data](#requirement-3-protect-stored-account-data) | Cloud Security Misconfigurations, Sensitive Data Scanner, Code Security |
 | 4. Protect cardholder data with strong cryptography during transmission over open, public networks | Cloud Security Misconfigurations |
 | [5. Protect all systems and networks from malicious software](#requirement-5-protect-all-systems-and-networks-from-malicious-software) | Workload Protection |
 | [6. Develop and maintain secure systems and software](#requirement-6-develop-and-maintain-secure-systems-and-software) | Code Security, App and API Protection, Cloud Security Vulnerabilities, Sensitive Data Scanner |
 | 7. Restrict access to system components and cardholder data by business need to know | Cloud Security Misconfigurations |
 | [8. Identify users and authenticate access to system components](#requirement-8-identify-users-and-authenticate-access-to-system-components) | App and API Protection, Sensitive Data Scanner, Code Security, Workload Protection, Cloud SIEM |
-| [10. Log and monitor all access to system components and cardholder data](#requirement-10-log-and-monitor-all-access-to-system-components-and-cardholder-data) | Cloud SIEM, Workload Protection |
+| [10. Log and monitor all access to system components and cardholder data](#requirement-10-log-and-monitor-all-access-to-system-components-and-cardholder-data) | Cloud Security Misconfigurations, Cloud SIEM, Workload Protection |
 | [11. Test security of systems and networks regularly](#requirement-11-test-security-of-systems-and-networks-regularly) | Cloud Security Vulnerabilities, Workload Protection |
 | [12. Support information security with organizational policies and programs](#requirement-12-support-information-security-with-organizational-policies-and-programs) | App and API Protection, Sensitive Data Scanner, Cloud SIEM, Workload Protection |
 
