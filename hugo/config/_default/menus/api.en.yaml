@@ -23522,6 +23522,18 @@ menu:
       url: /api/latest/rum-retention-filters/
       identifier: rum-retention-filters
       generated: true
+    - name: List RUM retention filter recommendations
+      url: /api/latest/rum-retention-filters/list-rum-retention-filter-recommendations/
+      identifier: rum-retention-filters-list-rum-retention-filter-recommendations
+      parent: rum-retention-filters
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListRUMRetentionFilterRecommendations
+        unstable: []
+        order: 15
     - name: Update a RUM retention filter
       url: /api/latest/rum-retention-filters/update-a-rum-retention-filter/
       identifier: rum-retention-filters-update-a-rum-retention-filter
