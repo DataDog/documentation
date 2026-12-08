@@ -591,7 +591,7 @@ The potential `context` values are:
 | Value | Data Type | Use Case |
 |-------|---------|------------|
 | `isAborted` | Boolean | For network log events, this property tells you whether the failing request was aborted by the application, in which case you might not want to send this event because it may be intentionally aborted. |
-| `handlingStack` | String | A stack trace of where the log event was handled. This can be used to identify which [micro-frontend][9] the log was sent from. |
+| `handlingStack` | String | A stack trace of where the log event was handled. This can be used to identify which [micro-frontend][16] the log was sent from. |
 
 To redact email addresses from your web application URLs:
 
@@ -1184,6 +1184,32 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 {{% /tab %}}
 {{< /tabs >}}
 
+### Micro frontend attribution
+
+[Browser Logs SDK version 7.16.0][15] or later attributes logs to each micro frontend's `service` and `version`. Initialize the Logs SDK once in the shell application.
+
+Configure source code context in each micro frontend's Datadog build plugin. For example, install `@datadog/webpack-plugin` and add it to the webpack configuration:
+
+```javascript
+const { datadogWebpackPlugin } = require('@datadog/webpack-plugin');
+
+module.exports = {
+    plugins: [
+        datadogWebpackPlugin({
+            rum: {
+                enable: true,
+                sourceCodeContext: {
+                    service: 'checkout',
+                    version: '1.0.0',
+                },
+            },
+        }),
+    ],
+};
+```
+
+The RUM SDK is not required. Logs with a matching bundle use its service and version; other logs keep the shell defaults.
+
 ### Filter by status
 
 After the Datadog browser logs SDK is initialized, the minimal log level for your logger is set with the API:
@@ -1396,3 +1422,5 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [11]: /real_user_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
 [12]: /real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
 [14]: /real_user_monitoring/guide/upload-webassembly-symbols/
+[15]: https://github.com/DataDog/browser-sdk/releases/tag/v7.16.0
+[16]: /logs/log_collection/javascript/#micro-frontend-attribution
