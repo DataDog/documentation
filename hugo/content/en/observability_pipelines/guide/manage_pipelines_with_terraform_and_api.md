@@ -82,7 +82,7 @@ curl -X POST "https://api.datadoghq.com/api/v2/remote_config/products/obs_pipeli
 
 #### Create a pipeline with multiple sources
 
-To send logs from more than one [source][12] through the same pipeline, add an object for each source to the `sources` array. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
+To send logs from more than one [source][12] through the same pipeline, add an object for each source to the `sources` array. Then add each source's `id` to the `inputs` array of the processor group that processes its logs.
 
 In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to the Datadog Logs destination:
 
@@ -251,9 +251,11 @@ resource "datadog_observability_pipeline" "main" {
 
 Replace `service:my-service` with a search query that matches the logs you want the pipeline to process.
 
-#### Configure a pipeline with multiple sources
+#### Create a pipeline with multiple sources
 
-To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then list each source's `id` in the `inputs` of the processor group that processes its logs.
+To send logs from more than one [source][12] through the same pipeline, add a `source` block for each source. Then add each source's `id` to the `inputs` list of the processor group that processes its logs.
+
+A pipeline can have up to 10 sources. If you add more than one source of the same type, you must use [Secrets Management][13] for the source's environment variables.
 
 In this example, the Amazon Data Firehose and Datadog Agent sources both send logs to one processor group. The processor group sends the logs to the Datadog Logs destination:
 
