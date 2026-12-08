@@ -77,11 +77,6 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
 
 ## Create test suites from recommendations
 
-<!--
-  DRAFT for DOCS-16577. Open questions before publishing:
-  - Whether the Health Overview "Review Test Suites" button opens this same flow.
--->
-
 {{% site-region region="gov,gov2" %}}
 <div class="alert alert-warning">Test suite recommendations are not supported for this <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{% /site-region %}}
@@ -121,10 +116,9 @@ A recommended grouping is a set of suites that organize your tests one way, for 
    {{< img src="synthetics/test_suites/test_suite_recommendations_review.png" alt="The Create suites by team review page with a list of suggested suites, the selected Error Tracking Test Suite with its About this suite description, and its tests with Suite Alerting set to Critical." style="width:100%;" >}}
 
 5. Click the create button (for example, {{< ui >}}Create 46 Suites{{< /ui >}}).
+6. Open each suite and add notification recipients in its [monitor settings][2], then save the suite. Suites created from recommendations don't include notification recipients.
 
 Suites created from recommendations work like suites you create manually, including suite-level alerting and an automatically generated service level objective. See the [service level objectives](#service-level-objectives) section.
-
-<!-- TODO: Confirm whether users need to add notification recipients after creating suites, as with Bits Testing. -->
 
 ### Recommendations for a test or a suite
 
@@ -136,7 +130,7 @@ Datadog also recommends suites and tests on these pages:
 
 - **An existing suite**: When Datadog finds other tests that could belong in a suite, they appear on the suite's {{< ui >}}Tests In Suite{{< /ui >}} tab. Click {{< ui >}}Include test{{< /ui >}} to add a test to the suite.
 
-<!-- TODO: Confirm with the PM when existing suites show recommended tests, and whether this is available at launch. Add a screenshot if so. -->
+<!-- TODO: Add a screenshot of the Tests In Suite recommendations after the feature flag is available. -->
 
 ### Improve recommendations
 
