@@ -3121,7 +3121,16 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 
 ## Remote Actions
 
-Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR). Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress; remediation commands can change the state of the host. Agent status, configuration, diagnostics, and DogStatsD context dumps run through the Agent's co-located PAR, Kubernetes resource and event reads go through the Datadog Cluster Agent, and disk-usage analysis is available on Windows hosts. The allowed command list is controlled per Agent version from the Datadog backend.
+Tools for inspecting and remediating hosts and Kubernetes clusters instrumented with the Datadog Agent, through the Private Action Runner (PAR).
+
+- Read-only shell commands use a [restricted shell interpreter][63] that runs safe Go builtins, with no write access, no external binary execution, and no network egress.
+- Remediation shell commands can change the state of the host.
+- Agent status, configuration, diagnostics, and DogStatsD context dumps run through the Agent's co-located PAR.
+- Kubernetes resource and event reads go through the Datadog Cluster Agent's PAR.
+
+The allowed command list is controlled per Agent version from the Datadog backend.
+
+<div class="alert alert-info">Of the tools in this section, the PAR allows only the read-only shell, Agent status, Agent configuration, and Agent diagnostics actions by default. To use the other tools, add their actions to <code>private_action_runner.actions_allowlist</code> on the Agent or Cluster Agent. For details, see <a href="/actions/private_actions/set_up_agent_based/#change-the-allowlist">Change the allowlist</a>.</div>
 
 ### `datadog_remote_action_restricted_shell_run_command`
 *Toolset: **remote-actions***\
@@ -3137,13 +3146,15 @@ Runs a read-only shell command on a specified host. Supported commands include: 
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
 Runs a remediation shell command on a host through the Private Action Runner, for commands that change the state of the host, such as restarting a service, deleting a file, or applying a configuration change. Returns the command's exit code, standard output, and standard error.
 
+The command runs in the same sandbox as the read-only tool: only the commands and paths allowed by the Datadog backend, narrowed by any local allowlists on the Agent. The PAR does not allow this action by default. Add `com.datadoghq.remoteaction.rshell.runRemediationCommand` to `private_action_runner.actions_allowlist` to enable it. Datadog does not ask for confirmation before it runs the command. The tool is marked as destructive, so your MCP client can ask you to confirm each call.
+
 - Restart the `datadog-agent` service on host `prod-web-01`.
 - Apply the updated `log_level` setting by restarting the Agent on host `db-replica-3`.
 
 ### `datadog_remote_action_kube_get_resource_command`
 *Toolset: **remote-actions***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
-Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources and an empty group for core Kubernetes resources.
+Gets a Kubernetes resource through the Datadog Cluster Agent running in the cluster, and returns the resource manifest. Use an empty namespace for cluster-wide resources and an empty group for core Kubernetes resources. Requires `com.datadoghq.kubernetes.customresources.getCustomObject` in the Cluster Agent's `private_action_runner.actions_allowlist`.
 
 - Get the `deployment` named `web` in the `prod` namespace in cluster `prod-us1`.
 - Show the manifest for the `node` named `ip-10-0-1-5` in cluster `prod-us1`.
@@ -3151,17 +3162,9 @@ Gets a Kubernetes resource through the Datadog Cluster Agent running in the clus
 ### `datadog_remote_action_kube_get_event_command`
 *Toolset: **remote-actions***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
-Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Provide the event's namespace; events about cluster-scoped resources, such as nodes, are usually in the `default` namespace.
+Gets a Kubernetes event through the Datadog Cluster Agent running in the cluster, and returns the event manifest. Provide the event's namespace; events about cluster-scoped resources, such as nodes, are usually in the `default` namespace. Requires `com.datadoghq.kubernetes.core.getEvent` in the Cluster Agent's `private_action_runner.actions_allowlist`.
 
 - Get the Kubernetes event `web-5f8-evicted` in the `prod` namespace in cluster `prod-us1`.
-
-### `analyze_disk_usage`
-*Toolset: **remote-actions***\
-*Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
-Analyzes disk usage on a Windows host through the Private Action Runner. Scans an NTFS volume or subdirectory and returns a top-level folder summary, an optional depth-limited directory tree, the largest files, file-extension aggregates, and filename searches. Use it to diagnose disk-space issues or find large files.
-
-- Show the largest files on the `C:` volume of host `win-prod-02`.
-- What is using disk space under `C:\ProgramData` on host `win-db-01`?
 
 ### `datadog_remote_action_agent_get_status`
 *Toolset: **remote-actions***\
@@ -3190,7 +3193,9 @@ Returns the resolved configuration of the Datadog Agent on a host, through its c
 ### `dump_datadog_agent_dogstatsd_contexts`
 *Toolset: **remote-actions***\
 *Permissions Required: `Connections Resolve` and `Private Action Runner Contribute`*\
-Writes the Agent's active DogStatsD contexts to a compressed file in the Agent's run directory and returns the Agent-local path. The dump can contain sensitive tag values and briefly pauses DogStatsD metric processing; the file contents are not returned by the tool.
+Writes the Agent's active DogStatsD contexts to a compressed file in the Agent's run directory and returns the full path of the file on the host. The tool does not return the file contents. Requires `com.datadoghq.remoteaction.datadogagent.dumpDogstatsdContexts` in `private_action_runner.actions_allowlist`.
+
+<div class="alert alert-warning">The dump can contain sensitive tag values, and DogStatsD metric processing pauses briefly while the dump runs.</div>
 
 - Dump the active DogStatsD contexts on host `prod-web-01`.
 
