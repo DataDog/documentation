@@ -86,6 +86,7 @@ Bits Security Analyst has dedicated investigation capabilities for the following
 - Delinea Privilege Manager
 - DNSFilter
 - Email phishing
+- Fastly
 - Forcepoint Secure Web Gateway
 - Forcepoint Security Service Edge
 - GCP
@@ -95,17 +96,20 @@ Bits Security Analyst has dedicated investigation capabilities for the following
 - GuardDog
 - HashiCorp Vault
 - iboss
+- IIS
 - Jira Audit Records
 - JumpCloud
 - Keeper
 - Keycloak
 - Kubernetes
+- LastPass
 - Linux Audit Logs
 - Microsoft 365
 - Microsoft Defender for Endpoint
 - Microsoft Entra ID
 - MySQL
 - Netskope
+- NGINX
 - NGINX Ingress Controller
 - Okta
 - OneLogin
