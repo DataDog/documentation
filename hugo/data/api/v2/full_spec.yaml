@@ -18736,6 +18736,14 @@ components:
           type: string
         rehydration:
           $ref: "#/components/schemas/ArchiveSearchRehydration"
+        results_url:
+          description: |-
+            Link to the results of the Archive Search in Datadog. Only returned when the search is
+            retrieved or listed, and only when `status` is `COMPLETED`, `QUOTA_REACHED` or
+            `CANCELLED`. It points to the Log Explorer for a search with `rehydration`, and to the
+            Archive Search results page otherwise.
+          example: "https://app.datadoghq.com/logs?index=checkout-latency-investigation&from_ts=1767225600000&to_ts=1767312000000&live=false"
+          type: string
         status:
           $ref: "#/components/schemas/ArchiveSearchStatus"
         to:
@@ -230724,6 +230732,7 @@ paths:
                           max_rehydrated_events: 1000000
                           retention_days: 15
                           tier: standard
+                        results_url: "https://app.datadoghq.com/logs?index=checkout-latency-investigation&from_ts=1767225600000&to_ts=1767312000000&live=false"
                         status: COMPLETED
                         to: "2026-01-02T00:00:00Z"
                       id: nv2eu4srgyzdkulggjzg2zkmmzifa2rum5iq
