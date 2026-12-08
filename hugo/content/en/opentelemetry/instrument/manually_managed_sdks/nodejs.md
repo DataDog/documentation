@@ -138,6 +138,10 @@ Set the same environment variables with `ENV` in the Dockerfile or in the contai
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Node.js read the standard OpenTelemetry environment variables, for example `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables. See the [environment variable reference][5].
 
+### Runtime metrics
+
+The DDOT SDK for Node.js exports the Node.js runtime metrics over OTLP, with OpenTelemetry Semantic Conventions names, when you set `DD_RUNTIME_METRICS_ENABLED=true`. See [OpenTelemetry runtime metrics][41].
+
 ## Enable Datadog-specific capabilities
 
 The DDOT SDK for Node.js adds Datadog-specific capabilities on top of the OpenTelemetry SDK capabilities, for example:
@@ -186,3 +190,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [14]: /metrics/explorer/
 [15]: /logs/explorer/
 [16]: /opentelemetry/instrument/troubleshooting/
+[41]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp

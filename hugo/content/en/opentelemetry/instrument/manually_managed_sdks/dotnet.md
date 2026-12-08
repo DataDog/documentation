@@ -148,6 +148,10 @@ On Windows, install the DDOT SDK for .NET with its MSI package, following the in
 
 The DDOT SDK and the upstream OpenTelemetry SDK for .NET read the standard OpenTelemetry environment variables, for example `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables. See the [environment variable reference][8].
 
+### Runtime metrics
+
+The DDOT SDK for .NET exports the .NET runtime metrics over OTLP, with OpenTelemetry Semantic Conventions names, when you set `DD_RUNTIME_METRICS_ENABLED=true`, on .NET 6 and later. See [OpenTelemetry runtime metrics][41].
+
 ## Enable Datadog-specific capabilities
 
 The DDOT SDK for .NET adds Datadog-specific capabilities on top of the OpenTelemetry SDK capabilities, for example:
@@ -201,3 +205,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [17]: /metrics/explorer/
 [18]: /logs/explorer/
 [19]: /opentelemetry/instrument/troubleshooting/
+[41]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp

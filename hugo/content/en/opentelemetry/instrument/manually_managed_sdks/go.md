@@ -74,7 +74,7 @@ orchestrion go build -o my-app .
 ./my-app
 ```
 
-Keep all five variables that activate DDOT SDKs. Commit the `go.mod`, `go.sum`, and `orchestrion.tool.go` changes that `orchestrion pin` makes, so every build uses the same versions.
+Keep the four variables that activate DDOT SDKs, and `DD_LOGS_OTEL_ENABLED=true`. Commit the `go.mod`, `go.sum`, and `orchestrion.tool.go` changes that `orchestrion pin` makes, so every build uses the same versions.
 
 To correlate the logs collected from files or standard output with traces, add the trace and span IDs to your logs with the [Go log integrations][5], for example the logrus hook. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][4] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
 
@@ -169,6 +169,10 @@ On Kubernetes, the OpenTelemetry Operator doesn't install the OpenTelemetry SDK 
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Go read the standard OpenTelemetry environment variables, for example `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables. See the [environment variable reference][7].
 
+### Runtime metrics
+
+The DDOT SDK for Go exports the Go runtime metrics over OTLP, with OpenTelemetry Semantic Conventions names, when you set `DD_RUNTIME_METRICS_ENABLED=true`. See [OpenTelemetry runtime metrics][41].
+
 ## Enable Datadog-specific capabilities
 
 The DDOT SDK for Go adds Datadog-specific capabilities on top of the OpenTelemetry SDK capabilities, for example:
@@ -219,3 +223,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [16]: /metrics/explorer/
 [17]: /logs/explorer/
 [18]: /opentelemetry/instrument/troubleshooting/
+[41]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp

@@ -72,9 +72,11 @@ curl -Lo dd-java-agent.jar 'https://dtdg.co/latest-java-tracer'
 java -javaagent:./dd-java-agent.jar -jar my-app.jar
 ```
 
-Keep all five variables that activate DDOT SDKs.
+Keep the four variables that activate DDOT SDKs, and `DD_LOGS_OTEL_ENABLED=true`.
 
 With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
+
+With `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for Java exports over OTLP the logs that the application emits with the OpenTelemetry Logs API. It doesn't export the Log4j 2, Logback, or `java.util.logging` events: collect them from the standard output or files, with log injection.
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
@@ -121,6 +123,14 @@ To switch between the two, change the JAR and the DDOT SDK variables. The core c
 ## Configure
 
 The DDOT SDK and the upstream OpenTelemetry SDK for Java read the standard OpenTelemetry environment variables, for example `OTEL_EXPORTER_OTLP_PROTOCOL` (`http/protobuf` by default), `OTEL_PROPAGATORS`, and `OTEL_TRACES_SAMPLER`. DDOT SDKs are configured with environment variables or system properties. See the [environment variable reference][5].
+
+### Runtime metrics
+
+The DDOT SDK for Java exports the JVM runtime metrics over OTLP, in the same export as the application metrics, with OpenTelemetry Semantic Conventions names such as `jvm.memory.used` and `jvm.gc.duration`. They're on by default (`DD_RUNTIME_METRICS_ENABLED`). See [OpenTelemetry runtime metrics][41].
+
+The JMXFetch integration metrics, such as the Tomcat or Kafka JMX metrics, still go through DogStatsD to the Datadog Agent: keep UDP port 8125 of the Datadog Agent reachable from the workload.
+
+<!-- Internal: APMAPI-2870 tracks the remaining DogStatsD metric paths of the SDKs, JMXFetch included. Update this paragraph when JMXFetch metrics go over OTLP. -->
 
 ## Enable Datadog-specific capabilities
 
@@ -171,3 +181,4 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [14]: /metrics/explorer/
 [15]: /logs/explorer/
 [16]: /opentelemetry/instrument/troubleshooting/
+[41]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
