@@ -17,7 +17,7 @@ Fixes WEB-XXXXX
 
 #### Review steps
 
-<!-- Give numbered steps a reviewer can follow, with the expected result for each step. Link to the branch preview, or give the local commands (for example, `yarn build:en && yarn preview`) and localhost URLs. -->
+<!-- Give numbered steps a reviewer can follow, with the expected result for each step. Link each step to the page on the branch preview, at `https://docs-staging.datadoghq.com/<your-branch>/api/latest/...`. Don't use local commands or localhost URLs. -->
 
 1.
 
