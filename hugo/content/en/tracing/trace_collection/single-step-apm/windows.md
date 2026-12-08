@@ -24,7 +24,7 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 
 ## Enable APM on Windows
 
-<div class="alert alert-info">Before proceeding, confirm that your environment is compatible by reviewing the <a href="https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/single-step-apm/compatibility/">SSI compatibility guide.</a></div>
+<div class="alert alert-info">Before proceeding, confirm that your environment is compatible by reviewing the <a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI compatibility guide</a>.</div>
 
 ### New Agent installation
 
@@ -34,7 +34,7 @@ If you do not have a Datadog Agent installed, follow these steps to install the 
 1. In the {{< ui >}}Customize your observability coverage{{< /ui >}} section, toggle {{< ui >}}Application Performance Monitoring (APM){{< /ui >}}.
 1. (Optional) Set your SDK version:
    
-   By default, Single Step Instrumentation installs the latest supported version of the Datadog .NET and Java SDK. If you need to pin a specific version:
+   By default, Single Step Instrumentation installs the latest supported versions of the Datadog .NET and Java SDKs. If you need to pin a specific version:
 
    1. Under {{< ui >}}Instrumentation Configuration{{< /ui >}}, select {{< ui >}}Customize Library Versions{{< /ui >}}.
    1. Under .NET, choose the version you want to use.
@@ -42,7 +42,7 @@ If you do not have a Datadog Agent installed, follow these steps to install the 
 1. Copy and run the provided installation command on your Windows host.
 1. Configure instrumentation rules.
 
-   Host-wide SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
+   SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
 
 1. Restart the services you want instrumented.
 
@@ -60,7 +60,7 @@ If you already have a Datadog Agent installed, enable SSI remotely from Datadog.
 1. In {{< ui >}}Review and apply APM instrumentation{{< /ui >}}, check the {{< ui >}}Configuration Summary{{< /ui >}} (toggle between {{< ui >}}Summary{{< /ui >}} and {{< ui >}}YAML{{< /ui >}}), then click {{< ui >}}Apply Instrumentation{{< /ui >}}.
 1. Configure instrumentation rules.
 
-   Host-wide SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
+   SSI automatically instruments all Java applications on the host and all .NET applications running in IIS. To instrument .NET applications running outside of IIS, you must [define an instrumentation rule](#define-instrumentation-rules) that allows them. You can also use instrumentation rules for granular control over which Java applications on the host or .NET applications in IIS are instrumented.
 
 ## Verify the installation
 

@@ -85,8 +85,6 @@ Select your environment to see compatibility requirements and limitations:
 
 {{% tab "Windows" %}}
 
-<!-- TODO: Confirm minimum Agent version and minimum Java SDK version for host-wide Windows SSI with PM. -->
-
 ### Compatibility
 
 - **Status**: GA
