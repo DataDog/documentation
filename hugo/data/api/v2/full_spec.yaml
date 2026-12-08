@@ -158167,7 +158167,7 @@ components:
         - provisioned_by_id
       type: object
     TeamHierarchyMemberIncluded:
-      description: An included user or the requested team, distinguished by resource type.
+      description: An included user or team, distinguished by resource type.
       oneOf:
         - $ref: "#/components/schemas/TeamHierarchyMemberUser"
         - $ref: "#/components/schemas/TeamHierarchyMemberTeam"
@@ -158183,12 +158183,12 @@ components:
         - team
       type: object
     TeamHierarchyMemberTeam:
-      description: The requested team, included at most once. Descendant teams are not included.
+      description: An included team.
       properties:
         attributes:
           $ref: "#/components/schemas/TeamHierarchyMemberTeamAttributes"
         id:
-          description: UUID of the requested team.
+          description: UUID of the team.
           example: 692e8073-12c4-4c71-8408-5090bd44c9c8
           format: uuid
           type: string
@@ -158199,7 +158199,7 @@ components:
         - type
       type: object
     TeamHierarchyMemberTeamAttributes:
-      description: Available attributes of the requested team.
+      description: Available attributes of the team.
       properties:
         handle:
           description: Handle of the team.
@@ -158234,7 +158234,7 @@ components:
       type: object
     TeamHierarchyMemberTeamType:
       default: teams
-      description: Requested team resource type.
+      description: Team resource type.
       enum:
         - teams
       example: teams
@@ -158251,7 +158251,7 @@ components:
       x-enum-varnames:
         - USER_TEAM_RELATIONSHIP
     TeamHierarchyMemberUser:
-      description: A user included in the hierarchy members response.
+      description: An included user.
       properties:
         attributes:
           $ref: "#/components/schemas/UserAttributes"
@@ -158428,7 +158428,8 @@ components:
             $ref: "#/components/schemas/TeamHierarchyMember"
           type: array
         included:
-          description: Requested users and the team. May be absent when the result is empty, even if requested.
+          description: >-
+            Requested users and the requested team. The team is included at most once, and descendant teams are not included. May be absent when the result is empty, even if requested.
           items:
             $ref: "#/components/schemas/TeamHierarchyMemberIncluded"
           type: array
