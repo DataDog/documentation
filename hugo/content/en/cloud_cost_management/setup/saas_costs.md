@@ -238,7 +238,7 @@ Begin by getting an Admin API key from Grok Build. This key allows access to usa
 
 ### 2. Configure the Datadog integration
 
-1. In Datadog, go to [**Integrations > Cursor**][101].
+1. In Datadog, go to [**Integrations > Grok Build**][101].
 2. On the {{< ui >}}Configure{{< /ui >}} tab, under {{< ui >}}Account details{{< /ui >}}, paste in the {{< ui >}}Admin API Key{{< /ui >}} from Grok Build.
 3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Collect cost data to view in Cloud Cost Management`.
 4. Click {{< ui >}}Save{{< /ui >}}.
