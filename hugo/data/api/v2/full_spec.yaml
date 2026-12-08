@@ -51692,6 +51692,30 @@ components:
       required:
         - count
       type: object
+    ExecutionPolicyAWSScope:
+      description: Restricts the policy to specific AWS regions.
+      properties:
+        rules:
+          description: The AWS scope rules.
+          items:
+            $ref: "#/components/schemas/ExecutionPolicyAWSScopeRule"
+          type: array
+      required:
+        - rules
+      type: object
+    ExecutionPolicyAWSScopeRule:
+      description: A rule restricting an AWS scope to specific regions.
+      properties:
+        target_regions:
+          description: The AWS regions this rule applies to.
+          example:
+            - "us-east-1"
+          items:
+            type: string
+          type: array
+      required:
+        - target_regions
+      type: object
     ExecutionPolicyActionPattern:
       description: The set of actions this policy applies to.
       properties:
@@ -51764,6 +51788,30 @@ components:
         - created_by
         - updated_by
       type: object
+    ExecutionPolicyAzureScope:
+      description: Restricts the policy to specific Azure subscriptions.
+      properties:
+        rules:
+          description: The Azure scope rules.
+          items:
+            $ref: "#/components/schemas/ExecutionPolicyAzureScopeRule"
+          type: array
+      required:
+        - rules
+      type: object
+    ExecutionPolicyAzureScopeRule:
+      description: A rule restricting an Azure scope to specific subscriptions.
+      properties:
+        target_subscriptions:
+          description: The Azure subscription IDs this rule applies to.
+          example:
+            - "11111111-1111-1111-1111-111111111111"
+          items:
+            type: string
+          type: array
+      required:
+        - target_subscriptions
+      type: object
     ExecutionPolicyCreateRequest:
       description: Request object that includes the execution policy to create.
       properties:
@@ -51800,6 +51848,8 @@ components:
         - INTEGRATION_SCRIPT
         - INTEGRATION_REMOTE_ACTION
         - INTEGRATION_SLACK
+        - INTEGRATION_AWS
+        - INTEGRATION_AZURE
       example: INTEGRATION_SCRIPT
       type: string
       x-enum-varnames:
@@ -51807,6 +51857,8 @@ components:
         - INTEGRATION_SCRIPT
         - INTEGRATION_REMOTE_ACTION
         - INTEGRATION_SLACK
+        - INTEGRATION_AWS
+        - INTEGRATION_AZURE
     ExecutionPolicyKubernetesScope:
       description: Restricts the policy to specific Kubernetes namespaces.
       properties:
@@ -51933,6 +51985,10 @@ components:
         and it must match the action pattern's integration. An empty object means
         the policy has no scope restriction.
       properties:
+        aws:
+          $ref: "#/components/schemas/ExecutionPolicyAWSScope"
+        azure:
+          $ref: "#/components/schemas/ExecutionPolicyAzureScope"
         kubernetes:
           $ref: "#/components/schemas/ExecutionPolicyKubernetesScope"
         remote_action_rshell:
@@ -52002,7 +52058,11 @@ components:
       description: A target this policy is scoped to, expressed as a set of tags.
       properties:
         agent_tags:
-          description: The tags identifying the target.
+          description: |-
+            The tags identifying the resource target. For on-premises actions,
+            such as Kubernetes actions, use agent tags to select the target Agents.
+            For AWS, use `aws_integration_id:<account-integration-uuid>`. For Azure,
+            use `azure_tenant_id:<tenant-id>` and `azure_client_id:<client-id>`.
           example:
             - "env:prod"
           items:
