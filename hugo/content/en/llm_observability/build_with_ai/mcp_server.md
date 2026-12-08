@@ -509,6 +509,38 @@ After connecting, try prompts like:
 
 The `core` toolset included in the setup URL gives your AI agent access to additional Datadog tools that pair naturally with Agent Observability analysis.
 
+### Count, rank, and join spans with code execution
+
+Questions such as "which models cost the most" or "how many conversations had a failed tool call" need counts and joins across many spans. Paging through `search_llmobs_spans` results to answer them takes many tool calls and fills the agent's context. The `core` toolset includes [code execution][16], so the agent can run one [DDSQL][17] query over the `dd.llm_observability` table and get back only the answer rows. The agent loads the `datadog/ddsql` skill for the table's fields and example queries.
+
+For example, LLM calls and estimated cost per model for one application over the past day:
+
+```sql
+SELECT model, COUNT(*) AS llm_calls, SUM(cost) / 1e9 AS cost_usd
+FROM dd.llm_observability(
+  columns => ARRAY['@meta.model_name', '@metrics.estimated_total_cost'],
+  event_type => 'spans',
+  scope => 'production',
+  filter => '@ml_app:customer-support-bot @meta.span.kind:llm',
+  from_timestamp => NOW() - INTERVAL '1 day',
+  to_timestamp => NOW()
+) AS (model VARCHAR, cost BIGINT)
+GROUP BY model
+ORDER BY cost_usd DESC
+```
+
+When you write or review these queries:
+
+- Set `scope => 'production'` to exclude offline experiment spans.
+- Use `@status` (`ok` or `error`) for span errors. The `status` column is a log level, not the span's error state.
+- Cost fields are in nanodollars. Divide by `1e9` for USD.
+- Input and output values longer than 25,600 characters are truncated. Use `get_llmobs_span_content` for the full text.
+
+Try prompts like:
+
+- For `customer-support-bot` over the past 7 days, use code execution and DDSQL to count the conversations that had a failed tool call, and the total estimated cost of those conversations.
+- Rank the tools in `customer-support-bot` by error rate over the past day, with call counts.
+
 ### Export analysis to Datadog Notebooks
 
 The `core` toolset includes `create_datadog_notebook` and `edit_datadog_notebook`, which let your AI agent create [Datadog Notebooks][3] directly from analysis results. You can export findings from agent chats into a collaborative, shareable notebook that lives in Datadog alongside your traces and offline experiments.
@@ -542,3 +574,5 @@ For custom visualizations that go beyond standard Datadog widgets, like comparis
 [13]: /account_management/personal-access-tokens/
 [14]: /account_management/service-access-tokens/
 [15]: /mcp_server/setup/#authentication
+[16]: /mcp_server/code_execution/
+[17]: /ddsql_reference/
