@@ -879,13 +879,13 @@
     "request_schema_description": "Request payload for updating a work item's due date."
   },
   "RemoveCaseInsights": {
-    "description": "Removes one or more previously added insights from a work item by specifying their type and resource identifier in the request body.",
+    "description": "Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the\nserver ignores `ref`.",
     "summary": "Remove insights from a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."
   },
   "AddCaseInsights": {
-    "description": "Adds one or more insights to a work item. Insights are references to related Datadog resources (such as monitors, security signals, incidents, or error tracking issues) that provide investigative context. Up to 100 insights can be added per request. Each insight requires a type (see `CaseInsightType` for allowed values), a ref (URL path to the resource), and a resource_id.",
+    "description": "Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,\nthat insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up\nto 500.",
     "summary": "Add insights to a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."

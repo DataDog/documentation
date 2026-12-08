@@ -24299,6 +24299,11 @@ components:
         description:
           description: Description
           type: string
+        insights:
+          description: Insights attached to the work item.
+          items:
+            $ref: "#/components/schemas/CaseInsight"
+          type: array
         jira_issue:
           $ref: "#/components/schemas/JiraIssue"
         key:
@@ -24550,6 +24555,12 @@ components:
         description:
           description: Description
           type: string
+        insights:
+          description: Insights attached to the work item when it is created.
+          items:
+            $ref: "#/components/schemas/CaseInsight"
+          maxItems: 500
+          type: array
         priority:
           $ref: "#/components/schemas/CasePriority"
         status_name:
@@ -24610,15 +24621,24 @@ components:
         - data
       type: object
     CaseInsight:
-      description: A reference to an external Datadog resource that provides investigative context for a work item, such as a security signal, monitor alert, error tracking issue, or incident.
+      description: |-
+        A link from a work item to a related resource, in Datadog or at an external URL, which gives the work item
+        its context.
+        The `type` and `resource_id` pair identifies the insight, so a work item holds each resource at most once.
       properties:
         ref:
-          description: "The URL path or deep link to the insight resource within Datadog (for example, `/monitors/12345?q=total`)."
-          example: "/monitors/12345?q=total"
+          description: |-
+            The path of the resource in Datadog (for example, `/security/signals?event=<signal_id>`,
+            `/error-tracking/issue/<issue_id>`, or `/monitors/<monitor_id>`), or an absolute URL
+            for `EXTERNAL_URL` insights.
+          example: "/security/signals?event=AQAAAYvzExampleSignalId"
           type: string
         resource_id:
-          description: The unique identifier of the referenced Datadog resource (for example, a monitor ID, incident ID, or signal ID).
-          example: "12345"
+          description: |-
+            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue ID,
+            or a monitor ID.
+            Products that link their resources back to the work item find it through this ID.
+          example: "AQAAAYvzExampleSignalId"
           type: string
         type:
           $ref: "#/components/schemas/CaseInsightType"
@@ -24646,6 +24666,7 @@ components:
         - APM_RECOMMENDATION
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
+        - EXTERNAL_URL
       example: SECURITY_SIGNAL
       type: string
       x-enum-varnames:
@@ -24665,6 +24686,7 @@ components:
         - APM_RECOMMENDATION
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
+        - EXTERNAL_URL
     CaseInsightsAttributes:
       description: Attributes for adding or removing insights from a work item.
       properties:
@@ -177194,7 +177216,10 @@ paths:
         - $ref: "#/components/parameters/PageSize"
         - $ref: "#/components/parameters/PageNumber"
         - $ref: "#/components/parameters/CaseSortableFieldParameter"
-        - description: Search query
+        - description: |-
+            Search query, in the syntax of the Work Management search bar. Insight filters match work items of any type
+            that hold a given resource, for example `security_signal_id:<signal_id>` or
+            `error_tracking_issue_id:<issue_id>`.
           in: query
           name: filter
           required: false
@@ -177274,6 +177299,13 @@ paths:
                 value:
                   data:
                     attributes:
+                      insights:
+                        - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                          resource_id: "AQAAAYvzExampleSignalId"
+                          type: SECURITY_SIGNAL
+                        - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          type: ERROR_TRACKING
                       priority: NOT_DEFINED
                       status_name: Open
                       title: Security breach investigation
@@ -177302,6 +177334,13 @@ paths:
                     data:
                       attributes:
                         created_at: "2024-01-01T00:00:00+00:00"
+                        insights:
+                          - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                            resource_id: "AQAAAYvzExampleSignalId"
+                            type: SECURITY_SIGNAL
+                          - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            type: ERROR_TRACKING
                         key: CASEM-1234
                         priority: NOT_DEFINED
                         status: OPEN
@@ -179227,6 +179266,13 @@ paths:
                     data:
                       attributes:
                         created_at: "2024-01-01T00:00:00+00:00"
+                        insights:
+                          - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                            type: ERROR_TRACKING
+                          - ref: "/monitors/12345"
+                            resource_id: "12345"
+                            type: MONITOR
                         key: CASEM-1234
                         priority: NOT_DEFINED
                         status: OPEN
@@ -179840,7 +179886,9 @@ paths:
       x-menu-order: 25
   /api/v2/cases/{case_id}/insights:
     delete:
-      description: Removes one or more previously added insights from a work item by specifying their type and resource identifier in the request body.
+      description: |-
+        Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the
+        server ignores `ref`.
       operationId: RemoveCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -179853,9 +179901,12 @@ paths:
                   data:
                     attributes:
                       insights:
-                        - ref: "/monitors/12345?q=total"
+                        - ref: "/monitors/12345"
                           resource_id: "12345"
-                          type: SECURITY_SIGNAL
+                          type: MONITOR
+                        - ref: "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          resource_id: "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+                          type: ERROR_TRACKING
                     type: case
             schema:
               $ref: "#/components/schemas/CaseInsightsRequest"
@@ -179923,8 +179974,10 @@ paths:
       x-displayName: Remove insights from a work item
       x-menu-order: 34
     put:
-      description: >-
-        Adds one or more insights to a work item. Insights are references to related Datadog resources (such as monitors, security signals, incidents, or error tracking issues) that provide investigative context. Up to 100 insights can be added per request. Each insight requires a type (see `CaseInsightType` for allowed values), a ref (URL path to the resource), and a resource_id.
+      description: |-
+        Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,
+        that insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up
+        to 500.
       operationId: AddCaseInsights
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -179937,9 +179990,12 @@ paths:
                   data:
                     attributes:
                       insights:
-                        - ref: "/monitors/12345?q=total"
-                          resource_id: "12345"
+                        - ref: "/security/signals?event=AQAAAYvzExampleSignalId"
+                          resource_id: "AQAAAYvzExampleSignalId"
                           type: SECURITY_SIGNAL
+                        - ref: "/monitors/12345"
+                          resource_id: "12345"
+                          type: MONITOR
                     type: case
             schema:
               $ref: "#/components/schemas/CaseInsightsRequest"
