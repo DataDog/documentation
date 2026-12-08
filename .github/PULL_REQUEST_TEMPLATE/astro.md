@@ -7,9 +7,9 @@ Fixes WEB-XXXXX
 
 ### Review checklist
 
-<!-- Give numbered steps a reviewer can follow, with the expected result for each step. Link each step to the page on the branch preview, at `https://dnd37xeb23o8n.cloudfront.net/<your-branch>/api/latest/...`. Don't use local commands or localhost URLs. -->
+<!-- Give checklist items a reviewer can follow, with the expected result for each step. Link each step to the page on the branch preview, at `https://dnd37xeb23o8n.cloudfront.net/<your-branch>/api/latest/...`. Don't use local commands or localhost URLs. -->
 
-1.
+- [ ]
 
 ### Additional notes
 
