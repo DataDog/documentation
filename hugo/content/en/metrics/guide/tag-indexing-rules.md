@@ -91,7 +91,7 @@ After you configure tag behavior, the preview shows a list of affected metrics (
 
 - {{< ui >}}Exclude{{< /ui >}} rules take effect after Datadog observes a tag on a metric.
 - Datadog evaluates rules sequentially, and each subsequent rule either builds on or replaces earlier configurations.
-- **Tag age**: For rules using Tag Usage, new tags receive a 15-day grace period before they become governed by the rule.
+- **Grace periods**: Rules using tag usage don't unindex a tag key until two conditions are met. The metric must be submitted for at least the selected query window, and the tag key for at least 15 days.
 
 ## Modify a rule
 
@@ -234,7 +234,12 @@ To configure the Golden Rule:
 4. Require tag keys to be unused in Datadog assets.
 5. Apply the rule to all custom metrics using `*`.
 
-Newly submitted tag keys receive a 15-day grace period before the rule evaluates their usage. This gives teams time to query a new tag or use it in a Datadog asset before it can be unindexed.
+A tag usage rule evaluates a tag key only after both of the following conditions are met:
+
+- The metric has been submitted for at least the selected query window (30, 60, or 90 days).
+- The tag key has been submitted for at least 15 days.
+
+Until both conditions are met, the rule doesn't unindex the tag key. For example, with a 90-day window, the tags on a metric first submitted 30 days ago aren't evaluated for another 60 days. The 15-day grace period gives teams time to query a new tag or use it in a Datadog asset before it can be unindexed.
 
 After establishing the Golden Rule, create narrower rules for Metrics that differ from this default.
 
