@@ -1894,7 +1894,7 @@ Tools for inspecting Agent Health issues detected across your fleet, each with i
 *Toolset: **fleet-remediation***\
 *Tool status: **Preview***\
 *Permissions Required: `Hosts Read`*\
-Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, cluster agent, or OTel), and resource ID, and optionally return per-issue-type counts.
+Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, Cluster Agent, or OTel), and resource ID, and optionally return per-issue-type counts.
 
 - List all open Agent Health issues.
 - Show high-severity Agent Health issues for host `prod-web-01`.
