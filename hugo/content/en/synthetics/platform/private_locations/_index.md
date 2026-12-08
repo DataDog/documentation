@@ -325,7 +325,7 @@ Alternatively:
 
 Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
 
-This mode requires private location worker image version 1.75.0 and later and Helm chart version 1.1.0 and later.
+This mode requires private location worker image version 1.75.0 or later and Helm chart version 1.1.0 or later.
 
 For setup instructions and configuration details, see the Helm chart README:
 
