@@ -25,13 +25,14 @@ further_reading:
 
 Workload Identity Federation lets you authenticate the Datadog Terraform provider and the Datadog Agent using cloud credentials instead of static API and application keys.
 
-AWS is the only supported cloud provider.
+For the Terraform provider and the Datadog Agent, AWS is the only supported cloud provider.
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2" >}}
 <p>Workload Identity Federation is available for the following:</p>
 <ul>
 <li><b>Terraform provider</b>: Authenticate Terraform operations using AWS credentials mapped to a Datadog user or service account. Available for all customers.</li>
 <li><b>Datadog Agent</b>: Authenticate the Agent using AWS credentials to receive automatically managed and rotated API keys.</li>
+<li><b>Microsoft Entra ID SCIM provisioning</b>: Entra ID provisions users to Datadog without a stored token. Entra ID authenticates with a token from your tenant, and Datadog issues a short-lived token that can only be used for SCIM. This doesn't use identity or intake mappings. See <a href="/account_management/scim/entra/">Configure SCIM with Microsoft Entra ID</a>.</li>
 </ul>
 {{< /site-region >}}
 

@@ -29,7 +29,7 @@ SCIM in Datadog is an advanced feature available with the Infrastructure Pro, In
 
 This documentation assumes your organization manages user identities using an identity provider.
 
-If you don't use Workload Identity Federation, use a [service access token][13] (SAT). A SAT belongs to a service account, so access does not depend on an individual user.
+If you don't use Workload Identity Federation, use a [Service Access Token][13] (SAT). A SAT belongs to a service account, so access does not depend on an individual user.
 
 When using SAML and SCIM together, Datadog strongly recommends disabling SAML just-in-time (JIT) provisioning to avoid discrepancies in access. Manage user provisioning through SCIM only.
 
@@ -50,10 +50,14 @@ When using SAML and SCIM together, Datadog strongly recommends disabling SAML ju
 Microsoft Entra ID can authenticate to Datadog in two ways:
 
 - **Workload Identity Federation (recommended)**: Entra ID gets short-lived tokens from Datadog. There is no secret to store or rotate.
-- **Service access token**: Entra ID sends a Datadog service access token (SAT) with each request. Use this method if you can't use Workload Identity Federation.
+- **Service Access Token**: Entra ID sends a Datadog Service Access Token (SAT) with each request. Use this method if you can't use Workload Identity Federation.
 
 {{< tabs >}}
 {{% tab "Workload Identity Federation (recommended)" %}}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Workload Identity Federation is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}). Use the <strong>Service Access Token</strong> tab instead.</div>
+{{< /site-region >}}
 
 This setup moves back and forth between the Microsoft Entra admin center and Datadog. Keep both open.
 
@@ -111,12 +115,12 @@ To connect a tenant in Datadog, your user needs the `workload_identity_federatio
 
 Provisioning starts paused. After you set your mappings (see the following section) and assign users and groups to the app, click {{< ui >}}Start provisioning{{< /ui >}}. To test with one user first, use {{< ui >}}Provision on demand{{< /ui >}}.
 
-For more information, see [Workload Identity Federation][1].
+To use Workload Identity Federation for other workloads, such as Terraform or the Datadog Agent, see [Workload Identity Federation][1].
 
 [1]: /account_management/workload_identity_federation/
 
 {{% /tab %}}
-{{% tab "Service access token" %}}
+{{% tab "Service Access Token" %}}
 
 1. In the application management screen, select {{< ui >}}Provisioning{{< /ui >}} in the left panel
 2. In the {{< ui >}}Provisioning Mode{{< /ui >}} menu, select {{< ui >}}Automatic{{< /ui >}}
@@ -125,7 +129,7 @@ For more information, see [Workload Identity Federation][1].
     - {{< ui >}}Tenant URL{{< /ui >}}: `{{< region-param key="dd_api" >}}/api/v2/scim?aadOptscim062020`
         - **Note:** Use the API host for your site, not the app host. For the SCIM endpoints for each site, see the [SCIM API reference][1].
         - **Note:** The `?aadOptscim062020` part of the Tenant URL is specifically for Entra ID. This is a flag that tells Entra to correct its SCIM behavior as outlined in this [Microsoft Entra documentation][2]. If you are not using Entra ID, you should not include this suffix on the URL.
-    - {{< ui >}}Secret Token{{< /ui >}}: Use a Datadog [service access token][3]. Create it on a [service account][4] and grant at least the `user_access_invite` and `user_access_manage` scopes.
+    - {{< ui >}}Secret Token{{< /ui >}}: Use a Datadog [Service Access Token][3]. Create it on a [service account][4] and grant at least the `user_access_invite` and `user_access_manage` scopes.
 
 {{< img src="/account_management/scim/admin-credentials-entra-flag.png" alt="Azure AD Admin Credentials configuration screen">}}
 
