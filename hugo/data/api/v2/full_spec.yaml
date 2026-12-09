@@ -130646,10 +130646,28 @@ components:
       type: boolean
     RumRetentionFilterEventType:
       description: The type of RUM events to filter on.
-      enum: ["session", "view", "action", "error", "resource", "long_task", "vital"]
+      enum:
+        - session
+        - view
+        - action
+        - error
+        - resource
+        - long_task
+        - vital
+        - operation
+        - execution_context
       example: "session"
       type: string
-      x-enum-varnames: ["SESSION", "VIEW", "ACTION", "ERROR", "RESOURCE", "LONG_TASK", "VITAL"]
+      x-enum-varnames:
+        - SESSION
+        - VIEW
+        - ACTION
+        - ERROR
+        - RESOURCE
+        - LONG_TASK
+        - VITAL
+        - OPERATION
+        - EXECUTION_CONTEXT
     RumRetentionFilterID:
       description: ID of retention filter in UUID.
       example: "051601eb-54a0-abc0-03f9-cc02efa18892"
