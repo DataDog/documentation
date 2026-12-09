@@ -4334,12 +4334,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GeomapWidgetDefinition:
       description: This visualization displays a series of values by country on a world map.
