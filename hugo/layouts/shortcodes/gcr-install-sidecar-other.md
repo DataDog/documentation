@@ -1,3 +1,5 @@
+{{ $gcr_service_label := $.Page.RenderString "{{% gcr-service-label %}}" | replaceRE "\n" "\n   "}}
+
 After deploying your Cloud Run app, you can manually modify your app's settings to enable Datadog monitoring.
 
 1. Create a **Volume** with `In-Memory` volume type.
@@ -13,5 +15,9 @@ After deploying your Cloud Run app, you can manually modify your app's settings 
    </ul>
 
    For a list of all environment variables, including additional tags, see [Environment variables](#environment-variables).
+
+{{ if ne (.Get "function") "true" }}
+5. {{ $gcr_service_label }}
+{{ end }}
 
 [1001]: https://hub.docker.com/r/datadog/serverless-init

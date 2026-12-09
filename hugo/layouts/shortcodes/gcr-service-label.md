@@ -1,4 +1,4 @@
-{{- if ne (.Get "heading") "false" }}**Add a service label in Google Cloud**. {{ end -}}In your Cloud Run service's info panel, add a label with the following key and value:
+**Add a service label in Google Cloud**. In your Cloud Run service's info panel, add a label with the following key and value:
 
    | Key      | Value                                                       |
    |-----------|-------------------------------------------------------------|

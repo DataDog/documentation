@@ -90,10 +90,6 @@ logrus.WithContext(ctx).Info("Hello World!")
 
    For more information, see [Correlating Go Logs and Traces][3].
 
-### Cloud Run service label
-
-{{% gcr-service-label heading="false" %}}
-
 ### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][4] and [view code examples][5]. In serverless, only the *distribution* metric type is supported.

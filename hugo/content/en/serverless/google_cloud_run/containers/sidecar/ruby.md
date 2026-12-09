@@ -78,10 +78,6 @@ logger.info "Hello World!"
 
    For more information, see [Correlating Ruby Logs and Traces][2].
 
-### Cloud Run service label
-
-{{% gcr-service-label heading="false" %}}
-
 ### Send custom metrics
 
    To send custom metrics, [install the DogStatsD client][3] and [view code examples][4]. In serverless, only the *distribution* metric type is supported.

@@ -88,10 +88,6 @@ logger.info('Hello world!');
 
    For more information, see [Correlating Node.js Logs and Traces][2].
 
-### Cloud Run service label
-
-{{% gcr-service-label heading="false" %}}
-
 ### Send custom metrics
 
    To send custom metrics, [view code examples][3]. In serverless, only the *distribution* metric type is supported.
