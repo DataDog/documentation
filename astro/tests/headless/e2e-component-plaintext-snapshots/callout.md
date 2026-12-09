@@ -1,0 +1,33 @@
+# Callout
+
+A card that invites readers to join a preview, with an optional button that opens a sign-up form in a new tab.
+
+## Properties
+
+| Property     | Type      | Default             | Description                                     |
+| ------------ | --------- | ------------------- | ----------------------------------------------- |
+| `url`        | `string`  | (required)          | The button's link                               |
+| `header`     | `string`  | `Join the Preview!` | The card's header. Set to `"false"` to hide it. |
+| `btn_hidden` | `boolean` | `false`             | Hides the **Request Access** button             |
+
+## Examples
+
+### With button visible
+
+**Join the Preview!**
+
+This callout has a visible button that links to an external URL. Use it to drive users to sign up or take action.
+
+[Request Access](https://www.example.com)
+
+### With button hidden
+
+**New Feature Available**
+
+This callout has the button hidden. Use it for informational announcements where no action is needed.
+
+### With header hidden
+
+This callout has no header. The body can contain **formatting**, [links](https://www.example.com), and `code`.
+
+[Request Access](https://www.example.com)
