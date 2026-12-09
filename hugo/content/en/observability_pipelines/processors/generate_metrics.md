@@ -163,5 +163,5 @@ For [component metrics][10] and [processor buffer metrics][11] emitted by all pr
 [8]: /observability_pipelines/processors/custom_processor/#setup
 [9]: /observability_pipelines/processors/custom_processor/#parse_timestamp
 [10]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
-[11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#processor-buffer-metrics
+[11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=processors#component-metrics
 [12]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
