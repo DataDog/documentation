@@ -24,7 +24,7 @@ further_reading:
 Use agentic onboarding to set up monitoring for your Cloud Run functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Three complementary paths use the same Datadog account:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
-- **Agent skill**: Install a Datadog skill in your coding assistant, such as Claude Code, Cursor, or Codex. The assistant follows the skill's instructions, without the MCP server.
+- **Agent skill**: Start your coding assistant, such as Claude Code, Cursor, or Codex, with a prompt that points it at a Datadog skill. It doesn't need the MCP server.
 - **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
 
 {{< tabs >}}
@@ -41,17 +41,13 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 {{% /tab %}}
 {{% tab "Agent skill" %}}
 
-Install the `dd-instrument-cloud-run` skill in your coding assistant (requires Node.js):
+Run this in your project directory to start Claude Code with the `dd-instrument-cloud-run` skill:
 
 ```shell
-npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-cloud-run --full-depth -y
+claude "Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-cloud-run/SKILL.md setup Datadog Serverless Monitoring for my Cloud Run functions."
 ```
 
-Then, from your project directory, try a prompt like:
-
-```
-Use the dd-instrument-cloud-run skill to monitor my GCP Cloud Run functions with Datadog.
-```
+For another coding assistant, replace `claude` with `cursor-agent` (Cursor), `codex` (Codex), or `gemini -i` (Gemini CLI).
 
 The skill detects how your functions are deployed (Terraform, or gcloud and source deploys) and adds the Datadog sidecar with the Terraform module or the Datadog CLI. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 

@@ -56,7 +56,7 @@ This feature is not supported for your selected [Datadog site](/getting_started/
 Three paths use the same [Datadog account][1]:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
-- **Agent skill**: Install a Datadog skill in your coding assistant, such as Claude Code, Cursor, or Codex. The assistant follows the skill's instructions, without the MCP server.
+- **Agent skill**: Start your coding assistant, such as Claude Code, Cursor, or Codex, with a prompt that points it at a Datadog skill. It doesn't need the MCP server.
 - **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
 
 [1]: /agentic_onboarding/
@@ -75,17 +75,13 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 {% /tab %}
 {% tab label="Agent skill" %}
 
-Install the `dd-instrument-azure-serverless` skill in your coding assistant (requires Node.js):
+Run this in your project directory to start Claude Code with the `dd-instrument-azure-serverless` skill:
 
 ```shell
-npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
+claude "Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md setup Datadog Serverless Monitoring for my Azure Container Apps."
 ```
 
-Then, from your project directory, try a prompt like:
-
-```
-Use the dd-instrument-azure-serverless skill to monitor my Azure Container Apps services with Datadog.
-```
+For another coding assistant, replace `claude` with `cursor-agent` (Cursor), `codex` (Codex), or `gemini -i` (Gemini CLI).
 
 The skill detects how your container apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar or the In-Container setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 

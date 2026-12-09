@@ -46,7 +46,7 @@ The quick start process configures your Lambda functions on the fly. To instrume
 Use agentic onboarding to set up monitoring for your Lambda functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Three complementary paths use the same Datadog account:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
-- **Agent skill**: Install a Datadog skill in your coding assistant, such as Claude Code, Cursor, or Codex. The assistant follows the skill's instructions, without the MCP server.
+- **Agent skill**: Start your coding assistant, such as Claude Code, Cursor, or Codex, with a prompt that points it at a Datadog skill. It doesn't need the MCP server.
 - **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
 
 {{< tabs >}}
@@ -63,17 +63,13 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 {{% /tab %}}
 {{% tab "Agent skill" %}}
 
-Install the `dd-instrument-lambda` skill in your coding assistant (requires Node.js):
+Run this in your project directory to start Claude Code with the `dd-instrument-lambda` skill:
 
 ```shell
-npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-lambda --full-depth -y
+claude "Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-lambda/SKILL.md setup Datadog Serverless Monitoring for my AWS Lambda functions."
 ```
 
-Then, from your project directory, try a prompt like:
-
-```
-Use the dd-instrument-lambda skill to monitor my AWS Lambda functions with Datadog.
-```
+For another coding assistant, replace `claude` with `cursor-agent` (Cursor), `codex` (Codex), or `gemini -i` (Gemini CLI).
 
 The skill detects how your functions are deployed (Serverless Framework, AWS SAM, AWS CDK, Terraform, SST v3, or the Datadog CLI) and applies the matching Datadog setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 
