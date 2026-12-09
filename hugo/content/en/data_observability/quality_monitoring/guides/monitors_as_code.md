@@ -28,7 +28,7 @@ This guide covers each Data Observability monitor type and shows a definition yo
 | Source to target | `data-quality alert` | `datadog_monitor` |
 | Schema change | `schema-change alert` | `datadog_monitor_json` |
 | Job failure | `data-jobs alert` | `datadog_monitor` |
-| Job duration | `data-jobs alert` | `datadog_monitor_json` |
+| Job duration | `data-jobs alert` | `datadog_monitor` |
 
 The [`datadog_monitor_json`][4] resource sends a monitor definition to the API as-is. Use it for any monitor or setting the typed `datadog_monitor` resource doesn't support.
 
@@ -36,7 +36,7 @@ The [`datadog_monitor_json`][4] resource sends a monitor definition to the API a
 
 - Create an [API key and an application key][5]. The application key acts as the user who created it, so that user needs a role with the Monitors Write permission. If you restrict the application key with scopes, include `monitors_write`, and add `data_observability_monitors_write` to [run monitors on demand](#run-a-monitor-on-demand).
 - Connect the warehouse or job platform you want to monitor. Monitors only find assets that Data Observability has already collected.
-- For Terraform, use version 4.21.0 or later of the [Datadog provider][6]. Sensitivity, model configuration, and source to target settings require 4.21.0.
+- For Terraform, use version 4.32.0 or later of the [Datadog provider][6]. Sensitivity, model configuration, and source to target settings require 4.21.0 or later. Job duration monitors and `run_filter` on job failure monitors require 4.32.0 or later.
 
 ### Configure the Terraform provider
 
@@ -47,7 +47,7 @@ terraform {
   required_providers {
     datadog = {
       source  = "DataDog/datadog"
-      version = ">= 4.21.0"
+      version = ">= 4.32.0"
     }
   }
 }
@@ -112,7 +112,7 @@ Validation also doesn't check every value against its limits. For example, it ac
 - A `sensitivity` outside 0.1 to 6.
 - `model_instructions` longer than 500 characters.
 - A schedule that runs more often than every 15 minutes.
-- Custom SQL that doesn't return a `dd_value` column.
+- Custom SQL that returns several columns but no `dd_value` column.
 - A `job_type` that doesn't match the jobs in `jobs_query`.
 
 Check these settings against this guide before you deploy.
@@ -227,7 +227,7 @@ For both tables and columns, `name:` is the asset's own name. A column filter us
 
 - Attributes: `name:`, `schema:`, `database:`, `account:`, `entity_id:`, and any tag key, such as `owner:data-platform`.
 - Lineage score: `lineage_score:(0.90 OR 1.00)`.
-- Operators: `AND`, `OR`, `-` to exclude, parentheses, and `*` wildcards.
+- Operators: `AND`, `OR`, `-` to exclude, parentheses, and `*` wildcards. Values aren't case sensitive, so `name:orders*` and `name:ORDERS*` match the same tables.
 - Relations: add ``{ that is_upstream_of <TYPE> where `<SEARCH>` }`` after the search. You can also use `is_downstream_of`, `is_parent_of`, and `is_child_of`.
 
 For example, this filter covers every table in two schemas except temporary tables:
@@ -267,11 +267,11 @@ To split a metric by the values of a warehouse column, add the column names to `
 }
 ```
 
-`custom_where` is the [WHERE clause][12]. It filters the rows the metric is computed on. A monitor reports up to 500 groups by default.
+`custom_where` is the [WHERE clause][12]. It filters the rows the metric is computed on. A monitor reports up to 500 groups.
 
 ### Custom SQL
 
-Set `measure` to `custom` and put the query in `monitor_options.custom_sql`. The query returns one numeric column named `dd_value`. Any other column it returns must be listed in `group_by_columns`, or the API rejects the monitor.
+Set `measure` to `custom` and put the query in `monitor_options.custom_sql`. The query returns a numeric value. If it returns more than one column, name the value column `dd_value`, and list every other column in `group_by_columns`, or the API rejects the monitor. Each row the query returns is a separate group.
 
 {{< tabs >}}
 {{% tab "API" %}}
@@ -328,15 +328,11 @@ Without `crontab_override`, a monitor uses the {{< ui >}}Default schedule{{< /ui
 | Every 3, 6, or 12 hours | `0 */3 * * *`, `0 */6 * * *`, `0 */12 * * *` |
 | Daily | `0 0 * * *` |
 | Custom | Any 5-field cron expression, such as `30 6 * * 1-5` |
-| Manual (Preview) | `not_scheduled`. The monitor runs only when you [trigger a run](#run-a-monitor-on-demand). As in the UI, use it for custom SQL and column metric monitors. Manual monitors don't run on databases that connect through the Datadog Agent, such as PostgreSQL. |
+| Manual (Preview) | `not_scheduled`. The monitor runs only when you [trigger a run](#run-a-monitor-on-demand). The API accepts `not_scheduled` for every metric, including freshness and row count, although the UI offers {{< ui >}}Manual{{< /ui >}} only for custom SQL and column metrics. Manual monitors don't run on databases that connect through the Datadog Agent, such as PostgreSQL. |
 
 Cron expressions are in UTC, so runs shift by an hour in local time when daylight saving time starts or ends. The UI accepts schedules that run at most every 15 minutes. Validation doesn't enforce that limit, so keep the interval at 15 minutes or longer. A scheduled monitor runs its own query against your warehouse on each run.
 
 ### Model configuration
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-The following model configuration settings are in Preview.
-{{< /callout >}}
 
 Anomaly monitors accept these settings in `monitor_options`. For what each one does, see [Model configuration][13].
 
@@ -355,12 +351,12 @@ Anomaly monitors accept these settings in `monitor_options`. For what each one d
 | Setting | Values |
 |---|---|
 | `sensitivity` | 0.1 to 6, default 3. Higher values widen the expected range, so the monitor alerts less. |
-| `min_lower_bound_size`, `min_upper_bound_size` | The smallest distance between the prediction and each bound, in the metric's unit. Freshness monitors, including custom SQL monitors with `model_type_override` set to `freshness`, don't apply these settings. |
+| `min_lower_bound_size`, `min_upper_bound_size` | The smallest distance between the prediction and each bound, in the metric's unit. For freshness monitors, `min_lower_bound_size` doesn't control the lower bound. |
 | `model_bounds_override` | Alert direction: `UPPER_ONLY` alerts above the range, `LOWER_ONLY` below it. Omit to alert in both directions. Values are case sensitive. |
 | `model_instructions` | Up to 500 characters of plain-language context about behavior you expect. |
-| `auto_resolve_days` | Resolves an open alert automatically after this many days, from 1 to 365. When unset, an alert stays open until the metric returns within the bounds. |
+| `auto_resolve_days` | The number of days, from 1 to 365, that an anomaly can last before the model accepts it as the new normal and the alert resolves. |
 | `enable_flatline_detection` | Whether to alert when the metric stops changing. Default `true`. |
-| `function` | `DIFF` or `DIFF_PERCENT`. Tells the model that each value is a difference that can be negative (`DIFF`) or a percentage difference (`DIFF_PERCENT`). It doesn't change the values. Source to target monitors derive it from `diff_type`, so you don't need to set it. |
+| `function` | `DIFF` or `DIFF_PERCENT`. Tells the model that each value is a difference that can be negative (`DIFF`) or a percentage difference (`DIFF_PERCENT`). It doesn't change the values. Setting `function` turns off automatic resolution unless you also set `auto_resolve_days`. Source to target monitors derive it from `diff_type`, so you don't need to set it. |
 
 `model_instructions` is saved with the rest of the monitor definition, so the API returns it when you get the monitor. The Terraform `datadog_monitor` resource supports every setting in this table except `model_instructions`, so use `datadog_monitor_json` if you set instructions. If you apply a `datadog_monitor` resource to a monitor whose instructions were set in the UI, Terraform removes them.
 
@@ -383,10 +379,6 @@ In Terraform, set `monitor_thresholds { critical = 1 }` and `monitor_threshold_w
 Set `on_missing_data` to `default`, `show_no_data`, `show_and_notify_no_data`, or `resolve`. See [Missing data][14].
 
 ## Source to target monitors
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Source to target monitors are in Preview. Contact your Datadog representative or <a href="/help/">support</a> to request access.
-{{< /callout >}}
 
 A source to target monitor is a `data-quality alert` with a `source_to_target_config` in `monitor_options`. The `filter` selects the target asset. Source to target monitors reference both assets by `entity_id`. See [Find an entity ID](#find-an-entity-id). A table that Data Observability hasn't collected yet has no `entity_id`.
 
@@ -469,14 +461,12 @@ resource "datadog_monitor" "orders_replication" {
 
 - `diff_type` is `absolute` (target minus source) or `diff_percent` (the difference as a percentage of the source).
 - `entity_type` is `database_table` or `database_column`. Use the same type for the source and the target. The Terraform resource also requires `entity_type` directly under `source_to_target_config`. The API doesn't.
-- To compare custom metrics, set `measure` to `custom` and add `custom_sql` to both `source` and `target`.
+- To filter the rows on each side, set `custom_where` in `source` and in `target`. If you filter by date, use the same date filter on both sides so the two values cover the same period.
+- To compare custom metrics, set `measure` to `custom` and add `custom_sql` to both `source` and `target`. `custom_where` isn't allowed with custom SQL, so put the filter in each query.
+- Set `crontab_override`. The UI doesn't offer the default schedule for source to target monitors.
 - An anomaly monitor learns the current difference as normal, so it doesn't alert on a mismatch that already exists when you create it. To alert on any difference, use a threshold, such as `formula("query1").last("2h") != 0` with `critical` set to `0`.
 
 ## Schema change monitors
-
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Schema change monitors are in Preview.
-{{< /callout >}}
 
 Schema change monitors use the `schema-change alert` type. The Terraform `datadog_monitor` resource doesn't accept this type, so use `datadog_monitor_json`. Some Datadog API client libraries also reject this type before they send the request, so call the HTTP API directly. Build the JSON with `jsonencode()` rather than a heredoc, because heredocs change the escaped quotes inside the query.
 
@@ -518,9 +508,12 @@ resource "datadog_monitor_json" "prod_schema_changes" {
 The query filter accepts the following attributes. Separate them with spaces, as the UI does:
 
 - `@account_entity_id`: the warehouse account. Export a schema change monitor created in the UI to find this ID.
-- `@database`, `@schema`, `@table`, `@column`: the assets to watch.
-- `@entity_id`: specific assets, such as `@entity_id:(<ENTITY_ID_1> OR <ENTITY_ID_2>)`. It matches changes to the asset itself, so a table's ID doesn't match changes to that table's columns. To watch a table and its columns, use `@table`.
+- `@database`, `@schema`, `@table`, `@column`: the assets to watch, by name. Use `*` as a wildcard, for example `@table:orders*`.
+- `@schema_entity_id`, `@table_entity_id`: specific schemas or tables, by entity ID, such as `@table_entity_id:(<ENTITY_ID_1> OR <ENTITY_ID_2>)`. These match changes to the asset and to everything inside it, so a table's ID also matches changes to its columns.
+- `@entity_id`: specific assets, matching changes to the asset itself only. Use it for columns. A table's `@entity_id` doesn't match changes to that table's columns.
 - `@change_type`: `added`, `removed`, `renamed`, or `type_changed`. To match several, use `@change_type:(removed OR renamed)`. Omit it to alert on every change.
+
+Group values with `OR` inside parentheses, and prefix a term with `-` to exclude matching changes, such as `-@change_type:added`. For what each change type detects, see [Schema change monitors][21].
 
 ## Job monitors
 
@@ -535,7 +528,7 @@ Job monitors use the `data-jobs alert` type. The query variable must be named `r
 {
   "name": "Databricks nightly job failed",
   "type": "data-jobs alert",
-  "query": "formula(\"failed_runs(run_query)\").by(name,platform,workspace_id,workspace_name,entity_id).last(1d) > 0",
+  "query": "formula(\"failed_runs(run_query)\").by(job_name,workspace_name,entity_id).last(1d) > 0",
   "message": "A Databricks nightly job failed. @slack-data-alerts",
   "options": {
     "thresholds": { "critical": 0 },
@@ -560,7 +553,7 @@ resource "datadog_monitor" "databricks_nightly_failed" {
   name    = "Databricks nightly job failed"
   type    = "data-jobs alert"
   message = "A Databricks nightly job failed. @slack-data-alerts"
-  query   = "formula(\"failed_runs(run_query)\").by(name,platform,workspace_id,workspace_name,entity_id).last(1d) > 0"
+  query   = "formula(\"failed_runs(run_query)\").by(job_name,workspace_name,entity_id).last(1d) > 0"
 
   monitor_thresholds {
     critical = 0
@@ -582,14 +575,14 @@ resource "datadog_monitor" "databricks_nightly_failed" {
 
 The threshold counts consecutive failed runs: `> 0` alerts on the first failure, and `> 2` alerts after three failures in a row. The window can be up to `10d`.
 
-`run_filter` filters individual runs by tag, such as `env:prod`. Run filters are available for Airflow DAGs and tasks, Databricks jobs, and custom OpenLineage jobs. The Terraform `data_jobs_query` block doesn't support `run_filter` in provider version 4.31.0 and earlier, so use `datadog_monitor_json` if you need it.
+`run_filter` filters individual runs by tag, such as `env:prod`. Run filters are available for Airflow DAGs and tasks, Databricks jobs, and custom OpenLineage jobs. In Terraform, set `run_filter` in the `data_jobs_query` block, which requires provider version 4.32.0 or later.
 
 Use the `job_type` and group-by keys that match the jobs you select. These are the keys the UI uses by default, with `entity_id` last in `.by()`:
 
 | Jobs | `jobs_query` asset type | `job_type` | `.by()` keys |
 |---|---|---|---|
-| Databricks jobs | `databricks_job` | `databricks.job` | `name`, `platform`, `workspace_id`, `workspace_name` |
-| Spark applications | `spark_application` | `spark.application` | `name`, `env` |
+| Databricks jobs | `databricks_job` | `databricks.job` | `job_name`, `workspace_name` |
+| Spark applications | `spark_application` | `spark.application` | `job_name`, `env` |
 | Airflow DAGs | `airflow_dag` | `airflow.dag` | `name`, `env` |
 | Airflow tasks | `airflow_job` | `airflow.job` | `name`, `dag_name`, `env` |
 | dbt jobs, models, tests | `dbt_job`, `dbt_model`, `dbt_test` | `dbt.job`, `dbt.model`, `dbt.test` | `name`, `project`, `env` |
@@ -597,11 +590,11 @@ Use the `job_type` and group-by keys that match the jobs you select. These are t
 | Azure Data Factory pipelines | `azure_data_factory_pipeline` | `adf.pipeline` | `name`, `tenant`, `subscription`, `factory` |
 | Custom jobs from OpenLineage | `data_job` with `platform:custom AND integration:<NAME>` | `custom.ol.<NAME>` | `integration`, `name`, `env` |
 
-The API doesn't check that `job_type` matches the asset type in `jobs_query`. A mismatch creates a monitor that watches the wrong jobs. The API also doesn't check the group-by keys. To confirm the keys for your jobs, export a job monitor created in the UI, and use its keys if they differ from this table. When you update an existing monitor, keep its keys in the same order. Changing the keys or their order starts the monitor's groups over.
+The API doesn't check that `job_type` matches the asset type in `jobs_query`. A mismatch creates a monitor that watches the wrong jobs. The API also doesn't check the group-by keys. A job monitor created in the UI uses the keys in this table, followed by any keys you add, followed by `entity_id`. Monitors created before the UI adopted these keys can use others, such as `name`, `platform`, and `workspace_id` for Databricks jobs. When you update an existing monitor, keep its keys in the same order. Changing the keys or their order starts the monitor's groups over.
 
 ### Duration
 
-Duration monitors alert when a run takes longer than a threshold, or longer than usual. The Terraform `datadog_monitor` resource doesn't support duration monitors in provider version 4.31.0 and earlier, so use `datadog_monitor_json`.
+Duration monitors alert when a run takes longer than a threshold, or longer than usual. The query variable is a data quality query with `measure` set to `duration`. In Terraform, use a `data_quality_query` block in a `datadog_monitor` resource, which requires provider version 4.32.0 or later.
 
 {{< tabs >}}
 {{% tab "API" %}}
@@ -610,7 +603,7 @@ Duration monitors alert when a run takes longer than a threshold, or longer than
 {
   "name": "Databricks nightly job ran longer than 2 hours",
   "type": "data-jobs alert",
-  "query": "formula(\"job_duration(run_query)\").detection(static).by(name,platform,workspace_id,workspace_name,entity_id) > 7200",
+  "query": "formula(\"job_duration(run_query)\").detection(static).by(job_name,workspace_name,entity_id) > 7200",
   "message": "A Databricks nightly job ran longer than 2 hours. @slack-data-alerts",
   "options": {
     "thresholds": { "critical": 7200, "warning": 5400 },
@@ -621,7 +614,7 @@ Duration monitors alert when a run takes longer than a threshold, or longer than
         "schema_version": "0.0.1",
         "measure": "duration",
         "filter": "search for databricks_job where `name:nightly_* AND workspace_name:prod`",
-        "group_by": ["name", "platform", "workspace_id", "workspace_name", "entity_id"],
+        "group_by": ["job_name", "workspace_name", "entity_id"],
         "run_filter": "",
         "job_duration": {},
         "monitor_options": { "detection_type": "static", "consecutive_runs": 1 }
@@ -635,27 +628,31 @@ Duration monitors alert when a run takes longer than a threshold, or longer than
 {{% tab "Terraform" %}}
 
 ```hcl
-resource "datadog_monitor_json" "databricks_nightly_duration" {
-  monitor = jsonencode({
-    name    = "Databricks nightly job ran longer than 2 hours"
-    type    = "data-jobs alert"
-    query   = "formula(\"job_duration(run_query)\").detection(static).by(name,platform,workspace_id,workspace_name,entity_id) > 7200"
-    message = "A Databricks nightly job ran longer than 2 hours. @slack-data-alerts"
-    options = {
-      thresholds = { critical = 7200, warning = 5400 }
-      variables = [{
-        name            = "run_query"
-        data_source     = "data_quality_metrics"
-        schema_version  = "0.0.1"
-        measure         = "duration"
-        filter          = "search for databricks_job where `name:nightly_* AND workspace_name:prod`"
-        group_by        = ["name", "platform", "workspace_id", "workspace_name", "entity_id"]
-        run_filter      = ""
-        job_duration    = {}
-        monitor_options = { detection_type = "static", consecutive_runs = 1 }
-      }]
+resource "datadog_monitor" "databricks_nightly_duration" {
+  name    = "Databricks nightly job ran longer than 2 hours"
+  type    = "data-jobs alert"
+  message = "A Databricks nightly job ran longer than 2 hours. @slack-data-alerts"
+  query   = "formula(\"job_duration(run_query)\").detection(static).by(job_name,workspace_name,entity_id) > 7200"
+
+  monitor_thresholds {
+    critical = 7200
+    warning  = 5400
+  }
+
+  variables {
+    data_quality_query {
+      name           = "run_query"
+      data_source    = "data_quality_metrics"
+      schema_version = "0.0.1"
+      measure        = "duration"
+      filter         = "search for databricks_job where `name:nightly_* AND workspace_name:prod`"
+      group_by       = ["job_name", "workspace_name", "entity_id"]
+      monitor_options {
+        detection_type   = "static"
+        consecutive_runs = 1
+      }
     }
-  })
+  }
 }
 ```
 
@@ -663,7 +660,8 @@ resource "datadog_monitor_json" "databricks_nightly_duration" {
 {{< /tabs >}}
 
 - Thresholds are in seconds.
-- For anomaly detection, use `.detection(anomaly)` with `> 0`, set `detection_type` to `anomaly`, and omit thresholds.
+- For anomaly detection, use `.detection(anomaly)` with `> 0`, set `detection_type` to `anomaly`, and omit thresholds. To alert only after several long runs in a row, set `consecutive_runs`.
+- Anomaly duration monitors accept `sensitivity` and `model_configuration` in `monitor_options`, as described in [Model configuration](#model-configuration). Minimum bound sizes for job duration are in nanoseconds, so `60000000000` is one minute.
 - `group_by` must list the same keys as `.by()`, and `detection_type` must match `.detection()`.
 
 ## Run a monitor on demand
@@ -672,7 +670,7 @@ resource "datadog_monitor_json" "databricks_nightly_duration" {
 Running monitors on demand is in Preview.
 {{< /callout >}}
 
-Trigger a run with the [Data Observability API][15], for example after a pipeline finishes. To run a monitor only when you trigger it, set its `crontab_override` to `not_scheduled`. See [Schedule](#schedule).
+Trigger a run of a data quality monitor with the [Data Observability API][15], for example after a pipeline finishes. You can trigger a scheduled monitor as well as a manual one. To run a monitor only when you trigger it, set its `crontab_override` to `not_scheduled`. See [Schedule](#schedule). On-demand runs aren't supported for monitors on databases that connect through the Datadog Agent, such as PostgreSQL.
 
 ```shell
 curl -X POST "https://api.datadoghq.com/api/v2/data-observability/monitors/<MONITOR_ID>/run" \
@@ -706,7 +704,7 @@ The API rejects the threshold
 : Use a `job_type` from the table in [Job failure](#job-failure), or `custom.ol.<NAME>` for custom jobs.
 
 The monitor is created but never evaluates
-: Validation doesn't catch every mistake. Check that the filter matches assets in the Data Catalog, that custom SQL returns a numeric `dd_value` column, and that `job_type` matches the asset type in `jobs_query`.
+: Validation doesn't catch every mistake. Check that the filter matches assets in the Data Catalog, that custom SQL returns a numeric value, and that `job_type` matches the asset type in `jobs_query`.
 
 Terraform requests fail with an authentication error
 : The provider sends requests to US1 by default. Set `api_url` for your site. See [Configure the Terraform provider](#configure-the-terraform-provider).
@@ -741,3 +739,4 @@ Resolving the monitor has no effect
 [18]: /monitors/notify/
 [19]: /mcp_server/setup/
 [20]: /monitors/types/data_observability/#monitor-schedule
+[21]: /monitors/types/data_observability/#schema-change-monitors
