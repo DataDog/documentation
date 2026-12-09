@@ -32582,6 +32582,21 @@ components:
       required:
         - data
       type: object
+    CostRecommendationCustom:
+      additionalProperties: {}
+      description: |-
+        The parts of the recommendation's attributes selected by the request's `@` `projection` paths,
+        with the event's structure and JSON types: `custom.a.b` holds the attribute `@a.b`. Present only
+        when the request has `projection` and a path matched.
+      example:
+        actions:
+          - containers:
+              - resource:
+                  cpu:
+                    requests: 62000.0
+        recommender:
+          id: k8s_deployment_vertical_scaling_v2
+      type: object
     CostRecommendationData:
       description: A single cost recommendation entry in JSON:API form.
       properties:
@@ -32598,11 +32613,28 @@ components:
     CostRecommendationDataAttributes:
       description: Attributes describing a single cost recommendation.
       properties:
+        cloud_provider:
+          description: Cloud provider of the resource, the same value as the `@cloud_provider` attribute.
+          example: aws
+          type: string
+        custom:
+          $ref: "#/components/schemas/CostRecommendationCustom"
+        daily_cost:
+          $ref: "#/components/schemas/CostRecommendationDataAttributesDailyCost"
         dd_resource_key:
           description: Datadog resource key identifying the recommended resource.
           type: string
+        effort:
+          description: |-
+            Effort to apply the recommendation (`low`, `medium`, or `high`), the same value as the `@effort`
+            attribute. Sort by `@effort_ordinal` to order by effort.
+          example: low
+          type: string
         extra_fields:
-          description: Selected recommendation fields. Omitted when no requested fields match.
+          deprecated: true
+          description: |-
+            Selected recommendation fields. Omitted when no requested fields match.
+            Deprecated: use `projection` and the `custom` attribute instead.
           items:
             $ref: "#/components/schemas/CostRecommendationExtraField"
           type: array
@@ -32622,22 +32654,72 @@ components:
         resource_type:
           description: Resource type (for example, `aws_ec2_instance`).
           type: string
+        risk:
+          description: |-
+            Risk of applying the recommendation (`low`, `medium`, or `high`), the same value as the `@risk`
+            attribute. Sort by `@risk_ordinal` to order by risk.
+          example: medium
+          type: string
+        status:
+          description: |-
+            Status of the recommendation (for example, `Open`, `In Progress`, `Completed`, or `Dismissed`).
+            When the time range holds only the latest generation, this is the live status, including
+            dismissals and work item changes made in the last few minutes; the `@status` attribute can lag
+            behind it by up to about 3 minutes. Otherwise, for any range that includes an older generation
+            (even one alone), it is the status stored with the row, the same value as `@status`.
+          example: Open
+          type: string
+        tag:
+          $ref: "#/components/schemas/CostRecommendationTag"
         tags:
           description: Tags attached to the recommended resource.
           items:
             description: A single resource tag.
             type: string
           type: array
+        timestamp:
+          description: |-
+            Time of the generation this row comes from. Recommendations are generated once a day, so a
+            request over several days returns one row per recommendation per generation.
+          example: "2026-11-11T12:00:00Z"
+          format: date-time
+          type: string
+      type: object
+    CostRecommendationDataAttributesDailyCost:
+      description: |-
+        Current daily cost of the resource, the same amount as the `@daily_cost` attribute. Multiply by 30
+        for a monthly amount or by 365 for a yearly amount.
+      properties:
+        amount:
+          description: Numeric amount of the daily cost.
+          example: 2089.04
+          format: double
+          type: number
+        currency:
+          description: |-
+            ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
+            (the `@daily_cost_currency` attribute).
+          example: USD
+          type: string
+      required:
+        - amount
+        - currency
       type: object
     CostRecommendationDataAttributesPotentialDailySavings:
-      description: Estimated daily savings if the recommendation is applied.
+      description: |-
+        Estimated daily savings if the recommendation is applied, the same amount as the
+        `@potential_daily_savings` attribute. Multiply by 30 for a monthly amount or by 365 for a yearly
+        amount. For the amount in the currency of the cloud bill, add
+        `@potential_daily_savings_details.bill.*` to the search `projection`.
       properties:
         amount:
           description: Numeric amount of the potential daily savings.
           format: double
           type: number
         currency:
-          description: ISO 4217 currency code for the savings amount.
+          description: |-
+            ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
+            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost`.
           type: string
       type: object
     CostRecommendationDataType:
@@ -32662,6 +32744,41 @@ components:
       required:
         - path
         - value
+      type: object
+    CostRecommendationTag:
+      additionalProperties:
+        $ref: "#/components/schemas/CostRecommendationTagValues"
+      description: |-
+        The tags selected by the request's bare `projection` paths, by tag key: `tag.env` holds the values
+        of the tag `env`. Present only when the request has `projection` and a tag matched.
+      example:
+        env:
+          - prod
+      type: object
+    CostRecommendationTagValues:
+      description: Values of one tag. Always a list, because a resource can have several values for a tag.
+      items:
+        description: A tag value.
+        type: string
+      type: array
+    CostRecommendationWindow:
+      description: |-
+        The time range read: the request's `from` and `to` resolved to the millisecond (a fractional
+        time rounds up), or their defaults. The range includes the events with `from` <= timestamp < `to`.
+      properties:
+        from:
+          description: Start of the range, inclusive.
+          example: "2026-11-11T08:30:00Z"
+          format: date-time
+          type: string
+        to:
+          description: End of the range, exclusive.
+          example: "2026-11-12T08:30:00Z"
+          format: date-time
+          type: string
+      required:
+        - from
+        - to
       type: object
     CostTag:
       description: A Cloud Cost Management tag.
@@ -124132,8 +124249,9 @@ components:
       example:
         data:
           attributes:
-            extra_fields:
-              - tags.env
+            projection:
+              - "@recommender.id"
+              - env
             scope: ccm
             sort:
               - expression: "@potential_daily_savings"
@@ -124169,11 +124287,14 @@ components:
       description: Attributes used to filter and sort cost recommendations.
       properties:
         extra_fields:
+          deprecated: true
           description: |-
             Additional fields to return from the recommendation event's custom attributes, selected
             by dotted paths such as `tags.env` or wildcard patterns such as `*target*`.
             Arrays are traversed without indexes. Matched objects and arrays are returned whole.
             A maximum of 256 selectors can be requested. Selectors that match nothing return no field.
+            Deprecated: use `projection`, which keeps the structure of the selected fields.
+            A request can't have both `extra_fields` and `projection`.
           example:
             - tags.env
             - "*target*"
@@ -124189,6 +124310,40 @@ components:
             is empty, it defaults to `*`. Scope, view, and pagination still apply.
           example: "@resource_table:aws_ec2_instance"
           type: string
+        from:
+          description: |-
+            Start of the time range to read, inclusive. Accepts an ISO 8601 date and time (for example,
+            `2026-11-30T12:00:00Z`; a time without an offset is UTC), a date (`2026-11-30`, read as 00:00 UTC),
+            a Unix timestamp, or date math. A number is a Unix timestamp in seconds when that is at most
+            10 years after the current time, and in milliseconds otherwise. Date math starts from `now`, or
+            from a timestamp followed by `||` (for example, `2026-11-30||+12h`), and applies any number of
+            `+` or `-` steps (for example, `now-7d`) and `/` rounding steps (for example, `now/d`), with the
+            units `y`, `M`, `w`, `d`, `h` or `H` (hours), `m`, `s`, and `ms`. A step number is at most
+            2147483647, and smaller limits apply to some units. Rounding moves `from` back to the start of
+            the unit. Times are resolved to the millisecond: a fractional time rounds up to the next
+            millisecond, and `meta.window` shows the rounded range read. Times before 1970 or after 9999
+            are rejected. Defaults to 1 day before `to`. A 1-day range holds exactly one generation, so
+            leave out both `from` and `to` to read the current recommendations.
+          example: now-7d
+          type: string
+        projection:
+          description: |-
+            Parts of each recommendation event to return in the `custom` and `tag` attributes. `@a.b` selects
+            the attribute `a.b`, returned in `custom.a.b`; a bare `a` selects the tag `a`, returned in `tag.a`.
+            A `*` matches any characters within one path segment or tag key, for example `@actions.*_state`.
+            Selected parts keep the event's structure and JSON types: arrays stay arrays, with only the
+            selected fields in each element, and a path that ends on an object returns the whole object.
+            The other attributes are still returned. A maximum of 256 paths can be requested. A request
+            can't have both `projection` and `extra_fields`.
+          example:
+            - "@recommender"
+            - "@actions.containers.resource.cpu.requests"
+            - env
+          items:
+            description: An `@` attribute path or a tag key, optionally with `*` wildcards.
+            type: string
+          maxItems: 256
+          type: array
         scope:
           $ref: "#/components/schemas/RecommendationsFilterRequestScope"
         sort:
@@ -124196,10 +124351,18 @@ components:
           items:
             $ref: "#/components/schemas/RecommendationsFilterRequestSortItems"
           type: array
+        to:
+          description: |-
+            End of the time range to read, exclusive, in the same formats as `from`. Rounding moves `to`
+            forward to the end of the unit. Defaults to now. `from` must be before `to`. A range that holds
+            no whole millisecond or no generation returns no recommendations.
+          example: now
+          type: string
         view:
           description: |-
             Status view to return: `all`, `active` (not dismissed), `dismissed`, `open`, `in-progress`,
             or `completed`. Defaults to `all`, which returns recommendations in every status.
+            Unless the time range holds only the latest generation, rows match on their stored status.
           example: active
           type: string
       type: object
@@ -124232,7 +124395,9 @@ components:
       description: A single sort clause applied to the cost recommendations result set.
       properties:
         expression:
-          description: Field to sort by (for example, `@potential_daily_savings`).
+          description: |-
+            Field to sort by (for example, `@potential_daily_savings`, or `timestamp` to order rows by
+            generation).
           example: "@potential_daily_savings"
           type: string
         order:
@@ -124247,6 +124412,12 @@ components:
       properties:
         page:
           $ref: "#/components/schemas/RecommendationsPageMetaPage"
+        view:
+          description: The status view applied to the recommendations.
+          example: all
+          type: string
+        window:
+          $ref: "#/components/schemas/CostRecommendationWindow"
       type: object
     RecommendationsPageMetaPage:
       description: Pagination metadata for a page of cost recommendations.
@@ -169804,6 +169975,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -187988,7 +188160,38 @@ paths:
       x-sunset: "2027-01-01"
   /api/v2/cost/recommendations:
     post:
-      description: List cost recommendations matching a filter, with pagination and sorting.
+      description: |-
+        List cost recommendations matching a filter, with pagination and sorting.
+
+        Recommendations are generated once a day for each organization. Each run, called a generation,
+        is a complete snapshot of the organization's recommendations, and all of its events carry the
+        time of the run. The request reads the events with `from` <= timestamp < `to` (returned in
+        `meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last
+        24 hours, returns the current recommendations. A longer range returns every generation in it:
+        each recommendation appears once per generation, and each row's `timestamp` is the time of its
+        generation. For example, to get a resource's recommendation history, filter on
+        `@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.
+        Leave out `from` and `to` to get only the current recommendations.
+
+        In `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which
+        `projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`
+        returns in `tag.a`.
+
+        Savings and costs are daily amounts in the organization's Cloud Cost Management display currency,
+        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30
+        for a monthly amount or by 365 for a yearly amount.
+
+        Status is live when the time range holds only the latest generation, as the default range does:
+        the `status` attribute, `view`, and a projected `@status` include dismissals and work item
+        changes made in the last few minutes, which the `@status` attribute can take up to about
+        3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),
+        every row, including those of the latest generation, is returned as stored: `status`, a projected
+        `@status`, and `view` use the stored status.
+
+        To get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.
+        With absolute `from` and `to`, the pages are stable. Without them, or with relative times such as
+        `now-7d`, the time range moves with the current time, so a paging loop that runs while a
+        generation enters or leaves the range can skip or repeat rows.
       operationId: SearchCostRecommendations
       parameters:
         - description: Number of results per page, from 1 to 5000. Defaults to 50.
@@ -188013,13 +188216,25 @@ paths:
                 value:
                   data:
                     attributes:
-                      extra_fields:
-                        - tags.env
+                      projection:
+                        - "@recommender.id"
+                        - env
                       scope: ccm
                       sort:
                         - expression: "@potential_daily_savings"
                           order: DESC
                     id: "@resource_table:aws_ec2_instance"
+                    type: recommendations_filter
+              history:
+                summary: History of one resource's recommendation over the last 30 days
+                value:
+                  data:
+                    attributes:
+                      filter: '@dd_resource_key:"arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0"'
+                      from: now-30d
+                      sort:
+                        - expression: timestamp
+                          order: ASC
                     type: recommendations_filter
             schema:
               $ref: "#/components/schemas/RecommendationsFilterRequest"
@@ -188033,10 +188248,15 @@ paths:
                   value:
                     data:
                       - attributes:
+                          cloud_provider: aws
+                          custom:
+                            recommender:
+                              id: aws_ec2_instance_unused
+                          daily_cost:
+                            amount: 1.23
+                            currency: USD
                           dd_resource_key: "arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0"
-                          extra_fields:
-                            - path: tags.env
-                              value: prod
+                          effort: low
                           potential_daily_savings:
                             amount: 1.23
                             currency: USD
@@ -188044,15 +188264,25 @@ paths:
                           recommender_id: aws_ec2_instance_unused
                           resource_id: i-1234567890abcdef0
                           resource_type: aws_ec2_instance
+                          risk: low
+                          status: Open
+                          tag:
+                            env:
+                              - prod
                           tags:
                             - "env:prod"
                             - "team:ccm"
+                          timestamp: "2026-11-11T12:00:00Z"
                         id: encoded-event-id-1
                         type: recommendation
                     meta:
                       page:
                         filter: "@resource_table:aws_ec2_instance"
                         page_size: 100
+                      view: all
+                      window:
+                        from: "2026-11-11T08:30:00Z"
+                        to: "2026-11-12T08:30:00Z"
               schema:
                 $ref: "#/components/schemas/CostRecommendationArray"
           description: OK
@@ -188073,6 +188303,11 @@ paths:
       tags:
         - Cloud Cost Management
       x-menu-order: 61
+      x-pagination:
+        cursorParam: page[token]
+        cursorPath: meta.page.next_page_token
+        limitParam: page[size]
+        resultsPath: data
       x-permission:
         operator: OR
         permissions:
@@ -273126,14 +273361,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273195,7 +273433,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273203,7 +273441,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273245,14 +273483,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273294,14 +273535,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273341,7 +273585,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273349,7 +273593,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273374,14 +273618,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273423,14 +273667,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273489,7 +273736,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273497,7 +273744,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273524,14 +273771,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273597,7 +273844,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273605,7 +273852,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273652,14 +273899,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
