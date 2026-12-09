@@ -15872,32 +15872,6 @@ menu:
           - SearchIssues
         unstable: []
         order: 1
-    - name: Get the Error Tracking ingestion summary
-      url: /api/latest/error-tracking/get-the-error-tracking-ingestion-summary/
-      identifier: error-tracking-get-the-error-tracking-ingestion-summary
-      parent: error-tracking
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetErrorTrackingIngestionSummary
-        unstable:
-          - v2
-        order: 8
-    - name: List Error Tracking skip reasons
-      url: /api/latest/error-tracking/list-error-tracking-skip-reasons/
-      identifier: error-tracking-list-error-tracking-skip-reasons
-      parent: error-tracking
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListErrorTrackingSkipReasons
-        unstable:
-          - v2
-        order: 9
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
