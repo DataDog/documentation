@@ -30857,7 +30857,6 @@ components:
             For GitHub teams, this is `@<organization>/<team-slug>`.
             For ServiceNow groups, this is `<instance_name>/<sys_id>`.
           example: "@GitHubOrg/team-handle"
-          maxLength: 256
           type: string
         type:
           $ref: "#/components/schemas/ConnectedTeamRefDataType"
@@ -67334,19 +67333,12 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum:
-        - cloud_function
-        - cloud_run_job
-        - cloud_run_revision
-        - cloud_run_worker_pool
-        - gce_instance
+      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
-        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
-        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GCPSTSDelegateAccount:
       description: Datadog principal service account info.
@@ -117224,7 +117216,7 @@ components:
       description: Postmortem attachment attributes
       properties:
         cells:
-          description: The cells of the postmortem
+          description: The cells of a postmortem stored in Datadog Notebooks
           items:
             $ref: "#/components/schemas/PostmortemCell"
           type: array
@@ -117239,7 +117231,7 @@ components:
           example: "93645509-874e-45c4-adfa-623bfeaead89-123"
           type: string
         title:
-          description: The title of the postmortem
+          description: "The title of the postmortem. Ignored for Datadog Notebooks postmortems, which are named `Postmortem IR-<number>: <incident title>`."
           example: Postmortem-IR-123
           type: string
       type: object
@@ -117255,41 +117247,57 @@ components:
         - attributes
       type: object
     PostmortemCell:
-      description: A cell in the postmortem
+      description: A cell in the postmortem, in the format of a Notebooks API cell
       properties:
         attributes:
           $ref: "#/components/schemas/PostmortemCellAttributes"
-        id:
-          description: The unique identifier of the cell
-          example: "cell-1"
-          type: string
         type:
           $ref: "#/components/schemas/PostmortemCellType"
+      required:
+        - type
+        - attributes
       type: object
     PostmortemCellAttributes:
       description: Attributes of a postmortem cell
       properties:
         definition:
           $ref: "#/components/schemas/PostmortemCellDefinition"
+      required:
+        - definition
       type: object
     PostmortemCellDefinition:
-      description: Definition of a postmortem cell
+      description: Definition of a postmortem Markdown cell
       properties:
-        content:
-          description: The content of the cell in markdown format
+        text:
+          description: The content of the cell in Markdown format
           example: |-
             ## Incident Summary
             This incident was caused by...
           type: string
+        type:
+          $ref: "#/components/schemas/PostmortemCellDefinitionType"
+      required:
+        - type
+        - text
       type: object
-    PostmortemCellType:
-      description: The postmortem cell resource type.
+    PostmortemCellDefinitionType:
+      default: markdown
+      description: The type of the postmortem cell's content.
       enum:
         - markdown
       example: markdown
       type: string
       x-enum-varnames:
         - MARKDOWN
+    PostmortemCellType:
+      default: notebook_cells
+      description: The postmortem cell resource type.
+      enum:
+        - notebook_cells
+      example: notebook_cells
+      type: string
+      x-enum-varnames:
+        - NOTEBOOK_CELLS
     PostmortemTemplateAttributesRequest:
       description: Attributes for creating or updating a postmortem template.
       properties:
@@ -144372,15 +144380,13 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability.
       enum:
         - llm_observability
-        - ai_guard
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
-        - AI_GUARD
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -153058,8 +153064,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if no result is available by the
-        end of the lookup.
+        Fast test result response. Returns `null` if the result is not yet available
+        (the test is still running or timed out before completing).
       nullable: true
       properties:
         data:
@@ -153222,15 +153228,11 @@ components:
       enum:
         - fast-api
         - fast-browser
-        - api
-        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
-        - API
-        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -157869,15 +157871,13 @@ components:
       description: Team attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
+          description: Unicode representation of the avatar for the team, limited to a single grapheme
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
-          maximum: 15
-          minimum: 0
           nullable: true
           type: integer
         created_at:
@@ -157886,11 +157886,10 @@ components:
           type: string
         description:
           description: Free-form markdown description/content for the team's homepage
-          maxLength: 16384
           nullable: true
           type: string
         handle:
-          description: The team's identifier. Limited to 195 bytes.
+          description: The team's identifier
           example: example-team
           maxLength: 195
           type: string
@@ -157903,11 +157902,10 @@ components:
           readOnly: true
           type: array
         hidden_modules:
-          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of hidden modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           nullable: true
           type: array
         is_managed:
@@ -157928,7 +157926,7 @@ components:
           format: date-time
           type: string
         name:
-          description: The name of the team. Can't be blank.
+          description: The name of the team
           example: Example Team
           maxLength: 200
           type: string
@@ -157951,11 +157949,10 @@ components:
           readOnly: true
           type: integer
         visible_modules:
-          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of visible modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           nullable: true
           type: array
       required:
@@ -157985,7 +157982,6 @@ components:
         managed_by:
           description: The entity that manages this team connection.
           example: "github_sync"
-          maxLength: 255
           type: string
         source:
           description: The name of the external source, such as `github` or `servicenow`.
@@ -158084,44 +158080,39 @@ components:
       description: Team creation attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
+          description: Unicode representation of the avatar for the team, limited to a single grapheme
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
-          maximum: 15
-          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
-          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier. Limited to 195 bytes.
+          description: The team's identifier
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of hidden modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           type: array
         name:
-          description: The name of the team. Can't be blank.
+          description: The name of the team
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of visible modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           type: array
       required:
         - handle
@@ -158170,7 +158161,6 @@ components:
         provisioned_by:
           description: The provisioner of the team hierarchy link
           example: "system"
-          maxLength: 255
           type: string
       required:
         - provisioned_by
@@ -158270,19 +158260,16 @@ components:
       description: Team hierarchy links connect different teams. This represents attributes from teams that are connected by the team hierarchy link.
       properties:
         avatar:
-          description: The team's avatar, a single grapheme of at most 64 bytes.
+          description: The team's avatar
           nullable: true
           type: string
         banner:
           description: The team's banner
           format: int64
-          maximum: 15
-          minimum: 0
           type: integer
         handle:
-          description: The team's handle. Limited to 195 bytes.
+          description: The team's handle
           example: team-handle
-          maxLength: 195
           type: string
         is_managed:
           description: Whether the team is managed
@@ -158295,9 +158282,8 @@ components:
           format: int64
           type: integer
         name:
-          description: The team's name. Can't be blank.
+          description: The team's name
           example: Team Name
-          maxLength: 200
           type: string
         summary:
           description: The team's summary
@@ -158724,10 +158710,10 @@ components:
         - type
       type: object
     TeamLinkAttributes:
-      description: Team link attributes. A team can have at most 15 links.
+      description: Team link attributes
       properties:
         label:
-          description: The link's label. Can't be blank.
+          description: The link's label
           example: Link label
           maxLength: 256
           type: string
@@ -158741,9 +158727,8 @@ components:
           readOnly: true
           type: string
         url:
-          description: The URL for the link. Must use the `http`, `https`, `ftp`, or `ftps` scheme.
+          description: The URL for the link
           example: "https://example.com"
-          maxLength: 8192
           type: string
       required:
         - label
@@ -159706,44 +159691,39 @@ components:
       description: Team update attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
+          description: Unicode representation of the avatar for the team, limited to a single grapheme
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
-          maximum: 15
-          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
-          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier. Limited to 195 bytes.
+          description: The team's identifier
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of hidden modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           type: array
         name:
-          description: The name of the team. Can't be blank.
+          description: The name of the team
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
+          description: Collection of visible modules for the team
           items:
-            description: String identifier of the module, at most 64 bytes.
+            description: String identifier of the module
             type: string
-          maxItems: 64
           type: array
       required:
         - handle
@@ -214233,9 +214213,10 @@ paths:
       description: |-
         Create a postmortem attachment for an incident.
 
-        The endpoint accepts markdown for notebooks created in Confluence or Google Docs.
-        Postmortems created from notebooks need to be formatted using frontend notebook cells,
-        in addition to markdown format.
+        For a template stored in Confluence or Google Docs, send the postmortem as Markdown in `content`.
+        For a template stored in Datadog Notebooks, send the postmortem as `cells`, in the cell format
+        of the [Notebooks API](https://docs.datadoghq.com/api/latest/notebooks/). This schema models
+        Markdown cells. `content` is still read to detect AI template variables.
       operationId: CreateIncidentPostmortemAttachment
       parameters:
         - description: The ID of the incident
@@ -214254,8 +214235,11 @@ paths:
                   data:
                     attributes:
                       cells:
-                        - id: cell-1
-                          type: markdown
+                        - attributes:
+                            definition:
+                              text: "## Incident Summary\nThis incident was caused by..."
+                              type: markdown
+                          type: notebook_cells
                       content: "# Incident Report - IR-123\n[...]"
                       postmortem_template_id: 93645509-874e-45c4-adfa-623bfeaead89-123
                       title: Postmortem-IR-123
@@ -279589,8 +279573,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
-        The list always includes the default scanning group of the target.
+        List the Agent Observability scanning groups, with their rules included.
+        The list always includes the default Agent Observability scanning group.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -279672,7 +279656,7 @@ paths:
           description: Forbidden
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: List Target Scanning Groups
+      summary: List Agent Observability Scanning Groups
       tags:
         - Sensitive Data Scanner
       x-menu-order: 10
@@ -279683,7 +279667,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability or AI Guard scanning group, with its rules included.
+        Get an Agent Observability scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
@@ -279766,7 +279750,7 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get Target Scanning Group
+      summary: Get Agent Observability Scanning Group
       tags:
         - Sensitive Data Scanner
       x-menu-order: 11
@@ -289546,11 +289530,6 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
-      description: |-
-        Retrieve a test editor preview result using the `fast_check_id` UUID
-        returned when the preview starts. If no result is available by the end of
-        the lookup, the response body is `null`. To run a saved Synthetic test by
-        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289577,7 +289556,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: triggered
+                          run_type: fast
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -289882,14 +289861,8 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Get results for runs started with the Trigger Synthetic tests or Trigger
-        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
-        `result_ids` as a JSON-encoded array of strings.
-
-        A pending run can appear in the response without `attributes.result.status`.
-        Keep the finished results and poll the remaining run IDs until each has a
-        final status or your deadline expires. If any requested run ID can't be
-        found, the request can return `404`.
+        Poll for test results given a list of result IDs. This is typically used after
+        triggering tests with CI/CD to retrieve results once they are available.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.

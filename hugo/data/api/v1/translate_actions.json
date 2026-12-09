@@ -832,7 +832,7 @@
     "summary": "Get an SLO's history"
   },
   "GetSyntheticsCIBatch": {
-    "description": "Get the status and individual results of a CI batch. Use the `batch_id`\nreturned by the Trigger tests from CI/CD pipelines endpoint.\n\nPoll while `data.status` is `in_progress`. The batch has finished when\n`data.status` is `passed` or `failed`. Read `data.results` for individual\nrun statuses.",
+    "description": "Get a batch's updated details.",
     "summary": "Get details of batch"
   },
   "ListLocations": {
@@ -874,7 +874,7 @@
     "request_schema_description": "Object containing details about your Synthetic test."
   },
   "CreateSyntheticsAPITest": {
-    "description": "Create a Synthetic API test. Set `status` to `paused` to create the test\nwithout enabling scheduled runs. If you omit `status`, it defaults to\n`live`. To verify a paused test, use the Trigger Synthetic tests endpoint\nbefore enabling scheduled runs.",
+    "description": "Create a Synthetic API test.",
     "summary": "Create an API test",
     "request_description": "Details of the test to create.",
     "request_schema_description": "Object containing details about a Synthetic API test."
@@ -884,13 +884,13 @@
     "summary": "Get an API test"
   },
   "UpdateAPITest": {
-    "description": "Update the configuration of a saved Synthetic API test. To change\nspecific fields, use the Patch a Synthetic test endpoint.",
+    "description": "Edit the configuration of a Synthetic API test.",
     "summary": "Edit an API test",
     "request_description": "New test details to be saved.",
     "request_schema_description": "Object containing details about a Synthetic API test."
   },
   "CreateSyntheticsBrowserTest": {
-    "description": "Create a Synthetic browser test. Set `status` to `paused` to create the\ntest without enabling scheduled runs. If you omit `status`, it defaults\nto `live`. To verify a paused test, use the Trigger Synthetic tests endpoint\nbefore enabling scheduled runs.",
+    "description": "Create a Synthetic browser test.",
     "summary": "Create a browser test",
     "request_description": "Details of the test to create.",
     "request_schema_description": "Object containing details about a Synthetic browser test."
@@ -900,7 +900,7 @@
     "summary": "Get a browser test"
   },
   "UpdateBrowserTest": {
-    "description": "Update the configuration of a saved Synthetic browser test. To change\nspecific fields, use the Patch a Synthetic test endpoint.",
+    "description": "Edit the configuration of a Synthetic browser test.",
     "summary": "Edit a browser test",
     "request_description": "New test details to be saved.",
     "request_schema_description": "Object containing details about a Synthetic browser test."
@@ -940,13 +940,13 @@
     "summary": "Search Synthetic tests with filters"
   },
   "TriggerTests": {
-    "description": "Trigger on-demand runs for one or more saved Synthetic tests by public ID.\nWithout overrides, each test runs with its saved configuration.\nTo trigger runs from CI, use the Trigger tests from CI/CD pipelines endpoint.\n\nThe response returns run IDs in `results[].result_id`. A test can return\nmore than one run ID. Use the Poll for test results endpoint to check\nwhether each run passed or failed.",
+    "description": "Trigger a set of Synthetic tests.",
     "summary": "Trigger Synthetic tests",
     "request_description": "The identifiers of the tests to trigger.",
     "request_schema_description": "Object describing the Synthetic tests to trigger."
   },
   "TriggerCITests": {
-    "description": "Trigger Synthetic tests from a CI/CD pipeline. For on-demand runs outside\nCI/CD, use the Trigger Synthetic tests endpoint.\n\nPass the run IDs in `results[].result_id` to the Poll for test results\nendpoint to check whether each run passed or failed.",
+    "description": "Trigger a set of Synthetic tests for continuous integration.",
     "summary": "Trigger tests from CI/CD pipelines",
     "request_description": "Details of the test to trigger.",
     "request_schema_description": "Object describing the synthetics tests to trigger."
@@ -962,7 +962,7 @@
     "summary": "Get a test configuration"
   },
   "PatchTest": {
-    "description": "Apply JSON Patch operations to specific fields of a saved Synthetic test.\nBefore editing an assertion or step by array index, retrieve the current\ntest configuration to identify the entry you want to change.",
+    "description": "Patch the configuration of a Synthetic test with partial data.",
     "summary": "Patch a Synthetic test",
     "request_description": "[JSON Patch](https://jsonpatch.com/) compliant list of operations",
     "request_schema_description": "Wrapper around an array of [JSON Patch](https://jsonpatch.com) operations to perform on the test"
@@ -982,7 +982,7 @@
     "summary": "Get an API test result"
   },
   "UpdateTestPauseStatus": {
-    "description": "Change whether a saved Synthetic test runs on a schedule. Set `new_status`\nto `live` to enable scheduled runs or `paused` to stop them. To start an\non-demand run without changing the schedule, use the Trigger Synthetic\ntests endpoint.",
+    "description": "Pause or start a Synthetic test by changing the status.",
     "summary": "Pause or start a test",
     "request_description": "Status to set the given Synthetic test to.",
     "request_schema_description": "Object to start or pause an existing Synthetic test."

@@ -242,3 +242,10 @@ entries:
       - UpdateIncidentUserDefinedRole
       - UpdateTimestampOverride
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42555
+    operations:
+      - CreateIncident
+      - CreateIncidentPostmortemAttachment
+    title: Document postmortem attachment cells as Notebooks API cells

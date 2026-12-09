@@ -4334,19 +4334,12 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum:
-        - cloud_function
-        - cloud_run_job
-        - cloud_run_revision
-        - cloud_run_worker_pool
-        - gce_instance
+      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
-        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
-        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GeomapWidgetDefinition:
       description: This visualization displays a series of values by country on a world map.
@@ -19702,20 +19695,16 @@ components:
           $ref: "#/components/schemas/SyntheticsTestDetailsType"
       type: object
     SyntheticsBatchStatus:
-      description: |-
-        Status of a CI batch or an individual run. A batch status is `in_progress`,
-        `passed`, or `failed`. An individual run status can also be `skipped`.
+      description: Determines whether the batch has passed, failed, or is in progress.
       enum:
         - passed
         - skipped
         - failed
-        - in_progress
       type: string
       x-enum-varnames:
         - PASSED
         - SKIPPED
         - FAILED
-        - IN_PROGRESS
     SyntheticsBrowserError:
       description: Error response object for a browser test.
       properties:
@@ -22437,7 +22426,7 @@ components:
       description: Object containing information about the tests triggered.
       properties:
         batch_id:
-          description: The CI batch ID, or `null` if no CI batch was created.
+          description: The public ID of the batch triggered.
           nullable: true
           type: string
         locations:
@@ -41829,13 +41818,7 @@ paths:
           - slos_read
   /api/v1/synthetics/ci/batch/{batch_id}:
     get:
-      description: |-
-        Get the status and individual results of a CI batch. Use the `batch_id`
-        returned by the Trigger tests from CI/CD pipelines endpoint.
-
-        Poll while `data.status` is `in_progress`. The batch has finished when
-        `data.status` is `passed` or `failed`. Read `data.results` for individual
-        run statuses.
+      description: Get a batch's updated details.
       operationId: GetSyntheticsCIBatch
       parameters:
         - description: The ID of the batch.
@@ -42321,11 +42304,7 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/api:
     post:
-      description: |-
-        Create a Synthetic API test. Set `status` to `paused` to create the test
-        without enabling scheduled runs. If you omit `status`, it defaults to
-        `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
-        before enabling scheduled runs.
+      description: Create a Synthetic API test.
       operationId: CreateSyntheticsAPITest
       requestBody:
         content:
@@ -42613,9 +42592,7 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: |-
-        Update the configuration of a saved Synthetic API test. To change
-        specific fields, use the Patch a Synthetic test endpoint.
+      description: Edit the configuration of a Synthetic API test.
       operationId: UpdateAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -42722,11 +42699,7 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/browser:
     post:
-      description: |-
-        Create a Synthetic browser test. Set `status` to `paused` to create the
-        test without enabling scheduled runs. If you omit `status`, it defaults
-        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
-        before enabling scheduled runs.
+      description: Create a Synthetic browser test.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -42896,9 +42869,7 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: |-
-        Update the configuration of a saved Synthetic browser test. To change
-        specific fields, use the Patch a Synthetic test endpoint.
+      description: Edit the configuration of a Synthetic browser test.
       operationId: UpdateBrowserTest
       parameters:
         - description: The public ID of the test to edit.
@@ -43607,14 +43578,7 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/trigger:
     post:
-      description: |-
-        Trigger on-demand runs for one or more saved Synthetic tests by public ID.
-        Without overrides, each test runs with its saved configuration.
-        To trigger runs from CI, use the Trigger tests from CI/CD pipelines endpoint.
-
-        The response returns run IDs in `results[].result_id`. A test can return
-        more than one run ID. Use the Poll for test results endpoint to check
-        whether each run passed or failed.
+      description: Trigger a set of Synthetic tests.
       operationId: TriggerTests
       requestBody:
         content:
@@ -43635,7 +43599,7 @@ paths:
               examples:
                 default:
                   value:
-                    batch_id:
+                    batch_id: abc-123
                     results:
                       - location: 1
                         public_id: "abc-def-123"
@@ -43669,12 +43633,7 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/trigger/ci:
     post:
-      description: |-
-        Trigger Synthetic tests from a CI/CD pipeline. For on-demand runs outside
-        CI/CD, use the Trigger Synthetic tests endpoint.
-
-        Pass the run IDs in `results[].result_id` to the Poll for test results
-        endpoint to check whether each run passed or failed.
+      description: Trigger a set of Synthetic tests for continuous integration.
       operationId: TriggerCITests
       requestBody:
         content:
@@ -43856,10 +43815,7 @@ paths:
         permissions:
           - synthetics_read
     patch:
-      description: |-
-        Apply JSON Patch operations to specific fields of a saved Synthetic test.
-        Before editing an assertion or step by array index, retrieve the current
-        test configuration to identify the entry you want to change.
+      description: Patch the configuration of a Synthetic test with partial data.
       operationId: PatchTest
       parameters:
         - description: The public ID of the test to patch.
@@ -43873,16 +43829,11 @@ paths:
           application/json:
             examples:
               default:
-                summary: Rename a test
                 value:
                   data:
                     - op: replace
                       path: /name
                       value: New test name
-              remove-assertion:
-                summary: Remove the first assertion
-                value:
-                  data:
                     - op: remove
                       path: /config/assertions/0
             schema:
@@ -44196,11 +44147,7 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/{public_id}/status:
     put:
-      description: |-
-        Change whether a saved Synthetic test runs on a schedule. Set `new_status`
-        to `live` to enable scheduled runs or `paused` to stop them. To start an
-        on-demand run without changing the schedule, use the Trigger Synthetic
-        tests endpoint.
+      description: Pause or start a Synthetic test by changing the status.
       operationId: UpdateTestPauseStatus
       parameters:
         - description: The public ID of the Synthetic test to update.
