@@ -11036,6 +11036,84 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: List situational knowledge versions
+      url: /api/latest/bits-security-analyst/list-situational-knowledge-versions/
+      identifier: bits-security-analyst-list-situational-knowledge-versions
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledgeVersions
+        unstable:
+          - v2
+        order: 17
+    - name: Update situational knowledge
+      url: /api/latest/bits-security-analyst/update-situational-knowledge/
+      identifier: bits-security-analyst-update-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 15
+    - name: Get situational knowledge
+      url: /api/latest/bits-security-analyst/get-situational-knowledge/
+      identifier: bits-security-analyst-get-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Delete situational knowledge
+      url: /api/latest/bits-security-analyst/delete-situational-knowledge/
+      identifier: bits-security-analyst-delete-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 16
+    - name: Create situational knowledge
+      url: /api/latest/bits-security-analyst/create-situational-knowledge/
+      identifier: bits-security-analyst-create-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: List situational knowledge
+      url: /api/latest/bits-security-analyst/list-situational-knowledge/
+      identifier: bits-security-analyst-list-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 12
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -11140,6 +11218,123 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: List guidance versions
+      url: /api/latest/bits-security-analyst/list-guidance-versions/
+      identifier: bits-security-analyst-list-guidance-versions
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentGuidanceVersions
+        unstable:
+          - v2
+        order: 23
+    - name: Update guidance
+      url: /api/latest/bits-security-analyst/update-guidance/
+      identifier: bits-security-analyst-update-guidance
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentGuidance
+        unstable:
+          - v2
+        order: 21
+    - name: Get guidance
+      url: /api/latest/bits-security-analyst/get-guidance/
+      identifier: bits-security-analyst-get-guidance
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentGuidance
+        unstable:
+          - v2
+        order: 20
+    - name: Delete guidance
+      url: /api/latest/bits-security-analyst/delete-guidance/
+      identifier: bits-security-analyst-delete-guidance
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentGuidance
+        unstable:
+          - v2
+        order: 22
+    - name: Create guidance
+      url: /api/latest/bits-security-analyst/create-guidance/
+      identifier: bits-security-analyst-create-guidance
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentGuidance
+        unstable:
+          - v2
+        order: 19
+    - name: List guidance
+      url: /api/latest/bits-security-analyst/list-guidance/
+      identifier: bits-security-analyst-list-guidance
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentGuidance
+        unstable:
+          - v2
+        order: 18
+    - name: List global knowledge versions
+      url: /api/latest/bits-security-analyst/list-global-knowledge-versions/
+      identifier: bits-security-analyst-list-global-knowledge-versions
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentGlobalKnowledgeVersions
+        unstable:
+          - v2
+        order: 11
+    - name: Update global knowledge
+      url: /api/latest/bits-security-analyst/update-global-knowledge/
+      identifier: bits-security-analyst-update-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 10
+    - name: Get global knowledge
+      url: /api/latest/bits-security-analyst/get-global-knowledge/
+      identifier: bits-security-analyst-get-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 9
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts

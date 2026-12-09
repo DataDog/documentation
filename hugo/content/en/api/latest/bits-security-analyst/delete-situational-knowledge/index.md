@@ -1,0 +1,3 @@
+---
+title: Delete situational knowledge
+---

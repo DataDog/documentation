@@ -2388,6 +2388,108 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentGlobalKnowledgeVersionsPageNumber:
+      description: Zero-indexed page number.
+      example: 0
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        format: int64
+        minimum: 0
+        type: integer
+    SecurityAgentGlobalKnowledgeVersionsPageSize:
+      description: Number of versions to return per page (between 1 and 50).
+      example: 20
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 20
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
+    SecurityAgentGuidanceFilterQuery:
+      description: Search query matched against guidance name and content (maximum 256 bytes).
+      example: impossible travel
+      in: query
+      name: filter[query]
+      required: false
+      schema:
+        maxLength: 256
+        type: string
+    SecurityAgentGuidanceFilterStatus:
+      description: Filter guidance entries by status (`enabled` or `disabled`).
+      example: enabled
+      in: query
+      name: filter[status]
+      required: false
+      schema:
+        type: string
+    SecurityAgentGuidanceFilterTag:
+      description: Filter guidance entries scoped to the specified signal tag (`key:value` or `key:*`).
+      example: "source:okta"
+      in: query
+      name: filter[tag]
+      required: false
+      schema:
+        type: string
+    SecurityAgentGuidanceID:
+      description: UUID of the guidance entry.
+      example: 660e8400-e29b-41d4-a716-446655440001
+      in: path
+      name: guidance_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentGuidancePageNumber:
+      description: Zero-indexed page number.
+      example: 0
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        format: int64
+        minimum: 0
+        type: integer
+    SecurityAgentGuidancePageSize:
+      description: Number of guidance entries per page (between 1 and 50).
+      example: 10
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 10
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
+    SecurityAgentGuidanceVersionsPageNumber:
+      description: Zero-indexed page number.
+      example: 0
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        format: int64
+        minimum: 0
+        type: integer
+    SecurityAgentGuidanceVersionsPageSize:
+      description: Number of versions per page (between 1 and 50).
+      example: 20
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 20
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
     SecurityAgentInvestigationFields:
       description: Attributes to return, comma-separated. Defaults to all attributes.
       example:
@@ -2575,6 +2677,87 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentSituationalKnowledgeFilterQuery:
+      description: Full-text search query across title and content (maximum 256 bytes).
+      example: penetration test
+      in: query
+      name: filter[query]
+      required: false
+      schema:
+        maxLength: 256
+        type: string
+    SecurityAgentSituationalKnowledgeFilterStatus:
+      description: |-
+        Filter entries by status (`enabled`, `disabled`, or `pending_approval`).
+        Comma-separated values match any listed status.
+      example: enabled
+      in: query
+      name: filter[status]
+      required: false
+      schema:
+        type: string
+    SecurityAgentSituationalKnowledgeFilterTag:
+      description: Filter entries that include the specified tag. Searches at most 1,000 entries; a broader search returns `400 Bad Request`.
+      example: "source:cloudtrail"
+      in: query
+      name: filter[tag]
+      required: false
+      schema:
+        type: string
+    SecurityAgentSituationalKnowledgeID:
+      description: UUID of the situational knowledge entry.
+      example: 550e8400-e29b-41d4-a716-446655440000
+      in: path
+      name: knowledge_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentSituationalKnowledgePageNumber:
+      description: Zero-indexed page number.
+      example: 0
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        format: int64
+        minimum: 0
+        type: integer
+    SecurityAgentSituationalKnowledgePageSize:
+      description: Number of situational knowledge entries per page (between 1 and 50).
+      example: 10
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 10
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
+    SecurityAgentSituationalKnowledgeVersionsPageNumber:
+      description: Zero-indexed page number.
+      example: 0
+      in: query
+      name: page[number]
+      required: false
+      schema:
+        default: 0
+        format: int64
+        minimum: 0
+        type: integer
+    SecurityAgentSituationalKnowledgeVersionsPageSize:
+      description: Number of versions per page (between 1 and 50).
+      example: 20
+      in: query
+      name: page[size]
+      required: false
+      schema:
+        default: 20
+        format: int64
+        maximum: 50
+        minimum: 1
+        type: integer
     SecurityFilterID:
       description: The ID of the security filter.
       in: path
@@ -135480,6 +135663,514 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentGlobalKnowledgeAttributes:
+      description: Attributes of the organization's global knowledge document.
+      properties:
+        content:
+          description: Markdown or plain-text global knowledge document (maximum 10,000 bytes).
+          example: "Corporate VPN egress IPs are 198.51.100.0/24."
+          maxLength: 10000
+          type: string
+        updated_at:
+          description: Timestamp of the latest version, or `null` when never saved.
+          example: "2026-11-15T10:30:00Z"
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the author of the latest version, or `null` when never saved.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          nullable: true
+          readOnly: true
+          type: string
+        version:
+          description: Monotonically increasing version number, or `0` when the document has never been saved.
+          example: 3
+          format: int64
+          readOnly: true
+          type: integer
+      required:
+        - content
+        - version
+      type: object
+    SecurityAgentGlobalKnowledgeData:
+      description: Global knowledge resource data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeAttributes"
+        id:
+          description: Deterministic resource identifier (`global`).
+          example: global
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeResponse:
+      description: Response containing the organization's global knowledge document.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeData"
+      required:
+        - data
+      type: object
+    SecurityAgentGlobalKnowledgeType:
+      default: global_knowledge
+      description: Resource type for Bits Security Analyst global knowledge.
+      enum:
+        - global_knowledge
+      example: global_knowledge
+      type: string
+      x-enum-varnames:
+        - GLOBAL_KNOWLEDGE
+    SecurityAgentGlobalKnowledgeUpdateAttributes:
+      description: Attributes for updating the organization's global knowledge document.
+      properties:
+        content:
+          description: New global knowledge content (maximum 10,000 bytes). Pass an empty string to clear the document.
+          example: "Corporate VPN egress IPs are 198.51.100.0/24."
+          maxLength: 10000
+          type: string
+      required:
+        - content
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateData:
+      description: Request data for updating global knowledge.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateRequest:
+      description: Request payload for updating the organization's global knowledge document.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentGlobalKnowledgeVersionAttributes:
+      description: Attributes of a single global knowledge version.
+      properties:
+        content:
+          description: Document content captured in this version.
+          example: "Corporate VPN egress IPs are 198.51.100.0/24."
+          type: string
+        created_at:
+          description: Timestamp when this version was created.
+          example: "2026-11-15T10:30:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the author who created this version.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          type: string
+        version:
+          description: Version number.
+          example: 3
+          format: int64
+          type: integer
+      required:
+        - version
+        - content
+        - created_at
+        - created_by
+      type: object
+    SecurityAgentGlobalKnowledgeVersionData:
+      description: A single global knowledge version entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionAttributes"
+        id:
+          description: Identifier for the version entry (`global:<version>`).
+          example: "global:3"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeVersionType:
+      default: global_knowledge_version
+      description: Resource type for a Bits Security Analyst global knowledge version.
+      enum:
+        - global_knowledge_version
+      example: global_knowledge_version
+      type: string
+      x-enum-varnames:
+        - GLOBAL_KNOWLEDGE_VERSION
+    SecurityAgentGlobalKnowledgeVersionsMeta:
+      description: Response metadata for listing global knowledge versions.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionsMetaPage"
+      required:
+        - page
+      type: object
+    SecurityAgentGlobalKnowledgeVersionsMetaPage:
+      description: Pagination metadata for global knowledge versions.
+      properties:
+        total_filtered_count:
+          description: Total number of global knowledge versions across all pages.
+          example: 3
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentGlobalKnowledgeVersionsResponse:
+      description: Paginated list of global knowledge versions.
+      properties:
+        data:
+          description: List of global knowledge version entries ordered newest first.
+          items:
+            $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionsMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentGuidanceAttributes:
+      description: Attributes of a Bits Security Analyst guidance entry.
+      properties:
+        content:
+          description: Guidance instructions or playbook content (maximum 30,000 Unicode characters).
+          example: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+          maxLength: 30000
+          type: string
+        created_at:
+          description: Timestamp when the guidance entry was created.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        name:
+          description: Unique name of the guidance entry (maximum 200 bytes).
+          example: Okta impossible travel triage
+          maxLength: 200
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentGuidanceStatus"
+        tags:
+          description: Signal-tag scopes (`key:value` or `key:*`, up to 20 tags, 60 bytes each). Empty for unscoped guidance.
+          example:
+            - "source:okta"
+          items:
+            type: string
+          maxItems: 20
+          type: array
+        updated_at:
+          description: Timestamp when the guidance entry was last updated.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the author of the latest version.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          readOnly: true
+          type: string
+        version:
+          description: Current monotonically increasing version number.
+          example: 1
+          format: int64
+          readOnly: true
+          type: integer
+      required:
+        - name
+        - content
+        - status
+        - version
+        - created_at
+        - updated_at
+        - updated_by
+      type: object
+    SecurityAgentGuidanceCreateAttributes:
+      description: Attributes for creating a guidance entry.
+      properties:
+        content:
+          description: Guidance instructions or playbook content (maximum 30,000 Unicode characters).
+          example: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+          maxLength: 30000
+          type: string
+        name:
+          description: Unique name of the guidance entry (maximum 200 bytes).
+          example: Okta impossible travel triage
+          maxLength: 200
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentGuidanceStatus"
+        tags:
+          description: Optional signal-tag scopes (`key:value` or `key:*`, up to 20 tags, 60 bytes each), stored in lowercase. Omit or pass an empty array for unscoped guidance (maximum 5 enabled unscoped entries per organization).
+          example:
+            - "source:okta"
+          items:
+            pattern: "^[^:]+:.+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+      type: object
+    SecurityAgentGuidanceCreateData:
+      description: Request data for creating a guidance entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGuidanceCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGuidanceType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGuidanceCreateRequest:
+      description: Request payload for creating a guidance entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGuidanceCreateData"
+      required:
+        - data
+      type: object
+    SecurityAgentGuidanceData:
+      description: Guidance resource data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGuidanceAttributes"
+        id:
+          description: UUID of the guidance entry.
+          example: 660e8400-e29b-41d4-a716-446655440001
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGuidanceType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGuidanceListMeta:
+      description: Response metadata for listing guidance entries.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentGuidanceListMetaPage"
+      required:
+        - page
+      type: object
+    SecurityAgentGuidanceListMetaPage:
+      description: Pagination metadata for guidance listing.
+      properties:
+        total_filtered_count:
+          description: Total number of guidance entries matching the filters across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentGuidanceListResponse:
+      description: Paginated list of guidance entries.
+      properties:
+        data:
+          description: Guidance entries for the requested page.
+          items:
+            $ref: "#/components/schemas/SecurityAgentGuidanceData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentGuidanceListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentGuidanceResponse:
+      description: Response containing a single guidance entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGuidanceData"
+      required:
+        - data
+      type: object
+    SecurityAgentGuidanceStatus:
+      default: enabled
+      description: Status of a guidance entry (`enabled` or `disabled`).
+      enum:
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+    SecurityAgentGuidanceType:
+      default: guidance
+      description: Resource type for Bits Security Analyst guidance.
+      enum:
+        - guidance
+      example: guidance
+      type: string
+      x-enum-varnames:
+        - GUIDANCE
+    SecurityAgentGuidanceUpdateAttributes:
+      description: Attributes for partially updating a guidance entry.
+      properties:
+        content:
+          description: Updated guidance instructions or playbook content (maximum 30,000 Unicode characters).
+          example: "1. Check approved travel tickets. 2. Verify MFA method and device posture."
+          maxLength: 30000
+          type: string
+        expected_version:
+          description: Optional version number for optimistic locking. Returns `409 Conflict` if the entry changed.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+        name:
+          description: Updated unique name of the guidance entry (maximum 200 bytes).
+          example: Okta impossible travel triage
+          maxLength: 200
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentGuidanceStatus"
+        tags:
+          description: Updated signal-tag scopes (`key:value` or `key:*`, up to 20 tags, 60 bytes each), stored in lowercase.
+          example:
+            - "source:okta"
+          items:
+            pattern: "^[^:]+:.+$"
+            type: string
+          maxItems: 20
+          type: array
+      type: object
+    SecurityAgentGuidanceUpdateData:
+      description: Request data for updating a guidance entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGuidanceUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGuidanceType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGuidanceUpdateRequest:
+      description: Request payload for updating a guidance entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGuidanceUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentGuidanceVersionAttributes:
+      description: Attributes of a single guidance version.
+      properties:
+        content:
+          description: Guidance content at this version.
+          example: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+          type: string
+        created_at:
+          description: Timestamp when this version was created.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the author who created this version.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          type: string
+        name:
+          description: Guidance name at this version.
+          example: Okta impossible travel triage
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentGuidanceStatus"
+        tags:
+          description: Signal-tag scopes at this version.
+          example:
+            - "source:okta"
+          items:
+            type: string
+          type: array
+        version:
+          description: Version number.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - version
+        - name
+        - content
+        - status
+        - created_at
+        - created_by
+      type: object
+    SecurityAgentGuidanceVersionData:
+      description: A single guidance version entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGuidanceVersionAttributes"
+        id:
+          description: Identifier for the version entry (`<guidance_id>:<version>`).
+          example: "660e8400-e29b-41d4-a716-446655440001:1"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGuidanceVersionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGuidanceVersionType:
+      default: guidance_version
+      description: Resource type for a Bits Security Analyst guidance version.
+      enum:
+        - guidance_version
+      example: guidance_version
+      type: string
+      x-enum-varnames:
+        - GUIDANCE_VERSION
+    SecurityAgentGuidanceVersionsMeta:
+      description: Response metadata for listing guidance versions.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentGuidanceVersionsMetaPage"
+      required:
+        - page
+      type: object
+    SecurityAgentGuidanceVersionsMetaPage:
+      description: Pagination metadata for guidance versions.
+      properties:
+        total_filtered_count:
+          description: Total number of versions for this guidance entry across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentGuidanceVersionsResponse:
+      description: Paginated list of guidance versions.
+      properties:
+        data:
+          description: Version entries ordered newest first.
+          items:
+            $ref: "#/components/schemas/SecurityAgentGuidanceVersionData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentGuidanceVersionsMeta"
+      required:
+        - data
+        - meta
+      type: object
     SecurityAgentInvestigationAttributes:
       description: |-
         Attributes of an investigation. When `fields[investigations]` is set, only listed attributes are returned.
@@ -136134,6 +136825,33 @@ components:
         - data
         - meta
       type: object
+    SecurityAgentKnowledgeProvenance:
+      description: Read-only provenance information for a learned situational knowledge entry, or `null` for manually authored entries.
+      nullable: true
+      properties:
+        case_key:
+          description: Human-readable key or label of the originating case, if applicable.
+          example: CASE-1234
+          nullable: true
+          type: string
+        case_path:
+          description: Relative Datadog URL path to the originating case, if applicable.
+          example: /security/cases/9c8b7a6d-5e4f-4321-8765-abcdef012345
+          nullable: true
+          type: string
+        source_id:
+          description: Identifier of the learning run or source item, if available.
+          example: 9c8b7a6d-5e4f-4321-8765-abcdef012345
+          nullable: true
+          type: string
+        source_type:
+          description: Origin of the learned entry. Always `analyst_learning`.
+          example: analyst_learning
+          type: string
+      readOnly: true
+      required:
+        - source_type
+      type: object
     SecurityAgentOutreachDomainAddRequest:
       description: Request to add one allowed email domain.
       properties:
@@ -136376,6 +137094,413 @@ components:
       type: string
       x-enum-varnames:
         - OUTREACH_POLICY_RULES_UPDATE
+    SecurityAgentSituationalKnowledgeAttributes:
+      description: Attributes of a situational knowledge entry.
+      properties:
+        applicable_datasource:
+          description: Optional data source scope for the entry (maximum 100 bytes).
+          example: aws_cloudtrail
+          maxLength: 100
+          nullable: true
+          type: string
+        content:
+          description: Situational knowledge statement (maximum 1,000 bytes).
+          example: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+          maxLength: 1000
+          type: string
+        created_at:
+          description: Timestamp when the entry was created.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        expires_at:
+          description: Optional `RFC3339` UTC expiration timestamp, or `null` if the entry never expires.
+          example: "2026-12-31T23:59:59Z"
+          format: date-time
+          nullable: true
+          type: string
+        provenance:
+          $ref: "#/components/schemas/SecurityAgentKnowledgeProvenance"
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeStatus"
+        tags:
+          description: Optional list of up to 20 tags (each up to 60 bytes).
+          example:
+            - "source:cloudtrail"
+          items:
+            type: string
+          maxItems: 20
+          type: array
+        title:
+          description: Optional short title for the entry (maximum 200 bytes).
+          example: Planned penetration test
+          maxLength: 200
+          nullable: true
+          type: string
+        updated_at:
+          description: Timestamp when the entry was last updated.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        updated_by:
+          description: UUID of the author of the latest version.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          readOnly: true
+          type: string
+        version:
+          description: Current monotonically increasing version number.
+          example: 1
+          format: int64
+          readOnly: true
+          type: integer
+      required:
+        - content
+        - status
+        - version
+        - created_at
+        - updated_at
+        - updated_by
+      type: object
+    SecurityAgentSituationalKnowledgeCountsByStatus:
+      description: Counts of non-deleted situational knowledge entries grouped by status.
+      properties:
+        disabled:
+          description: Number of disabled situational knowledge entries.
+          example: 0
+          format: int64
+          type: integer
+        enabled:
+          description: Number of enabled situational knowledge entries.
+          example: 1
+          format: int64
+          type: integer
+        pending_approval:
+          description: Number of AI-suggested entries pending approval.
+          example: 0
+          format: int64
+          type: integer
+      required:
+        - enabled
+        - disabled
+        - pending_approval
+      type: object
+    SecurityAgentSituationalKnowledgeCreateAttributes:
+      description: Attributes for creating a situational knowledge entry.
+      properties:
+        applicable_datasource:
+          description: Optional data source scope for the entry (maximum 100 bytes).
+          example: aws_cloudtrail
+          maxLength: 100
+          nullable: true
+          type: string
+        content:
+          description: Situational knowledge statement (maximum 1,000 bytes).
+          example: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+          maxLength: 1000
+          type: string
+        expires_at:
+          description: Optional `RFC3339` UTC expiration timestamp in the future, or `null` if the entry never expires.
+          example: "2026-12-31T23:59:59Z"
+          format: date-time
+          nullable: true
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCreateStatus"
+        tags:
+          description: Optional list of up to 20 tags (each up to 60 bytes).
+          example:
+            - "source:cloudtrail"
+          items:
+            type: string
+          maxItems: 20
+          type: array
+        title:
+          description: Optional short title for the entry (maximum 200 bytes).
+          example: Planned penetration test
+          maxLength: 200
+          type: string
+      required:
+        - content
+      type: object
+    SecurityAgentSituationalKnowledgeCreateData:
+      description: Request data for creating a situational knowledge entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeCreateRequest:
+      description: Request payload for creating a situational knowledge entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCreateData"
+      required:
+        - data
+      type: object
+    SecurityAgentSituationalKnowledgeCreateStatus:
+      default: enabled
+      description: Initial status of a new situational knowledge entry, `enabled` (active during investigations) or `disabled` (paused).
+      enum:
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+    SecurityAgentSituationalKnowledgeData:
+      description: Situational knowledge resource data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeAttributes"
+        id:
+          description: UUID of the situational knowledge entry.
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeListMeta:
+      description: Response metadata for listing situational knowledge entries.
+      properties:
+        counts_by_status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCountsByStatus"
+        page:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListMetaPage"
+      required:
+        - page
+        - counts_by_status
+      type: object
+    SecurityAgentSituationalKnowledgeListMetaPage:
+      description: Pagination metadata for situational knowledge listing.
+      properties:
+        total_filtered_count:
+          description: Total number of situational knowledge entries matching the filters across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentSituationalKnowledgeListResponse:
+      description: Paginated list of situational knowledge entries.
+      properties:
+        data:
+          description: Situational knowledge entries for the requested page.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentSituationalKnowledgeResponse:
+      description: Response containing a single situational knowledge entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeData"
+      required:
+        - data
+      type: object
+    SecurityAgentSituationalKnowledgeStatus:
+      default: enabled
+      description: |-
+        Lifecycle status of a situational knowledge entry: `enabled` (active during investigations),
+        `disabled` (paused), or `pending_approval` (AI-suggested memory awaiting analyst review).
+      enum:
+        - enabled
+        - disabled
+        - pending_approval
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+        - PENDING_APPROVAL
+    SecurityAgentSituationalKnowledgeType:
+      default: situational_knowledge
+      description: Resource type for Bits Security Analyst situational knowledge.
+      enum:
+        - situational_knowledge
+      example: situational_knowledge
+      type: string
+      x-enum-varnames:
+        - SITUATIONAL_KNOWLEDGE
+    SecurityAgentSituationalKnowledgeUpdateAttributes:
+      description: Attributes for partially updating a situational knowledge entry.
+      properties:
+        applicable_datasource:
+          description: Updated data source scope (maximum 100 bytes). Omit to leave it unchanged, or pass `null` to clear it.
+          example: aws_cloudtrail
+          maxLength: 100
+          nullable: true
+          type: string
+        content:
+          description: Updated situational knowledge statement (maximum 1,000 bytes).
+          example: "Security team is running an authorized scan from 203.0.113.10 through next Monday."
+          maxLength: 1000
+          type: string
+        expected_version:
+          description: |-
+            Version number for optimistic locking. Returns `409 Conflict` if the entry changed.
+            Required when approving a `pending_approval` entry; an approval without it returns `400 Bad Request`.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
+        expires_at:
+          description: Updated `RFC3339` UTC expiration timestamp. Omit to leave it unchanged, or pass `null` to clear it so the entry never expires.
+          example: "2026-12-31T23:59:59Z"
+          format: date-time
+          nullable: true
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeStatus"
+        tags:
+          description: Updated list of up to 20 tags (each up to 60 bytes).
+          example:
+            - "source:cloudtrail"
+          items:
+            type: string
+          maxItems: 20
+          type: array
+        title:
+          description: Updated short title (maximum 200 bytes). Omit to leave it unchanged.
+          example: Planned penetration test
+          maxLength: 200
+          type: string
+      type: object
+    SecurityAgentSituationalKnowledgeUpdateData:
+      description: Request data for updating a situational knowledge entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeUpdateRequest:
+      description: Request payload for updating a situational knowledge entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentSituationalKnowledgeVersionAttributes:
+      description: Attributes of a single situational knowledge version.
+      properties:
+        content:
+          description: Statement content at this version.
+          example: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+          type: string
+        created_at:
+          description: Timestamp when this version was created.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the author who created this version.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeStatus"
+        tags:
+          description: Tags at this version.
+          example:
+            - "source:cloudtrail"
+          items:
+            type: string
+          type: array
+        title:
+          description: Short title at this version.
+          example: Planned penetration test
+          nullable: true
+          type: string
+        version:
+          description: Version number.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - version
+        - content
+        - status
+        - created_at
+        - created_by
+      type: object
+    SecurityAgentSituationalKnowledgeVersionData:
+      description: A single situational knowledge version entry.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionAttributes"
+        id:
+          description: Identifier for the version entry (`<knowledge_id>:<version>`).
+          example: "550e8400-e29b-41d4-a716-446655440000:1"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeVersionType:
+      default: situational_knowledge_version
+      description: Resource type for a Bits Security Analyst situational knowledge version.
+      enum:
+        - situational_knowledge_version
+      example: situational_knowledge_version
+      type: string
+      x-enum-varnames:
+        - SITUATIONAL_KNOWLEDGE_VERSION
+    SecurityAgentSituationalKnowledgeVersionsMeta:
+      description: Response metadata for listing situational knowledge versions.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionsMetaPage"
+      required:
+        - page
+      type: object
+    SecurityAgentSituationalKnowledgeVersionsMetaPage:
+      description: Pagination metadata for situational knowledge versions.
+      properties:
+        total_filtered_count:
+          description: Total number of versions for this entry across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentSituationalKnowledgeVersionsResponse:
+      description: Paginated list of situational knowledge versions.
+      properties:
+        data:
+          description: Version entries ordered newest first.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionsMeta"
+      required:
+        - data
+        - meta
+      type: object
     SecurityAutomationRulesLinks:
       description: Pagination links for the list of automation rules.
       properties:
@@ -169804,6 +170929,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -273126,14 +274252,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273195,7 +274324,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273203,7 +274332,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273245,14 +274374,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273294,14 +274426,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273341,7 +274476,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273349,7 +274484,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273374,14 +274509,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273423,14 +274558,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273489,7 +274627,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273497,7 +274635,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273524,14 +274662,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273597,7 +274735,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273605,7 +274743,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273652,14 +274790,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -277188,6 +278326,619 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/security_agent/global_knowledge:
+    get:
+      description: |-
+        Get the organization's global knowledge document for Bits Security Analyst.
+        An organization that has never saved global knowledge returns an empty `content` string with `version` set to `0`.
+      operationId: GetSecurityAgentGlobalKnowledge
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's global knowledge document
+                  value:
+                    data:
+                      attributes:
+                        content: "Corporate VPN egress IPs are 198.51.100.0/24. Okta SSO is required for all production access."
+                        updated_at: "2026-11-15T10:30:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 3
+                      id: global
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 9
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    patch:
+      description: |-
+        Update the organization's global knowledge document for Bits Security Analyst by appending a new version.
+        The `content` field is capped at 10,000 bytes (`UTF-8` byte length). Passing an empty string clears the document.
+      operationId: UpdateSecurityAgentGlobalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: "Corporate VPN egress IPs are 198.51.100.0/24."
+                    type: global_knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateRequest"
+        description: The new global knowledge content.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        content: "Corporate VPN egress IPs are 198.51.100.0/24."
+                        updated_at: "2026-11-15T11:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 4
+                      id: global
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/global_knowledge/versions:
+    get:
+      description: |-
+        List the append-only version history of the organization's global knowledge document, ordered newest first.
+        `meta.page.total_filtered_count` is the total number of saved versions across all pages.
+      operationId: ListSecurityAgentGlobalKnowledgeVersions
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGlobalKnowledgeVersionsPageNumber"
+        - $ref: "#/components/parameters/SecurityAgentGlobalKnowledgeVersionsPageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          content: "Corporate VPN egress IPs are 198.51.100.0/24."
+                          created_at: "2026-11-15T10:30:00Z"
+                          created_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          version: 3
+                        id: "global:3"
+                        type: global_knowledge_version
+                    meta:
+                      page:
+                        total_filtered_count: 3
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeVersionsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List global knowledge versions
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/guidance:
+    get:
+      description: |-
+        List Bits Security Analyst guidance entries (playbooks and standard operating procedures).
+        Supports filtering by status, tag, and full-text query, with zero-indexed offset pagination.
+        `meta.page.total_filtered_count` is the total number of matching guidance entries across all pages.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: ListSecurityAgentGuidance
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGuidanceFilterStatus"
+        - $ref: "#/components/parameters/SecurityAgentGuidanceFilterTag"
+        - $ref: "#/components/parameters/SecurityAgentGuidanceFilterQuery"
+        - $ref: "#/components/parameters/SecurityAgentGuidancePageNumber"
+        - $ref: "#/components/parameters/SecurityAgentGuidancePageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          content: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+                          created_at: "2026-11-15T10:00:00Z"
+                          name: Okta impossible travel triage
+                          status: enabled
+                          tags:
+                            - "source:okta"
+                          updated_at: "2026-11-15T10:00:00Z"
+                          updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          version: 1
+                        id: 660e8400-e29b-41d4-a716-446655440001
+                        type: guidance
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGuidanceListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List guidance
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 18
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Create a Bits Security Analyst guidance entry (playbook or standard operating procedure).
+        `content` is capped at 30,000 Unicode characters, `name` is capped at 200 bytes and must be
+        unique within the organization, and `tags` accepts at most 20 `key:value` or `key:*` scopes
+        (60 bytes each), stored in lowercase. An organization can have at most 5 enabled unscoped (empty `tags`) guidance entries;
+        creating another returns `409 Conflict`.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: CreateSecurityAgentGuidance
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+                      name: Okta impossible travel triage
+                      status: enabled
+                      tags:
+                        - "source:okta"
+                    type: guidance
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGuidanceCreateRequest"
+        description: Guidance entry to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        content: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+                        created_at: "2026-11-15T10:00:00Z"
+                        name: Okta impossible travel triage
+                        status: enabled
+                        tags:
+                          - "source:okta"
+                        updated_at: "2026-11-15T10:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 1
+                      id: 660e8400-e29b-41d4-a716-446655440001
+                      type: guidance
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGuidanceResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create guidance
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 19
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/guidance/{guidance_id}:
+    delete:
+      description: |-
+        Soft-delete a Bits Security Analyst guidance entry by ID.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: DeleteSecurityAgentGuidance
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGuidanceID"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete guidance
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 22
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: |-
+        Get a single Bits Security Analyst guidance entry by its ID.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: GetSecurityAgentGuidance
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGuidanceID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        content: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+                        created_at: "2026-11-15T10:00:00Z"
+                        name: Okta impossible travel triage
+                        status: enabled
+                        tags:
+                          - "source:okta"
+                        updated_at: "2026-11-15T10:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 1
+                      id: 660e8400-e29b-41d4-a716-446655440001
+                      type: guidance
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGuidanceResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get guidance
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 20
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    patch:
+      description: |-
+        Update an existing Bits Security Analyst guidance entry by appending a new version.
+        Provide `expected_version` for optimistic concurrency control; a mismatch returns `409 Conflict`.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: UpdateSecurityAgentGuidance
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGuidanceID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: "1. Check approved travel tickets. 2. Verify MFA method and device posture. 3. Confirm VPN egress."
+                      expected_version: 1
+                      name: Okta impossible travel triage
+                      status: enabled
+                    type: guidance
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGuidanceUpdateRequest"
+        description: Fields to update on the guidance entry.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        content: "1. Check approved travel tickets. 2. Verify MFA method and device posture. 3. Confirm VPN egress."
+                        created_at: "2026-11-15T10:00:00Z"
+                        name: Okta impossible travel triage
+                        status: enabled
+                        tags:
+                          - "source:okta"
+                        updated_at: "2026-11-15T12:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 2
+                      id: 660e8400-e29b-41d4-a716-446655440001
+                      type: guidance
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGuidanceResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update guidance
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 21
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/guidance/{guidance_id}/versions:
+    get:
+      description: |-
+        List the append-only version history of a Bits Security Analyst guidance entry, ordered newest first.
+        `meta.page.total_filtered_count` is the total number of versions across all pages.
+
+        **Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled
+        for your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: ListSecurityAgentGuidanceVersions
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentGuidanceID"
+        - $ref: "#/components/parameters/SecurityAgentGuidanceVersionsPageNumber"
+        - $ref: "#/components/parameters/SecurityAgentGuidanceVersionsPageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          content: "1. Check whether the user has an approved travel ticket. 2. Verify MFA method and device posture."
+                          created_at: "2026-11-15T10:00:00Z"
+                          created_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          name: Okta impossible travel triage
+                          status: enabled
+                          tags:
+                            - "source:okta"
+                          version: 1
+                        id: "660e8400-e29b-41d4-a716-446655440001:1"
+                        type: guidance_version
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGuidanceVersionsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List guidance versions
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 23
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations:
     get:
       description: |-
@@ -277888,6 +279639,447 @@ paths:
         operator: OR
         permissions:
           - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/situational_knowledge:
+    get:
+      description: |-
+        List situational knowledge entries and AI-suggested memories for Bits Security Analyst.
+        Supports filtering by status, tag, and full-text query, with zero-indexed offset pagination.
+        `meta.page.total_filtered_count` is the total number of matching entries across all pages.
+        `filter[tag]` searches at most 1,000 entries and returns `400 Bad Request` when more would need to be searched;
+        narrow the request with `filter[query]` or `filter[status]`.
+        If pending suggestions are not enabled for your organization, the list omits `pending_approval` entries and
+        does not count them.
+      operationId: ListSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterStatus"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterTag"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeFilterQuery"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgePageNumber"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgePageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          applicable_datasource: aws_cloudtrail
+                          content: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+                          created_at: "2026-11-15T10:00:00Z"
+                          expires_at: "2026-12-31T23:59:59Z"
+                          provenance:
+                          status: enabled
+                          tags:
+                            - "source:cloudtrail"
+                          title: Planned penetration test
+                          updated_at: "2026-11-15T10:00:00Z"
+                          updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          version: 1
+                        id: 550e8400-e29b-41d4-a716-446655440000
+                        type: situational_knowledge
+                    meta:
+                      counts_by_status:
+                        disabled: 0
+                        enabled: 1
+                        pending_approval: 0
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List situational knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 12
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Create a situational knowledge entry for Bits Security Analyst.
+        Length limits are measured in `UTF-8` bytes: `content` up to 1,000 bytes, `title` up to 200 bytes,
+        at most 20 tags (60 bytes each), and `applicable_datasource` up to 100 bytes.
+        Only `enabled` and `disabled` statuses are accepted on creation (defaults to `enabled`).
+      operationId: CreateSecurityAgentSituationalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      applicable_datasource: aws_cloudtrail
+                      content: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+                      expires_at: "2026-12-31T23:59:59Z"
+                      status: enabled
+                      tags:
+                        - "source:cloudtrail"
+                      title: Planned penetration test
+                    type: situational_knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCreateRequest"
+        description: Situational knowledge entry to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        applicable_datasource: aws_cloudtrail
+                        content: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+                        created_at: "2026-11-15T10:00:00Z"
+                        expires_at: "2026-12-31T23:59:59Z"
+                        provenance:
+                        status: enabled
+                        tags:
+                          - "source:cloudtrail"
+                        title: Planned penetration test
+                        updated_at: "2026-11-15T10:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 1
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: situational_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create situational knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 13
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/situational_knowledge/{knowledge_id}:
+    delete:
+      description: |-
+        Soft-delete a situational knowledge entry by ID.
+        Works on `enabled`, `disabled`, and `pending_approval` entries (rejecting AI-suggested memories).
+      operationId: DeleteSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete situational knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 16
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: |-
+        Get a single situational knowledge entry by its ID, including its current `version` and `provenance`.
+        If pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.
+      operationId: GetSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        applicable_datasource: aws_cloudtrail
+                        content: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+                        created_at: "2026-11-15T10:00:00Z"
+                        expires_at: "2026-12-31T23:59:59Z"
+                        provenance:
+                        status: enabled
+                        tags:
+                          - "source:cloudtrail"
+                        title: Planned penetration test
+                        updated_at: "2026-11-15T10:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 1
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: situational_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get situational knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 14
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    patch:
+      description: |-
+        Update an existing situational knowledge entry by appending a new version.
+        Setting `status` to `enabled` on a `pending_approval` entry approves the AI-suggested memory; approving
+        requires `expected_version`, and an approval without it returns `400 Bad Request`.
+        Provide `expected_version` for optimistic concurrency control; a mismatch returns `409 Conflict`.
+        Omitted fields are left unchanged. Pass `null` for `expires_at` or `applicable_datasource` to clear it.
+        If pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.
+      operationId: UpdateSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: "Security team is running an authorized scan from 203.0.113.10 through next Monday."
+                      expected_version: 1
+                      status: enabled
+                      title: Planned penetration test
+                    type: situational_knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeUpdateRequest"
+        description: Fields to update on the situational knowledge entry.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        applicable_datasource: aws_cloudtrail
+                        content: "Security team is running an authorized scan from 203.0.113.10 through next Monday."
+                        created_at: "2026-11-15T10:00:00Z"
+                        expires_at: "2026-12-31T23:59:59Z"
+                        provenance:
+                        status: enabled
+                        tags:
+                          - "source:cloudtrail"
+                        title: Planned penetration test
+                        updated_at: "2026-11-15T12:00:00Z"
+                        updated_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        version: 2
+                      id: 550e8400-e29b-41d4-a716-446655440000
+                      type: situational_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update situational knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 15
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/situational_knowledge/{knowledge_id}/versions:
+    get:
+      description: |-
+        List the append-only version history of a situational knowledge entry, ordered newest first.
+        `meta.page.total_filtered_count` is the total number of versions across all pages.
+        If pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.
+      operationId: ListSecurityAgentSituationalKnowledgeVersions
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeVersionsPageNumber"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeVersionsPageSize"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          content: "Security team is running an authorized scan from 203.0.113.10 through Friday."
+                          created_at: "2026-11-15T10:00:00Z"
+                          created_by: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          status: enabled
+                          tags:
+                            - "source:cloudtrail"
+                          title: Planned penetration test
+                          version: 1
+                        id: "550e8400-e29b-41d4-a716-446655440000:1"
+                        type: situational_knowledge_version
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeVersionsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List situational knowledge versions
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 17
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
@@ -300070,7 +302262,8 @@ tags:
     name: Bits AI
   - description: |-
       Use the Bits Security Analyst endpoints to find the investigations of your Cloud SIEM signals, read an
-      investigation's verdict and findings, and count investigations.
+      investigation's verdict and findings, count investigations, and manage organization context, guidance, and
+      analyst configuration.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the

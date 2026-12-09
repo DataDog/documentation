@@ -56,3 +56,23 @@ entries:
       - UpdateSecurityAgentOutreachMode
       - UpdateSecurityAgentOutreachPolicyRules
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42614
+    operations:
+      - CreateSecurityAgentGuidance
+      - CreateSecurityAgentSituationalKnowledge
+      - DeleteSecurityAgentGuidance
+      - DeleteSecurityAgentSituationalKnowledge
+      - GetSecurityAgentGlobalKnowledge
+      - GetSecurityAgentGuidance
+      - GetSecurityAgentSituationalKnowledge
+      - ListSecurityAgentGlobalKnowledgeVersions
+      - ListSecurityAgentGuidance
+      - ListSecurityAgentGuidanceVersions
+      - ListSecurityAgentSituationalKnowledge
+      - ListSecurityAgentSituationalKnowledgeVersions
+      - UpdateSecurityAgentGlobalKnowledge
+      - UpdateSecurityAgentGuidance
+      - UpdateSecurityAgentSituationalKnowledge
+    title: Add Bits Security Analyst organization context and guidance endpoints

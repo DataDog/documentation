@@ -7621,6 +7621,48 @@
     "description": "Unsubscribe from sample log generation for a Cloud SIEM content pack.\nAfter unsubscribing, no more sample logs are generated for the requested content pack.\n\n**Availability**: this endpoint is restricted to Cloud SIEM trial organizations on an\neligible pricing model. Non-trial orgs receive `403 Forbidden`, the feature flag may also reject\nrequests with `400 Bad Request`, and legacy pricing tiers receive a response with `status: not_available`.",
     "summary": "Unsubscribe from sample log generation"
   },
+  "GetSecurityAgentGlobalKnowledge": {
+    "description": "Get the organization's global knowledge document for Bits Security Analyst.\nAn organization that has never saved global knowledge returns an empty `content` string with `version` set to `0`.",
+    "summary": "Get global knowledge"
+  },
+  "UpdateSecurityAgentGlobalKnowledge": {
+    "description": "Update the organization's global knowledge document for Bits Security Analyst by appending a new version.\nThe `content` field is capped at 10,000 bytes (`UTF-8` byte length). Passing an empty string clears the document.",
+    "summary": "Update global knowledge",
+    "request_description": "The new global knowledge content.",
+    "request_schema_description": "Request payload for updating the organization's global knowledge document."
+  },
+  "ListSecurityAgentGlobalKnowledgeVersions": {
+    "description": "List the append-only version history of the organization's global knowledge document, ordered newest first.\n`meta.page.total_filtered_count` is the total number of saved versions across all pages.",
+    "summary": "List global knowledge versions"
+  },
+  "ListSecurityAgentGuidance": {
+    "description": "List Bits Security Analyst guidance entries (playbooks and standard operating procedures).\nSupports filtering by status, tag, and full-text query, with zero-indexed offset pagination.\n`meta.page.total_filtered_count` is the total number of matching guidance entries across all pages.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "List guidance"
+  },
+  "CreateSecurityAgentGuidance": {
+    "description": "Create a Bits Security Analyst guidance entry (playbook or standard operating procedure).\n`content` is capped at 30,000 Unicode characters, `name` is capped at 200 bytes and must be\nunique within the organization, and `tags` accepts at most 20 `key:value` or `key:*` scopes\n(60 bytes each), stored in lowercase. An organization can have at most 5 enabled unscoped (empty `tags`) guidance entries;\ncreating another returns `409 Conflict`.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "Create guidance",
+    "request_description": "Guidance entry to create.",
+    "request_schema_description": "Request payload for creating a guidance entry."
+  },
+  "DeleteSecurityAgentGuidance": {
+    "description": "Soft-delete a Bits Security Analyst guidance entry by ID.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "Delete guidance"
+  },
+  "GetSecurityAgentGuidance": {
+    "description": "Get a single Bits Security Analyst guidance entry by its ID.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "Get guidance"
+  },
+  "UpdateSecurityAgentGuidance": {
+    "description": "Update an existing Bits Security Analyst guidance entry by appending a new version.\nProvide `expected_version` for optimistic concurrency control; a mismatch returns `409 Conflict`.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "Update guidance",
+    "request_description": "Fields to update on the guidance entry.",
+    "request_schema_description": "Request payload for updating a guidance entry."
+  },
+  "ListSecurityAgentGuidanceVersions": {
+    "description": "List the append-only version history of a Bits Security Analyst guidance entry, ordered newest first.\n`meta.page.total_filtered_count` is the total number of versions across all pages.\n\n**Note**: Bits Security Analyst uses guidance entries during investigations only when playbooks are enabled\nfor your organization. To enable playbooks, contact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "List guidance versions"
+  },
   "ListSecurityAgentInvestigations": {
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
@@ -7658,6 +7700,34 @@
     "summary": "Update outreach policy rules",
     "request_description": "The rules to upsert.",
     "request_schema_description": "Request to upsert the outreach automation state of detection rules."
+  },
+  "ListSecurityAgentSituationalKnowledge": {
+    "description": "List situational knowledge entries and AI-suggested memories for Bits Security Analyst.\nSupports filtering by status, tag, and full-text query, with zero-indexed offset pagination.\n`meta.page.total_filtered_count` is the total number of matching entries across all pages.\n`filter[tag]` searches at most 1,000 entries and returns `400 Bad Request` when more would need to be searched;\nnarrow the request with `filter[query]` or `filter[status]`.\nIf pending suggestions are not enabled for your organization, the list omits `pending_approval` entries and\ndoes not count them.",
+    "summary": "List situational knowledge"
+  },
+  "CreateSecurityAgentSituationalKnowledge": {
+    "description": "Create a situational knowledge entry for Bits Security Analyst.\nLength limits are measured in `UTF-8` bytes: `content` up to 1,000 bytes, `title` up to 200 bytes,\nat most 20 tags (60 bytes each), and `applicable_datasource` up to 100 bytes.\nOnly `enabled` and `disabled` statuses are accepted on creation (defaults to `enabled`).",
+    "summary": "Create situational knowledge",
+    "request_description": "Situational knowledge entry to create.",
+    "request_schema_description": "Request payload for creating a situational knowledge entry."
+  },
+  "DeleteSecurityAgentSituationalKnowledge": {
+    "description": "Soft-delete a situational knowledge entry by ID.\nWorks on `enabled`, `disabled`, and `pending_approval` entries (rejecting AI-suggested memories).",
+    "summary": "Delete situational knowledge"
+  },
+  "GetSecurityAgentSituationalKnowledge": {
+    "description": "Get a single situational knowledge entry by its ID, including its current `version` and `provenance`.\nIf pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.",
+    "summary": "Get situational knowledge"
+  },
+  "UpdateSecurityAgentSituationalKnowledge": {
+    "description": "Update an existing situational knowledge entry by appending a new version.\nSetting `status` to `enabled` on a `pending_approval` entry approves the AI-suggested memory; approving\nrequires `expected_version`, and an approval without it returns `400 Bad Request`.\nProvide `expected_version` for optimistic concurrency control; a mismatch returns `409 Conflict`.\nOmitted fields are left unchanged. Pass `null` for `expires_at` or `applicable_datasource` to clear it.\nIf pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.",
+    "summary": "Update situational knowledge",
+    "request_description": "Fields to update on the situational knowledge entry.",
+    "request_schema_description": "Request payload for updating a situational knowledge entry."
+  },
+  "ListSecurityAgentSituationalKnowledgeVersions": {
+    "description": "List the append-only version history of a situational knowledge entry, ordered newest first.\n`meta.page.total_filtered_count` is the total number of versions across all pages.\nIf pending suggestions are not enabled for your organization, a `pending_approval` entry returns `404 Not Found`.",
+    "summary": "List situational knowledge versions"
   },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",
