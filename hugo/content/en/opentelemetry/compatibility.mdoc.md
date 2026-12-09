@@ -186,7 +186,7 @@ point the frontmatter at them, and update each row.
 - [App and API Protection][62] (AAP)
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Support varies by language and report type. Remote Configuration requires a Datadog Agent on port 8126." %}Partial{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Support varies by language and report type. Remote Configuration requires running the Datadog Agent alongside the Collector." %}Partial{% /tooltip %}{% /if %}
 ---
 - [Code Security][63]
 -

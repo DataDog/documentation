@@ -25,7 +25,6 @@ OTLP export is a tracer-level transport capability. See each language's [IAST co
 ## Datadog Agent for the DDOT SDK add-ons {#datadog-agent-add-ons}
 
 - **Software Composition Analysis (SCA)**: Dependency inventory travels over instrumentation telemetry rather than OTLP traces. Without a Datadog Agent, set `DD_API_KEY` on workloads to report dependencies directly.
-- **Partial support notes**: In the tables below, partial notes referencing port `8126` apply whenever a Datadog Agent is reachable on that port, regardless of where OTLP traces go.
 
 ## Agent's OTLP endpoint and Agent's Collector {#agents-collector}
 
@@ -33,12 +32,8 @@ Export security reports over OTLP through the Datadog Agent OTLP endpoint or the
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
-| IAST Vulnerability Reports | 1.62.0 | 3.41.0 (partial) | 5.98.0 | Not supported | Not supported |
+| IAST Vulnerability Reports | 1.62.0 | Not supported | 5.98.0 | Not supported | Not supported |
 | Stack Trace Reports | Not supported | Not supported | Not supported | Not supported | Not supported |
-
-**Partial support notes:**
-
-- **.NET** (IAST Vulnerability Reports): Only when no Datadog Agent on port 8126 advertises structured-report support. Before 3.45.0, requires .NET 6 or later.
 
 ## DDOT Collector and upstream OpenTelemetry Collector {#otel-collector}
 
@@ -53,7 +48,7 @@ Export security reports over OTLP through the DDOT Collector or an upstream Open
 
 **Partial support notes:**
 
-- **.NET** (IAST Vulnerability Reports): Only when no Datadog Agent on port 8126 advertises structured-report support. Before 3.45.0, requires .NET 6 or later.
+- **.NET** (IAST Vulnerability Reports): Only when running without the Datadog Agent for add-ons. Before 3.45.0, requires .NET 6 or later.
 
 ## Direct OTLP ingest {#direct-otlp-ingest}
 
@@ -66,7 +61,7 @@ Export security reports directly to Datadog OTLP intake, or through an OpenTelem
 
 **Partial support notes:**
 
-- **.NET** (IAST Vulnerability Reports): Only when no Datadog Agent on port 8126 advertises structured-report support. Before 3.45.0, requires .NET 6 or later.
+- **.NET** (IAST Vulnerability Reports): Only when running without the Datadog Agent for add-ons. Before 3.45.0, requires .NET 6 or later.
 
 ## Further reading
 
