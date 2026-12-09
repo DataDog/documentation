@@ -30,6 +30,8 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
 
 ## Setup
 
+To set up an Image Map widget, configure its image and data, and then place points on the image.
+
 ### Configuration
 
 1. Upload an image. Supported formats are PNG, JPEG (`.jpg` or `.jpeg`), and GIF.
@@ -65,7 +67,7 @@ After you define a query, the editor lists one row for each result group. Each r
 - {{< ui >}}All Available Data{{< /ui >}}: Every row that the query returns.
 - {{< ui >}}Placed{{< /ui >}}: Rows that are on the image.
 - {{< ui >}}Not Placed{{< /ui >}}: Rows that aren't on the image yet. These rows don't appear on the widget.
-- {{< ui >}}Unresolved{{< /ui >}}: Placed points that no query result matches. This tab appears when at least one point is unresolved. See [Unresolved points](#unresolved-points).
+- {{< ui >}}Unresolved{{< /ui >}}: Placed points that no query result matches. This tab appears when at least one point is unresolved. See [Handle unresolved points](#handle-unresolved-points).
 
 To place points on the image:
 
@@ -84,7 +86,7 @@ To remove a point, do one of the following:
 
 To remove every point in the {{< ui >}}Placed{{< /ui >}} or {{< ui >}}Unresolved{{< /ui >}} tab, click {{< ui >}}Remove all{{< /ui >}}.
 
-### Unresolved points
+### Handle unresolved points
 
 Each placed point is saved with the tags of its result group. A point becomes unresolved when no query result matches all of those tags. This can happen when:
 
@@ -100,28 +102,75 @@ How you handle an unresolved point depends on the cause:
 - **Temporary gap or accidental edit**: Leave the point in place, or undo the query change. The point recovers automatically. Removing an unresolved point permanently deletes its saved position.
 - **Permanent change, such as a renamed tag value**: The new tag value appears as a separate point in the {{< ui >}}Not Placed{{< /ui >}} tab, and you can't remap the existing point to it. Place the new point, then [remove](#remove-points) the unresolved one. If the change affects many points or widgets, update each point's `row_tags` in the [widget JSON](#widget-json) instead.
 
-### Options
+## Formatting options
 
-#### Visual formatting rules
+Use the following options to customize how points look on the widget.
+
+### Visual formatting rules
 
 Customize the color of points in your Image Map widget with conditional rules. For example, define thresholds that turn points green, yellow, or red to show status. Rules evaluate the column selected under {{< ui >}}Select the column used to color elements{{< /ui >}}.
 
-#### Point labels
+### Point labels
 
 Each placed point shows a label and the value that drives its color. The label uses only the first group by value. Hover over a point to see all of its group by values.
 
 ## Widget JSON
 
-You can edit the Image Map widget's JSON to change settings that aren't available in the editor, or to update many points at once. Each placed point is an entry in `requests[].elements[]` with the following fields:
+You can edit the Image Map widget's JSON to change settings that aren't available in the editor, or to update many points at once.
 
-| Field | Description |
-| ----- | ----------- |
-| `type` | The point's shape. The only supported value is `circle`. |
-| `cx`, `cy` | The position of the point's center, in pixels of the original image. |
-| `r` | The point's radius, in pixels of the original image. The radius scales with the displayed image. The editor doesn't have a setting for the radius. |
-| `row_tags` | The tags of the result group that the point represents, as a map of tag keys to lists of values. Edit this field to remap a point to a different group, such as after a tag value is renamed. |
+### Widget fields
 
-To show a different image when Datadog uses the dark theme, set `background_url_dark_theme` in addition to `background_url`.
+The following fields apply to the whole widget:
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:35%">Field</th>
+      <th style="width:65%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>background_url</code></td>
+      <td>The URL of the image that points are placed on.</td>
+    </tr>
+    <tr>
+      <td><code>background_url_dark_theme</code></td>
+      <td>(Optional) The URL of an image to show instead of <code>background_url</code> when Datadog uses the dark theme.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Point fields
+
+Each placed point is an entry in `requests[].elements[]` with the following fields:
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Field</th>
+      <th style="width:80%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>type</code></td>
+      <td>The point's shape. The only supported value is <code>circle</code>.</td>
+    </tr>
+    <tr>
+      <td><code>cx</code>, <code>cy</code></td>
+      <td>The position of the point's center, in pixels of the original image.</td>
+    </tr>
+    <tr>
+      <td><code>r</code></td>
+      <td>The point's radius, in pixels of the original image. The radius scales with the displayed image. The editor doesn't have a setting for the radius.</td>
+    </tr>
+    <tr>
+      <td><code>row_tags</code></td>
+      <td>The tags of the result group that the point represents, as a map of tag keys to lists of values. Edit this field to remap a point to a different group, such as after a tag value is renamed.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Further Reading
 
