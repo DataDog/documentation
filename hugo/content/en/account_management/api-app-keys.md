@@ -210,14 +210,15 @@ Follow these steps to help safeguard your account:
     - New resources
     - Roles or permission changes
     - Requests made with the affected key. See [Check when a key was last used](#check-when-a-key-was-last-used).
+    - Leaked key alerts in [Safety Center][26]
 
 If any unusual activity is identified, or you need additional help securing your account, contact [Datadog support][19].
 
 ## Automatic revocation of leaked application keys
 
-If Datadog detects a publicly exposed application key that hasn't been used in the past 30 days, Datadog revokes the key automatically. Datadog doesn't send an email notification when this happens.
+If Datadog detects a publicly exposed application key that hasn't been used in the past 30 days, Datadog revokes the key automatically. Datadog doesn't send a separate email notification when it revokes the key.
 
-Each automatic revocation is recorded in [Audit Trail][22] as an application key `deleted` event with a System actor and the reason `leaked_and_unused`.
+Each automatic revocation is recorded in [Audit Trail][22] as an application key `deleted` event with a System actor and the reason `leaked_and_unused`. To see this event, you need access to Audit Trail.
 
 If a key was revoked in error, contact [Datadog support][19].
 
@@ -250,3 +251,4 @@ Need help? Contact [Datadog support][19].
 [23]: /account_management/rbac/permissions/#compliance
 [24]: https://aws.amazon.com/about-aws/whats-new/2026/05/secrets-manager-managed-external-secrets-datadog-snowflake/
 [25]: /account_management/audit_trail/#api-key-auditing
+[26]: /account_management/safety_center/#security-alerts
