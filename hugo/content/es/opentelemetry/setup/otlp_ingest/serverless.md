@@ -22,7 +22,7 @@ Plataformas compatibles:
 - **Azure**: Container Apps, Web Apps (App Service), Azure Functions
 - **GCP**: Cloud Run, Cloud Run Functions, GKE Autopilot
 
-<div class="alert alert-info">Utilice la ingesta directa cuando ejecutar un Collector no sea práctico (por ejemplo, Lambda). Si puede ejecutar un Collector, consulte <a href="/opentelemetry/setup/collector_exporter/">OpenTelemetry Collector</a> para el enriquecimiento de metadatos, normalización y muestreo centralizado.</div>
+<div class="alert alert-info">Utilice la ingesta directa cuando ejecutar un Collector no sea práctico (por ejemplo, Lambda). Un Collector agrega enriquecimiento de metadatos, normalización y muestreo centralizado. En ECS Fargate, ejecute el <a href="/opentelemetry/setup/ddot_collector/install/ecs_fargate/">Collector del Agent</a> o adapte la <a href="/opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes">configuración del Collector ascendente</a>. En EKS Fargate, ejecute el <a href="/opentelemetry/setup/ddot_collector/install/eks_fargate/">Collector del Agent</a>. Para otras plataformas, consulte <a href="/opentelemetry/setup/">Enviar datos de OpenTelemetry a Datadog</a> para elegir una configuración.</div>
 
 ## Requisitos previos {#prerequisites}
 
@@ -32,8 +32,8 @@ La siguiente configuración se aplica a todas las plataformas.
 
 **Encabezados requeridos**:
 
-- `dd-api-key`: Su clave de Datadog API.
-- `dd-otlp-source`: Establezca `serverless`.
+- `dd-api-key`: Su clave de API de Datadog.
+- `dd-otlp-source`: Establezca su valor en `serverless`.
 - `compute_stats`: Establezca `true`. Requerido para [métricas de traza][2].
 
 **Nombre del servicio**: Establezca `OTEL_SERVICE_NAME` para identificar su servicio. Sin esto, las trazas aparecen como `unknown_service`.
@@ -106,7 +106,7 @@ export OTEL_RESOURCE_ATTRIBUTES="aws.ecs.task.arn=arn:aws:ecs:us-east-1:12345678
 |---|---|---|
 | `aws.ecs.task.arn` | Sí | ARN de la tarea de ECS |
 | `aws.ecs.launchtype` | Sí | Se establece en `fargate` (sin distinción entre mayúsculas y minúsculas) |
-| `cloud.provider` | No | El valor predeterminado es `aws` |
+| `cloud.provider` | No | Se establece de forma predeterminada en `aws` |
 | `cloud.platform` | No | Se establece de forma predeterminada en `aws_ecs` |
 | `cloud.region` | No | Región de AWS |
 | `cloud.availability_zone` | No | Zona de disponibilidad |
@@ -122,7 +122,7 @@ export OTEL_RESOURCE_ATTRIBUTES="aws.ecs.task.arn=arn:aws:ecs:us-east-1:12345678
 {{% /tab %}}
 {{% tab "Azure" %}}
 
-<div class="alert alert-warning">El procesador de detección de recursos de Azure del OpenTelemetry Collector solo admite máquinas virtuales. Los detectores de recursos de Azure a nivel de SDK admiten algunas plataformas (Web Apps, Functions), pero la cobertura varía según el SDK del lenguaje. Establezca <code>cloud.provider</code>, <code>cloud.platform</code>, y <code>cloud.resource_id</code> manualmente como la ruta confiable para todas las plataformas Serverless de Azure.</div>
+<div class="alert alert-info">Las configuraciones que utilizan el Collector de OpenTelemetry pueden usar el <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/resourcedetectionprocessor#azure">procesador de detección de recursos de Azure</a> para completar los atributos de recursos. Para la ingesta directa de OTLP sin un Collector, establezca manualmente los atributos enumerados en las siguientes secciones o utilice un detector de recursos de Azure a nivel del SDK donde esté disponible (la cobertura varía según el SDK del lenguaje).</div>
 
 ### Container Apps {#container-apps}
 
@@ -136,9 +136,11 @@ export OTEL_SERVICE_NAME="my-container-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.container_apps,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}"
 ```
 
+Si ejecuta un Collector de OpenTelemetry como sidecar, puede usar en su lugar el detector de Azure Container Apps del procesador `resourcedetection` (Collector Contrib v0.159.0 o posterior). El detector no puede leer el ID de suscripción o el grupo de recursos del entorno de Container Apps, así que establezca `cloud.account.id={subscriptionId}` y `azure.resource_group.name={resourceGroup}` como atributos de recurso. El detector establece automáticamente todo lo demás.
+
 ### Web Apps (servicio de aplicación) {#web-apps-app-service}
 
-Utilice el paquete SDK del detector de recursos de Azure (la cobertura varía según el SDK del lenguaje) o establezca `OTEL_RESOURCE_ATTRIBUTES` manualmente:
+Utilice el detector de recursos de Azure App Service para el SDK de [Java][101], [.NET][102], [Node.js][103] o [Python][104], o establezca `OTEL_RESOURCE_ATTRIBUTES` manualmente:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -148,9 +150,11 @@ export OTEL_SERVICE_NAME="my-web-app"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.app_service,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{appName}"
 ```
 
+Si ejecuta un Collector de OpenTelemetry como sidecar, puede usar el detector de Azure App Service (`azureappservice`) del procesador `resourcedetection` (Collector Contrib v0.160.0 o posterior) en lugar de establecer estos atributos de recurso manualmente.
+
 ### Azure Functions {#azure-functions}
 
-Utilice el paquete SDK del detector de recursos de Azure (la cobertura varía según el SDK del lenguaje) o establezca `OTEL_RESOURCE_ATTRIBUTES` manualmente:
+Utilice el detector de recursos de Azure Functions para el SDK de [Node.js][103], [Python][104] o [Java][101], o establezca `OTEL_RESOURCE_ATTRIBUTES` manualmente:
 
 ```shell
 export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
@@ -160,13 +164,18 @@ export OTEL_SERVICE_NAME="my-azure-function"
 export OTEL_RESOURCE_ATTRIBUTES="cloud.provider=azure,cloud.platform=azure.functions,cloud.resource_id=/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{functionAppName}"
 ```
 
-### Referencia de atributos de recurso {#resource-attributes-reference}
+### Referencia de atributos de recursos {#resource-attributes-reference}
 
 | Plataforma | `cloud.provider` | `cloud.platform` | `cloud.resource_id` |
 |---|---|---|---|
 | Container Apps | `azure` | `azure.container_apps` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.App/containerApps/{appName}` |
 | Web Apps | `azure` | `azure.app_service` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{appName}` |
 | Azure Functions | `azure` | `azure.functions` | `/subscriptions/{subscriptionId}/resourceGroups/{resourceGroup}/providers/Microsoft.Web/sites/{functionAppName}` |
+
+[101]: https://github.com/open-telemetry/opentelemetry-java-contrib/blob/main/azure-resources/README.md
+[102]: https://github.com/open-telemetry/opentelemetry-dotnet-contrib/blob/main/src/OpenTelemetry.Resources.Azure/README.md
+[103]: https://github.com/open-telemetry/opentelemetry-js-contrib/blob/main/packages/resource-detector-azure/README.md
+[104]: https://github.com/open-telemetry/opentelemetry-python-contrib/blob/main/resource/opentelemetry-resource-detector-azure/README.rst
 
 {{% /tab %}}
 {{% tab "GCP" %}}

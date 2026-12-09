@@ -50,7 +50,7 @@ A continuación se presenta una lista de opciones de arranque, sus variables de 
 `api_key`
 : **Variable de entorno de canalización**: `DD_API_KEY`
 : **Prioridad**: `DD_API_KEY`
-: **Descripción**: Cree una [clave de Datadog API][1] para esta variable de entorno. [Remote Configuration][6] debe estar habilitada para la clave de API. Consulte [Security considerations][11] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
+: **Descripción**: Cree una [clave de API de Datadog][1] para esta variable de entorno. [Remote Configuration][6] debe estar habilitada para la clave de API. Consulte [Security considerations][11] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
 
 `data_dir`
 : **Variable de entorno de canalización**: `DD_OP_DATA_DIR`
@@ -101,7 +101,15 @@ A continuación se presenta una lista de opciones de arranque, sus variables de 
 
 ## Otras opciones de configuración del Worker {#other-worker-configuration-options}
 
+### Asigne un nombre de servidor {#assign-a-hostname}
+
 Utilice la variable de entorno `VECTOR_HOSTNAME` para asignar un nombre de host único y ayudarle a identificar el Worker.
+
+### Establezca el límite de tiempo para el apagado ordenado {#set-the-graceful-shutdown-time-limit}
+
+Utilice la variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` para establecer cuánto tiempo intenta el Worker vaciar los eventos almacenados en búfer durante un apagado ordenado antes de detener sus componentes. El valor predeterminado es 60 segundos. Consulte [Apagado ordenado y vaciado][14] para obtener más información.
+
+**Nota**: La variable de entorno `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` está disponible para las versiones 2.19.0 y posteriores del Worker.
 
 ## Habilite el punto de conexión de verificación de estado y los sondeos de actividad y preparación {#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes}
 
@@ -134,3 +142,4 @@ api:
 [11]: /es/remote_configuration/#security-considerations
 [12]: /es/observability_pipelines/configuration/secrets_management/
 [13]: /es/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
+[14]: /es/observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining

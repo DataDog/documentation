@@ -13,8 +13,11 @@
  *
  * Two callers: the cdocs pipeline rewrites every authored link it walks
  * (`filterMarkdocAst`), and twins that build link nodes themselves must apply it
- * per href (`CardGrid`), since those links were never authored as markdown.
+ * per href (through `resolvePlaintextDocHref`), since those links were never
+ * authored as markdown.
  */
+import { siteBase } from "@lib/site/siteUrl";
+
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 /**
@@ -50,4 +53,31 @@ export function rewriteInternalDocLink(href: string): string {
   if (lastSegment.includes(".")) return href;
 
   return `${cleanPath}.md${suffix}`;
+}
+
+/**
+ * The href, pointed at the linked page's plaintext twin and made absolute when
+ * a `site` is supplied. For twins that build link nodes themselves (such as
+ * `CardGrid` and `FurtherReading`), so the cdocs AST walker never sees them.
+ *
+ * Plaintext is consumed away from the page it came from, where a root-relative
+ * href has no origin to resolve against. Resolving against `siteBase` rather
+ * than `site.origin` keeps the branch segment that preview builds carry.
+ *
+ * Not `absoluteUrl`: that helper rejects a path already carrying the deploy
+ * prefix, which is the right guard for canonical page URLs it builds itself but
+ * wrong for authored hrefs, which may legitimately point anywhere.
+ *
+ * The leading slash is stripped before resolving: `new URL("/a/", base)` is
+ * root-relative and would drop the branch segment from the base's path.
+ */
+export function resolvePlaintextDocHref(
+  href: string,
+  site?: string | URL,
+): string {
+  const twin = rewriteInternalDocLink(href);
+  if (!site || isExternalHref(twin)) {
+    return twin;
+  }
+  return new URL(twin.replace(/^\//, ""), siteBase(site)).href;
 }

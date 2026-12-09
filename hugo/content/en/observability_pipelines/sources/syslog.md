@@ -59,7 +59,15 @@ If your logs use a format that the Syslog source doesn't support, or parsing fai
 1. Use the [Socket source][13] instead of the Syslog source to receive the logs.
 1. Add a [Custom Processor][14] to the pipeline to parse the logs with VRL. For example:
     - Use `parse_regex` to write your own parsing rules.
-    - Use `parse_syslog` and handle parsing errors yourself.
+    - Use `parse_syslog` and handle parsing errors yourself. For example, the following script keeps logs that fail to parse and adds the error to a `parse_error` field:
+        ```
+        parsed, err = parse_syslog(string!(.message))
+        if err == null {
+          . = merge(., parsed)
+        } else {
+          .parse_error = err
+        }
+        ```
 
 ## Secret defaults
 
@@ -94,6 +102,22 @@ Syslog is a widely used logging protocol for sending network logs to a central s
 ### Fortinet
 - [Configure log forwarding][2]
 - [Configuring syslog settings][3]
+
+#### Parse FortiAnalyzer logs with nonstandard timestamps
+
+Some versions of FortiAnalyzer 7.6 that forward logs in RFC 5424 format send a header timestamp with a colon before the milliseconds, such as `2026-11-18T11:36:36:000Z`. This timestamp format occurs when `fwd-syslog-transparent` is set to `disable`. The Syslog source can't parse this timestamp, so it drops these logs.
+
+To parse these logs, use the [Socket source][13] instead of the Syslog source, and add a [Custom Processor][14] that corrects the timestamp before parsing the log:
+
+```
+fixed = replace(string!(.message), r'^(?P<h><\d+>1 \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}):(?P<ms>\d{3})', "$h.$ms")
+parsed, err = parse_syslog(fixed)
+if err == null {
+  . = merge(., parsed)
+} else {
+  .parse_error = err
+}
+```
 
 ### Palo Alto Networks
 - [Configure log forwarding][4]

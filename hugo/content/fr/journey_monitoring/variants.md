@@ -40,7 +40,7 @@ Datadog analyse les séquences courantes d'événements d'action et de vue inter
 
 ## Analysez les variantes {#analyze-variants}
 
-Sélectionnez une variante dans le [rapport de détails du parcours][2] pour filtrer les métriques et les données de télémétrie du parcours afin de n'afficher que celles correspondant à ce chemin. Utilisez les données filtrées pour comparer le volume, le taux de conversion, le temps moyen de conversion, les [erreurs frontend][5], les [opérations RUM][6] et la [couverture des tests Synthetic][7] entre les chemins.
+Sélectionnez une variante dans le [rapport de détails du parcours][2] pour filtrer les métriques et les données de télémétrie du parcours afin de n'afficher que celles correspondant à ce chemin. Utilisez les données filtrées pour comparer le volume, le taux de conversion, le temps moyen de conversion, les [erreurs frontend][5], les [Critical Operations][6] et la [couverture des tests Synthetic][7] entre les chemins.
 
 ## Supprimez une variante {#delete-a-variant}
 
