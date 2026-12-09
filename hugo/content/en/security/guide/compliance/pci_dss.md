@@ -19,8 +19,6 @@ The [Payment Card Industry Data Security Standard (PCI DSS)][24] was created to 
 
 Use this guide to find which Datadog security products produce evidence for each PCI DSS requirement, so you can show your assessor how your Datadog deployment supports your compliance.
 
-<div class="alert alert-warning">The Datadog platform is a Connected PCI environment. It does not serve as a cardholder data environment (CDE). You must prevent cardholder data from entering Datadog. For more information, see <a href="/data_security/pci_compliance/">PCI DSS Compliance</a>.</div>
-
 <div class="alert alert-info">This guide describes how Datadog products support your PCI DSS program. It does not replace an assessment by a Qualified Security Assessor (QSA). Your organization is responsible for its own compliance.</div>
 
 ## How Datadog helps
