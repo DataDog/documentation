@@ -17,7 +17,7 @@ algolia:
 
 ## Overview
 
-Tag Indexing Rules are centralized configurations that define how Datadog handles metric tags at ingestion. They allow you to proactively control which tags are retained or excluded, helping reduce high cardinality by unindexing unnecessary tags and ensuring consistent tagging across your organization.
+Tag Indexing Rules are centralized configurations that define how Datadog handles metric tags at ingestion. They allow you to proactively control which tags are retained or excluded. This helps reduce high cardinality by unindexing unnecessary tags, and keeps tagging consistent across your organization.
 
 Tag Indexing Rules operate on groups of metrics identified by name or prefix. They apply to both existing and newly ingested metrics that match the defined patterns, reducing the need for reactive cleanup or code changes while enabling more predictable cost management.
 
@@ -58,8 +58,8 @@ Define how the rule handles tags for metrics in scope.
 #### Merge or override existing configurations
 
 Choose how this rule interacts with configurations established by earlier matching rules:
-- {{< ui >}}Merge{{< /ui >}} (default)—combines this rule with existing tag configurations. To use Merge behavior, disable {{< ui >}}Override all other rules that apply to these prefixes{{< /ui >}}. Rules using Merge behavior don't display an {{< ui >}}Override{{< /ui >}} label in the rule list.
-- {{< ui >}}Override{{< /ui >}}—replaces the effects of earlier matching rules for the selected metrics. To enable it, select {{< ui >}}Override all other rules that apply to these prefixes{{< /ui >}}. Matching rules below this rule still apply and can change which tags are ultimately indexed.
+- {{< ui >}}Merge{{< /ui >}} (default): Combines this rule with existing tag configurations. To use Merge behavior, disable {{< ui >}}Override all other rules that apply to these prefixes{{< /ui >}}. Rules using Merge behavior don't display an {{< ui >}}Override{{< /ui >}} label in the rule list.
+- {{< ui >}}Override{{< /ui >}}: Replaces the effects of earlier matching rules for the selected metrics. To enable it, select {{< ui >}}Override all other rules that apply to these prefixes{{< /ui >}}. Matching rules below this rule still apply and can change which tags are ultimately indexed.
 
 {{< ui >}}Include tags{{< /ui >}} and {{< ui >}}Exclude tags{{< /ui >}} are independent of Merge and Override. Include and Exclude determine which tags a rule selects. Merge and Override determine how the rule interacts with earlier matching rules.
 
@@ -74,8 +74,8 @@ Applies this rule only to metrics submitted after the rule is created. Existing 
 #### Select tags to include or exclude
 
 Choose whether to use an allowlist or a blocklist for tag filtering.
-- {{< ui >}}Include tags{{< /ui >}}—use an allowlist of tags that remain queryable.
-- {{< ui >}}Exclude tags{{< /ui >}}—use a blocklist to define non-queryable tags, or use tag usage to automatically unindex tags that have not been queried in the last 30, 60, or 90 days and are not used in any dashboards or other assets.
+- {{< ui >}}Include tags{{< /ui >}}: Use an allowlist of tags that remain queryable.
+- {{< ui >}}Exclude tags{{< /ui >}}: Use a blocklist to define non-queryable tags, or use tag usage to automatically unindex tags that have not been queried in the last 30, 60, or 90 days and are not used in any dashboards or other assets.
 
 Add the tag keys you want to include or exclude.
 
@@ -158,7 +158,7 @@ These examples use two rules: one includes `host` and `env` for all metrics usin
 
 #### Order 2: General rule first
 
-{{< img src="metrics/guide/tag_indexing_rules/rule_order_2_2026-11-24.png" alt="Diagram showing the general rule evaluated first: Rule 1 includes host and env for all metrics, then Rule 2 overrides the configuration for infra.* metrics to exclude host." style="width:100%;">}}
+{{< img src="metrics/guide/tag_indexing_rules/rule_order_2_2026-12-09.png" alt="Diagram showing the general rule evaluated first: Rule 1 includes host and env for all metrics, then Rule 2 overrides the configuration for infra.* metrics to exclude host." style="width:100%;">}}
 
 **Key insight**: Rule 2's Override replaces the earlier allowlist for `infra.metric`, leaving `env` and `service` indexed.
 
@@ -254,15 +254,11 @@ For example, suppose the Golden Rule unindexes tags that have not been queried i
 1. Create a Tag Indexing Rule and apply it to all custom metrics using `*`.
 2. Select {{< ui >}}Include tags{{< /ui >}} and enter the tags to keep: `team`, `cost_center`, and `business_unit`.
 3. Leave {{< ui >}}Override all other rules that apply to these prefixes{{< /ui >}} disabled to use Merge behavior.
-4. Place the rule last in the rule list.
+4. Place the rule last in the rule list, and check its position whenever you add or reorder rules.
 
 This rule keeps the listed tags indexed while preserving the tag configurations set by earlier rules.
 
-**Note**: This approach requires an earlier rule, such as the Golden Rule scoped to `*`, to match every metric. If the protection rule is the first rule that matches a metric, it keeps only the listed tags, even with Override disabled.
-
-<div class="alert alert-warning">Leave Override disabled on the tag-protection rule. With Override enabled, listing <code>team</code>, <code>cost_center</code>, and <code>business_unit</code> means "keep only these three tags" for matching metrics. This replaces the results of earlier matching rules, including the Golden Rule, and can make other tags non-queryable.</div>
-
-Keep this rule last, and check its position whenever you add or reorder rules.
+<div class="alert alert-warning"><p>Leave Override disabled on the tag-protection rule. With Override enabled, listing <code>team</code>, <code>cost_center</code>, and <code>business_unit</code> means "keep only these three tags" for matching metrics. This replaces the results of earlier matching rules, including the Golden Rule, and can make other tags non-queryable.</p><p>This approach also requires an earlier rule, such as the Golden Rule scoped to <code>*</code>, to match every metric. If the protection rule is the first rule that matches a metric, it keeps only the listed tags, even with Override disabled.</p></div>
 
 ### Choose between Tag Indexing Rules and Metrics without Limits™
 
