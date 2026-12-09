@@ -214,7 +214,7 @@ Non-root mode requires private location worker image version `1.76.2` or later. 
 | `pl-traceroute-server` (optional) | `65534:65534` | `NET_RAW` | `synthetics-pl` | Runs network path and traceroute checks |
 | `pl-worker` | `501` (group `502`) | None | `synthetics-pl` | Polls Datadog and runs API tests |
 
-Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`).
+Make sure your configuration file on the host is readable by UID `501` (for example, `chmod 0444 <MY_WORKER_CONFIG_FILE_NAME>.json`). Run Steps 1-5 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN_TOKEN`, and `$DATADOG_TRACEROUTE_AUTH_TOKEN` stay set.
 
 1. Set the worker image and create a bridge network and shared volumes:
 
@@ -302,14 +302,18 @@ Make sure your configuration file on the host is readable by UID `501` (for exam
       /home/dog/scripts/multi-pod/start-worker.sh --config=/etc/datadog/synthetics-check-runner.json
     ```
 
-When stopping the stack, stop `pl-worker` first with a grace period so in-flight tests finish before the daemon containers stop:
+When stopping the stack, stop `pl-worker` first with a grace period so in-flight tests finish before the daemon containers stop. Omit `pl-traceroute-server` if you did not start that optional container:
 
 ```shell
 docker stop -t 600 pl-worker
 docker stop pl-deno-executor pl-browser-pool pl-traceroute-server
 ```
 
-Remove and recreate `pl-chrome-policies` and `pl-edge-policies` when upgrading to a newer worker image so they pick up updated browser policies from the new image.
+To upgrade to a newer worker image:
+
+1. Stop and remove the running containers.
+2. Remove and recreate `pl-chrome-policies` and `pl-edge-policies` so they pick up updated browser policies from the new image.
+3. Set `WORKER_IMAGE` to the new image, regenerate the tokens from Step 3 if running in a new shell session, and rerun Steps 4-5.
 
 ##### Limits compared to standard mode
 
