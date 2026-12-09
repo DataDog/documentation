@@ -18,17 +18,15 @@ further_reading:
 
 ## Overview
 
-Datadog Distribution of OpenTelemetry (DDOT) SDKs export [Runtime Code Analysis (IAST)][3] vulnerability findings and stack traces for [Code Security][4] over OpenTelemetry Protocol (OTLP) traces when you enable OTLP trace export (`OTEL_TRACES_EXPORTER=otlp`). See [DDOT SDKs][1] for setup instructions.
+Datadog Distribution of OpenTelemetry (DDOT) SDKs export [Runtime Code Analysis (IAST)][3] findings and stack traces for [Code Security][4] over OpenTelemetry Protocol (OTLP) traces (`OTEL_TRACES_EXPORTER=otlp`). See [DDOT SDKs][1] for setup instructions and each language's [IAST compatibility page][2] for framework support. Go, Ruby, and PHP do not support IAST over OTLP.
 
-OTLP export is a tracer-level transport capability. See each language's [IAST compatibility page][2] for supported frameworks, vulnerability sinks, and runtimes. Go, Ruby, and PHP do not support IAST over OTLP.
+## Datadog Agent for add-ons {#datadog-agent-add-ons}
 
-## Datadog Agent for the DDOT SDK add-ons {#datadog-agent-add-ons}
-
-- **Software Composition Analysis (SCA)**: Dependency inventory travels over instrumentation telemetry rather than OTLP traces. Without a Datadog Agent, set `DD_API_KEY` on workloads to report dependencies directly.
+- **Software Composition Analysis (SCA)**: Dependency inventory uses instrumentation telemetry, not OTLP traces. Without a Datadog Agent, set `DD_API_KEY` on workloads.
 
 ## Agent's OTLP endpoint and Agent's Collector {#agents-collector}
 
-Export security reports over OTLP through the Datadog Agent OTLP endpoint or the Agent's Collector.
+OTLP traces sent to the Datadog Agent OTLP endpoint or the Agent's Collector.
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
@@ -39,7 +37,7 @@ Export security reports over OTLP through the Datadog Agent OTLP endpoint or the
 
 <span id="ddot-collector"></span><span id="upstream-otel-collector"></span>
 
-Export security reports over OTLP through the DDOT Collector or an upstream OpenTelemetry Collector using the Datadog Exporter and Connector.
+OTLP traces sent to the DDOT Collector or an upstream OpenTelemetry Collector using the Datadog Exporter.
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
@@ -48,11 +46,11 @@ Export security reports over OTLP through the DDOT Collector or an upstream Open
 
 **Partial support notes:**
 
-- **.NET** (IAST Vulnerability Reports): Only when running without the Datadog Agent for add-ons. Before 3.45.0, requires .NET 6 or later.
+- **.NET** (IAST Vulnerability Reports): Without the Datadog Agent for add-ons (.NET 6+ before 3.45.0).
 
 ## Direct OTLP ingest {#direct-otlp-ingest}
 
-Export security reports directly to Datadog OTLP intake, or through an OpenTelemetry Collector using the OTLP HTTP exporter.
+OTLP traces sent directly to Datadog OTLP intake, or through a Collector using the OTLP HTTP exporter.
 
 | Security report | Java | .NET | Node.js | Python | Go |
 | --- | --- | --- | --- | --- | --- |
@@ -61,7 +59,7 @@ Export security reports directly to Datadog OTLP intake, or through an OpenTelem
 
 **Partial support notes:**
 
-- **.NET** (IAST Vulnerability Reports): Only when running without the Datadog Agent for add-ons. Before 3.45.0, requires .NET 6 or later.
+- **.NET** (IAST Vulnerability Reports): Without the Datadog Agent for add-ons (.NET 6+ before 3.45.0).
 
 ## Further reading
 
