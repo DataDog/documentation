@@ -47346,6 +47346,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleCreateRequest"
         scope:
@@ -47626,47 +47628,33 @@ components:
         - $ref: "#/components/schemas/DowntimeMonitorIncludedItem"
     DowntimeRunAs:
       description: |-
-        The principals (users, roles, or teams) allowed to act on behalf of the downtime.
+        The user the downtime runs as. The downtime only silences monitors this user can mute. On update, omitting
+        `run_as` resets it to the user making the update.
 
         **Note**: This feature is currently in Preview and may not be available for all organizations.
       items:
         $ref: "#/components/schemas/DowntimeRunAsItem"
-      readOnly: true
+      maxItems: 1
+      minItems: 1
       type: array
     DowntimeRunAsItem:
-      description: A set of principals allowed to act on behalf of the downtime.
+      description: A set of principals the downtime runs as.
       properties:
         principals:
-          description: List of principals allowed to act on behalf of the downtime.
+          description: The principal the downtime runs as. Only one user is supported.
+          example:
+            - "user:00000000-0000-1234-0000-000000000000"
           items:
-            $ref: "#/components/schemas/DowntimeRunAsPrincipal"
+            description: The principal identifier, formatted as `user:uuid`.
+            example: "user:00000000-0000-1234-0000-000000000000"
+            pattern: "^user:"
+            type: string
+          maxItems: 1
+          minItems: 1
           type: array
-      type: object
-    DowntimeRunAsPrincipal:
-      description: A principal (user, role, or team) allowed to act on behalf of the downtime.
-      properties:
-        id:
-          description: The ID of the principal.
-          example: "00000000-0000-1234-0000-000000000000"
-          type: string
-        type:
-          $ref: "#/components/schemas/DowntimeRunAsPrincipalType"
       required:
-        - id
-        - type
+        - principals
       type: object
-    DowntimeRunAsPrincipalType:
-      description: The type of principal allowed to act on behalf of the downtime.
-      enum:
-        - user
-        - role
-        - team
-      example: "user"
-      type: string
-      x-enum-varnames:
-        - USER
-        - ROLE
-        - TEAM
     DowntimeScheduleCreateRequest:
       description: Schedule for the downtime.
       oneOf:
@@ -47883,6 +47871,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleUpdateRequest"
         scope:
@@ -169804,6 +169794,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -195700,6 +195691,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -195801,8 +195795,7 @@ paths:
             example: "created_by,monitor"
             type: string
         - description: |-
-            If `true`, include the `run_as` attribute in the response, which lists the principals allowed to
-            act on behalf of the downtime.
+            If `true`, include the `run_as` attribute in the response, which lists the user the downtime runs as.
 
             **Note**: This feature is currently in Preview and may not be available for all organizations.
           in: query
@@ -195834,6 +195827,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -195936,6 +195932,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -273126,14 +273125,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273195,7 +273197,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273203,7 +273205,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273245,14 +273247,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273294,14 +273299,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273341,7 +273349,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273349,7 +273357,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273374,14 +273382,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273423,14 +273431,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273489,7 +273500,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273497,7 +273508,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273524,14 +273535,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273597,7 +273608,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273605,7 +273616,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273652,14 +273663,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
