@@ -143,7 +143,7 @@ Fix any warnings before committing. Common issues:
 - Keep messages concise and descriptive
 
 ### Jira Workflow
-- If the PR is associated to an existing Jira ticket, transition the ticket to **Reviewable** status after you create the PR. Resolve the transition ID from the issue's available transitions; IDs vary by workflow.
+- If the PR is associated with an existing Jira ticket, transition the ticket to **Reviewable** status after you create the PR. Resolve the transition ID from the issue's available transitions; IDs vary by workflow.
 
 ### Content Guidelines
 Follow the CONTRIBUTING.md style guide:
