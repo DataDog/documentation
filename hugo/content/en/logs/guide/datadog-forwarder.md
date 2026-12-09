@@ -295,7 +295,7 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
 9. Review the change set, then click **Create change set**.
 10. Wait for the change set to finish creating, then click **Execute change set**.
 
-### AWS CLI
+#### AWS CLI
 1. Find your Datadog Forwarder stack name (defaults to `datadog-forwarder` during installation):
    ```bash
    aws resourcegroupstaggingapi get-resources \
