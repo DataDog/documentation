@@ -60,3 +60,15 @@ entries:
       - UpdateIssueAssignee
       - UpdateIssueState
     title: Document the lifecycle include of the error tracking issue API
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - DeleteIssueAssignee
+      - GetIssue
+      - GetIssueImpact
+      - SearchIssues
+      - SnoozeIssue
+      - UpdateIssueAssignee
+      - UpdateIssueState
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

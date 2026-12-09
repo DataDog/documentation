@@ -113,3 +113,23 @@ entries:
       - AggregateRUMTimeseries
       - QueryRUMTimeseries
     title: Publish stable RUM session timeseries API with Code Exec and Pup
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AggregateRUMEvents
+      - AggregateRUMTimeseries
+      - CreateRUMApplication
+      - DeleteRUMApplication
+      - DeleteSourcemaps
+      - GetRUMApplication
+      - GetRUMApplications
+      - GetServiceRepositoryInfo
+      - GetSourcemaps
+      - ListRUMEvents
+      - ListSourcemaps
+      - QueryRUMTimeseries
+      - RestoreSourcemaps
+      - SearchRUMEvents
+      - UpdateRUMApplication
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
