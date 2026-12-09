@@ -27,6 +27,17 @@ If you haven't already, install the [Datadog-Azure integration][10] to collect m
 ### Instrumentation
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+```
+Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md setup Datadog Serverless Monitoring for my Azure App Service web apps.
+```
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar and the Datadog SDK to your app. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 Use the latest [Datadog CLI][201] from a shell authenticated with Azure (such as [Azure Cloud Shell][203] or locally after running `az login` with the [Azure CLI][202]).
