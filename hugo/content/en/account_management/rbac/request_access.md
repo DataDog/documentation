@@ -70,6 +70,8 @@ Manual approval escalates a request to a list of approvers, who can approve or d
 2. Create a manual approval configuration.
 3. Select the users who can approve requests. Only users with the `user_access_manage` permission are eligible.
 
+When Datadog first creates your organization's manual approval configuration, it adds up to 15 default approvers. Default approvers are active users, excluding service accounts, who hold all three of the `user_access_manage`, `billing_edit`, and `org_management` permissions, starting with the oldest accounts. You can edit the approver list to add up to 100 approvers.
+
 If you don't designate approvers, every user with `user_access_manage` can still approve or deny requests, but none of them receive email notifications.
 
 Approvers review pending requests from the {{< ui >}}Pending Requests{{< /ui >}} tab on the Access Controls page, where each request shows the requester, the role, and the requester's justification. Datadog emails the requester after an approver takes action.
@@ -115,6 +117,7 @@ When a user requests access because of a missing permission, Datadog selects the
 ## Limitations
 
 - Your organization supports one manual approval configuration and up to 10 auto-approval configurations.
+- A manual approval configuration supports up to 100 approvers. Datadog adds up to 15 default approvers automatically. See [Manual approval](#manual-approval).
 - If no role in your organization contains the required permission, the user has no option to request access for it.
 - Requests grant a full role, not a single permission. If you need finer-grained control, create a role scoped to only the required permissions and set it as the auto-approved or manually approved option.
 
