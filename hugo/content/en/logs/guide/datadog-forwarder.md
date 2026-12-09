@@ -283,7 +283,7 @@ Before you upgrade, open the Forwarder Lambda function in the AWS console and no
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
 
-### AWS Console
+#### AWS Console
 1. Open [CloudFormation Stacks][10] in the console.
 2. Find your Datadog Forwarder stack name (defaults to `datadog-forwarder` during installation), and select it.
 3. Under **Stack actions**, click **Create change set for current stack**.
