@@ -167673,6 +167673,10 @@ components:
           items:
             type: string
           type: array
+        org_uuid:
+          description: The UUID of the organization that owns the API key. Matches `data.id`.
+          example: "550e8400-e29b-41d4-a716-446655440000"
+          type: string
         valid:
           description: Whether the API key is valid.
           example: true
@@ -297105,6 +297109,7 @@ paths:
                         api_key_id: "a1b2c3d4-e5f6-47a8-b9c0-d1e2f3a4b5c6"
                         api_key_scopes:
                           - "remote_config_read"
+                        org_uuid: "550e8400-e29b-41d4-a716-446655440000"
                         valid: true
                       id: "550e8400-e29b-41d4-a716-446655440000"
                       type: "validate_v2"
