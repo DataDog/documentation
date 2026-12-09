@@ -97869,6 +97869,7 @@ components:
       description: |-
         Use bundle config to enable alert bundling to reduce monitor signal noises. **Note**: This feature is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+      minProperties: 1
       properties:
         duration:
           description: Duration of the bundling period.
@@ -97876,7 +97877,12 @@ components:
           format: int32
           maximum: 2147483647
           type: integer
-      required: [duration]
+        enabled:
+          description: |-
+            Whether alert bundling is enabled for this rule. **Note**: This field is in preview and is subject to change.
+            If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+          example: true
+          type: boolean
       type: object
     MonitorNotificationRuleCondition:
       description: |-
