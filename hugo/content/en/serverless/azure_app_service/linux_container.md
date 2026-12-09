@@ -61,7 +61,7 @@ The Datadog sidecar uses file tailing to collect logs. Datadog recommends writin
 
 You can also create a subdirectory, such as `/home/LogFiles/myapp`, if you want more control over what is sent to Datadog. However, if you do not tail all log files in `/home/LogFiles`, then Azure App Service application logs related to startups and errors are not collected.
 
-To set up logging in your application, see [Node.js Log Collection][203]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][204].
+To set up logging in your application, see [Python Log Collection][203]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][204].
 
 [201]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/python
 [202]: /metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=python#code-examples
@@ -80,11 +80,11 @@ The Datadog sidecar uses file tailing to collect logs. Datadog recommends writin
 
 You can also create a subdirectory, such as `/home/LogFiles/myapp`, if you want more control over what is sent to Datadog. However, if you do not tail all log files in `/home/LogFiles`, then Azure App Service application logs related to startups and errors are not collected.
 
-To set up logging in your application, see [Node.js Log Collection][303]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][304].
+To set up logging in your application, see [Java Log Collection][303]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][304].
 
 [301]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/java/#getting-started
 [302]: /metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=java#code-examples
-[303]: /logs/log_collection/java/?tab=winston30
+[303]: /logs/log_collection/java/
 [304]: /tracing/other_telemetry/connect_logs_and_traces/java
 {{% /tab %}}
 {{% tab ".NET" %}}
@@ -167,7 +167,7 @@ The Datadog sidecar uses file tailing to collect logs. Datadog recommends writin
 
 You can also create a subdirectory, such as `/home/LogFiles/myapp`, if you want more control over what is sent to Datadog. However, if you do not tail all log files in `/home/LogFiles`, then Azure App Service application logs related to startups and errors are not collected.
 
-To set up logging in your application, see [Node.js Log Collection][503]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][504].
+To set up logging in your application, see [GoLang Log Collection][503]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][504].
 
 [501]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/go
 [502]: /metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=go#code-examples
@@ -186,7 +186,7 @@ The Datadog sidecar uses file tailing to collect logs. Datadog recommends writin
 
 You can also create a subdirectory, such as `/home/LogFiles/myapp`, if you want more control over what is sent to Datadog. However, if you do not tail all log files in `/home/LogFiles`, then Azure App Service application logs related to startups and errors are not collected.
 
-To set up logging in your application, see [Node.js Log Collection][603]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][604].
+To set up logging in your application, see [PHP Log Collection][603]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][604].
 
 [601]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/php/#getting-started
 [602]: /metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=php#code-examples
@@ -819,11 +819,7 @@ The `slotConfigNames` resource does a full replace of the sticky-settings list. 
 
 {{% /collapse-content %}}
 
-## Troubleshooting
-
-If Automatic Scaling is enabled on the App Service Plan and you see unrelated traces merged together, Azure platform health probes (`User-Agent: HttpScaleManager`) might carry stale W3C trace context. If all callers to the app are Datadog-instrumented, set `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` on the affected app to restrict trace context extraction to Datadog's format. For apps with callers that aren't Datadog-instrumented, this setting causes Datadog to ignore their W3C trace context, breaking those requests into disconnected traces instead of merging them into the parent trace.
-
-## Profiling
+### Profiling
 
 <div class="alert alert-info">
 Datadog's Continuous Profiler is available in preview for Python and Node.js on Linux Azure App Service.
@@ -888,7 +884,7 @@ ddtrace.patch(logging=True)
 FORMAT = ('%(asctime)s %(levelname)s [%(name)s] [%(filename)s:%(lineno)d] '
          '[dd.service=%(dd.service)s dd.env=%(dd.env)s dd.version=%(dd.version)s dd.trace_id=%(dd.trace_id)s dd.span_id=%(dd.span_id)s] '
          '- %(message)s')
-logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv(COMPUTERNAME)}.log', format=FORMAT)
+logging.basicConfig(filename=f'/home/LogFiles/app-{os.getenv("COMPUTERNAME")}.log', format=FORMAT)
 log = logging.getLogger(__name__)
 log.level = logging.INFO
 
@@ -1059,6 +1055,10 @@ $statsd->increment('page.views', 1, array('environment'=>'dev'));
 ```
 {{% /tab %}}
 {{< /tabs >}}
+
+## Troubleshooting
+
+If Automatic Scaling is enabled on the App Service Plan and you see unrelated traces merged together, Azure platform health probes (`User-Agent: HttpScaleManager`) might carry stale W3C trace context. If all callers to the app are Datadog-instrumented, set `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` on the affected app to restrict trace context extraction to Datadog's format. For apps with callers that aren't Datadog-instrumented, this setting causes Datadog to ignore their W3C trace context, breaking those requests into disconnected traces instead of merging them into the parent trace.
 
 [1]: https://learn.microsoft.com/en-us/azure/app-service/tutorial-custom-container-sidecar
 [2]: /serverless/guide/azure_app_service_linux_containers_serverless_init
