@@ -142,12 +142,13 @@ If you are using the {{< ui >}}Budget{{< /ui >}} monitor type, you can trigger a
 
 When you select {{< ui >}}is forecasted to reach{{< /ui >}}, the monitor uses the same [forecasting model][8] as budget cards and the budget status page.
 
-Set a warning threshold to get notified before your costs go over budget. For example, with a warning threshold of 80% and an alert threshold of 100%, the monitor warns you when costs exceed 80% of the budget, and alerts you when they exceed the full budget. If you leave the warning threshold empty, the monitor only alerts.
+Set a warning threshold to get notified before your costs go over budget. For example, with a warning threshold of 80% and an alert threshold of 100%, the monitor warns you when costs exceed 80% of the budget, and alerts you when they exceed the full budget. If you leave the warning threshold empty, the monitor only alerts. You can also set both thresholds when you [create or edit a budget][7].
 
 When a budget monitor is in a warning state, the budget status page shows a yellow {{< ui >}}Warning{{< /ui >}} badge that lists the monitors in warning. An alerting monitor takes precedence over a warning.
 
 **Note**: An existing budget monitor with an alert threshold below 100% must have its alert threshold raised to 100% or more before you can save changes to it.
 
+[7]: /cloud_cost_management/planning/budgets/#create-an-alert-for-your-budget
 [8]: /cloud_cost_management/planning/forecasting/
 {{% /tab %}}
 {{< /tabs >}}
