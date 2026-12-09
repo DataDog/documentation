@@ -16,7 +16,7 @@ further_reading:
 
 The BigQuery integration connects Datadog to your Google Cloud project to sync metadata, query history, and table-level metrics. Use it to monitor data freshness, detect anomalies, and trace lineage across your data stack.
 
-Datadog monitors tables and views that Dataform creates like any other BigQuery table, with no separate Dataform setup.
+Datadog monitors the tables and views that Dataform creates the same way as any other BigQuery table. Dataform doesn't need a separate setup.
 
 ## Prerequisites
 
@@ -107,11 +107,11 @@ Once the service account has been created and the necessary roles and APIs have 
 
 ### (Optional) Set a query origin project
 
-After you turn on {{< ui >}}Enable Data Observability{{< /ui >}}, you can select a project under {{< ui >}}Query Origin Project{{< /ui >}}. The list shows the projects available to the service account. Datadog runs the queries that read your table and view definitions from `INFORMATION_SCHEMA.TABLES` in the selected project. The service account needs the [Job User][3] role in that project. Leave the field empty to run these queries in the service account's default project.
+After you turn on {{< ui >}}Enable Data Observability{{< /ui >}}, select a project under {{< ui >}}Query Origin Project{{< /ui >}}. The list shows the projects available to the service account. Datadog runs its `INFORMATION_SCHEMA.TABLES` queries, which read your table and view definitions, in the selected project. The service account needs the [Job User][3] role in that project. To run these queries in the service account's default project, leave the field empty.
 
 You can change the project later in the BigQuery configuration in [Data Observability Settings][8].
 
-## Custom SQL query cost
+## Custom SQL monitor cost in BigQuery
 
 Custom SQL monitors run their queries in BigQuery through your service account, and BigQuery bills these queries like any other query. With on-demand pricing, BigQuery bills by the bytes each query processes. With capacity-based pricing, the queries use slot time from your reserved capacity. To reduce the data a query scans, filter on the table's partitioning column. For the cost of other monitor types, see [Data Observability Integration Overhead][15].
 

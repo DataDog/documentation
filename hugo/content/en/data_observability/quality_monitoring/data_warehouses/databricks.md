@@ -30,38 +30,80 @@ If your Databricks workspace restricts network access by IP, add the Datadog web
 
 1. Complete the installation instructions in the [Databricks integration documentation][2] using Datadog's integration tile. Take note of the service principal's application ID and save it somewhere safe, because it will be referenced later.
 
-   **Note**: Workspace Admin permissions are not required for Quality Monitoring. Each Databricks workspace supports one service principal for Data Observability, so you can't assign separate service principals to different monitor types in the same workspace.
+   In Databricks, set up the service principal for Quality Monitoring:
 
-2. In the integration tile, provide the ID of a Pro or Serverless [SQL warehouse][3] for Datadog to query. Grant the service principal `CAN USE` on that warehouse. Datadog runs Quality Monitoring queries on this warehouse. Classic SQL warehouses are not supported.
-3. When configuring the integration, turn on the {{< ui >}}Data Observability{{< /ui >}} toggle.
+   - **Workspace entitlements**: Grant {{< ui >}}Workspace access{{< /ui >}} and {{< ui >}}Databricks SQL access{{< /ui >}}. Workspace Admin permissions are not required for Quality Monitoring. Granting Workspace Admin exposes all catalogs in the workspace to the service principal.
+   - **OAuth secret scope**: Select the `all-apis` scope when generating the service principal's OAuth secret. Databricks API access, including running SQL statements, requires the `all-apis` scope. The scope doesn't grant workspace permissions on its own, so the service principal's access is limited to the permissions you grant it.
+   - **SQL warehouse**: Grant `CAN USE` permission on a Pro or Serverless [SQL warehouse][3]. Datadog runs Quality Monitoring queries on this warehouse. Classic SQL warehouses are not supported.
+
+   In the Datadog integration tile, enter the following:
+
+   - **Warehouse ID**: The ID of the SQL warehouse that you granted `CAN USE` permission on.
+   - **Workspace Name**: Any display name for the workspace. The name doesn't need to match your Databricks workspace name.
+
+   **Note**: Each Databricks workspace supports one service principal for Data Observability, so you can't assign separate service principals to different monitor types in the same workspace.
+
+2. Turn on the {{< ui >}}Data Observability{{< /ui >}} toggle.
 
    <!-- SCREENSHOT: Databricks integration tile, a sample workspace being added, showing the field for the SQL warehouse ID and the Data Observability toggle turned on. -->
 
-4. Click {{< ui >}}Save Databricks Workspace{{< /ui >}}.
+3. Click {{< ui >}}Save Databricks Workspace{{< /ui >}}.
 
 ### Step 2 - Grant access
 
 In Databricks, open the {{< ui >}}SQL Editor{{< /ui >}} to run the following commands. Use the service principal's application (client) ID, not its display name, wherever `<application_id>` appears.
 
-First, grant access to system schemas for lineage:
+First, grant read-only access to system tables. To run these commands, you must be a metastore admin or have the `MANAGE` privilege on `CATALOG system`:
+
+{{< tabs >}}
+{{% tab "Full system catalog access" %}}
+
 ```sql
 GRANT USE CATALOG ON CATALOG system TO `<application_id>`;
 GRANT USE SCHEMA ON CATALOG system TO `<application_id>`;
 GRANT SELECT ON CATALOG system TO `<application_id>`;
 ```
 
-These grants cover the whole `system` catalog. For Quality Monitoring, Datadog reads the following system tables:
+{{% /tab %}}
+{{% tab "Specific system tables" %}}
 
-- The `system.information_schema` views, for catalog, schema, table, column, and tag metadata.
-- `system.access.column_lineage`, for column-level lineage between your tables.
+If you prefer not to grant `SELECT` on the entire `system` catalog, grant access only to the schemas and tables that Quality Monitoring reads:
+
+```sql
+GRANT USE CATALOG ON CATALOG system TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.information_schema TO `<application_id>`;
+GRANT SELECT ON SCHEMA system.information_schema TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.access TO `<application_id>`;
+GRANT SELECT ON TABLE system.access.column_lineage TO `<application_id>`;
+GRANT USE SCHEMA ON SCHEMA system.query TO `<application_id>`;
+GRANT SELECT ON TABLE system.query.history TO `<application_id>`;
+```
+
+Also grant access to the Databricks billing tables, even if you don't use cost features:
+
+```sql
+GRANT USE SCHEMA ON SCHEMA system.billing TO `<application_id>`;
+GRANT SELECT ON TABLE system.billing.usage TO `<application_id>`;
+GRANT SELECT ON TABLE system.billing.list_prices TO `<application_id>`;
+GRANT SELECT ON TABLE system.billing.account_prices TO `<application_id>`;
+```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Datadog reads the following system tables:
+
+- `system.information_schema`: Discovers catalogs, schemas, tables, columns, and tags
+- `system.access.column_lineage`: Builds Unity Catalog lineage between your tables
+- `system.billing.usage`, `system.billing.list_prices`, and `system.billing.account_prices`: Provide Databricks usage and prices, which Datadog uses to show job and cluster costs, to make cost optimization recommendations, and to measure serverless usage
 
 Datadog doesn't read the audit log system table (`system.access.audit`).
 
 Datadog reads query history through the Databricks [Query History API][4]. It uses query history to build lineage from query text and to show the queries that run against your tables. To read the query text, the service principal also needs the group membership described in [Step 3](#step-3---grant-access-to-query-text).
 
-The Query History API returns only the queries that the service principal can view. To include queries that other users run on a SQL warehouse, grant the service principal the CAN MONITOR permission on that warehouse.
+The Query History API returns only the queries that the service principal can view. To include queries that other users run on a SQL warehouse, grant the service principal the `CAN MONITOR` permission on that warehouse.
 
-Then, grant read-only access to the scope of data you want to monitor:
+Then, grant read-only access to the scope of data you want to monitor. Datadog syncs only the catalogs and tables that the service principal can access in Unity Catalog. To run these commands, you must be the catalog owner, a metastore admin, or have the `MANAGE` privilege on each target catalog:
 
 {{< tabs >}}
 {{% tab "Full catalog access" %}}
@@ -104,16 +146,16 @@ Databricks masks SQL query text for any principal that is not an account adminis
 - The [List Queries API][5]
 - Audit log events that capture SQL statement text
 
-When Databricks masks query text for the service principal, the Databricks integration tile in Datadog shows a message about masked query text.
+When Databricks masks query text for the service principal, the Databricks integration tile in Datadog shows the message "Databricks is masking SQL query text for this workspace."
 
 Add the service principal to `databricks_pii_access` to use the following capabilities, which read query text:
 
 - **Lineage from query text**: Datadog parses query text from query history to add lineage between your tables, and skips queries whose text is redacted. Lineage from `system.access.column_lineage` doesn't use query text.
 - **Queries page and recommendations**: Datadog lists a Databricks query on the {{< ui >}}Queries{{< /ui >}} page only when it can read the query text. Optimization recommendations also need the query text.
 
-Table-level metrics such as freshness, row count, and column statistics read table data and metadata rather than query text, so they work without this membership.
+Metadata syncing, Unity Catalog lineage (`system.access.column_lineage`), and table-level metrics such as freshness, row count, and column statistics read table data and metadata rather than query text, so they work without this membership.
 
-Group membership doesn't replace the `system` catalog grants in [Step 2](#step-2---grant-access). Datadog needs both.
+Group membership doesn't replace the `system` grants in [Step 2](#step-2---grant-access). The service principal needs both.
 
 To create the group and add the service principal:
 
@@ -124,9 +166,9 @@ To create the group and add the service principal:
 
 For more details, see the Databricks documentation on [managing account-level groups][6].
 
-## Workspaces that share a metastore
+## Connect multiple Databricks workspaces
 
-Datadog identifies Unity Catalog catalogs and tables by their metastore, not by the workspace it reads them through. If you connect several workspaces that are attached to the same Unity Catalog metastore, each table appears once in Datadog. Workspaces that use the Hive metastore are identified by workspace ID, so their tables appear separately for each workspace.
+Datadog identifies Unity Catalog catalogs and tables by their metastore, not by the workspace it reads them through. If you connect several workspaces that are attached to the same Unity Catalog metastore, each table appears once in Datadog. Datadog identifies tables in Hive metastore workspaces by workspace ID, so those tables appear separately for each workspace.
 
 ## Control data access
 
@@ -134,7 +176,8 @@ Quality Monitoring sends aggregate metric values to Datadog, not row-level data.
 
 ### Limit what the service principal can read
 
-- **Scope the grants**: Use the {{< ui >}}Specific tables{{< /ui >}} option in [Step 2](#step-2---grant-access), or grant access to a dedicated schema only.
+- **Scope the grants**: Grant access only to the catalogs you want Datadog to sync, or use the {{< ui >}}Specific tables{{< /ui >}} option in [Step 2](#step-2---grant-access). Datadog discovers and syncs only the objects visible to the service principal in Unity Catalog.
+- **Avoid Workspace Admin**: Don't grant the service principal Workspace Admin permissions, which expose all catalogs in the workspace.
 - **Mask sensitive columns**: Apply Unity Catalog [column masks or row filters][8] to sensitive columns for the Datadog service principal. Freshness and row count checks don't read column values, so masking doesn't affect them. Column-level metrics on masked columns reflect the masked values, not the originals.
 - **Configure only the monitors you need**: Datadog runs column-level queries and Custom SQL queries only for the monitors you configure.
 

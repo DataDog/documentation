@@ -11,11 +11,16 @@ further_reading:
   - link: '/monitors/types/data_observability/'
     tag: 'Documentation'
     text: 'Data Observability Monitors'
+  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+    tag: "Blog"
+    text: "Catch stale AWS Glue data before it impacts your business"
 ---
 
 ## Overview
 
 If you're [using the Iceberg framework in AWS Glue][5], you can see metadata from your Iceberg tables in Datadog through the [AWS Glue integration][6]. Use this data to monitor table schemas, data freshness, row counts, and table sizes.
+
+<div class="alert alert-info">To see which Glue jobs read and write your Iceberg tables, <a href="/data_observability/jobs_monitoring/glue/#optional-enable-dataset-lineage">enable dataset lineage for Jobs Monitoring for AWS Glue</a>.</div>
 
 ## Prerequisites
 
@@ -81,11 +86,11 @@ The Data Observability crawler requires additional permissions to monitor Glue I
 }
 ```
 
-The IAM policy that Datadog shows during setup is broader than this one. It also includes permissions for Athena queries and other features, and grants `s3:GetObject` on all S3 objects. The policy above grants `s3:GetObject` only on Iceberg metadata files. Add the [Athena IAM permissions](#add-athena-iam-permissions) only if you configure Datadog to query tables with Amazon Athena.
+The IAM policy that Datadog shows during setup is broader than the preceding policy. The setup policy also includes permissions for Athena queries and other features, and grants `s3:GetObject` on all S3 objects. The preceding policy grants `s3:GetObject` only on Iceberg metadata files. For least-privilege access, attach the preceding policy instead of the setup policy. Add the [Athena IAM permissions](#add-athena-iam-permissions) only if you configure Datadog to query tables with Amazon Athena.
 
 ### (Optional) Restrict access to specific databases and tables
 
-The policy above grants access to all Glue resources. To monitor only specific databases or tables, move the Glue Data Catalog actions into their own statement. In that statement, replace `Resource: ["*"]` with explicit ARNs of the databases or tables to monitor, as in the example policies below.
+The preceding policy grants access to all Glue resources. To monitor only specific databases or tables, move the Glue Data Catalog actions into their own statement. In that statement, replace `Resource: ["*"]` with explicit ARNs of the databases or tables to monitor, as shown in the [Example policies](#example-policies) section.
 
 If you turn on {{< ui >}}Job Monitoring{{< /ui >}}, keep `glue:GetJobs` and `glue:GetJobRuns` on `Resource: ["*"]` instead of scoping them to specific job ARNs. Datadog lists every Glue job in each selected region and reads the runs of each one. If `glue:GetJobs` is denied, or `glue:GetJobRuns` is denied for any job, Datadog reports the whole Glue job sync as failed with an access denied error.
 

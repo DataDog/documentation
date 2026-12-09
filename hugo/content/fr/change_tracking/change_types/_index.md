@@ -1,13 +1,13 @@
 ---
-description: Découvrez quels types de changements Change Tracking surveille, de quelle
-  fonctionnalité Datadog provient chaque type et comment activer son suivi.
+description: Découvrez les types de changements suivis par Change Tracking, la fonctionnalité
+  Datadog dont provient chaque type et comment activer le suivi pour chacun d'eux.
 title: Types de changements suivis
 ---
-Change Tracking collecte les changements provenant de plusieurs produits Datadog. Il n'existe pas de produit Change Tracking distinct à acheter et, dans la plupart des cas, aucun Agent ni aucune intégration distincte à installer. Si vous envoyez la télémétrie sous-jacente, les changements sont déjà suivis.
+Change Tracking collecte les changements provenant de plusieurs produits Datadog. Il n'existe aucun produit Change Tracking distinct à acheter et, dans la plupart des cas, aucun Agent ni aucune intégration distincte à installer. Si vous envoyez la télémétrie sous-jacente, les changements sont déjà suivis.
 
-Utilisez les informations sur cette page pour confirmer :
+Utilisez les informations de cette page pour confirmer :
 
-- De quelle fonctionnalité Datadog provient le type de changement.
+- La fonctionnalité Datadog dont provient le type de changement.
 - Ce que vous devez configurer, le cas échéant.
 
 ## Types de changements pris en charge {#supported-change-types}
@@ -17,50 +17,80 @@ Utilisez les informations sur cette page pour confirmer :
 | Type de changement | Provient de | Comment activer |
 | --- | --- | --- |
 | Déploiements de code backend | APM | Un tag `version` doit être présent sur le service. Consultez [Unified Service Tagging][11] pour configurer le tag. |
-| Déploiements frontend | RUM | Configurez [RUM deployment tracking][2]. |
-| Mises à jour des manifestes de déploiement Kubernetes | Datadog Agent sur Kubernetes | Ajoutez un label `service` à votre YAML Kubernetes si possible. |
+| Déploiements frontend | RUM | Configurez le [suivi des déploiements RUM][2]. |
+| Mises à jour des manifestes de déploiement Kubernetes | Datadog Agent sur Kubernetes | Ajoutez une étiquette `service` à votre YAML Kubernetes si possible. |
 
-### Feature flags {#feature-flags}
-
-| Type de changement | Provient de | Comment activer |
-| --- | --- | --- |
-| Datadog Feature Flags | Datadog Feature Flags | Suivis automatiquement. |
-| LaunchDarkly | LaunchDarkly integration | Configurez [LaunchDarkly integration][3]. |
-| Tout autre fournisseur de feature flags | Events API | Envoyez les changements de feature flags sous forme d'événements personnalisés via l'[Events API][4]. |
-| Évaluations de feature flags frontend | RUM | Configurez [RUM feature flag tracking][5]. |
-
-Consultez [Track Feature Flag Changes][6] pour la configuration et les options avancées.
-
-### Changements de l'infrastructure {#infrastructure-changes}
+### Feature Flags {#feature-flags}
 
 | Type de changement | Provient de | Comment activer |
 | --- | --- | --- |
-| Changements des ressources cloud et de la configuration (AWS) {{< tooltip text="in Preview" tooltip="Cette fonctionnalité est en préversion et limitée à un petit échantillon de changements de ressources cloud. Pour demander l'accès, consultez la documentation Resource Collection." >}} | Infrastructure Monitoring | Activez [Resource Collection][12] et, éventuellement, le transfert des événements du fournisseur cloud. |
-| Événements de mise à l'échelle des déploiements Kubernetes | Intégration Kubernetes | Activez [Kubernetes audit logging][13]. |
-| Plantages de pods en état CrashLoopBackOff | Intégration Kubernetes | Ajoutez un label `service` à votre YAML Kubernetes lorsque cela est possible. |
+| Feature Flags Datadog | Feature Flags Datadog | Suivis automatiquement. |
+| LaunchDarkly | Intégration LaunchDarkly | Configurez l'[intégration LaunchDarkly][3]. |
+| Tout autre fournisseur de Feature Flags | API Événements | Envoyez les changements de Feature Flags sous forme d'événements personnalisés à l'aide de l'[API Événements][4]. |
+| Évaluations des Feature Flags côté frontend | RUM | Configurez le [suivi des Feature Flags RUM][5]. |
 
-### Changements de base de données {#database-changes}
+Consultez [Suivre les changements de Feature Flags][6] pour la configuration et les options avancées.
+
+### Changements d'infrastructure {#infrastructure-changes}
 
 | Type de changement | Provient de | Comment activer |
 | --- | --- | --- |
-| Changements des schémas PostgreSQL, SQL Server et MySQL | Database Monitoring | Consultez [Exploring Database Schemas][7] et [Correlate Database Monitoring and Traces][8]. |
-| Changements des index et des index de recherche MongoDB, et des paramètres PostgreSQL et SQL Server | Database Monitoring | [Correlate Database Monitoring and Traces][8]. |
+| Changements de configuration et de ressources cloud (AWS) {{< tooltip text="in Preview" tooltip="Cette fonctionnalité est en version préliminaire et limitée à un petit échantillon de changements de ressources cloud." >}} | Infrastructure Monitoring | Activez la [collecte de ressources][12] et, éventuellement, le transfert d'événements du fournisseur cloud. |
+| Événements de mise à l'échelle de déploiement Kubernetes | Intégration Kubernetes | Activez la [journalisation d'audit Kubernetes][13]. |
+| Plantages de pods CrashLoopBackOff | Intégration Kubernetes | Ajoutez une étiquette `service` à votre YAML Kubernetes lorsque cela est possible. |
+
+Change Tracking affiche les changements apportés à un sous-ensemble des ressources AWS collectées par Datadog. Un changement apparaît lorsque Change Tracking peut associer la ressource au service, au host ou au moniteur que vous examinez.
+
+{{% collapse-content title="Types de ressources AWS pris en charge" level="h4" expanded=false id="supported-aws-resource-types" %}}
+
+Change Tracking associe ces types de ressources à un service ou à un ARN :
+
+- `aws_cloudfront_distribution`
+- `aws_dynamodb`
+- `aws_ecs_service`
+- `aws_ecs_task`
+- `aws_elb_load_balancer`
+- `aws_elbv2_load_balancer`
+- `aws_kinesis_stream`
+- `aws_lambda_function`
+- `aws_rds_instance`
+- `aws_route53_resource_record_set`
+- `aws_s3_bucket`
+- `aws_sqs_queue`
+
+Ces types de ressources n'apparaissent que lorsque vous filtrez par ressource, par exemple par host ou par groupe de moniteurs :
+
+- `aws_autoscaling_group`
+- `aws_ec2_instance`
+- `aws_ecs_cluster`
+- `aws_elasticache`
+- `aws_rds_cluster`
+- `aws_sns_topic`
+
+{{% /collapse-content %}}
+
+### Changements apportés aux bases de données {#database-changes}
+
+| Type de changement | Provient de | Comment activer |
+| --- | --- | --- |
+| Modifications de schéma PostgreSQL, SQL Server et MySQL | Database Monitoring | Consultez [Explorer les schémas de base de données][7] et [Corréler Database Monitoring et les traces][8]. |
+| Modifications d'index et d'index de recherche MongoDB, modifications des paramètres PostgreSQL et SQL Server | Database Monitoring | [Corréler Database Monitoring et les traces][8]. |
 
 Consultez [Database Monitoring][14] pour la configuration et les options avancées.
 
-### Comportement des flux de données et des applications {#streaming-and-application-behavior}
+### Streaming et comportement de l'application {#streaming-and-application-behavior}
 
 | Type de changement | Provient de | Comment activer |
 | --- | --- | --- |
-| Mises à jour des schémas Kafka | Data Streams Monitoring | Configurez [Data Streams Monitoring][9]. |
-| Pics de trafic | APM | Suivis automatiquement par [APM][15]. |
-| Alertes Watchdog | Watchdog | Suivies automatiquement. Consultez [Watchdog][10] pour connaître les exigences propres à chaque alerte. |
+| Mises à jour de schéma Kafka | Data Streams Monitoring | Configurez [Data Streams Monitoring][9]. |
+| Pics de trafic | APM | Suivis automatiquement avec [APM][15]. |
+| Alertes Watchdog | Watchdog | Suivies automatiquement. Consultez [Watchdog][10] pour connaître les exigences par alerte. |
 
 ### Changements personnalisés {#custom-changes}
 
 | Type de changement | Provient de | Comment activer |
 | --- | --- | --- |
-| Tout autre changement que vous souhaitez suivre | Events API | Envoyez des événements de changement à l'aide de l'[Events API][4]. |
+| Tout autre changement que vous souhaitez suivre | API Événements | Envoyez des événements de changement à l'aide de l'[API Événements][4]. |
 
 [2]: /fr/real_user_monitoring/guide/setup-rum-deployment-tracking/
 [3]: /fr/integrations/launchdarkly/#setup

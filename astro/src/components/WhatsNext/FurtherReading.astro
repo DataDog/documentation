@@ -1,0 +1,43 @@
+---
+// The "Further reading" section at the end of a page, built from its
+// `further_reading` frontmatter. Routes render it after the page content.
+// Renders nothing when there are no items.
+import Heading from "@components/Heading/Heading.astro";
+import WhatsNext from "./WhatsNext.astro";
+import NextLink from "./NextLink.astro";
+import { resolveLocale } from "@lib/i18n/locale";
+import { prefixed } from "@lib/site/pathPrefix";
+import {
+  FURTHER_READING_HEADING,
+  FURTHER_READING_ID,
+  furtherReadingPath,
+  type FurtherReadingItem,
+} from "./furtherReading";
+
+interface Props {
+  items?: FurtherReadingItem[];
+}
+
+const { items = [] } = Astro.props;
+const lang = resolveLocale(Astro.currentLocale);
+---
+
+{
+  items.length > 0 && (
+    <>
+      <Heading id={FURTHER_READING_ID} level={2}>
+        {FURTHER_READING_HEADING}
+      </Heading>
+      <WhatsNext>
+        {items.map((item) => (
+          <NextLink
+            href={prefixed(furtherReadingPath(item.link, lang))}
+            tag={item.tag}
+          >
+            {item.text}
+          </NextLink>
+        ))}
+      </WhatsNext>
+    </>
+  )
+}

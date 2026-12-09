@@ -117,7 +117,7 @@ If your service is idle, a metadata read wakes it up, which can take a moment an
 ClickHouse tables support [Data Observability monitors][5], including custom SQL monitors.
 
 - **Custom SQL**: Write the query in the ClickHouse SQL dialect. The query must alias its numeric result as `dd_value`. Other columns that the query returns become groups.
-- **Schedule**: Monitors run on the schedule you set in [Monitor schedule][6]. Datadog reads table metadata every hour.
+- **Schedule**: Each monitor runs on the schedule you choose when you create it. For the options, see [Monitor schedule][6]. Datadog reads row counts and freshness from table metadata every hour, so row count and freshness monitors on the {{< ui >}}Default schedule{{< /ui >}} evaluate hourly.
 - **Cost**: Monitor queries run on your ClickHouse Cloud service and use its compute. A query on an idle service wakes the service up.
 - **Cost control**: You control cost by choosing which monitors to create. Deleting a monitor stops its queries.
 
@@ -127,7 +127,7 @@ ClickHouse tables support [schema change monitors][7]. To detect changes, Datado
 
 ## Monitor dbt Cloud jobs
 
-If you run dbt Cloud jobs on a ClickHouse connection, [connect dbt Cloud to Datadog][8] to monitor those runs in Jobs Monitoring. To connect the dbt models to your ClickHouse tables in lineage, use the same host in both places. The host of the dbt Cloud connection must match the host in the ClickHouse Cloud HTTPS URL that you configured in Datadog.
+If you run dbt Cloud jobs on a ClickHouse connection, [connect dbt Cloud to Datadog][8] to monitor those runs in Jobs Monitoring. To link your dbt models to your ClickHouse tables in lineage, the host of the dbt Cloud connection must match the host in the ClickHouse Cloud HTTPS URL that you configured in Datadog.
 
 ## Troubleshooting
 

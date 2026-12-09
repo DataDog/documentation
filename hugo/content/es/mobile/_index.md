@@ -309,6 +309,14 @@ En la página de inicio de Bits AI, puede hacer preguntas sobre su sistema o inc
 
 Cuando está habilitado, Bits Investigation inicia investigaciones directamente en las páginas de On-Call. Estas investigaciones presentan hallazgos y conclusiones iniciales para ayudar a los respondedores a identificar posibles causas raíz y los siguientes pasos. Para obtener más información, consulte [Bits Investigation][28].
 
+### Bits Code {#bits-code}
+
+Inicie y supervise sesiones de [Bits Code][30] desde su dispositivo móvil. Realice un seguimiento del progreso de una sesión, vea cuándo Bits Code necesita su intervención y tome medidas sin tener que volver a su computadora.
+
+<div class="alert alert-warning">Bits Code solo está disponible en la aplicación para iOS. Aún no está disponible en Android.</div>
+
+{{< img src="mobile/ios_bits_code.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="Una sesión de Bits Code en la aplicación móvil de Datadog para iOS, que muestra un resumen de la corrección y la diferencia de código lado a lado">}}
+
 ## Pregunta frecuente {#frequently-asked-question}
 ### ¿Cómo permanezco registrado en la aplicación móvil? {#how-do-i-remain-logged-into-the-mobile-app}
 Tras una autenticación exitosa en la aplicación móvil, permanecerá registrado durante 90 días.
@@ -367,3 +375,4 @@ Para obtener ayuda con la solución de problemas, [contacte al soporte de Datado
 [27]: /es/bits_ai/bits_chat/
 [28]: /es/bits_ai/bits_investigation/
 [29]: /es/account_management/multi_organization/#custom-sub-domains
+[30]: /es/bits_ai/bits_code/
