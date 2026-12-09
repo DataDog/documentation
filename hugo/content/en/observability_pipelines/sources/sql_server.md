@@ -139,6 +139,7 @@ After you select the SQL Server source in the pipeline UI:
 
 1. Enter the identifier for your ADO.NET connection string. An example of the connection string the identifier references: `Server=myServerAddress;Database=myDataBase;User Id=myUsername;Password=myPassword;Encrypt=True;TrustServerCertificate=False;`. If you leave the identifier field blank, the [default](#secret-defaults) is used.
     - See [Supported ADO.NET connection string fields](#supported-adonet-connection-string-fields) for more information.
+    - If you have multiple database sources in the pipeline, each source must use a unique identifier. See [Using multiple database sources in a pipeline](#using-multiple-database-sources-in-a-pipeline) for more information.
 1. In the {{< ui >}}Authentication{{< /ui >}} dropdown menu, select {{< ui >}}SQL Server authentication{{< /ui >}} or {{< ui >}}Microsoft Entra ID{{< /ui >}}. If you select:
     - {{< ui >}}SQL Server authentication{{< /ui >}}: Your connection string must contain a username and password.
     - {{< ui >}}Microsoft Entra ID{{< /ui >}}: select the Azure authentication method for the Worker to use and enter its credentials. See [Microsoft Entra ID authentication](#microsoft-entra-id-authentication) for the fields that each method requires.
@@ -232,6 +233,22 @@ The workload identity authentication method uses a [Microsoft Entra Workload ID]
 - (Optional) **Token File Path**: Enter the path to the file containing the Kubernetes service account token, such as `/var/run/secrets/azure/tokens/azure-identity-token`. If left blank, the `AZURE_FEDERATED_TOKEN_FILE` environment variable is used.
 
 {{% /collapse-content %}}
+
+## Using multiple database sources in a pipeline
+
+You can add multiple SQL Server sources or other database sources to a pipeline. Each database source must use a unique identifier for its connection string. If two database sources use the same identifier, or both use the default `SOURCE_DATABASE_CONNECTION_STRING` identifier, they use the same connection string.
+
+For each database source, enter a different identifier in the connection string field. Then, store each connection string under its own identifier:
+
+- **Secrets Management**: Store each connection string in your secrets manager with the identifier you entered, such as `SQLSERVER_ORDERS_CONNECTION_STRING` and `SQLSERVER_BILLING_CONNECTION_STRING`.
+- **Environment variables**: Set an environment variable for each connection string. The environment variable is the identifier you entered prepended with `DD_OP_`. For example, if you entered `SQLSERVER_ORDERS_CONNECTION_STRING` and `SQLSERVER_BILLING_CONNECTION_STRING` as the identifiers, set these environment variables:
+
+  ```
+  DD_OP_SQLSERVER_ORDERS_CONNECTION_STRING=Server=${ORDERS_DB_HOST};Database=orders;User Id=${DB_USERNAME};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=False;
+  DD_OP_SQLSERVER_BILLING_CONNECTION_STRING=Server=${BILLING_DB_HOST};Database=billing;User Id=${DB_USERNAME};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=False;
+  ```
+
+If your SQL Server sources use different Microsoft Entra ID credentials, also use a unique identifier for each source's client secret or certificate password. Otherwise, the sources use the same client secret or certificate password.
 
 ## Secret defaults
 
