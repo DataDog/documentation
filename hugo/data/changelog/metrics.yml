@@ -284,3 +284,9 @@ entries:
       - UpdateMetricMetadata
       - UpdateTagConfiguration
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42226
+    operations:
+      - ListTagConfigurations
+    title: Document generated metrics in the Get a list of metrics response
