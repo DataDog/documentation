@@ -23,11 +23,26 @@ Cloud Security Vulnerabilities supports vulnerability scanning for hosts and con
 | Photon OS                | 1.0, 2.0, 3.0, 4.0                                  | tndf/yum/rpm              | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Debian GNU/Linux         | 7, 8, 9, 10, 11, 12 (unstable/sid is not supported) | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Ubuntu                   | All versions supported by Canonical                 | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
-| Windows                  | Windows Server 2016/2019/2022, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
+| Windows                  | Windows Server 2016/2019/2022/2025, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
 
 <div class="alert alert-info">
 Datadog supports official OS packages from vendors listed above. Third-party or self-compiled packages are not supported.
 </div>
+
+{{% collapse-content title="Linux kernel packages in container images" level="h3" %}}
+
+Datadog doesn't report vulnerabilities for the kernel header and development packages listed below in container images. Containers use the host's kernel, so these packages can't introduce kernel vulnerabilities into a running container. This applies to images scanned with the Agent, Agentless scanning, or the CLI. The CLI's own output and `--fail-on` check can still include these packages. These packages still appear in the image's Software Bill of Materials (SBOM).
+
+**Not reported in container images:** header and development packages built from the main Linux kernel source:
+- On Debian and Ubuntu: `linux-libc-dev`, `linux-kbuild-*`, and `linux-headers-*` for the standard kernel and its HWE, AWS, GCP, Azure, and Oracle variants.
+- On RPM-based distributions such as RHEL, Amazon Linux, and SUSE: `kernel-headers`, `kernel-devel`, and `kernel-syms`.
+
+**Still reported:**
+- Kernel vulnerabilities on hosts, where the kernel runs.
+- All packages in a container image that also contains a kernel package, such as `linux-image-*`, `linux-modules-*`, or `kernel-core`.
+- All packages in a container image that also contains any other package built from the main kernel source that Datadog doesn't recognize as a header or development package.
+- Packages with similar names that aren't part of the kernel, such as `linux-firmware`, `linux-pam`, and `util-linux`.
+{{% /collapse-content %}}
 
 {{% collapse-content title="Windows limitations" level="h3" %}}
 - Datadog detects vulnerabilities in Windows by identifying the Windows version and installed security knowledge base (KB) updates to address vulnerabilities associated with that version. However, some KB updates are cumulative and contain other KB updates, which might cause Datadog to misidentify which updates have been installed.
@@ -49,8 +64,4 @@ Cloud Security Vulnerabilities supports vulnerability scanning for the following
 | PHP      | composer                  | composer.lock                                                        | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Python   | pip, poetry               | pipfile.lock, poetry.lock, egg package, wheel package, conda package | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 
-**Note**: Agent-based vulnerability management in application libraries is available in Agent versions [7.64 or newer][2].
-
-
-[1]: /security/code_security/software_composition_analysis/
-[2]: https://github.com/DataDog/datadog-agent/releases
+<div class="alert alert-info">Agent-based vulnerability management in application libraries requires Agent version 7.70 or later. For setup instructions, see <a href="/security/cloud_security_management/setup/agent/">Setting up Cloud Security on the Agent</a>.</div>

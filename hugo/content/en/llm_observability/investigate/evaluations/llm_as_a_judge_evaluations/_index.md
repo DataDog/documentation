@@ -49,7 +49,7 @@ Learn more about the [compatibility requirements][6].
 ### Configure the prompt
 
 1. In Datadog, navigate to the Agent Observability [Evaluators page][1]. Select {{< ui >}}Create Evaluator{{< /ui >}}, then select {{< ui >}}Create your own{{< /ui >}}.
-   {{< img src="llm_observability/evaluations/EvalConfig_LLMO_1.png" alt="The Agent Observability Evaluators page after selecting Create Evaluator." style="width:100%;" >}}
+   {{< img src="llm_observability/evaluations/EvalConfig_LLMO_1.png" alt="The Describe your evaluator page in Agent Observability, shown after selecting Create Evaluator." style="width:100%;" >}}
 1. To enable tracing for evaluations, click the {{< ui >}}Tracing Disabled{{< /ui >}} button, then select the {{< ui >}}Trace Evaluations{{< /ui >}} toggle to enable tracing. When this evaluator runs, its traces appear under `datadog-evaluations`, giving you greater visibility into your evaluations. **Note**: Enabling tracing increases the number of billed spans sent to Datadog.
     {{< img src="llm_observability/evaluations/evaluation_tracing_enabled.png" alt="Trace Evaluations enabled after the toggle to enable evaluation tracing has been selected." >}}
 1. Provide a clear, descriptive {{< ui >}}evaluator name{{< /ui >}} (for example, `factuality-check` or `tone-eval`). You can use this name when querying evaluation results. The name must be unique within your application.
@@ -57,7 +57,7 @@ Learn more about the [compatibility requirements][6].
     1. Select the {{< ui >}}Account{{< /ui >}} dropdown menu to select the LLM provider and corresponding account to use for your LLM judge. To connect a new account, see [connect an LLM provider][2].
         - If you select an {{< ui >}}Amazon Bedrock{{< /ui >}} account, choose a region the account is configured for. You can then select a model name or provide the inference profile ARN.
         - If you select a {{< ui >}}Vertex{{< /ui >}} account, choose a project and location. The {{< ui >}}Location{{< /ui >}} dropdown includes single-region, multi-region, and global options. For details on each option, see [Google's Vertex AI locations documentation][18].
-    1. Use the {{< ui >}}Model{{< /ui >}} dropdown menu to select a model.
+    1. Use the {{< ui >}}Model{{< /ui >}} dropdown menu to select a model. For a Baseten, Fireworks AI, or Together AI account, you can also type a model ID, such as the ID of a fine-tuned model. See [Choose a judge model](#choose-a-judge-model).
 1. In {{< ui >}}Runs On{{< /ui >}}, select the application you want to evaluate, what you want to evaluate on (span, trace, or session), and the sampling rate. You can add more filtering criteria by selecting the button to the right of the sampling rate.
 1. In the {{< ui >}}Template{{< /ui >}} section, use the dropdown menu:
    - {{< ui >}}Create from scratch{{< /ui >}}: Use your own custom prompt (defined in the next step).
@@ -108,6 +108,14 @@ Span Input: {{span_input}}
    3. Select {{< ui >}}\+{{< /ui >}} to add the JSON to your user prompt.
 
 {{< img src="llm_observability/evaluations/custom_llm_judge_2-5.png" alt="The menu contents of the JSON view in the custom evaluator configuration right pane, displaying the option to Add variable to message." style="width:40%;" >}}
+
+### Choose a judge model
+
+The judge model sets the quality and cost of each evaluation. Its provider sets which output types you can use in [Define the evaluation output](#define-the-evaluation-output).
+
+You can run the judge on models from OpenAI, Azure OpenAI, Anthropic, Amazon Bedrock, Vertex AI, Baseten, Fireworks AI, and Together AI. You can also use any endpoint compatible with the OpenAI API, such as an AI gateway or a self-hosted model, through a Custom Provider. To run the judge on an open-weight or fine-tuned model, use Baseten, Fireworks AI, or Together AI.
+
+For the models and output types each provider supports, and tips for choosing a judge model, see [LLM Providers][21]. Before you publish, run the evaluator on sample spans with [Test and preview](#test-and-preview).
 
 ### Define the evaluation output
 
@@ -540,7 +548,7 @@ For example:
 @evaluation.helpfulness-check.value
 ```
 
-{{< img src="llm_observability/evaluations/custom_llm_judge_4.png" alt="The Agent Observability Traces view. In the search box, the user has entered `@evaluation.budget-guru-intent-classifier.value:budgeting_question` and results are populated below." style="width:100%;" >}}
+{{< img src="llm_observability/evaluations/custom_llm_judge_4.png" alt="The Agent Observability Traces view for the cashri-langgraph application. In the search box, the user has entered `@evaluation.prompt_injection.value:found` and matching traces are populated below." style="width:100%;" >}}
 
 
 You can:
@@ -624,3 +632,4 @@ You can use basic CRUD operations to manipulate custom LLM-as-a-judge evaluator 
 [18]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations
 [19]: /llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/image_and_audio_evaluations
 [20]: /llm_observability/investigate/evaluations/code_evaluations
+[21]: /llm_observability/investigate/evaluations/llm_providers

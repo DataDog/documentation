@@ -1,114 +1,151 @@
 ---
-further_reading:
-- link: /security/ai_guard/setup/automatic_integrations/
-  tag: Documentación
-  text: Automatic Integrations
-- link: /security/ai_guard/setup/sdk/
-  tag: Documentación
-  text: SDK
+description: Proteja con AI guard a los agentes creados con Amazon Strands y el tráfico
+  de modelos que pasa por LiteLLM Proxy mediante la incorporación de un complemento
+  o una barrera de protección.
 title: Manual Integrations
 ---
-{{< site-region region="gov" >}}<div class="alert alert-danger">AI Guard no está disponible en el {{< region-param key="dd_site_name" >}} sitio.</div>
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">AI Guard no está disponible en el {{< region-param key="dd_site_name" >}} sitio.</div>
 {{< /site-region >}}
 
-Las integraciones manuales requieren configuración adicional para habilitar la protección de AI Guard. Siga las instrucciones para cada framework para configurar las evaluaciones de AI Guard.
+Las integraciones manuales de AI guard protegen a los agentes creados en frameworks que el SDK de Datadog no instrumenta automáticamente. Usted registra un componente de AI guard en el framework, y el framework envía cada llamada al modelo y a las herramientas a AI guard para su evaluación.
+
+AI guard proporciona dos integraciones manuales:
+
+- **Amazon Strands**: Un complemento que usted añade a un agente de Strands en el código de su aplicación.
+- **LiteLLM Proxy**: Una barrera de protección que usted añade a la configuración de LiteLLM Proxy. LiteLLM Proxy evalúa el tráfico de modelos de cada agente que pasa por el proxy, por lo que los agentes detrás del proxy pueden estar escritos en cualquier lenguaje.
 
 ## Marcos de trabajo y bibliotecas compatibles {#supported-frameworks-and-libraries}
 
-<div class="alert alert-tip">La integración manual es compatible con Amazon Strands y LiteLLM Proxy. Para cualquier otro framework, o para código personalizado de LLM o de llamada a herramientas, utilice el <a href="/security/ai_guard/setup/sdk/">SDK</a> para llamar <code>evaluate()</code> en su código.</div>
+Las integraciones manuales funcionan solo con versiones específicas del framework y del SDK de Datadog. Verifique el framework del agente para confirmar que una integración manual sea aplicable.
 
-### Python {#python}
+| Lenguaje | Framework | Versión del framework | Versión del SDK de Datadog |
+| --- | --- | --- | --- |
+| Python | Amazon Strands | `strands-agents` 1.29.0 o posterior | `dd-trace-py` 4.13.0 o posterior |
+| Python | LiteLLM Proxy | `litellm` 1.78.5 o posterior | `dd-trace-py` 4.13.0 o posterior |
 
-| Framework                         | Versiones compatibles | Versión del SDK |
-| --------------------------------- | ------------------ | -------------- |
-| [Amazon Strands](#amazon-strands) | >= 1.29.0          | >= 4.7.0       |
-| [LiteLLM Proxy](#litellm-proxy)   | >= 1.78.5          | >= 4.8.0       |
+Para LiteLLM Proxy, el lenguaje y la versión del SDK de Datadog se aplican al proxy, no a los agentes que dirigen el tráfico a través de él.
 
-{{< partial name="security-platform/aiguard-sdk-setup.html" target="manual" >}}
+Para otros frameworks, consulte las [integraciones automáticas][1]. Si ninguna integración cubre su framework, utilice el [SDK][2].
 
-## Integrations {#integrations}
+### Operaciones evaluadas {#evaluated-operations}
 
-### Amazon Strands {#amazon-strands}
-#### Python {#python-1}
+Cada integración manual evalúa la actividad del agente en puntos específicos, y la integración responde a un bloqueo de manera diferente en cada punto. Revise estos puntos para comprender qué cubre AI guard y cómo afecta un bloqueo a su agente.
 
-La integración de Amazon Strands habilita las evaluaciones de AI Guard para aplicaciones creadas con el [Amazon Strands Agents SDK][1].
+La integración de Amazon Strands evalúa estos eventos de Strands:
 
-##### Configuración {#setup}
+| Evento | Qué evalúa AI guard | Cuándo bloquea AI guard |
+| --- | --- | --- |
+| `BeforeModelCallEvent` | El prompt del sistema y el historial de la conversación antes de cada llamada al modelo. | El plugin genera `AIGuardAbortError`. |
+| `AfterModelCallEvent` | El texto de la respuesta del modelo. | El plugin genera `AIGuardAbortError`. |
+| `BeforeToolCallEvent` | El historial de la conversación y la llamada a la herramienta pendiente. | El plugin cancela la llamada a la herramienta y devuelve un mensaje de cancelación al agente. |
+| `AfterToolCallEvent` | El historial de la conversación, la llamada a la herramienta y el resultado de la herramienta. | El plugin reemplaza el resultado de la herramienta con un mensaje de bloqueo. |
 
-Instale dd-trace-py v4.7.0 o posterior:
+La integración de LiteLLM Proxy evalúa el tráfico en cada modo que usted configure en la configuración del proxy:
 
-```shell
-pip install ddtrace>=4.7.0
-```
+| Modo | Qué evalúa AI guard | Cuándo bloquea AI guard |
+| --- | --- | --- |
+| `pre_call` | Los mensajes de solicitud, incluidas las llamadas a herramientas, antes de que el proxy envíe la solicitud al modelo. | El proxy rechaza la solicitud. |
+| `during_call` | Los mensajes de solicitud, en paralelo con la llamada al modelo. | El proxy rechaza la solicitud. |
+| `post_call` | La respuesta del modelo, junto con los mensajes de solicitud de una evaluación `pre_call` o `during_call`. | El proxy rechaza la respuesta. |
 
-A continuación, defina el punto de entrada para la integración con un complemento o proveedor de hooks:
+### Limitaciones {#limitations}
 
-* Plugin (recomendado):
+Parte de la actividad realizada a través de integraciones manuales no se evalúa o no se puede bloquear. Revise estos límites antes de confiar únicamente en una integración manual:
 
-```python
-from ddtrace.appsec.ai_guard import AIGuardStrandsPlugin
+- Si AI guard devuelve un error o no responde, ambas integraciones permiten que la solicitud continúe.
+- El complemento Amazon Strands no evalúa imágenes, documentos ni videos. El complemento envía un marcador de posición para el contenido que no es de texto.
+- El guardrail de LiteLLM Proxy no puede bloquear respuestas transmitidas. Con `post_call`, AI guard evalúa una respuesta transmitida solo después de que el proxy entrega cada fragmento al cliente.
+- Si el guardrail de LiteLLM Proxy se ejecuta solo en modo `post_call`, AI guard evalúa la respuesta sin los mensajes de solicitud. Combine `post_call` con `pre_call` o `during_call` para que AI guard tenga la conversación completa.
 
-agent = Agent(
-    model=model,
-    plugins=[AIGuardStrandsPlugin()]
-)
-```
+## Habilite las integraciones de Amazon Strands {#enable-amazon-strands-integrations}
 
-* HookProvider (legacy):
+Habilite la integración de Amazon Strands para cada agente de Strands que desee proteger, de modo que cada llamada al modelo y llamada a herramienta en el agente vaya a AI guard para su evaluación.
 
-```python
-from ddtrace.appsec.ai_guard import AIGuardStrandsHookProvider
+**Antes de comenzar**: [Verifique los requisitos previos][3], [cree claves de API y de aplicación][4] e instale una [versión del SDK de Datadog compatible](#supported-frameworks-and-libraries) en la aplicación.
 
-agent = Agent(
-    model=model,
-    hooks=[AIGuardStrandsHookProvider()]
-)
-```
+1. Establezca estas variables de entorno en el entorno de la aplicación:
 
-[1]: https://github.com/strands-agents/sdk-python
+   | Variable | Valor |
+   | --- | --- |
+   | `DD_AI_GUARD_ENABLED` | `true`. Sin este valor, los spans de AI guard no incluyen los mensajes evaluados. |
+   | `DD_API_KEY` | Su clave de API de Datadog. |
+   | `DD_APP_KEY` | Una clave de aplicación con el contexto `ai_guard_evaluate`. |
+   | `DD_SERVICE` | El nombre del servicio que el agente reporta a APM. |
+   | `DD_ENV` | El nombre del entorno. |
 
-### LiteLLM Proxy {#litellm-proxy}
-#### Python {#python-2}
+1. En el código de la aplicación, agregue el complemento AI guard a cada agente de Strands que cree:
 
-La integración de LiteLLM Proxy habilita evaluaciones de AI Guard para aplicaciones que utilizan [LiteLLM Proxy][1].
+   ```python
+   from strands import Agent
+   from ddtrace.aiguard.integrations.strands import AIGuardStrandsPlugin
 
-##### Configuración {#setup-1}
+   agent = Agent(
+       model=model,
+       # Send each model call and tool call to AI Guard.
+       plugins=[AIGuardStrandsPlugin()],
+   )
+   ```
 
-Instale dd-trace-py v4.8.0 o posterior:
+   `AIGuardStrandsPlugin()` acepta estos argumentos opcionales:
 
-```shell
-pip install ddtrace>=4.8.0
-```
+   - `detailed_error=True`: Agregue el motivo de AI guard al mensaje bloqueado. Predeterminado: `False`.
+   - `raise_error_on_tool_calls=True`: Lance `AIGuardAbortError` para las llamadas a herramientas bloqueadas, en lugar de cancelar la llamada a la herramienta o reemplazar el resultado de la herramienta. Predeterminado: `False`.
 
-Importe el guardrail de LiteLLM de Datadog junto a su archivo de configuración (por ejemplo, `guardrails.py`):
+**¿Qué sigue?** [Cree un filtro de retención para los spans de AI guard][5], opcionalmente [limite el acceso a los spans de AI guard][6] y luego [verifique la configuración][7].
 
-```python
-from ddtrace.appsec.ai_guard.integrations.litellm import DatadogAIGuardGuardrail
+## Habilite las integraciones de LiteLLM Proxy {#litellm-proxy}
 
-__all__ = ["DatadogAIGuardGuardrail"]
-```
+Habilite la integración de LiteLLM Proxy para cada LiteLLM Proxy, de modo que AI guard evalúe el tráfico de modelos de cada agente que pasa por el proxy, independientemente del lenguaje que utilice el agente.
 
-Agregue el guardrail importado a su archivo de configuración:
+**Antes de comenzar**: [Consulte los requisitos previos][3], [cree claves de API y de aplicación][4] e instale una [versión compatible del SDK de Datadog](#supported-frameworks-and-libraries) en el entorno de LiteLLM Proxy. Los agentes que desea proteger deben enviar sus solicitudes de modelo a través del proxy.
 
-```yaml
-guardrails:
-  - guardrail_name: datadog_ai_guard
-    litellm_params:
-      guardrail: guardrails.DatadogAIGuardGuardrail
-      mode: [pre_call, post_call]
-      on_input: true
-      on_output: true
-      block: true
-```
+1. Establezca estas variables de entorno en el entorno de LiteLLM Proxy:
 
-El guardrail admite los tres modos: `pre_call`, `post_call` y `during_call`.
+   | Variable | Valor |
+   | --- | --- |
+   | `DD_AI_GUARD_ENABLED` | `true`. Sin este valor, los spans de AI guard no incluyen los mensajes evaluados. |
+   | `DD_API_KEY` | Su clave de API de Datadog. |
+   | `DD_APP_KEY` | Una clave de aplicación con el contexto `ai_guard_evaluate`. |
+   | `DD_SERVICE` | El nombre del servicio para el proxy. |
+   | `DD_ENV` | El nombre del entorno. |
 
-De forma predeterminada, el guardrail sigue la configuración de bloqueo establecida en los ajustes del servicio AI Guard. Para deshabilitar el bloqueo, establezca el parámetro `block` en `false` (equivalente a la opción `block` en el [SDK][2] y la [REST API][3]).
+   Todos los agentes que pasan por el proxy comparten estos valores de `DD_SERVICE` y `DD_ENV`. AI guard aplica la misma política a cada agente detrás del proxy, y los spans de AI guard de esos agentes aparecen bajo el servicio del proxy.
 
-[1]: https://docs.litellm.ai/docs/simple_proxy
+1. En el directorio del archivo de configuración de LiteLLM Proxy, cree un archivo `guardrails.py` que importe el guardrail de AI guard:
+
+   ```python
+   from ddtrace.aiguard.integrations.litellm import DatadogAIGuardGuardrail
+
+   __all__ = ["DatadogAIGuardGuardrail"]
+   ```
+
+1. Agregue el guardrail a la sección `guardrails` del archivo de configuración de LiteLLM Proxy:
+
+   ```yaml
+   guardrails:
+     - guardrail_name: datadog_ai_guard
+       litellm_params:
+         guardrail: guardrails.DatadogAIGuardGuardrail
+         # Evaluate each request before the model call and each response after it.
+         mode: [pre_call, post_call]
+         # Run the guardrail on every request, not only on requests that name it.
+         default_on: true
+   ```
+
+   Sin `default_on: true`, LiteLLM Proxy ejecuta el guardrail solo en las solicitudes que especifican el guardrail en su campo `guardrails`. Para los otros modos, consulte la sección [Operaciones evaluadas](#evaluated-operations).
+
+1. Reinicie LiteLLM Proxy para que el proxy cargue el guardrail.
+
+Para obtener más información sobre los guardrails de LiteLLM Proxy, consulte la [documentación de guardrails personalizados de LiteLLM][8].
+
+**¿Qué sigue?** [Cree un filtro de retención para los spans de AI guard][5], opcionalmente [limite el acceso a los spans de AI guard][6] y luego [verifique la configuración][7].
+
+[1]: /es/security/ai_guard/setup/automatic_integrations/
 [2]: /es/security/ai_guard/setup/sdk/
-[3]: /es/security/ai_guard/setup/http_api/
-
-## Lecturas adicionales {#further-reading}
-
-{{< partial name="whats-next/whats-next.html" >}}
+[3]: /es/security/ai_guard/setup/#prerequisites
+[4]: /es/security/ai_guard/setup/#create-keys
+[5]: /es/security/ai_guard/setup/#retention-filter
+[6]: /es/security/ai_guard/setup/#limit-access
+[7]: /es/security/ai_guard/setup/#verify
+[8]: https://docs.litellm.ai/docs/proxy/guardrails/custom_guardrail

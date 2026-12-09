@@ -183,6 +183,8 @@ La siguiente tabla muestra la lógica de asignación de tipos de tramo. La tabla
 
 En la tabla anterior, si un tramo es de tipo "cliente" y contiene el atributo [`db.system`][9], se aplica la siguiente asignación para el tipo de tramo en Datadog. Establecer un atributo `span.type` en su tramo anula esta lógica.
 
+Las convenciones semánticas actuales de OpenTelemetry cambian el nombre de `db.system` a `db.system.name`. Cuando envía trazas a la ingesta OTLP de Datadog, `db.system.name` se trata igual que `db.system` para la denominación de operaciones y recursos. Si un tramo tiene ambos atributos, `db.system.name` tiene prioridad.
+
 | `db.system`                            | Datadog span.type |
 | -------------------------------------- | ----------------- |
 | DBMS de tipo SQL (listado a continuación)           | `sql`             |

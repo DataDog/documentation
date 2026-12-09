@@ -16,6 +16,12 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/engineering/bits-ai-eval-platform/"
     tag: "Blog"
     text: "How we built a real-world evaluation platform for autonomous SRE agents at scale"
+  - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+    tag: "Blog"
+    text: "Find and fix production issues autonomously with Bits AI"
+  - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+    tag: "Blog"
+    text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 cascade:
     site_support_id: bits_investigation
 ---

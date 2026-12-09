@@ -4,18 +4,47 @@ aliases:
 title: Integrations y Settings
 ---
 Configure Integrations para ampliar las capacidades de Bits Investigation:
-- [Intégrese con plataformas de observabilidad y SCM de terceros](#integrate-with-third-party-observability-and-scm-platforms) para enriquecer las investigaciones con telemetría externa y contexto de código.
+- [Intégrese con plataformas de observabilidad y SCM de terceros](#integrate-with-third-party-observability-and-scm-platforms) para enriquecer las investigaciones con telemetría externa, contexto de código y registros de ServiceNow.
 - [Envíe los hallazgos de la investigación a plataformas de ITSM y colaboración](#send-investigation-findings-to-itsm-and-collaboration-platforms) para agilizar la respuesta ante incidentes.
 - [Obtenga contexto de bases de conocimientos](#pull-context-from-knowledge-bases) para incorporar manuales de procedimientos y documentación en las investigaciones.
 
 ## Intégrese con plataformas de observabilidad y SCM de terceros {#integrate-with-third-party-observability-and-scm-platforms}
 
-Bits Investigation se integra con GitHub, Grafana, Dynatrace, Splunk, Sentry y ServiceNow para incorporar datos de observabilidad y código fuente en las investigaciones. También se requiere acceso al código fuente para que Bits Code genere una corrección de código cuando Bits Investigation identifica un problema que puede resolverse en el código.
+Bits Investigation se integra con plataformas de código fuente, observabilidad de terceros e ITSM para incorporar datos externos y contexto de código en las investigaciones.
 
-### GitHub {#github}
+<div class="alert alert-info">Puede conectar Bits Investigation a cualquier servidor MCP para darle acceso a más datos. Esta función está en versión preliminar. <a href="https://www.datadoghq.com/product-preview/bits-autonomous-operations-preview-capabilities/">Solicite acceso aquí</a>.</div>
+
+### Código fuente {#source-code}
+
+Bits Investigation se integra con las siguientes plataformas de código fuente:
+- GitHub
+- GitLab
+- Azure DevOps
+- Bitbucket Cloud
+
+También se requiere acceso al código fuente para que Bits Code genere una corrección de código cuando Bits Investigation identifica un problema que puede resolverse en el código.
+
 Para configurar GitHub:
 1. Instale la [GitHub integration][13].
 1. [Etiquete su telemetría de APM con información de Git][14] para vincular las versiones de la aplicación en ejecución con repositorios y confirmaciones específicos.
+
+### Observabilidad de terceros {#third-party-observability}
+
+Bits Investigation se integra con las siguientes plataformas de observabilidad para realizar consultas de telemetría externa durante las investigaciones:
+- Dynatrace
+- Elastic
+- Grafana
+- New Relic
+- Sentry
+- Splunk
+
+Para conectar una plataforma, vaya a [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
+
+### ServiceNow {#servicenow}
+
+Bits Investigation se integra con ServiceNow para buscar incidentes, artículos de la base de conocimientos, solicitudes de cambio y dependencias de elementos de configuración de CMDB durante las investigaciones.
+
+Para conectar ServiceNow, vaya a [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
 
 ## Envíe los hallazgos de la investigación a plataformas de ITSM y colaboración {#send-investigation-findings-to-itsm-and-collaboration-platforms}
 
@@ -32,13 +61,10 @@ Para las investigaciones de alertas de monitor, hay un resumen de los hallazgos 
 
 <div class="alert alert-info">Cada espacio de trabajo de Slack solo puede conectarse a una organización de Datadog.</div>
 
-### Microsoft Teams (versión preliminar) {#microsoft-teams-preview}
+### Microsoft Teams {#microsoft-teams}
 
 1. [Conecte su inquilino de Microsoft a Datadog][12].
-1. En su monitor, vaya a {{< ui >}}Configure notifications and automations{{< /ui >}} y agregue el identificador `@teams-{handle-name}`. Esto envía notificaciones del monitor al canal de MS Teams que haya elegido. Bits adjuntará sus hallazgos a estas notificaciones.
-
-<div class="alert alert-info">
-La integración de Microsoft Teams con Bits Investigation se encuentra en versión preliminar para todos los clientes.</div>
+1. En su monitor, vaya a {{< ui >}}Configure notifications and automations{{< /ui >}} y agregue el identificador `@teams-{handle-name}`. Esto envía notificaciones del monitor al canal de MS Teams que haya elegido. Bits agrega sus hallazgos a estas notificaciones.
 
 ### Datadog Work Management {#datadog-work-management}
 
@@ -82,13 +108,17 @@ Existen dos permisos de RBAC que se aplican a la Bits Investigation:
 | Lectura de investigaciones de Bits (`bits_investigations_read`)   | Leer investigaciones de Bits.              | Datadog Read Only Role |
 | Escritura de investigaciones de Bits (`bits_investigations_write`) | Ejecutar y configurar investigaciones de Bits. | Datadog Standard Role  |
 
+Estos permisos también controlan el acceso a Bits Detection. Para obtener más detalles, consulte [Permisos de Bits Detection][20].
+
 Estos permisos se agregan de forma predeterminada a los roles administrados. Si su organización utiliza roles personalizados o ha modificado previamente los roles predeterminados, un administrador con el permiso de gestión de acceso de usuario debe agregar manualmente estos permisos a los roles correspondientes. Para obtener más detalles, consulte [Access Control][8].
 
 ### Deshabilitar Bits Investigation {#disable-bits-investigation}
 
-Para evitar que su organización utilice Bits Investigation, un administrador con el permiso de gestión de acceso de usuario debe eliminar los permisos `bits_investigations_read` y `bits_investigations_write` de todos los roles. Para obtener más detalles, consulte [Access Control][8].
+Para evitar que los usuarios vean, ejecuten o configuren investigaciones, un administrador con el permiso User Access Manage debe eliminar los permisos `bits_investigations_read` y `bits_investigations_write` de todos los roles. Para obtener más detalles, consulte [Access Control][8].
 
-O bien, un administrador puede deshabilitar todos los productos de IA facturables a través de AI Credits utilizando el interruptor a nivel de organización en [Plan & Usage > AI Credits][16]. Para obtener más detalles, consulte [Controles de administrador para créditos de IA][17].
+Eliminar estos permisos no detiene las investigaciones automáticas en los monitores donde ya están habilitadas. Para detener las investigaciones automáticas, realice una de las siguientes acciones:
+- Desactive las investigaciones automáticas para cada monitor en {{< ui >}}Bits Investigation{{< /ui >}} > [{{< ui >}}Monitors{{< /ui >}}][19].
+- Deshabilite todos los productos de IA facturables a través de AI Credits usando el interruptor a nivel de organización en {{< ui >}}Plan & Usage{{< /ui >}} > [{{< ui >}}AI Credits{{< /ui >}}][16]. Para obtener más detalles, consulte [Controles de administrador para créditos de IA][17].
 
 ## Configurar límites de tasa {#configure-rate-limits}
 
@@ -102,7 +132,9 @@ Límite por monitor
 
 Límite de la organización
 : Define el número total de investigaciones automáticas que Bits puede ejecutar en toda su organización dentro de 24 horas.
-: **Predeterminado:** Sin límite.
+: **Predeterminado:** Bits ejecuta como máximo 20 investigaciones automáticas cada 15 minutos para cada organización, incluso cuando el límite de la organización está desactivado.
+
+Para monitores de alertas múltiples, cada grupo de alerta activa su propia investigación. Cada grupo cuenta para el límite por monitor, el límite de la organización y el límite de 15 minutos. Por ejemplo, si un monitor alerta sobre 12 grupos a la vez y el límite por monitor es 5, Bits investiga 5 grupos automáticamente. Puede iniciar [investigaciones manuales][9] para los grupos restantes.
 
 ### Establecer un límite de tasa {#set-a-rate-limit}
 
@@ -153,3 +185,5 @@ Puede activar y recuperar investigaciones mediante programación [a través de l
 [16]: https://app.datadoghq.com/billing/bill-overview?detail_bd=ai_credits
 [17]: /es/account_management/billing/ai_credits/#admin-controls
 [18]: /es/api/latest/bits-ai/
+[19]: https://app.datadoghq.com/bits-ai/monitors/supported?auto_only=true
+[20]: /es/bits_ai/bits_detection/#permissions
