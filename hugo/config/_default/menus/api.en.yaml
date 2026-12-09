@@ -2016,6 +2016,19 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: List metadata for multiple metrics
+      url: /api/latest/metrics/list-metadata-for-multiple-metrics/
+      identifier: metrics-list-metadata-for-multiple-metrics
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricMetadata
+        unstable:
+          - v2
+        order: 34
     - name: List tag indexing rule exemptions
       url: /api/latest/metrics/list-tag-indexing-rule-exemptions/
       identifier: metrics-list-tag-indexing-rule-exemptions
@@ -15859,6 +15872,32 @@ menu:
           - SearchIssues
         unstable: []
         order: 1
+    - name: Get the Error Tracking ingestion summary
+      url: /api/latest/error-tracking/get-the-error-tracking-ingestion-summary/
+      identifier: error-tracking-get-the-error-tracking-ingestion-summary
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIngestionSummary
+        unstable:
+          - v2
+        order: 8
+    - name: List Error Tracking skip reasons
+      url: /api/latest/error-tracking/list-error-tracking-skip-reasons/
+      identifier: error-tracking-list-error-tracking-skip-reasons
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListErrorTrackingSkipReasons
+        unstable:
+          - v2
+        order: 9
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
@@ -15873,8 +15912,7 @@ menu:
           - v2
         operationids:
           - UpdateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get an execution policy
       url: /api/latest/execution-policy/get-an-execution-policy/
@@ -15886,8 +15924,7 @@ menu:
           - v2
         operationids:
           - GetExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Delete an execution policy
       url: /api/latest/execution-policy/delete-an-execution-policy/
@@ -15899,8 +15936,7 @@ menu:
           - v2
         operationids:
           - DeleteExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create an execution policy
       url: /api/latest/execution-policy/create-an-execution-policy/
@@ -15912,8 +15948,7 @@ menu:
           - v2
         operationids:
           - CreateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List execution policies
       url: /api/latest/execution-policy/list-execution-policies/
@@ -15925,8 +15960,7 @@ menu:
           - v2
         operationids:
           - ListExecutionPolicies
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Experiments
       url: /api/latest/experiments/
@@ -22104,6 +22138,30 @@ menu:
         unstable:
           - v2
         order: 11
+    - name: Aggregate RUM session timeseries
+      url: /api/latest/rum/aggregate-rum-session-timeseries/
+      identifier: rum-aggregate-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateRUMTimeseries
+        unstable: []
+        order: 16
+    - name: Query RUM session timeseries
+      url: /api/latest/rum/query-rum-session-timeseries/
+      identifier: rum-query-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryRUMTimeseries
+        unstable: []
+        order: 15
     - name: Search RUM events
       url: /api/latest/rum/search-rum-events/
       identifier: rum-search-rum-events
@@ -24179,9 +24237,9 @@ menu:
       url: /api/latest/sensitive-data-scanner/
       identifier: sensitive-data-scanner
       generated: true
-    - name: Get Agent Observability Scanning Group
-      url: /api/latest/sensitive-data-scanner/get-agent-observability-scanning-group/
-      identifier: sensitive-data-scanner-get-agent-observability-scanning-group
+    - name: Get Target Scanning Group
+      url: /api/latest/sensitive-data-scanner/get-target-scanning-group/
+      identifier: sensitive-data-scanner-get-target-scanning-group
       parent: sensitive-data-scanner
       generated: true
       params:
@@ -24191,9 +24249,9 @@ menu:
           - GetScanningGroup
         unstable: []
         order: 11
-    - name: List Agent Observability Scanning Groups
-      url: /api/latest/sensitive-data-scanner/list-agent-observability-scanning-groups/
-      identifier: sensitive-data-scanner-list-agent-observability-scanning-groups
+    - name: List Target Scanning Groups
+      url: /api/latest/sensitive-data-scanner/list-target-scanning-groups/
+      identifier: sensitive-data-scanner-list-target-scanning-groups
       parent: sensitive-data-scanner
       generated: true
       params:

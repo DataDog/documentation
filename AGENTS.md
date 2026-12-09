@@ -101,6 +101,8 @@ If a DOCS Jira card already exists for the work (for example, the user gives you
 
 ### PR Description Template
 
+For code changes in the `astro/` directory, use `.github/PULL_REQUEST_TEMPLATE/astro.md` instead (`gh pr create --template astro.md`). For all other PRs, use this template:
+
 Include the `Fixes DOCS-XXXXX` line only if a DOCS Jira card already exists for the work. Otherwise, delete the line.
 
 ```

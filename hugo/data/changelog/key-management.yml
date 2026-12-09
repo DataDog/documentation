@@ -47,3 +47,36 @@ entries:
       - Validate
       - ValidateAPIKey
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateAPIKey
+      - CreateApplicationKey
+      - CreateCurrentUserApplicationKey
+      - CreatePersonalAccessToken
+      - DeleteAPIKey
+      - DeleteApplicationKey
+      - DeleteCurrentUserApplicationKey
+      - GetAPIKey
+      - GetApplicationKey
+      - GetCurrentUserApplicationKey
+      - GetPersonalAccessToken
+      - ListAPIKeys
+      - ListApplicationKeys
+      - ListCurrentUserApplicationKeys
+      - ListPersonalAccessTokens
+      - RevokePersonalAccessToken
+      - UpdateAPIKey
+      - UpdateApplicationKey
+      - UpdateCurrentUserApplicationKey
+      - UpdatePersonalAccessToken
+      - Validate
+      - ValidateAPIKey
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42590
+    operations:
+      - Validate
+    title: Fix validate response organization UUID drift

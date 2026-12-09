@@ -44,3 +44,13 @@ entries:
       - ListArchiveSearches
       - RehydrateArchiveSearch
     title: Add results_url to the Archive Search response
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CancelArchiveSearch
+      - CreateArchiveSearch
+      - GetArchiveSearch
+      - ListArchiveSearches
+      - RehydrateArchiveSearch
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

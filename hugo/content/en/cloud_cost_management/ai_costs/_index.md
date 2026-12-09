@@ -67,7 +67,7 @@ To use AI Costs, you must have at least one of the following supported providers
 | Amazon SageMaker | [AWS integration][2] |
 | Anthropic (Enterprise and Platform) | [SaaS integration][3] |
 | Azure Foundry (Models and Tools) | [Azure integration][18] |
-| ChatGPT Enterprise (Preview) | [SaaS integration][22] |
+| ChatGPT Enterprise | [SaaS integration][22] |
 | Google Gemini  | [Google Cloud integration][4] |
 | Kiro | [AWS integration][2] |
 | OpenAI (Platform only)     | [SaaS integration][5] |
@@ -208,7 +208,7 @@ Azure Foundry spend is split into Foundry Models, which covers the `Foundry Mode
 {{% /tab %}}
 {{% tab "ChatGPT Enterprise" %}}
 
-ChatGPT Enterprise is in Preview and costs are estimated.
+ChatGPT Enterprise costs are estimated.
 
 OpenAI's Costs API reports usage costs, including an estimated USD amount for credit-priced usage, rather than final invoice amounts. Because these costs are estimates, they don't count toward the spend that Datadog bills for Cloud Cost Management.
 

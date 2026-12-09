@@ -59,7 +59,7 @@ Primera página de referencia
 : `type:string`  <br> La URL de la página que refirió al usuario en su primera sesión. Vacío si el usuario navegó directamente a la aplicación.
 
 Servidor de la primera página de referencia
-: `type:string`  <br> El nombre del servidor de la página que refirió al usuario en su primera sesión. Vacío si el usuario navegó directamente a la aplicación.
+: `type:string`  <br> El nombre de servidor de la página que remitió al usuario en su primera sesión. Vacío si el usuario navegó directamente a la aplicación.
 
 Campaña UTM de la primera sesión
 : `type:string`  <br> El valor del parámetro `utm_campaign` en la URL de la primera sesión del usuario.
@@ -131,7 +131,7 @@ Versión del sistema operativo de la última sesión
 Nombre del navegador de la primera sesión
 : `type:string` <br> El navegador utilizado en la primera sesión del usuario (por ejemplo: Chrome, Safari).
 
-Nombre del último navegador
+Nombre del navegador de la última sesión
 : `type:string` <br> El navegador utilizado en la última sesión del usuario (por ejemplo: Chrome, Safari).
 
 Versión del navegador de la primera sesión
@@ -205,11 +205,11 @@ Puede filtrar estos atributos personalizados en toda la plataforma de análisis 
 {{< partial name="whats-next/whats-next.html" >}}
 
 
-[2]: /es/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-user-session
-[3]: https://docs.datadoghq.com/es/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-account
+[2]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information
+[3]: https://docs.datadoghq.com/es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-account-information
 [4]: https://app.datadoghq.com/product-analytics/integrations
 [5]: https://app.datadoghq.com/product-analytics/integrations/custom-attributes
 [6]: https://app.datadoghq.com/product-analytics/segments
 [7]: https://app.datadoghq.com/product-analytics/profiles
 [8]: https://app.datadoghq.com/product-analytics/profiles/accounts
-[9]: /es/real_user_monitoring/application_monitoring/browser/advanced_configuration/#track-unauthenticated-users
+[9]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#track-unauthenticated-users
