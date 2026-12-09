@@ -1,0 +1,35 @@
+{
+  "data": {
+    "type": "execution_policy",
+    "attributes": {
+      "name": "Cassette Azure Execution Policy exampleexecutionpolicy",
+      "effect": "deny",
+      "action_pattern": {
+        "integration": "INTEGRATION_AZURE",
+        "action_fqns": [
+          "com.datadoghq.azure.*"
+        ]
+      },
+      "scope": {
+        "azure": {
+          "rules": [
+            {
+              "target_subscriptions": [
+                "11111111-1111-1111-1111-111111111111"
+              ]
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "name": "Test Azure account",
+          "agent_tags": [
+            "azure_client_id:33333333-3333-3333-3333-333333333333",
+            "azure_tenant_id:22222222-2222-2222-2222-222222222222"
+          ]
+        }
+      ]
+    }
+  }
+}

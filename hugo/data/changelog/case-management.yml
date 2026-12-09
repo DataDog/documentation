@@ -166,3 +166,38 @@ entries:
       - UpdateStatus
       - WatchCase
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/42008
+    operations:
+      - CommentCase
+      - CreateCaseNotebook
+      - DeleteCaseComment
+      - UnwatchCase
+      - WatchCase
+    title: Fix Work Management API permission metadata
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42282
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Document insights on Case Management work item create and read

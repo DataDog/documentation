@@ -1,0 +1,30 @@
+{
+  "data": {
+    "attributes": {
+      "priority": "NOT_DEFINED",
+      "title": "Case with insights in 0cfbc5cbc676ee71",
+      "type_id": "00000000-0000-0000-0000-000000000001",
+      "insights": [
+        {
+          "type": "SECURITY_SIGNAL",
+          "ref": "/security/signals?event=AQAAAYvzExampleSignalId",
+          "resource_id": "AQAAAYvzExampleSignalId"
+        },
+        {
+          "type": "ERROR_TRACKING",
+          "ref": "/error-tracking/issue/2841440d-e780-4fe2-96cd-6a8c1d194da5",
+          "resource_id": "2841440d-e780-4fe2-96cd-6a8c1d194da5"
+        }
+      ]
+    },
+    "relationships": {
+      "project": {
+        "data": {
+          "id": "d4bbe1af-f36e-42f1-87c1-493ca35c320e",
+          "type": "project"
+        }
+      }
+    },
+    "type": "case"
+  }
+}
