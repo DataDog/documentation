@@ -142,3 +142,34 @@ entries:
     operations:
       - UpdateSavedFilterAttributes
     title: Document denied_environments in the saved-filter 403
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - ArchiveFeatureFlag
+      - CreateAllocationsForFeatureFlagInEnvironment
+      - CreateFeatureFlag
+      - CreateFeatureFlagsEnvironment
+      - CreateVariantForFeatureFlag
+      - DeleteFeatureFlagsEnvironment
+      - DeleteVariantFromFeatureFlag
+      - DisableFeatureFlagEnvironment
+      - EnableFeatureFlagEnvironment
+      - ExportFeatureFlagHistory
+      - GetFeatureFlag
+      - GetFeatureFlagsEnvironment
+      - GetSavedFilter
+      - ListFeatureFlagHistory
+      - ListFeatureFlags
+      - ListFeatureFlagsEnvironments
+      - PauseExposureSchedule
+      - ResumeExposureSchedule
+      - StartExposureSchedule
+      - StopExposureSchedule
+      - UnarchiveFeatureFlag
+      - UpdateAllocationsForFeatureFlagInEnvironment
+      - UpdateFeatureFlag
+      - UpdateFeatureFlagsEnvironment
+      - UpdateSavedFilterAttributes
+      - UpdateVariantForFeatureFlag
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

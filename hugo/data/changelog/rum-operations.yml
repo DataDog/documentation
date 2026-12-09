@@ -74,3 +74,18 @@ entries:
       - ListRUMOperations
       - UpdateRUMOperation
     title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateRUMOperation
+      - CreateRUMOperationStrongLink
+      - DeleteRUMOperation
+      - DeleteRUMOperationStrongLink
+      - GetRUMOperation
+      - GetRUMOperationByName
+      - ListRUMOperationStrongLinks
+      - ListRUMOperations
+      - UpdateRUMOperation
+      - UpdateRUMOperationStrongLink
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
