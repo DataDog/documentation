@@ -24,7 +24,7 @@ The Azure Synapse integration connects Datadog Data Observability to your Azure 
 Datadog supports both kinds of dedicated SQL pools:
 
 - **Workspace pools**: Dedicated SQL pools in a Synapse workspace, at `<WORKSPACE_NAME>.sql.azuresynapse.net`.
-- **Standalone pools**: Standalone dedicated SQL pools (formerly SQL DW) on an Azure SQL logical server, at `<SERVER_NAME>.database.windows.net`. Datadog only collects the server's dedicated SQL pools, not its Azure SQL databases.
+- **Standalone pools**: Standalone dedicated SQL pools (formerly Azure SQL Data Warehouse) on an Azure SQL logical server, at `<SERVER_NAME>.database.windows.net`. Datadog collects only the server's dedicated SQL pools, not its Azure SQL databases.
 
 Datadog authenticates to Synapse with the app registration (service principal) configured in your Datadog Azure integration. Datadog uses the Azure Resource Manager API to discover your Synapse workspaces, SQL servers, and dedicated SQL pools. It then connects to each pool as a Microsoft Entra user to read metadata from the pool's system views.
 
@@ -35,7 +35,7 @@ Before you begin, make sure you have:
 - The [Datadog Azure integration][1] configured with an app registration. Log forwarding and metric collection are not required for Data Observability.
 - One or more Azure Synapse **dedicated SQL pools**. Serverless SQL pools are not supported.
 - Permission to assign Azure roles on the subscriptions, Synapse workspaces, or SQL servers you want to monitor.
-- A Microsoft Entra account that can create users in each pool: the Microsoft Entra admin of the workspace or SQL server, or a user with the `ALTER ANY USER` permission in the pool. Sign in with Microsoft Entra authentication: SQL authentication logins can't run `CREATE USER ... FROM EXTERNAL PROVIDER`.
+- A Microsoft Entra account that can create users in each pool: the Microsoft Entra admin of the workspace or SQL server, or a user with the `ALTER ANY USER` permission in the pool. Sign in with Microsoft Entra authentication, because SQL authentication logins can't run `CREATE USER ... FROM EXTERNAL PROVIDER`.
 
   A standalone SQL server has no Microsoft Entra admin by default. To set one, go to the server's {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Microsoft Entra ID{{< /ui >}} in the Azure portal.
 
@@ -49,7 +49,7 @@ If the app registration already has the **Reader** or **Monitoring Reader** role
 
 ### Step 2: Create a database user in each pool
 
-Connect to each dedicated SQL pool you want to monitor with a Microsoft Entra account that can create users (see [Prerequisites](#prerequisites)), and run the following T-SQL. Workspace pools and standalone pools use the same statements. Replace `<APP_REGISTRATION_NAME>` with the name of the app registration that the Datadog Azure integration uses:
+Connect to each dedicated SQL pool you want to monitor with a Microsoft Entra account that can create users (see the [Prerequisites](#prerequisites) section), and run the following T-SQL. Workspace pools and standalone pools use the same statements. Replace `<APP_REGISTRATION_NAME>` with the name of the app registration that the Datadog Azure integration uses:
 
 ```sql
 -- Run in each dedicated SQL pool you want to monitor
@@ -60,7 +60,9 @@ GRANT SELECT ON SCHEMA :: dbo TO [<APP_REGISTRATION_NAME>];
 GRANT VIEW DATABASE STATE TO [<APP_REGISTRATION_NAME>];
 ```
 
-- Datadog only sees the schemas you grant `SELECT` on. If your tables aren't in `dbo`, replace `dbo` with the schema that contains them, and repeat the `GRANT SELECT` statement for each schema.
+**Notes**:
+
+- Datadog sees only the schemas you grant `SELECT` on. If your tables aren't in `dbo`, replace `dbo` with the schema that contains them, and repeat the `GRANT SELECT` statement for each schema.
 - Without `VIEW DATABASE STATE`, Datadog still catalogs your tables but can't collect row counts and sizes.
 - If the app registration name contains a `]`, write it as `]]` inside the brackets.
 - The database user stays linked to the app registration, so renaming the app registration later doesn't break access.
@@ -69,19 +71,19 @@ Datadog runs only read queries.
 
 ### Step 3: Allow Datadog in the firewall
 
-Add Datadog's IP addresses to the firewall rules of each Synapse workspace, and of each SQL server that hosts standalone pools. Use the addresses in the `webhooks` section of the [IP Ranges][2] page. Without these addresses, Datadog cannot connect to your pools.
+Add Datadog's IP addresses to the firewall rules of each Synapse workspace, and of each SQL server that hosts standalone pools. Add the addresses in the `webhooks` field of the [List IP Ranges][2] request. Without these addresses, Datadog cannot connect to your pools.
 
 - Make sure public network access is enabled on each workspace and SQL server.
-- The **Allow Azure services and resources to access this workspace** or **server** setting doesn't cover Datadog, because Datadog doesn't connect from Azure.
-- Firewall rule changes can take up to five minutes to take effect.
+- The {{< ui >}}Allow Azure services and resources to access this workspace{{< /ui >}} setting (or {{< ui >}}Allow Azure services and resources to access this server{{< /ui >}} on a SQL server) doesn't cover Datadog because Datadog doesn't connect from Azure.
+- Firewall rule changes can take up to 5 minutes to take effect.
 
-<div class="alert alert-warning">IP ranges are different for each Datadog site. On the {{< region-param key="ip_ranges_url" link="true" text="IP Ranges" >}} page, use the site selector in the top right to confirm you are fetching IPs from the correct site-specific endpoint URL.</div>
+<div class="alert alert-warning">IP ranges are different for each Datadog site. Check the {{< region-param key="ip_ranges_url" link="true" text="IP Ranges" >}} page to confirm you are fetching IPs from the correct site-specific endpoint URL.</div>
 
-Workspaces and servers that only allow private endpoints are not supported.
+Workspaces and servers that allow only private endpoints are not supported.
 
 ## Configure the integration in Datadog
 
-1. In Datadog, go to {{< ui >}}Datadog Data Observability{{< /ui >}} > [{{< ui >}}Settings{{< /ui >}}][3].
+1. In Datadog, go to {{< ui >}}Data Observability{{< /ui >}} > [{{< ui >}}Settings{{< /ui >}}][3].
 2. In the {{< ui >}}Azure Synapse{{< /ui >}} section, click {{< ui >}}Configure{{< /ui >}}.
 
    If the section shows {{< ui >}}Install Azure integration{{< /ui >}}, configure the [Datadog Azure integration][1] with an app registration first.
@@ -105,9 +107,9 @@ If tables are missing or the connection test fails, verify the following:
 | Problem | Cause and fix |
 |---|---|
 | A pool shows no new data, or the test skips it | The pool is paused. Datadog skips paused pools and never resumes them. Datadog collects the pool's metadata again after you resume it. |
-| Connection failure | Datadog can't reach the workspace or SQL server. Add the `webhooks` IP ranges to its firewall, and turn on public network access, as described in [Allow Datadog in the firewall](#step-3-allow-datadog-in-the-firewall). Workspaces and servers that only allow private endpoints are not supported. |
+| Connection failure | Datadog can't reach the workspace or SQL server. Add the `webhooks` IP ranges to its firewall, and turn on public network access, as described in the [Allow Datadog in the firewall](#step-3-allow-datadog-in-the-firewall) section. Workspaces and servers that allow only private endpoints are not supported. |
 | `CREATE USER` fails because the principal isn't found or isn't unique | Sign in with Microsoft Entra authentication, not SQL authentication. Check that the name matches the app registration's display name exactly, and that no other Microsoft Entra object has the same name. If another object has the same name, give the app registration a unique display name and run the statement again. |
-| Login failed, or the app registration has no user in the pool | The pool has no database user for the app registration. Run `CREATE USER ... FROM EXTERNAL PROVIDER` in that pool, as described in [Create a database user in each pool](#step-2-create-a-database-user-in-each-pool). |
+| Login failed, or the app registration has no user in the pool | The pool has no database user for the app registration. Run `CREATE USER ... FROM EXTERNAL PROVIDER` in that pool, as described in the [Create a database user in each pool](#step-2-create-a-database-user-in-each-pool) section. |
 | Tables are missing from a schema | The user has no `SELECT` on that schema. Grant `SELECT` on each schema you want to monitor. |
 | Row counts and sizes are missing | The user doesn't have `VIEW DATABASE STATE`. Run `GRANT VIEW DATABASE STATE` in the pool. |
 | A serverless endpoint isn't supported | The host ends in `-ondemand.sql.azuresynapse.net`, which is the serverless SQL pool. Only dedicated SQL pools are supported. |
@@ -117,7 +119,7 @@ If tables are missing or the connection test fails, verify the following:
 ## Limitations
 
 - Only dedicated SQL pools are supported. Serverless SQL pools, Spark pools, Data Explorer pools, and Azure SQL databases are not supported.
-- Workspaces and servers that only allow private endpoints, including `privatelink.database.windows.net` hosts, are not supported.
+- Workspaces and servers that allow only private endpoints, including `privatelink.database.windows.net` hosts, are not supported.
 - Datadog never resumes a paused pool, so paused pools are not collected until you resume them.
 
 ## Further reading
@@ -125,6 +127,6 @@ If tables are missing or the connection test fails, verify the following:
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /integrations/azure/
-[2]: /api/latest/ip-ranges/
+[2]: /api/latest/ip-ranges/list-ip-ranges/
 [3]: https://app.datadoghq.com/data-obs/settings/integrations
 [4]: https://app.datadoghq.com/data-obs/catalog?platform=azuresynapse
