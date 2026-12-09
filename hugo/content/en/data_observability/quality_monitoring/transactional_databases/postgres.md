@@ -286,4 +286,4 @@ Data Observability lists all PostgreSQL tables from instances where `dbm` and `c
 [13]: /agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /agent/guide/setup_remote_config/#agent-remote-configuration-status
 [15]: https://app.datadoghq.com/data-obs/settings/integrations
-[16]: /data_observability/network/#postgresql
+[16]: /data_observability/network/#datadog-agent-for-postgresql

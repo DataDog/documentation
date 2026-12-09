@@ -94,7 +94,7 @@ API test results for the Synthetics Worker < v0.1.5: `api.`{{< region-param key=
 
 [Data Observability][35]
 : `data-obs-intake.`{{< region-param key="dd_site" code="true" >}}<br>
-The Agent's OpenLineage proxy sends events to this domain, including Spark lineage from the Java tracer. The Agent also sends the results of PostgreSQL data quality monitors (Preview) to this domain. See [Network Requirements for Data Observability][36].
+The Agent forwards OpenLineage events to this domain, including events from the OpenLineage proxy and Spark lineage from the Java tracer. The Agent also sends PostgreSQL data quality monitor results to this domain. See [Network Requirements for Data Observability][36].
 
 {{% site-region region="us,eu,us3,us5,ap1,ap2,uk1" %}}
 

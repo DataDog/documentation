@@ -18,9 +18,9 @@ further_reading:
 Data Observability uses two kinds of network connections:
 
 - **Datadog connects to your data platform.** For data warehouse integrations and the Databricks APIs, Datadog connects to your account over HTTPS with the credentials you provide. If your platform restricts inbound access by IP address, add Datadog's webhook IP addresses to your allowlist.
-- **Your environment connects to Datadog.** OpenLineage emitters and the Datadog Agent send job runs, lineage events, monitor results, and telemetry to Datadog over HTTPS on port 443. Your hosts open these connections, and Datadog doesn't open connections back to them. If your network restricts outbound traffic, allow the Datadog domains they use.
+- **Your environment connects to Datadog.** OpenLineage emitters and the Datadog Agent send job runs, lineage events, monitor results, and telemetry data to Datadog over HTTPS on port 443. Your hosts open these connections, and Datadog doesn't open connections back to them. If your network restricts outbound traffic, allow the Datadog domains that your emitters and Agent use.
 
-{{< img src="data_observability/network/network_connection_direction.png" alt="Diagram of who opens each connection: Datadog connects to your warehouse and Databricks APIs, and your emitters and Agent connect out to the intake." style="width:100%;" >}}
+{{< img src="data_observability/network/network_connection_direction.png" alt="Diagram showing that Datadog connects to your data platform, and your emitters and the Datadog Agent connect to Datadog." style="width:100%;" >}}
 
 For Amazon Redshift, Amazon Athena, and AWS Glue, Datadog calls AWS APIs with your connected AWS account instead of connecting to your network. See [AWS integrations](#aws-integrations).
 
@@ -29,15 +29,15 @@ To see the values for your [Datadog site][1], click the {{< ui >}}DATADOG SITE{{
 | Source | Who opens the connection | What to allow |
 |---|---|---|
 | [Data warehouse integrations](#data-warehouse-integrations) | Datadog, to your warehouse | Datadog's {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} |
-| [AWS integrations](#aws-integrations) | Datadog, to AWS APIs | No network rule |
+| [AWS integrations](#aws-integrations) | Datadog, to AWS APIs | No network rule needed |
 | [Databricks APIs](#databricks-apis) | Datadog, to your Databricks workspace | Datadog's {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} |
 | [OpenLineage emitters](#openlineage-emitters) | Your hosts, to Datadog | `data-obs-intake.`{{< region-param key="dd_site" code="true" >}} on port 443 |
 | [Datadog Agent on Spark clusters](#datadog-agent-on-spark-clusters) | Your cluster, to Datadog | The standard Agent destinations, and `data-obs-intake.`{{< region-param key="dd_site" code="true" >}} if you collect Spark lineage with OpenLineage |
-| [Datadog Agent for PostgreSQL](#postgresql) (Preview) | Your Agent host, to Datadog | The standard Agent destinations, including Remote Configuration and Database Monitoring, and `data-obs-intake.`{{< region-param key="dd_site" code="true" >}} |
+| [Datadog Agent for PostgreSQL](#datadog-agent-for-postgresql) | Your Agent host, to Datadog | The standard Agent destinations, including Remote Configuration and Database Monitoring, and `data-obs-intake.`{{< region-param key="dd_site" code="true" >}} |
 
 ## Data warehouse integrations
 
-For data warehouse integrations, Datadog connects to your warehouse to sync metadata and query history and to run monitor queries. Datadog stores the metadata and query history it syncs. Monitor queries compute aggregate values, and Datadog stores those values, not row-level data from your tables. For Custom SQL monitors, Datadog stores the values that your query returns, including the values of grouped columns. See [Data sent to Datadog][2].
+For data warehouse integrations, Datadog connects to your warehouse to sync metadata and query history and to run monitor queries. For what Datadog stores from these connections, see [Data sent to Datadog][2].
 
 If your warehouse restricts network access by IP address, add Datadog's {{< region-param key="ip_ranges_url_webhooks" link="true" text="webhook IP addresses" >}} to the location in the following table.
 
@@ -48,7 +48,7 @@ If your warehouse restricts network access by IP address, add Datadog's {{< regi
 | [BigQuery][5] | The BigQuery API, `bigquery.googleapis.com`, on port 443 | Your Google Cloud project allowlist |
 | [ClickHouse Cloud][6] (Preview) | Your service's HTTPS endpoint on port 8443 | Your service's IP Access List in ClickHouse Cloud |
 
-IP ranges are different for each Datadog site. Confirm that you use the IP ranges list for your site.
+**Note**: Each Datadog site has its own IP ranges. Use the list for your site.
 
 For [Microsoft Fabric][7] (Preview), Datadog connects to each warehouse's SQL endpoint. Workspaces that restrict inbound public access, such as workspaces that use private links, aren't supported.
 
@@ -87,9 +87,9 @@ If you collect Spark lineage with OpenLineage on Amazon EMR or Kubernetes, the D
 
 When you enable OpenLineage on Amazon EMR, the bootstrap action downloads the OpenLineage Spark JAR from Maven Central (`repo1.maven.org`). If an OpenLineage Spark JAR is already in `/usr/lib/spark/jars`, the bootstrap action skips the download. If your cluster can't reach Maven Central, set `DD_OPENLINEAGE_JAR_PATH` in the bootstrap action to the local path of an OpenLineage Spark JAR on the node. The bootstrap action copies that JAR to `/usr/lib/spark/jars` instead of downloading it.
 
-## PostgreSQL
+## Datadog Agent for PostgreSQL
 
-Data Observability for [PostgreSQL][24] is in Preview. Datadog doesn't connect to your database directly. The Datadog Agent runs on a host that can reach your database and makes the following outbound connections over HTTPS:
+For [PostgreSQL][24], Datadog doesn't connect to your database directly. The Datadog Agent runs on a host that can reach your database and makes the following outbound connections over HTTPS:
 
 - Table metadata: `dbm-metrics-intake.`{{< region-param key="dd_site" code="true" >}}
 - Monitor queries, which the Agent receives through [Remote Configuration][25]: `config.`{{< region-param key="dd_site" code="true" >}}
