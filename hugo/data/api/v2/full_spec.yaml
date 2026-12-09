@@ -273717,7 +273717,7 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_cws_agent_rules_read
-      x-sunset: "2027-11-30"
+      x-sunset: "2026-12-16"
   /api/v2/security_monitoring/cloud_workload_security/agent_rules/{agent_rule_id}:
     get:
       deprecated: true
@@ -273768,7 +273768,7 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_cws_agent_rules_read
-      x-sunset: "2027-11-30"
+      x-sunset: "2026-12-16"
   /api/v2/security_monitoring/configuration/critical_assets:
     get:
       description: Get the list of all dynamic severity rules (previously called critical assets).
