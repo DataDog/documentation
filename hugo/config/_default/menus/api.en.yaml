@@ -15886,8 +15886,7 @@ menu:
           - v2
         operationids:
           - UpdateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get an execution policy
       url: /api/latest/execution-policy/get-an-execution-policy/
@@ -15899,8 +15898,7 @@ menu:
           - v2
         operationids:
           - GetExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Delete an execution policy
       url: /api/latest/execution-policy/delete-an-execution-policy/
@@ -15912,8 +15910,7 @@ menu:
           - v2
         operationids:
           - DeleteExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create an execution policy
       url: /api/latest/execution-policy/create-an-execution-policy/
@@ -15925,8 +15922,7 @@ menu:
           - v2
         operationids:
           - CreateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List execution policies
       url: /api/latest/execution-policy/list-execution-policies/
@@ -15938,8 +15934,7 @@ menu:
           - v2
         operationids:
           - ListExecutionPolicies
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Experiments
       url: /api/latest/experiments/
