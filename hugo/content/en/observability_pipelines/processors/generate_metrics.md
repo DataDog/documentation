@@ -23,7 +23,7 @@ To set up the processor:
 1. Enter a filter query. See [Logs Search Syntax][5] for more information.
     - Only logs that match the filter query are processed.
     - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
-1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. This option is enabled by default for Worker versions 2.24 and later. When enabled, the Worker:
+1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. When enabled, the Worker:
     - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting.
     - Adds the `worker_uuid` tag to the generated metrics. The metrics destination uses the tag to aggregate metrics from different Workers instead of deduplicating them.
     - Drops count and gauge points generated from logs that arrive late. See [Late logs and metric accuracy](#late-logs-and-metric-accuracy) for more information.
