@@ -167,7 +167,7 @@ The Datadog sidecar uses file tailing to collect logs. Datadog recommends writin
 
 You can also create a subdirectory, such as `/home/LogFiles/myapp`, if you want more control over what is sent to Datadog. However, if you do not tail all log files in `/home/LogFiles`, then Azure App Service application logs related to startups and errors are not collected.
 
-To set up logging in your application, see [GoLang Log Collection][503]. To set up trace log correlation, see [Correlating Node.js Logs and Traces][504].
+To set up logging in your application, see [Go Log Collection][503]. To set up trace log correlation, see [Correlating Go Logs and Traces][504].
 
 [501]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/go
 [502]: /metrics/custom_metrics/dogstatsd_metrics_submission/?code-lang=go#code-examples
