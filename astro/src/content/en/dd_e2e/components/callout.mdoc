@@ -1,0 +1,35 @@
+---
+title: "Callout"
+description: "Pure Astro. No client-side interactivity."
+type: static
+---
+
+A card that invites readers to join a preview, with an optional button that opens a sign-up form in a new tab.
+
+## Properties
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `url` | `string` | | The button's link. Required unless `btn_hidden` is `true`. |
+| `header` | `string` | `Join the Preview!` | The card's header. Set to `"false"` to hide it. |
+| `btn_hidden` | `boolean` | `false` | Hides the **Request Access** button |
+
+## Examples
+
+### With button visible
+
+{% callout url="https://www.example.com" %}
+This callout has a visible button that links to an external URL. Use it to drive users to sign up or take action.
+{% /callout %}
+
+### With button hidden
+
+{% callout header="New Feature Available" btn_hidden=true %}
+This callout has the button hidden, so it needs no `url`. Use it for informational announcements where no action is needed.
+{% /callout %}
+
+### With header hidden
+
+{% callout url="https://www.example.com" header="false" %}
+This callout has no header. The body can contain **formatting**, [links](https://www.example.com), and `code`.
+{% /callout %}

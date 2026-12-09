@@ -56,3 +56,30 @@ describe("img tag schema validate()", () => {
     expect(errors).toHaveLength(0);
   });
 });
+
+describe("callout tag schema validate()", () => {
+  const validate = schema.tags.callout.validate;
+
+  it("errors when the button is shown without a url", () => {
+    const errors = validate({ attributes: {} });
+    expect(errors).toHaveLength(1);
+    expect(errors[0].level).toBe("error");
+  });
+
+  it("errors when the button is shown with an empty url", () => {
+    const errors = validate({ attributes: { url: " " } });
+    expect(errors).toHaveLength(1);
+  });
+
+  it("allows a shown button with a url", () => {
+    const errors = validate({
+      attributes: { url: "https://www.example.com" },
+    });
+    expect(errors).toHaveLength(0);
+  });
+
+  it("allows a hidden button without a url", () => {
+    const errors = validate({ attributes: { btn_hidden: true } });
+    expect(errors).toHaveLength(0);
+  });
+});
