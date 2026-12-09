@@ -349,7 +349,7 @@ final provider = DatadogProvider.fromConfiguration(
 {{< /code-block >}}
 
 `trackExposures`
-: Defaults to `true`. Records exposure events for successful evaluations whose assignments permit logging. Failed evaluations do not emit exposures. Set to `false` to disable exposure tracking. `ExposureHook` still receives exposures when this option is `false`. See [Exposures in your own data store](#exposures-in-your-own-data-store).
+: Defaults to `true`. Records exposure events for successful evaluations whose assignments permit logging. Failed evaluations do not emit exposures. Set to `false` to disable exposure tracking. `ExposureHook` still receives exposures when this option is `false`. See the [Record exposures in your own data store](#record-exposures-in-your-own-data-store) section.
 
 `trackEvaluations`
 : Defaults to `true`. Records aggregated telemetry for evaluations against active assignments, including missing-flag and type-mismatch defaults. Defaults returned before assignments become available are not recorded. Set to `false` to disable evaluation telemetry.
@@ -407,34 +407,9 @@ Context changes and shutdown do not delete stored snapshots. To remove stored da
 
 The provider serializes writes and deletes for each store instance and client name. Make every storage operation complete. An operation that never completes can block later persistence operations.
 
-## Exposures in your own data store
+## Record exposures in your own data store
 
-To record exposures in your own data store, add an `ExposureHook`:
-
-{{< code-block lang="dart" >}}
-api.addHooks([
-  ExposureHook((evaluation) {
-    if (evaluation.shouldSend) {
-      myQueue.add({
-        'flag': evaluation.flagKey,
-        'variant': evaluation.variant,
-        'allocation': evaluation.allocationKey,
-        'subject': evaluation.targetingKey,
-      });
-    }
-  }),
-]);
-{{< /code-block >}}
-
-The callback receives every completed evaluation from `DatadogProvider`:
-
-- `isExposure` is `true` for a successful evaluation of an allocation that logs exposures, including repeats.
-- `isCacheHit` is `true` when the subject's most recent exposure to the flag had the same allocation, variant, and assignment serial ID.
-- `shouldSend` is `true` for a new exposure. These are the exposures that the SDK sends to Datadog when `trackExposures` is `true`.
-- `features` contains the published features of the assignment's split, such as `holdout.key`.
-- `flagKey`, `variant`, `allocationKey`, `targetingKey`, and `evaluationContext` describe the evaluation.
-
-The callback runs synchronously during the evaluation. Keep it fast and queue any I/O. The SDK catches exceptions from the callback and logs them. The evaluation result does not change. The exposure deduplication cache is in memory, so after a restart, the first evaluation of each assignment is a new exposure.
+Use `ExposureHook` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures: false` in `DatadogFlagsConfiguration`. See [Record Feature Flag Exposures in Your Own Data Store][4] for minimum SDK requirements and other details.
 
 ## Diagnostics
 
@@ -508,3 +483,4 @@ For Flutter, remove the legacy plugin registration and register the RUM hook onc
 [1]: /account_management/api-app-keys/#client-tokens
 [2]: https://pub.dev/packages/openfeature_dart_client_sdk
 [3]: https://github.com/DataDog/dd-sdk-flutter/blob/develop/packages/datadog_flags/MIGRATING.md
+[4]: /feature_flags/guide/record_exposures_in_your_own_data_store/

@@ -46,3 +46,23 @@ entries:
       - ListExecutionPolicies
       - UpdateExecutionPolicy
     title: Support AWS and Azure execution policy models
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42569
+    operations:
+      - CreateExecutionPolicy
+      - DeleteExecutionPolicy
+      - GetExecutionPolicy
+      - ListExecutionPolicies
+      - UpdateExecutionPolicy
+    title: Generate Pup action execution policy commands
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateExecutionPolicy
+      - DeleteExecutionPolicy
+      - GetExecutionPolicy
+      - ListExecutionPolicies
+      - UpdateExecutionPolicy
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

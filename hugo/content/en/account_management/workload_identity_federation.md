@@ -272,7 +272,7 @@ The Terraform provider automatically uses your configured AWS credentials to aut
 
 <div class="alert alert-warning">Workload Identity Federation for GitHub Actions is in Preview and is available on commercial sites only.</div>
 
-A GitHub Actions workflow exchanges its GitHub OIDC token for a short-lived Datadog credential. You do not need to store static API or application keys as GitHub secrets. Workload Identity Federation accepts OIDC tokens from GitHub Actions on github.com. GitHub Enterprise Server and GitHub Enterprise Cloud with data residency are not supported.
+A GitHub Actions workflow exchanges its GitHub OIDC token for a short-lived Datadog credential. You do not need to store static API or application keys as GitHub secrets. Workload Identity Federation accepts OIDC tokens from GitHub Actions on `github.com`. GitHub Enterprise Server and GitHub Enterprise Cloud with data residency are not supported.
 
 Two mapping types are available:
 
@@ -336,7 +336,7 @@ Claim matchers are regular expressions matched against the full value of each cl
 
 **Required claim**: Every mapping must include a `sub` matcher that pins a GitHub owner, such as `repo:my-org/.*`. This scopes the mapping to a single GitHub organization or user.
 
-**Recommended claims**: Pin `repository_owner_id` or `repository_id` exactly (these claims accept only literal digits), and narrow the mapping further with `repository` plus `ref` or `environment`. Other supported claims are `repository_owner`, `workflow`, `workflow_ref`, `job_workflow_ref`, `event_name`, `actor`, `actor_id`, `enterprise`, `enterprise_id`, `ref_type`, `repository_visibility`, and `runner_environment`. `actor_id` and `enterprise_id` also accept only literal digits. `ref_type`, `repository_visibility`, and `runner_environment` accept only their documented values, separated by `|` to allow more than one.
+**Recommended claims**: Pin `repository_owner_id` or `repository_id` exactly (these claims accept only literal digits), and narrow the mapping further with `repository` plus `ref` or `environment`. Other supported claims are `repository_owner`, `workflow`, `workflow_ref`, `job_workflow_ref`, `event_name`, `actor`, `actor_id`, `enterprise`, `enterprise_id`, `ref_type`, `repository_visibility`, and `runner_environment`. `actor_id` and `enterprise_id` also accept only literal digits. `ref_type`, `repository_visibility`, and `runner_environment` accept only the values listed in [GitHub's OIDC token claims reference][9], separated by `|` to allow more than one.
 
 <div class="alert alert-warning">Wildcards can over-match. A <code>ref</code> pattern like <code>refs/heads/main.*</code> also matches <code>refs/heads/main-test</code>, a branch that anyone with push access can create. Match exact values where you can, such as <code>refs/heads/main</code>.</div>
 
@@ -631,3 +631,4 @@ delegated_auth:
 [6]: https://app.datadoghq.com/organization-settings/workload-identity-federation
 [7]: https://github.com/DataDog/datadog-workload-identity-federation-github-action
 [8]: /api/latest/cloud-authentication/
+[9]: https://docs.github.com/en/actions/reference/security/oidc#oidc-token-claims

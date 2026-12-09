@@ -185,7 +185,7 @@ After you save your configuration, Datadog begins polling Anthropic usage and co
 
 {{% tab "ChatGPT Enterprise" %}}
 
-<div class="alert alert-info">ChatGPT Enterprise cost monitoring is in Preview. Datadog does not charge for this integration during Preview. Credit-priced usage is shown as estimated USD costs, which can differ from final OpenAI bills.</div>
+<div class="alert alert-info">Datadog does not charge for ChatGPT Enterprise cost monitoring. Credit-priced usage is shown as estimated USD costs, which can differ from final OpenAI bills.</div>
 
 ### 1. Create a Costs-only admin API key
 
@@ -238,7 +238,7 @@ Begin by getting an Admin API key from Grok Build. This key allows access to usa
 
 ### 2. Configure the Datadog integration
 
-1. In Datadog, go to [**Integrations > Cursor**][101].
+1. In Datadog, go to [**Integrations > Grok Build**][101].
 2. On the {{< ui >}}Configure{{< /ui >}} tab, under {{< ui >}}Account details{{< /ui >}}, paste in the {{< ui >}}Admin API Key{{< /ui >}} from Grok Build.
 3. Under the {{< ui >}}Resources{{< /ui >}} section, click the toggle for each account to enable `Collect cost data to view in Cloud Cost Management`.
 4. Click {{< ui >}}Save{{< /ui >}}.

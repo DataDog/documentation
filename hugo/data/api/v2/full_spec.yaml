@@ -812,6 +812,16 @@ components:
       schema:
         example: github
         type: string
+    ErrorTrackingIngestionSourceFilterParameter:
+      description: Comma-separated list of sources to include. Allowed values are `apm`, `logs`, `rum`, and `llmobs`.
+      explode: false
+      in: query
+      name: filter[source]
+      required: false
+      schema:
+        items:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSource"
+        type: array
     ExecutionPolicyId:
       description: The ID of the execution policy.
       example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
@@ -939,8 +949,37 @@ components:
       required: true
       schema:
         type: string
-    GetIssueImpactFromParameter:
+    GetErrorTrackingIngestionSummaryFromParameter:
       description: Start of the time window, in milliseconds since the Unix epoch. Must be before `filter[to]`.
+      example: 1794152269473
+      in: query
+      name: filter[from]
+      required: true
+      schema:
+        format: int64
+        type: integer
+    GetErrorTrackingIngestionSummaryQueryParameter:
+      description: Event search query to scope the ingestion summary.
+      example: "team:payments"
+      in: query
+      name: filter[query]
+      required: false
+      schema:
+        type: string
+    GetErrorTrackingIngestionSummaryToParameter:
+      description: End of the time window, in milliseconds since the Unix epoch.
+      example: 1794238669473
+      in: query
+      name: filter[to]
+      required: true
+      schema:
+        format: int64
+        type: integer
+    GetIssueImpactFromParameter:
+      description: |-
+        Start of the time window, inclusive, in milliseconds since the Unix epoch. The window is evaluated in whole
+        seconds: `filter[from]` is rounded down to the second. Must be in an earlier second than `filter[to]`,
+        otherwise the request returns 400.
       example: 1794152269473
       in: query
       name: filter[from]
@@ -950,8 +989,9 @@ components:
         type: integer
     GetIssueImpactToParameter:
       description: |-
-        End of the time window, in milliseconds since the Unix epoch. Use the issue's `last_seen` to end the window at
-        its latest error.
+        End of the time window, exclusive, in milliseconds since the Unix epoch. The window is evaluated in whole
+        seconds: `filter[to]` is rounded down to the second. To include the issue's latest error, use its `last_seen`
+        plus 1000.
       example: 1794238669473
       in: query
       name: filter[to]
@@ -1491,6 +1531,16 @@ components:
       schema:
         example: "804cd682-55f6-4541-ab00-b608b282ea7d"
         type: string
+    ListErrorTrackingSkipReasonsIDFilterParameter:
+      description: Comma-separated list of skip reason IDs to return.
+      explode: false
+      in: query
+      name: filter[id]
+      required: false
+      schema:
+        items:
+          type: string
+        type: array
     MaintenanceWindowIDPathParameter:
       description: The UUID of the maintenance window.
       example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
@@ -2968,6 +3018,18 @@ components:
         example: "550e8400-e29b-41d4-a716-446655440010"
         format: uuid
         type: string
+    feature_flag_creation_source:
+      description: |-
+        Caller-reported history attribution. When omitted, requests whose User-Agent starts with
+        `terraform-provider-datadog/` are attributed to `TF`. Other requests with no explicit source
+        have no source recorded. A flag created, updated, or archived with `TF` attribution is marked
+        as managed by Terraform. Values are case-sensitive.
+        Empty, unrecognized, or repeated values return a 400 Bad Request response.
+      in: query
+      name: creation_source
+      required: false
+      schema:
+        $ref: "#/components/schemas/FeatureFlagCreationSource"
     feature_flag_history_end_date:
       description: Only include changes made before this time, for example `2026-02-01T00:00:00Z`. The bound is exclusive, so a change made exactly at this time is not included. Omit for no upper bound. Must be after `start_date` when both are set.
       in: query
@@ -3352,7 +3414,7 @@ components:
       content:
         "application/json":
           schema:
-            $ref: "#/components/schemas/APIErrorResponse"
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
       description: Too many requests
       headers:
         X-RateLimit-Limit:
@@ -4259,6 +4321,8 @@ components:
           description: |-
             String-valued tags attached to the span. Tag keys starting with `_` are
             filtered out of the response.
+            When the span carries error details, they are flat keys here. These may include `error.message`,
+            `error.type`, `error.stack`, and `error.handling_stack`, depending on the tracing library and the span.
           example:
             env: production
             http.method: GET
@@ -7142,7 +7206,7 @@ components:
           type: array
         view_occurrences:
           description: Number of sampled views where this invoker type had any long tasks.
-          example: 68
+          example: 45
           format: int32
           maximum: 2147483647
           type: integer
@@ -7343,8 +7407,8 @@ components:
           format: double
           type: number
         cache_hit_rate_pct:
-          description: Cache hit rate as a percentage.
-          example: 100.0
+          description: Cache hit rate as a ratio between 0 and 1, computed over cached and downloaded requests.
+          example: 1.0
           format: double
           type: number
         cached_count:
@@ -7693,7 +7757,7 @@ components:
           format: int64
           type: integer
         total_cache_hit_rate_pct:
-          description: Overall cache hit rate across all sampled views.
+          description: Overall cache hit rate across all sampled views, as a ratio between 0 and 1.
           example: 0.677
           format: double
           type: number
@@ -30857,6 +30921,7 @@ components:
             For GitHub teams, this is `@<organization>/<team-slug>`.
             For ServiceNow groups, this is `<instance_name>/<sys_id>`.
           example: "@GitHubOrg/team-handle"
+          maxLength: 256
           type: string
         type:
           $ref: "#/components/schemas/ConnectedTeamRefDataType"
@@ -31097,6 +31162,9 @@ components:
           format: int64
           type: integer
         tags:
+          additionalProperties:
+            description: Tag value for the group key.
+            type: string
           description: Tags from the group name parsed in key/value format.
           type: object
       type: object
@@ -31295,6 +31363,9 @@ components:
           description: Name of the Container Image group.
           type: string
         tags:
+          additionalProperties:
+            description: Tag value for the group key.
+            type: string
           description: Tags from the group name parsed in key/value format.
           type: object
       type: object
@@ -32582,6 +32653,21 @@ components:
       required:
         - data
       type: object
+    CostRecommendationCustom:
+      additionalProperties: {}
+      description: |-
+        The parts of the recommendation's attributes selected by the request's `@` `projection` paths,
+        with the event's structure and JSON types: `custom.a.b` holds the attribute `@a.b`. Present only
+        when the request has `projection` and a path matched.
+      example:
+        actions:
+          - containers:
+              - resource:
+                  cpu:
+                    requests: 62000.0
+        recommender:
+          id: k8s_deployment_vertical_scaling_v2
+      type: object
     CostRecommendationData:
       description: A single cost recommendation entry in JSON:API form.
       properties:
@@ -32598,11 +32684,28 @@ components:
     CostRecommendationDataAttributes:
       description: Attributes describing a single cost recommendation.
       properties:
+        cloud_provider:
+          description: Cloud provider of the resource, the same value as the `@cloud_provider` attribute.
+          example: aws
+          type: string
+        custom:
+          $ref: "#/components/schemas/CostRecommendationCustom"
+        daily_cost:
+          $ref: "#/components/schemas/CostRecommendationDataAttributesDailyCost"
         dd_resource_key:
           description: Datadog resource key identifying the recommended resource.
           type: string
+        effort:
+          description: |-
+            Effort to apply the recommendation (`low`, `medium`, or `high`), the same value as the `@effort`
+            attribute. Sort by `@effort_ordinal` to order by effort.
+          example: low
+          type: string
         extra_fields:
-          description: Selected recommendation fields. Omitted when no requested fields match.
+          deprecated: true
+          description: |-
+            Selected recommendation fields. Omitted when no requested fields match.
+            Deprecated: use `projection` and the `custom` attribute instead.
           items:
             $ref: "#/components/schemas/CostRecommendationExtraField"
           type: array
@@ -32622,22 +32725,72 @@ components:
         resource_type:
           description: Resource type (for example, `aws_ec2_instance`).
           type: string
+        risk:
+          description: |-
+            Risk of applying the recommendation (`low`, `medium`, or `high`), the same value as the `@risk`
+            attribute. Sort by `@risk_ordinal` to order by risk.
+          example: medium
+          type: string
+        status:
+          description: |-
+            Status of the recommendation (for example, `Open`, `In Progress`, `Completed`, or `Dismissed`).
+            When the time range holds only the latest generation, this is the live status, including
+            dismissals and work item changes made in the last few minutes; the `@status` attribute can lag
+            behind it by up to about 3 minutes. Otherwise, for any range that includes an older generation
+            (even one alone), it is the status stored with the row, the same value as `@status`.
+          example: Open
+          type: string
+        tag:
+          $ref: "#/components/schemas/CostRecommendationTag"
         tags:
           description: Tags attached to the recommended resource.
           items:
             description: A single resource tag.
             type: string
           type: array
+        timestamp:
+          description: |-
+            Time of the generation this row comes from. Recommendations are generated once a day, so a
+            request over several days returns one row per recommendation per generation.
+          example: "2026-11-11T12:00:00Z"
+          format: date-time
+          type: string
+      type: object
+    CostRecommendationDataAttributesDailyCost:
+      description: |-
+        Current daily cost of the resource, the same amount as the `@daily_cost` attribute. Multiply by 30
+        for a monthly amount or by 365 for a yearly amount.
+      properties:
+        amount:
+          description: Numeric amount of the daily cost.
+          example: 2089.04
+          format: double
+          type: number
+        currency:
+          description: |-
+            ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
+            (the `@daily_cost_currency` attribute).
+          example: USD
+          type: string
+      required:
+        - amount
+        - currency
       type: object
     CostRecommendationDataAttributesPotentialDailySavings:
-      description: Estimated daily savings if the recommendation is applied.
+      description: |-
+        Estimated daily savings if the recommendation is applied, the same amount as the
+        `@potential_daily_savings` attribute. Multiply by 30 for a monthly amount or by 365 for a yearly
+        amount. For the amount in the currency of the cloud bill, add
+        `@potential_daily_savings_details.bill.*` to the search `projection`.
       properties:
         amount:
           description: Numeric amount of the potential daily savings.
           format: double
           type: number
         currency:
-          description: ISO 4217 currency code for the savings amount.
+          description: |-
+            ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
+            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost`.
           type: string
       type: object
     CostRecommendationDataType:
@@ -32662,6 +32815,41 @@ components:
       required:
         - path
         - value
+      type: object
+    CostRecommendationTag:
+      additionalProperties:
+        $ref: "#/components/schemas/CostRecommendationTagValues"
+      description: |-
+        The tags selected by the request's bare `projection` paths, by tag key: `tag.env` holds the values
+        of the tag `env`. Present only when the request has `projection` and a tag matched.
+      example:
+        env:
+          - prod
+      type: object
+    CostRecommendationTagValues:
+      description: Values of one tag. Always a list, because a resource can have several values for a tag.
+      items:
+        description: A tag value.
+        type: string
+      type: array
+    CostRecommendationWindow:
+      description: |-
+        The time range read: the request's `from` and `to` resolved to the millisecond (a fractional
+        time rounds up), or their defaults. The range includes the events with `from` <= timestamp < `to`.
+      properties:
+        from:
+          description: Start of the range, inclusive.
+          example: "2026-11-11T08:30:00Z"
+          format: date-time
+          type: string
+        to:
+          description: End of the range, exclusive.
+          example: "2026-11-12T08:30:00Z"
+          format: date-time
+          type: string
+      required:
+        - from
+        - to
       type: object
     CostTag:
       description: A Cloud Cost Management tag.
@@ -36727,7 +36915,9 @@ components:
           example: "Variant ABC123"
           type: string
         value:
-          description: The value of the variant as a string.
+          description: |-
+            The variant value. For a STRING flag, an explicit empty string is valid.
+            Omitting the value or sending null returns 400.
           example: "true"
           type: string
       required:
@@ -47346,6 +47536,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleCreateRequest"
         scope:
@@ -47626,47 +47818,33 @@ components:
         - $ref: "#/components/schemas/DowntimeMonitorIncludedItem"
     DowntimeRunAs:
       description: |-
-        The principals (users, roles, or teams) allowed to act on behalf of the downtime.
+        The user the downtime runs as. The downtime only silences monitors this user can mute. On update, omitting
+        `run_as` resets it to the user making the update.
 
         **Note**: This feature is currently in Preview and may not be available for all organizations.
       items:
         $ref: "#/components/schemas/DowntimeRunAsItem"
-      readOnly: true
+      maxItems: 1
+      minItems: 1
       type: array
     DowntimeRunAsItem:
-      description: A set of principals allowed to act on behalf of the downtime.
+      description: A set of principals the downtime runs as.
       properties:
         principals:
-          description: List of principals allowed to act on behalf of the downtime.
+          description: The principal the downtime runs as. Only one user is supported.
+          example:
+            - "user:00000000-0000-1234-0000-000000000000"
           items:
-            $ref: "#/components/schemas/DowntimeRunAsPrincipal"
+            description: The principal identifier, formatted as `user:uuid`.
+            example: "user:00000000-0000-1234-0000-000000000000"
+            pattern: "^user:"
+            type: string
+          maxItems: 1
+          minItems: 1
           type: array
-      type: object
-    DowntimeRunAsPrincipal:
-      description: A principal (user, role, or team) allowed to act on behalf of the downtime.
-      properties:
-        id:
-          description: The ID of the principal.
-          example: "00000000-0000-1234-0000-000000000000"
-          type: string
-        type:
-          $ref: "#/components/schemas/DowntimeRunAsPrincipalType"
       required:
-        - id
-        - type
+        - principals
       type: object
-    DowntimeRunAsPrincipalType:
-      description: The type of principal allowed to act on behalf of the downtime.
-      enum:
-        - user
-        - role
-        - team
-      example: "user"
-      type: string
-      x-enum-varnames:
-        - USER
-        - ROLE
-        - TEAM
     DowntimeScheduleCreateRequest:
       description: Schedule for the downtime.
       oneOf:
@@ -47883,6 +48061,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleUpdateRequest"
         scope:
@@ -50215,6 +50395,11 @@ components:
           type: string
         subject_authorization_state:
           $ref: "#/components/schemas/EnvironmentSubjectAuthorizationState"
+        terraform_managed:
+          description: Indicates whether this environment is managed by Terraform.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the environment was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -50275,6 +50460,274 @@ components:
       required:
         - retryStrategy
         - fallbackStepName
+      type: object
+    ErrorTrackingIngestionSource:
+      description: Error Tracking ingestion source.
+      enum:
+        - apm
+        - logs
+        - rum
+        - llmobs
+      example: apm
+      type: string
+      x-enum-varnames:
+        - APM
+        - LOGS
+        - RUM
+        - LLMOBS
+    ErrorTrackingIngestionSummary:
+      description: Error Tracking ingestion summary resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSummaryAttributes"
+        id:
+          description: Deterministic identifier for the queried scope.
+          example: a98d13ac0967594fc8dc305ca3f205dc
+          type: string
+        type:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSummaryType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ErrorTrackingIngestionSummaryAttributes:
+      description: Attributes of an Error Tracking ingestion summary.
+      properties:
+        skipped_errors:
+          description: Skipped error counts per source and skip reason.
+          items:
+            $ref: "#/components/schemas/ErrorTrackingSkippedErrors"
+          type: array
+        tracked_errors:
+          description: Tracked error counts per source.
+          items:
+            $ref: "#/components/schemas/ErrorTrackingTrackedErrors"
+          type: array
+      required:
+        - tracked_errors
+        - skipped_errors
+      type: object
+    ErrorTrackingIngestionSummaryResponse:
+      description: Response containing the Error Tracking ingestion summary.
+      properties:
+        data:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSummary"
+      required:
+        - data
+      type: object
+    ErrorTrackingIngestionSummaryType:
+      description: Type of the ingestion summary resource.
+      enum:
+        - error_tracking_ingestion_summary
+      example: error_tracking_ingestion_summary
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_INGESTION_SUMMARY
+    ErrorTrackingIngestionTop:
+      description: Top breakdown of where errors come from.
+      properties:
+        field:
+          description: Event field used for the breakdown.
+          example: service
+          type: string
+        values:
+          description: Top values for the breakdown field.
+          items:
+            $ref: "#/components/schemas/ErrorTrackingIngestionTopValue"
+          type: array
+      required:
+        - field
+        - values
+      type: object
+    ErrorTrackingIngestionTopValue:
+      description: Top value contributing to tracked or skipped errors.
+      properties:
+        count:
+          description: Number of errors matching this value.
+          example: 900
+          format: int64
+          type: integer
+        query:
+          description: Event search query that finds the errors matching this value on the source.
+          example: "@_dd.error_tracking.skipped.reason:missing_stack_trace service:checkout team:payments"
+          type: string
+        value:
+          description: Value of the breakdown field.
+          example: checkout
+          type: string
+      required:
+        - value
+        - count
+        - query
+      type: object
+    ErrorTrackingSkipReason:
+      description: Error Tracking skip reason resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonAttributes"
+        id:
+          description: Identifier of the skip reason stored on skipped events.
+          example: excluded
+          type: string
+        type:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ErrorTrackingSkipReasonAttributes:
+      description: Attributes of an Error Tracking skip reason.
+      properties:
+        category:
+          description: Category of the skip reason.
+          example: configuration
+          type: string
+        explanations:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonExplanations"
+        managed_in:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonManagedIn"
+        severity:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonSeverity"
+        title:
+          description: Human-readable title of the skip reason.
+          example: Matched an exclusion filter
+          type: string
+      required:
+        - category
+        - severity
+        - title
+        - explanations
+      type: object
+    ErrorTrackingSkipReasonExplanation:
+      description: Source-specific explanation of a skip reason.
+      properties:
+        link:
+          $ref: "#/components/schemas/ErrorTrackingSkipReasonLink"
+        meaning:
+          description: Explanation of why errors were skipped for this reason.
+          example: An exclusion filter in your rules matches these errors.
+          type: string
+        resolution:
+          description: Steps to get these errors tracked, if a resolution is available.
+          example: Record the exception on the span to send its stack trace.
+          type: string
+      required:
+        - meaning
+      type: object
+    ErrorTrackingSkipReasonExplanations:
+      additionalProperties:
+        $ref: "#/components/schemas/ErrorTrackingSkipReasonExplanation"
+      description: Explanations for a skip reason, keyed by source.
+      type: object
+    ErrorTrackingSkipReasonLink:
+      description: Link to a settings page or documentation for a skip reason.
+      properties:
+        href:
+          description: Link destination URL.
+          example: https://app.datadoghq.com/error-tracking/settings/rules
+          type: string
+        label:
+          description: Display text for the link.
+          example: Review your rules
+          type: string
+      required:
+        - label
+        - href
+      type: object
+    ErrorTrackingSkipReasonManagedIn:
+      description: Error Tracking settings page where you manage the skip reason.
+      enum:
+        - rules
+        - rate_limits
+      example: rules
+      type: string
+      x-enum-varnames:
+        - RULES
+        - RATE_LIMITS
+    ErrorTrackingSkipReasonSeverity:
+      description: Whether the skip reason indicates a problem to fix or expected behavior.
+      enum:
+        - needs_attention
+        - by_design
+      example: by_design
+      type: string
+      x-enum-varnames:
+        - NEEDS_ATTENTION
+        - BY_DESIGN
+    ErrorTrackingSkipReasonType:
+      description: Type of the skip reason resource.
+      enum:
+        - error_tracking_skip_reason
+      example: error_tracking_skip_reason
+      type: string
+      x-enum-varnames:
+        - ERROR_TRACKING_SKIP_REASON
+    ErrorTrackingSkipReasonsResponse:
+      description: Response containing the Error Tracking skip reason catalog.
+      properties:
+        data:
+          description: List of skip reasons.
+          items:
+            $ref: "#/components/schemas/ErrorTrackingSkipReason"
+          type: array
+      required:
+        - data
+      type: object
+    ErrorTrackingSkippedErrors:
+      description: Skipped error counts for one source and skip reason.
+      properties:
+        category:
+          description: Category of the skip reason.
+          example: incomplete_error_details
+          type: string
+        count:
+          description: Number of skipped errors for this source and reason.
+          example: 1500
+          format: int64
+          type: integer
+        query:
+          description: Event search query that finds these skipped errors on the source.
+          example: "@_dd.error_tracking.skipped.reason:missing_stack_trace team:payments"
+          type: string
+        reason:
+          description: Identifier of the skip reason stored on skipped events.
+          example: missing_stack_trace
+          type: string
+        source:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSource"
+        top:
+          $ref: "#/components/schemas/ErrorTrackingIngestionTop"
+      required:
+        - source
+        - category
+        - reason
+        - count
+        - query
+        - top
+      type: object
+    ErrorTrackingTrackedErrors:
+      description: Tracked error counts for one source.
+      properties:
+        count:
+          description: Number of tracked errors for this source.
+          example: 9200
+          format: int64
+          type: integer
+        query:
+          description: Event search query that finds these tracked errors on the source.
+          example: "@issue.id:* -@_dd.error_tracking.skipped.reason:* team:payments"
+          type: string
+        source:
+          $ref: "#/components/schemas/ErrorTrackingIngestionSource"
+        top:
+          $ref: "#/components/schemas/ErrorTrackingIngestionTop"
+      required:
+        - source
+        - count
+        - query
+        - top
       type: object
     Escalation:
       description: Represents an escalation policy step.
@@ -51765,8 +52218,8 @@ components:
         action_fqns:
           description: |-
             The fully qualified action names this policy matches. Use `*` to match all actions
-            of the integration, or a fully qualified name prefixed with the integration's action
-            namespace (for example `com.datadoghq.script.*` for the Script integration).
+            of the integration, or a fully qualified name prefixed with the action
+            namespace of the integration (for example `com.datadoghq.script.*` for the Script integration).
           example:
             - "com.datadoghq.script.*"
           items:
@@ -52025,7 +52478,7 @@ components:
     ExecutionPolicyScope:
       description: |-
         Restricts where the policy applies. At most one scope type can be set,
-        and it must match the action pattern's integration. An empty object means
+        and it must match the integration of the action pattern. An empty object means
         the policy has no scope restriction.
       properties:
         aws:
@@ -61885,6 +62338,11 @@ components:
           example: Datadog Read Only Role
           readOnly: true
           type: string
+        primary:
+          description: Datadog returns true when this is the user's only role. If the user has multiple roles, Datadog omits this attribute.
+          example: true
+          readOnly: true
+          type: boolean
         value:
           description: Datadog role UUID.
           example: 00000000-0000-0000-0000-000000000001
@@ -62427,6 +62885,11 @@ components:
             description: A tag associated with the feature flag.
             type: string
           type: array
+        terraform_managed:
+          description: Whether the flag is marked as managed by Terraform. The marker does not change permissions or approval requirements.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the feature flag was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -62557,16 +63020,18 @@ components:
         - feature_flag
       type: object
     FeatureFlagChangeEventCreationSource:
-      description: "Where the change was made: `UI` for the Datadog app, or `MCP` for a Model Context Protocol (MCP) client."
+      description: "Reported source of the change: `UI` for the Datadog app, `MCP` for a Model Context Protocol (MCP) client, or `TF` for Terraform. Null when no source was recorded."
       enum:
         - UI
         - MCP
+        - TF
       example: "UI"
       nullable: true
       type: string
       x-enum-varnames:
         - UI
         - MCP
+        - TF
     FeatureFlagChangeEventEnvironment:
       description: The environment the change applies to. Null for a change to the flag itself rather than to one environment.
       nullable: true
@@ -62710,6 +63175,18 @@ components:
       type: string
       x-enum-varnames:
         - CHANGE_EVENTS
+    FeatureFlagCreationSource:
+      description: "Caller-reported source of a feature flag change: `UI` for the Datadog app, `MCP` for a Model Context Protocol (MCP) client, or `TF` for Terraform."
+      enum:
+        - UI
+        - MCP
+        - TF
+      example: TF
+      type: string
+      x-enum-varnames:
+        - UI
+        - MCP
+        - TF
     FeatureFlagDistributionChannel:
       description: The distribution channel for the feature flag.
       enum:
@@ -63021,6 +63498,11 @@ components:
             description: A tag associated with the feature flag.
             type: string
           type: array
+        terraform_managed:
+          description: Whether the flag is marked as managed by Terraform. The marker does not change permissions or approval requirements.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the feature flag was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -67328,12 +67810,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GCPSTSDelegateAccount:
       description: Datadog principal service account info.
@@ -91820,6 +92309,7 @@ components:
               formatted: John Doe
             roles:
               - display: Datadog Read Only Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000001
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -91840,6 +92330,7 @@ components:
               formatted: Jane Doe
             roles:
               - display: Datadog Standard Role
+                primary: true
                 value: 00000000-0000-0000-0000-000000000002
             schemas:
               - urn:ietf:params:scim:schemas:core:2.0:User
@@ -95470,6 +95961,178 @@ components:
         origin:
           $ref: "#/components/schemas/MetricOrigin"
       type: object
+    MetricMetadataAttributes:
+      description: |-
+        Metadata for one metric. Every attribute is always present. A value that is unknown or not set is `null`.
+      properties:
+        description:
+          description: Description of the metric, or `null` if none is set.
+          example: The percent of time the CPU spent running user space processes.
+          nullable: true
+          type: string
+        historical_metrics_enabled:
+          description: Whether historical metrics ingestion is enabled for the metric.
+          example: false
+          type: boolean
+        include_percentiles:
+          description: Whether percentile aggregations are enabled for the metric. Percentile aggregations are available only for distribution metrics.
+          example: false
+          type: boolean
+        integration:
+          description: |-
+            Name of the integration that sent the metric, or `null` if none is set. This is always `null` for
+            out-of-the-box RUM metrics.
+          example: system
+          nullable: true
+          type: string
+        last_configured_at:
+          description: |-
+            When the metric's tag or percentile configuration was last changed, or `null` if it has never been configured.
+          example: "2026-10-29T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        metric_type:
+          description: |-
+            Metric type, or `null` if it isn't known. Known values are `gauge`, `count`, `rate`, `distribution`,
+            `explicit_histogram`, and `exponential_histogram`, plus the legacy values `counter` and `hll`. New values may
+            be added. For histograms and sketches, this can differ from the type returned by
+            `GET /api/v1/metrics/{metric_name}`.
+          example: gauge
+          nullable: true
+          type: string
+        origin:
+          $ref: "#/components/schemas/MetricMetadataOrigin"
+        per_unit:
+          $ref: "#/components/schemas/MetricMetadataUnit"
+        short_name:
+          description: Short display name of the metric, or `null` if none is set.
+          example: cpu user
+          nullable: true
+          type: string
+        source:
+          description: |-
+            How the metric reaches Datadog, or `null` if it isn't known. Known values are `intake`, `api_default`, and
+            `intake_serverless` for submitted metrics, and `api_logs`, `api_processes`, `api_apm_spans`, and `api_rum`
+            for metrics generated from logs, processes, APM spans, and RUM events. New values may be added.
+          example: intake
+          nullable: true
+          type: string
+        statsd_interval:
+          description: StatsD flush interval of the metric in seconds, or `null` if none is set.
+          example: 10
+          format: int64
+          nullable: true
+          type: integer
+        unit:
+          $ref: "#/components/schemas/MetricMetadataUnit"
+      required:
+        - metric_type
+        - description
+        - short_name
+        - integration
+        - statsd_interval
+        - unit
+        - per_unit
+        - include_percentiles
+        - source
+        - historical_metrics_enabled
+        - last_configured_at
+        - origin
+      type: object
+    MetricMetadataData:
+      description: Metadata for one requested metric.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/MetricMetadataAttributes"
+        id:
+          description: The metric name.
+          example: system.cpu.user
+          type: string
+        type:
+          $ref: "#/components/schemas/MetricMetadataType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
+    MetricMetadataListResponse:
+      description: Metadata for each requested metric that exists, in request order.
+      properties:
+        data:
+          description: One item per requested metric that exists. Metrics that don't exist are left out.
+          items:
+            $ref: "#/components/schemas/MetricMetadataData"
+          type: array
+      required:
+        - data
+      type: object
+    MetricMetadataOrigin:
+      description: |-
+        Where the metric comes from. Each value is the display label shown on the Metrics Summary page. The set of labels can grow as Datadog adds products. Each field is `null` when it isn't known.
+      properties:
+        product:
+          description: Product that reports the metric, such as `Agent`.
+          example: Agent
+          nullable: true
+          type: string
+        product_detail:
+          description: Finer-grained origin within the sub-product, such as `Cpu`.
+          example: Cpu
+          nullable: true
+          type: string
+        sub_product:
+          description: Part of the product that reports the metric, such as `Integration`.
+          example: Integration
+          nullable: true
+          type: string
+      required:
+        - product
+        - sub_product
+        - product_detail
+      type: object
+    MetricMetadataType:
+      default: metric_metadata
+      description: The metric metadata resource type.
+      enum:
+        - metric_metadata
+      example: metric_metadata
+      type: string
+      x-enum-varnames:
+        - METRIC_METADATA
+    MetricMetadataUnit:
+      description: A unit of measure from the Datadog unit catalog, or `null` when no unit is set.
+      nullable: true
+      properties:
+        family:
+          description: Unit family, such as `bytes`, `time`, or `percentage`.
+          example: bytes
+          type: string
+        name:
+          description: Full name of the unit, such as `byte`.
+          example: byte
+          type: string
+        plural:
+          description: Plural form of the unit name.
+          example: bytes
+          type: string
+        scale_factor:
+          description: Factor that converts a value in this unit to the base unit of its family.
+          example: 1.0
+          format: double
+          type: number
+        short_name:
+          description: Abbreviated unit name, or `null` if the unit has none.
+          example: B
+          nullable: true
+          type: string
+      required:
+        - name
+        - short_name
+        - plural
+        - family
+        - scale_factor
+      type: object
     MetricMonitorAsset:
       description: A monitor object with title.
       properties:
@@ -97686,6 +98349,7 @@ components:
       description: |-
         Use bundle config to enable alert bundling to reduce monitor signal noises. **Note**: This feature is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+      minProperties: 1
       properties:
         duration:
           description: Duration of the bundling period.
@@ -97693,7 +98357,12 @@ components:
           format: int32
           maximum: 2147483647
           type: integer
-      required: [duration]
+        enabled:
+          description: |-
+            Whether alert bundling is enabled for this rule. **Note**: This field is in preview and is subject to change.
+            If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+          example: true
+          type: boolean
       type: object
     MonitorNotificationRuleCondition:
       description: |-
@@ -104790,8 +105459,8 @@ components:
           example: CROWDSTRIKE_FDR_SQS_URL
           type: string
         visibility_timeout_secs:
-          description: Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. Defaults to 300.
-          example: 300
+          description: Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. `0` makes a message visible to other consumers right away, which can cause duplicate logs. Defaults to `600` (10 minutes) for Worker version 2.27.0 and later, and `300` (5 minutes) for earlier supported versions.
+          example: 600
           format: int64
           maximum: 43200
           minimum: 0
@@ -117037,7 +117706,7 @@ components:
       description: Postmortem attachment attributes
       properties:
         cells:
-          description: The cells of the postmortem
+          description: The cells of a postmortem stored in Datadog Notebooks
           items:
             $ref: "#/components/schemas/PostmortemCell"
           type: array
@@ -117052,7 +117721,7 @@ components:
           example: "93645509-874e-45c4-adfa-623bfeaead89-123"
           type: string
         title:
-          description: The title of the postmortem
+          description: "The title of the postmortem. Ignored for Datadog Notebooks postmortems, which are named `Postmortem IR-<number>: <incident title>`."
           example: Postmortem-IR-123
           type: string
       type: object
@@ -117068,41 +117737,57 @@ components:
         - attributes
       type: object
     PostmortemCell:
-      description: A cell in the postmortem
+      description: A cell in the postmortem, in the format of a Notebooks API cell
       properties:
         attributes:
           $ref: "#/components/schemas/PostmortemCellAttributes"
-        id:
-          description: The unique identifier of the cell
-          example: "cell-1"
-          type: string
         type:
           $ref: "#/components/schemas/PostmortemCellType"
+      required:
+        - type
+        - attributes
       type: object
     PostmortemCellAttributes:
       description: Attributes of a postmortem cell
       properties:
         definition:
           $ref: "#/components/schemas/PostmortemCellDefinition"
+      required:
+        - definition
       type: object
     PostmortemCellDefinition:
-      description: Definition of a postmortem cell
+      description: Definition of a postmortem Markdown cell
       properties:
-        content:
-          description: The content of the cell in markdown format
+        text:
+          description: The content of the cell in Markdown format
           example: |-
             ## Incident Summary
             This incident was caused by...
           type: string
+        type:
+          $ref: "#/components/schemas/PostmortemCellDefinitionType"
+      required:
+        - type
+        - text
       type: object
-    PostmortemCellType:
-      description: The postmortem cell resource type.
+    PostmortemCellDefinitionType:
+      default: markdown
+      description: The type of the postmortem cell's content.
       enum:
         - markdown
       example: markdown
       type: string
       x-enum-varnames:
         - MARKDOWN
+    PostmortemCellType:
+      default: notebook_cells
+      description: The postmortem cell resource type.
+      enum:
+        - notebook_cells
+      example: notebook_cells
+      type: string
+      x-enum-varnames:
+        - NOTEBOOK_CELLS
     PostmortemTemplateAttributesRequest:
       description: Attributes for creating or updating a postmortem template.
       properties:
@@ -122220,7 +122905,7 @@ components:
         - name
       type: object
     RUMApplicationCreateRequest:
-      description: RUM application creation request attributes.
+      description: RUM application creation request.
       properties:
         data:
           $ref: "#/components/schemas/RUMApplicationCreate"
@@ -122740,7 +123425,7 @@ components:
       format: double
       type: number
     RUMGroupByMissingString:
-      description: The missing value to use if there is string valued facet.
+      description: The missing value to use if there is a string valued facet.
       type: string
     RUMGroupByTotal:
       default: false
@@ -123953,8 +124638,9 @@ components:
       example:
         data:
           attributes:
-            extra_fields:
-              - tags.env
+            projection:
+              - "@recommender.id"
+              - env
             scope: ccm
             sort:
               - expression: "@potential_daily_savings"
@@ -123990,11 +124676,14 @@ components:
       description: Attributes used to filter and sort cost recommendations.
       properties:
         extra_fields:
+          deprecated: true
           description: |-
             Additional fields to return from the recommendation event's custom attributes, selected
             by dotted paths such as `tags.env` or wildcard patterns such as `*target*`.
             Arrays are traversed without indexes. Matched objects and arrays are returned whole.
             A maximum of 256 selectors can be requested. Selectors that match nothing return no field.
+            Deprecated: use `projection`, which keeps the structure of the selected fields.
+            A request can't have both `extra_fields` and `projection`.
           example:
             - tags.env
             - "*target*"
@@ -124010,6 +124699,40 @@ components:
             is empty, it defaults to `*`. Scope, view, and pagination still apply.
           example: "@resource_table:aws_ec2_instance"
           type: string
+        from:
+          description: |-
+            Start of the time range to read, inclusive. Accepts an ISO 8601 date and time (for example,
+            `2026-11-30T12:00:00Z`; a time without an offset is UTC), a date (`2026-11-30`, read as 00:00 UTC),
+            a Unix timestamp, or date math. A number is a Unix timestamp in seconds when that is at most
+            10 years after the current time, and in milliseconds otherwise. Date math starts from `now`, or
+            from a timestamp followed by `||` (for example, `2026-11-30||+12h`), and applies any number of
+            `+` or `-` steps (for example, `now-7d`) and `/` rounding steps (for example, `now/d`), with the
+            units `y`, `M`, `w`, `d`, `h` or `H` (hours), `m`, `s`, and `ms`. A step number is at most
+            2147483647, and smaller limits apply to some units. Rounding moves `from` back to the start of
+            the unit. Times are resolved to the millisecond: a fractional time rounds up to the next
+            millisecond, and `meta.window` shows the rounded range read. Times before 1970 or after 9999
+            are rejected. Defaults to 1 day before `to`. A 1-day range holds exactly one generation, so
+            leave out both `from` and `to` to read the current recommendations.
+          example: now-7d
+          type: string
+        projection:
+          description: |-
+            Parts of each recommendation event to return in the `custom` and `tag` attributes. `@a.b` selects
+            the attribute `a.b`, returned in `custom.a.b`; a bare `a` selects the tag `a`, returned in `tag.a`.
+            A `*` matches any characters within one path segment or tag key, for example `@actions.*_state`.
+            Selected parts keep the event's structure and JSON types: arrays stay arrays, with only the
+            selected fields in each element, and a path that ends on an object returns the whole object.
+            The other attributes are still returned. A maximum of 256 paths can be requested. A request
+            can't have both `projection` and `extra_fields`.
+          example:
+            - "@recommender"
+            - "@actions.containers.resource.cpu.requests"
+            - env
+          items:
+            description: An `@` attribute path or a tag key, optionally with `*` wildcards.
+            type: string
+          maxItems: 256
+          type: array
         scope:
           $ref: "#/components/schemas/RecommendationsFilterRequestScope"
         sort:
@@ -124017,10 +124740,18 @@ components:
           items:
             $ref: "#/components/schemas/RecommendationsFilterRequestSortItems"
           type: array
+        to:
+          description: |-
+            End of the time range to read, exclusive, in the same formats as `from`. Rounding moves `to`
+            forward to the end of the unit. Defaults to now. `from` must be before `to`. A range that holds
+            no whole millisecond or no generation returns no recommendations.
+          example: now
+          type: string
         view:
           description: |-
             Status view to return: `all`, `active` (not dismissed), `dismissed`, `open`, `in-progress`,
             or `completed`. Defaults to `all`, which returns recommendations in every status.
+            Unless the time range holds only the latest generation, rows match on their stored status.
           example: active
           type: string
       type: object
@@ -124053,7 +124784,9 @@ components:
       description: A single sort clause applied to the cost recommendations result set.
       properties:
         expression:
-          description: Field to sort by (for example, `@potential_daily_savings`).
+          description: |-
+            Field to sort by (for example, `@potential_daily_savings`, or `timestamp` to order rows by
+            generation).
           example: "@potential_daily_savings"
           type: string
         order:
@@ -124068,6 +124801,12 @@ components:
       properties:
         page:
           $ref: "#/components/schemas/RecommendationsPageMetaPage"
+        view:
+          description: The status view applied to the recommendations.
+          example: all
+          type: string
+        window:
+          $ref: "#/components/schemas/CostRecommendationWindow"
       type: object
     RecommendationsPageMetaPage:
       description: Pagination metadata for a page of cost recommendations.
@@ -130467,10 +131206,28 @@ components:
       type: boolean
     RumRetentionFilterEventType:
       description: The type of RUM events to filter on.
-      enum: ["session", "view", "action", "error", "resource", "long_task", "vital"]
+      enum:
+        - session
+        - view
+        - action
+        - error
+        - resource
+        - long_task
+        - vital
+        - operation
+        - execution_context
       example: "session"
       type: string
-      x-enum-varnames: ["SESSION", "VIEW", "ACTION", "ERROR", "RESOURCE", "LONG_TASK", "VITAL"]
+      x-enum-varnames:
+        - SESSION
+        - VIEW
+        - ACTION
+        - ERROR
+        - RESOURCE
+        - LONG_TASK
+        - VITAL
+        - OPERATION
+        - EXECUTION_CONTEXT
     RumRetentionFilterID:
       description: ID of retention filter in UUID.
       example: "051601eb-54a0-abc0-03f9-cc02efa18892"
@@ -138326,6 +139083,8 @@ components:
             or the name of a system actor.
           example: 3653d3c6-0c75-11ea-ad28-fb5701eabc7d
           type: string
+        logCoverage:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverage"
         name:
           description: The name of the resource.
           example: Repeated Windows login failures
@@ -138428,6 +139187,92 @@ components:
         - NATURAL_LANGUAGE
         - SPL
         - KQL
+    SecurityMonitoringBatchMigrationResourceLogCoverage:
+      description: How many of the logs the translated rule matches are analyzed by Cloud SIEM.
+      nullable: true
+      properties:
+        created_at:
+          description: When the counts were computed, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        queries:
+          description: One entry per counted query, in the order of the rule's queries.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageQuery"
+          type: array
+      required:
+        - created_at
+        - queries
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageError:
+      description: Why the count is missing. `query_failed` means the count query failed.
+      enum:
+        - query_failed
+      example: query_failed
+      type: string
+      x-enum-varnames:
+        - QUERY_FAILED
+    SecurityMonitoringBatchMigrationResourceLogCoverageQuery:
+      description: |-
+        The log counts for one query. A successful count has `from`, `to`, `total_count`, and
+        `siem_count`. A failed count has `error` instead.
+      properties:
+        error:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageError"
+        from:
+          description: The start of the counted time window, in RFC 3339 format.
+          example: "2026-09-14T12:03:00Z"
+          format: date-time
+          type: string
+        query:
+          description: The log search query that was counted.
+          example: source:windows @evt.id:4625
+          type: string
+        rule_query_index:
+          description: The index of the query in the rule's `queries`.
+          example: 0
+          format: int64
+          type: integer
+        rule_query_name:
+          description: The name of the query in the rule, or an empty string if it has none.
+          example: failed_logins
+          type: string
+        scope:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageScope"
+        siem_count:
+          description: The number of those logs that Cloud SIEM analyzed.
+          example: 0
+          format: int64
+          type: integer
+        to:
+          description: The end of the counted time window, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        total_count:
+          description: The number of logs the query matched in the window, across all indexes and Flex storage.
+          example: 120
+          format: int64
+          type: integer
+      required:
+        - scope
+        - rule_query_index
+        - rule_query_name
+        - query
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageScope:
+      description: |-
+        What was counted: `rule_query` for the rule's own query, or `log_source` for one source
+        it names, counted because the rule query matched nothing.
+      enum:
+        - rule_query
+        - log_source
+      example: rule_query
+      type: string
+      x-enum-varnames:
+        - RULE_QUERY
+        - LOG_SOURCE
     SecurityMonitoringBatchMigrationResourceOutput:
       additionalProperties: {}
       description: |-
@@ -144167,13 +145012,15 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
       enum:
         - llm_observability
+        - ai_guard
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
+        - AI_GUARD
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -149837,7 +150684,10 @@ components:
           type: object
         custom:
           additionalProperties: {}
-          description: JSON object of custom spans data.
+          description: |-
+            JSON object of custom spans data.
+            When the span carries error details, they are under `custom.error`. These may include `message`, `type`,
+            `stack`, and `handling_stack`, depending on the tracing library and the span.
           type: object
         end_timestamp:
           description: End timestamp of your span.
@@ -149919,6 +150769,11 @@ components:
         All computes in a request must have the same `type` (defaults to `total` when omitted),
         and `timeseries` computes must use the same `interval`.
         To get both totals and timeseries, send separate requests.
+        In a timeseries compute, time buckets with no matching spans are omitted rather than returned as zero,
+        and a query that matches nothing returns no bucket.
+        A measure compute over spans that do not carry the measure, including a misspelled measure name,
+        returns no bucket and no error. To tell the two cases apart, add a `count` compute.
+        Buckets then come back with their count, and the measure's value is left out of `compute` for groups that lack it.
       properties:
         aggregation:
           $ref: "#/components/schemas/SpansAggregationFunction"
@@ -150019,7 +150874,11 @@ components:
         - max
       type: object
     SpansGroupByMissing:
-      description: The value to use for spans that don't have the facet used to group by.
+      description: |-
+        The value to use for spans that don't have the facet used to group by.
+        Spans that lack the facet are left out of the results unless this is set.
+        With several group-by entries, only spans that carry every facet without a `missing` value are counted,
+        so a combined grouping can come back empty.
       oneOf:
         - $ref: "#/components/schemas/SpansGroupByMissingString"
         - $ref: "#/components/schemas/SpansGroupByMissingNumber"
@@ -150084,7 +150943,7 @@ components:
           type: string
         limit:
           default: 10
-          description: Maximum number of spans in the response.
+          description: Maximum number of spans in the response. Use an integer, such as `25`, not a quoted number or a fractional value.
           example: 25
           format: int32
           maximum: 1000
@@ -150356,7 +151215,10 @@ components:
       properties:
         from:
           default: "now-15m"
-          description: The minimum time for the requested spans, supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+          description: |-
+            The minimum time for the requested spans, supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+            Pass a string, such as `"now-15m"` or an ISO8601 timestamp. In JavaScript, use
+            `startDate.toISOString()` to convert the start `Date` to a string before passing it.
           example: "now-15m"
           type: string
         query:
@@ -150375,7 +151237,10 @@ components:
           type: string
         to:
           default: "now"
-          description: The maximum time for the requested spans, supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+          description: |-
+            The maximum time for the requested spans, supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+            Pass a string, such as `"now"` or an ISO8601 timestamp. In JavaScript, use
+            `endDate.toISOString()` to convert the end `Date` to a string before passing it.
           example: "now"
           type: string
       type: object
@@ -150406,7 +151271,12 @@ components:
           type: string
       type: object
     SpansSort:
-      description: Sort parameters when querying spans.
+      description: |-
+        Sort parameters when querying spans.
+        The default is `-timestamp` (newest first). With `timestamp`, results start at `filter.from`,
+        so one page may not reach the end of the time range.
+        Spans are ordered by their end time (`end_timestamp`), the same time that `filter.from`
+        and `filter.to` apply to.
       enum:
         - timestamp
         - -timestamp
@@ -152851,8 +153721,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if the result is not yet available
-        (the test is still running or timed out before completing).
+        Fast test result response. Returns `null` if no result is available by the
+        end of the lookup.
       nullable: true
       properties:
         data:
@@ -153015,11 +153885,15 @@ components:
       enum:
         - fast-api
         - fast-browser
+        - api
+        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
+        - API
+        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -157658,13 +158532,15 @@ components:
       description: Team attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         created_at:
@@ -157673,10 +158549,11 @@ components:
           type: string
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           nullable: true
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
@@ -157689,10 +158566,11 @@ components:
           readOnly: true
           type: array
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
         is_managed:
@@ -157713,7 +158591,7 @@ components:
           format: date-time
           type: string
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
@@ -157736,10 +158614,11 @@ components:
           readOnly: true
           type: integer
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
       required:
@@ -157769,6 +158648,7 @@ components:
         managed_by:
           description: The entity that manages this team connection.
           example: "github_sync"
+          maxLength: 255
           type: string
         source:
           description: The name of the external source, such as `github` or `servicenow`.
@@ -157867,39 +158747,44 @@ components:
       description: Team creation attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -157948,6 +158833,7 @@ components:
         provisioned_by:
           description: The provisioner of the team hierarchy link
           example: "system"
+          maxLength: 255
           type: string
       required:
         - provisioned_by
@@ -158047,16 +158933,19 @@ components:
       description: Team hierarchy links connect different teams. This represents attributes from teams that are connected by the team hierarchy link.
       properties:
         avatar:
-          description: The team's avatar
+          description: The team's avatar, a single grapheme of at most 64 bytes.
           nullable: true
           type: string
         banner:
           description: The team's banner
           format: int64
+          maximum: 15
+          minimum: 0
           type: integer
         handle:
-          description: The team's handle
+          description: The team's handle. Limited to 195 bytes.
           example: team-handle
+          maxLength: 195
           type: string
         is_managed:
           description: Whether the team is managed
@@ -158069,8 +158958,9 @@ components:
           format: int64
           type: integer
         name:
-          description: The team's name
+          description: The team's name. Can't be blank.
           example: Team Name
+          maxLength: 200
           type: string
         summary:
           description: The team's summary
@@ -158497,10 +159387,10 @@ components:
         - type
       type: object
     TeamLinkAttributes:
-      description: Team link attributes
+      description: Team link attributes. A team can have at most 15 links.
       properties:
         label:
-          description: The link's label
+          description: The link's label. Can't be blank.
           example: Link label
           maxLength: 256
           type: string
@@ -158514,8 +159404,9 @@ components:
           readOnly: true
           type: string
         url:
-          description: The URL for the link
+          description: The URL for the link. Must use the `http`, `https`, `ftp`, or `ftps` scheme.
           example: "https://example.com"
+          maxLength: 8192
           type: string
       required:
         - label
@@ -159478,39 +160369,44 @@ components:
       description: Team update attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -160008,7 +160904,7 @@ components:
       properties:
         application_id:
           description: |-
-            The ID of the RUM application this mapping applies to.
+            The ID of the RUM application this rule applies to.
             For browser applications, this is the real application UUID.
             For mobile applications, this is the nil UUID `00000000-0000-0000-0000-000000000000` (wildcard), meaning the ownership applies across all applications.
           example: "11111111-2222-3333-4444-555555555555"
@@ -163010,7 +163906,7 @@ components:
           $ref: "#/components/schemas/LongTaskStatsPerView"
         view_occurrences:
           description: Number of sampled views where this invoker had any long tasks.
-          example: 68
+          example: 45
           format: int32
           maximum: 2147483647
           type: integer
@@ -164775,6 +165671,8 @@ components:
           description: The description of the feature flag.
           example: "Updated description for feature flag XYZ789"
           type: string
+        distribution_channel:
+          $ref: "#/components/schemas/FeatureFlagDistributionChannel"
         json_schema:
           description: JSON schema for validation when value_type is JSON.
           example: '{"type": "object", "properties": {"enabled": {"type": "boolean"}}}'
@@ -164784,6 +165682,12 @@ components:
           description: The name of the feature flag.
           example: "Updated Feature Flag XYZ789"
           type: string
+        require_approval:
+          description: |-
+            Whether changes to this feature flag require approval. Setting it to `false` requires the
+            Feature Flag Approvals Override permission.
+          example: false
+          type: boolean
         tags:
           description: |-
             Tags associated with the feature flag. This field replaces the full set of
@@ -164796,6 +165700,18 @@ components:
             maxLength: 200
             type: string
           maxItems: 100
+          type: array
+        variants:
+          description: |-
+            The complete set of variants of the feature flag. Omit it to leave variants unchanged.
+            Variants are matched by `key`: stored variants missing from the array are deleted, new keys
+            are created, and existing variants keep their IDs. Moving a name from one surviving variant
+            to another surviving variant in one request (such as swapping or chaining renames) is not
+            supported and returns 409; names freed by variants omitted from the array can be reused in
+            the same request. Must contain at least one variant.
+          items:
+            $ref: "#/components/schemas/CreateVariant"
+          minItems: 1
           type: array
       type: object
     UpdateFeatureFlagData:
@@ -165597,7 +166513,9 @@ components:
           example: "Variant ABC123 Updated"
           type: string
         value:
-          description: The value of the variant as a string.
+          description: |-
+            The new variant value. On an individual variant update, omitting the value or sending
+            an empty string keeps the current value.
           example: "new_value"
           type: string
       type: object
@@ -167440,6 +168358,10 @@ components:
           items:
             type: string
           type: array
+        org_uuid:
+          description: The UUID of the organization that owns the API key. Matches `data.id`.
+          example: "550e8400-e29b-41d4-a716-446655440000"
+          type: string
         valid:
           description: Whether the API key is valid.
           example: true
@@ -169607,6 +170529,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -171654,13 +172577,14 @@ paths:
       tags:
         - Execution Policy
       x-menu-order: 9
+      x-pagination:
+        limitParam: page[size]
+        pageParam: page[number]
+        resultsPath: data
       x-permission:
         operator: OR
         permissions:
           - execution_groups_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: Create a new execution policy.
       operationId: CreateExecutionPolicy
@@ -171732,9 +172656,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/actions/execution-policies/{policy_id}:
     delete:
       description: Delete a specific execution policy.
@@ -171766,9 +172687,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Retrieve an existing execution policy by ID.
       operationId: GetExecutionPolicy
@@ -171822,9 +172740,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update an existing execution policy.
@@ -171907,9 +172822,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/agenthealth/hosts/{resource_id}/issues:
     get:
       description: Returns the active Agent Health issues for a node Agent or Cluster Agent resource.
@@ -184414,7 +185326,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -184560,7 +185472,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -187802,7 +188714,38 @@ paths:
       x-sunset: "2027-01-01"
   /api/v2/cost/recommendations:
     post:
-      description: List cost recommendations matching a filter, with pagination and sorting.
+      description: |-
+        List cost recommendations matching a filter, with pagination and sorting.
+
+        Recommendations are generated once a day for each organization. Each run, called a generation,
+        is a complete snapshot of the organization's recommendations, and all of its events carry the
+        time of the run. The request reads the events with `from` <= timestamp < `to` (returned in
+        `meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last
+        24 hours, returns the current recommendations. A longer range returns every generation in it:
+        each recommendation appears once per generation, and each row's `timestamp` is the time of its
+        generation. For example, to get a resource's recommendation history, filter on
+        `@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.
+        Leave out `from` and `to` to get only the current recommendations.
+
+        In `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which
+        `projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`
+        returns in `tag.a`.
+
+        Savings and costs are daily amounts in the organization's Cloud Cost Management display currency,
+        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30
+        for a monthly amount or by 365 for a yearly amount.
+
+        Status is live when the time range holds only the latest generation, as the default range does:
+        the `status` attribute, `view`, and a projected `@status` include dismissals and work item
+        changes made in the last few minutes, which the `@status` attribute can take up to about
+        3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),
+        every row, including those of the latest generation, is returned as stored: `status`, a projected
+        `@status`, and `view` use the stored status.
+
+        To get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.
+        With absolute `from` and `to`, the pages are stable. Without them, or with relative times such as
+        `now-7d`, the time range moves with the current time, so a paging loop that runs while a
+        generation enters or leaves the range can skip or repeat rows.
       operationId: SearchCostRecommendations
       parameters:
         - description: Number of results per page, from 1 to 5000. Defaults to 50.
@@ -187827,13 +188770,25 @@ paths:
                 value:
                   data:
                     attributes:
-                      extra_fields:
-                        - tags.env
+                      projection:
+                        - "@recommender.id"
+                        - env
                       scope: ccm
                       sort:
                         - expression: "@potential_daily_savings"
                           order: DESC
                     id: "@resource_table:aws_ec2_instance"
+                    type: recommendations_filter
+              history:
+                summary: History of one resource's recommendation over the last 30 days
+                value:
+                  data:
+                    attributes:
+                      filter: '@dd_resource_key:"arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0"'
+                      from: now-30d
+                      sort:
+                        - expression: timestamp
+                          order: ASC
                     type: recommendations_filter
             schema:
               $ref: "#/components/schemas/RecommendationsFilterRequest"
@@ -187847,10 +188802,15 @@ paths:
                   value:
                     data:
                       - attributes:
+                          cloud_provider: aws
+                          custom:
+                            recommender:
+                              id: aws_ec2_instance_unused
+                          daily_cost:
+                            amount: 1.23
+                            currency: USD
                           dd_resource_key: "arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0"
-                          extra_fields:
-                            - path: tags.env
-                              value: prod
+                          effort: low
                           potential_daily_savings:
                             amount: 1.23
                             currency: USD
@@ -187858,15 +188818,25 @@ paths:
                           recommender_id: aws_ec2_instance_unused
                           resource_id: i-1234567890abcdef0
                           resource_type: aws_ec2_instance
+                          risk: low
+                          status: Open
+                          tag:
+                            env:
+                              - prod
                           tags:
                             - "env:prod"
                             - "team:ccm"
+                          timestamp: "2026-11-11T12:00:00Z"
                         id: encoded-event-id-1
                         type: recommendation
                     meta:
                       page:
                         filter: "@resource_table:aws_ec2_instance"
                         page_size: 100
+                      view: all
+                      window:
+                        from: "2026-11-11T08:30:00Z"
+                        to: "2026-11-12T08:30:00Z"
               schema:
                 $ref: "#/components/schemas/CostRecommendationArray"
           description: OK
@@ -187887,6 +188857,11 @@ paths:
       tags:
         - Cloud Cost Management
       x-menu-order: 61
+      x-pagination:
+        cursorParam: page[token]
+        cursorPath: meta.page.next_page_token
+        limitParam: page[size]
+        resultsPath: data
       x-permission:
         operator: OR
         permissions:
@@ -189261,7 +190236,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -189387,7 +190362,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -195514,6 +196489,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -195615,8 +196593,7 @@ paths:
             example: "created_by,monitor"
             type: string
         - description: |-
-            If `true`, include the `run_as` attribute in the response, which lists the principals allowed to
-            act on behalf of the downtime.
+            If `true`, include the `run_as` attribute in the response, which lists the user the downtime runs as.
 
             **Note**: This feature is currently in Preview and may not be available for all organizations.
           in: query
@@ -195648,6 +196625,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -195750,6 +196730,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -195791,6 +196774,132 @@ paths:
         operator: OR
         permissions:
           - monitors_downtime
+  /api/v2/error-tracking/ingestion/skip_reasons:
+    get:
+      description: |-
+        List the reasons Error Tracking can skip errors. Each skip reason includes its category, severity, the settings page
+        where it's managed, and per-source explanations, resolutions, and links.
+      operationId: ListErrorTrackingSkipReasons
+      parameters:
+        - $ref: "#/components/parameters/ListErrorTrackingSkipReasonsIDFilterParameter"
+        - $ref: "#/components/parameters/ErrorTrackingIngestionSourceFilterParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: configuration
+                          explanations:
+                            apm:
+                              link:
+                                href: https://app.datadoghq.com/error-tracking/settings/rules
+                                label: Review your rules
+                              meaning: An exclusion filter in your rules matches these errors.
+                            logs:
+                              link:
+                                href: https://app.datadoghq.com/error-tracking/settings/rules
+                                label: Review your rules
+                              meaning: An exclusion filter in your rules matches these errors.
+                          managed_in: rules
+                          severity: by_design
+                          title: Matched an exclusion filter
+                        id: excluded
+                        type: error_tracking_skip_reason
+              schema:
+                $ref: "#/components/schemas/ErrorTrackingSkipReasonsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+      summary: List Error Tracking skip reasons
+      tags:
+        - Error Tracking
+      x-menu-order: 9
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/error-tracking/ingestion/summary:
+    get:
+      description: |-
+        Get counts of tracked and skipped errors per source over a time window, along with top breakdowns and event
+        search queries for each entry.
+        The response omits sources that you don't have read access to.
+      operationId: GetErrorTrackingIngestionSummary
+      parameters:
+        - $ref: "#/components/parameters/GetErrorTrackingIngestionSummaryFromParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIngestionSummaryToParameter"
+        - $ref: "#/components/parameters/GetErrorTrackingIngestionSummaryQueryParameter"
+        - $ref: "#/components/parameters/ErrorTrackingIngestionSourceFilterParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        skipped_errors:
+                          - category: incomplete_error_details
+                            count: 1500
+                            query: "@_dd.error_tracking.skipped.reason:missing_stack_trace team:payments"
+                            reason: missing_stack_trace
+                            source: apm
+                            top:
+                              field: service
+                              values:
+                                - count: 900
+                                  query: "@_dd.error_tracking.skipped.reason:missing_stack_trace service:checkout team:payments"
+                                  value: checkout
+                        tracked_errors:
+                          - count: 9200
+                            query: "@issue.id:* -@_dd.error_tracking.skipped.reason:* team:payments"
+                            source: apm
+                            top:
+                              field: service
+                              values:
+                                - count: 4100
+                                  query: "@issue.id:* -@_dd.error_tracking.skipped.reason:* service:checkout team:payments"
+                                  value: checkout
+                      id: a98d13ac0967594fc8dc305ca3f205dc
+                      type: error_tracking_ingestion_summary
+              schema:
+                $ref: "#/components/schemas/ErrorTrackingIngestionSummaryResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - error_tracking_read
+      summary: Get the Error Tracking ingestion summary
+      tags:
+        - Error Tracking
+      x-menu-order: 8
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/error-tracking/issues/search:
     post:
       description: |-
@@ -204277,6 +205386,8 @@ paths:
       description: |-
         Creates a new feature flag with variants.
       operationId: CreateFeatureFlag
+      parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
       requestBody:
         content:
           application/json:
@@ -204487,6 +205598,7 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000017
                       type: environments
               schema:
@@ -204585,6 +205697,7 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000018
                       type: environments
               schema:
@@ -204670,6 +205783,7 @@ paths:
                         require_feature_flag_approval: true
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000019
                       type: environments
               schema:
@@ -205456,8 +206570,22 @@ paths:
         `team:<team-handle>` in the array. `tags` is a full replacement of the
         existing tag set (including any `team:` tag), so include every tag you
         want to keep, not just the ones you're adding.
+
+        When the flag requires approval, a Terraform-attributed update requires the Feature Flag
+        Approvals Override permission, even for a metadata-only edit. Without that permission
+        the request returns 403.
+
+        Include `variants` to replace the flag's variants in the same transaction as the other changes.
+        If the flag requires approval and a request with `variants` edits or deletes existing
+        variants or changes `distribution_channel`, the request returns 403 unless the caller has the
+        Feature Flag Approvals Override permission. A 403 response creates no suggestion. The request
+        returns 409 when a pending suggestion exists for a changed `distribution_channel`, or when a
+        variant suggestion is pending and the request edits or deletes any existing variant. For
+        non-Terraform requests, adding variants needs no approval and does not conflict with pending
+        suggestions, the same as creating a single variant.
       operationId: UpdateFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       requestBody:
         content:
@@ -205468,9 +206596,23 @@ paths:
                   data:
                     attributes:
                       description: Updated description for the feature flag
-                      enabled: true
                       name: Updated Feature Flag XYZ789
                       tags: ["team:feature-flagging"]
+                    type: feature-flags
+              variants:
+                value:
+                  data:
+                    attributes:
+                      description: Theme served on the checkout page
+                      name: Checkout theme
+                      tags: ["team:checkout"]
+                      variants:
+                        - key: control
+                          name: Control
+                          value: blue
+                        - key: treatment
+                          name: Treatment
+                          value: green
                     type: feature-flags
             schema:
               $ref: "#/components/schemas/UpdateFeatureFlagRequest"
@@ -205522,6 +206664,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -205544,8 +206692,11 @@ paths:
       description: |-
         Archives a feature flag. Archived flags are
         hidden from the main list but remain accessible and can be unarchived.
+        If the flag requires approval, a Terraform-attributed archive returns 403 unless the caller
+        has the Feature Flag Approvals Override permission.
       operationId: ArchiveFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       responses:
         "200":
@@ -205927,8 +207078,11 @@ paths:
       description: |-
         Unarchives a previously archived feature flag,
         making it visible in the main list again.
+        If the flag requires approval, a Terraform-attributed unarchive returns 403 unless the caller
+        has the Feature Flag Approvals Override permission.
       operationId: UnarchiveFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       responses:
         "200":
@@ -206005,6 +207159,7 @@ paths:
         the new variant in subsequent allocation syncs.
       operationId: CreateVariantForFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       requestBody:
         content:
@@ -206088,6 +207243,7 @@ paths:
         When backend approvals are enabled and the flag requires approval, this endpoint creates and returns a `FlagSuggestion` with `201 Created` instead of deleting the variant immediately. If a pending suggestion already exists for this flag's variant property, the endpoint returns `409 Conflict`.
       operationId: DeleteVariantFromFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
         - $ref: "#/components/parameters/variant_id"
       responses:
@@ -206140,6 +207296,7 @@ paths:
         When backend approvals are enabled and the flag requires approval, this endpoint creates and returns a `FlagSuggestion` with `201 Created` instead of applying the change immediately. Use the returned suggestion `id` to approve or reject the change. If a pending suggestion already exists for this flag's variant property, the endpoint returns `409 Conflict`.
       operationId: UpdateVariantForFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
         - $ref: "#/components/parameters/variant_id"
       requestBody:
@@ -214010,9 +215167,10 @@ paths:
       description: |-
         Create a postmortem attachment for an incident.
 
-        The endpoint accepts markdown for notebooks created in Confluence or Google Docs.
-        Postmortems created from notebooks need to be formatted using frontend notebook cells,
-        in addition to markdown format.
+        For a template stored in Confluence or Google Docs, send the postmortem as Markdown in `content`.
+        For a template stored in Datadog Notebooks, send the postmortem as `cells`, in the cell format
+        of the [Notebooks API](https://docs.datadoghq.com/api/latest/notebooks/). This schema models
+        Markdown cells. `content` is still read to detect AI template variables.
       operationId: CreateIncidentPostmortemAttachment
       parameters:
         - description: The ID of the incident
@@ -214031,8 +215189,11 @@ paths:
                   data:
                     attributes:
                       cells:
-                        - id: cell-1
-                          type: markdown
+                        - attributes:
+                            definition:
+                              text: "## Incident Summary\nThis incident was caused by..."
+                              type: markdown
+                          type: notebook_cells
                       content: "# Incident Report - IR-123\n[...]"
                       postmortem_template_id: 93645509-874e-45c4-adfa-623bfeaead89-123
                       title: Postmortem-IR-123
@@ -233603,11 +234764,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Gone
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -234167,6 +235324,145 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/metrics/metadata:
+    get:
+      description: |-
+        Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and
+        historical metrics settings, how the metric is ingested, and the product that reports it.
+        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.
+        The request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`
+        values with the names you requested.
+      operationId: ListMetricMetadata
+      parameters:
+        - description: |-
+            Comma-separated list of metric names, at most 50 distinct names of up to 350 characters each, and at most
+            17,549 characters in total. Duplicate names are removed before counting, and results keep the order of each
+            name's first occurrence. A name that isn't a valid metric name is treated like any other metric that doesn't
+            exist: it's left out of `data` rather than failing the request.
+          example: "system.cpu.user,system.mem.used"
+          in: query
+          name: filter[metric_name]
+          required: true
+          schema:
+            maxLength: 17549
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          description: The percent of time the CPU spent running user space processes.
+                          historical_metrics_enabled: false
+                          include_percentiles: false
+                          integration: system
+                          last_configured_at:
+                          metric_type: gauge
+                          origin:
+                            product: Agent
+                            product_detail: Cpu
+                            sub_product: Integration
+                          per_unit:
+                          short_name: cpu user
+                          source: intake
+                          statsd_interval:
+                          unit:
+                            family: percentage
+                            name: percent
+                            plural: percent
+                            scale_factor: 1.0
+                            short_name: "%"
+                        id: system.cpu.user
+                        type: metric_metadata
+                      - attributes:
+                          description:
+                          historical_metrics_enabled: true
+                          include_percentiles: true
+                          integration:
+                          last_configured_at: "2026-10-29T12:00:00Z"
+                          metric_type: distribution
+                          origin:
+                            product: api
+                            product_detail:
+                            sub_product:
+                          per_unit:
+                            family: time
+                            name: second
+                            plural: seconds
+                            scale_factor: 1.0
+                            short_name: s
+                          short_name:
+                          source: api_default
+                          statsd_interval:
+                          unit:
+                            family: bytes
+                            name: byte
+                            plural: bytes
+                            scale_factor: 1.0
+                            short_name: B
+                        id: my.app.request.bytes
+                        type: metric_metadata
+              schema:
+                $ref: "#/components/schemas/MetricMetadataListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Too Many Requests
+          headers:
+            X-RateLimit-Limit:
+              description: Number of requests allowed in the current period.
+              schema:
+                format: int64
+                type: integer
+            X-RateLimit-Period:
+              description: Length of the rate limit period in seconds.
+              schema:
+                format: int64
+                type: integer
+            X-RateLimit-Remaining:
+              description: Number of requests left in the current period.
+              schema:
+                format: int64
+                type: integer
+            X-RateLimit-Reset:
+              description: Number of seconds until the current period resets.
+              schema:
+                format: int64
+                type: integer
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - metrics_read
+      summary: List metadata for multiple metrics
+      tags:
+        - Metrics
+      x-menu-order: 34
+      "x-permission":
+        operator: OR
+        permissions:
+          - metrics_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/metrics/tag-indexing-rules:
     get:
       description: List tag indexing rules for an org, sorted by `rule_order`, with offset/limit pagination.
@@ -234676,11 +235972,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: List active tags and aggregations
       tags:
         - Metrics
@@ -234796,11 +236088,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -234877,11 +236165,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: API error response.
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -234998,11 +236282,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: API error response.
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Tag Configuration Cardinality Estimator
       tags:
         - Metrics
@@ -235422,11 +236702,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a tag configuration
       tags:
         - Metrics
@@ -235489,11 +236765,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: No tag configuration exists for the metric
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -235575,11 +236847,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Unprocessable Entity
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a tag configuration
       tags:
         - Metrics
@@ -235658,11 +236926,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Conflict
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a tag configuration
       tags:
         - Metrics
@@ -235730,11 +236994,7 @@ paths:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       summary: List distinct metric volumes by metric name
       tags:
         - Metrics
@@ -247881,7 +249141,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -256357,7 +257617,7 @@ paths:
                       type: retention_filters
             schema:
               $ref: "#/components/schemas/RumRetentionFiltersOrderRequest"
-        description: New definition of the RUM retention filter.
+        description: The list of RUM retention filter IDs along with their corresponding type to reorder.
         required: true
       responses:
         "200":
@@ -257484,11 +258744,7 @@ paths:
                 $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
           description: Forbidden
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -257543,11 +258799,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -257617,11 +258869,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -257714,11 +258962,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -258798,8 +260042,6 @@ paths:
                         org_id: 123456
                         tags:
                           - "team:checkout"
-                        updated_at:
-                        updated_by:
                       id: "abc12345-1234-5678-abcd-ef1234567890"
                       type: operations
               schema:
@@ -258873,8 +260115,6 @@ paths:
                         org_id: 123456
                         tags:
                           - "team:checkout"
-                        updated_at:
-                        updated_by:
                       id: "abc12345-1234-5678-abcd-ef1234567890"
                       type: operations
               schema:
@@ -258998,8 +260238,6 @@ paths:
                           org_id: 123456
                           tags:
                             - "team:checkout"
-                          updated_at:
-                          updated_by:
                         id: "abc12345-1234-5678-abcd-ef1234567890"
                         type: operations
                     meta:
@@ -259086,7 +260324,6 @@ paths:
                           status: CONFIRMED
                           tags:
                             - "team:checkout"
-                          updated_at:
                         id: "abc12345-1234-5678-abcd-ef1234567890:journey-123"
                         type: strong_links
                     meta:
@@ -259152,7 +260389,6 @@ paths:
                         status: CONFIRMED
                         tags:
                           - "team:checkout"
-                        updated_at:
                       id: "abc12345-1234-5678-abcd-ef1234567890:journey-123"
                       type: strong_links
               schema:
@@ -259370,8 +260606,6 @@ paths:
                         org_id: 123456
                         tags:
                           - "team:checkout"
-                        updated_at:
-                        updated_by:
                       id: "abc12345-1234-5678-abcd-ef1234567890"
                       type: operations
               schema:
@@ -259395,8 +260629,9 @@ paths:
           - rum_apps_read
     put:
       description: |-
-        Update an existing RUM operation. Fields omitted from the request body keep their existing value,
-        with the exception of `journey_rum`, which is required and fully replaced on every update.
+        Update an existing RUM operation. The `name`, `tags`, and `journey_rum` fields are required, and
+        `journey_rum` is fully replaced on every update. When omitted, `display_name`, `category`,
+        `application_id`, and `feature_ids` keep their existing value, and `description` is cleared.
       operationId: UpdateRUMOperation
       parameters:
         - description: The unique identifier of the RUM operation to update.
@@ -259523,7 +260758,7 @@ paths:
                     attributes:
                       application_id: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
                       from: 1762437564
-                      sample_size: 20
+                      sample_size: 50
                       to: 1762523964
                       view_name: /account/login(/:type)
                     type: aggregated_long_tasks
@@ -259563,8 +260798,8 @@ paths:
                                     average: 1.0
                                     max: 1.0
                                     min: 1.0
-                                view_occurrences: 68
-                            view_occurrences: 68
+                                view_occurrences: 17
+                            view_occurrences: 17
                         sampled_view_ids:
                           - 6fbf69b6-9455-436a-b894-a6bf64126d40
                         to: 1762523964
@@ -259624,7 +260859,7 @@ paths:
                         metric: largest_contentful_paint
                         min: 0.3
                       from: 1762437564
-                      sample_size: 20
+                      sample_size: 50
                       to: 1762523964
                       view_name: /account/login(/:type)
                     type: aggregated_waterfall
@@ -259648,7 +260883,7 @@ paths:
                         resources:
                           - avg_duration_ms: 839.1
                             avg_start_time_ms: 1486.3
-                            cache_hit_rate_pct: 100.0
+                            cache_hit_rate_pct: 1.0
                             cached_count: 27
                             downloaded_count: 0
                             http_method: GET
@@ -259677,8 +260912,8 @@ paths:
                         sampled_view_ids:
                           - 6fbf69b6-9455-436a-b894-a6bf64126d40
                         to: 1762523964
-                        total_cache_hit_rate_pct: 0.5
-                        view_count: 20
+                        total_cache_hit_rate_pct: 1.0
+                        view_count: 50
                         view_name: /account/login(/:type)
                       id: 2f0b3455
                       type: aggregated_waterfall
@@ -259930,11 +261165,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -260070,11 +261301,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -260088,7 +261315,7 @@ paths:
           - rum_rehydration_index
     post:
       description: >-
-        Start targeted or query-based batch recovery. Use the returned `data.id` to poll the recovery request for progress. Batch creation checks a fresh recoverable-session estimate against the configured maximum (100,000 by default), accepting estimates equal to the maximum. Use the count operation to check the current maximum; creation can still reject a changed estimate. Narrow the query or time range if the maximum is exceeded.
+        Start targeted or query-based batch recovery. Use the returned `data.id` to poll the recovery request for progress. Batch creation checks a fresh recoverable-session estimate against the configured maximum (100,000 by default), accepting estimates equal to the maximum. Use the count operation to check the current maximum; creation can still reject a changed estimate. Narrow the query or time range if the maximum is exceeded. Returns `429` when rate limited or when the batch recovery queue is full.
 
 
         Creation is not idempotent. After an uncertain response, check session search or batch listing before retrying.
@@ -260226,12 +261453,7 @@ paths:
           description: >-
             Conflict. Targeted sessions are already retained, in flight, or previously failed, or a concurrent batch was created.
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: >-
-            Too many requests, or the batch recovery queue is full.
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -260326,11 +261548,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -260423,11 +261641,7 @@ paths:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Conflict
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -260556,11 +261770,7 @@ paths:
                 $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
           description: Forbidden
         "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/RumManagedArchiveErrorResponse"
-          description: Too Many Requests
+          $ref: "#/components/responses/TooManyRequestsResponse"
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -262243,6 +263453,7 @@ paths:
                           formatted: Example Name
                         roles:
                           - display: Datadog Read Only Role
+                            primary: true
                             value: 00000000-0000-0000-0000-000000000001
                         schemas:
                           - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262328,6 +263539,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262409,6 +263621,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262498,6 +263711,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -262591,6 +263805,7 @@ paths:
                       formatted: Example Name
                     roles:
                       - display: Datadog Read Only Role
+                        primary: true
                         value: 00000000-0000-0000-0000-000000000001
                     schemas:
                       - urn:ietf:params:scim:schemas:core:2.0:User
@@ -267848,7 +269063,7 @@ paths:
       description: >-
         Detach security findings from their case.
 
-        This operation dissociates security findings from their associated cases without deleting the cases themselves. List the security findings to detach in `data.relationships.findings`. The API detaches each one from its current case, so you don't need to pass a case ID. You can detach security findings from multiple different cases in a single request, with a limit of 50 security findings per request. Security findings that are not currently attached to any case will be ignored.
+        This operation dissociates security findings from their associated cases without deleting the cases themselves. List the security findings to detach in `data.relationships.findings`. The API detaches each one from its current case, so you don't need to pass a case ID. You can detach security findings from multiple different cases in a single request, with a limit of 100 security findings per request. Security findings that are not currently attached to any case will be ignored.
       operationId: DetachCase
       requestBody:
         content:
@@ -267896,7 +269111,7 @@ paths:
 
         To add security findings to a case that already exists, use `AttachCase` instead.
 
-        You can create up to 50 cases per request and associate up to 50 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.
+        You can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.
       operationId: CreateCases
       requestBody:
         content:
@@ -267969,7 +269184,7 @@ paths:
 
         Identify the existing Case Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.
 
-        You can attach up to 50 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.
+        You can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.
       operationId: AttachCase
       parameters:
         - description: Unique identifier (UUID) or key (for example, `PROJ-123`) of the case to attach security findings to.
@@ -268039,7 +269254,7 @@ paths:
       description: >-
         Attach security findings to a Jira issue by providing the Jira issue URL.
 
-        You can attach up to 50 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.
+        You can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.
       operationId: AttachJiraIssue
       requestBody:
         content:
@@ -268106,7 +269321,7 @@ paths:
       description: >-
         Create Jira issues for security findings.
 
-        This operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 50 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.
+        This operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.
       operationId: CreateJiraIssues
       requestBody:
         content:
@@ -268179,7 +269394,7 @@ paths:
       description: >-
         Attach security findings to a Linear issue by providing the Linear issue URL.
 
-        You can attach up to 50 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.
+        You can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.
       operationId: AttachLinearIssue
       requestBody:
         content:
@@ -268247,7 +269462,7 @@ paths:
       description: >-
         Create Linear issues for security findings.
 
-        This operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 50 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.
+        This operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.
       operationId: CreateLinearIssues
       requestBody:
         content:
@@ -268476,7 +269691,7 @@ paths:
       description: >-
         Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.
 
-        You can attach up to 50 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.
+        You can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.
       operationId: AttachServiceNowTicket
       requestBody:
         content:
@@ -268544,7 +269759,7 @@ paths:
       description: >-
         Create ServiceNow tickets for security findings.
 
-        This operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 50 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.
+        This operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.
       operationId: CreateServiceNowTickets
       requestBody:
         content:
@@ -272886,14 +274101,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -272955,7 +274173,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -272963,7 +274181,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273005,14 +274223,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273054,14 +274275,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273101,7 +274325,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273109,7 +274333,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273134,14 +274358,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273183,14 +274407,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273249,7 +274476,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273257,7 +274484,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273284,14 +274511,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273357,7 +274584,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273365,7 +274592,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273412,14 +274639,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -279300,8 +280527,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the Agent Observability scanning groups, with their rules included.
-        The list always includes the default Agent Observability scanning group.
+        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
+        The list always includes the default scanning group of the target.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -279383,7 +280610,7 @@ paths:
           description: Forbidden
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: List Agent Observability Scanning Groups
+      summary: List Target Scanning Groups
       tags:
         - Sensitive Data Scanner
       x-menu-order: 10
@@ -279394,7 +280621,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability scanning group, with its rules included.
+        Get an Agent Observability or AI Guard scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
@@ -279477,7 +280704,7 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get Agent Observability Scanning Group
+      summary: Get Target Scanning Group
       tags:
         - Sensitive Data Scanner
       x-menu-order: 11
@@ -282364,6 +283591,8 @@ paths:
         [Results are paginated][1].
 
         Use this endpoint to see your latest spans.
+        Omit `page[cursor]` for the first page. For subsequent pages, pass the response
+        `meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.
         This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
@@ -282379,27 +283608,34 @@ paths:
             for example `@http.route:"/api/v1/users/{id}"` or `resource_name:"GET /api/v1/users"`.
             Wildcards do not work inside quotes, so to combine a wildcard with special characters, escape each one
             with `\` instead, for example `resource_name:Clients\:\:*`.
-          example: "@datacenter:us @role:db"
+          example: "*"
           in: query
           name: filter[query]
           required: false
           schema:
             type: string
-        - description: Minimum timestamp for requested spans. Supports date-time ISO8601, date math, and regular timestamps (milliseconds).
-          example: "2023-01-02T09:42:36.320Z"
+        - description: |-
+            Minimum timestamp for requested spans. Supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+            Pass a string, such as `"now-15m"` or an ISO8601 timestamp. In JavaScript, use
+            `startDate.toISOString()` to convert the start `Date` to a string before passing it.
+          example: "now-15m"
           in: query
           name: filter[from]
           required: false
           schema:
             type: string
-        - description: Maximum timestamp for requested spans. Supports date-time ISO8601, date math, and regular timestamps (milliseconds).
-          example: "2023-01-03T09:42:36.320Z"
+        - description: |-
+            Maximum timestamp for requested spans. Supports date-time ISO8601, date math, and regular timestamps (milliseconds).
+            Pass a string, such as `"now"` or an ISO8601 timestamp. In JavaScript, use
+            `endDate.toISOString()` to convert the end `Date` to a string before passing it.
+          example: "now"
           in: query
           name: filter[to]
           required: false
           schema:
             type: string
-        - description: Order of spans in results.
+        - description: Sort by `timestamp` for oldest first or `-timestamp` for newest first.
+          example: "-timestamp"
           in: query
           name: sort
           required: false
@@ -282407,13 +283643,12 @@ paths:
             $ref: "#/components/schemas/SpansSort"
         - description: |-
             List following results with a cursor provided in the previous query.
-          example: "eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ=="
           in: query
           name: page[cursor]
           required: false
           schema:
             type: string
-        - description: Maximum number of spans in the response.
+        - description: Maximum number of spans in the response. Use an integer, such as `25`, not a quoted number or a fractional value.
           example: 25
           in: query
           name: page[limit]
@@ -282466,6 +283701,9 @@ paths:
         [Results are paginated][1].
 
         Use this endpoint to build complex spans filtering and search.
+        Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).
+        Omit `page.cursor` for the first page. For subsequent pages, pass the response
+        `meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.
         This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
@@ -282485,7 +283723,6 @@ paths:
                       options:
                         timezone: GMT
                       page:
-                        cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
                         limit: 25
                       sort: timestamp
                     type: search_request
@@ -289257,6 +290494,11 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
+      description: |-
+        Retrieve a test editor preview result using the `fast_check_id` UUID
+        returned when the preview starts. If no result is available by the end of
+        the lookup, the response body is `null`. To run a saved Synthetic test by
+        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289283,7 +290525,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: fast
+                          run_type: triggered
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -289588,8 +290830,14 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Poll for test results given a list of result IDs. This is typically used after
-        triggering tests with CI/CD to retrieve results once they are available.
+        Get results for runs started with the Trigger Synthetic tests or Trigger
+        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
+        `result_ids` as a JSON-encoded array of strings.
+
+        A pending run can appear in the response without `attributes.result.status`.
+        Keep the finished results and poll the remaining run IDs until each has a
+        final status or your deadline expires. If any requested run ID can't be
+        found, the request can return `404`.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.
@@ -293873,7 +295121,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -293938,7 +295186,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294007,7 +295255,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294109,7 +295357,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294189,7 +295437,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294317,7 +295565,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294383,7 +295631,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294542,7 +295790,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294608,7 +295856,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -294672,7 +295920,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -295363,7 +296611,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests.
       security:
         - apiKeyAuth: []
@@ -295807,7 +297055,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -296805,6 +298053,7 @@ paths:
                         api_key_id: "a1b2c3d4-e5f6-47a8-b9c0-d1e2f3a4b5c6"
                         api_key_scopes:
                           - "remote_config_read"
+                        org_uuid: "550e8400-e29b-41d4-a716-446655440000"
                         valid: true
                       id: "550e8400-e29b-41d4-a716-446655440000"
                       type: "validate_v2"
@@ -300363,7 +301612,7 @@ tags:
       prices, allotments, and tiered pricing that apply to them on a given date.
     name: Product Catalog
   - description: |-
-      Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information
+      Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information.
     name: RUM
   - description: |-
       Manage the [Real User Monitoring (RUM)](https://docs.datadoghq.com/real_user_monitoring/)
@@ -300383,7 +301632,7 @@ tags:
       Requires `rum_rehydration_filter_read` to list or get configurations, or `rum_rehydration_filter_write` to create, update, or delete them.
     name: RUM Managed Archives
   - description: |-
-      Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/), business
+      Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), business
       transactions detected from RUM events through a configurable journey, and their links
       to journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)
       for more information.

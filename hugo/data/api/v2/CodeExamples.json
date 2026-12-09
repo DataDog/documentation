@@ -1970,6 +1970,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_1138826270",
+      "description": "Create a monitor notification rule with bundle enabled returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_1181818787",
       "description": "Create a monitor notification rule with conditional recipients returns \"OK\" response"
     },
@@ -2008,6 +2013,11 @@
       "group": "monitors",
       "suffix": "_752032728",
       "description": "Update a monitor notification rule with bundle config returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_1213799469",
+      "description": "Update a monitor notification rule with bundle enabled returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -2424,6 +2434,55 @@
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
     }
   ],
+  "UpdateRumConfig": [
+    {
+      "group": "rum_config",
+      "suffix": "",
+      "description": "Update the RUM configuration returns \"OK\" response"
+    }
+  ],
+  "QueryAggregatedLongTasks": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated long tasks returns \"Successful response\" response"
+    }
+  ],
+  "QueryAggregatedWaterfall": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "CreateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation link returns \"Created\" response"
+    }
+  ],
+  "CreateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation link returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation returns \"OK\" response"
+    }
+  ],
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
@@ -2501,6 +2560,13 @@
       "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
+  "CreateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Create a RUM exclusion filter returns \"Created\" response"
+    }
+  ],
   "CreateRetentionFilter": [
     {
       "group": "rum_retention_filters",
@@ -2515,11 +2581,25 @@
       "description": "Order RUM retention filters returns \"Ordered\" response"
     }
   ],
+  "UpdateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a RUM exclusion filter returns \"Updated\" response"
+    }
+  ],
   "UpdateRetentionFilter": [
     {
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpdatePermanentRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a permanent RUM retention filter returns \"Updated\" response"
     }
   ],
   "CreateTeamsOwnershipMappingsBatch": [

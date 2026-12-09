@@ -74,10 +74,6 @@ You can launch a Bits investigation from several places in Real User Monitoring 
 
 ### Error Tracking
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Bits Investigation in Error Tracking is in Preview.
-{{< /callout >}}
-
 You can launch a Bits investigation from an Error Tracking issue. To start an investigation, click {{< ui >}}Investigate this issue{{< /ui >}} on the {{< ui >}}Review{{< /ui >}} tab of the issue panel. Bits analyzes the error, its stack trace, and related telemetry. If you set up [Source Code Integration][17], Bits also analyzes your source code. It then summarizes the root cause and impact in the issue panel. For details, see [Investigate Errors with Bits AI][21].
 
 ### General prompt
