@@ -194,13 +194,13 @@ Session intelligence classifies conversation and turn-level records into task ty
 
 | Source | Covered products | Setup |
 |--------|------------------|-------|
-| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration. This is separate from the [OpenAI][12] usage integration. For Codex turns, select {{< ui >}}Codex turns API{{< /ui >}} there and follow the integration configuration instructions on your [OpenAI Codex][5] integration account. |
-| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the Anthropic compliance data integration. This is separate from the [Anthropic Usage and Costs][3] integration. |
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the [OpenAI Compliance][15] integration (separate from the [OpenAI][12] usage integration). Add an account with your ChatGPT Enterprise Workspace ID and an Admin API key (`sk-admin-...`) granted the `chatgpt.enterprise.compliance_logs_platform.conversation_message.read` scope, then enable {{< ui >}}Collect conversation messages in Agent Console{{< /ui >}}. For Codex turns, select {{< ui >}}Codex turns API{{< /ui >}} there and follow the integration configuration instructions on your [OpenAI Codex][5] integration account. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the [Claude Compliance Data][16] integration (separate from the [Anthropic Usage and Costs][3] integration). Add an account with a Compliance Access Key (`sk-ant-api01-...`, not an Admin API key `sk-ant-admin01-...`) created in claude.ai under **Organization settings** > **API** with the `read:compliance_user_data` scope, then enable {{< ui >}}Collect Claude chats in Agent Console{{< /ui >}}. |
 | AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][14]. |
 | Claude Code (OTel) | Claude Code | See the [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) section. |
 | Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi, and other supported agents | Install [Trajectory][8]. See the [Other coding and desktop agents with Trajectory](#other-coding-and-desktop-agents-with-trajectory) section. |
 
-To check source status, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} in Agent Console and review {{< ui >}}Session detail{{< /ui >}} and {{< ui >}}Gateways{{< /ui >}}.
+To check source status, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} in Agent Console and review {{< ui >}}Session detail{{< /ui >}} and {{< ui >}}Gateways{{< /ui >}}. Compliance accounts with invalid, expired, or under-scoped credentials are flagged there as broken.
 
 {{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="The Agent Console Settings Data Sources page shows Gateways (AI Gateway) and Session detail with ChatGPT Enterprise, Claude Enterprise, and Trajectory expanded." style="width:100%;" >}}
 
@@ -263,3 +263,5 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [12]: /integrations/openai/?tab=apikey
 [13]: /integrations/gitlab-source-code/
 [14]: /ai_gateway/
+[15]: /integrations/openai-compliance/
+[16]: /integrations/anthropic-compliance-data/
