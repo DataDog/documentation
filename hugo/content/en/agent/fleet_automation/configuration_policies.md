@@ -27,10 +27,16 @@ A policy adds to the existing local configuration on each Agent. If a policy set
 
 ## Prerequisites
 
-- [Remote Configuration][6] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
+- [Remote Configuration][6] enabled for your organization and the API keys used by your target Agents.
 - Agent version 7.76 or later. To upgrade your Agents, see [Upgrade Agents][8].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
 - The `Agent Configuration Management` permission.
+
+{{% site-region region="gov,gov2" %}}
+**US1-FED and US2-FED**: Enable Remote Configuration for your organization and set `remote_configuration.enabled` to `true` on each target Agent. See [Enable remote Agent management][9].
+
+[9]: /agent/guide/setup_remote_config/#enable-remote-agent-management
+{{% /site-region %}}
 
 Configuration policies don't support Agents in Kubernetes.
 

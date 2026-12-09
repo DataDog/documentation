@@ -16,11 +16,12 @@ Fleet Automation allows you to remotely upgrade Datadog Agents across your fleet
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-info">
-On US1-FED and US2-FED, remote upgrades require Agent 7.85.0 or later on both Linux and Windows. If you run an older version, use the <a href="https://app.datadoghq.com/fleet/install-agent/latest?platform=overview">Agent installation instructions</a> to update it before upgrading through Fleet Automation.
+<p>On US1-FED and US2-FED, remote upgrades require Agent 7.85.0 or later on both Linux and Windows. If you run an older version, use the <a href="https://app.datadoghq.com/fleet/install-agent/latest?platform=overview">Agent installation instructions</a> to update it before upgrading through Fleet Automation.</p>
+<p>You must also enable Remote Configuration for your organization and set <code>remote_configuration.enabled</code> to <code>true</code> on each target Agent. See <a href="/agent/guide/setup_remote_config/#enable-remote-agent-management">Enable remote Agent management</a>.</p>
 </div>
 {{< /site-region >}}
 
-- [Remote Configuration][7] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
+- [Remote Configuration][7] enabled for your organization and the API keys used by your target Agents.
 - [Remote updates][8] enabled on each target VM Agent older than 7.73 (`remote_updates: true`). Remote updates are enabled by default in Agent 7.73 and later.
 - Agent version 7.71.1 or later for Windows and 7.69.0 or later for Linux.
 - Linux VMs or Windows VMs.

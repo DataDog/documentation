@@ -11,9 +11,15 @@ further_reading:
 
 ## Prerequisites
 
-- [Remote Configuration][3] enabled for your organization and for the API key your Agents use. Both are enabled by default, except on US1-FED and US2-FED, where you must also enable Remote Configuration on each Agent.
+- [Remote Configuration][3] enabled for your organization and the API keys used by your target Agents.
 - Agent version 7.82 or later. To upgrade your Agents, see [Upgrade Agents][4].
 - Linux VMs (installed with the install script or the Ansible Datadog Role) or Windows VMs.
+
+{{% site-region region="gov,gov2" %}}
+**US1-FED and US2-FED**: Enable Remote Configuration for your organization and set `remote_configuration.enabled` to `true` on each target Agent. See [Enable remote Agent management][6].
+
+[6]: /agent/guide/setup_remote_config/#enable-remote-agent-management
+{{% /site-region %}}
 
 ## Modify tags across multiple Agents
 
