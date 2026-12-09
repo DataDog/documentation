@@ -40,9 +40,7 @@ You can use both types of filtering together. Server-side filtering covers metri
 
 Creating and updating filtering rules requires the [`metric_tags_write`][1] RBAC permission. All users can view filtering rules.
 
-## Prerequisites
-
-These prerequisites apply only to Agent-side filtering.
+## Prerequisites for Agent-side filtering
 
 - Upgrade to Datadog Agent v7.67.0 or higher.
     - Using v7.70.0 or higher is recommended to filter DogStatsD metrics.
@@ -56,7 +54,7 @@ These prerequisites apply only to Agent-side filtering.
 
 You can create a metric filtering rule from the [Metrics Settings page][6] or the [Metrics Catalog page][7].
 
-Agent-side rules apply to all Agents v7.67.0 or higher (v7.74.0 or higher for Agent integration metrics) with Remote Configuration enabled. Older Agents and Agents with Remote Configuration disabled don't apply Agent-side rules. Server-side rules can filter metrics from these Agents.
+Agent-side rules apply only to Agents that meet the requirements in the [Prerequisites for Agent-side filtering](#prerequisites-for-agent-side-filtering) section. Server-side rules can filter metrics from other Agents.
 
 Agent-side rule updates are deployed to Agents in 1-2 minutes.
 
@@ -75,7 +73,7 @@ Agent-side rule updates are deployed to Agents in 1-2 minutes.
 
 1. Click {{< ui >}}Actions{{< /ui >}}.
 2. Click {{< ui >}}Manage Metric Name Filtering Rules{{< /ui >}}.
-3. Open the dropdown and click {{< ui >}}New Rule{{< /ui >}}. Enter a name for the rule.
+3. Open the rule dropdown and click {{< ui >}}New Rule{{< /ui >}}. Enter a name for the rule.
 4. Select the metrics to filter from the {{< ui >}}Metrics to Filter{{< /ui >}} dropdown. To add metrics from a CSV file instead, click {{< ui >}}Upload CSV{{< /ui >}}, select the file, and click {{< ui >}}Open{{< /ui >}}. You can upload multiple CSV files.
 5. Click {{< ui >}}Create Rules{{< /ui >}}.
 6. Review the confirmation dialog and click {{< ui >}}Create Rules{{< /ui >}} again.
@@ -85,7 +83,7 @@ Agent-side rule updates are deployed to Agents in 1-2 minutes.
 Depending on your environment, Datadog creates one or two rules:
 
 - **Two rules**: An Agent-side rule and a server-side rule, which share the same name. The server-side rule includes all of the metric names you selected. The Agent-side rule includes the selected metric names up to the Agent-side limit of 10,000 names. Metrics beyond that limit are filtered only server-side.
-- **One rule**: A server-side rule only. Datadog creates one rule when Remote Configuration isn't enabled for your organization or no Agents are connected.
+- **One rule**: A server-side rule only. Datadog creates one rule when your environment doesn't have Remote Configuration enabled or doesn't run the Datadog Agent.
 
 For example, if you select 20,000 metric names:
 
@@ -151,7 +149,7 @@ You can delete metric filtering rules from the [Metrics Settings page][6].
 
 <!-- SCREENSHOT: Delete rule option in the rule details dropdown -->
 
-## Manage metric filtering policies through the API
+## Manage Agent-side filtering rules through the API
 
 <div class="alert alert-danger">These endpoints are subject to change while Agent-side filtering for custom metrics is in Preview.</div>
 
