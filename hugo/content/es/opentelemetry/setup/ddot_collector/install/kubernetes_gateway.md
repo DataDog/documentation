@@ -4,7 +4,7 @@ code_lang_weight: 2
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentación
-  text: Utilice componentes personalizados de OpenTelemetry con el Datadog Agent
+  text: Agregar componentes al Collector del Agent
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: Blog
   text: Centralice y gobierne su canalización de OpenTelemetry con el gateway DDOT
@@ -20,22 +20,22 @@ further_reading:
 - link: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   tag: OpenTelemetry
   text: Procesador de muestreo basado en seguimiento de las últimas líneas
-title: Instale el Collector de DDOT como un Gateway en Kubernetes
+title: Configurar el Collector del Agent como un gateway en Kubernetes
 type: multi-code-lang
 ---
 <div class="alert alert-info">
-Esta guía asume que usted está familiarizado con la implementación del Collector de DDOT como un DaemonSet. Para obtener más información, consulte <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Instale el Collector de DDOT como un DaemonSet en Kubernetes</a>.
+Esta guía asume que sabe cómo implementar el Collector del Agent, el OpenTelemetry Collector que se ejecuta junto al Datadog Agent como un proceso separado, como un DaemonSet. Para obtener más información, consulte <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Configurar el Collector del Agent como un DaemonSet de Kubernetes</a>.
 </div>
 
 ## Descripción general {#overview}
 
 El Collector de OpenTelemetry se puede implementar de varias maneras. El patrón *daemonset* es una implementación común donde una instancia del Collector se ejecuta en cada nodo de Kubernetes junto al Datadog Agent principal.
 
-{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="Diagrama de arquitectura del patrón daemonset del Collector de OpenTelemetry. Un clúster de Kubernetes contiene tres nodos. En cada nodo, una aplicación instrumentada con OpenTelemetry envía datos OTLP a un DaemonSet de Agent local. El DaemonSet de Agent luego reenvía estos datos directamente al backend de Datadog." style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="Diagrama de arquitectura del patrón daemonset del Collector de OpenTelemetry. Un clúster de Kubernetes contiene tres nodos. En cada nodo, una aplicación instrumentada con OpenTelemetry envía datos OTLP a un Agent DaemonSet local. El Agent DaemonSet luego reenvía estos datos directamente al backend de Datadog." style="width:100%;" >}}
 
 El patrón [gateway][6] proporciona una opción de implementación adicional que utiliza un servicio de Collector centralizado e independiente. Esta capa de gateway puede realizar acciones como el muestreo basado en seguimiento de las últimas líneas, agregación, filtrado y enrutamiento antes de exportar los datos a uno o más backends, como Datadog. Actúa como un punto central para gestionar y aplicar políticas de observabilidad.
 
-{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="Diagrama de arquitectura del patrón gateway del Collector de OpenTelemetry. Las aplicaciones envían datos OTLP a los DaemonSets de DDOT locales que se ejecutan en cada nodo. Los DaemonSets reenvían estos datos a un balanceador de carga central, el cual los distribuye a una implementación separada de pods de gateway de DDOT. Estos pods de gateway envían entonces los datos de telemetría a Datadog." style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="Diagrama de arquitectura del patrón gateway del Collector de OpenTelemetry. Las aplicaciones envían datos OTLP a los DaemonSets del Datadog Agent locales que se ejecutan en cada nodo. Los DaemonSets reenvían estos datos a un balanceador de carga central, el cual los distribuye a una implementación separada de pods de gateway. Estos pods de gateway envían entonces los datos de telemetría a Datadog." style="width:100%;" >}}
 
 Cuando habilite el gateway:
 1.  Un Deployment de Kubernetes (`<RELEASE_NAME>-datadog-otel-agent-gateway-deployment`) gestiona los pods del **Collector gateway** independientes.
@@ -61,13 +61,13 @@ Antes de comenzar, asegúrese de tener lo siguiente:
 
 ## Instalación y configuración {#installation-and-configuration}
 
-Esta guía muestra cómo configurar el gateway del Collector DDOT utilizando el Datadog Operator o el chart de Helm.
+Esta guía muestra cómo configurar el Collector del Agent como un gateway utilizando el Datadog Operator o el chart de Helm.
 
-<div class="alert alert-info">Esta instalación es necesaria tanto para las configuraciones de Datadog SDK + DDOT como de OpenTelemetry SDK + DDOT. Aunque el Datadog SDK implementa la API de OpenTelemetry, todavía requiere el DDOT Collector para procesar y reenviar métricas y registros de OTLP.</div>
+<div class="alert alert-info">Esta instalación es necesaria tanto para las configuraciones de Datadog SDK + Collector del Agent como para las de SDK upstream de OpenTelemetry + Collector del Agent. En esta ruta, el Collector del Agent recibe y reenvía métricas y registros de OTLP.</div>
 
 Elija uno de los siguientes métodos de instalación:
 
-- **Datadog Operator**: Un enfoque nativo de Kubernetes que reconcilia y mantiene automáticamente su configuración de Datadog. Informa el estado de la implementación, el estado de salud y los errores en el estado de su Custom Resource, y limita el riesgo de una configuración incorrecta gracias a opciones de configuración de nivel superior.
+- **Datadog Operator**: Un enfoque nativo de Kubernetes que reconcilia y mantiene automáticamente su configuración de Datadog. Informa sobre el estado de la implementación, el estado de salud y los errores en el estado de "Custom Resource", y limita el riesgo de una configuración incorrecta gracias a opciones de configuración de nivel superior.
 - **Helm chart**: Una forma sencilla de implementar el Datadog Agent. Proporciona capacidades de control de versiones, reversión y creación de plantillas, lo que hace que las implementaciones sean consistentes y más fáciles de replicar.
 
 ### Instale el Datadog Operator o Helm {#install-the-datadog-operator-or-helm}
@@ -126,7 +126,7 @@ spec:
         keyName: api-key
 
   features:
-    # Enable the Collector in the Agent DaemonSet
+    # Enable the Agent's Collector in the Agent DaemonSet
     otelCollector:
       enabled: true
 
@@ -160,7 +160,7 @@ targetSystem: "linux"
 datadog:
   apiKey: <DATADOG_API_KEY>
   appKey: <DATADOG_APP_KEY>
-  # Enable the Collector in the Agent Daemonset
+  # Enable the Agent's Collector Daemonset
   otelCollector:
     enabled: true
 
@@ -232,21 +232,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
@@ -561,7 +563,7 @@ spec:
       # Custom image (optional)
       image:
         name: ddot-collector
-        tag: "{{< version key="ddot_gateway_version" >}}"
+        tag: "{{< version key="agent_version" >}}"
         pullPolicy: IfNotPresent
 
       # Pod-level security context
@@ -732,7 +734,7 @@ spec:
       replicas: 3
 ```
 
-Cree un ClusterRole para que el DaemonSet acceda a los endpoints:
+Cree un ClusterRole para que el DaemonSet acceda a los puntos de conexión:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -861,14 +863,14 @@ Para asegurarse de que las estadísticas de APM se calculen en el 100% de sus tr
 
 ### Uso de una imagen de Collector personalizada {#using-a-custom-collector-image}
 
-Para utilizar una imagen de Collector personalizada para su puerta de enlace, especifique el repositorio y la etiqueta de la imagen. Si necesita instrucciones sobre cómo crear las imágenes personalizadas, consulte [Use Custom OpenTelemetry Components][5].
+Para utilizar una imagen de Collector personalizada para su puerta de enlace, especifique el repositorio y la etiqueta de la imagen. Si necesita instrucciones sobre cómo crear las imágenes personalizadas, consulte [Agregar componentes al Collector del Agent][5].
 
 <div class="alert alert-info">
 <strong>Nota:</strong> El Datadog Operator admite los siguientes formatos de nombre de imagen:
 <ul>
   <li><code>name</code> - El nombre de la imagen (por ejemplo, <code>ddot-collector</code>)</li>
-  <li><code>name:tag</code> - Nombre de la imagen con etiqueta (por ejemplo, <code>ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
-  <li><code>registry/name:tag</code> - Referencia completa de la imagen (por ejemplo, <code>gcr.io/datadoghq/ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
+  <li><code>name:tag</code> - Nombre de la imagen con etiqueta (por ejemplo, <code>ddot-collector:{{% version key="agent_version" %}}</code>)</li>
+  <li><code>registry/name:tag</code> - Referencia completa de la imagen (por ejemplo, <code>gcr.io/datadoghq/ddot-collector:{{% version key="agent_version" %}}</code>)</li>
 </ul>
 El <code>registry/name</code> el formato (sin etiqueta en el campo de nombre) <strong>no es compatible</strong> cuando se utiliza un separado <code>tag</code> campo. Incluya la referencia completa de la imagen con la etiqueta en el <code>name</code> campo, o utilice el nombre de la imagen con una etiqueta separada <code>tag</code> campo.
 </div>
@@ -925,7 +927,7 @@ otelAgentGateway:
 
 ### Habilite el escalado automático con Horizontal Pod Autoscaler (HPA) {#enable-autoscaling-with-horizontal-pod-autoscaler-hpa}
 
-La puerta de enlace DDOT Collector admite el escalado automático con la función Horizontal Pod Autoscaler (HPA) de Kubernetes.
+El gateway del Collector del Agent admite el escalado automático con la función Horizontal Pod Autoscaler (HPA) de Kubernetes.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -1345,17 +1347,17 @@ Implemente cada capa como una versión de Helm independiente, comenzando desde l
 
 ## Visualizar pods de puerta de enlace en Fleet Automation {#view-gateway-pods-on-fleet-automation}
 
-La puerta de enlace DDOT Collector incluye la [extensión de Datadog][11] de forma predeterminada. Esta extensión exporta información y configuraciones de compilación del Collector a Datadog, lo que le permite hacer un seguimiento de su canalización de telemetría desde Infrastructure Monitoring y Fleet Automation.
+El gateway del Collector del Agent incluye la [extensión de Datadog][11] de forma predeterminada. Esta extensión exporta información y configuraciones de compilación del Collector a Datadog, lo que le permite hacer un seguimiento de su canalización de telemetría desde Infrastructure Monitoring y Fleet Automation.
 
 Para visualizar sus pods de la puerta de enlace:
 
-1. Navegue a {{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}}.
+1. Vaya a {{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}}.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="Página de Fleet Automation que muestra los pods de la puerta de enlace de DDOT" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="Página de Fleet Automation que muestra los pods del gateway" style="width:100%;" >}}
 
 2. Seleccione un pod de la puerta de enlace para visualizar información detallada de la compilación y la configuración del Collector en ejecución.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="Página de Fleet Automation que muestra la configuración del Collector de un pod de la puerta de enlace de DDOT" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="Página de Fleet Automation que muestra la configuración del Collector de un pod del gateway" style="width:100%;" >}}
 
 ## Limitaciones conocidas {#known-limitations}
 

@@ -9,7 +9,7 @@ title: Data Access Control
 ---
 ## Descripción general {#overview}
 
-Sus datos en Datadog pueden contener datos confidenciales y deben manejarse con cuidado. Si está ingiriendo datos confidenciales en Datadog, el Data Access Control permite a los administradores y gestores de acceso dentro de una organización de Datadog regular el acceso a estos datos. Utilice el Data Access Control para identificar datos confidenciales con una consulta y restringir el acceso solo a [Teams][1] o [roles][2] específicos.
+Sus datos en Datadog pueden contener datos confidenciales y deben manejarse con cuidado. Si está ingiriendo datos confidenciales en Datadog, el Data Access Control permite a los administradores y gestores de acceso dentro de una organización de Datadog regular el acceso a estos datos. Utilice Data Access Control para identificar datos confidenciales con una consulta y restringir el acceso solo a [Teams][1], [roles][2] o [agentes de IA de Bits AI](#agents) compatibles.
 
 Cuando define un _conjunto de datos restringido_, cualquier dato dentro del límite de ese conjunto de datos queda restringido. Los datos fuera de cualquier conjunto de datos restringido permanecen sin restricciones y accesibles para los usuarios con los permisos adecuados. Data Access Control proporciona una interfaz intuitiva que permite a los administradores de acceso otorgar acceso a datos confidenciales incluidos en los conjuntos de datos solo a los usuarios permitidos.
 
@@ -25,87 +25,107 @@ El Data Access Control depende de las etiquetas y los atributos de sus datos que
 
 ## Configure el acceso a los datos {#configure-data-access}
 
-El Data Access Control le permite crear un conjunto de datos restringido, especificando los datos a los que solo pueden acceder los usuarios de los equipos o roles designados.
+El Data Access Control le permite crear un conjunto de datos restringido, especificando los datos a los que solo pueden acceder los equipos, roles o agentes designados.
 
-Para ver todos sus conjuntos de datos restringidos, navegue a [Organization Settings][6] y seleccione [Data Access Controls][7] a la izquierda, bajo el encabezado {{< ui >}}Access{{< /ui >}}.
+Para ver todos sus conjuntos de datos restringidos, navegue a [Organization Settings][6]. En el panel izquierdo, debajo del encabezado {{< ui >}}Access{{< /ui >}}, seleccione [Access Control][7]. Esta acción abre la pestaña {{< ui >}}Data Access Control{{< /ui >}}, que tiene tres secciones:
 
-### Sitio de Datadog {#datadog-site}
+- {{< ui >}}Restricted Datasets{{< /ui >}}: Los conjuntos de datos restringidos en su organización, con los equipos o roles que pueden acceder a cada uno y los datos que cubre.
+- {{< ui >}}Unrestricted User Groups{{< /ui >}}: Los equipos y roles con [acceso sin restricciones](#unrestricted-user-groups) a un tipo de telemetría.
+- {{< ui >}}Data Hidden by Default{{< /ui >}}: Los tipos de telemetría donde los [datos fuera de un conjunto de datos restringido](#strict-mode) están ocultos de forma predeterminada.
 
-Inicie sesión como un usuario asignado al rol de Datadog Admin, o cualquier usuario con un rol en su organización con el permiso [`user_access_manage`][5].
+### Crear un conjunto de datos restringido {#create-a-restricted-dataset}
 
+Puede crear hasta 100 conjuntos de datos restringidos en el plan Enterprise y hasta 10 en otros planes. Los clientes de Enterprise que establecen un tipo de telemetría como [Restricted](#strict-mode) pueden crear hasta 1.000 conjuntos de datos restringidos.
+
+Para crear un conjunto de datos restringido:
+
+1. Inicie sesión como usuario con el rol Datadog Admin o con un rol que tenga [el permiso `user_access_manage`][5].
 1. Navegue a [Organization Settings][6].
-1. En el lado izquierdo de la página, seleccione [Data Access Controls][7].
-1. Haga clic en {{< ui >}}New Restricted Dataset{{< /ui >}}.
+1. En el panel izquierdo, debajo de {{< ui >}}Access{{< /ui >}}, seleccione [Access Control][7].
+1. En la sección {{< ui >}}Restricted Datasets{{< /ui >}}, haga clic en {{< ui >}}New Policy{{< /ui >}}.
 
-Para crear un conjunto de datos restringido, identifique los datos que se restringirán con una consulta.
+    {{< img src="/account_management/rbac/restricted_dataset-4.png" alt="La página New Policy con la pestaña Restricted Datasets seleccionada y una pestaña Unrestricted User Groups al lado, que muestra los campos Choose Data Scope, Designate Users with Access y Name Policy.">}}
 
-{{< img src="/account_management/rbac/restricted_dataset-3.png" alt="Cuadro de diálogo Crear conjunto de datos restringido. Seleccione datos en RUM, APM, Logs y métricas que coincidan con la etiqueta service:hr. Otorga acceso a un equipo de acceso privilegiado.">}}
-
-Nombre del Dataset
-: Un nombre descriptivo para ayudar a los usuarios a entender qué datos contiene el Dataset.
-
-Seleccione los datos que se incluirán en este Dataset
-: La definición de límite que describe qué datos restringir a un conjunto específico de usuarios. Los límites son declaraciones de consulta con limitaciones que permiten a un administrador de acceso definir el contexto de los datos confidenciales que se deben proteger. Los [tipos de telemetría admitidos][10] son métricas personalizadas, sesiones de RUM, trazas de APM, logs, costos de la nube, incidencias de Error Tracking, información del repositorio de Software Delivery (pipelines de CI Visibility), eventos del Workload Protection Agent y señales de seguridad (solo señales de Cloud SIEM).
-
-Otorgar acceso
-: Seleccione uno o más equipos o roles que puedan acceder al contenido vinculado en el Restricted Dataset. Cualquier usuario que no sea miembro de estos grupos tiene bloqueado el acceso a estos datos.
-
-**Nota:** Se puede vincular un máximo de 50 principales (roles o equipos) a un conjunto de datos restringido determinado.
-
-Puede crear un máximo de 10 pares clave:valor por Restricted Dataset. Considere definir un Restricted Dataset adicional si necesita pares adicionales.
-
-Después de completar todos los campos para definir el Dataset, haga clic en {{< ui >}}Create Restricted Dataset{{< /ui >}} para aplicarlo a su organización.
-
-Puede crear un máximo de 100 Restricted Datasets bajo el plan Enterprise, y un máximo de 10 Restricted Datasets en caso contrario. Los clientes Enterprise que utilizan [Strict Mode](#strict-mode) pueden crear hasta 1,000 Restricted Datasets.
+1. Debajo de {{< ui >}}Choose Data Scope{{< /ui >}}, defina los datos que desea restringir:
+    1. Junto a {{< ui >}}In Product{{< /ui >}}, seleccione un producto. Consulte [Tipos de telemetría compatibles](#supported-telemetry).
+    1. Junto a {{< ui >}}Tagged{{< /ui >}}, seleccione una clave de etiqueta y uno o más valores. Un conjunto de datos restringido puede incluir hasta 10 pares clave:valor. Si necesita más, cree un conjunto de datos restringido adicional.
+    1. (Opcional) Para agregar otro producto al mismo conjunto de datos, haga clic en {{< ui >}}New Product{{< /ui >}}.
+1. En {{< ui >}}Designate Users with Access{{< /ui >}}, seleccione los equipos, roles o agentes que pueden acceder a los datos. Los agentes aparecen en Agents and Automated Processes. Los usuarios que no son miembros de estos grupos no pueden acceder a los datos. Puede agregar hasta 50 equipos, roles o agentes a un conjunto de datos restringido.
+1. En {{< ui >}}Name Policy{{< /ui >}}, ingrese un nombre descriptivo que ayude a los usuarios a entender qué datos contiene el conjunto de datos.
+1. Guarde la política.
 
 ### Tipos de telemetría admitidos {#supported-telemetry}
 
-- Trazas de Agent Observability
+- Trazas de Agent Observability, Experiments, Datasets, Annotation Queues, Evaluator Configs y prompts gestionados
 - Trazas de APM
 - Costos de la nube
+- Métricas personalizadas
+    - **Nota:** Las métricas estándar no son compatibles.
 - Incidencias de Error Tracking
+- Event Management
 - Logs
 - Sesiones RUM
-- Señales de seguridad (solo señales de Cloud SIEM)
+- Señales de seguridad (señales de Cloud SIEM y Workload Protection)
 - Información del repositorio de Software Delivery (en pipelines de CI Visibility)
 - Eventos del Workload Protection Agent
 
 Lo siguiente está disponible como vista previa bajo solicitud:
-- Métricas personalizadas
-    - **Nota:** Las métricas estándar y de OpenTelemetry (OTel) no son compatibles
 - Database Monitoring
-- Hosts
+- Servidores
 - Procesos
 - Containers
+- Hallazgos de seguridad (hallazgos de Cloud Security, Code Security, Workload Protection y App and API Protection)
+- Serverless
 
 ## Configuración avanzada {#advanced-configuration}
 
-### Strict Mode {#strict-mode}
+### Datos que no están en un conjunto de datos restringido {#strict-mode}
 
-De forma predeterminada, el Data Access Control opera en _Modo estándar_, lo que significa que cualquier dato fuera de un conjunto de datos restringido permanece visible para los usuarios con los permisos adecuados. _Strict Mode_ invierte esto para un tipo de telemetría específico: una vez habilitado, los usuarios no ven datos para ese tipo de telemetría a menos que se les otorgue acceso explícitamente a través de un Restricted Dataset.
+Cada tipo de telemetría tiene una configuración que controla quién puede ver los datos fuera de un conjunto de datos restringido. Los tipos de telemetría configurados en {{< ui >}}Restricted{{< /ui >}} aparecen en la sección {{< ui >}}Data Hidden by Default{{< /ui >}} de la página [Access Control][7]. Si no hay tipos de telemetría configurados en {{< ui >}}Restricted{{< /ui >}}, la sección muestra {{< ui >}}All Products Unrestricted{{< /ui >}}.
 
-Strict Mode es útil para datos especialmente confidenciales, cuando:
-- El etiquetado de telemetría es inconsistente, por lo que un límite de Standard Mode corre el riesgo de dejar registros confidenciales sin cubrir.
-- Se agregan valores de etiqueta nuevos con frecuencia y no puede garantizar que cada valor nuevo coincida con un Restricted Dataset existente.
+{{< ui >}}Unrestricted{{< /ui >}} (predeterminado)
+: Los datos que no están en un conjunto de datos restringido y los datos sin etiquetas son visibles para todos los usuarios con los permisos adecuados.
+
+{{< ui >}}Restricted{{< /ui >}}
+: Los datos fuera de un conjunto de datos restringido solo son visibles para los usuarios con acceso explícito. Los usuarios pueden ver datos de ese tipo de telemetría solo si tienen acceso a un conjunto de datos restringido o tienen [acceso sin restricciones](#unrestricted-user-groups).
+
+La configuración {{< ui >}}Restricted{{< /ui >}} ayuda a proteger los datos confidenciales cuando:
+- El etiquetado inconsistente de la telemetría podría dejar registros confidenciales visibles con la configuración {{< ui >}}Unrestricted{{< /ui >}}.
+- Se agregan valores de etiqueta nuevos con frecuencia y no puede garantizar que un conjunto de datos restringido existente coincida con cada valor nuevo.
 - La postura de Compliance requiere una postura de denegación predeterminada para un tipo de telemetría.
 
-Strict Mode se configura por tipo de telemetría. Un tipo de telemetría debe tener al menos un Restricted Dataset antes de que pueda cambiarse a Strict Mode. Esto evita la pérdida involuntaria de acceso. Si todos los Restricted Datasets se eliminan posteriormente de un tipo de telemetría en Strict Mode, solo los [Unrestricted User Groups](#unrestricted-user-groups) conservan el acceso hasta que se creen nuevos Restricted Datasets o se vuelva a cambiar el modo a Standard.
+Un tipo de telemetría debe tener al menos un conjunto de datos restringido antes de que pueda configurarlo en {{< ui >}}Restricted{{< /ui >}}. Esto evita la pérdida involuntaria de acceso. Si elimina todos los conjuntos de datos restringidos de un tipo de telemetría configurado en {{< ui >}}Restricted{{< /ui >}}, solo los equipos, roles y agentes con [acceso sin restricciones](#unrestricted-user-groups) conservarán el acceso. Para restaurar el acceso de otros usuarios, concédales acceso a través de un nuevo conjunto de datos restringido o vuelva a configurar el tipo de telemetría en {{< ui >}}Unrestricted{{< /ui >}}.
 
-Los Restricted Datasets no se pueden compartir entre los modos Standard y Strict (cada Restricted Dataset pertenece a un modo).
+Los conjuntos de datos restringidos no se pueden compartir entre las configuraciones {{< ui >}}Unrestricted{{< /ui >}} y {{< ui >}}Restricted{{< /ui >}}. Cada conjunto de datos pertenece a una configuración.
 
-**Antes de habilitar Strict Mode**, verifique qué datos _no_ están ya en un Restricted Dataset para ese tipo de telemetría. Esos datos se ocultan una vez que se habilita Strict Mode. Revise los Restricted Datasets existentes en la página [Data Access Controls][7] para confirmar la cobertura.
+**Antes de configurar un tipo de telemetría en {{< ui >}}Restricted{{< /ui >}}**, identifique cualquier dato de ese tipo de telemetría que _no_ esté en un conjunto de datos restringido. Después de guardar el cambio, esos datos se ocultarán a los usuarios sin [acceso sin restricciones](#unrestricted-user-groups). Revise la sección {{< ui >}}Restricted Datasets{{< /ui >}} en la página [Access Control][7] para confirmar la cobertura.
 
-Para cambiar el modo de restricción de un tipo de telemetría, navegue a [Data Access Controls][7]. Los usuarios deben tener el [`user_access_manage` permiso][5] para cambiar los modos de restricción.
+Para cambiar la configuración de un tipo de telemetría, debe tener [el permiso `user_access_manage`][5].
 
-### Unrestricted User Groups {#unrestricted-user-groups}
+1. Vaya a [Access Control][7].
+1. En la sección {{< ui >}}Data Hidden by Default{{< /ui >}}, haga clic en {{< ui >}}Add New{{< /ui >}}.
 
-Algunos usuarios, como los administradores con privilegios elevados o los equipos de observabilidad central con acceso a datos en toda la organización, necesitan visibilidad completa de un tipo de telemetría independientemente de cualquier Restricted Dataset. En lugar de agregar a estos usuarios a cada Conjunto de datos restringido individualmente, puede otorgar a su equipo o rol _acceso sin restricciones_ para un tipo de telemetría específico.
+### Acceso sin restricciones {#unrestricted-user-groups}
 
-Un equipo o rol con acceso sin restricciones para un tipo de telemetría ve todos los datos de ese tipo de telemetría, independientemente de los límites del Restricted Dataset o del modo de restricción. El acceso sin restricciones se otorga a equipos o roles (no a usuarios individuales) y se configura por tipo de telemetría. Por ejemplo, un rol puede tener acceso sin restricciones a registros sin afectar el acceso a RUM.
+Algunos usuarios, como los administradores con privilegios elevados o los equipos de observabilidad central con acceso a datos en toda la organización, necesitan visibilidad completa de un tipo de telemetría independientemente de cualquier Restricted Dataset. En lugar de agregar a estos usuarios a cada Conjunto de datos restringido individualmente, puede otorgar a su equipo o rol _acceso sin restricciones_ para un tipo de telemetría específico. También puede otorgar acceso sin restricciones a un agente de IA de Bits AI compatible.
 
-Unrestricted User Groups funcionan especialmente bien con Strict Mode porque permiten que los administradores designados sigan trabajando sin tener que ser agregados a cada Restricted Dataset.
+Un equipo, rol o agente con acceso sin restricciones para un tipo de telemetría ve todos los datos de ese tipo de telemetría, independientemente de los límites de los conjuntos de datos restringidos o de la configuración para los datos que no están en un conjunto de datos restringido. El acceso sin restricciones se otorga a equipos, roles o agentes (no a usuarios individuales) y se configura por tipo de telemetría. Por ejemplo, un rol puede tener acceso sin restricciones a registros sin afectar el acceso a RUM. Para darle a un agente acceso sin restricciones a más de un tipo de telemetría, agréguelo a cada tipo de telemetría por separado.
 
-**Nota:** Otros métodos de control de acceso (como [Logs Restriction Queries][11] y [Permissions][3]) siguen aplicándose a los usuarios en Unrestricted User Groups.
+Para otorgar acceso sin restricciones:
+
+1. Vaya a [Access Control][7].
+1. Haga clic en {{< ui >}}New Policy{{< /ui >}}, luego seleccione la pestaña {{< ui >}}Unrestricted User Groups{{< /ui >}}.
+1. En {{< ui >}}Designate User Groups{{< /ui >}}, agregue los equipos, roles o agentes.
+1. En {{< ui >}}Choose Content Scope{{< /ui >}}, seleccione {{< ui >}}Data{{< /ui >}}, {{< ui >}}Assets{{< /ui >}} o {{< ui >}}Infrastructure{{< /ui >}}. Junto a {{< ui >}}Users can always view{{< /ui >}}, seleccione uno o más tipos de telemetría.
+1. Guarde la política. 
+
+La sección {{< ui >}}Unrestricted User Groups{{< /ui >}} enumera estos equipos, roles y agentes, junto con los tipos de telemetría que pueden ver.
+
+**Nota:** El acceso sin restricciones permite que un agente lea todos los datos de ese tipo de telemetría, incluidos los datos en conjuntos de datos restringidos creados posteriormente. Cuando un agente solo necesite algunos datos restringidos, agréguelo a los conjuntos de datos restringidos específicos en su lugar. Reserve el acceso sin restricciones para agentes cuyo trabajo requiera cada registro de un tipo de telemetría y revise la sección {{< ui >}}Unrestricted User Groups{{< /ui >}} regularmente.
+
+El acceso sin restricciones se combina especialmente bien con la configuración {{< ui >}}Restricted{{< /ui >}} porque permite que los administradores designados sigan trabajando sin ser agregados a cada conjunto de datos.
+
+**Nota:** Otros métodos de control de acceso (como [Logs Restriction Queries][11] y [Permissions][3]) siguen aplicándose a equipos, roles y agentes con acceso sin restricciones.
 
 ## Restricciones de uso {#usage-constraints}
 
@@ -121,7 +141,7 @@ De forma predeterminada, los datos de Session Replay se conservan durante 30 dí
 Las Playlists son colecciones de Session Replays que puede agrupar en una estructura similar a una carpeta. Cuando crea un Restricted Dataset para RUM, Datadog deshabilita Session Replay Playlists.
 
 ### Registros {#logs}
-El Data Access Control es independiente de la función existente de [Logs RBAC permissions][11], también conocida como log restriction queries. Datadog recomienda utilizar una única solución para restringir los datos de logs. Si limita el acceso de los usuarios utilizando tanto el Data Access Control como las log restriction queries, se aplicarán ambos conjuntos de restricciones.
+El Data Access Control es independiente de la función existente de [Logs RBAC permissions][11], también conocida como log restriction queries. Datadog recomienda utilizar una única solución para restringir los datos de registros. Si limita el acceso de los usuarios utilizando tanto el Data Access Control como las log restriction queries, se aplicarán ambos conjuntos de restricciones.
 
 ### Monitores {#monitors}
 Los usuarios pueden crear monitores que consulten y alerten sobre telemetría activa. Aunque el usuario solo puede consultar directamente los datos a los que tiene permiso de acceso, el monitor opera como un usuario del sistema con acceso completo a los datos.
@@ -140,7 +160,12 @@ Si le preocupa el acceso no autorizado a los datos a través de monitores, Datad
 
 ### Agent Observability {#agent-observability}
 
-* **Telemetría admitida**: Se admiten los traces de Agent Observability. Los datos de eventos de experimentos (spans y métricas de evaluación) para los experimentos en un proyecto también están restringidos por los Conjuntos de datos restringidos con clave `ml_app`. Solo los datos de eventos están restringidos; las vistas de lista de experimentos y los metadatos no lo están. Los conjuntos de datos, las colas de anotación y los prompts gestionados no son compatibles.
+* **Telemetría compatible**:
+  * Trazas, con cualquier etiqueta.
+  * Experimentos, conjuntos de datos y colas de anotación, restringidos por proyecto. Un `ml_app` filtro configurado con un ID de proyecto oculta ese proyecto y sus experimentos, conjuntos de datos, registros de conjuntos de datos, tramos, métricas de evaluación y colas de anotación de las vistas de lista, búsquedas y enlaces directos. Una cola de anotación que no pertenece a un proyecto no puede restringirse. Consulte [Data Access Control in Agent Observability][14].
+  * Configuraciones de evaluador, restringidas por aplicación. Un `ml_app` filtro configurado con un nombre de aplicación impide que los usuarios fuera de los equipos o roles autorizados vean, editen o creen configuraciones de evaluador que tengan como objetivo esa aplicación. Los filtros en otras claves de etiqueta no restringen las configuraciones de evaluador. Consulte [Data Access Control in Agent Observability][14].
+  * Prompts administrados, restringidos por aplicación. Un `ml_app` filtro configurado con un nombre de aplicación impide que los usuarios fuera de los equipos o roles autorizados accedan a los prompts administrados asociados con esa aplicación o los modifiquen. Los prompts creados directamente en Prompt Management no tienen asociación con ninguna aplicación y no pueden restringirse. Consulte [Data Access Control in Agent Observability][14].
+* **No se admite**: un conjunto de datos restringido de Agent Observability no restringe las `ml_obs.*` métricas, como las métricas de costo de tramos, de tokens y de evaluación. Como se trata de métricas estándar y no de Custom Metrics, un conjunto de datos restringido de Custom Metrics tampoco puede restringirlas. Son distintas de las métricas de evaluación de las ejecuciones de experimentos, que quedan ocultas por una restricción de proyecto. Los usuarios que pueden consultar métricas pueden consultar las `ml_obs.*` métricas para un `ml_app` restringido a través de la API de métricas, paneles y monitores. Consulte [Data Access Control in Agent Observability][14].
 * **OpenTelemetry**: Al utilizar [instrumentación de OpenTelemetry][13], algunos datos enviados a Agent Observability también pueden escribirse en trazas de APM, así como en métricas y monitores. Si está protegiendo datos confidenciales con un Conjunto de datos restringido en Agent Observability, considere también configurar Conjuntos de datos restringidos en APM, métricas o monitores con límites de datos coincidentes.
 
 
@@ -229,9 +254,17 @@ Este ejemplo de configuración protege todos los datos admitidos de `NewService`
 
 ### Equipos y roles {#teams-and-roles}
 
-El Access Control permite otorgar acceso al usuario a través de roles o Teams de Datadog. Al otorgar acceso, considere su configuración de Access Control y su estrategia de acceso existentes. Si está siguiendo un enfoque basado en servicios y ya está [personalizando el catálogo][9], aproveche el modelo de propiedad del servicio utilizando Teams como parte de su configuración de Access Control.
+Data Access Control permite otorgar acceso a los usuarios a través de roles o equipos de Datadog, y a [agentes](#agents). Al otorgar acceso, considere su configuración de Access Control y su estrategia de acceso existentes. Si está siguiendo un enfoque basado en servicios y ya está [personalizando el catálogo][9], aproveche el modelo de propiedad del servicio utilizando Teams como parte de su configuración de Access Control.
 
 **Nota:** Los equipos utilizados para Data Access Control deben configurarse de tal manera que agregar o eliminar usuarios solo pueda ser realizado por miembros del equipo o un administrador, no por `Anyone in the organization`.
+
+### Agentes {#agents}
+
+Los agentes de IA autónomos de Bits AI, como Bits AI Security Analyst, tienen su propia identidad en Datadog. No pueden ver datos en un conjunto de datos restringido a menos que les otorgue acceso. Para permitir que un agente trabaje con datos restringidos, otórguele acceso de la misma manera que a un equipo o rol: agregue al agente a los conjuntos de datos restringidos que necesite. Por ejemplo, agregue Bits AI Security Analyst a un conjunto de datos restringido para registros de seguridad, de modo que sus investigaciones puedan consultar esos registros.
+
+Solo los agentes que admiten la configuración de acceso aparecen en el selector de acceso, bajo {{< ui >}}Agents and Automated Processes{{< /ui >}}. Otorgue a un agente [acceso sin restricciones](#unrestricted-user-groups) solo cuando necesite cada registro de un tipo de telemetría.
+
+**Nota:** Es posible que cualquier usuario que pueda usar o interactuar con un agente vea datos de un conjunto de datos restringido si el agente los muestra. Antes de otorgar a un agente acceso a un conjunto de datos restringido, revise quién puede usar ese agente.
 
 ## Aplicación del acceso {#access-enforcement}
 
@@ -261,10 +294,10 @@ Al consultar datos a través de las APIs de Datadog con las restricciones habili
 [4]: /es/getting_started/tagging/
 [5]: /es/account_management/rbac/permissions/#access-management
 [6]: https://app.datadoghq.com/organization-settings/
-[7]: https://app.datadoghq.com/organization-settings/data-access-controls/
+[7]: https://app.datadoghq.com/organization-settings/access-controls
 [8]: /es/data_security/
 [9]: /es/internal_developer_portal/catalog/set_up/
-[10]: /es/account_management/rbac/data_access/#supported-telemetry
 [11]: /es/logs/guide/logs-rbac/?tab=ui#restrict-access-to-logs
 [12]: /es/dashboards/sharing/shared_dashboards/
-[13]: /es/llm_observability/instrumentation/otel_instrumentation/
+[13]: /es/llm_observability/instrument/otel_instrumentation/
+[14]: /es/llm_observability/data_governance/access_control/

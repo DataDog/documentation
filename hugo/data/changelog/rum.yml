@@ -100,3 +100,23 @@ entries:
       - SearchRUMEvents
       - UpdateRUMApplication
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-27'
+    link: https://github.com/DataDog/documentation/pull/42248
+    operations:
+      - AggregateRUMEvents
+    title: Document type measure for RUM aggregate sort and same type computes
+  - change_type: added
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42497
+    operations:
+      - AggregateRUMTimeseries
+      - QueryRUMTimeseries
+    title: Publish stable RUM session timeseries API with Code Exec and Pup
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - AggregateRUMEvents
+      - CreateRUMApplication
+    title: Fix inaccurate RUM API descriptions and examples
