@@ -10996,6 +10996,32 @@ menu:
       url: /api/latest/bits-ai/
       identifier: bits-ai
       generated: true
+    - name: Steer a Bits AI investigation
+      url: /api/latest/bits-ai/steer-a-bits-ai-investigation/
+      identifier: bits-ai-steer-a-bits-ai-investigation
+      parent: bits-ai
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - SteerInvestigation
+        unstable:
+          - v2
+        order: 4
+    - name: Resume a Bits AI investigation
+      url: /api/latest/bits-ai/resume-a-bits-ai-investigation/
+      identifier: bits-ai-resume-a-bits-ai-investigation
+      parent: bits-ai
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ResumeInvestigation
+        unstable:
+          - v2
+        order: 5
     - name: Get a Bits AI investigation
       url: /api/latest/bits-ai/get-a-bits-ai-investigation/
       identifier: bits-ai-get-a-bits-ai-investigation
