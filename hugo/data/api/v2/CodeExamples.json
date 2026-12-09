@@ -455,6 +455,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Create a case returns \"CREATED\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_260248341",
+      "description": "Create a case with insights returns \"CREATED\" response"
     }
   ],
   "UnarchiveCase": [
@@ -885,6 +890,16 @@
       "group": "execution_policy",
       "suffix": "_3240435177",
       "description": "Create a Slack execution policy with scope and targets returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_1824268270",
+      "description": "Create an AWS execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3383566602",
+      "description": "Create an Azure execution policy with scope and account target returns \"Created\" response"
     },
     {
       "group": "execution_policy",

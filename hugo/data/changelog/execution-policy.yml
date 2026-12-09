@@ -37,3 +37,12 @@ entries:
       - ListExecutionPolicies
       - UpdateExecutionPolicy
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42563
+    operations:
+      - CreateExecutionPolicy
+      - GetExecutionPolicy
+      - ListExecutionPolicies
+      - UpdateExecutionPolicy
+    title: Support AWS and Azure execution policy models

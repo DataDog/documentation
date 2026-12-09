@@ -2016,6 +2016,19 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: List metadata for multiple metrics
+      url: /api/latest/metrics/list-metadata-for-multiple-metrics/
+      identifier: metrics-list-metadata-for-multiple-metrics
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricMetadata
+        unstable:
+          - v2
+        order: 34
     - name: List tag indexing rule exemptions
       url: /api/latest/metrics/list-tag-indexing-rule-exemptions/
       identifier: metrics-list-tag-indexing-rule-exemptions
@@ -22104,6 +22117,30 @@ menu:
         unstable:
           - v2
         order: 11
+    - name: Aggregate RUM session timeseries
+      url: /api/latest/rum/aggregate-rum-session-timeseries/
+      identifier: rum-aggregate-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateRUMTimeseries
+        unstable: []
+        order: 16
+    - name: Query RUM session timeseries
+      url: /api/latest/rum/query-rum-session-timeseries/
+      identifier: rum-query-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryRUMTimeseries
+        unstable: []
+        order: 15
     - name: Search RUM events
       url: /api/latest/rum/search-rum-events/
       identifier: rum-search-rum-events
