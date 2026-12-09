@@ -46,7 +46,7 @@ The quick start process configures your Lambda functions on the fly. To instrume
 Use agentic onboarding to set up monitoring for your Lambda functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Three complementary paths use the same Datadog account:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
-- **Agent skill**: Start your coding assistant, such as Claude Code, Cursor, or Codex, with a prompt that points it at a Datadog skill. It doesn't need the MCP server.
+- **Agent skill**: Give your coding assistant, such as Claude Code, Cursor, or Codex, a prompt that points it at a Datadog skill. It doesn't need the MCP server.
 - **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
 
 {{< tabs >}}
@@ -63,13 +63,11 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 {{% /tab %}}
 {{% tab "Agent skill" %}}
 
-Run this in your project directory to start Claude Code with the `dd-instrument-lambda` skill:
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
 
-```shell
-claude "Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-lambda/SKILL.md setup Datadog Serverless Monitoring for my AWS Lambda functions."
 ```
-
-For another coding assistant, replace `claude` with `cursor-agent` (Cursor), `codex` (Codex), or `gemini -i` (Gemini CLI).
+Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-lambda/SKILL.md setup Datadog Serverless Monitoring for my AWS Lambda functions.
+```
 
 The skill detects how your functions are deployed (Serverless Framework, AWS SAM, AWS CDK, Terraform, SST v3, or the Datadog CLI) and applies the matching Datadog setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 
