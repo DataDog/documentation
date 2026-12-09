@@ -173,3 +173,12 @@ entries:
       - UpdateSavedFilterAttributes
       - UpdateVariantForFeatureFlag
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42513
+    operations:
+      - CreateFeatureFlagsEnvironment
+      - GetFeatureFlagsEnvironment
+      - ListFeatureFlagsEnvironments
+      - UpdateFeatureFlagsEnvironment
+    title: Add Terraform ownership status to Feature Flags environment responses
