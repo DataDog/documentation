@@ -50,7 +50,7 @@ Policies include these settings:
 - [**Tools policies**](#tools-policies): Whether AI Guard evaluates, passes, or blocks tool calls.
 - [**Custom rules**](#custom-rules): Keywords and regular expressions that AI Guard always flags as unsafe.
 
-Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is turned on, AI Guard still scans skipped requests.
+Tools policies and custom rules apply before AI Guard evaluates a request. When a tool call is set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}}, or a message matches a custom rule, AI Guard skips evaluation. Skipped requests aren't billed but still count toward [AI Guard usage limits][10]. If sensitive data scanning is enabled, AI Guard still scans skipped requests.
 
 ### Enforcement mode
 
