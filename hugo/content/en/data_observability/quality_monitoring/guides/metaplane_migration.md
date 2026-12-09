@@ -31,14 +31,14 @@ Datadog creates migrated monitors only on warehouses that are connected to Data 
 - [BigQuery][4]
 - [Databricks][5]
 - [Amazon Redshift][6]
-- [PostgreSQL][7] (Preview)
+- [PostgreSQL][7]
 - [ClickHouse Cloud][8] (Preview)
 - MySQL (Preview)
 - SQL Server (Preview)
 
 Monitors on Metaplane connections to other platforms aren't migrated.
 
-The migration doesn't copy credentials from your Metaplane connections. You can connect with the user, role, or service account that Metaplane uses. It must meet the requirements on the setup page, including the authentication method and grants. PostgreSQL, MySQL, and SQL Server connect through the Datadog Agent instead of a direct connection.
+The migration doesn't copy credentials from your Metaplane connections. You can connect with the user, role, or service account that Metaplane uses. It must meet the requirements on the setup page, including the authentication method and grants. PostgreSQL, MySQL, and SQL Server connect through the Datadog Agent instead of a direct connection. For PostgreSQL, also [turn on PostgreSQL in Data Observability settings][26] and [enable Remote Configuration][27]. Without Remote Configuration, your tables sync but the migrated monitors never run.
 
 Grant the Datadog user, role, or service account access to every database and schema that your Metaplane monitors cover. Then confirm that those tables appear in the [Data Catalog][9]. The migration still creates monitors on tables that Datadog hasn't synced, but it doesn't migrate their history.
 
@@ -88,6 +88,8 @@ Datadog can instead combine compatible monitors on the same type of asset in the
 
 ### Metric types
 
+<!-- vale Datadog.words_case_insensitive = NO -->
+
 | Metaplane metric | Datadog metric type |
 |---|---|
 | Freshness | Freshness |
@@ -97,7 +99,9 @@ Datadog can instead combine compatible monitors on the same type of asset in the
 | Custom SQL | Custom SQL |
 | Column count | Not migrated |
 
-Metaplane source-to-target monitors become [source to target monitors][14] (Preview). The source and the target must be on matched connections and measure the same metric. Unless they use Custom SQL, both sides must be tables, or both must be columns.
+<!-- vale Datadog.words_case_insensitive = YES -->
+
+Metaplane source-to-target monitors become [source to target monitors][14]. The source and the target must be on matched connections and measure the same metric. Unless they use Custom SQL, both sides must be tables, or both must be columns.
 
 Datadog expresses percentage metrics, such as Nullness and Uniqueness, on a scale of 0 to 100. The migration converts thresholds and history values for these metrics to that scale.
 
@@ -105,9 +109,9 @@ Datadog expresses percentage metrics, such as Nullness and Uniqueness, on a scal
 
 - Anomaly monitors use the {{< ui >}}Anomalies{{< /ui >}} detection method.
 - Manual monitors with one threshold use the {{< ui >}}Thresholds{{< /ui >}} detection method, with the same comparison operator and value.
-- Manual monitors with two to 10 distinct thresholds, such as an expected range, become a [composite monitor][15].
+- Manual monitors with several thresholds, such as an expected range, become one monitor for each threshold.
 
-For a multi-threshold monitor, the migration creates one sub-monitor per threshold, named `<MONITOR_NAME> (<OPERATOR> <VALUE>)`. It also creates a composite monitor with the original name, which alerts when any sub-monitor alerts. The composite monitor has the notification handles, owner mentions, and Metaplane tags. The sub-monitor messages contain only the monitor description, so the sub-monitors don't send notifications of their own.
+For a multi-threshold monitor, the migration first combines thresholds that point the same way, keeping the one that alerts on more values. For example, `> 5` and `> 10` become `> 5`. If one threshold remains, the monitor keeps its original name. Otherwise, the migration creates one monitor per remaining threshold, named `<MONITOR_NAME> (<OPERATOR> <VALUE>)`, such as `Order count (< 100)` and `Order count (> 5000)`. Each of these monitors has the notification handles, owner mentions, and Metaplane tags, and alerts on its own.
 
 ### Monitor settings
 
@@ -117,7 +121,7 @@ For a multi-threshold monitor, the migration creates one sub-monitor per thresho
 | Description | Top of the monitor message, under a `## Description` heading. |
 | WHERE filter and incremental time window | [WHERE clause][16]. |
 | Group-by columns | [Group by][17] columns. Each group keeps its own history. |
-| Sensitivity (anomaly monitors) | Sensitivity, a [model configuration][18] setting (Preview), within the Datadog range of 0.1 to 6. |
+| Sensitivity (anomaly monitors) | Sensitivity, a [model configuration][18] setting, within the Datadog range of 0.1 to 6. |
 | Alert only above or only below the expected range (anomaly monitors) | The migrated monitor alerts on the same side of the expected range as in Metaplane. Freshness monitors keep the default, and alert on both sides. |
 | Schedule | See [Schedules and time zones](#schedules-and-time-zones). |
 
@@ -148,7 +152,6 @@ The migration skips these Metaplane monitors:
 - Disabled monitors, and monitors on disabled Metaplane connections.
 - Column count monitors.
 - Monitors on assets other than databases, schemas, tables, and columns, such as dbt models and dbt job duration monitors. To alert on dbt job duration in Datadog, set up [dbt in Jobs Monitoring][19] and add a [Job duration][20] check to a job monitor.
-- Manual monitors with more than 10 distinct thresholds.
 - Monitors that cover more than one asset or more than one metric.
 - Monitors whose schedule can't be converted to UTC, such as some schedules restricted to days of the month.
 - Monitors on Metaplane connections that aren't matched to a Datadog account.
@@ -180,11 +183,11 @@ Migrated monitors have these tags:
 - `metaplane_monitor_id:<METAPLANE_MONITOR_ID>` for each Metaplane monitor that the Datadog monitor replaces. If these tags would put a Datadog monitor over the limit of 80 monitor tags, the monitor doesn't get them.
 - The tags from the Metaplane monitor.
 
-The sub-monitors of a migrated composite monitor have the `metaplane_migration:true`, `metaplane_monitor_id`, and `dq_composite_sub_monitor:true` tags only.
+Earlier migrations turned multi-threshold monitors into a composite monitor over silent sub-monitors. Those sub-monitors have the `metaplane_migration:true`, `metaplane_monitor_id`, and `dq_composite_sub_monitor:true` tags only.
 
 ## Schedules and time zones
 
-Metaplane monitors that ran on their connection's default hourly schedule get the {{< ui >}}Default schedule{{< /ui >}} option in Datadog. With this option, the monitor runs each time Datadog collects metrics from the warehouse, which is hourly by default. Metaplane monitors that weren't scheduled get the {{< ui >}}Manual{{< /ui >}} schedule (Preview), and run only when triggered through the API. Other schedules become a cron expression in the monitor's [custom schedule][22].
+Metaplane monitors that ran on their connection's default hourly schedule get the {{< ui >}}Default schedule{{< /ui >}} option in Datadog. With this option, the monitor runs each time Datadog collects metrics from the warehouse, which is hourly by default. Metaplane monitors that weren't scheduled get the {{< ui >}}Manual{{< /ui >}} schedule (Preview), and run only when triggered through the API. Manual monitors don't run on databases that connect through the Datadog Agent, such as PostgreSQL. Other schedules become a cron expression in the monitor's [custom schedule][22].
 
 Datadog evaluates custom schedules in UTC. Metaplane evaluates schedules in the monitor's time zone, or in your Metaplane organization's default time zone. The migration converts each schedule to UTC, using the UTC offset in effect on the day of the migration. The monitor then runs at the same local time as it did in Metaplane.
 
@@ -218,7 +221,7 @@ To tune bounds on a migrated monitor, adjust its [model configuration][18] or [a
 
 After Datadog creates the monitors and migrates their history, check them before you turn off monitoring in Metaplane:
 
-1. On the [Monitor List][25], search for `tag:"metaplane_migration:true"` to list every migrated monitor, including composite monitors and their sub-monitors. To hide the sub-monitors, add `-tag:"dq_composite_sub_monitor:true"` to the search.
+1. On the [Monitor List][25], search for `tag:"metaplane_migration:true"` to list every migrated monitor. If your organization has composite monitors from an earlier migration, add `-tag:"dq_composite_sub_monitor:true"` to the search to hide their sub-monitors.
 2. To find the Datadog monitor that replaces a specific Metaplane monitor, search for `tag:"metaplane_monitor_id:<METAPLANE_MONITOR_ID>"`. If a combined monitor has no `metaplane_monitor_id` tags because of the tag limit, search for the monitor by name.
 3. Open the monitors your team relies on, and confirm that they show values and evaluate on their schedule.
 4. Confirm that each `@` handle in the monitor messages matches a configured Slack channel, PagerDuty service, Microsoft Teams handle, or webhook. See [Notifications](#notifications).
@@ -243,7 +246,6 @@ After Datadog creates the monitors and migrates their history, check them before
 [12]: /integrations/microsoft-teams/
 [13]: /integrations/webhooks/
 [14]: /monitors/types/data_observability/#source-to-target-monitors
-[15]: /monitors/types/composite/
 [16]: /monitors/types/data_observability/#where-clause
 [17]: /monitors/types/data_observability/#group-by
 [18]: /monitors/types/data_observability/#model-configuration
@@ -254,3 +256,5 @@ After Datadog creates the monitors and migrates their history, check them before
 [23]: /monitors/types/data_observability/#annotate-bounds
 [24]: /data_observability/quality_monitoring/guides/anomaly_detection/#seasonality
 [25]: https://app.datadoghq.com/monitors/manage
+[26]: /data_observability/quality_monitoring/transactional_databases/postgres/#enable-postgresql-in-data-observability
+[27]: /data_observability/quality_monitoring/transactional_databases/postgres/#enable-remote-configuration
