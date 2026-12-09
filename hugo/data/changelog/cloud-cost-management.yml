@@ -316,3 +316,9 @@ entries:
       - ValidateCsvBudget
       - ValidateQuery
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42580
+    operations:
+      - SearchCostRecommendations
+    title: Add time windows and projection to cost recommendations search
