@@ -482,3 +482,20 @@ entries:
       - SearchRemediationGroups
     title: Document the cloud VM grouping definition in the search remediation 
       groups endpoint
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42494
+    operations:
+      - ActivateIntegration
+      - CreateSecurityMonitoringIntegrationConfig
+      - DeactivateIntegration
+      - DeleteSecurityMonitoringIntegrationConfig
+      - GetAWSIdentityCenterAWSAccounts
+      - GetEntraIdAzureAppRegistrations
+      - GetSecurityMonitoringIntegrationConfig
+      - ListSecurityMonitoringIntegrationConfigs
+      - UpdateSecurityMonitoringIntegrationConfig
+      - ValidateSecurityMonitoringIntegrationConfig
+      - ValidateSecurityMonitoringIntegrationCredentials
+    title: Document the SIEM Entities permissions of the integration config 
+      endpoints
