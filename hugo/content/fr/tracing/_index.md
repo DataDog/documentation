@@ -49,9 +49,12 @@ further_reading:
   tag: Blog
   text: Surveillez et optimisez les performances des requêtes Supabase avec Datadog
     Database Monitoring
+- link: /byoc-apm/
+  tag: Documentation
+  text: BYOC APM (Preview)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: Notes de version
-  text: Découvrez les dernières versions de Datadog APM ! (Connexion à l'application
+  text: Découvrez les dernières versions de Datadog APM ! (Connexion à l'application
     requise)
 title: APM
 ---
@@ -66,7 +69,7 @@ title: APM
 
 ## Présentation {#overview}
 
-Datadog Application Performance Monitoring (APM) vous permet d'analyser vos applications en détail, et ainsi d'identifier les goulets d'étranglement, de résoudre les problèmes et d'optimiser vos services. Grâce au traçage distribué, aux tableaux de bord prêts à l'emploi et à la corrélation transparente avec d'autres données de télémétrie, Datadog APM contribue à garantir les meilleures performances et la meilleure expérience utilisateur possibles pour vos applications.
+Datadog Application Performance Monitoring (APM) vous permet d'analyser vos applications en détail, et ainsi d'identifier les goulets d'étranglement, de résoudre les problèmes et d'optimiser vos services. Grâce au traçage distribué, aux dashboards prêts à l'emploi et à la corrélation transparente avec d'autres données de télémétrie, Datadog APM contribue à garantir les meilleures performances et la meilleure expérience utilisateur possibles pour vos applications.
 
 Pour découvrir la terminologie en lien avec la solution Datadog APM, consultez la section [Termes et concepts d'APM][1].
 
@@ -80,7 +83,7 @@ Pour les configurations nécessitant plus de personnalisation, Datadog prend en 
 
 ## Cas d'utilisation {#use-cases}
 
-Découvrez comment la solution Datadog APM peut vous permettre de répondre à vos cas d'utilisation :
+Découvrez comment la solution Datadog APM peut vous permettre de répondre à vos cas d'utilisation :
 
 | Vous souhaitez...| Comment Datadog APM peut vous aider |
 | ----------- | ----------- |
@@ -103,7 +106,7 @@ La [page des services][26] vous aide à surveiller les performances de vos servi
 
 ### Corrélation des traces avec d'autres données de télémétrie {#correlating-traces-with-other-telemetry}
 
-La solution Datadog APM s'intègre parfaitement aux logs, à la surveillance des utilisateurs réels (RUM), au Synthetic Monitoring, entre autres :
+La solution Datadog APM s'intègre parfaitement aux logs, à la surveillance des utilisateurs réels (RUM), au Synthetic Monitoring, entre autres :
 
 - [Affichez vos logs d'application côte à côte avec les traces][9] pour trouver les logs correspondant à des requêtes, services ou versions spécifiques.
 - [Associez les sessions RUM aux traces backend][10] pour comprendre comment les performances backend affectent l'expérience utilisateur.

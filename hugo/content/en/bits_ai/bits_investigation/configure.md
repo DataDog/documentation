@@ -140,7 +140,7 @@ For multi alert monitors, each alerting group triggers its own investigation. Ev
 ### Set a rate limit
 
 To set a rate limit:
-1. Navigate to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Rate Limits{{< /ui >}}][10].
+1. Navigate to [{{< ui >}}Bits Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10] and find the {{< ui >}}Investigation rate limits{{< /ui >}} section.
 2. Toggle on the rate limit you want to enable.
 3. Set the maximum number of investigations you want to run within a rolling 24-hour window.
 4. Click {{< ui >}}Save{{< /ui >}}.
@@ -171,13 +171,13 @@ You can trigger and retrieve investigations programmatically [via API][18].
 [1]: https://app.datadoghq.com/bits-ai/investigations
 [2]: /monitors/notify
 [3]: https://docs.datadoghq.com/integrations/slack/?tab=datadogforslack
-[4]: https://app.datadoghq.com/bits-ai/settings/integrations
+[4]: https://app.datadoghq.com/bits/settings/integrations
 [5]: /incident_response/work_management/projects
 [6]: https://app.datadoghq.com/work/settings
 [7]: https://app.datadoghq.com/integrations/confluence
 [8]: /account_management/rbac
 [9]: /bits_ai/bits_investigation/investigate_issues#manually-start-an-investigation
-[10]: https://app.datadoghq.com/bits-ai/settings/rate-limits
+[10]: https://app.datadoghq.com/bits/settings/advanced
 [11]: /account_management/audit_trail/events/#bits-ai-sre
 [12]: /integrations/microsoft-teams/?tab=datadogapprecommended
 [13]: /integrations/github/

@@ -346,7 +346,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [23]: /profiler/
 [24]: /data_jobs/
 [25]: /data_streams/
-[26]: /opentelemetry/correlate/rum_and_traces/?tab=browserrum#opentelemetry-support
+[26]: /opentelemetry/correlate/rum_and_traces/?platform=browser#opentelemetry-support
 [27]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
 [28]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=dot_net&platform=traces
 [29]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=python&platform=traces
@@ -356,7 +356,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [33]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=ruby&platform=traces
 [34]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=php&platform=traces
 [35]: /opentelemetry/integrations/runtime_metrics/
-[36]: /real_user_monitoring/correlate_with_other_telemetry/apm/
+[36]: /opentelemetry/correlate/rum_and_traces/
 [37]: /network_monitoring/cloud_network_monitoring/setup/
 [38]: /integrations/guide/source-code-integration/?tab=go#configure-telemetry-tagging
 [39]: /opentelemetry/setup/collector_exporter/datadog_exporter/

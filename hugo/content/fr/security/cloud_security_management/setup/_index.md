@@ -27,30 +27,30 @@ title: Configuration de Cloud Security
 ---
 ## Présentation {#overview}
 
-Pour commencer avec Cloud Security, consultez les éléments suivants :
+Pour commencer avec Cloud Security, passez en revue les éléments suivants :
 
-- [Activez l'analyse Agentless](#enable-agentless-scanning)
-- [Déployez l'Agent pour une couverture supplémentaire](#deploy-the-agent-for-additional-coverage)
-- [Activez des fonctionnalités supplémentaires](#enable-additional-features)
+- [Activer l'analyse Agentless](#enable-agentless-scanning)
+- [Déployer l'Agent pour un contexte plus approfondi](#deploy-the-agent-for-deeper-context)
+- [Activer des fonctionnalités supplémentaires](#enable-additional-features)
   - [Analyse d'images de conteneurs en CI/CD](#container-image-scanning-in-cicd)
-  - [AWS CloudTrail Logs](#aws-cloudtrail-logs)
-  - [Déployez via des intégrations cloud](#deploy-using-cloud-integrations)
-- [Désactivez Cloud Security](#disable-cloud-security)
+  - [Journaux AWS CloudTrail](#aws-cloudtrail-logs)
+  - [Déployer via des intégrations cloud](#deploy-using-cloud-integrations)
+- [Désactiver Cloud Security](#disable-cloud-security)
 - [Pour aller plus loin](#further-reading)
 
-## Activez l'analyse Agentless {#enable-agentless-scanning}
+## Activer l'analyse Agentless {#enable-agentless-scanning}
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">L'analyse Agentless n'est pas disponible sur le site sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Le moyen le plus simple de démarrer avec Cloud Security est d'[activer l'analyse Agentless][1]. L'analyse Agentless offre la couverture la plus large sur votre infrastructure AWS, Azure et Google Cloud : elle analyse tous les hosts, les conteneurs en cours d'exécution et les autres charges de travail prises en charge sans que vous ayez besoin d'installer quoi que ce soit sur les ressources individuelles.
+Le moyen le plus simple de commencer avec Cloud Security est d'[activer l'analyse Agentless][1]. L'analyse Agentless offre la couverture la plus large sur votre infrastructure AWS, Azure et Google Cloud : elle analyse tous les hosts, les conteneurs en cours d'exécution et les autres charges de travail prises en charge sans que vous ayez besoin d'installer quoi que ce soit sur les ressources individuelles.
 
-Vous pouvez exécuter des scanners Agentless dans votre propre compte cloud (auto-hébergés) ou laisser Datadog les exécuter pour vous (hébergés par Datadog, en version préliminaire pour AWS). Pour comparer les options, consultez [Choisir où exécuter les scanners][10]. Pour en savoir plus sur l'analyse Agentless, consultez [Analyse Agentless de Cloud Security][2].
+Vous pouvez exécuter des scanners Agentless dans votre propre compte cloud (auto-hébergé) ou laisser Datadog les exécuter pour vous (hébergé par Datadog, en préversion pour AWS). Pour comparer les options, consultez [Choisir où exécuter les scanners][10]. Pour en savoir plus sur l'analyse Agentless, consultez [Analyse Agentless de Cloud Security][2].
 
-## Déployez l'Agent pour obtenir un contexte plus détaillé {#deploy-the-agent-for-deeper-context}
+## Déployer l'Agent pour un contexte plus approfondi {#deploy-the-agent-for-deeper-context}
 
-L'analyse Agentless couvre l'ensemble de votre infrastructure cloud, mais le déploiement du Datadog Agent sur les hosts critiques ajoute un contexte de sécurité plus approfondi, tel que la priorisation des vulnérabilités au moment de l'exécution, les mises à jour en temps réel et les benchmarks des hosts. Le tableau suivant présente les améliorations offertes par les déploiements basés sur l'Agent. Pour plus d'informations, consultez [Configurer Cloud Security sur le Datadog Agent][3].
+L'analyse Agentless couvre l'ensemble de votre infrastructure cloud, mais le déploiement du Datadog Agent sur les hosts critiques ajoute un contexte de sécurité plus approfondi, tel que la priorisation des vulnérabilités au moment de l'exécution, les mises à jour en temps réel et les benchmarks des hosts. Le tableau suivant présente les améliorations offertes par les déploiements basés sur l'Agent. Pour plus d'informations, consultez [Configurer Cloud Security sur l'Agent][3].
 
 <table>
   <thead>
@@ -62,13 +62,13 @@ L'analyse Agentless couvre l'ensemble de votre infrastructure cloud, mais le dé
     </tr>
   </thead>
   <tr>
-    <td><strong><a href="/security/cloud_security_management/identity_risks">Cloud Security Identity Risks</a></strong></td>
+    <td><strong><a href="/security/cloud_security_management/identity_risks">Risques liés aux identités dans Cloud Security</a></strong></td>
     <td>{{< X >}}</td>
     <td>{{< X >}}</td>
     <td></td>
   </tr>
   <tr>
-    <td><strong><a href="/security/cloud_security_management/misconfigurations">Cloud Security Misconfigurations</a></strong></td>
+    <td><strong><a href="/security/cloud_security_management/misconfigurations">Mauvaises configurations de Cloud Security</a></strong></td>
     <td>{{< X >}}</td>
     <td>{{< X >}}</td>
     <td>{{< X >}}</td>
@@ -88,8 +88,8 @@ L'analyse Agentless couvre l'ensemble de votre infrastructure cloud, mais le dé
   <tr>
     <td style="padding-left: 20px;">Priorisation des vulnérabilités</td>
     <td>{{< X >}}</td>
-    <td>{{< X >}}<br />Avec contexte d'exécution</td>
-    <td>{{< X >}}<br />Avec contexte d'exécution</td>
+    <td>{{< X >}}<br />Avec un contexte d'exécution</td>
+    <td>{{< X >}}<br />Avec un contexte d'exécution</td>
   </tr>
   <tr>
     <td style="padding-left: 20px;">Fréquence de mise à jour des vulnérabilités</td>
@@ -105,36 +105,36 @@ L'analyse Agentless couvre l'ensemble de votre infrastructure cloud, mais le dé
   </tr>
 </table>
 
-## Activez des fonctionnalités supplémentaires {#enable-additional-features}
+## Activer des fonctionnalités supplémentaires {#enable-additional-features}
 
 ### Analyse d'images de conteneurs en CI/CD {#container-image-scanning-in-cicd}
 
-Analysez les images de conteneurs à la recherche de vulnérabilités pendant vos pipelines CI/CD, avant de déployer les images en production. La CLI Datadog Security s'exécute directement dans vos jobs CI, vous donnant le contrôle sur le moment et la manière dont les analyses sont effectuées. Pour plus d'informations, consultez [Container Image Scanning in CI/CD][9].
+Analysez les images de conteneurs à la recherche de vulnérabilités pendant vos pipelines CI/CD, avant de déployer les images en production. La CLI de Datadog Security s'exécute directement dans vos tâches CI, ce qui vous permet de contrôler quand et comment les analyses sont effectuées. Pour plus d'informations, consultez [Analyse d'images de conteneurs en CI/CD][9].
 
-### AWS CloudTrail Logs {#aws-cloudtrail-logs}
+### Journaux AWS CloudTrail {#aws-cloudtrail-logs}
 
-Maximisez les avantages de [Cloud Security Identity Risks][6] avec les logs AWS CloudTrail. Obtenez des informations plus détaillées sur l'utilisation des ressources cloud, en identifiant les utilisateurs et les rôles présentant des écarts importants entre les autorisations provisionnées et utilisées. Pour plus d'informations, consultez [Configurer AWS CloudTrail Logs pour Cloud Security][4].
+Tirez le meilleur parti des [risques liés aux identités dans Cloud Security][6] grâce aux journaux AWS CloudTrail. Obtenez des informations plus détaillées sur l'utilisation des ressources cloud, en identifiant les utilisateurs et les rôles présentant des écarts importants entre les autorisations provisionnées et utilisées. Pour plus d'informations, consultez [Configurer les journaux AWS CloudTrail pour Cloud Security][4].
 
-### Déployez via des intégrations cloud {#deploy-using-cloud-integrations}
+### Déployer via des intégrations cloud {#deploy-using-cloud-integrations}
 
-Surveillez votre couverture en matière de sécurité et de conformité et sécurisez votre infrastructure cloud contre les attaques basées sur IAM en activant l'analyse des ressources pour AWS, Azure, Google Cloud et OCI. Pour plus d'informations, consultez [Déployer Cloud Security via Cloud Integrations][7].
+Surveillez votre couverture en matière de sécurité et de conformité et sécurisez votre infrastructure cloud contre les attaques basées sur IAM en activant l'analyse des ressources AWS, Azure, Google Cloud et OCI. Pour plus d'informations, consultez [Déploiement de Cloud Security à l'aide de Cloud Integrations][7].
 
 ## Désactivez Cloud Security {#disable-cloud-security}
 
 Pour plus d'informations sur la désactivation de Cloud Security, consultez les éléments suivants :
 
-- [Désactivez Cloud Security Vulnerabilities][8]
+- [Désactiver Cloud Security Vulnerabilities][8]
 
 ## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/security/cloud_security_management/setup/agentless_scanning/enable
-[2]: /fr/security/cloud_security_management/agentless_scanning
+[2]: /fr/security/cloud_security_management/setup/agentless_scanning
 [3]: /fr/security/cloud_security_management/setup/agent
 [4]: /fr/security/cloud_security_management/setup/cloudtrail_logs
 [6]: /fr/security/cloud_security_management/identity_risks
-[7]: /fr/security/cloud_security_management/setup/cloud_accounts
+[7]: /fr/security/cloud_security_management/setup/cloud_integrations
 [8]: /fr/security/cloud_security_management/troubleshooting/vulnerabilities/#disable-cloud-security-vulnerabilities
 [9]: /fr/security/cloud_security_management/setup/ci_cd
 [10]: /fr/security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run

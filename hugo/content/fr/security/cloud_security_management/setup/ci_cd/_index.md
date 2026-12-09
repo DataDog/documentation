@@ -4,17 +4,17 @@ further_reading:
 - link: /security/cloud_security_management/vulnerabilities
   tag: Documentation
   text: Cloud Security Vulnerabilities
-- link: /infrastructure/containers/container_images
+- link: /containers/monitoring/container_images
   tag: Documentation
   text: Visualiser Container Images
 - link: /security/cloud_security_management/setup/agent
   tag: Documentation
-  text: Configuration de Datadog Agent pour la sécurité cloud
+  text: Configuration de Datadog Agent pour la Cloud Security
 title: Analyse d'images de conteneurs dans la CI/CD
 ---
 ## Présentation {#overview}
 
-La sécurité cloud vous permet d'analyser les images de conteneur à la recherche de vulnérabilités pendant la CI/CD, avant que les images ne soient déployées en production. En intégrant l'analyse des vulnérabilités directement dans vos pipelines, vous pouvez détecter et corriger les problèmes de sécurité tôt dans le cycle de vie du développement.
+La Cloud Security vous permet d'analyser les images de conteneur à la recherche de vulnérabilités pendant la CI/CD, avant que les images ne soient déployées en production. En intégrant l'analyse des vulnérabilités directement dans vos pipelines, vous pouvez détecter et corriger les problèmes de sécurité tôt dans le cycle de vie du développement.
 
 Pour prendre en charge l'analyse d'images de conteneurs basée sur la CI/CD, Datadog fournit le **Datadog Security CLI**. La CLI est conçue pour être exécutée directement dans vos jobs CI, vous donnant un contrôle total sur le moment et la manière dont les analyses sont effectuées dans le cadre de vos pipelines.
 
@@ -35,7 +35,7 @@ Pour télécharger les résultats d'analyse vers Datadog, configurez les variabl
 
 | Nom         | Description                                                                                                                | Requis | Par défaut         |
 |--------------|----------------------------------------------------------------------------------------------------------------------------|----------|-----------------|
-| `DD_API_KEY` | Votre clé Datadog API. Cette clé est créée par votre [organisation Datadog][4] et doit être stockée en tant que secret.            | Oui      |                 |
+| `DD_API_KEY` | Votre clé d'API Datadog. Cette clé est créée par votre [organisation Datadog][4] et doit être stockée en tant que secret.            | Oui      |                 |
 | `DD_APP_KEY` | Votre clé d'application Datadog. Cette clé, créée par votre [organisation Datadog][5], doit inclure la portée `appsec_vm_read` et être stockée en tant que secret.    | Oui      |                 |
 | `DD_SITE`    | Le [site Datadog][6] vers lequel envoyer les informations. Votre site Datadog est {{< region-param key="dd_site" code="true" >}}.       | Non       | `datadoghq.com` |
 
@@ -135,9 +135,9 @@ Le Datadog Security CLI affiche les résultats d'analyse directement dans votre 
 
 ### Afficher les résultats d'analyse {#view-scan-results}
 
-Après avoir exécuté votre première analyse, les résultats apparaissent sur la page [Cloud Security Vulnerabilities][3] en quelques minutes. Vous pouvez effectuer les opérations suivantes :
+Après avoir exécuté votre première analyse, les résultats apparaissent sur la page [Cloud Security Vulnerabilities][3] en quelques minutes. Vous pouvez effectuer les opérations suivantes :
 
-- **Filtrer par type de ressource** : Voir les vulnérabilités spécifiques aux images de conteneur analysées dans l'intégration continue/le déploiement continu
+- **Filtrer par type de ressource** : Voir les vulnérabilités spécifiques aux images de conteneur analysées dans la Continuous Integration/le déploiement continu
 - **Prioriser par gravité** : Concentrez-vous d'abord sur les vulnérabilités critiques et de haute gravité
 - **Suivre la remédiation** : Attribuez les vulnérabilités aux membres de l'équipe et suivez la résolution
 - **Configurer les notifications** : Soyez alerté lorsque de nouvelles vulnérabilités critiques sont détectées
@@ -160,7 +160,7 @@ datadog-security-cli image myapp:latest --no-persist
 Ceci est utile pour :
 - Tester la fonctionnalité de l'interface de ligne de commande sans affecter vos données Datadog
 - Valider les images de conteneur pendant le développement local
-- Itérer rapidement sur les builds d'image avant de valider dans l'intégration continue
+- Itérer rapidement sur les builds d'image avant de valider dans la Continuous Integration
 
 ## Scan options {#scan-options}
 
@@ -184,10 +184,6 @@ datadog-security-cli image myapp:latest --output json
 ```
 
 ## Lier un Dockerfile à des vulnérabilités {#link-dockerfile-to-vulnerabilities}
-
-<div class="alert alert-info">
-La liaison d'un Dockerfile aux vulnérabilités n'est prise en charge que lors d'une analyse avec le Datadog Security CLI dans un pipeline CI/CD. Cette fonctionnalité n'est pas disponible pour les images analysées par Datadog Agent ou via une analyse sans agent.
-</div>
 
 Pour permettre à Datadog de lier les vulnérabilités détectées au code source (Dockerfile), vous devez inclure des **annotations d'image OCI** spécifiques lors de la construction de votre image de conteneur.
 
@@ -274,16 +270,10 @@ Pour obtenir de l'aide supplémentaire, consultez le [Cloud Security troubleshoo
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/security/cloud_security_management/vulnerabilities
-[2]: /fr/security/code_security/software_composition_analysis/
 [3]: https://app.datadoghq.com/security/csm/vm
 [4]: /fr/account_management/api-app-keys/#api-keys
 [5]: /fr/account_management/api-app-keys/#application-keys
 [6]: /fr/getting_started/site/
-[7]: /fr/integrations/github/#link-a-repository-in-your-organization-or-personal-account
-[8]: /fr/integrations/guide/source-code-integration
-[9]: /fr/security/code_security/dev_tool_int/github_pull_requests
-[10]: /fr/integrations/gitlab-source-code/#setup
-[11]: /fr/integrations/azure-devops-source-code/#setup
 [12]: /fr/security/cloud_security_management/troubleshooting/vulnerabilities/
 [13]: /fr/help/
 [14]: https://specs.opencontainers.org/image-spec/annotations/

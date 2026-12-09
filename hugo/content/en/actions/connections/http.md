@@ -163,7 +163,7 @@ Under {{< ui >}}Error on Status{{< /ui >}}, enter a comma-delineated list of any
 Private Actions are in Preview. Use this form to request access today.
 {{< /callout >}}
 
-You can use a private HTTP action to interact with services hosted on your private network without exposing your services to the public internet. Private actions make use of a private action runner which you install on a host in your network using Docker and pair with a Datadog Connection. For more information, see [Private Actions][5].
+You can use a private HTTP action to interact with services hosted on your private network without exposing your services to the public internet. Deploy a private action runner in the Datadog Agent or as a standalone container. For more information, see [Private Actions][5].
 
 To configure a private HTTP request:
 1. Add an HTTP action to your app.
@@ -171,8 +171,8 @@ To configure a private HTTP request:
 1. Select {{< ui >}}HTTP{{< /ui >}}.
 1. Enter a {{< ui >}}Connection Name{{< /ui >}}.
 1. Enter the {{< ui >}}Base URL{{< /ui >}} for the host in your private network.
-1. For {{< ui >}}Type{{< /ui >}}, ensure that {{< ui >}}Private Action Runner{{< /ui >}} is selected.
-1. From the {{< ui >}}Private Action Runner{{< /ui >}} dropdown, select your [private action runner][5].
+1. For {{< ui >}}Execution{{< /ui >}}, ensure that {{< ui >}}Use a Private Action Runner{{< /ui >}} is selected.
+1. Optionally from the {{< ui >}}Private Action Runner{{< /ui >}} dropdown, select your [private action runner][5].
 1. From the {{< ui >}}Authentication Type{{< /ui >}} dropdown, select an Authentication type and fill in the required fields. Private HTTP requests support the following authentication types:
    - No authentication
    - [Basic authentication](#create-an-http-basic-authentication-connection)
@@ -193,3 +193,4 @@ To configure a private HTTP request:
 [4]: https://chat.datadoghq.com/
 [5]: /actions/private_actions
 [6]: /actions/connections/private_action_credentials/?tab=httpsaction#credential-files
+[7]: /actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent
