@@ -23,7 +23,7 @@ Cloud Security Vulnerabilities supports vulnerability scanning for hosts and con
 | Photon OS                | 1.0, 2.0, 3.0, 4.0                                  | tndf/yum/rpm              | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Debian GNU/Linux         | 7, 8, 9, 10, 11, 12 (unstable/sid is not supported) | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Ubuntu                   | All versions supported by Canonical                 | apt/dpkg                  | {{< X >}}         | {{< X >}}         | {{< X >}}         |
-| Windows                  | Windows Server 2016/2019/2022, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
+| Windows                  | Windows Server 2016/2019/2022/2025, Windows 10 and later | Windows OS                | {{< X >}}         | {{< X >}}         |                   |
 
 <div class="alert alert-info">
 Datadog supports official OS packages from vendors listed above. Third-party or self-compiled packages are not supported.
@@ -64,8 +64,4 @@ Cloud Security Vulnerabilities supports vulnerability scanning for the following
 | PHP      | composer                  | composer.lock                                                        | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 | Python   | pip, poetry               | pipfile.lock, poetry.lock, egg package, wheel package, conda package | {{< X >}}         | {{< X >}}         | {{< X >}}         |
 
-**Note**: Agent-based vulnerability management in application libraries is available in Agent versions [7.64 or newer][2].
-
-
-[1]: /security/code_security/software_composition_analysis/
-[2]: https://github.com/DataDog/datadog-agent/releases
+<div class="alert alert-info">Agent-based vulnerability management in application libraries requires Agent version 7.70 or later. For setup instructions, see <a href="/security/cloud_security_management/setup/agent/">Setting up Cloud Security on the Agent</a>.</div>

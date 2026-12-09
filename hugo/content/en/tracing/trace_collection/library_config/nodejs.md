@@ -46,13 +46,13 @@ export DD_API_KEY=<YOUR_API_KEY>
 export DD_SITE={{< region-param key="dd_site" >}}
 ```
 
-If `DD_AGENTLESS_ENABLED` is `true` and `DD_API_KEY` is not set, the SDK logs an error and does not send traces, Remote Configuration requests, or Dynamic Instrumentation data.
+If `DD_AGENTLESS_ENABLED` is `true` and `DD_API_KEY` is not set, the SDK logs an error and does not send traces, Remote Configuration requests, or Live Debugger data.
 
 In agentless mode, the SDK sends the following data directly to Datadog:
 
 - Traces
 - [Remote Configuration][9]
-- [Dynamic Instrumentation][10]
+- [Live Debugger][10]
 - Logs from Bunyan, Pino, and Winston
 - [Test Optimization][11]
 - [LLM Observability][12]
@@ -87,7 +87,7 @@ Agentless mode also changes the following behavior:
 [7]: /account_management/api-app-keys/#api-keys
 [8]: /getting_started/site/
 [9]: /remote_configuration/
-[10]: /tracing/trace_collection/dynamic_instrumentation/
+[10]: /tracing/live_debugger/?prog_lang=node_js
 [11]: /tests/
 [12]: /llm_observability/
 [13]: /agent/configuration/network/#configure-ports

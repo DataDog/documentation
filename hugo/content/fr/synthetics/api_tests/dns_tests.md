@@ -1,176 +1,149 @@
 ---
-title: Tests DNS
-description: Surveiller les délais de résolution et de correspondance de vos enregistrements DNS
+algolia:
+  category: Documentation
+  rank: 70
+  subcategory: Synthetic API Tests
+  tags:
+  - dns
+  - dns test
+  - dns tests
 aliases:
-  - /fr/synthetics/dns_test
-  - /fr/synthetics/dns_check
+- /fr/synthetics/dns_test
+- /fr/synthetics/dns_check
+description: Surveiller la résolvabilité et les temps de recherche de vos enregistrements
+  DNS
 further_reading:
-  - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
-    tag: Blog
-    text: Présentation de la surveillance Synthetic Datadog
-  - link: /getting_started/synthetics/api_test
-    tag: Documentation
-    text: Débuter avec les tests API
-  - link: /synthetics/private_locations
-    tag: Documentation
-    text: Effectuer un test de résolution DNS sur vos endpoints internes
-  - link: https://www.datadoghq.com/blog/monitor-dns-with-datadog/
-    tag: Blog
-    text: Surveillance DNS avec Datadog
+- link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
+  tag: Blog
+  text: Présentation de Datadog Synthetic Monitoring
+- link: https://www.datadoghq.com/blog/monitor-dns-with-datadog/
+  tag: Blog
+  text: Surveillance DNS avec Datadog
+- link: /getting_started/synthetics/api_test
+  tag: Documentation
+  text: Débuter avec les tests API
+- link: /synthetics/private_locations
+  tag: Documentation
+  text: Testez la résolution DNS de vos points de terminaison internes
+- link: /synthetics/guide/synthetic-test-monitors
+  tag: Documentation
+  text: En savoir plus sur les monitors de test Synthetic
+title: Tests DNS
 ---
-## Présentation
+## Présentation {#overview}
 
-Les tests DNS vous permettent de surveiller de façon proactive les délais de résolution et de recherche de vos enregistrements DNS à l'aide d'un serveur de noms. Si la résolution est étonnamment lente ou si le serveur DNS transmet des entrées A, AAAA, CNAME, TXT ou MX inattendues, Datadog vous envoie une alerte détaillée de l'erreur pour que vous puissiez identifier rapidement la cause du problème et résoudre ce dernier.
+Les tests DNS vous permettent de surveiller de manière proactive la résolvabilité et les temps de recherche de vos enregistrements DNS en utilisant n'importe quel serveur de noms. Si la résolution est anormalement lente ou si un serveur DNS répond avec des entrées A, AAAA, CNAME, TXT ou MX inattendues, Datadog vous envoie une alerte avec des détails sur l'échec, vous permettant d'identifier rapidement la cause profonde du problème et de le résoudre.
 
-Les tests DNS peuvent être exécutés depuis des [emplacements gérés][1] et des [emplacements privés][2], selon que vous souhaitez exécuter le test à l'extérieur ou à l'intérieur de votre réseau. Les tests DNS peuvent être exécutés selon un programme, à la demande ou directement dans vos [pipelines de CI/CD][3].
+Les tests DNS peuvent être exécutés à partir d'emplacements [gérés](#select-locations) et d'[emplacements privés][1] selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau. Les tests DNS peuvent être exécutés selon un planning, à la demande ou directement au sein de vos [pipelines CI/CD][2].
 
-## Configuration
+## Configuration {#configuration}
 
-Après avoir choisi de créer un test `DNS`, définissez la requête de votre test.
+Vous pouvez créer un test en utilisant l'une des options suivantes :
 
-### Définir la requête
+- **Créer un test à partir d'un modèle** :
+   
+     1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant des informations de configuration pré-remplies, notamment : {{< ui >}}Test Details{{< /ui >}}, {{< ui >}}Request Details{{< /ui >}}, {{< ui >}}Assertions{{< /ui >}}, {{< ui >}}Alert Conditions{{< /ui >}} et {{< ui >}}Monitor Settings{{< /ui >}}.
+     2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+     3. Cliquez sur {{< ui >}}Save Details{{< /ui >}} pour soumettre votre test d'API.<br /><br>
 
-1. Indiquez dans le champ **Domain** le domaine pour lequel vous souhaitez interroger dans le cadre de votre test. Exemple : `www.example.com`.
-2. Indiquez dans le champ **DNS Server** le serveur DNS à utiliser (facultatif) : il peut s'agir d'un nom de domaine ou d'une adresse IP. Si aucune valeur n'est indiquée, votre test DNS effectue la résolution en utilisant `8.8.8.8`, avec comme adresses de secours `1.1.1.1` et un serveur DNS AWS interne.
-3. Indiquez le **Port** de votre serveur DNS (facultatif). Si aucune valeur n'est indiquée, le port 53 est utilisé par défaut.
-4. Spécifiez le délai (en secondes) avant l'expiration du test (facultatif).
-5. **Donnez un nom** à votre test DNS.
-6. Ajoutez des **tags** `env` et tout autre tag de votre choix à votre test DNS. Vous pourrez ensuite utiliser ces tags pour filtrer rapidement vos tests Synthetic depuis la [page d'accueil de la surveillance Synthetic][4].
+        {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vidéo de la page d'accueil des tests d'API Synthetics avec des modèles" video="true" >}}
 
-{{< img src="synthetics/api_tests/dns_test_config_new.png" alt="Définir une requête DNS" style="width:90%;" >}}
+- **Créer un test à partir de zéro** :
 
-Cliquez sur **Test URL** pour essayer la configuration de requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.
+   1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête DNS.
+   1. Spécifiez le {{< ui >}}Domain{{< /ui >}} que vous souhaitez interroger avec votre test. Par exemple, `www.example.com`.
+   1. Spécifiez le {{< ui >}}DNS Server{{< /ui >}} à utiliser (facultatif) : il peut s'agir d'un nom de domaine ou d'une adresse IP. Si rien n'est spécifié, votre test DNS effectue la résolution en utilisant `8.8.8.8`, avec une solution de secours sur `1.1.1.1` et un serveur DNS AWS interne.
+   1. Spécifiez le {{< ui >}}Port{{< /ui >}} de votre serveur DNS (facultatif). Si rien n'est spécifié, le port du serveur DNS est défini par défaut sur 53.
+   1. Indiquez le délai d'attente en secondes avant que le test n'expire (facultatif).
+   1. {{< ui >}}Name{{< /ui >}} votre test DNS.
+   1. Ajoutez l'environnement {{< ui >}}Tags{{< /ui >}} ainsi que tout autre tag à votre test DNS. Vous pouvez ensuite utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][3].
+   1. Cliquez sur {{< ui >}}Test Domain{{< /ui >}} pour tester la configuration de la requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.<br /><br>
 
-### Définir des assertions
+   {{< img src="synthetics/api_tests/synthetics_dns_test_domain.png" alt="Définir la requête DNS" style="width:90%;" >}}
+   
+   1. Cliquez sur {{< ui >}}Save Test{{< /ui >}} pour soumettre votre test d'API.
 
-Les assertions définissent un résultat de test escompté. Lorsque vous cliquez sur `Test URL`, les assertions de base pour `response time` et les enregistrements disponibles sont ajoutés. Vous devez définir au moins une assertion à surveiller pour votre test.
+### Extraits {#snippets}
+
+{{% synthetics-api-tests-snippets %}}
+
+### Définissez des assertions {#define-assertions}
+
+Les assertions définissent ce qu'est un résultat de test attendu. Une fois que vous avez cliqué sur {{< ui >}}Test URL{{< /ui >}}, des assertions de base sur `response time` et les enregistrements disponibles sont ajoutées. Vous devez définir au moins une assertion pour que votre test puisse effectuer une surveillance.
 
 | Type                | Type d'enregistrement                                                     | Opérateur                                           | Type de valeur                 |
 |---------------------|-----------------------------------------------------------------|----------------------------------------------------|----------------------------|
-| response time       |                                                                 | `is less than`                                     | _Nombre entier (ms)_             |
-| every record        | Au moins un enregistrement de type A, AAAA, MX, TXT ou CNAME | `is`, `contains`, <br> `matches`, `does not match` | Chaîne <br> _[Regex][5]_ |
-| at least one record | Au moins un enregistrement de type A, AAAA, MX, TXT ou CNAME | `is`, `contains`, <br> `matches`, `does not match` | Chaîne <br> _[Regex][5]_ |
+| temps de réponse       |                                                                 | `is less than`                                     | _Entier (ms)_             |
+| chaque enregistrement disponible        | de type A, de type AAAA, de type CNAME, de type MX, de type NS, de type TXT | `is`, `contains`, <br> `matches`, `does not match` | _Chaîne_ <br> _[Regex][4]_ |
+| au moins un enregistrement | de type A, de type AAAA, de type CNAME, de type MX, de type NS, de type TXT | `is`, `contains`, <br> `matches`, `does not match` | _Chaîne_ <br> _[Regex][4]_ |
 
-Vous pouvez créer jusqu'à 20 assertions par test API en cliquant sur **New Assertion** ou en sélectionnant directement l'aperçu de la réponse :
+**Remarque** : les enregistrements SOA ne sont pas disponibles pour les tests effectués à l'aide de tests Synthetic.
 
-{{< img src="synthetics/api_tests/assertions.png" alt="Définir les assertions pour votre test DNS" style="width:90%;" >}}
+Vous pouvez créer jusqu'à 20 assertions par test d'API en cliquant sur {{< ui >}}New Assertion{{< /ui >}} ou en cliquant directement sur l'aperçu de la réponse :
 
-### Sélectionner des emplacements
+{{< img src="synthetics/api_tests/assertions_dns.png" alt="Définir les assertions qui déterminent la réussite ou l'échec de votre test DNS" style="width:90%;" >}}
 
-Sélectionnez les **emplacements** à partir desquels vous souhaitez exécuter votre test DNS. Les tests DNS peuvent être exécutés depuis des [emplacements gérés][1] et des [emplacements privés][2], selon que vous souhaitez surveiller un domaine privé ou public.
+Pour effectuer une logique `OR` dans une assertion, utilisez le comparateur `matches regex` pour définir une expression régulière avec plusieurs valeurs attendues pour le même type d'assertion comme `(0|100)`. Le résultat du test est considéré comme réussi si la valeur des assertions every available record ou at least one record est égale à 0 ou à 100.
 
-### Indiquer la fréquence du test
+Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le Synthetics Worker.
 
-Les tests DNS peuvent être exécutés :
+Si un test contient une assertion sur le corps de la réponse et que la limite de délai d'attente est atteinte, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
 
-* **Selon un programme**, pour vous assurer que vos utilisateurs peuvent toujours accéder à vos principaux services. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test DNS.
-* [**Dans vos pipelines de CI/CD**][3].
-* **À la demande**, afin d'exécuter les tests au moment le plus opportun pour votre équipe.
+### Sélectionnez des emplacements {#select-locations}
 
-### Définir des conditions d'alerte
+Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre test DNS. Les tests DNS peuvent être exécutés depuis des emplacements gérés et des [emplacements privés][1], selon que vous préférez surveiller un domaine public ou privé.
 
-Définissez des conditions d'alerte afin de spécifier les circonstances dans lesquelles vous souhaitez qu'un test échoue et déclenche une alerte.
+{{% managed-locations %}}
 
-#### Règle d'alerte
+### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Lorsque vous définissez les conditions d'alerte sur `An alert is triggered if any assertion fails for X minutes from any n of N locations`, une alerte se déclenche uniquement si les deux conditions suivantes se vérifient :
+Les tests DNS peuvent être exécutés :
 
-* Au moins un emplacement a donné lieu à un échec (au moins une assertion a échoué) au cours des *X* dernières minutes
-* À un moment au cours des *X* dernières minutes, au moins *n* emplacements ont donné lieu à un échec
+* **Selon un calendrier** pour garantir que vos services les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test DNS.
+* [**Au sein de vos pipelines CI/CD**][2].
+* **À la demande** pour exécuter vos tests au moment le plus opportun pour votre équipe.
 
-#### Nouvelle tentative rapide
+{{% synthetics-alerting-monitoring %}}
 
-Votre test peut déclencher `X` nouvelles tentatives après `Y` ms en cas d'échec. Cet intervalle peut être personnalisé en fonction de vos préférences en matière d'alertes.
+{{% synthetics-downtimes %}}
 
-La disponibilité d'un emplacement est calculée pour chaque évaluation (quels que soient les résultats du dernier test avant l'évaluation). La disponibilité totale est calculée selon les conditions d'alerte configurées. Les notifications envoyées se basent sur la disponibilité totale.
+{{% synthetics-variables %}}
 
-### Informer votre équipe
+### Utilisez des variables {#use-variables}
 
-Votre test envoie une notification selon les [conditions d'alerte](#definir-des-conditions-d-alerte) définies au préalable. Référez-vous à cette section pour définir les conditions et le message à envoyer à vos équipes.
+Vous pouvez utiliser les [variables globales définies sur la page {{< ui >}}Settings{{< /ui >}}][9] dans l'URL, les options avancées et les assertions de vos tests DNS.
 
-1. [Tout comme pour les monitors][6], sélectionnez **les utilisateurs et/ou services** qui doivent recevoir des notifications. Pour ce faire, ajoutez `@notification` au message, ou cherchez des membres d'équipe ou des intégrations connectées à l'aide de la liste déroulante.
+Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité.
 
-2. Saisissez un **message** de notification pour le test. Ce champ accepte [le format de mise en forme Markdown][7] standard ainsi que les [variables conditionnelles][8] suivantes :
+## Échec du test {#test-failure}
 
-    | Variable conditionnelle       | Description                                                         |
-    |----------------------------|---------------------------------------------------------------------|
-    | `{{#is_alert}}`            | S'affiche lorsque le test envoie une alerte.                                            |
-    | `{{^is_alert}}`            | S'affiche lorsque le test n'envoie pas d'alerte.                                          |
-    | `{{#is_recovery}}`         | S'affiche lorsque le test est rétabli depuis un état d'alerte.                             |
-    | `{{^is_recovery}}`         | S'affiche lorsque le test n'est pas rétabli depuis un état d'alerte.                           |
+Un test est considéré comme `FAILED` s'il ne satisfait pas une ou plusieurs assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut échouer sans tester les assertions par rapport à l'endpoint.
 
-3. Indiquez une fréquence de **renvoi du message de notification** en cas d'échec d'un test. Si vous ne souhaitez pas renvoyer de notification en cas d'échec, définissez l'option sur `Never renotify if the monitor has not been resolved`.
+Pour obtenir une liste complète des codes d'erreur DNS, consultez [Erreurs des tests d'API][12].
 
-Cliquez sur **Save** pour enregistrer votre test. Datadog se charge alors de son exécution.
+## Autorisations {#permissions}
 
-## Variables
+Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][10] peuvent créer, modifier et supprimer des tests DNS Synthetic. Pour obtenir les droits de création, de modification et de suppression des tests DNS Synthetic, attribuez à votre utilisateur l'un de ces deux [rôles par défaut][10].
 
-### Créer des variables locales
+Si vous utilisez la [fonctionnalité de rôle personnalisé][11], ajoutez votre utilisateur à tout rôle personnalisé incluant les autorisations `synthetics_read` et `synthetics_write`.
 
-Vous pouvez créer des variables locales en cliquant sur **Create Local Variable** en haut à droite du formulaire de configuration de votre test. Vous pouvez définir leurs valeurs sur l'un des builtins disponibles ci-dessous :
+### Restreindre l'accès {#restrict-access}
 
-`{{ numeric(n) }}`
-: Génère une chaîne numérique de `n` chiffres.
+{{% synthetics_grace_permissions %}}
 
-`{{ alphabetic(n) }}`
-: Génère une chaîne alphabétique de `n` lettres.
-
-`{{ alphanumeric(n) }}`
-: Génère une chaîne alphanumérique de `n` caractères.
-
-`{{ date(n, format) }}`
-: Génère une date dans l'un des formats acceptés. Sa valeur correspond à la date d'initiation du test + `n` jours.
-
-`{{ timestamp(n, unit) }}` 
-: Génère un timestamp dans l'une des unités acceptées. Sa valeur correspond au timestamp d'initiation du test +/-  `n` unités choisies.
-
-### Utiliser des variables
-
-Les [variables globales définies sur la page `Settings`][9] et les [variables définies localement](#creer-des-variables-locales) peuvent être utilisées dans l'URL, les options avancées et les assertions de vos tests HTTP.
-
-Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité :
-
-{{< img src="synthetics/api_tests/use_variable.mp4" alt="Utiliser des variables dans les tests API" video="true" width="90%" >}}
-
-## Échec de test
-
-Un test est considéré comme `FAILED` s'il ne répond pas à une ou plusieurs de ses assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut en effet échouer sans que les assertions n'aient pu être comparées à l'endpoint.
-
-Voici la liste des erreurs concernées :
-
-`CONNRESET`
-: La connexion a été interrompue de façon soudaine par le serveur à distance. Causes possibles : erreur ou défaillance du serveur Web lors de la réponse ou perte de connectivité du serveur Web.
-
-`DNS`
-: L'entrée DNS est introuvable pour l'URL du test. Causes possibles : URL du test mal configurée, ou configuration des entrées DNS incorrecte.
-
-`INVALID_REQUEST` 
-: La configuration du test n'est pas valide (par exemple, en raison d'une faute de frappe dans l'URL).
-
-`TIMEOUT`
-: La requête n'a pas pu être effectuée dans un délai raisonnable. Deux types d'erreur `TIMEOUT` peuvent se produire :
-  - `TIMEOUT: The request couldn’t be completed in a reasonable time.` indique que la durée de la requête a dépassé le délai d'expiration défini (par défaut, 60 secondes).
-  Pour chaque requête, seules les étapes terminées sont affichées dans la cascade réseau. Par exemple, si rien d'autre que `Total response time` ne s'affiche, cela signifie que l'expiration est survenue durant la résolution DNS.
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.` indique que la durée du test (requête + assertions) a atteint la durée maximale (60,5 secondes).
-
-## Autorisations
-
-Par défaut, seuls les utilisateurs disposant des [rôles Admin Datadog et Standard Datadog][10] peuvent créer, modifier et supprimer des tests DNS Synthetic. Pour que votre utilisateur puisse effectuer ces opérations, vous devez donc lui accorder l'un de ces deux [rôles par défaut][10]. 
-
-Si vous avez accès aux [rôles personnalisés][11], ajoutez votre utilisateur à un rôle personnalisé disposant des autorisations `synthetics_read` et `synthetics_write`.
-
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/api/v1/synthetics/#get-all-locations-public-and-private
-[2]: /fr/synthetics/private_locations
-[3]: /fr/synthetics/cicd_integrations
-[4]: /fr/synthetics/search/#search
-[5]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
-[6]: /fr/monitors/notify/#notify-your-team
-[7]: https://www.markdownguide.org/basic-syntax/
-[8]: /fr/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
+[1]: /fr/synthetics/private_locations
+[2]: /fr/synthetics/cicd_integrations
+[3]: /fr/synthetics/search/#search
+[4]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
+[5]: /fr/monitors/notify/#configure-notifications-and-automations
+[6]: https://www.markdownguide.org/basic-syntax/
+[7]: /fr/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
+[8]: /fr/synthetics/guide/synthetic-test-monitors
 [9]: /fr/synthetics/settings/#global-variables
 [10]: /fr/account_management/rbac/
 [11]: /fr/account_management/rbac#custom-roles
+[12]: /fr/synthetics/api_tests/errors/

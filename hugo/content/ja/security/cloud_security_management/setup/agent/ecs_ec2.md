@@ -5,22 +5,21 @@ aliases:
 - /ja/security/cloud_security_management/setup/csm_enterprise/agent/ecs_ec2/
 code_lang: ecs_ec2
 code_lang_weight: 70
-title: ECS EC2 での Cloud Security のセットアップ
+title: ECS EC2 での Cloud Security の設定
 type: multi-code-lang
 ---
-
-Misconfigurations and Vulnerability Management を有効にするには、以下の手順に従ってください。
+以下の手順に従って、Misconfigurations と Cloud Security Vulnerabilities を有効にします。
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
 - Datadog Agent バージョン `7.46` 以降。
 
-## インストール
+## インストール {#installation}
 
-以下の環境変数を `datadog-agent` コンテナ定義に追加します。
+以下の環境変数を `datadog-agent` のコンテナ定義に追加します:
 
 ```json
 {
@@ -94,6 +93,18 @@ Misconfigurations and Vulnerability Management を有効にするには、以下
         {
           "name": "DD_SBOM_HOST_ENABLED",
           "value": "true"
+        },
+        {
+          "name": "DD_SBOM_CONTAINER_IMAGE_ANALYZERS",
+          "value": "os languages"
+        },
+        {
+          "name": "DD_SBOM_HOST_ANALYZERS",
+          "value": "os languages"
+        },
+        {
+          "name": "HOST_ROOT",
+          "value": "/host/root"
         }
       ],
       "linuxParameters": {
@@ -109,7 +120,7 @@ Misconfigurations and Vulnerability Management を有効にするには、以下
             "CHOWN"
           ]
         }
-      },
+      }
     }
   ],
   ...
@@ -163,9 +174,11 @@ Misconfigurations and Vulnerability Management を有効にするには、以下
 }
 ```
 
-Agent がコンテナイメージから SBOM を抽出できない場合は、コンテナ定義の Agent メモリを増やしてください。
+**注**: `languages` アナライザーには Datadog Agent **7.70 以降**が必要です。有効にすると、OS (オペレーティングシステム) パッケージに加えて、[サポートされているアプリケーションライブラリのパッケージマネージャー](#supported-application-library-package-managers)に記載されているパッケージマネージャーが管理するアプリケーションライブラリの脆弱性を検出します。`DD_SBOM_CONTAINER_IMAGE_ANALYZERS` と `DD_SBOM_HOST_ANALYZERS` を省略した場合、Datadog は OS パッケージのみをスキャンします。
 
-```yaml
+Agent がコンテナイメージから SBOM (ソフトウェア部品表) を抽出できない場合は、コンテナ定義で Agent のメモリを増やします:
+
+```json
 {
     "containerDefinitions": [
         {
@@ -178,7 +191,6 @@ Agent がコンテナイメージから SBOM を抽出できない場合は、�
 }
 ```
 
-[1]: /ja/security/cloud_security_management/misconfigurations/
-[2]: /ja/security/threats
-[3]: /ja/security/cloud_security_management/vulnerabilities
-[4]: /ja/security/cloud_security_management/setup#supported-deployment-types-and-features
+### サポートされているアプリケーションライブラリのパッケージマネージャー {#supported-application-library-package-managers}
+
+{{% csm-language-package-managers %}}

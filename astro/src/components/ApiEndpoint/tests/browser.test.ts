@@ -22,13 +22,13 @@ test.describe("ApiEndpoint component", () => {
     await expect(code).toBeVisible();
   });
 
-  test("renders the unstable alert on a deprecated, unstable endpoint", async ({
+  test("renders the deprecation alert on a deprecated endpoint", async ({
     page,
   }) => {
     const deprecatedEndpoint = page.locator(".api-endpoint").nth(1);
     const alert = deprecatedEndpoint.locator(".alert--warning");
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText("This endpoint is unstable.");
+    await expect(alert).toContainText("This endpoint is deprecated.");
   });
 
   test("renders response section when responses exist", async ({ page }) => {
