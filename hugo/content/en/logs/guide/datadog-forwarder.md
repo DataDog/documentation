@@ -461,28 +461,124 @@ Running <code>terraform plan</code> (or running <code>terraform apply</code> dir
 
 ### Migrate from v5 to v6
 
-TODO: Nabil
+The Datadog Forwarder v6 is a complete rewrite from Python to Go, scoped to forwarding logs only.
 
-<!--
-TODO: Confirm each item, and add the action customers need to take for each.
--->
-<!-- Nabil: There are many things to say (migration guide + what changed). -->
-<!--  -->
+Before you [upgrading](#upgrade-to-a-new-version), make sure to read the following:
+- Lambda traces, custom and enhanced (`aws.lambda.enhanced.*`) metrics are now handled by the [Datadog Lambda Extension][1]. If you relied on any of these, ensure to [attach it as a layer](#advanced).
+- Tags enrichment from CloudWatch log groups and S3 buckets are now handed on our side. Make sure [Resource Collection][19] is enabled in your AWS integration.
+- Plain Datadog API key (`DD_API_KEY`) configured as a environment variable has been deleted for security reasons. Ensure you use one of our supported [authentication](#authentication) methods instead. |
+- [Failed event storage](#failed-event-storage) is now enabled by default. If you already had it enabled, expand the [drain the failed event storage]() steps below.
+- Using SQS as an event source requires `ReportBatchItemFailures` to be configured in the event source mapping's `FunctionResponseTypes`. Datadog does not manage it for you.
 
-<!--
-TODO: Migration steps from the v5 stack to the v6 template. Does updating the stack in
-place keep the same Lambda function and its triggers?
--->
-<!-- Nabil: Yes it does. I think the migration doc will just enumerate everything that changed and how to deal with it. -->
-<!-- We will then tell customers to follow what's present in ###Upgrate toa new version. -->
-<!-- Hence, We don't need all the tabs. -->
+{{% collapse-content title="Drain the failed event storage" level="h3" expanded=false id="migration-failed-event-storage" %}}
 
-<!--
-TODO: Copy the general v5 upgrade steps from the v5 README "Upgrade to a new version" section.
-Keep only the version notes for real breaking changes (v5.0.0 and the v3.0.0 migration), and link
-to CHANGELOG.md for the rest.
--->
-<!-- Nabil: I'm still wondering if we should use a CHANGELOG.md or just enumerate briefly all the major changes -->
+1. Check if failed-event storage is enabled (replace `datadog-forwarder` if needed):
+```bash
+aws lambda get-function-configuration \
+  --function-name datadog-forwarder \
+  --query 'Environment.Variables.DD_STORE_FAILED_EVENTS'
+```
+
+1. If that returns `true`, drain the storage by manually invoking the Forwarder:
+```bash
+aws lambda invoke \
+  --function-name datadog-forwarder \
+  --payload '{"retry":true}' \
+  --cli-binary-format raw-in-base64-out \
+  /dev/stdout
+```
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Regular expressions" level="h3" expanded=false id="migration-regular-expressions" %}}
+
+The Datadog Forwarder now uses Go's native [regular expression engine (RE2)][18]. This can introduces breaking behaviors based on how you previously configured [log scrubbing](#log-scrubbing) and [log filtering](#log-filtering):
+- Lookahead (`(?=...)`, `(?!...)`), lookbehind (`(?<=...)`, `(?<!...)`), and backreferences are no longer supported.
+- Shorthand character classes are now ASCII-only by default:
+  - `\d` only matches `0`-`9`.
+  - `\w` only matches `a`-`z`, `A`-`Z`, `0`-`9`, and `_`.
+  - `\s` only matches plain whitespace.
+
+They previously also matched non-ASCII equivalents, such as accented letters, and a pattern using these can silently stop matching text it used to match.
+To match Unicode characters, use `\p{L}` for any letter or `\p{Nd}` for any digit instead.
+
+Capture groups are still supported, but their syntax changes from `\g<capture_group_name>` to `${capture_group_name}`.
+
+Check which of these environment variables you have configured (replace `datadog-forwarder` if needed):
+```bash
+aws lambda get-function-configuration \
+    --function-name datadog-forwarder \
+    --query 'Environment.Variables.{INCLUDE_AT_MATCH:INCLUDE_AT_MATCH,EXCLUDE_AT_MATCH:EXCLUDE_AT_MATCH,DD_SCRUBBING_RULE:DD_SCRUBBING_RULE,DD_MULTILINE_LOG_REGEX_PATTERN:DD_MULTILINE_LOG_REGEX_PATTERN}'
+```
+
+If you're not sure whether a pattern is affected, paste it into [regex101.com][20] with the "Golang" flavor selected and confirm it still matches what you expect. See the [RE2 syntax reference][18] if needed.
+
+{{% /collapse-content %}}
+
+#### Check whether this affects you
+
+If you answer yes to any of these, resolve it first.
+
+| Do you currently... | Then... |
+|---|---|
+| Rely on  produced by the Forwarder? | Attach the [Datadog Lambda Extension][1] using `AdditionalLayerArns` (CloudFormation) or `additional_layers` (Terraform) before you upgrade. See the warning below. |
+| Use the `DD_FETCH_*_TAGS` or `DD_ENRICH_*_TAGS` environment variables to pull S3, log group, or Lambda tags into your logs? | Make sure [Resource Collection][19] is enabled in your AWS integration. Tag enrichment now happens automatically on the Datadog side. |
+| Supply the Datadog API key through the plaintext `DD_API_KEY` environment variable? | Use one of the methods described in [Authentication](#authentication) instead. |
+| Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | These now use RE2 syntax. See [Regular expression compatibility](#regular-expression-compatibility) below. |
+| Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
+| Have pending events in failed-event storage? | Drain them before or after upgrading: `aws lambda invoke --function-name <forwarder-name> --payload '{"retry":true}' --cli-binary-format raw-in-base64-out /dev/stdout` |
+
+#### Removed environment variables
+
+| Environment variable | Change or reason |
+|---|---|
+| `DD_API_KEY` | Use `DD_API_KEY_SECRET_ARN`, `DD_API_KEY_SSM_NAME`, or `DD_KMS_API_KEY` instead. |
+| `DD_USE_COMPRESSION` | Set `DD_COMPRESSION_LEVEL=0` to disable compression. |
+| `DD_USE_VPC` | No longer needed for the Forwarder to work within a VPC. |
+| `DD_FORWARD_LOG` | The Forwarder only forwards logs. |
+| `DD_MAX_WORKERS` | Concurrency is fixed internally and no longer configurable. |
+| `DD_TAGS_CACHE_TTL_SECONDS`, `DD_FETCH_S3_TAGS`, `DD_FETCH_LOG_GROUP_TAGS`, `DD_FETCH_LAMBDA_TAGS`, `DD_FETCH_STEP_FUNCTIONS_TAGS`, `DD_ENRICH_S3_TAGS`, `DD_ENRICH_CLOUDWATCH_TAGS` | Tag enrichment now happens on the Datadog side. |
+| `DD_TRACE_INTAKE_URL`, `DD_TRACE_ENABLED` | Traces are handled by the [Datadog Lambda Extension][1] instead. |
+| `DD_ENHANCED_METRICS` | Enhanced metrics are handled by the [Datadog Lambda Extension][1] instead. |
+
+If you still set a removed environment variable, the Forwarder logs a warning at startup and ignores it. Check your logs after deploying to catch anything you missed.
+
+<!-- #### Upgrade procedure
+
+Follow the steps for your deployment method under [Upgrade to a new version](#upgrade-to-a-new-version). A few things specific to migrating from v5:
+
+- **CloudFormation**: after creating the change set, expect `Forwarder`/`ForwarderRole` and `DdApiKeySecret` to show as `Modify`, and `ForwarderEventInvokeConfig` to show as `Add`. The forwarder's failed-event storage bucket (`ForwarderBucket`/`ForwarderBucketPolicy`) is usually left alone, since `DdStoreFailedEvents` defaults to `true`. It may show as `Remove` if you set `DdStoreFailedEvents=false`, or point at an existing bucket or SQS queue — if so, make sure the bucket is empty first, since the change set fails rather than delete a non-empty bucket.
+- **CloudFormation StackSets**: validate the change on a single stack instance first (open its **Stack ID** link from the **Stack instances** tab to reach the underlying stack directly), before updating the StackSet itself. When you do update the StackSet, set **Failure tolerance** to `0` and **Maximum concurrent accounts** to `1`, so the rollout proceeds one account/region at a time and stops at the first failure.
+
+##### Manually
+
+If you installed the Forwarder without CloudFormation or Terraform, update it directly (replace `<function-name>`):
+
+1. Update the function code to the Go Forwarder zip:
+   ```bash
+   aws lambda update-function-code \
+     --function-name <function-name> \
+     --zip-file fileb://aws-dd-forwarder-<version>.zip \
+     --architectures arm64
+   ```
+2. Update the runtime and handler:
+   ```bash
+   aws lambda update-function-configuration \
+     --function-name <function-name> \
+     --runtime provided.al2023 \
+     --handler bootstrap
+   ```
+3. Convert any `DD_API_KEY` environment variable to `DD_API_KEY_SECRET_ARN`, `DD_API_KEY_SSM_NAME`, or `DD_KMS_API_KEY`, and remove any other variable listed under [Removed environment variables](#removed-environment-variables).
+4. Disable Lambda's default async-invoke retries, since the Forwarder v6 handles retries itself through failed-event storage:
+   ```bash
+   aws lambda put-function-event-invoke-config \
+     --function-name <function-name> \
+     --maximum-retry-attempts 0
+   ```
+
+#### Validating
+
+After upgrading, confirm that logs are still arriving in Datadog from each source you use, at the same volume and shape as before. If something looks wrong, contact [Datadog support][21]. -->
 
 ## Configuration
 
@@ -597,10 +693,10 @@ If your Datadog site doesn't support AWS PrivateLink, you can send logs through 
 ### FIPS
 
 <div class="alert alert-warning">
-Running the FIPS binary in a region that doesn't support FIPS endpoints for every AWS service the Forwarder relies on can lead to runtime errors. See <a href="https://aws.amazon.com/compliance/fips/">FIPS endpoints by service</a>.
+Running the FIPS binary in a region that doesn't support AWS FIPS endpoints for every AWS service the Forwarder relies on can lead to runtime errors. See <a href="https://aws.amazon.com/compliance/fips/">FIPS endpoints by service</a>.
 </div>
 
-The Datadog Forwarder is also available as a FIPS 140-3 flavor validated under [Cryptographic Module Certificate #5581][4]. It is automatically deployed in all AWS regions within the `aws-us-gov` partition when installed with CloudFormation and Terraform. It is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
+The Datadog Forwarder is also available as a FIPS 140-3 flavor using the Go Cryptographic Module v1.26.0, validated under the [Cryptographic Module Certificate #5581][4] and the [AWS FIPS endpoints](https://aws.amazon.com/compliance/fips/).  validated under . It is automatically deployed in all AWS regions within the `aws-us-gov` partition when installed with CloudFormation and Terraform. It is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
 
 | Environment variable | Cloudformation parameter | Terraform input | Description |
 |---|---|---|---|
@@ -654,6 +750,9 @@ error rates, and SQS event source mapping configuration.
 [16]: https://console.amazonaws-us-gov.com/cloudformation/home#/stacksets
 [17]: https://docs.datadoghq.com/account_management/workload_identity_federation/#configure-aws-intake-mapping-in-datadog
 [18]: https://github.com/google/re2/wiki/syntax
+[19]: https://docs.datadoghq.com/integrations/amazon_web_services/#resource-collection
+[20]: https://regex101.com
+[21]: https://docs.datadoghq.com/help/
 
 <!--
 NOTE: Front matter for the docs page goes in the pull config, not in this file:
