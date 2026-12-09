@@ -127,7 +127,7 @@ When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, count and gaug
 
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
-Logs can arrive late when, for example:
+Logs can arrive late when:
 - The pipeline has backpressure, such as when a destination is slow or unavailable.
 - The source buffers or batches logs before sending them to the Worker.
 - The Worker restarts and replays logs from a disk buffer.
