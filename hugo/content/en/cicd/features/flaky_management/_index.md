@@ -122,7 +122,7 @@ Datadog uses this definition in the following places:
 - The {{< ui >}}Weekly digest summary{{< /ui >}} notification.
 - The automatic move from {{< ui >}}Active{{< /ui >}} or {{< ui >}}Quarantined{{< /ui >}} to {{< ui >}}Fixed{{< /ui >}}. Datadog never automatically moves a broken test to {{< ui >}}Fixed{{< /ui >}}.
 
-The failure rate shown for a flaky test and the {{< ui >}}Failure rate{{< /ui >}} rules of Flaky Test Policies still use runs on all branches.
+The failure rate shown for a flaky test and the {{< ui >}}Failure rate{{< /ui >}} rules of Flaky Test Policies use runs on all branches.
 
 ## Track evolution of flaky tests
 
@@ -305,7 +305,9 @@ To check whether a test is broken, filter on `broken_test:true` in the Flaky Tes
 
 A test that didn't run on the repository's default branch over the last 7 days isn't broken, so it can move to {{< ui >}}Fixed{{< /ui >}} even if it fails on other branches. Check the following:
 
-- **The test runs only on other branches.** For example, your CI runs the test only on merge queue or release branches. Run the test on the default branch. To keep Datadog from moving the test to {{< ui >}}Fixed{{< /ui >}} in the meantime, change its state to {{< ui >}}Disabled{{< /ui >}}. Disabled tests are skipped in CI and are never moved to {{< ui >}}Fixed{{< /ui >}} automatically.
+- **The test runs only on other branches.** For example, your CI runs the test only on merge queue or release branches. Do one of the following:
+  - Run the test on the default branch, so that Datadog can tell whether it is broken.
+  - If you can't run the test on the default branch, change its state to {{< ui >}}Disabled{{< /ui >}}. Disabled tests are skipped in CI and are never moved to {{< ui >}}Fixed{{< /ui >}} automatically. To confirm a fix later, use the [attempt-to-fix remediation flow](#confirm-fixes-for-flaky-tests), which retries the test even while it is disabled.
 - **The default branch of the repository is not the one you expect.** Check the default branch configured for the repository under [Repository Settings][2].
 
 ### Slack notifications are not delivered
