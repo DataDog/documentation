@@ -2016,6 +2016,19 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: List metadata for multiple metrics
+      url: /api/latest/metrics/list-metadata-for-multiple-metrics/
+      identifier: metrics-list-metadata-for-multiple-metrics
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricMetadata
+        unstable:
+          - v2
+        order: 34
     - name: List tag indexing rule exemptions
       url: /api/latest/metrics/list-tag-indexing-rule-exemptions/
       identifier: metrics-list-tag-indexing-rule-exemptions
@@ -2039,8 +2052,7 @@ menu:
           - v2
         operationids:
           - GetHistoricalMetricsConfiguration
-        unstable:
-          - v2
+        unstable: []
         order: 26
     - name: Delete a historical metrics configuration
       url: /api/latest/metrics/delete-a-historical-metrics-configuration/
@@ -2052,8 +2064,7 @@ menu:
           - v2
         operationids:
           - DeleteHistoricalMetricsConfiguration
-        unstable:
-          - v2
+        unstable: []
         order: 27
     - name: Enable historical metrics ingestion
       url: /api/latest/metrics/enable-historical-metrics-ingestion/
@@ -2065,8 +2076,7 @@ menu:
           - v2
         operationids:
           - CreateHistoricalMetricsConfiguration
-        unstable:
-          - v2
+        unstable: []
         order: 25
     - name: Update a derived metric
       url: /api/latest/metrics/update-a-derived-metric/
@@ -2600,6 +2610,123 @@ menu:
       url: /api/latest/notebooks/
       identifier: notebooks
       generated: true
+    - name: Update a notebook widget
+      url: /api/latest/notebooks/update-a-notebook-widget/
+      identifier: notebooks-update-a-notebook-widget
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateNotebookWidget
+        unstable:
+          - v2
+        order: 12
+    - name: Get a notebook widget
+      url: /api/latest/notebooks/get-a-notebook-widget/
+      identifier: notebooks-get-a-notebook-widget
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetNotebookWidget
+        unstable:
+          - v2
+        order: 11
+    - name: List notebook widgets
+      url: /api/latest/notebooks/list-notebook-widgets/
+      identifier: notebooks-list-notebook-widgets
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListNotebookWidgets
+        unstable:
+          - v2
+        order: 10
+    - name: Update a notebook task
+      url: /api/latest/notebooks/update-a-notebook-task/
+      identifier: notebooks-update-a-notebook-task
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateNotebookTask
+        unstable:
+          - v2
+        order: 9
+    - name: Get a notebook task
+      url: /api/latest/notebooks/get-a-notebook-task/
+      identifier: notebooks-get-a-notebook-task
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetNotebookTask
+        unstable:
+          - v2
+        order: 8
+    - name: List notebook tasks
+      url: /api/latest/notebooks/list-notebook-tasks/
+      identifier: notebooks-list-notebook-tasks
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListNotebookTasks
+        unstable:
+          - v2
+        order: 7
+    - name: Get a notebook section
+      url: /api/latest/notebooks/get-a-notebook-section/
+      identifier: notebooks-get-a-notebook-section
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetNotebookSection
+        unstable:
+          - v2
+        order: 6
+    - name: List notebook sections
+      url: /api/latest/notebooks/list-notebook-sections/
+      identifier: notebooks-list-notebook-sections
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListNotebookSections
+        unstable:
+          - v2
+        order: 5
+    - name: Update notebook content
+      url: /api/latest/notebooks/update-notebook-content/
+      identifier: notebooks-update-notebook-content
+      parent: notebooks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateNotebookContent
+        unstable:
+          - v2
+        order: 4
     - name: Update a notebook
       url: /api/latest/notebooks/update-a-notebook/
       identifier: notebooks-update-a-notebook
@@ -2608,9 +2735,11 @@ menu:
       params:
         versions:
           - v1
+          - v2
         operationids:
           - UpdateNotebook
-        unstable: []
+        unstable:
+          - v2
         order: 4
     - name: Get a notebook
       url: /api/latest/notebooks/get-a-notebook/
@@ -2620,9 +2749,11 @@ menu:
       params:
         versions:
           - v1
+          - v2
         operationids:
           - GetNotebook
-        unstable: []
+        unstable:
+          - v2
         order: 5
     - name: Delete a notebook
       url: /api/latest/notebooks/delete-a-notebook/
@@ -2644,9 +2775,11 @@ menu:
       params:
         versions:
           - v1
+          - v2
         operationids:
           - CreateNotebook
-        unstable: []
+        unstable:
+          - v2
         order: 1
     - name: Get all notebooks
       url: /api/latest/notebooks/get-all-notebooks/
@@ -4072,6 +4205,19 @@ menu:
         unstable:
           - v2
         order: 157
+    - name: Get AWS IAM Identity Center account prerequisites
+      url: /api/latest/security-monitoring/get-aws-iam-identity-center-account-prerequisites/
+      identifier: security-monitoring-get-aws-iam-identity-center-account-prerequisites
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAWSIdentityCenterAWSAccounts
+        unstable:
+          - v2
+        order: 191
     - name: Create an entity context sync configuration
       url: /api/latest/security-monitoring/create-an-entity-context-sync-configuration/
       identifier: security-monitoring-create-an-entity-context-sync-configuration
@@ -4548,6 +4694,19 @@ menu:
           - ListAssetsSBOMs
         unstable: []
         order: 129
+    - name: Search remediation groups
+      url: /api/latest/security-monitoring/search-remediation-groups/
+      identifier: security-monitoring-search-remediation-groups
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - SearchRemediationGroups
+        unstable:
+          - v2
+        order: 190
     - name: Override the severity of security findings
       url: /api/latest/security-monitoring/override-the-severity-of-security-findings/
       identifier: security-monitoring-override-the-severity-of-security-findings
@@ -6300,9 +6459,9 @@ menu:
           - TriggerTests
         unstable: []
         order: 16
-    - name: Search Synthetic tests
-      url: /api/latest/synthetics/search-synthetic-tests/
-      identifier: synthetics-search-synthetic-tests
+    - name: Search Synthetic tests with filters
+      url: /api/latest/synthetics/search-synthetic-tests-with-filters/
+      identifier: synthetics-search-synthetic-tests-with-filters
       parent: synthetics
       generated: true
       params:
@@ -6812,6 +6971,18 @@ menu:
           - GetUsageObservabilityPipelines
         unstable: []
         order: 3
+    - name: Get monthly usage by resource
+      url: /api/latest/usage-metering/get-monthly-usage-by-resource/
+      identifier: usage-metering-get-monthly-usage-by-resource
+      parent: usage-metering
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetUsageMonthlyResources
+        unstable: []
+        order: 28
     - name: Get hourly usage for Lambda traced invocations
       url: /api/latest/usage-metering/get-hourly-usage-for-lambda-traced-invocations/
       identifier: usage-metering-get-hourly-usage-for-lambda-traced-invocations
@@ -7835,6 +8006,32 @@ menu:
         unstable:
           - v2
         order: 30
+    - name: Get an AI Gateway rate limit counter summary
+      url: /api/latest/ai-gateway/get-an-ai-gateway-rate-limit-counter-summary/
+      identifier: ai-gateway-get-an-ai-gateway-rate-limit-counter-summary
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAiGatewayRateLimitInstancesSummary
+        unstable:
+          - v2
+        order: 47
+    - name: List AI Gateway rate limit counters
+      url: /api/latest/ai-gateway/list-ai-gateway-rate-limit-counters/
+      identifier: ai-gateway-list-ai-gateway-rate-limit-counters
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAiGatewayRateLimitInstances
+        unstable:
+          - v2
+        order: 46
     - name: Update an AI Gateway rate limit
       url: /api/latest/ai-gateway/update-an-ai-gateway-rate-limit/
       identifier: ai-gateway-update-an-ai-gateway-rate-limit
@@ -7887,6 +8084,19 @@ menu:
         unstable:
           - v2
         order: 45
+    - name: List AI Gateway rate limit counter summaries
+      url: /api/latest/ai-gateway/list-ai-gateway-rate-limit-counter-summaries/
+      identifier: ai-gateway-list-ai-gateway-rate-limit-counter-summaries
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAiGatewayRateLimitInstancesSummaries
+        unstable:
+          - v2
+        order: 55
     - name: Create an AI Gateway rate limit
       url: /api/latest/ai-gateway/create-an-ai-gateway-rate-limit/
       identifier: ai-gateway-create-an-ai-gateway-rate-limit
@@ -8017,6 +8227,71 @@ menu:
         unstable:
           - v2
         order: 18
+    - name: Set a model pricing override by canonical ID
+      url: /api/latest/ai-gateway/set-a-model-pricing-override-by-canonical-id/
+      identifier: ai-gateway-set-a-model-pricing-override-by-canonical-id
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAIGatewayModelPricingByCanonical
+        unstable:
+          - v2
+        order: 58
+    - name: Get a model pricing override by canonical ID
+      url: /api/latest/ai-gateway/get-a-model-pricing-override-by-canonical-id/
+      identifier: ai-gateway-get-a-model-pricing-override-by-canonical-id
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAIGatewayModelPricingByCanonical
+        unstable:
+          - v2
+        order: 57
+    - name: Delete a model pricing override by canonical ID
+      url: /api/latest/ai-gateway/delete-a-model-pricing-override-by-canonical-id/
+      identifier: ai-gateway-delete-a-model-pricing-override-by-canonical-id
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAIGatewayModelPricingByCanonical
+        unstable:
+          - v2
+        order: 56
+    - name: Update a provider model by canonical ID
+      url: /api/latest/ai-gateway/update-a-provider-model-by-canonical-id/
+      identifier: ai-gateway-update-a-provider-model-by-canonical-id
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAIGatewayModelByCanonical
+        unstable:
+          - v2
+        order: 60
+    - name: Delete a provider model by canonical ID
+      url: /api/latest/ai-gateway/delete-a-provider-model-by-canonical-id/
+      identifier: ai-gateway-delete-a-provider-model-by-canonical-id
+      parent: ai-gateway
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAIGatewayModelByCanonical
+        unstable:
+          - v2
+        order: 59
     - name: Update an AI Gateway provider
       url: /api/latest/ai-gateway/update-an-ai-gateway-provider/
       identifier: ai-gateway-update-an-ai-gateway-provider
@@ -8263,7 +8538,7 @@ menu:
           - UpdateAiGatewayDataCaptureOverride
         unstable:
           - v2
-        order: 52
+        order: 54
     - name: Delete an AI Gateway data capture override
       url: /api/latest/ai-gateway/delete-an-ai-gateway-data-capture-override/
       identifier: ai-gateway-delete-an-ai-gateway-data-capture-override
@@ -8276,7 +8551,7 @@ menu:
           - DeleteAiGatewayDataCaptureOverride
         unstable:
           - v2
-        order: 51
+        order: 53
     - name: Create an AI Gateway data capture override
       url: /api/latest/ai-gateway/create-an-ai-gateway-data-capture-override/
       identifier: ai-gateway-create-an-ai-gateway-data-capture-override
@@ -8289,7 +8564,7 @@ menu:
           - CreateAiGatewayDataCaptureOverride
         unstable:
           - v2
-        order: 50
+        order: 52
     - name: Get the AI Gateway data capture configuration
       url: /api/latest/ai-gateway/get-the-ai-gateway-data-capture-configuration/
       identifier: ai-gateway-get-the-ai-gateway-data-capture-configuration
@@ -8302,7 +8577,7 @@ menu:
           - GetAiGatewayDataCaptureConfiguration
         unstable:
           - v2
-        order: 49
+        order: 51
     - name: Get an AI Gateway budget instance summary
       url: /api/latest/ai-gateway/get-an-ai-gateway-budget-instance-summary/
       identifier: ai-gateway-get-an-ai-gateway-budget-instance-summary
@@ -8328,7 +8603,7 @@ menu:
           - ResetAiGatewayBudgetInstanceSpend
         unstable:
           - v2
-        order: 46
+        order: 48
     - name: List AI Gateway budget instance dimension values
       url: /api/latest/ai-gateway/list-ai-gateway-budget-instance-dimension-values/
       identifier: ai-gateway-list-ai-gateway-budget-instance-dimension-values
@@ -8341,7 +8616,7 @@ menu:
           - ListAiGatewayBudgetInstanceDimensions
         unstable:
           - v2
-        order: 47
+        order: 49
     - name: Override a budget instance's capacity
       url: /api/latest/ai-gateway/override-a-budget-instances-capacity/
       identifier: ai-gateway-override-a-budget-instances-capacity
@@ -8354,7 +8629,7 @@ menu:
           - OverrideAiGatewayBudgetInstanceCapacity
         unstable:
           - v2
-        order: 48
+        order: 50
     - name: List AI Gateway budget instances
       url: /api/latest/ai-gateway/list-ai-gateway-budget-instances/
       identifier: ai-gateway-list-ai-gateway-budget-instances
@@ -8882,6 +9157,30 @@ menu:
       url: /api/latest/agent-health/
       identifier: agent-health
       generated: true
+    - name: Get an Agent Health issue
+      url: /api/latest/agent-health/get-an-agent-health-issue/
+      identifier: agent-health-get-an-agent-health-issue
+      parent: agent-health
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAgentHealthIssue
+        unstable: []
+        order: 3
+    - name: List Agent Health issues
+      url: /api/latest/agent-health/list-agent-health-issues/
+      identifier: agent-health-list-agent-health-issues
+      parent: agent-health
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAgentHealthIssues
+        unstable: []
+        order: 2
     - name: List active Agent Health issues
       url: /api/latest/agent-health/list-active-agent-health-issues/
       identifier: agent-health-list-active-agent-health-issues
@@ -8908,8 +9207,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEvents
-        unstable:
-          - v2
+        unstable: []
         order: 30
     - name: Upload records to an Agent Observability dataset
       url: /api/latest/agent-observability/upload-records-to-an-agent-observability-dataset/
@@ -8921,8 +9219,7 @@ menu:
           - v2
         operationids:
           - UploadLLMObsDatasetRecordsFile
-        unstable:
-          - v2
+        unstable: []
         order: 48
     - name: List Agent Observability offline experiment events (v2)
       url: /api/latest/agent-observability/list-agent-observability-experiment-events-v2/
@@ -8934,8 +9231,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEventsV2
-        unstable:
-          - v2
+        unstable: []
         order: 50
     - name: List Agent Observability dataset versions
       url: /api/latest/agent-observability/list-agent-observability-dataset-versions/
@@ -8947,8 +9243,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasetVersions
-        unstable:
-          - v2
+        unstable: []
         order: 43
     - name: Restore an Agent Observability dataset version
       url: /api/latest/agent-observability/restore-an-agent-observability-dataset-version/
@@ -8960,8 +9255,7 @@ menu:
           - v2
         operationids:
           - RestoreLLMObsDatasetVersion
-        unstable:
-          - v2
+        unstable: []
         order: 47
     - name: Delete Agent Observability dataset records
       url: /api/latest/agent-observability/delete-agent-observability-dataset-records/
@@ -8973,8 +9267,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Append records to an Agent Observability dataset
       url: /api/latest/agent-observability/append-records-to-an-agent-observability-dataset/
@@ -8986,8 +9279,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 8
     - name: Update Agent Observability dataset records
       url: /api/latest/agent-observability/update-agent-observability-dataset-records/
@@ -8999,8 +9291,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List Agent Observability dataset records
       url: /api/latest/agent-observability/list-agent-observability-dataset-records/
@@ -9012,8 +9303,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 7
     - name: Export an Agent Observability dataset
       url: /api/latest/agent-observability/export-an-agent-observability-dataset/
@@ -9025,8 +9315,7 @@ menu:
           - v2
         operationids:
           - ExportLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 44
     - name: Unlock Agent Observability dataset draft state
       url: /api/latest/agent-observability/unlock-agent-observability-dataset-draft-state/
@@ -9038,8 +9327,7 @@ menu:
           - v2
         operationids:
           - UnlockLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 42
     - name: Lock Agent Observability dataset draft state
       url: /api/latest/agent-observability/lock-agent-observability-dataset-draft-state/
@@ -9051,8 +9339,7 @@ menu:
           - v2
         operationids:
           - LockLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 41
     - name: Get Agent Observability dataset draft state
       url: /api/latest/agent-observability/get-agent-observability-dataset-draft-state/
@@ -9064,8 +9351,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 40
     - name: Clone an Agent Observability dataset
       url: /api/latest/agent-observability/clone-an-agent-observability-dataset/
@@ -9077,8 +9363,7 @@ menu:
           - v2
         operationids:
           - CloneLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 46
     - name: Batch update Agent Observability dataset records
       url: /api/latest/agent-observability/batch-update-agent-observability-dataset-records/
@@ -9090,8 +9375,7 @@ menu:
           - v2
         operationids:
           - BatchUpdateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 45
     - name: Update an Agent Observability dataset
       url: /api/latest/agent-observability/update-an-agent-observability-dataset/
@@ -9103,8 +9387,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Delete Agent Observability datasets
       url: /api/latest/agent-observability/delete-agent-observability-datasets/
@@ -9116,8 +9399,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsDatasets
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Create an Agent Observability dataset
       url: /api/latest/agent-observability/create-an-agent-observability-dataset/
@@ -9129,8 +9411,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 6
     - name: List Agent Observability datasets
       url: /api/latest/agent-observability/list-agent-observability-datasets/
@@ -9142,8 +9423,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasets
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: List patterns topics with clustered points
       url: /api/latest/agent-observability/list-patterns-topics-with-clustered-points/
@@ -9155,8 +9435,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTopicsWithClusteredPoints
-        unstable:
-          - v2
+        unstable: []
         order: 60
     - name: List patterns topics
       url: /api/latest/agent-observability/list-patterns-topics/
@@ -9168,8 +9447,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTopics
-        unstable:
-          - v2
+        unstable: []
         order: 58
     - name: List patterns templates
       url: /api/latest/agent-observability/list-patterns-templates/
@@ -9181,8 +9459,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTemplates
-        unstable:
-          - v2
+        unstable: []
         order: 74
     - name: Get patterns run status
       url: /api/latest/agent-observability/get-patterns-run-status/
@@ -9194,8 +9471,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPatternsRunStatus
-        unstable:
-          - v2
+        unstable: []
         order: 56
     - name: Trigger a patterns run
       url: /api/latest/agent-observability/trigger-a-patterns-run/
@@ -9207,8 +9483,7 @@ menu:
           - v2
         operationids:
           - TriggerLLMObsPatterns
-        unstable:
-          - v2
+        unstable: []
         order: 55
     - name: List patterns runs
       url: /api/latest/agent-observability/list-patterns-runs/
@@ -9220,8 +9495,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsRuns
-        unstable:
-          - v2
+        unstable: []
         order: 57
     - name: Delete a patterns configuration
       url: /api/latest/agent-observability/delete-a-patterns-configuration/
@@ -9233,8 +9507,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 54
     - name: Get a patterns configuration
       url: /api/latest/agent-observability/get-a-patterns-configuration/
@@ -9246,8 +9519,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 61
     - name: Create or update a patterns configuration
       url: /api/latest/agent-observability/create-or-update-a-patterns-configuration/
@@ -9259,8 +9531,7 @@ menu:
           - v2
         operationids:
           - UpsertLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 53
     - name: List patterns configurations
       url: /api/latest/agent-observability/list-patterns-configurations/
@@ -9272,8 +9543,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsConfigs
-        unstable:
-          - v2
+        unstable: []
         order: 62
     - name: List patterns clustered points
       url: /api/latest/agent-observability/list-patterns-clustered-points/
@@ -9285,8 +9555,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsClusteredPoints
-        unstable:
-          - v2
+        unstable: []
         order: 59
     - name: Search Agent Observability spans
       url: /api/latest/agent-observability/search-agent-observability-spans/
@@ -9298,8 +9567,7 @@ menu:
           - v2
         operationids:
           - SearchLLMObsSpans
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: List Agent Observability spans
       url: /api/latest/agent-observability/list-agent-observability-spans/
@@ -9311,8 +9579,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsSpans
-        unstable:
-          - v2
+        unstable: []
         order: 34
     - name: Update an Agent Observability prompt version
       url: /api/latest/agent-observability/update-an-agent-observability-prompt-version/
@@ -9324,8 +9591,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 71
     - name: Get a specific Agent Observability prompt version
       url: /api/latest/agent-observability/get-a-specific-agent-observability-prompt-version/
@@ -9337,8 +9603,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 70
     - name: Create a new Agent Observability prompt version
       url: /api/latest/agent-observability/create-a-new-agent-observability-prompt-version/
@@ -9350,8 +9615,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 69
     - name: List versions of an Agent Observability prompt
       url: /api/latest/agent-observability/list-versions-of-an-agent-observability-prompt/
@@ -9363,8 +9627,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPromptVersions
-        unstable:
-          - v2
+        unstable: []
         order: 68
     - name: Update an Agent Observability prompt
       url: /api/latest/agent-observability/update-an-agent-observability-prompt/
@@ -9376,8 +9639,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 66
     - name: Get an Agent Observability prompt
       url: /api/latest/agent-observability/get-an-agent-observability-prompt/
@@ -9389,8 +9651,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 65
     - name: Delete an Agent Observability prompt
       url: /api/latest/agent-observability/delete-an-agent-observability-prompt/
@@ -9402,8 +9663,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 67
     - name: Create an Agent Observability prompt
       url: /api/latest/agent-observability/create-an-agent-observability-prompt/
@@ -9415,8 +9675,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 64
     - name: List Agent Observability prompts
       url: /api/latest/agent-observability/list-agent-observability-prompts/
@@ -9428,8 +9687,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPrompts
-        unstable:
-          - v2
+        unstable: []
         order: 63
     - name: Update an Agent Observability project
       url: /api/latest/agent-observability/update-an-agent-observability-project/
@@ -9441,8 +9699,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsProject
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Delete Agent Observability projects
       url: /api/latest/agent-observability/delete-agent-observability-projects/
@@ -9454,8 +9711,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsProjects
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Create an Agent Observability project
       url: /api/latest/agent-observability/create-an-agent-observability-project/
@@ -9467,8 +9723,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsProject
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: List Agent Observability projects
       url: /api/latest/agent-observability/list-agent-observability-projects/
@@ -9480,8 +9735,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsProjects
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: List LLM integration models
       url: /api/latest/agent-observability/list-llm-integration-models/
@@ -9493,8 +9747,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsIntegrationModels
-        unstable:
-          - v2
+        unstable: []
         order: 37
     - name: Run an LLM inference
       url: /api/latest/agent-observability/run-an-llm-inference/
@@ -9506,8 +9759,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsIntegrationInference
-        unstable:
-          - v2
+        unstable: []
         order: 38
     - name: List LLM integration accounts
       url: /api/latest/agent-observability/list-llm-integration-accounts/
@@ -9519,8 +9771,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsIntegrationAccounts
-        unstable:
-          - v2
+        unstable: []
         order: 36
     - name: Push events for an Agent Observability offline experiment
       url: /api/latest/agent-observability/push-events-for-an-agent-observability-experiment/
@@ -9532,8 +9783,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsExperimentEvents
-        unstable:
-          - v2
+        unstable: []
         order: 17
     - name: List Agent Observability offline experiment spans (v1)
       url: /api/latest/agent-observability/list-agent-observability-experiment-spans-v1/
@@ -9545,8 +9795,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEventsV1
-        unstable:
-          - v2
+        unstable: []
         order: 49
     - name: Update an Agent Observability offline experiment
       url: /api/latest/agent-observability/update-an-agent-observability-experiment/
@@ -9558,8 +9807,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsExperiment
-        unstable:
-          - v2
+        unstable: []
         order: 15
     - name: Delete Agent Observability offline experiments
       url: /api/latest/agent-observability/delete-agent-observability-experiments/
@@ -9571,8 +9819,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsExperiments
-        unstable:
-          - v2
+        unstable: []
         order: 16
     - name: Create an Agent Observability offline experiment
       url: /api/latest/agent-observability/create-an-agent-observability-experiment/
@@ -9584,8 +9831,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsExperiment
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: List Agent Observability offline experiments
       url: /api/latest/agent-observability/list-agent-observability-experiments/
@@ -9597,8 +9843,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperiments
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Simple search offline experiment entities
       url: /api/latest/agent-observability/simple-search-experimentation-entities/
@@ -9610,8 +9855,7 @@ menu:
           - v2
         operationids:
           - SimpleSearchLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 32
     - name: Search Agent Observability offline experiments
       url: /api/latest/agent-observability/search-agent-observability-experimentation/
@@ -9623,8 +9867,7 @@ menu:
           - v2
         operationids:
           - SearchLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 31
     - name: Aggregate Agent Observability offline experiments
       url: /api/latest/agent-observability/aggregate-agent-observability-experimentation/
@@ -9636,8 +9879,7 @@ menu:
           - v2
         operationids:
           - AggregateLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 33
     - name: Update annotation queue label schema
       url: /api/latest/agent-observability/update-annotation-queue-label-schema/
@@ -9649,8 +9891,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsAnnotationQueueLabelSchema
-        unstable:
-          - v2
+        unstable: []
         order: 52
     - name: Get annotation queue label schema
       url: /api/latest/agent-observability/get-annotation-queue-label-schema/
@@ -9662,8 +9903,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotationQueueLabelSchema
-        unstable:
-          - v2
+        unstable: []
         order: 51
     - name: Delete annotation queue interactions
       url: /api/latest/agent-observability/delete-annotation-queue-interactions/
@@ -9675,8 +9915,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotationQueueInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 24
     - name: Add annotation queue interactions
       url: /api/latest/agent-observability/add-annotation-queue-interactions/
@@ -9688,8 +9927,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsAnnotationQueueInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 22
     - name: Delete annotations
       url: /api/latest/agent-observability/delete-annotations/
@@ -9701,8 +9939,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotations
-        unstable:
-          - v2
+        unstable: []
         order: 29
     - name: Create or update annotations
       url: /api/latest/agent-observability/create-or-update-annotations/
@@ -9714,8 +9951,7 @@ menu:
           - v2
         operationids:
           - UpsertLLMObsAnnotations
-        unstable:
-          - v2
+        unstable: []
         order: 28
     - name: Get an annotated queue interaction
       url: /api/latest/agent-observability/get-an-annotated-queue-interaction/
@@ -9727,8 +9963,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteraction
-        unstable:
-          - v2
+        unstable: []
         order: 73
     - name: Get annotated queue interactions
       url: /api/latest/agent-observability/get-annotated-queue-interactions/
@@ -9740,8 +9975,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 23
     - name: Update an Agent Observability annotation queue
       url: /api/latest/agent-observability/update-an-agent-observability-annotation-queue/
@@ -9753,8 +9987,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 20
     - name: Delete an Agent Observability annotation queue
       url: /api/latest/agent-observability/delete-an-agent-observability-annotation-queue/
@@ -9766,8 +9999,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 21
     - name: Create an Agent Observability annotation queue
       url: /api/latest/agent-observability/create-an-agent-observability-annotation-queue/
@@ -9779,8 +10011,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 19
     - name: List Agent Observability annotation queues
       url: /api/latest/agent-observability/list-agent-observability-annotation-queues/
@@ -9792,8 +10023,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsAnnotationQueues
-        unstable:
-          - v2
+        unstable: []
         order: 18
     - name: Get annotated interactions by content IDs
       url: /api/latest/agent-observability/get-annotated-interactions-by-content-ids/
@@ -9805,8 +10035,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteractionsByTraceIDs
-        unstable:
-          - v2
+        unstable: []
         order: 39
     - name: Create or update a custom evaluator configuration
       url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
@@ -10146,6 +10375,75 @@ menu:
           - v2
         operationids:
           - ListAnnotations
+        unstable:
+          - v2
+        order: 1
+    - name: Anthropic Usage And Costs Integration
+      url: /api/latest/anthropic-usage-and-costs-integration/
+      identifier: anthropic-usage-and-costs-integration
+      generated: true
+    - name: Update an Anthropic Usage and Costs account
+      url: /api/latest/anthropic-usage-and-costs-integration/update-an-anthropic-usage-and-costs-account/
+      identifier: anthropic-usage-and-costs-integration-update-an-anthropic-usage-and-costs-account
+      parent: anthropic-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAnthropicUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an Anthropic Usage and Costs account
+      url: /api/latest/anthropic-usage-and-costs-integration/get-an-anthropic-usage-and-costs-account/
+      identifier: anthropic-usage-and-costs-integration-get-an-anthropic-usage-and-costs-account
+      parent: anthropic-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetAnthropicUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an Anthropic Usage and Costs account
+      url: /api/latest/anthropic-usage-and-costs-integration/delete-an-anthropic-usage-and-costs-account/
+      identifier: anthropic-usage-and-costs-integration-delete-an-anthropic-usage-and-costs-account
+      parent: anthropic-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteAnthropicUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an Anthropic Usage and Costs account
+      url: /api/latest/anthropic-usage-and-costs-integration/create-an-anthropic-usage-and-costs-account/
+      identifier: anthropic-usage-and-costs-integration-create-an-anthropic-usage-and-costs-account
+      parent: anthropic-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateAnthropicUsageAndCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Anthropic Usage and Costs accounts
+      url: /api/latest/anthropic-usage-and-costs-integration/list-anthropic-usage-and-costs-accounts/
+      identifier: anthropic-usage-and-costs-integration-list-anthropic-usage-and-costs-accounts
+      parent: anthropic-usage-and-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListAnthropicUsageAndCostsIntegrationAccounts
         unstable:
           - v2
         order: 1
@@ -10738,6 +11036,71 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update outreach policy rules
+      url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
+      identifier: bits-security-analyst-update-outreach-policy-rules
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentOutreachPolicyRules
+        unstable:
+          - v2
+        order: 6
+    - name: Remove an allowed outreach domain
+      url: /api/latest/bits-security-analyst/remove-an-allowed-outreach-domain/
+      identifier: bits-security-analyst-remove-an-allowed-outreach-domain
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveSecurityAgentOutreachPolicyDomain
+        unstable:
+          - v2
+        order: 8
+    - name: Add an allowed outreach domain
+      url: /api/latest/bits-security-analyst/add-an-allowed-outreach-domain/
+      identifier: bits-security-analyst-add-an-allowed-outreach-domain
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddSecurityAgentOutreachPolicyDomain
+        unstable:
+          - v2
+        order: 7
+    - name: Update the outreach mode
+      url: /api/latest/bits-security-analyst/update-the-outreach-mode/
+      identifier: bits-security-analyst-update-the-outreach-mode
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentOutreachMode
+        unstable:
+          - v2
+        order: 5
+    - name: Get the user outreach policy
+      url: /api/latest/bits-security-analyst/get-the-user-outreach-policy/
+      identifier: bits-security-analyst-get-the-user-outreach-policy
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentOutreachPolicy
+        unstable:
+          - v2
+        order: 4
     - name: Get a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/get-a-bits-security-analyst-investigation/
       identifier: bits-security-analyst-get-a-bits-security-analyst-investigation
@@ -11188,18 +11551,6 @@ menu:
       url: /api/latest/csm-threats/
       identifier: csm-threats
       generated: true
-    - name: Update a Workload Protection agent rule (US1-FED)
-      url: /api/latest/csm-threats/update-a-workload-protection-agent-rule-us1-fed/
-      identifier: csm-threats-update-a-workload-protection-agent-rule-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateCloudWorkloadSecurityAgentRule
-        unstable: []
-        order: 15
     - name: Get a Workload Protection agent rule (US1-FED)
       url: /api/latest/csm-threats/get-a-workload-protection-agent-rule-us1-fed/
       identifier: csm-threats-get-a-workload-protection-agent-rule-us1-fed
@@ -11212,30 +11563,6 @@ menu:
           - GetCloudWorkloadSecurityAgentRule
         unstable: []
         order: 13
-    - name: Delete a Workload Protection agent rule (US1-FED)
-      url: /api/latest/csm-threats/delete-a-workload-protection-agent-rule-us1-fed/
-      identifier: csm-threats-delete-a-workload-protection-agent-rule-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteCloudWorkloadSecurityAgentRule
-        unstable: []
-        order: 16
-    - name: Create a Workload Protection agent rule (US1-FED)
-      url: /api/latest/csm-threats/create-a-workload-protection-agent-rule-us1-fed/
-      identifier: csm-threats-create-a-workload-protection-agent-rule-us1-fed
-      parent: csm-threats
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateCloudWorkloadSecurityAgentRule
-        unstable: []
-        order: 14
     - name: Get all Workload Protection agent rules (US1-FED)
       url: /api/latest/csm-threats/get-all-workload-protection-agent-rules-us1-fed/
       identifier: csm-threats-get-all-workload-protection-agent-rules-us1-fed
@@ -12423,10 +12750,200 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: ChatGPT Enterprise Integration
+      url: /api/latest/chatgpt-enterprise-integration/
+      identifier: chatgpt-enterprise-integration
+      generated: true
+    - name: Update a ChatGPT Enterprise integration account
+      url: /api/latest/chatgpt-enterprise-integration/update-a-chatgpt-enterprise-integration-account/
+      identifier: chatgpt-enterprise-integration-update-a-chatgpt-enterprise-integration-account
+      parent: chatgpt-enterprise-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateChatGPTEnterpriseIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a ChatGPT Enterprise integration account
+      url: /api/latest/chatgpt-enterprise-integration/get-a-chatgpt-enterprise-integration-account/
+      identifier: chatgpt-enterprise-integration-get-a-chatgpt-enterprise-integration-account
+      parent: chatgpt-enterprise-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetChatGPTEnterpriseIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a ChatGPT Enterprise integration account
+      url: /api/latest/chatgpt-enterprise-integration/delete-a-chatgpt-enterprise-integration-account/
+      identifier: chatgpt-enterprise-integration-delete-a-chatgpt-enterprise-integration-account
+      parent: chatgpt-enterprise-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteChatGPTEnterpriseIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a ChatGPT Enterprise integration account
+      url: /api/latest/chatgpt-enterprise-integration/create-a-chatgpt-enterprise-integration-account/
+      identifier: chatgpt-enterprise-integration-create-a-chatgpt-enterprise-integration-account
+      parent: chatgpt-enterprise-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateChatGPTEnterpriseIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List ChatGPT Enterprise integration accounts
+      url: /api/latest/chatgpt-enterprise-integration/list-chatgpt-enterprise-integration-accounts/
+      identifier: chatgpt-enterprise-integration-list-chatgpt-enterprise-integration-accounts
+      parent: chatgpt-enterprise-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListChatGPTEnterpriseIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
+    - name: Claude Compliance Integration
+      url: /api/latest/claude-compliance-integration/
+      identifier: claude-compliance-integration
+      generated: true
+    - name: Update a Claude Compliance integration account
+      url: /api/latest/claude-compliance-integration/update-a-claude-compliance-integration-account/
+      identifier: claude-compliance-integration-update-a-claude-compliance-integration-account
+      parent: claude-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateClaudeComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a Claude Compliance integration account
+      url: /api/latest/claude-compliance-integration/get-a-claude-compliance-integration-account/
+      identifier: claude-compliance-integration-get-a-claude-compliance-integration-account
+      parent: claude-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetClaudeComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a Claude Compliance integration account
+      url: /api/latest/claude-compliance-integration/delete-a-claude-compliance-integration-account/
+      identifier: claude-compliance-integration-delete-a-claude-compliance-integration-account
+      parent: claude-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteClaudeComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a Claude Compliance integration account
+      url: /api/latest/claude-compliance-integration/create-a-claude-compliance-integration-account/
+      identifier: claude-compliance-integration-create-a-claude-compliance-integration-account
+      parent: claude-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateClaudeComplianceIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Claude Compliance integration accounts
+      url: /api/latest/claude-compliance-integration/list-claude-compliance-integration-accounts/
+      identifier: claude-compliance-integration-list-claude-compliance-integration-accounts
+      parent: claude-compliance-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListClaudeComplianceIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Cloud Authentication
       url: /api/latest/cloud-authentication/
       identifier: cloud-authentication
       generated: true
+    - name: Get an HCP Terraform persona mapping
+      url: /api/latest/cloud-authentication/get-an-hcp-terraform-persona-mapping/
+      identifier: cloud-authentication-get-an-hcp-terraform-persona-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetTerraformCloudAuthPersonaMapping
+        unstable:
+          - v2
+        order: 26
+    - name: Delete an HCP Terraform persona mapping
+      url: /api/latest/cloud-authentication/delete-an-hcp-terraform-persona-mapping/
+      identifier: cloud-authentication-delete-an-hcp-terraform-persona-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteTerraformCloudAuthPersonaMapping
+        unstable:
+          - v2
+        order: 28
+    - name: Create an HCP Terraform persona mapping
+      url: /api/latest/cloud-authentication/create-an-hcp-terraform-persona-mapping/
+      identifier: cloud-authentication-create-an-hcp-terraform-persona-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateTerraformCloudAuthPersonaMapping
+        unstable:
+          - v2
+        order: 27
+    - name: List HCP Terraform persona mappings
+      url: /api/latest/cloud-authentication/list-hcp-terraform-persona-mappings/
+      identifier: cloud-authentication-list-hcp-terraform-persona-mappings
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTerraformCloudAuthPersonaMappings
+        unstable:
+          - v2
+        order: 25
     - name: Get a Custom OIDC provider
       url: /api/latest/cloud-authentication/get-a-custom-oidc-provider/
       identifier: cloud-authentication-get-a-custom-oidc-provider
@@ -12531,6 +13048,58 @@ menu:
         unstable:
           - v2
         order: 21
+    - name: Get a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/get-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-get-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 30
+    - name: Delete a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/delete-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-delete-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 32
+    - name: Create a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/create-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-create-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 31
+    - name: List all Custom OIDC intake mappings
+      url: /api/latest/cloud-authentication/list-all-custom-oidc-intake-mappings/
+      identifier: cloud-authentication-list-all-custom-oidc-intake-mappings
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOIDCCloudAuthIntakeMappings
+        unstable:
+          - v2
+        order: 29
     - name: Get a GitHub cloud authentication persona mapping
       url: /api/latest/cloud-authentication/get-a-github-cloud-authentication-persona-mapping/
       identifier: cloud-authentication-get-a-github-cloud-authentication-persona-mapping
@@ -13163,6 +13732,18 @@ menu:
           - ListCostGCPUsageCostConfigs
         unstable: []
         order: 11
+    - name: Update Custom Costs file
+      url: /api/latest/cloud-cost-management/update-custom-costs-file/
+      identifier: cloud-cost-management-update-custom-costs-file
+      parent: cloud-cost-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateCustomCostsFile
+        unstable: []
+        order: 78
     - name: Get Custom Costs file
       url: /api/latest/cloud-cost-management/get-custom-costs-file/
       identifier: cloud-cost-management-get-custom-costs-file
@@ -13833,6 +14414,114 @@ menu:
           - GetCodeCoverageBranchSummary
         unstable: []
         order: 1
+    - name: Code Security
+      url: /api/latest/code-security/
+      identifier: code-security
+      generated: true
+    - name: List the revisions of an IaC custom rule
+      url: /api/latest/code-security/list-the-revisions-of-an-iac-custom-rule/
+      identifier: code-security-list-the-revisions-of-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRuleRevisions
+        unstable:
+          - v2
+        order: 7
+    - name: Publish or unpublish an IaC custom rule
+      url: /api/latest/code-security/publish-or-unpublish-an-iac-custom-rule/
+      identifier: code-security-publish-or-unpublish-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PublishSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 6
+    - name: Update an IaC custom rule
+      url: /api/latest/code-security/update-an-iac-custom-rule/
+      identifier: code-security-update-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 4
+    - name: Get an IaC custom rule
+      url: /api/latest/code-security/get-an-iac-custom-rule/
+      identifier: code-security-get-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an IaC custom rule
+      url: /api/latest/code-security/delete-an-iac-custom-rule/
+      identifier: code-security-delete-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 5
+    - name: Validate an IaC custom rule
+      url: /api/latest/code-security/validate-an-iac-custom-rule/
+      identifier: code-security-validate-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 8
+    - name: Create an IaC custom rule
+      url: /api/latest/code-security/create-an-iac-custom-rule/
+      identifier: code-security-create-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 2
+    - name: List IaC custom rules
+      url: /api/latest/code-security/list-iac-custom-rules/
+      identifier: code-security-list-iac-custom-rules
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRules
+        unstable:
+          - v2
+        order: 1
     - name: Compliance
       url: /api/latest/compliance/
       identifier: compliance
@@ -14005,6 +14694,75 @@ menu:
         operationids:
           - ListContainers
         unstable: []
+        order: 1
+    - name: CoreWeave Integration
+      url: /api/latest/coreweave-integration/
+      identifier: coreweave-integration
+      generated: true
+    - name: Update a CoreWeave integration account
+      url: /api/latest/coreweave-integration/update-a-coreweave-integration-account/
+      identifier: coreweave-integration-update-a-coreweave-integration-account
+      parent: coreweave-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateCoreWeaveCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a CoreWeave integration account
+      url: /api/latest/coreweave-integration/get-a-coreweave-integration-account/
+      identifier: coreweave-integration-get-a-coreweave-integration-account
+      parent: coreweave-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetCoreWeaveCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a CoreWeave integration account
+      url: /api/latest/coreweave-integration/delete-a-coreweave-integration-account/
+      identifier: coreweave-integration-delete-a-coreweave-integration-account
+      parent: coreweave-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteCoreWeaveCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a CoreWeave integration account
+      url: /api/latest/coreweave-integration/create-a-coreweave-integration-account/
+      identifier: coreweave-integration-create-a-coreweave-integration-account
+      parent: coreweave-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateCoreWeaveCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List CoreWeave integration accounts
+      url: /api/latest/coreweave-integration/list-coreweave-integration-accounts/
+      identifier: coreweave-integration-list-coreweave-integration-accounts
+      parent: coreweave-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListCoreWeaveCloudIntegrationAccounts
+        unstable:
+          - v2
         order: 1
     - name: Customer Org
       url: /api/latest/customer-org/
@@ -14666,8 +15424,7 @@ menu:
           - v2
         operationids:
           - GetDeploymentGatesEvaluationResult
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Trigger a deployment gate evaluation
       url: /api/latest/deployment-gates/trigger-a-deployment-gate-evaluation/
@@ -14679,8 +15436,7 @@ menu:
           - v2
         operationids:
           - TriggerDeploymentGatesEvaluation
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Update deployment gate
       url: /api/latest/deployment-gates/update-deployment-gate/
@@ -14692,8 +15448,7 @@ menu:
           - v2
         operationids:
           - UpdateDeploymentGate
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Get deployment gate
       url: /api/latest/deployment-gates/get-deployment-gate/
@@ -14705,8 +15460,7 @@ menu:
           - v2
         operationids:
           - GetDeploymentGate
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: Delete deployment gate
       url: /api/latest/deployment-gates/delete-deployment-gate/
@@ -14718,8 +15472,7 @@ menu:
           - v2
         operationids:
           - DeleteDeploymentGate
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Update deployment rule
       url: /api/latest/deployment-gates/update-deployment-rule/
@@ -14731,8 +15484,7 @@ menu:
           - v2
         operationids:
           - UpdateDeploymentRule
-        unstable:
-          - v2
+        unstable: []
         order: 7
     - name: Get deployment rule
       url: /api/latest/deployment-gates/get-deployment-rule/
@@ -14744,8 +15496,7 @@ menu:
           - v2
         operationids:
           - GetDeploymentRule
-        unstable:
-          - v2
+        unstable: []
         order: 6
     - name: Delete deployment rule
       url: /api/latest/deployment-gates/delete-deployment-rule/
@@ -14757,8 +15508,7 @@ menu:
           - v2
         operationids:
           - DeleteDeploymentRule
-        unstable:
-          - v2
+        unstable: []
         order: 8
     - name: Create deployment rule
       url: /api/latest/deployment-gates/create-deployment-rule/
@@ -14770,8 +15520,7 @@ menu:
           - v2
         operationids:
           - CreateDeploymentRule
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: Get rules for a deployment gate
       url: /api/latest/deployment-gates/get-rules-for-a-deployment-gate/
@@ -14783,8 +15532,7 @@ menu:
           - v2
         operationids:
           - GetDeploymentGateRules
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: List deployment gate rule evaluations
       url: /api/latest/deployment-gates/list-deployment-gate-rule-evaluations/
@@ -14796,8 +15544,7 @@ menu:
           - v2
         operationids:
           - ListDeploymentRuleEvaluations
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: List deployment gate evaluations
       url: /api/latest/deployment-gates/list-deployment-gate-evaluations/
@@ -14809,8 +15556,7 @@ menu:
           - v2
         operationids:
           - ListDeploymentGateEvaluations
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create deployment gate
       url: /api/latest/deployment-gates/create-deployment-gate/
@@ -14822,8 +15568,7 @@ menu:
           - v2
         operationids:
           - CreateDeploymentGate
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: Get all deployment gates
       url: /api/latest/deployment-gates/get-all-deployment-gates/
@@ -14835,8 +15580,7 @@ menu:
           - v2
         operationids:
           - ListDeploymentGates
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: Domain Allowlist
       url: /api/latest/domain-allowlist/
@@ -15054,6 +15798,32 @@ menu:
           - UpdateIssueState
         unstable: []
         order: 3
+    - name: Snooze an issue
+      url: /api/latest/error-tracking/snooze-an-issue/
+      identifier: error-tracking-snooze-an-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - SnoozeIssue
+        unstable:
+          - v2
+        order: 7
+    - name: Get the impact of an error tracking issue
+      url: /api/latest/error-tracking/get-the-impact-of-an-error-tracking-issue/
+      identifier: error-tracking-get-the-impact-of-an-error-tracking-issue
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetIssueImpact
+        unstable:
+          - v2
+        order: 6
     - name: Update the assignee of an issue
       url: /api/latest/error-tracking/update-the-assignee-of-an-issue/
       identifier: error-tracking-update-the-assignee-of-an-issue
@@ -15116,8 +15886,7 @@ menu:
           - v2
         operationids:
           - UpdateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get an execution policy
       url: /api/latest/execution-policy/get-an-execution-policy/
@@ -15129,8 +15898,7 @@ menu:
           - v2
         operationids:
           - GetExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Delete an execution policy
       url: /api/latest/execution-policy/delete-an-execution-policy/
@@ -15142,8 +15910,7 @@ menu:
           - v2
         operationids:
           - DeleteExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create an execution policy
       url: /api/latest/execution-policy/create-an-execution-policy/
@@ -15155,8 +15922,7 @@ menu:
           - v2
         operationids:
           - CreateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List execution policies
       url: /api/latest/execution-policy/list-execution-policies/
@@ -15168,8 +15934,7 @@ menu:
           - v2
         operationids:
           - ListExecutionPolicies
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Experiments
       url: /api/latest/experiments/
@@ -15811,6 +16576,175 @@ menu:
           - ListExposureSQLModels
         unstable: []
         order: 20
+    - name: Get bandit traffic summary
+      url: /api/latest/experiments/get-bandit-traffic-summary/
+      identifier: experiments-get-bandit-traffic-summary
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetBanditTrafficSummary
+        unstable:
+          - v2
+        order: 59
+    - name: Stop bandit
+      url: /api/latest/experiments/stop-bandit/
+      identifier: experiments-stop-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - StopBandit
+        unstable:
+          - v2
+        order: 66
+    - name: Start bandit
+      url: /api/latest/experiments/start-bandit/
+      identifier: experiments-start-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - StartBandit
+        unstable:
+          - v2
+        order: 63
+    - name: Resume bandit
+      url: /api/latest/experiments/resume-bandit/
+      identifier: experiments-resume-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ResumeBandit
+        unstable:
+          - v2
+        order: 65
+    - name: Get bandit results
+      url: /api/latest/experiments/get-bandit-results/
+      identifier: experiments-get-bandit-results
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetBanditResults
+        unstable:
+          - v2
+        order: 58
+    - name: Refresh bandit
+      url: /api/latest/experiments/refresh-bandit/
+      identifier: experiments-refresh-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RefreshBandit
+        unstable:
+          - v2
+        order: 67
+    - name: List bandit policies
+      url: /api/latest/experiments/list-bandit-policies/
+      identifier: experiments-list-bandit-policies
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListBanditPolicies
+        unstable:
+          - v2
+        order: 68
+    - name: Pause bandit
+      url: /api/latest/experiments/pause-bandit/
+      identifier: experiments-pause-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PauseBandit
+        unstable:
+          - v2
+        order: 64
+    - name: Update bandit
+      url: /api/latest/experiments/update-bandit/
+      identifier: experiments-update-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PatchBandit
+        unstable:
+          - v2
+        order: 61
+    - name: Get bandit
+      url: /api/latest/experiments/get-bandit/
+      identifier: experiments-get-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetBandit
+        unstable:
+          - v2
+        order: 57
+    - name: Delete bandit
+      url: /api/latest/experiments/delete-bandit/
+      identifier: experiments-delete-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteBandit
+        unstable:
+          - v2
+        order: 62
+    - name: Create bandit
+      url: /api/latest/experiments/create-bandit/
+      identifier: experiments-create-bandit
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateBandit
+        unstable:
+          - v2
+        order: 60
+    - name: List bandits
+      url: /api/latest/experiments/list-bandits/
+      identifier: experiments-list-bandits
+      parent: experiments
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListBandits
+        unstable:
+          - v2
+        order: 56
     - name: Create experiment
       url: /api/latest/experiments/create-experiment/
       identifier: experiments-create-experiment
@@ -16608,6 +17542,75 @@ menu:
           - v2
         operationids:
           - ListForms
+        unstable:
+          - v2
+        order: 1
+    - name: GitHub Costs Integration
+      url: /api/latest/github-costs-integration/
+      identifier: github-costs-integration
+      generated: true
+    - name: Update a GitHub Costs integration account
+      url: /api/latest/github-costs-integration/update-a-github-costs-integration-account/
+      identifier: github-costs-integration-update-a-github-costs-integration-account
+      parent: github-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateGitHubCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a GitHub Costs integration account
+      url: /api/latest/github-costs-integration/get-a-github-costs-integration-account/
+      identifier: github-costs-integration-get-a-github-costs-integration-account
+      parent: github-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGitHubCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a GitHub Costs integration account
+      url: /api/latest/github-costs-integration/delete-a-github-costs-integration-account/
+      identifier: github-costs-integration-delete-a-github-costs-integration-account
+      parent: github-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGitHubCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a GitHub Costs integration account
+      url: /api/latest/github-costs-integration/create-a-github-costs-integration-account/
+      identifier: github-costs-integration-create-a-github-costs-integration-account
+      parent: github-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGitHubCostsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List GitHub Costs integration accounts
+      url: /api/latest/github-costs-integration/list-github-costs-integration-accounts/
+      identifier: github-costs-integration-list-github-costs-integration-accounts
+      parent: github-costs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGitHubCostsIntegrationAccounts
         unstable:
           - v2
         order: 1
@@ -19018,7 +20021,7 @@ menu:
           - PinModelLabRun
         unstable:
           - v2
-        order: 10
+        order: 12
     - name: Unpin a Model Lab run
       url: /api/latest/model-lab-api/unpin-a-model-lab-run/
       identifier: model-lab-api-unpin-a-model-lab-run
@@ -19031,7 +20034,7 @@ menu:
           - UnpinModelLabRun
         unstable:
           - v2
-        order: 11
+        order: 13
     - name: List Model Lab run artifacts
       url: /api/latest/model-lab-api/list-model-lab-run-artifacts/
       identifier: model-lab-api-list-model-lab-run-artifacts
@@ -19044,7 +20047,7 @@ menu:
           - ListModelLabRunArtifacts
         unstable:
           - v2
-        order: 14
+        order: 16
     - name: Get a Model Lab run
       url: /api/latest/model-lab-api/get-a-model-lab-run/
       identifier: model-lab-api-get-a-model-lab-run
@@ -19057,7 +20060,7 @@ menu:
           - GetModelLabRun
         unstable:
           - v2
-        order: 8
+        order: 10
     - name: Delete a Model Lab run
       url: /api/latest/model-lab-api/delete-a-model-lab-run/
       identifier: model-lab-api-delete-a-model-lab-run
@@ -19070,7 +20073,7 @@ menu:
           - DeleteModelLabRun
         unstable:
           - v2
-        order: 9
+        order: 11
     - name: List Model Lab runs
       url: /api/latest/model-lab-api/list-model-lab-runs/
       identifier: model-lab-api-list-model-lab-runs
@@ -19083,7 +20086,7 @@ menu:
           - ListModelLabRuns
         unstable:
           - v2
-        order: 7
+        order: 9
     - name: Star a Model Lab project
       url: /api/latest/model-lab-api/star-a-model-lab-project/
       identifier: model-lab-api-star-a-model-lab-project
@@ -19110,6 +20113,32 @@ menu:
         unstable:
           - v2
         order: 6
+    - name: Add an owner to a Model Lab project
+      url: /api/latest/model-lab-api/add-an-owner-to-a-model-lab-project/
+      identifier: model-lab-api-add-an-owner-to-a-model-lab-project
+      parent: model-lab-api
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AddModelLabProjectOwner
+        unstable:
+          - v2
+        order: 7
+    - name: Remove an owner from a Model Lab project
+      url: /api/latest/model-lab-api/remove-an-owner-from-a-model-lab-project/
+      identifier: model-lab-api-remove-an-owner-from-a-model-lab-project
+      parent: model-lab-api
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RemoveModelLabProjectOwner
+        unstable:
+          - v2
+        order: 8
     - name: List Model Lab project artifacts
       url: /api/latest/model-lab-api/list-model-lab-project-artifacts/
       identifier: model-lab-api-list-model-lab-project-artifacts
@@ -19122,7 +20151,7 @@ menu:
           - ListModelLabProjectArtifacts
         unstable:
           - v2
-        order: 15
+        order: 17
     - name: Get a Model Lab project
       url: /api/latest/model-lab-api/get-a-model-lab-project/
       identifier: model-lab-api-get-a-model-lab-project
@@ -19187,7 +20216,7 @@ menu:
           - ListModelLabRunFacetValues
         unstable:
           - v2
-        order: 13
+        order: 15
     - name: List Model Lab run facet keys
       url: /api/latest/model-lab-api/list-model-lab-run-facet-keys/
       identifier: model-lab-api-list-model-lab-run-facet-keys
@@ -19200,7 +20229,7 @@ menu:
           - ListModelLabRunFacetKeys
         unstable:
           - v2
-        order: 12
+        order: 14
     - name: Get Model Lab artifact content
       url: /api/latest/model-lab-api/get-model-lab-artifact-content/
       identifier: model-lab-api-get-model-lab-artifact-content
@@ -19213,7 +20242,76 @@ menu:
           - GetModelLabArtifactContent
         unstable:
           - v2
-        order: 16
+        order: 18
+    - name: Nebius Cloud Integration
+      url: /api/latest/nebius-cloud-integration/
+      identifier: nebius-cloud-integration
+      generated: true
+    - name: Update a Nebius Cloud integration account
+      url: /api/latest/nebius-cloud-integration/update-a-nebius-cloud-integration-account/
+      identifier: nebius-cloud-integration-update-a-nebius-cloud-integration-account
+      parent: nebius-cloud-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateNebiusCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get a Nebius Cloud integration account
+      url: /api/latest/nebius-cloud-integration/get-a-nebius-cloud-integration-account/
+      identifier: nebius-cloud-integration-get-a-nebius-cloud-integration-account
+      parent: nebius-cloud-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetNebiusCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a Nebius Cloud integration account
+      url: /api/latest/nebius-cloud-integration/delete-a-nebius-cloud-integration-account/
+      identifier: nebius-cloud-integration-delete-a-nebius-cloud-integration-account
+      parent: nebius-cloud-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteNebiusCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create a Nebius Cloud integration account
+      url: /api/latest/nebius-cloud-integration/create-a-nebius-cloud-integration-account/
+      identifier: nebius-cloud-integration-create-a-nebius-cloud-integration-account
+      parent: nebius-cloud-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateNebiusCloudIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List Nebius Cloud integration accounts
+      url: /api/latest/nebius-cloud-integration/list-nebius-cloud-integration-accounts/
+      identifier: nebius-cloud-integration-list-nebius-cloud-integration-accounts
+      parent: nebius-cloud-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListNebiusCloudIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Network Device Monitoring
       url: /api/latest/network-device-monitoring/
       identifier: network-device-monitoring
@@ -19868,6 +20966,18 @@ menu:
           - ListOnCallSchedules
         unstable: []
         order: 24
+    - name: Create On-Call Page comment
+      url: /api/latest/on-call/create-on-call-page-comment/
+      identifier: on-call-create-on-call-page-comment
+      parent: on-call
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOnCallPageComment
+        unstable: []
+        order: 30
     - name: Get On-Call Page
       url: /api/latest/on-call/get-on-call-page/
       identifier: on-call-get-on-call-page
@@ -20016,6 +21126,75 @@ menu:
           - AcknowledgeOnCallPage
         unstable: []
         order: 2
+    - name: OpenAI Codex Integration
+      url: /api/latest/openai-codex-integration/
+      identifier: openai-codex-integration
+      generated: true
+    - name: Update an OpenAI Codex integration account
+      url: /api/latest/openai-codex-integration/update-an-openai-codex-integration-account/
+      identifier: openai-codex-integration-update-an-openai-codex-integration-account
+      parent: openai-codex-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAICodexIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Codex integration account
+      url: /api/latest/openai-codex-integration/get-an-openai-codex-integration-account/
+      identifier: openai-codex-integration-get-an-openai-codex-integration-account
+      parent: openai-codex-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAICodexIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Codex integration account
+      url: /api/latest/openai-codex-integration/delete-an-openai-codex-integration-account/
+      identifier: openai-codex-integration-delete-an-openai-codex-integration-account
+      parent: openai-codex-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAICodexIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Codex integration account
+      url: /api/latest/openai-codex-integration/create-an-openai-codex-integration-account/
+      identifier: openai-codex-integration-create-an-openai-codex-integration-account
+      parent: openai-codex-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAICodexIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Codex integration accounts
+      url: /api/latest/openai-codex-integration/list-openai-codex-integration-accounts/
+      identifier: openai-codex-integration-list-openai-codex-integration-accounts
+      parent: openai-codex-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAICodexIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: Opsgenie Integration
       url: /api/latest/opsgenie-integration/
       identifier: opsgenie-integration
@@ -20933,6 +22112,30 @@ menu:
         unstable:
           - v2
         order: 11
+    - name: Aggregate RUM session timeseries
+      url: /api/latest/rum/aggregate-rum-session-timeseries/
+      identifier: rum-aggregate-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateRUMTimeseries
+        unstable: []
+        order: 16
+    - name: Query RUM session timeseries
+      url: /api/latest/rum/query-rum-session-timeseries/
+      identifier: rum-query-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryRUMTimeseries
+        unstable: []
+        order: 15
     - name: Search RUM events
       url: /api/latest/rum/search-rum-events/
       identifier: rum-search-rum-events
@@ -22533,8 +23736,7 @@ menu:
           - v2
         operationids:
           - ListTeamsOwnershipRules
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: Get a teams ownership mapping
       url: /api/latest/rum-teams-ownership/get-a-teams-ownership-mapping/
@@ -22546,8 +23748,7 @@ menu:
           - v2
         operationids:
           - GetTeamsOwnershipMapping
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Delete a teams ownership mapping
       url: /api/latest/rum-teams-ownership/delete-a-teams-ownership-mapping/
@@ -22559,8 +23760,7 @@ menu:
           - v2
         operationids:
           - DeleteTeamsOwnershipMapping
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Bulk create and remove teams ownership mappings
       url: /api/latest/rum-teams-ownership/bulk-create-and-remove-teams-ownership-mappings/
@@ -22572,8 +23772,7 @@ menu:
           - v2
         operationids:
           - CreateTeamsOwnershipMappingsBatch
-        unstable:
-          - v2
+        unstable: []
         order: 6
     - name: Create a teams ownership mapping
       url: /api/latest/rum-teams-ownership/create-a-teams-ownership-mapping/
@@ -22585,8 +23784,7 @@ menu:
           - v2
         operationids:
           - CreateTeamsOwnershipMapping
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: List teams ownership mappings
       url: /api/latest/rum-teams-ownership/list-teams-ownership-mappings/
@@ -22598,8 +23796,7 @@ menu:
           - v2
         operationids:
           - ListTeamsOwnershipMappings
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: SCIM
       url: /api/latest/scim/
@@ -23014,6 +24211,30 @@ menu:
       url: /api/latest/sensitive-data-scanner/
       identifier: sensitive-data-scanner
       generated: true
+    - name: Get Agent Observability Scanning Group
+      url: /api/latest/sensitive-data-scanner/get-agent-observability-scanning-group/
+      identifier: sensitive-data-scanner-get-agent-observability-scanning-group
+      parent: sensitive-data-scanner
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetScanningGroup
+        unstable: []
+        order: 11
+    - name: List Agent Observability Scanning Groups
+      url: /api/latest/sensitive-data-scanner/list-agent-observability-scanning-groups/
+      identifier: sensitive-data-scanner-list-agent-observability-scanning-groups
+      parent: sensitive-data-scanner
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListTargetScanningGroups
+        unstable: []
+        order: 10
     - name: List standard patterns
       url: /api/latest/sensitive-data-scanner/list-standard-patterns/
       identifier: sensitive-data-scanner-list-standard-patterns

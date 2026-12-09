@@ -18,9 +18,9 @@ Si adquiere Datadog a través de un socio, puede obtener una mayor visibilidad d
 ## Características clave {#key-features}
 
 - **Costo estimado del mes a la fecha**: Vea un total acumulado de sus costos de Datadog en cualquier momento durante el mes, sin esperar su factura.
-- **Costo histórico**: Revise los costos de meses anteriores después de que cierre cada mes. Los datos se remontan a 15 meses, o hasta su cambio de contrato más reciente si es más reciente.
+- **Costo histórico**: Revise los costos de meses anteriores después de que cierre cada mes. Hay datos de hasta 15 meses atrás para cualquier contrato cuyas tarifas haya publicado su socio. Si su contrato cambia, los meses anteriores seguirán mostrando los costos según las tarifas de su contrato anterior.
 - **Desglose de costos diarios**: Visualice un gráfico de barras día a día de sus costos para detectar cambios en los costos a medida que ocurren.
-- **Agrupar por producto**: Desglose los costos por categoría de producto y dimensión de facturación, como hosts de infraestructura, registros indexados o métricas personalizadas.
+- **Agrupar por producto**: Desglose los costos por categoría de producto y dimensión de facturación, como servidores de infraestructura, registros indexados o métricas personalizadas.
 - **Agrupar por suborganización**: Si utiliza varias suborganizaciones de Datadog, filtre y vea los costos de cada una individualmente.
 
 ## Cómo funciona {#how-it-works}
@@ -39,7 +39,6 @@ Su socio comparte sus tarifas con Datadog. Datadog utiliza esas tarifas y sus da
 
 ### Precisión del costo estimado {#estimated-cost-accuracy}
 
-- **Los precios escalonados bajo demanda no son compatibles.** Los datos de costos no se muestran para los SKU activos de Error Tracking y LLM Observability.
 - **Los productos basados en porcentajes no son compatibles.** Los datos de costos no se muestran para los SKU de Audit Trail o Premier Support.
 - **Todos los costos son estimados.** Los costos se calculan a partir de las tarifas que proporciona su socio, por lo que los costos históricos también son estimaciones, incluso después de que cierra un mes. En la mayoría de los casos, los costos en el Resumen de facturación coinciden con la factura de su socio. Pueden ocurrir diferencias menores (unos pocos centavos) debido a matices en los cálculos de facturación. Si nota discrepancias significativas, comuníquese con su socio.
 

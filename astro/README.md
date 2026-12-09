@@ -110,9 +110,17 @@ caddy run # Proxy on :1314
 
 Then visit **http://localhost:1314** to view the blended site.
 
+## Open a pull request
+
+For code changes in this folder, use the Astro PR template at [.github/PULL_REQUEST_TEMPLATE/astro.md][7]. GitHub doesn't show a template picker for PRs. To use the template, do one of these:
+
+- Add `?template=astro.md` to the URL of the PR creation page. For example: `https://github.com/DataDog/documentation/compare/master...<your-branch>?template=astro.md`
+- Run `gh pr create --template astro.md`.
+
 [1]: ../hugo
 [2]: .nvmrc
 [3]: http://localhost:4321/dd_e2e/
 [4]: http://localhost:4322/dd_e2e/
 [5]: ../Caddyfile
 [6]: https://caddyserver.com/docs/install
+[7]: ../.github/PULL_REQUEST_TEMPLATE/astro.md

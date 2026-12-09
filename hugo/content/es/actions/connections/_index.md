@@ -45,11 +45,19 @@ Las credenciales y la autenticación de cuenta que configure en los siguientes m
 
 Configure los mosaicos de integración siguiendo las instrucciones en [Datadog Integrations][6].
 
+Para la integración de GitHub, puede usar las credenciales del mosaico de integración o autenticarse con una instalación de su propia GitHub App. Para usar su propia aplicación, configure una [conexión de GitHub App][16].
+
 Si la integración que necesita configurar no aparece en la lista anterior, configure las credenciales de conexión.
 
 ## Credenciales de conexión {#connection-credentials}
 
-Las conexiones amplían sus integraciones instaladas para darle control sobre la autenticación de los pasos del flujo de trabajo. Utilice las credenciales de conexión para autenticar una [generic action][8] o cualquier acción para la cual el mosaico de integración no ofrezca autenticación. Para obtener una lista de las integraciones que utilizan el mosaico de integración para la autenticación, consulte la sección [Credenciales del mosaico de integración](#integration-tile-credentials). Las credenciales de conexión solo están disponibles para su uso dentro de los productos Workflow Automation y App Builder.
+Las conexiones amplían sus integraciones instaladas para darle control sobre la autenticación de los pasos del flujo de trabajo. Utilice las credenciales de conexión para autenticarse:
+
+- Una [acción genérica][8]
+- Acciones como su propia [GitHub App](#github-app-connection)
+- Cualquier acción para la cual el mosaico de integración no ofrezca autenticación
+
+Para obtener una lista de las integraciones que utilizan el mosaico de integración para la autenticación, consulte la sección [Credenciales del mosaico de integración](#integration-tile-credentials). Las credenciales de conexión solo están disponibles para su uso dentro de los productos Workflow Automation y App Builder.
 
 Las conexiones admiten los siguientes casos de uso de ejemplo:
 - La integración que necesita no está disponible como una conexión integrada.
@@ -80,7 +88,7 @@ Para crear una conexión:
 1. Desde la [Workflow Automation page][2] o la [App Builder page][14], haga clic en la pestaña {{< ui >}}Connections{{< /ui >}}. Se abre la lista de conexiones.
 1. Haga clic en el botón {{< ui >}}New Connection{{< /ui >}} en la parte superior derecha. Aparece el cuadro de diálogo {{< ui >}}New Connection{{< /ui >}}.
 1. Haga clic en un icono para elegir un esquema de integración.
-1. Complete los campos correspondientes. <div class="alert alert-info">Si desea agregar la conexión a un grupo de conexiones en el futuro, añada una o más [etiquetas de identificador](#connection-identifier-tags).</div>
+1. Complete los campos correspondientes. <div class="alert alert-info">Si desea agregar la conexión a un grupo de conexiones en el futuro, agregue una o más <a href="#connection-identifier-tags">Identifier Tags</a>.</div>
 1. Haga clic en {{< ui >}}Create{{< /ui >}}.
 
 Alternativamente, agregue una conexión desde una página de flujo de trabajo o aplicación:
@@ -138,6 +146,10 @@ Para saber cómo restringir el uso de la conexión, consulte Acceso y autenticac
 
 Para conectarse a un servicio arbitrario, utilice el tipo de conexión HTTP. Para conocer las opciones de autenticación y las instrucciones de configuración, consulte la [acción HTTP][10].
 
+## Conexión de GitHub App {#github-app-connection}
+
+Para autenticar acciones como una instalación de su propia GitHub App, utilice el tipo de credencial de GitHub App para una conexión de GitHub. Para obtener instrucciones de configuración, consulte [GitHub App][16].
+
 ## Etiquetas de identificador de conexión {#connection-identifier-tags}
 
 Puede agregar etiquetas de identificador a las conexiones. Las reglas de etiquetado para las conexiones se basan en [etiquetas de Datadog][13], con los siguientes requisitos adicionales:
@@ -166,9 +178,8 @@ Cada conexión en el grupo debe tener un conjunto de etiquetas de identificador 
 
 Para crear un grupo de conexión:
 
-1. Vaya a la [lista de conexiones][3].
-1. A la izquierda, haga clic en {{< ui >}}Groups{{< /ui >}}.
-1. Haga clic en {{< ui >}}+ New Group{{< /ui >}} y luego seleccione una integración.
+1. Vaya a la [lista de grupos de conexiones][17].
+1. Haga clic en {{< ui >}}\+ New Group{{< /ui >}} y luego seleccione una integración.
 1. Ingrese un nombre de grupo y luego ingrese un conjunto de hasta tres {{< ui >}}Identifier Tags{{< /ui >}} que tengan todas las conexiones que desea incluir en su grupo.
 1. En {{< ui >}}Confirm Group{{< /ui >}}, use las casillas de verificación para seleccionar los miembros específicos de su grupo.
 1. Haga clic en {{< ui >}}Next, Confirm Access{{< /ui >}} y luego elija el nivel de acceso deseado para el grupo.
@@ -198,6 +209,7 @@ Si tiene acceso de edición a un grupo de conexión, puede actualizar los siguie
 
 Para eliminar un grupo de conexión:
 
+1. Vaya a la [lista de grupos de conexiones][17].
 1. Pase el cursor sobre el grupo que desea eliminar y haga clic en el icono {{< ui >}}delete (trash can){{< /ui >}}.
 1. Haga clic en {{< ui >}}Delete{{< /ui >}}.
 
@@ -210,7 +222,7 @@ Para eliminar un grupo de conexión:
 <br>¿Tiene preguntas o comentarios? Únase al canal **#workflows** o **#app-builder** en el [Datadog Community Slack][11].
 
 [2]: https://app.datadoghq.com/workflow
-[3]: https://app.datadoghq.com/workflow/connections
+[3]: https://app.datadoghq.com/actions/connections
 [6]: /es/integrations/
 [8]: /es/actions/workflows/actions/
 [9]: https://app.datadoghq.com/workflow
@@ -220,3 +232,5 @@ Para eliminar un grupo de conexión:
 [13]: /es/getting_started/tagging/
 [14]: https://app.datadoghq.com/app-builder/
 [15]: /es/actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
+[16]: /es/actions/connections/github_app/
+[17]: https://app.datadoghq.com/actions/connections?sort=-updated_at&tab=groups

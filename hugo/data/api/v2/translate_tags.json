@@ -41,7 +41,7 @@
   },
   "agent-health": {
     "name": "Agent Health",
-    "description": "View Agent Health issues reported for node Agents and Cluster Agents."
+    "description": "List open Agent Health issues across your organization and get an issue with its available remediation. Issues are reported by node Agents, Cluster Agents, and OpenTelemetry collectors. The meaning of `resource_id` depends on `resource_kind`: hostname for `host`, DaemonSet UID for `deployment` (node Agent), cluster UUID for `cluster`, hostname of the host running the Cluster Agent for `cluster_agent`, or OpenTelemetry collector ID for `otel`."
   },
   "agent-observability": {
     "name": "Agent Observability",
@@ -54,6 +54,10 @@
   "annotations": {
     "name": "Annotations",
     "description": "Add annotations to dashboards and notebooks to mark events such as deployments, incidents, or other notable moments in time."
+  },
+  "anthropic-usage-and-costs-integration": {
+    "name": "Anthropic Usage And Costs Integration",
+    "description": "Manage your Datadog Anthropic Usage and Costs integration accounts and account resources\ndirectly through the Datadog API. See the\n[Anthropic Usage and Costs integration page](https://docs.datadoghq.com/integrations/anthropic-usage-and-costs/) for\nmore information."
   },
   "app-builder": {
     "name": "App Builder",
@@ -113,7 +117,7 @@
   },
   "csm-threats": {
     "name": "CSM Threats",
-    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: These endpoints are split based on whether you are using the US1-FED site or not. Please reference the specific resource for the site you are using."
+    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: The `/api/v2/security_monitoring/cloud_workload_security` endpoints are deprecated. Use the `/api/v2/remote_config/products/cws` endpoints on all sites, including US1-FED."
   },
   "case-management": {
     "name": "Work Management",
@@ -131,9 +135,17 @@
     "name": "Change Management",
     "description": "View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information."
   },
+  "chatgpt-enterprise-integration": {
+    "name": "ChatGPT Enterprise Integration",
+    "description": "Manage your Datadog ChatGPT Enterprise integration accounts and account resources\ndirectly through the Datadog API. See the\n[ChatGPT Enterprise integration page](https://docs.datadoghq.com/integrations/chatgpt-enterprise/) for\nmore information."
+  },
+  "claude-compliance-integration": {
+    "name": "Claude Compliance Integration",
+    "description": "Manage your Datadog Claude Compliance integration accounts and account resources\ndirectly through the Datadog API. See the\n[Claude Compliance integration page](https://docs.datadoghq.com/integrations/anthropic-compliance-logs/) for\nmore information."
+  },
   "cloud-authentication": {
     "name": "Cloud Authentication",
-    "description": "Configure AWS, GitHub, and Custom OIDC cloud authentication for persona and intake authentication through the Datadog API."
+    "description": "Configure AWS, GitHub, HCP Terraform, and Custom OIDC cloud authentication for persona and intake authentication through the Datadog API."
   },
   "cloud-cost-management": {
     "name": "Cloud Cost Management",
@@ -151,6 +163,10 @@
     "name": "Code Coverage",
     "description": "Retrieve and analyze code coverage data from Code Coverage. See the [Code Coverage page](https://docs.datadoghq.com/code_coverage/) for more information."
   },
+  "code-security": {
+    "name": "Code Security",
+    "description": "Manage the configuration of Code Security, such as custom IaC (Infrastructure as Code) rules written in Rego.\nSee [Code Security](https://docs.datadoghq.com/security/code_security/) for more information."
+  },
   "compliance": {
     "name": "Compliance",
     "description": "Datadog Cloud Security Misconfigurations provides aggregated views of\ncompliance rules and findings across your cloud resources, helping you assess\nposture against industry frameworks (such as HIPAA, SOC 2, ISO 27001) and custom\nframeworks. Learn more at https://docs.datadoghq.com/security/cloud_security_management/misconfigurations/#maintain-compliance-with-industry-frameworks-and-benchmarks."
@@ -166,6 +182,10 @@
   "containers": {
     "name": "Containers",
     "description": "The Containers API allows you to query container data for your organization.\nSee the [Container Monitoring page](https://docs.datadoghq.com/containers/) for more information."
+  },
+  "coreweave-integration": {
+    "name": "CoreWeave Integration",
+    "description": "Manage your Datadog CoreWeave integration accounts and account resources\ndirectly through the Datadog API. See the\n[CoreWeave integration page](https://docs.datadoghq.com/integrations/coreweave/) for\nmore information."
   },
   "customer-org": {
     "name": "Customer Org",
@@ -225,7 +245,7 @@
   },
   "downtimes": {
     "name": "Downtimes",
-    "description": "**Note**: Downtime V2 is currently in private beta. To request access, contact [Datadog support](https://docs.datadoghq.com/help/).\n\n[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
+    "description": "[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
   },
   "elastic-cloud-integration": {
     "name": "Elastic Cloud Integration",
@@ -279,6 +299,10 @@
     "name": "GCP Integration",
     "description": "Configure your Datadog-Google Cloud Platform (GCP) integration directly\nthrough the Datadog API. Read more about the [Datadog-Google Cloud Platform integration](https://docs.datadoghq.com/integrations/google_cloud_platform)."
   },
+  "github-costs-integration": {
+    "name": "GitHub Costs Integration",
+    "description": "Manage your Datadog GitHub Costs integration accounts and account resources\ndirectly through the Datadog API. See the\n[GitHub Costs integration page](https://docs.datadoghq.com/integrations/github-costs/) for\nmore information."
+  },
   "google-chat-integration": {
     "name": "Google Chat Integration",
     "description": "Configure your [Datadog Google Chat integration](https://docs.datadoghq.com/integrations/google-hangouts-chat/)\ndirectly through the Datadog API."
@@ -321,7 +345,7 @@
   },
   "logs-archive-searches": {
     "name": "Logs Archive Searches",
-    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`."
+    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`.\n\nThe public API does not provide a scan-size estimate before creating an Archive Search.\nAfter the search completes, use the [Get an Archive Search][1]\nendpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/"
   },
   "logs-archives": {
     "name": "Logs Archives",
@@ -355,9 +379,17 @@
     "name": "Monitors",
     "description": "[Monitors](https://docs.datadoghq.com/monitors) allow you to watch a metric or check that you care about and\nnotifies your team when a defined threshold has exceeded.\n\nFor more information, see [Creating Monitors](https://docs.datadoghq.com/monitors/create/types/) and\n[Tag Policies](https://docs.datadoghq.com/monitors/settings/)."
   },
+  "nebius-cloud-integration": {
+    "name": "Nebius Cloud Integration",
+    "description": "Manage your Datadog Nebius Cloud integration accounts and account resources\ndirectly through the Datadog API. See the\n[Nebius Cloud integration page](https://docs.datadoghq.com/integrations/nebius_cloud/) for\nmore information."
+  },
   "network-device-monitoring": {
     "name": "Network Device Monitoring",
     "description": "The Network Device Monitoring API allows you to fetch devices and interfaces and their attributes. See the [Network Device Monitoring page](https://docs.datadoghq.com/network_monitoring/) for more information."
+  },
+  "notebooks": {
+    "name": "Notebooks",
+    "description": "Create, read, and edit Datadog notebooks using Notebooks Flavored Markdown, which builds on GitHub\nFlavored Markdown with encodings for notebook content. Full-document Markdown includes the title as\na leading H1; JSON attributes.title represents the same stored title.\n\nWork with a whole notebook or individual sections, tasks, and widgets. Apply scoped content\noperations and update task state and widget definitions by ID.\nSee the [Notebooks API guide](https://docs.datadoghq.com/notebooks/guide/notebooks_api/) and\n[Markdown reference](https://docs.datadoghq.com/notebooks/notebooks_flavored_markdown/) for examples."
   },
   "oauth2-client-public": {
     "name": "OAuth2 Client Public",
@@ -382,6 +414,10 @@
   "on-call-paging": {
     "name": "On-Call Paging",
     "description": "Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\npages directly through the Datadog API."
+  },
+  "openai-codex-integration": {
+    "name": "OpenAI Codex Integration",
+    "description": "Manage your Datadog OpenAI Codex integration accounts and account resources\ndirectly through the Datadog API. See the\n[OpenAI Codex integration page](https://docs.datadoghq.com/integrations/openai-codex/) for\nmore information."
   },
   "opsgenie-integration": {
     "name": "Opsgenie Integration",
@@ -421,7 +457,7 @@
   },
   "rum": {
     "name": "RUM",
-    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information"
+    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information."
   },
   "rum-config": {
     "name": "RUM Config",
@@ -429,7 +465,7 @@
   },
   "rum-insights": {
     "name": "RUM Insights",
-    "description": "Get insights into the performance of your Real User Monitoring (RUM) applications over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information"
+    "description": "Get insights into the performance of your Real User Monitoring (RUM) applications over HTTP. See the [RUM &\nSession Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information."
   },
   "rum-managed-archives": {
     "name": "RUM Managed Archives",
@@ -437,7 +473,7 @@
   },
   "rum-operations": {
     "name": "RUM Operations",
-    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
+    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
   },
   "rum-recovery": {
     "name": "RUM Recovery",
@@ -585,7 +621,7 @@
   },
   "tag-rules": {
     "name": "Tag Rules",
-    "description": "Tag Rules define rules that govern which tag values are accepted for a given tag key,\nscoped to a particular telemetry source (such as logs, spans, or metrics). Rules can be\n`blocking` (data not matching the rule is rejected) or `surfacing` (matching data is\nhighlighted but not blocked). Each rule reports a compliance `score` derived from how\nmuch recent telemetry adheres to the rule."
+    "description": "Tag Rules define rules that govern which tag values are accepted for a given tag key,\nscoped to a particular telemetry source (such as logs, spans, or metrics). Rules can be\n`blocking` (data not matching the rule is rejected) or `surfacing` (matching data is\nhighlighted but not blocked). Each rule reports a compliance `score` derived from how\nmuch recent telemetry adheres to the rule. RUM supports only `surfacing` rules."
   },
   "teams": {
     "name": "Teams",

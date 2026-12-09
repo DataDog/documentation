@@ -35,7 +35,7 @@ La página [User Profiles][7] lista a los usuarios que interactúan con su aplic
 Cada perfil tiene atributos para ayudarle a segmentar mejor a sus usuarios. Puede realizar una búsqueda de texto completo o clasificar y filtrar según cualquiera de estos atributos. También puede personalizar esta página con atributos relevantes para sus necesidades analíticas. Consulte la sección [Custom Attributes](#use-custom-attributes-to-enrich-profiles) para saber cómo.
 
 
-{{% collapse-content title="Lista de atributos del perfil de usuario" level="h4" expanded=true id="user-profile-attributes" %}}
+{{% collapse-content title="Lista de atributos del perfil de usuario" level="h4" expanded=false id="user-profile-attributes" %}}
 
 <!-- #### User attributes  -->
 ID de usuario `REQUIRED`
@@ -53,6 +53,28 @@ Visto por primera vez
 
 Visto por última vez
 : `type:timestamp`  <br> La fecha de la sesión más reciente del usuario.
+
+<!-- #### First touch attribution  -->
+Primera página de referencia
+: `type:string`  <br> La URL de la página que refirió al usuario en su primera sesión. Vacío si el usuario navegó directamente a la aplicación.
+
+Servidor de la primera página de referencia
+: `type:string`  <br> El nombre de servidor de la página que remitió al usuario en su primera sesión. Vacío si el usuario navegó directamente a la aplicación.
+
+Campaña UTM de la primera sesión
+: `type:string`  <br> El valor del parámetro `utm_campaign` en la URL de la primera sesión del usuario.
+
+Contenido UTM de la primera sesión
+: `type:string`  <br> El valor del parámetro `utm_content` en la URL de la primera sesión del usuario.
+
+Medio UTM de la primera sesión
+: `type:string`  <br> El valor del parámetro `utm_medium` en la URL de la primera sesión del usuario.
+
+Fuente UTM de la primera sesión
+: `type:string`  <br> El valor del parámetro `utm_source` en la URL de la primera sesión del usuario.
+
+Término UTM de la primera sesión
+: `type:string`  <br> El valor del parámetro `utm_term` en la URL de la primera sesión del usuario.
 
 
 <!-- #### application based attributes  -->
@@ -183,11 +205,11 @@ Puede filtrar estos atributos personalizados en toda la plataforma de análisis 
 {{< partial name="whats-next/whats-next.html" >}}
 
 
-[2]: /es/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-user-session
-[3]: https://docs.datadoghq.com/es/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-account
+[2]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information
+[3]: https://docs.datadoghq.com/es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-account-information
 [4]: https://app.datadoghq.com/product-analytics/integrations
 [5]: https://app.datadoghq.com/product-analytics/integrations/custom-attributes
 [6]: https://app.datadoghq.com/product-analytics/segments
 [7]: https://app.datadoghq.com/product-analytics/profiles
 [8]: https://app.datadoghq.com/product-analytics/profiles/accounts
-[9]: /es/real_user_monitoring/application_monitoring/browser/advanced_configuration/#track-unauthenticated-users
+[9]: /es/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#track-unauthenticated-users

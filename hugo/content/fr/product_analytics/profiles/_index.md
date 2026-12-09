@@ -35,7 +35,7 @@ La page [User Profiles][7] répertorie les utilisateurs qui interagissent avec v
 Chaque profil possède des attributs pour vous aider à mieux segmenter vos utilisateurs. Vous pouvez effectuer une recherche en texte intégral ou trier et filtrer en fonction de l'un de ces attributs. Vous pouvez également personnaliser cette page avec des attributs pertinents pour vos besoins analytiques. Consultez la section [Attributs personnalisés](#use-custom-attributes-to-enrich-profiles) pour savoir comment faire.
 
 
-{{% collapse-content title="Liste des attributs des profils utilisateur" level="h4" expanded=true id="user-profile-attributes" %}}
+{{% collapse-content title="Liste des attributs des profils utilisateur" level="h4" expanded=false id="user-profile-attributes" %}}
 
 <!-- #### User attributes  -->
 User ID `REQUIRED`
@@ -53,6 +53,28 @@ First Seen
 
 Last Seen
 : `type:timestamp`  <br> La date de la session la plus récente de l'utilisateur.
+
+<!-- #### First touch attribution  -->
+Premier référent
+: `type:string`  <br> L'URL de la page depuis laquelle l'utilisateur est arrivé lors de sa première session. Vide si l'utilisateur a accédé directement à l'application.
+
+Host du premier référent
+: `type:string`  <br> Le nom de host de la page depuis laquelle l'utilisateur est arrivé lors de sa première session. Vide si l'utilisateur a accédé directement à l'application.
+
+Première campagne UTM
+: `type:string`  <br> La valeur du paramètre `utm_campaign` dans l'URL de la première session de l'utilisateur.
+
+Premier contenu UTM
+: `type:string`  <br> La valeur du paramètre `utm_content` dans l'URL de la première session de l'utilisateur.
+
+Premier support UTM
+: `type:string`  <br> La valeur du paramètre `utm_medium` dans l'URL de la première session de l'utilisateur.
+
+Première source UTM
+: `type:string`  <br> La valeur du paramètre `utm_source` dans l'URL de la première session de l'utilisateur.
+
+Premier terme UTM
+: `type:string`  <br> La valeur du paramètre `utm_term` dans l'URL de la première session de l'utilisateur.
 
 
 <!-- #### application based attributes  -->
@@ -127,7 +149,7 @@ La page Account Profiles affiche une liste des organisations interagissant avec 
 
 {{< img src="product_analytics/account_profile_ui3.png" alt="Une vue de la page User profiles." style="width:80%;" >}}
 
-Chaque profil inclut quatre attributs par défaut pour vous aider à identifier et à suivre l'activité du compte au fil du temps. Ces attributs par défaut sont :
+Chaque profil inclut quatre attributs par défaut pour vous aider à identifier et à suivre l'activité du compte au fil du temps. Ces attributs par défaut sont :
 - `account_id`
 - `account_name`
 - `first_seen`
@@ -149,7 +171,7 @@ Sur cette même page, vous pouvez sélectionner l'onglet [{{< ui >}}Custom Attri
 
 {{< img src="product_analytics/integration_page5.png" alt="Consultez les intégrations compatibles avec Product Analytics." style="width:80%;" >}}
 
-Pour importer des attributs à partir d'une Reference Table ou d'une intégration telle que Salesforce ou Snowflake, sélectionnez le bouton {{< ui >}}Add Attributes{{< /ui >}} et indiquez si les attributs sont destinés aux profils utilisateur ou aux profils de compte. Ensuite, suivez les instructions pour :
+Pour importer des attributs à partir d'une Reference Table ou d'une intégration telle que Salesforce ou Snowflake, sélectionnez le bouton {{< ui >}}Add Attributes{{< /ui >}} et indiquez si les attributs sont destinés aux profils utilisateur ou aux profils de compte. Ensuite, suivez les instructions pour :
 
 
 {{< img src="product_analytics/add_attribute2_button.png" alt="Ajoutez de nouveaux attributs pour enrichir vos profils." style="width:80%;" >}}
@@ -183,11 +205,11 @@ Vous pouvez filtrer ces attributs personnalisés dans toute la plateforme d'anal
 {{< partial name="whats-next/whats-next.html" >}}
 
 
-[2]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-user-session
-[3]: https://docs.datadoghq.com/fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#identify-account
+[2]: /fr/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-user-information
+[3]: https://docs.datadoghq.com/fr/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#set-account-information
 [4]: https://app.datadoghq.com/product-analytics/integrations
 [5]: https://app.datadoghq.com/product-analytics/integrations/custom-attributes
 [6]: https://app.datadoghq.com/product-analytics/segments
 [7]: https://app.datadoghq.com/product-analytics/profiles
 [8]: https://app.datadoghq.com/product-analytics/profiles/accounts
-[9]: /fr/real_user_monitoring/application_monitoring/browser/advanced_configuration/#track-unauthenticated-users
+[9]: /fr/real_user_monitoring/enrich_rum_data/track_user_ids/?platform=browser#track-unauthenticated-users

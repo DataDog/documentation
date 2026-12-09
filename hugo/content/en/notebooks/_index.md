@@ -43,6 +43,7 @@ You can create a notebook in two places:
 
 - From the left-hand navigation bar, click {{< ui >}}Dashboards{{< /ui >}} > {{< ui >}}New Notebook{{< /ui >}}.
 - On the upper-right-hand corner of the [Notebooks List page][1], click {{< ui >}}New Notebook{{< /ui >}}.
+- From the Notebooks left side panel, click {{< ui >}}\+{{< /ui >}} > {{< ui >}}Create Notebook{{< /ui >}} to create the notebook inside that folder. For more information, see [Organizing notebooks with folders](#organizing-notebooks-with-folders).
 
 ### Notebook templates
 
@@ -66,7 +67,7 @@ Notebooks support various rich-text and embedded content types, including but no
 - Lists (bullet lists, numbered lists, and checklists)
 - Codeblocks
 - Block quotes
-- Markdown cells
+- Markdown widgets
 
 For the full list, type <kbd>/</kbd> into a notebook.
 
@@ -93,8 +94,8 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 | `Inline code` | For inline code, type <code>`</code> at the beginning and at the end of the text.                                          |
 | Codeblocks    | Insert a codeblock by typing <code>```</code> and pressing <kbd>Enter</kbd>, or by using the slash command menu.           |
 | Quotes        | Insert a quote block by typing `>`, or by using the slash command menu.                                                    |
-| Text tables   | Insert a table by typing `/table` or using the {{< ui >}}Add Cell{{< /ui >}} menu.                                                          |
-| Callouts      | Insert a callout by typing `/table` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
+| Text tables   | Insert a table by typing `/table` or choosing it from the widget menu.                                                                   |
+| Callouts      | Insert a callout by typing `/callout` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
 
 ### Smart chips
 
@@ -102,7 +103,18 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 |------------|----------------------------------------------------------------------------|
 | `@Mention` | To mention another user, type `@` followed by their name or email address. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
+| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
+
+### Smart links
+
+Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text.
+
+To display the smart link as a card while editing the notebook:
+
+1. Hover over the smart link to open its preview.
+1. Click the {{< ui >}}Link settings{{< /ui >}} cog in the preview.
+1. Select {{< ui >}}Card{{< /ui >}}.
 
 ### Slash commands
 
@@ -138,7 +150,7 @@ Notebooks automatically generate a table of contents from any headers or graphs 
 
 <div class="alert alert-info">Only PNG, JPG, JPEG, and GIF file types are supported. Uploads have a max file size of 4MB.</a></div>
 
-You can add images to your notebook using `/image` or the {{< ui >}}Add Cell{{< /ui >}} menu. This provides options for resizing, aligning, and captioning the image. Uploaded images are hosted by Datadog.
+You can add images to your notebook using `/image` or the widget menu. This provides options for resizing, aligning, and captioning the image. Uploaded images are hosted by Datadog.
 
 <!-- TODO Add updated image from new notebooks -->
 
@@ -221,7 +233,7 @@ You can switch between modes from within the notebook by selecting the dropdown 
 
 ### Version history
 
-From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. For more information, see the [Version History guide][6].
+From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. To view changes to an individual widget, open its kebab menu and select {{< ui >}}Widget history{{< /ui >}}. For more information, see the [Version History guide][6].
 
 ### Graph snapshots
 
@@ -268,9 +280,25 @@ To download a notebook as a PDF, click the three-dot ellipsis menu (<i class="ic
 
 **Note**: PDF export is available only in the Datadog UI, for one notebook at a time. There is no API for exporting notebooks to PDF.
 
+## Organizing notebooks with folders
+
+Use folders to group related notebooks, such as a team's runbooks or a service's investigations. Folders can be nested, and a notebook can belong to only one folder at a time. Browse folders in the side panel of the [Notebooks List page][1] or from a notebook's breadcrumbs. Folders are public: everyone in your organization can see them. Notebooks keep their own [permissions](#permissions) when you add them to a folder.
+
+{{< img src="notebooks/folders_list.png" alt="The All Folders page, listing folders with their contents, author, team, and last modified date, next to the Notebooks side panel" style="width:100%;" >}}
+
+| Task                  | How |
+|-----------------------|-----|
+| Create a folder       | Open the {{< ui >}}New Notebook{{< /ui >}} menu and select {{< ui >}}Create Folder{{< /ui >}}. To create a subfolder, hover over a folder in the side panel and click {{< ui >}}\+{{< /ui >}} > {{< ui >}}Create Folder{{< /ui >}}. |
+| Add notebooks         | Click {{< ui >}}Add to Folder{{< /ui >}} in a notebook's breadcrumbs or after selecting notebooks in the Notebooks List, or drag notebooks onto a folder in the side panel. Adding a notebook that is already in a folder moves it. |
+| Manage a folder       | Use the folder's actions menu to rename, move, or delete it. Click the star icon to add the folder to {{< ui >}}Starred{{< /ui >}}. To take a notebook out of a folder without deleting it, select {{< ui >}}Remove from folder{{< /ui >}}. |
+
+Deleting a folder never deletes its notebooks. By default, the folder's notebooks and subfolders move up to its parent folder, or to the top level. If you clear the bubble-up option when deleting, its subfolders are deleted too, and their notebooks no longer belong to a folder.
+
+You can also manage folders programmatically. Folder operations are available through the Datadog MCP Server and the API.
+
 ## Finding notebooks
 
-The [Notebooks List][1] page is the place to find all of your notebooks.
+The [Notebooks List][1] page is the place to find all of your notebooks. To browse notebooks by folder, use the side panel. For more information, see [Organizing notebooks with folders](#organizing-notebooks-with-folders).
 
 <!-- TODO Add updated image from new notebooks -->
 
@@ -300,6 +328,20 @@ If no filters are enabled, the Jump Back In section appears, displaying the most
 
 You can sort notebooks by selecting the ⭐, details, or modified headers to sort by those values.
 
+## Automate notebooks
+
+Use the [Notebooks v2 API][10] to create and maintain notebooks as Markdown documents, make exact text edits, or update tasks and widgets by ID. The v2 API is in Preview and is subject to change.
+
+For content syntax, widget blocks, metadata, and round-trip behavior, see [Notebooks Flavored Markdown][11].
+
+## Send feedback
+
+To share feedback, suggest a feature, or report an issue with Notebooks:
+
+1. Open the three-dot ellipsis menu in the upper right of the notebook and select {{< ui >}}Give feedback{{< /ui >}}.
+1. Enter your feedback in the {{< ui >}}Give feedback{{< /ui >}} dialog.
+1. Click {{< ui >}}Send Feedback{{< /ui >}}.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -314,3 +356,5 @@ You can sort notebooks by selecting the ⭐, details, or modified headers to sor
 [7]: /account_management/rbac/
 [8]: /incident_response/incident_management/post_incident/postmortems
 [9]: /dashboards/template_variables/#team-filter
+[10]: /notebooks/guide/notebooks_api/
+[11]: /notebooks/notebooks_flavored_markdown/

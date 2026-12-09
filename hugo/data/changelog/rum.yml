@@ -69,3 +69,74 @@ entries:
       - RestoreSourcemaps
       - UpdateRUMApplication
     title: Add AI Gateway route permissions and safe editing
+  - change_type: modified
+    date: '2026-11-17'
+    link: https://github.com/DataDog/documentation/pull/41086
+    operations:
+      - AggregateRUMEvents
+      - CreateRUMApplication
+      - DeleteRUMApplication
+      - GetRUMApplication
+      - GetRUMApplications
+      - ListRUMEvents
+      - SearchRUMEvents
+      - UpdateRUMApplication
+    title: Document RUM applications, events and aggregate endpoints
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - AggregateRUMEvents
+      - CreateRUMApplication
+      - DeleteRUMApplication
+      - DeleteSourcemaps
+      - GetRUMApplication
+      - GetRUMApplications
+      - GetServiceRepositoryInfo
+      - GetSourcemaps
+      - ListRUMEvents
+      - ListSourcemaps
+      - RestoreSourcemaps
+      - SearchRUMEvents
+      - UpdateRUMApplication
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-27'
+    link: https://github.com/DataDog/documentation/pull/42248
+    operations:
+      - AggregateRUMEvents
+    title: Document type measure for RUM aggregate sort and same type computes
+  - change_type: added
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42497
+    operations:
+      - AggregateRUMTimeseries
+      - QueryRUMTimeseries
+    title: Publish stable RUM session timeseries API with Code Exec and Pup
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - AggregateRUMEvents
+      - CreateRUMApplication
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AggregateRUMEvents
+      - AggregateRUMTimeseries
+      - CreateRUMApplication
+      - DeleteRUMApplication
+      - DeleteSourcemaps
+      - GetRUMApplication
+      - GetRUMApplications
+      - GetServiceRepositoryInfo
+      - GetSourcemaps
+      - ListRUMEvents
+      - ListSourcemaps
+      - QueryRUMTimeseries
+      - RestoreSourcemaps
+      - SearchRUMEvents
+      - UpdateRUMApplication
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
