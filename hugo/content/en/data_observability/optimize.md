@@ -22,7 +22,7 @@ Optimize collects the recommendations that Datadog generates to reduce the cost 
 
 To open Optimize, go to {{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}Optimize{{< /ui >}}.
 
-To investigate query cost and performance across your warehouses, use the [Queries page](#analyze-warehouse-queries).
+To investigate query cost and performance across your warehouses, use the Queries page, described in the [Analyze warehouse queries](#analyze-warehouse-queries) section.
 
 ## Recommendation types
 
@@ -43,7 +43,7 @@ For Databricks, Optimize also shows cluster recommendations from [Cloud Cost Man
 Query and warehouse recommendations are in Preview. Contact your Datadog representative to enable them for your organization.
 {{< /callout >}}
 
-Datadog generates query and warehouse recommendations from the query history and warehouse usage that it collects through your warehouse integrations. Query recommendations analyze the last 30 days of query history. Warehouse recommendations analyze the last seven days of warehouse activity.
+Datadog generates query and warehouse recommendations from the query history and warehouse usage that it collects through your warehouse integrations. Query recommendations analyze the last 30 days of query history. Warehouse recommendations analyze the last 7 days of warehouse activity.
 
 | Platform | Query recommendations | Warehouse recommendations |
 |---|---|---|
@@ -55,7 +55,7 @@ A query recommendation can propose a SQL rewrite, a table layout change, or a ch
 
 Query recommendations depend on the following access in your warehouse:
 
-- **Snowflake**: To analyze a query's operator statistics and explain plan, the Datadog role needs `MONITOR` or `OPERATE` on the warehouse that ran the query. Without it, Datadog bases the recommendation on the query text, run statistics, and table metadata. `MONITOR` is the narrower privilege. Grant it on each warehouse that runs the queries you want analyzed:
+- **Snowflake**: For Datadog to analyze a query's operator statistics and explain plan, the Datadog role needs `MONITOR` or `OPERATE` on the warehouse that ran the query. Without either privilege, Datadog bases the recommendation on the query text, run statistics, and table metadata. `MONITOR` is the narrower privilege. Grant it on each warehouse that runs the queries you want analyzed:
 
   ```sql
   GRANT MONITOR ON WAREHOUSE <WAREHOUSE_NAME> TO ROLE <DATADOG_ROLE>;
@@ -66,25 +66,25 @@ Query recommendations depend on the following access in your warehouse:
 
 ## How Datadog generates recommendations
 
-Datadog checks for new job and query recommendations once a week, and for new warehouse recommendations once a day.
+Datadog checks for new job and query recommendations every two hours, and for new warehouse recommendations once a day.
 
-Datadog uses AI to generate job and query recommendations, so it generates them only for organizations that can use Datadog AI features. Job and query recommendations aren't available in GovCloud or for HIPAA-enabled organizations. Warehouse recommendations don't use AI.
+Datadog uses AI to generate job and query recommendations. These recommendations are available only to organizations that can use Datadog AI features, and aren't available in GovCloud or for HIPAA-enabled organizations. Warehouse recommendations don't use AI.
 
 Each recommendation includes:
 
-- **Estimated monthly savings**: The current monthly cost of the resource, the estimated cost after the change, and the percentage saved.
-- **Estimated duration**: For recommendations that also reduce duration, the current and estimated duration.
-- **Issue type**: The category of problem Datadog found, such as {{< ui >}}Skew{{< /ui >}} or {{< ui >}}Expensive join{{< /ui >}}.
+- {{< ui >}}Est. monthly savings{{< /ui >}}: The current monthly cost of the resource, the estimated cost after the change, and the percentage saved.
+- {{< ui >}}Est. duration{{< /ui >}}: For recommendations that also reduce duration, the current and estimated duration.
+- **Issue type**: A badge with the category of problem Datadog found, such as {{< ui >}}Skew{{< /ui >}} or {{< ui >}}Expensive join{{< /ui >}}.
 - **Recommended change**: An explanation of the issue, the evidence Datadog used, and the change to make. Job recommendations can include the code change. Query recommendations include the query text.
 
 ### Recommendation life cycle
 
-Datadog removes recommendations in {{< ui >}}For Review{{< /ui >}} that no longer apply:
+Datadog removes a recommendation in {{< ui >}}For Review{{< /ui >}} when it no longer applies or when it expires:
 
 - Datadog reanalyzes a Spark or Databricks job with an open recommendation when the job's cost changes significantly, such as after you apply the fix. If the reanalysis no longer finds the issue, Datadog removes the recommendation.
 - Job recommendations expire after 90 days.
 - Query recommendations expire after 30 days if the query no longer runs.
-- Warehouse recommendations expire after seven days.
+- Warehouse recommendations expire after 7 days.
 
 ## Review recommendations
 
@@ -94,9 +94,9 @@ Optimize shows one platform at a time: {{< ui >}}Databricks{{< /ui >}}, {{< ui >
 
 The summary at the top of the page shows:
 
-- {{< ui >}}Total potential savings{{< /ui >}}: The estimated yearly savings of the open recommendations.
+- {{< ui >}}Total potential savings{{< /ui >}}: The estimated yearly savings of the open recommendations, calculated as the sum of their estimated monthly savings multiplied by 12.
 - {{< ui >}}Total opportunities{{< /ui >}}: The number of open recommendations.
-- The open recommendation with the highest estimated savings.
+- {{< ui >}}Top recommendation{{< /ui >}}: The open recommendation with the highest estimated savings.
 
 To narrow the list, use the filters:
 
@@ -115,10 +115,12 @@ To choose the platform and filters that Optimize opens with, click {{< ui >}}Edi
 
 Savings are estimates in each platform's own cost terms:
 
-- **Snowflake**: Credits, estimated from the credits your warehouses consume. To show savings in dollars, set {{< ui >}}Savings display{{< /ui >}} to {{< ui >}}Dollars{{< /ui >}} and enter your cost per credit. The default rate is $2 per credit. Datadog stores your rate in your browser.
+- **Snowflake**: Credits, estimated from the credits your warehouses consume. To show savings in dollars, set {{< ui >}}Savings display{{< /ui >}} to {{< ui >}}Dollars{{< /ui >}} and enter your cost per credit. Datadog stores your rate in your browser.
 - **BigQuery**: Dollars, estimated at Google Cloud list prices. On-demand queries are priced by bytes billed. Queries that run in a reservation are priced by slot time.
-- **Databricks SQL**: Dollars from [Cloud Cost Management][8] when it has cost data for the SQL warehouse. Otherwise, Datadog estimates the cost from the query's DBU usage at Databricks list prices.
+- **Databricks SQL**: Dollars from [Cloud Cost Management][8] when it has cost data for the SQL warehouse. Otherwise, Datadog estimates the cost from the query's Databricks Unit (DBU) usage at Databricks list prices.
 - **Spark and Databricks jobs**: Dollars, from the estimated compute cost of the job's runs.
+
+### Find recommendations in other Data Observability pages
 
 Recommendations also appear in other parts of Data Observability:
 
@@ -134,10 +136,10 @@ Click a recommendation to open its details. From the details panel, apply the ch
 
 <!-- SCREENSHOT: Recommendation details panel in Optimize, a sample Databricks job recommendation, showing the estimated monthly savings, the issue type, the recommended change, and the Copy fix prompt and Fix with Bits buttons. -->
 
-To use {{< ui >}}Fix with Bits{{< /ui >}}:
+Before you use {{< ui >}}Fix with Bits{{< /ui >}}:
 
 - Set up [Bits Code][10].
-- Report the job's Git repository and commit on its spans with [Source Code Integration][11].
+- Use [Source Code Integration][11] to tag the job's spans with its Git repository and commit.
 
 {{< ui >}}Fix with Bits{{< /ui >}} isn't available for cluster sizing changes. Bits Code sessions consume [AI Credits][12].
 
@@ -156,7 +158,7 @@ When you mark a recommendation {{< ui >}}Ignored{{< /ui >}}, Datadog asks for op
 
 ## Get notified about new recommendations
 
-A notification rule sends recommendations that match its scope to the recipients you choose. Datadog sends a notification when an analysis finds new recommendations. For the analysis schedule, see [How Datadog generates recommendations](#how-datadog-generates-recommendations).
+A notification rule sends recommendations that match its scope to the recipients you choose. Datadog sends notifications once a day, in a digest of the new recommendations found since the last digest. For the analysis schedule, see [How Datadog generates recommendations](#how-datadog-generates-recommendations).
 
 1. On the Optimize page, click {{< ui >}}Notifications{{< /ui >}}.
 2. Click {{< ui >}}Create New Notification{{< /ui >}}.
@@ -174,24 +176,24 @@ The Queries page is in Preview.
 
 The Queries page shows the queries that run in your data warehouses. Use it to find failing and long-running queries, and to see which queries drive usage. It uses the query history that Datadog collects from your [Snowflake][4], [BigQuery][5], [Amazon Redshift][13], and [Databricks][6] integrations. Query history for [Amazon Athena][14] and [Microsoft Fabric Warehouse][15] is in Preview.
 
-To open it, go to {{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}Queries{{< /ui >}}. If more than one platform has query activity, select one from the platform selector.
+To open the Queries page, go to {{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}Queries{{< /ui >}}. If more than one platform has query activity, select one from the platform selector.
 
 The Queries page has these tabs:
 
-- {{< ui >}}Overview{{< /ui >}}: Charts of the queries, grouped by a field that you choose:
+- {{< ui >}}Overview{{< /ui >}}: Three sections of charts, all grouped by a field that you choose:
   - {{< ui >}}Total usage{{< /ui >}}
   - {{< ui >}}Failing queries{{< /ui >}}
   - {{< ui >}}Longest running queries{{< /ui >}}
 
   For Databricks, choose a view. The {{< ui >}}SQL Warehouses{{< /ui >}} view shows warehouse status, query volume, and queued queries. The {{< ui >}}Queries{{< /ui >}} view shows the query charts.
-- {{< ui >}}Explore{{< /ui >}}: A searchable table of normalized queries, with facets to filter them. For Snowflake, BigQuery, and Databricks, the {{< ui >}}Recommendations{{< /ui >}} column shows the number of active recommendations for each query.
-- {{< ui >}}Recommendations{{< /ui >}}: Appears for Snowflake, BigQuery, and Databricks, and opens [Optimize](#review-recommendations) for that platform.
+- {{< ui >}}Explore{{< /ui >}}: A searchable table of normalized queries, with facets to filter them. A normalized query groups runs of the same query that differ only in their literal values. For Snowflake, BigQuery, and Databricks, the {{< ui >}}Recommendations{{< /ui >}} column shows the number of active recommendations for each query.
+- {{< ui >}}Recommendations{{< /ui >}}: A shortcut to Optimize for the selected platform, described in the [Review recommendations](#review-recommendations) section. Available for Snowflake, BigQuery, and Databricks.
 
 Click a query in the {{< ui >}}Explore{{< /ui >}} tab to open its details. The details panel shows the SQL text, charts of the query's runs over time, its recommendations, and its individual runs. It also lists the query's {{< ui >}}Input Tables{{< /ui >}} and {{< ui >}}Output Tables{{< /ui >}}.
 
 <!-- SCREENSHOT: Queries page, Explore tab with Snowflake selected and sample queries, with one query's details panel open, showing the tabs, the facets, the normalized query table, and the details panel with the SQL text, the runs chart, and the Input Tables and Output Tables lists. -->
 
-For Databricks, the service principal needs access to query text. Datadog skips queries whose text Databricks redacts, so they don't appear on the Queries page. See [Grant access to query text][7].
+Datadog skips Databricks queries whose text is redacted, so they don't appear on the Queries page. See [Grant access to query text][7].
 
 ### View the queries for a table
 
