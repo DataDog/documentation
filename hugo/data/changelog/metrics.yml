@@ -218,3 +218,69 @@ entries:
       - GetHistoricalMetricsConfiguration
     title: Declare historical metrics config write scope and release historical 
       metrics endpoints
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - CreateDerivedMetric
+      - CreateHistoricalMetricsConfiguration
+      - DeleteDerivedMetric
+      - DeleteHistoricalMetricsConfiguration
+      - GetDerivedMetric
+      - GetHistoricalMetricsConfiguration
+      - GetMetricMetadata
+      - ListActiveMetrics
+      - ListMetrics
+      - QueryMetrics
+      - QueryScalarData
+      - QueryTimeseriesData
+      - SubmitDistributionPoints
+      - SubmitMetrics
+      - UpdateDerivedMetric
+      - UpdateMetricMetadata
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41923
+    operations:
+      - ListTagConfigurations
+      - ListVolumesByMetricName
+    title: Mark metric volume attributes as nullable in ListVolumesByMetricName
+  - change_type: added
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/41934
+    operations:
+      - ListMetricMetadata
+    title: Add ListMetricMetadata endpoint GET /api/v2/metrics/metadata as a 
+      preview
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDerivedMetric
+      - CreateHistoricalMetricsConfiguration
+      - CreateTagConfiguration
+      - DeleteDerivedMetric
+      - DeleteHistoricalMetricsConfiguration
+      - DeleteTagConfiguration
+      - EstimateMetricsOutputSeries
+      - GetDerivedMetric
+      - GetHistoricalMetricsConfiguration
+      - GetMetricMetadata
+      - ListActiveMetricConfigurations
+      - ListActiveMetrics
+      - ListMetricAssets
+      - ListMetrics
+      - ListTagConfigurationByName
+      - ListTagConfigurations
+      - ListTagsByMetricName
+      - ListVolumesByMetricName
+      - QueryMetrics
+      - QueryScalarData
+      - QueryTimeseriesData
+      - SubmitDistributionPoints
+      - SubmitMetrics
+      - UpdateDerivedMetric
+      - UpdateMetricMetadata
+      - UpdateTagConfiguration
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

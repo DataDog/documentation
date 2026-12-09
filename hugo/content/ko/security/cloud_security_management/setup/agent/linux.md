@@ -8,7 +8,7 @@ code_lang_weight: 80
 title: Linux에서 Cloud Security 설정
 type: multi-code-lang
 ---
-다음 지침을 따라 잘못된 구성 및 Vulnerability Management를 활성화하세요.
+다음 지침에 따라 잘못된 구성 및 Cloud Security Vulnerabilities를 활성화합니다.
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
@@ -33,12 +33,12 @@ compliance_config:
 # Vulnerabilities are evaluated and scanned against your containers and hosts every hour.
 sbom:
   enabled: true
-  # Set to true to enable Container Vulnerability Management
+  # Set to true to enable container image vulnerability scanning
   container_image:
     enabled: true
     # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
     analyzers: ["os", "languages"]
-  # Set to true to enable Host Vulnerability Management
+  # Set to true to enable host vulnerability scanning
   host:
     enabled: true
     # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
@@ -50,7 +50,17 @@ sbom:
       enabled: true
 {{< /code-block >}}
 
-**참고**: `enrichment.usage.enabled: true`는 Datadog Agent **7.79.0 이상**이 필요합니다. [런타임 패키지 우선순위](#runtime-package-prioritization) 섹션에서 요구 사항을 확인하십시오.
+**참고**: `enrichment.usage.enabled: true`는 Datadog Agent **7.79.0 이상**이 필요합니다. 요구 사항은 [ 런타임 패키지 우선순위](#runtime-package-prioritization) 섹션을 참조하세요.
+
+`/etc/datadog-agent/security-agent.yaml`이 존재하지 않으면 Agent와 함께 제공된 예제 파일에서 생성하고 `dd-agent` 그룹에 읽기 권한을 부여합니다.
+
+```shell
+sudo cp /etc/datadog-agent/security-agent.yaml.example /etc/datadog-agent/security-agent.yaml
+sudo chmod 640 /etc/datadog-agent/security-agent.yaml
+sudo chgrp dd-agent /etc/datadog-agent/security-agent.yaml
+```
+
+그런 다음 `security-agent.yaml`에서 잘못된 구성을 활성화합니다.
 
 {{< code-block lang="bash" filename="/etc/datadog-agent/security-agent.yaml" disable_copy="false" collapsible="true" >}}
 compliance_config:
@@ -66,43 +76,11 @@ compliance_config:
 
 ### 지원되는 애플리케이션 라이브러리 패키지 관리자 {#supported-application-library-package-managers}
 
-`languages` 분석기는 다음 패키지 에코시스템을 다룹니다.
+{{% csm-language-package-managers %}}
 
-| 에코시스템 | 패키지 관리자/형식 |
-|-----------|--------------------------|
-| Ruby | Bundler, GemSpec |
-| Rust | Cargo, Rust binary |
-| PHP | Composer |
-| Java | Jar, Maven (pom.xml), Gradle lock, Sbt lock |
-| JavaScript | npm (package-lock.json), Yarn, pnpm, Node package |
-| .NET | NuGet, .NET Core, PackagesProps |
-| Python | Python package (egg), pip, Pipenv, Poetry, uv, Conda package, Conda environment |
-| Go | Go binary, Go modules |
-| C/C++ | Conan lock |
-| Swift / Objective-C | CocoaPods, Swift |
-| Dart | PubSpec lock |
-| Elixir | Mix lock |
-| Julia | Julia |
+## 런타임 패키지 우선순위 지정{#runtime-package-prioritization}
 
-## 런타임 패키지 우선순위 {#runtime-package-prioritization}
-
-런타임 패키지 우선순위 지정은 컨테이너 이미지 내에서 어떤 패키지가 런타임에 사용되는지 식별하여, 설치되었지만 실행되지 않는 패키지보다 실제로 실행되는 코드의 취약점을 우선적으로 처리할 수 있도록 합니다.
-
-활성화되면 Agent는 eBPF를 사용하여 워크로드의 파일 액세스를 관찰하고, 이러한 신호를 해당 이미지의 취약점 결과에 추가합니다.
-
-| 신호 | 제공 정보 |
-|--------|-------------------|
-| 패키지 실행 중 | 실행 중인 프로세스가 패키지 파일에 액세스하는 것이 관찰되었습니다. |
-| 루트 프로세스에 의해 액세스됨 | 패키지가 루트(UID 0)로 실행 중인 프로세스에 의해 액세스되었습니다. |
-| SUID 바이너리 존재 | 패키지에 SUID 비트가 설정된 바이너리가 포함되어 있어 권한 상승이 가능할 수 있습니다. |
-
-*패키지 실행 중*은 [Runtime Prioritization Engine][8]의 **Reachability** 차원에 데이터를 제공합니다. 이 신호를 직접 쿼리하려면 [런타임 신호별 결과 필터링][9]을 참조하세요.
-
-**요구 사항**:
-- Datadog Agent **7.79.0 이상**.
-- Linux 전용(eBPF 종속성). 지원되는 배포판 및 커널 버전은 [Workload Protection 설정][10]을 참조하세요.
-
-런타임 신호는 컨테이너 이미지 취약점 탐지 결과에서 운영 체제 패키지 관리자(`apt`, `yum` 또는 `apk`)를 통해 설치된 패키지에 적용됩니다.
+{{% csm-runtime-package-prioritization %}}
 
 `enrichment` 블록을 `datadog.yaml` 파일의 `sbom` 섹션에 추가하세요.
 
@@ -123,27 +101,14 @@ sbom:
 
 **참고**:
 
-- 다음 [Agent 설치 스크립트][5]를 사용하여 잘못된 구성 및 위협 탐지를 자동으로 활성화할 수도 있습니다.
+- 다음 [Agent 설치 스크립트][5]를 사용하여 잘못된 구성을 자동으로 활성화할 수도 있습니다.
 
   ```shell
   DD_COMPLIANCE_CONFIG_ENABLED=true DD_API_KEY=<DATADOG_API_KEY> DD_SITE="datadoghq.com" bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
   ```
 
-- Agent 설치 스크립트를 사용하여 잘못된 구성 및 Vulnerability Management를 활성화하는 경우, `datadog.yaml` 파일을 수동으로 업데이트하여 잘못된 구성에 대해 `host_benchmarks`를 활성화하고, Vulnerability Management에 대해 `sbom` 및 `container_image`를 활성화해야 합니다.
+- Agent 설치 스크립트는 호스트 벤치마크나 Cloud Security Vulnerabilities를 활성화하지 않습니다. 스크립트를 사용하는 경우 `datadog.yaml` 파일을 수동으로 업데이트하여 잘못된 구성에 대해 `host_benchmarks`을 활성화하고, Cloud Security Vulnerabilities에 대해 `sbom` 및 `container_image`을 활성화합니다.
 
-```shell
-sudo cp /etc/datadog-agent/security-agent.yaml.example /etc/datadog-agent/security-agent.yaml
-sudo chmod 640 /etc/datadog-agent/security-agent.yaml
-sudo chgrp dd-agent /etc/datadog-agent/security-agent.yaml
-```
-
-[1]: /ko/security/cloud_security_management/misconfigurations/
-[2]: /ko/security/threats
-[3]: /ko/security/cloud_security_management/vulnerabilities
-[4]: /ko/security/cloud_security_management/setup#supported-deployment-types-and-features
 [5]: /ko/getting_started/agent/#installation
 [6]: /ko/agent/?tab=Linux
-[7]: /ko/security/workload_protection/
-[8]: /ko/security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/
 [9]: /ko/security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/#filter-findings-by-runtime-signals
-[10]: /ko/security/workload_protection/setup/

@@ -215,7 +215,7 @@ Navigate to [Setup & Configuration][3] and follow the steps.
 
 Azure does not automatically migrate cost export definitions from an Enterprise Agreement (EA) to a Microsoft Customer Agreement (MCA). For more information, see Microsoft's [MCA onboarding documentation][15].
 
-The following process preserves historical EA data for Datadog configurations that use a billing account, subscription, or resource group scope.
+The following process preserves historical EA data for Datadog configurations that use a billing account, subscription, or resource group scope. It requires reusing the existing storage destination and the same Azure App Registration configured in Datadog.
 
 1. Record the following settings for both the actual and the amortized EA exports:
    * Export name, including capitalization
@@ -223,11 +223,15 @@ The following process preserves historical EA data for Datadog configurations th
    * Storage container
    * Storage directory and export prefix
    * Dataset version, format, and compression type
+   * App Registration (`client_id` and `tenant_id`) used by your Datadog Azure integration
 1. After the final EA-period exports run, disable the scheduled EA exports, but keep their definitions. Do not allow the EA and MCA scheduled exports to write to the same destination at the same time.
 1. Leave the Azure Cloud Cost Management configuration in Datadog enabled and unchanged. For a billing account scope, Datadog retains the EA ID.
-1. After the MCA becomes active, recreate the actual and amortized exports at the corresponding MCA scope using Terraform or the Azure portal. Use the export names, storage account, container, directory, and prefix recorded from the EA exports.
+1. After the MCA becomes active, recreate the actual and amortized exports at the corresponding MCA scope using Terraform or the Azure portal. Use the same storage account and container, along with the export names, directory, and prefix recorded from the EA exports.
    * For Terraform, follow the [Terraform setup flow][19] through the Azure resource HCL steps. Do not apply new Datadog HCL or replace the existing Cloud Cost Management configuration.
    * For the Azure portal, follow the [manual cost export instructions][17].
+1. Confirm that the existing App Registration still has the required permissions for the new MCA exports:
+   * {{< ui >}}Storage Blob Data Reader{{< /ui >}} on the storage container. If the storage account or container was recreated with the same name, you must re-assign this role to the previously configured App Registration.
+   * {{< ui >}}Cost Management Reader{{< /ui >}} on the subscription, if your scope is a subscription or resource group.
 
 Datadog continues to read the historical EA files from the existing destination and adds MCA data to the same cost history.
 

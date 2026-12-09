@@ -20,8 +20,8 @@ En US1-FED y US2-FED, las actualizaciones remotas requieren el Agent 7.85.0 o po
 {{< /site-region >}}
 
 - [Remote Configuration][7] habilitada para su organización y para la clave de API que utilizan sus Agents. Ambas están habilitadas de forma predeterminada.
-- [Remote updates][8] habilitadas en cada Agent de VM de destino (`remote_updates: true`).
-- Agent de versión 7.71.1 o posterior para Windows y 7.69.0 o posterior para Linux.
+- La opción [Remote updates][8] habilitada en cada Agent de una VM de destino con una versión anterior a la 7.73 (`remote_updates: true`). Las actualizaciones remotas están habilitadas de forma predeterminada en el Agent 7.73 y versiones posteriores.
+- Agent de la versión 7.71.1 o posterior para Windows y de la versión 7.69.0 o posterior para Linux.
 - VM con Linux o VM con Windows.
 - Al menos 2 GB de espacio en disco para la instalación inicial del Agent, más 2 GB adicionales para las actualizaciones. (La actualización requiere 1,3 GB en `/opt/datadog-packages` en Linux o `C:\ProgramData\Datadog\Installer\packages` en Windows. El espacio adicional mantiene dos instalaciones del Agent temporalmente durante la actualización en caso de que se necesite una reversión.)
 
@@ -42,8 +42,8 @@ La actualización remota de Agents en cargas de trabajo contenerizadas no es com
 
    {{< img src="/agent/fleet_automation/agent-upgrades-staged.png" alt="Vista del plan de implementación que muestra la lista de Agents preparados para la actualización." style="width:100%;" >}}
 
-1. Siga el progreso en el tablero de [Deployments][2]. Haga clic en un Agent en la tabla de implementaciones para visualizar la duración, el progreso y el usuario que inició la actualización.
-   {{< img src="/agent/fleet_automation/deployments.png" alt="Tablero de Deployments que muestra el progreso de la actualización y los detalles de cada Agent." style="width:100%;" >}}
+1. Siga el progreso en el panel de [Deployments][2]. Haga clic en un Agent en la tabla de implementaciones para visualizar la duración, el progreso y el usuario que inició la actualización.
+   {{< img src="/agent/fleet_automation/deployments.png" alt="Panel de Deployments que muestra el progreso de la actualización y los detalles de cada Agent." style="width:100%;" >}}
 
 ## Programe actualizaciones de Agent {#schedule-agent-upgrades}
 
@@ -79,7 +79,7 @@ Fleet Automation proporciona una API para activar actualizaciones de Agent de fo
 
 ## Programe las actualizaciones del Agent con Terraform {#schedule-agent-upgrades-with-terraform}
 
-Utilice el proveedor de Terraform de Datadog para crear y administrar los horarios de actualización del Agent como código. El recurso `datadog_fleet_schedule` define los servidores de destino, la versión del Agent y la ventana de mantenimiento recurrente. Fleet Automation realiza las actualizaciones de acuerdo con el horario.
+Utilice el proveedor de Terraform de Datadog para crear y gestionar los horarios de actualización del Agent como código. El recurso `datadog_fleet_schedule` define los servidores de destino, la versión del Agent y la ventana de mantenimiento recurrente. Fleet Automation realiza las actualizaciones de acuerdo con el horario.
 
 Antes de comenzar:
 
@@ -105,9 +105,9 @@ resource "datadog_fleet_schedule" "staging" {
 }
 ```
 
-Reemplace la consulta de servidores y la ventana de mantenimiento con valores para su entorno. Ejecute `terraform plan` para revisar los cambios y luego `terraform apply` para crear el horario. Cuando esté listo para habilitar las actualizaciones programadas, establezca `status` en `active` y aplique el cambio.
+Reemplace la consulta de servidores y la ventana de mantenimiento con los valores para su entorno. Ejecute `terraform plan` para revisar los cambios y luego `terraform apply` para crear el horario. Cuando esté listo para habilitar las actualizaciones programadas, establezca `status` en `active` y aplique el cambio.
 
-Para conocer todas las opciones admitidas y las instrucciones para importar un horario existente, consulte la [documentación del recurso `datadog_fleet_schedule`][10].
+Para conocer todas las opciones admitidas e instrucciones para importar un horario existente, consulte la [documentación del recurso `datadog_fleet_schedule`][10].
 
 ## Proceso de actualización {#upgrade-process}
 

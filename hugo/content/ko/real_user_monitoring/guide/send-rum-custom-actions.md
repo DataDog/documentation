@@ -7,7 +7,7 @@ aliases:
 beta: true
 description: 커스텀 작업을 전송하여 사용자 상호 작용 수집을 연장하는 방법을 알아보세요.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: 설명서
   text: RUM 탐색기에서 RUM 데이터 시각화
 - link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
@@ -105,6 +105,6 @@ function onCheckoutButtonClick(cart) {
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ko/real_user_monitoring/application_monitoring/browser/data_collected/?tab=useraction#action-attributes
-[2]: /ko/real_user_monitoring/application_monitoring/browser/advanced_configuration/#replace-global-context
-[3]: /ko/real_user_monitoring/explorer
+[1]: /ko/real_user_monitoring/setup/data_collected/?platform=browser&tab=useraction#action-attributes
+[2]: /ko/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[3]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/

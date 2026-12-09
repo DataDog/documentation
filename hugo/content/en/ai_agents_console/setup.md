@@ -16,7 +16,7 @@ further_reading:
     text: 'OpenAI integration'
   - link: '/integrations/cursor/'
     tag: 'Documentation'
-    text: 'Cursor integration'
+    text: 'Grok Build integration'
   - link: "https://github.com/datadog-labs/trajectory"
     tag: "Source Code"
     text: "Trajectory"
@@ -28,7 +28,7 @@ Agent Console is available to all Datadog customers in Preview.
 
 To set up [Agent Console][1], connect the AI tools you want to monitor, optionally connect productivity tools, and map user identities across tools. The {{< ui >}}Setup{{< /ui >}} page in Agent Console {{< ui >}}Settings{{< /ui >}} tracks your progress through each step.
 
-{{< img src="/ai_agents_console/setup_agent_console.png" alt="Agent Console Settings Setup page with a progress bar and steps to validate your data, map identities, connect your first agent, and connect productivity tools" style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="The Agent Console Settings Setup page shows a progress bar and steps to connect your first agent, validate your data, map identities, and connect productivity tools." style="width:100%;" >}}
 
 ## Permissions
 
@@ -133,9 +133,9 @@ To monitor Codex, set up the [OpenAI Codex][5] integration. The integration coll
 
 To monitor ChatGPT Work, set up the [OpenAI][12] integration. The integration collects activity, token, and estimated cost analytics.
 
-### Cursor
+### Grok Build
 
-To monitor Cursor, set up the [Cursor][6] integration using the Datadog Extension for Cursor. The integration collects spend metrics and user analytics once a day.
+To monitor Grok Build, set up the [Grok Build][6] integration in Datadog. The integration collects spend metrics and user analytics once a day.
 
 ### GitHub Copilot
 
@@ -153,7 +153,7 @@ The Microsoft Copilot integration collects daily Microsoft 365 Copilot adoption 
 
 [Trajectory][8] is an open source tool that captures sessions from more than 30 coding and desktop agents, such as Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf, and Zed, and sends them to Datadog. For the full list and version requirements, see [Supported Clients][9].
 
-Trajectory session data powers the {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views in Agent Console.
+Trajectory session data powers the {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}}, and {{< ui >}}Sessions{{< /ui >}} views, alongside Codex turns when enabled. It also feeds into {{< ui >}}Tasks{{< /ui >}} alongside the other sources listed in the [Set up session intelligence](#set-up-session-intelligence) section.
 
 {{< tabs >}}
 {{% tab "Individual developers" %}}
@@ -188,16 +188,37 @@ To deploy Trajectory to developer computers with an MDM or UEM product such as J
 
 If the tool you want to monitor isn't listed, click {{< ui >}}Request an Integration{{< /ui >}} on the {{< ui >}}Set up your AI tools{{< /ui >}} page.
 
+## Set up session intelligence
+
+Session intelligence classifies conversation and turn-level records into task types and sub-task types in the {{< ui >}}Tasks{{< /ui >}} view. Connect one or more of the following sources to enable task classification for your organization:
+
+| Source | Covered products | Setup |
+|--------|------------------|-------|
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the OpenAI compliance integration. This is separate from the [OpenAI][12] usage integration. For Codex turns, select {{< ui >}}Codex turns API{{< /ui >}} there and follow the integration configuration instructions on your [OpenAI Codex][5] integration account. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} to install the Anthropic compliance data integration. This is separate from the [Anthropic Usage and Costs][3] integration. |
+| AI Gateway | Model traffic routed through AI Gateway | Route agent traffic through [Datadog AI Gateway][14]. |
+| Claude Code (OTel) | Claude Code | See the [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry) section. |
+| Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi, and other supported agents | Install [Trajectory][8]. See the [Other coding and desktop agents with Trajectory](#other-coding-and-desktop-agents-with-trajectory) section. |
+
+To check source status, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} in Agent Console and review {{< ui >}}Session detail{{< /ui >}} and {{< ui >}}Gateways{{< /ui >}}.
+
+{{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="The Agent Console Settings Data Sources page shows Gateways (AI Gateway) and Session detail with ChatGPT Enterprise, Claude Enterprise, and Trajectory expanded." style="width:100%;" >}}
+
+Agent Console combines turns from compliance exports, Codex turns, AI Gateway, and Claude Code (OTel). When the Codex turns stream is active, Agent Console uses it for Codex instead of the OpenAI compliance export or Trajectory. For other coding agents, Trajectory serves as a per-user fallback for users not covered by another enabled source. If both Claude Code (OTel) and AI Gateway report the same users' Claude Code turns, Agent Console counts those turns twice.
+
 ## Connect productivity tools
 
-Optionally, connect productivity tools so Agent Console can show merged pull requests, time to merge, cost per pull request, and resolved issues alongside AI spend.
+Optionally, connect productivity tools to track pull or merge requests, time to merge, cost per pull or merge request, and resolved issues alongside AI spend.
 
 - **GitHub**: Set up the [GitHub][10] integration to collect pull request data.
+- **GitLab**: Set up the [GitLab Source Code][13] integration to collect merge request data from GitLab.com groups or self-managed GitLab instances.
 - **Jira**: Set up the [Jira][11] integration to collect issue data.
+
+{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="The Agent Console Settings Setup page shows the Connect productivity tools step, with buttons to configure GitHub, Jira, and GitLab." style="width:100%;" >}}
 
 ## Map identities
 
-Each AI tool identifies users differently, for example by email address, GitHub login, or Microsoft user principal name (UPN). Upload an identity mapping table so that usage and spend from every tool are attributed to the right person.
+Each AI tool identifies users differently, for example by email address, GitHub login, GitLab username, or Microsoft user principal name (UPN). Upload an identity mapping table so that usage and spend from every tool are attributed to the right person.
 
 1. In Agent Console, go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Identity Mapping{{< /ui >}}.
 2. Prepare a CSV file with one row per person and the following columns:
@@ -206,11 +227,14 @@ Each AI tool identifies users differently, for example by email address, GitHub 
    |--------|-------------|
    | `email` | Required |
    | `github_login` | Required if you use GitHub |
+   | `gitlab_username` | Required if you use GitLab |
    | `microsoft_upn` | Optional |
    | `jira_account_id` | Optional |
    | `datadog_handle` | Optional |
 
-   Separate multiple email aliases, GitHub logins, or Jira account IDs with semicolons. The first email is the canonical email.
+   Separate multiple email aliases, GitHub logins, GitLab usernames, or Jira account IDs with semicolons. The first email is the canonical email.
+
+   GitLab usernames are scoped to an instance. If you connect more than one GitLab instance, write `<HOST>/<USERNAME>` (for example, `gitlab.example.com/alice`) so each username matches only its instance. A bare username matches across all connected instances.
 
    Choose any column with unique values, such as `email`, as the primary identifier. You can also add your own column for this purpose, such as an employee ID.
 3. Upload the CSV file (maximum 10 MiB), preview the mapping, and save it.
@@ -230,10 +254,12 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [3]: /integrations/anthropic-usage-and-costs/
 [4]: https://code.claude.com/docs/en/server-managed-settings
 [5]: /integrations/openai-codex/
-[6]: /integrations/cursor/?tab=datadogextensionforcursor
+[6]: /integrations/cursor/?tab=cursorintegrationindatadog
 [7]: /integrations/github-copilot/
 [8]: https://github.com/datadog-labs/trajectory
 [9]: https://github.com/datadog-labs/trajectory/blob/main/docs/SUPPORTED-CLIENTS.md
 [10]: /integrations/github/
 [11]: /integrations/jira/
 [12]: /integrations/openai/?tab=apikey
+[13]: /integrations/gitlab-source-code/
+[14]: /ai_gateway/

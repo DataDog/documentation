@@ -1,7 +1,7 @@
 ---
-description: Connectez des agents de codage, des agents de gestion des connaissances
-  et des outils de productivité à Datadog Agent Console, et faites correspondre les
-  identités des utilisateurs d’un outil à l’autre.
+description: Connectez des agents de codage, des agents de connaissances et des outils
+  de productivité à Datadog Agent Console, et établissez des correspondances entre
+  les identités des utilisateurs dans les différents outils.
 further_reading:
 - link: /ai_agents_console/
   tag: Documentation
@@ -24,45 +24,45 @@ further_reading:
 title: Configurer Agent Console
 ---
 {{< callout url="#" btn_hidden="true" header="Preview">}}
-Agent Console est disponible pour tous les clients Datadog en Preview.
+Agent Console est disponible pour tous les clients Datadog en version Preview.
 {{< /callout >}}
 
-Pour configurer [Agent Console][1], connectez les outils d’IA que vous souhaitez surveiller, connectez éventuellement des outils de productivité et faites correspondre les identités des utilisateurs d’un outil à l’autre. La page {{< ui >}}Setup{{< /ui >}} d’Agent Console {{< ui >}}Settings{{< /ui >}} suit votre progression à chaque étape.
+Pour configurer [Agent Console][1], connectez les outils d'IA que vous souhaitez surveiller, connectez éventuellement des outils de productivité et établissez des correspondances entre les identités des utilisateurs dans les différents outils. La page {{< ui >}}Setup{{< /ui >}} dans Agent Console {{< ui >}}Settings{{< /ui >}} suit votre progression à chaque étape.
 
-{{< img src="/ai_agents_console/setup_agent_console.png" alt="Page Setup de Settings dans Agent Console, avec une barre de progression et des étapes pour valider vos données, faire correspondre les identités, connecter votre premier agent et connecter des outils de productivité" style="width:100%;" >}}
+{{< img src="/ai_agents_console/setup_agent_console_2.png" alt="La page Settings Setup d'Agent Console affiche une barre de progression et les étapes pour connecter votre premier agent, valider vos données, établir des correspondances entre les identités et connecter des outils de productivité." style="width:100%;" >}}
 
 ## Autorisations {#permissions}
 
-L’accès à Agent Console est contrôlé par les autorisations de rôle suivantes. Assignez-les à des rôles dans [Organization Settings > Roles][2].
+L'accès à Agent Console est contrôlé par les autorisations de rôle suivantes. Assignez-les à des rôles dans [Organization Settings > Roles][2].
 
 | Autorisation | Description |
 |------------|-------------|
 | `agent_console_read` | Afficher Agent Console, y compris Overview, My Usage, Usage et Settings. Les utilisateurs sans cette autorisation ne peuvent pas ouvrir Agent Console. |
-| `agent_console_write` | Modifier la configuration d’Agent Console, notamment la correspondance des identités et la configuration des intégrations. |
+| `agent_console_write` | Modifier la configuration d'Agent Console, notamment la mise en correspondance des identités et la configuration de l'intégration. |
 
 ## Connecter des outils d'IA {#connect-ai-tools}
 
-Sélectionnez les outils d’IA à connecter sur la page {{< ui >}}Set up your AI tools{{< /ui >}}, qui apparaît la première fois que vous ouvrez Agent Console. Connectez au moins un outil pour commencer à voir les données. Vous pourrez ajouter d'autres outils plus tard.
+Sélectionnez les outils d'IA à connecter depuis la page {{< ui >}}Set up your AI tools{{< /ui >}}, qui s'affiche la première fois que vous ouvrez Agent Console. Connectez au moins un outil pour commencer à voir des données. Vous pourrez ajouter d'autres outils plus tard.
 
-{{< img src="/ai_agents_console/agent_console_onboarding.png" alt="Page Set up your AI tools avec des cartes pour Trajectory, Cursor, Anthropic Products, GitHub Copilot, Codex, Microsoft Copilot, ChatGPT Work et Another Integration" style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_onboarding.png" alt="Page de configuration de vos outils d'IA avec des cartes pour Trajectory, Cursor, Anthropic Products, GitHub Copilot, Codex, Microsoft Copilot, ChatGPT Work et Another Integration" style="width:100%;" >}}
 
 ### Produits Anthropic {#anthropic-products}
 
-Pour surveiller Claude Code, Claude Chat, Claude Cowork et Claude Design, configurez l’intégration [Anthropic Usage and Costs][3]. L’intégration collecte les dépenses quotidiennes et les données d’analyse relatives aux utilisateurs pour chaque produit Claude.
+Pour surveiller Claude Code, Claude Chat, Claude Cowork et Claude Design, configurez l'intégration [Anthropic Usage and Costs][3]. L'intégration collecte les dépenses quotidiennes et les analyses d'utilisation pour chaque produit Claude.
 
-L’intégration Anthropic Usage and Costs ne prend pas en charge les formules Claude Team. Si votre organisation utilise une formule Team, envoyez plutôt la télémétrie de Claude Code à Datadog avec [OpenTelemetry](#claude-code-with-opentelemetry).
+L'intégration Anthropic Usage and Costs ne prend pas en charge les offres Claude Team. Si votre organisation utilise une offre Team, envoyez plutôt la télémétrie de Claude Code à Datadog avec [OpenTelemetry](#claude-code-with-opentelemetry).
 
 ### Claude Code avec OpenTelemetry {#claude-code-with-opentelemetry}
 
 Utilisez OpenTelemetry (OTLP) pour envoyer la télémétrie de Claude Code directement à Datadog. Les données collectées de cette manière apparaissent sur la carte {{< ui >}}Claude Code (OTel){{< /ui >}} dans Agent Console.
 
-Pour configurer Agent Console pour Claude Code dans toute votre organisation, votre équipe informatique peut utiliser un système de gestion des appareils mobiles (MDM) ou des [paramètres gérés par le serveur][4] pour distribuer le fichier de paramètres de Claude Code sur tous les appareils gérés.
+Pour configurer Agent Console pour Claude Code dans toute votre organisation, votre équipe informatique peut utiliser un système de gestion des appareils mobiles (MDM) ou des [paramètres gérés par le serveur][4] pour distribuer le fichier de paramètres Claude Code sur tous les appareils gérés.
 
 {{< tabs >}}
 {{% tab "Envoyer directement à Datadog" %}}
 
-1. Assurez-vous que votre [configuration de Logs][1] inclut un [index][2] couvrant tous les logs ou un index qui couvre `service:claude-code`.
-2. Générez une [clé API Datadog][3].
+1. Assurez-vous que votre [configuration des logs][1] inclut un [index][2] fourre-tout, ou un index qui couvre `service:claude-code`.
+2. Générez une [clé d'API Datadog][3].
 3. Définissez les variables d'environnement suivantes dans votre fichier de paramètres Claude Code (par exemple, `~/.claude/settings.json`) :
 
    ```json
@@ -87,11 +87,11 @@ Pour configurer Agent Console pour Claude Code dans toute votre organisation, vo
 [2]: /fr/logs/log_configuration/indexes/
 [3]: https://app.datadoghq.com/organization-settings/api-keys
 {{% /tab %}}
-{{% tab "Transférer via Datadog Agent" %}}
+{{% tab "Transférer via le Datadog Agent" %}}
 
-1. Assurez-vous que votre [configuration de Logs][1] inclut un [index][2] couvrant tous les logs ou un index qui couvre `service:claude-code`.
-2. [Installez Datadog Agent][3].
-3. Configurez Datadog Agent pour activer OpenTelemetry Collector :
+1. Assurez-vous que votre [configuration des logs][1] inclut un [index][2] fourre-tout, ou un index qui couvre `service:claude-code`.
+2. [Installez le Datadog Agent][3].
+3. Configurez votre Datadog Agent pour activer l'OpenTelemetry Collector :
    ```yaml
    otlp_config:
      receiver:
@@ -128,33 +128,33 @@ Après avoir redémarré Claude Code, les métriques (utilisation, coût, latenc
 
 ### Codex {#codex}
 
-Pour surveiller Codex, configurez l'intégration [OpenAI Codex][5]. L'intégration collecte des données sur l'utilisation quotidienne, les crédits, l'attribution du code et les analyses des revues.
+Pour surveiller Codex, configurez l'intégration [OpenAI Codex][5]. L'intégration collecte les données d'utilisation quotidienne, les crédits, l'attribution du code et les analyses des revues.
 
 ### ChatGPT Work {#chatgpt-work}
 
-Pour surveiller ChatGPT Work, configurez l'intégration [OpenAI][12]. L’intégration collecte des données d’analyse sur l’activité, les tokens et les coûts estimés.
+Pour surveiller ChatGPT Work, configurez l'intégration [OpenAI][12]. L'intégration collecte des analyses sur l'activité, les jetons et le coût estimé.
 
 ### Cursor {#cursor}
 
-Pour surveiller Cursor, configurez l’intégration [Cursor][6] à l’aide de Datadog Extension for Cursor. L'intégration collecte des métriques de dépenses et des analyses sur les utilisateurs une fois par jour.
+Pour surveiller Cursor, configurez l'intégration [Cursor][6] à l'aide de Datadog Extension for Cursor. L'intégration collecte des métriques de dépenses et des analyses sur les utilisateurs une fois par jour.
 
 ### GitHub Copilot {#github-copilot}
 
-Pour surveiller GitHub Copilot, configurez l'intégration [GitHub Copilot][7]. L'intégration collecte des métriques de dépenses et des analyses sur les utilisateurs une fois par jour.
+Pour surveiller GitHub Copilot, configurez l'intégration [GitHub Copilot][7]. L'intégration collecte des métriques de dépenses et des analyses d'utilisation une fois par jour.
 
 ### Microsoft Copilot 365 {#microsoft-copilot-365}
 
 {{< callout url="#" btn_hidden="true" header="Preview">}}
-La prise en charge de Microsoft Copilot 365 est en préversion. Pour demander l'accès, contactez l'équipe chargée de votre compte Datadog.
+La prise en charge de Microsoft Copilot 365 est en Preview. Pour demander l'accès, contactez l'équipe Datadog chargée de votre compte.
 {{< /callout >}}
 
-L'intégration Microsoft Copilot collecte quotidiennement des données d'adoption de Microsoft 365 Copilot et des analyses d'interaction basées uniquement sur des métadonnées.
+L'intégration Microsoft Copilot collecte quotidiennement des données d'adoption de Microsoft 365 Copilot et des analyses d'interaction contenant uniquement des métadonnées.
 
 ### Autres agents de codage et de bureau avec Trajectory {#other-coding-and-desktop-agents-with-trajectory}
 
-[Trajectory][8] est un outil open source qui capture les sessions de plus de 30 agents de codage et de bureau, tels que Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf et Zed, et les envoie à Datadog. Pour la liste complète et les exigences de version, consultez [Clients pris en charge][9].
+[Trajectory][8] est un outil open source qui capture les sessions de plus de 30 agents de codage et de bureau, tels que Claude Code, Claude Desktop, Codex CLI, Cursor, Cline, Windsurf et Zed, et les envoie à Datadog. Pour obtenir la liste complète et les exigences de version, consultez [Clients pris en charge][9].
 
-Les données de session de Trajectory alimentent les vues {{< ui >}}Tasks{{< /ui >}}, {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}} et {{< ui >}}Sessions{{< /ui >}} dans Agent Console.
+Les données de session Trajectory alimentent les vues {{< ui >}}Skills{{< /ui >}}, {{< ui >}}Tools{{< /ui >}} et {{< ui >}}Sessions{{< /ui >}}, ainsi que les échanges Codex lorsque cette fonctionnalité est activée. Elles alimentent également {{< ui >}}Tasks{{< /ui >}} aux côtés des autres sources répertoriées dans la section [Configurer l'intelligence de session](#set-up-session-intelligence).
 
 {{< tabs >}}
 {{% tab "Développeurs individuels" %}}
@@ -177,9 +177,9 @@ Pour mettre à niveau Trajectory, relancez le programme d'installation.
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 {{% /tab %}}
-{{% tab "Parcs gérés (MDM)" %}}
+{{% tab "Flottes gérées (MDM)" %}}
 
-Pour déployer Trajectory sur les ordinateurs des développeurs avec un produit MDM ou UEM tel que Jamf Pro ou Microsoft Intune, suivez le [Guide de l'administrateur de terminaux gérés][1]. Le guide couvre la préparation des paquets, le déploiement des politiques, la sélection des agents de codage et la vérification.
+Pour déployer Trajectory sur les ordinateurs des développeurs avec un produit MDM ou UEM tel que Jamf Pro ou Microsoft Intune, suivez le [Guide de l'administrateur des endpoints gérés][1]. Le guide couvre la préparation des paquets, le déploiement des politiques, la sélection des agents de codage et la vérification.
 
 [1]: https://github.com/datadog-labs/trajectory/blob/main/docs/MANAGED-ENDPOINTS.md
 {{% /tab %}}
@@ -189,16 +189,37 @@ Pour déployer Trajectory sur les ordinateurs des développeurs avec un produit 
 
 Si l'outil que vous souhaitez surveiller n'est pas répertorié, cliquez sur {{< ui >}}Request an Integration{{< /ui >}} sur la page {{< ui >}}Set up your AI tools{{< /ui >}}.
 
-## Connectez des outils de productivité {#connect-productivity-tools}
+## Configurer l'intelligence de session {#set-up-session-intelligence}
 
-Connectez éventuellement des outils de productivité afin qu’Agent Console puisse afficher les pull requests fusionnées, le temps nécessaire à leur fusion, le coût par pull request et les tickets résolus parallèlement aux dépenses en IA.
+Dans la vue {{< ui >}}Tasks{{< /ui >}}, l'intelligence de session classe les enregistrements des conversations et des échanges par types et sous-types de tâches. Connectez une ou plusieurs des sources suivantes pour activer la classification des tâches pour votre organisation :
 
-- **GitHub** : Configurez l’intégration [GitHub][10] pour collecter les données des pull requests.
-- **Jira** : Configurez l’intégration [Jira][11] pour collecter les données des tickets.
+| Source | Produits couverts | Configuration |
+|--------|------------------|-------|
+| ChatGPT Enterprise | ChatGPT Chat, ChatGPT Work, Codex | Dans Agent Console, accédez à {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} pour installer l'intégration de conformité OpenAI. Ceci est distinct de l'intégration d'utilisation [OpenAI][12]. Pour les échanges Codex, sélectionnez {{< ui >}}Codex turns API{{< /ui >}} à cet endroit et suivez les instructions de configuration de l'intégration sur votre compte d'intégration [OpenAI Codex][5]. |
+| Claude Enterprise | Claude Chat, Claude Cowork (Web), Claude Design | Dans Agent Console, accédez à {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} > {{< ui >}}Browse Integrations{{< /ui >}} pour installer l'intégration des données de conformité Anthropic. Ceci est distinct de l'intégration [Anthropic Usage and Costs][3]. |
+| AI Gateway | Trafic de modèle acheminé via AI Gateway | Acheminez le trafic de l'agent via [Datadog AI Gateway][14]. |
+| Claude Code (OTel) | Claude Code | Consultez la section [Claude Code with OpenTelemetry](#claude-code-with-opentelemetry). |
+| Trajectory | Claude Code, Codex, Cursor, OpenCode, Pi et autres agents pris en charge | Installez [Trajectory][8]. Consultez la section [Other coding and desktop agents with Trajectory](#other-coding-and-desktop-agents-with-trajectory). |
 
-## Faites correspondre les identités {#map-identities}
+Pour vérifier le statut de la source, accédez à {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Data Sources{{< /ui >}} dans Agent Console et examinez {{< ui >}}Session detail{{< /ui >}} et {{< ui >}}Gateways{{< /ui >}}.
 
-Chaque outil d'IA identifie les utilisateurs différemment, par exemple par adresse e-mail, identifiant GitHub ou nom principal d'utilisateur Microsoft (UPN). Importez une table de correspondance des identités afin que l'utilisation et les dépenses de chaque outil soient attribuées à la bonne personne.
+{{< img src="/ai_agents_console/agent_console_data_sources_session_detail.png" alt="La page Settings Data Sources d'Agent Console affiche Gateways (AI Gateway) et Session detail, avec ChatGPT Enterprise, Claude Enterprise et Trajectory développés." style="width:100%;" >}}
+
+Agent Console combine les tours provenant des exportations de conformité, des tours Codex, de l'AI Gateway et de Claude Code (OTel). Lorsque le flux de tours Codex est actif, Agent Console l'utilise pour Codex au lieu de l'exportation de conformité OpenAI ou de Trajectory. Pour les autres agents de codage, Trajectory sert de solution de secours par utilisateur pour les utilisateurs non couverts par une autre source activée. Si Claude Code (OTel) et AI Gateway signalent tous deux les tours Claude Code des mêmes utilisateurs, Agent Console compte ces tours deux fois.
+
+## Connecter des outils de productivité {#connect-productivity-tools}
+
+En option, connectez des outils de productivité pour suivre les pull requests ou les demandes de fusion, le délai de fusion, le coût par pull request ou demande de fusion et les problèmes résolus parallèlement aux dépenses en IA.
+
+- **GitHub** : Configurez l'intégration [GitHub][10] pour collecter les données des pull requests.
+- **GitLab** : Configurez l'intégration [GitLab Source Code][13] pour collecter les données des demandes de fusion à partir de groupes GitLab.com ou d'instances GitLab autogérées.
+- **Jira** : Configurez l'intégration [Jira][11] pour collecter les données sur les tickets.
+
+{{< img src="/ai_agents_console/agent_console_productivity_tools.png" alt="La page Settings Setup d'Agent Console affiche l'étape Connect productivity tools, avec des boutons pour configurer GitHub, Jira et GitLab." style="width:100%;" >}}
+
+## Mapper les identités {#map-identities}
+
+Chaque outil d'IA identifie les utilisateurs différemment, par exemple par adresse e-mail, identifiant GitHub, nom d'utilisateur GitLab ou nom principal d'utilisateur (UPN) Microsoft. Importez un tableau de correspondance des identités afin que l'utilisation et les dépenses de chaque outil soient attribuées à la bonne personne.
 
 1. Dans Agent Console, accédez à {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Identity Mapping{{< /ui >}}.
 2. Préparez un fichier CSV avec une ligne par personne et les colonnes suivantes :
@@ -207,20 +228,23 @@ Chaque outil d'IA identifie les utilisateurs différemment, par exemple par adre
    |--------|-------------|
    | `email` | Requis |
    | `github_login` | Requis si vous utilisez GitHub |
+   | `gitlab_username` | Requis si vous utilisez GitLab |
    | `microsoft_upn` | Optionnel |
    | `jira_account_id` | Optionnel |
    | `datadog_handle` | Optionnel |
 
-   Séparez les différents alias d'e-mail, identifiants GitHub ou identifiants de compte Jira par des points-virgules. Le premier e-mail est l'e-mail canonique.
+   Séparez par des points-virgules les différents alias d'adresse e-mail, identifiants GitHub, noms d'utilisateur GitLab ou identifiants de compte Jira. Le premier e-mail est l'e-mail canonique.
+
+   Les noms d'utilisateur GitLab sont limités à une instance. Si vous connectez plus d'une instance GitLab, écrivez `<HOST>/<USERNAME>` (par exemple, `gitlab.example.com/alice`) afin que chaque nom d'utilisateur ne corresponde qu'à son instance. Un nom d'utilisateur sans indication d'instance correspond à toutes les instances connectées.
 
    Choisissez n'importe quelle colonne avec des valeurs uniques, telle que `email`, comme identifiant principal. Vous pouvez également ajouter votre propre colonne à cette fin, comme un identifiant d'employé.
-3. Téléversez le fichier CSV (10 Mio maximum), prévisualisez le mappage et enregistrez-le.
+3. Importez le fichier CSV (10 Mio maximum), prévisualisez la correspondance des identités et enregistrez-la.
 
-{{< img src="/ai_agents_console/agent_console_identity_mapping.png" alt="Boîte de dialogue Set up identity mappings affichant les colonnes CSV obligatoires et facultatives ainsi qu'une zone de téléversement de fichier CSV" style="width:100%;" >}}
+{{< img src="/ai_agents_console/agent_console_identity_mapping.png" alt="Boîte de dialogue Set up identity mappings affichant les colonnes CSV requises et facultatives et une zone d'importation de fichier CSV" style="width:100%;" >}}
 
 ## Validez vos données {#validate-your-data}
 
-Après avoir connecté vos outils, ouvrez [Agent Console][1] et vérifiez que chaque intégration connectée apparaît comme active sous l'onglet {{< ui >}}Overview{{< /ui >}}. La plupart des intégrations collectent des données une fois par jour, il peut donc s'écouler jusqu'à 24 heures avant que les données n'apparaissent.
+Une fois vos outils connectés, ouvrez [Agent Console][1] et vérifiez que chaque intégration connectée apparaît comme active sous l'onglet {{< ui >}}Overview{{< /ui >}}. La plupart des intégrations collectent des données une fois par jour, il peut donc s'écouler jusqu'à 24 heures avant que les données n'apparaissent.
 
 ## Pour aller plus loin {#further-reading}
 
@@ -238,3 +262,5 @@ Après avoir connecté vos outils, ouvrez [Agent Console][1] et vérifiez que ch
 [10]: /fr/integrations/github/
 [11]: /fr/integrations/jira/
 [12]: /fr/integrations/openai/?tab=apikey
+[13]: /fr/integrations/gitlab-source-code/
+[14]: /fr/ai_gateway/

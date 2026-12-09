@@ -191,5 +191,5 @@ Para actualizar el estado de una implementación desde la Datadog UI:
 [1]: https://app.datadoghq.com/ci/settings/dora
 [2]: /es/delivery_performance/dora_metrics/calculation/#change-failure-rate
 [3]: /es/delivery_performance/dora_metrics/calculation/#failed-deployment-recovery-time
-[4]: /es/api/latest/dora-metrics/#patch-a-deployment-event
+[4]: /es/api/latest/delivery-performance/#mark-a-deployment-as-failed-by-id
 [5]: https://app.datadoghq.com/ci/dora?detail=deployments

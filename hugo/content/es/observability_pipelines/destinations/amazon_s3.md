@@ -9,12 +9,7 @@ title: Destino de Amazon S3.
 ---
 {{< product-availability >}}
 
-{{< callout url="#" btn_hidden="true" header="false">}}
-El destino de Amazon S3 está en versión preliminar. Comuníquese con su administrador de cuenta para obtener acceso.
-{{< /callout >}}
-
-## Descripción general
- {#overview}
+## Descripción general {#overview}
 
 Utilice el destino de Amazon S3 para enviar registros en formato JSON o Parquet a Amazon S3. Consulte [Esquema de Parquet generado automáticamente](#automatically-generated-parquet-schema).
 
@@ -22,14 +17,12 @@ También puede [enrutar registros a Snowflake utilizando el destino de Amazon S3
 
 **Nota**: Si desea enviar registros a un bucket de S3 y posteriormente poder [rehidratarlos][1] para su análisis e investigación en Datadog, utilice el destino [Datadog Archives][2].
 
-## Configure un bucket de Amazon S3
- {#set-up-an-amazon-s3-bucket}
+## Configure un bucket de Amazon S3 {#set-up-an-amazon-s3-bucket}
 
 {{% observability_pipelines/configure_log_archive/amazon_s3/instructions %}}
 
 
-### Configure una política de IAM que permita a los Workers escribir en el bucket de S3
- {#set-up-an-iam-policy-that-allows-workers-to-write-to-the-s3-bucket}
+### Configure una política de IAM que permita a los Workers escribir en el bucket de S3 {#set-up-an-iam-policy-that-allows-workers-to-write-to-the-s3-bucket}
 
 1. Navegue a la [consola de IAM][3].
 1. Seleccione **Policies** en el menú del lado izquierdo.
@@ -79,10 +72,9 @@ También puede [enrutar registros a Snowflake utilizando el destino de Amazon S3
 {{% /tab %}}
 {{< /tabs >}}
 
-## Configure el destino para su pipeline
- {#set-up-the-destination-for-your-pipeline}
+## Set up the destination for your pipeline {#set-up-the-destination-for-your-pipeline}
 
-Configure el destino de Amazon S3 cuando [configure un pipeline][11]. Puede configurar un pipeline en la [UI][8], utilizando la [API][9] o con [Terraform][10]. Los pasos en esta sección se configuran en la interfaz de usuario.
+Configure el destino de Amazon S3 cuando [configure un pipeline][11]. Puede configurar un pipeline en la [UI][8], utilizando la [API][9] o con [Terraform][10]. Los pasos de esta sección se configuran en la interfaz de usuario.
 
 Después de seleccionar el destino de Amazon S3 en la UI del pipeline:
 
@@ -101,36 +93,30 @@ Después de seleccionar el destino de Amazon S3 en la UI del pipeline:
     - {{< ui >}}Parquet{{< /ui >}}: Datadog recomienda `snappy` o un nivel de compresión bajo si elige `zstd`.
     - {{< ui >}}JSON{{< /ui >}}: Datadog recomienda `gzip`.
 
-### Configuración opcional
- {#optional-settings}
+### Configuración opcional {#optional-settings}
 
-#### Procesamiento por lotes
- {#batching}
+#### Procesamiento por lotes {#batching}
 
 1. Ingrese un tamaño máximo de procesamiento por lotes y seleccione la unidad ({{< ui >}}MB{{< /ui >}} o {{< ui >}}GB{{< /ui >}}) en el menú desplegable. Si no se configura, el valor predeterminado es `100` MB.
 1. Ingrese un tiempo de espera de procesamiento por lotes en segundos. Si no se configura, el valor predeterminado es `900` segundos.
 
-#### Cifrado del lado del servidor
- {#server-side-encryption}
+#### Server-side encryption {#server-side-encryption}
 
 1. Seleccione un tipo de cifrado para su bucket de S3 en el menú desplegable {{< ui >}}Server-Side Encryption{{< /ui >}}: {{< ui >}}AWS KMS{{< /ui >}} o {{< ui >}}AES256{{< /ui >}}.
 1. Si seleccionó {{< ui >}}AWS KMS{{< /ui >}}, ingrese el ID de clave de AWS KMS.
 
-#### Autenticación de AWS
- {#aws-authentication}
+#### Autenticación de AWS {#aws-authentication}
 
 Seleccione una opción de autenticación de AWS. Si solo está utilizando el [usuario o rol que creó anteriormente](#set-up-an-iam-policy-that-allows-workers-to-write-to-the-s3-bucket) para la autenticación, no seleccione {{< ui >}}Assume role{{< /ui >}}. Seleccione {{< ui >}}Assume role{{< /ui >}} solo si el usuario o rol que creó anteriormente necesita asumir un rol diferente para acceder al recurso de AWS. Los permisos del rol asumido deben estar definidos explícitamente.<br>Si selecciona {{< ui >}}Assume role{{< /ui >}}:
 1. Ingrese el ARN del rol de IAM que desea asumir.
     - **Nota:** El [usuario o rol que creó anteriormente](#set-up-an-iam-policy-that-allows-workers-to-write-to-the-s3-bucket) debe tener permiso para asumir este rol para que el Worker pueda autenticarse con AWS.
 1. (Opcional) Ingrese el nombre de la sesión del rol asumido y el ID externo.
 
-#### Almacenamiento en búfer
- {#buffering}
+#### Almacenamiento en búfer {#buffering}
 
 {{% observability_pipelines/destination_buffer %}}
 
-## Valores predeterminados de secretos
- {#secret-defaults}
+## Valores predeterminados de Secret {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
 
@@ -148,40 +134,33 @@ No hay identificadores de secretos para configurar.
 {{% /tab %}}
 {{< /tabs >}}
 
-## Enrute registros a Snowflake utilizando el destino de Amazon S3
- {#route-logs-to-snowflake-using-the-amazon-s3-destination}
+## Envíe registros a Snowflake mediante el destino de Amazon S3 {#route-logs-to-snowflake-using-the-amazon-s3-destination}
 
 Puede enrutar registros desde Observability Pipelines a Snowflake utilizando el destino de Amazon S3 mediante la configuración de Snowpipe en Snowflake para ingerir esos registros automáticamente. Snowpipe monitorea continuamente su bucket de S3 en busca de archivos nuevos y los ingiere automáticamente en sus tablas de Snowflake, asegurando la disponibilidad de datos casi en tiempo real para análisis o procesamiento adicional. Cuando los registros son recopilados por Observability Pipelines, se escriben en un bucket de S3. Para configurar esto:
 1. [Configure un pipeline][5] para usar Amazon S3 como destino de registros. Utilice la configuración detallada en [Set up the destination for your pipeline](#set-up-the-destination-for-your-pipeline).
-1. Configure Snowpipe en Snowflake. Consulte [Automating Snowpipe for Amazon S3][6] para obtener instrucciones.
+1. Set up Snowpipe in Snowflake. Consulte [Automating Snowpipe for Amazon S3][6] para obtener instrucciones.
 
-## Métricas
- {#health-metrics}
+## Métricas de salud {#health-metrics}
 
-Para [métricas de componentes][12] y [métricas de búfer de destino][13] emitidas por todos los destinos, consulte la documentación de [Métricas de uso de Pipelines][14]. Para filtrar o agrupar por métricas de destino de Amazon S3, utilice la etiqueta `component_type:amazon_s3_generic`.
+Para [métricas de componentes][12] y [métricas de búfer de destino][13] emitidas por todos los destinos, consulte la documentación de [Pipelines Usage Metrics][14]. Para filtrar o agrupar por métricas de destino de Amazon S3, utilice la etiqueta `component_type:amazon_s3_generic`.
 
-## Cómo funciona el destino
- {#how-the-destination-works}
+## Cómo funciona el destino {#how-the-destination-works}
 
-### Autenticación de AWS
- {#aws-authentication-1}
+### Autenticación de AWS {#aws-authentication-1}
 
 {{% observability_pipelines/aws_authentication/instructions %}}
 
-#### Permisos
- {#permissions}
+#### Permissions {#permissions}
 
 El Observability Pipelines Worker requiere estos permisos de política para enviar registros a Amazon S3:
 
 - `s3:PutObject`
 
-### Esquema de Parquet generado automáticamente
- {#automatically-generated-parquet-schema}
+### Esquema de Parquet generado automáticamente {#automatically-generated-parquet-schema}
 
 El Observability Pipelines Worker recopila un lote de eventos, genera un esquema para esos eventos y luego vacía el lote en S3. El esquema puede variar entre lotes porque se basa únicamente en el lote actual de eventos.
 
-### Procesamiento por lotes de eventos
- {#event-batching}
+### Procesamiento por lotes de eventos {#event-batching}
 
 Un lote de eventos se vacía cuando se cumple uno de estos parámetros. Consulte [Destinations event batching][7] para obtener más información.
 
@@ -190,29 +169,16 @@ Un lote de eventos se vacía cuando se cumple uno de estos parámetros. Consulte
 | Ninguno           | 100,000,000     | 900                 |
 
 [1]: /es/logs/log_configuration/rehydrating/
-
 [2]: /es/observability_pipelines/destinations/datadog_archives/
-
 [3]: https://console.aws.amazon.com/iam/
-
 [4]: /es/observability_pipelines/destinations/#template-syntax
-
 [5]: /es/observability_pipelines/configuration/set_up_pipelines/
-
 [6]: https://docs.snowflake.com/en/user-guide/data-load-snowpipe-auto-s3
-
 [7]: /es/observability_pipelines/destinations/#event-batching
-
 [8]: https://app.datadoghq.com/observability-pipelines
-
 [9]: /es/api/latest/observability-pipelines/
-
 [10]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
-
 [11]: /es/observability_pipelines/configuration/set_up_pipelines/
-
 [12]: /es/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
-
 [13]: /es/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#destination-buffer-metrics
-
 [14]: /es/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
