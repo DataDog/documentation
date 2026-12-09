@@ -61,7 +61,7 @@ ARM 템플릿으로 자동 로그 포워딩을 배포하려면 관리 그룹에 
    - {{< ui >}}Control Plane Subscription{{< /ui >}}. 컨트롤 플레인이 배포된 구독입니다.
    - {{< ui >}}Resource Group Name{{< /ui >}}. 컨트롤 플레인에서 사용할 리소스 그룹입니다. Datadog은 컨트롤 플레인 서비스 관리를 간소화하기 위해 사용되지 않은 새 리소스 그룹 이름을 선택할 것을 권장합니다.
 
-{{< img src="logs/guide/azure-automated-log-forwarding/deployment_basics.png" alt="Azure 자동 로그 포워딩을 위한 ARM 템플릿의 기본 페이지" popup="true" style="width:100%">}}
+{{< img src="logs/guide/azure-automated-log-forwarding/deployment_basics.png" alt="Azure 자동 로그 포워딩을 위한 ARM 템플릿의 Basics 페이지" popup="true" style="width:100%">}}
 
 3.  {{< ui >}}Next{{< /ui >}}를 클릭합니다.
 
@@ -70,7 +70,7 @@ ARM 템플릿으로 자동 로그 포워딩을 배포하려면 관리 그룹에 
 1. [Datadog API 키][2] 값을 입력합니다.
 2. [Datadog 사이트][4]를 선택합니다.
 
-{{< img src="logs/guide/azure-automated-log-forwarding/deployment_datadog_configuration_2025-02-18.png" alt="Azure 자동 로그 포워딩을 위한 ARM 템플릿의 Datadog 구성 페이지" popup="true" style="width:100%">}}
+{{< img src="logs/guide/azure-automated-log-forwarding/deployment_datadog_configuration_2025-02-18.png" alt="Azure 자동 로그 포워딩을 위한 ARM 템플릿의 Datadog Configuration 페이지" popup="true" style="width:100%">}}
 
 3.  {{< ui >}}Next{{< /ui >}}를 클릭합니다.
 
@@ -134,11 +134,11 @@ LAW 로그는 일반적으로 Datadog에 2~5분 이내에 나타나지만, 처�
 
 ### 사용된 서비스 {#services-used}
 
-- [Azure Container Apps][8] 작업은 컨트롤 플레인을 실행하며, 이 컨트롤 플레인은 Azure 구독의 리소스를 검색하고, 로그 포워더의 크기를 조정하며, 탐지된 리소스에 진단 설정을 구성합니다.
+- [Azure Container Apps jobs][8]은 컨트롤 플레인을 실행하며, 이 컨트롤 플레인은 Azure 구독의 리소스를 검색하고, 로그 포워더를 확장하거나 축소하며, 검색된 리소스에 진단 설정을 구성합니다.
 - Azure Container Apps 작업은 로그 포워더도 실행하며, 이 포워더는 진단 설정에 의해 생성된 리소스 로그를 수집하고, 어떤 로그가 처리되었는지 추적하며, 해당 로그를 Datadog으로 전송합니다.
 - [Azure Storage 계정][9]은 리소스에서 생성된 로그를 저장하고 구독 ID, 리소스 ID 및 리전과 같은 메타데이터의 작은 캐시를 저장하는 데 사용됩니다.
 
-### 고급 아키텍처 {#high-level-architecture}
+### 개략적인 아키텍처 {#high-level-architecture}
 
 {{<img src="/logs/guide/azure_automated_logs_architecture/high_level_architecture_06-13-2025.png" alt="아키텍처 다이어그램은 Azure 자동 로그 포워딩의 세 가지 주요 구성 요소인 컨트롤 플레인과 로그 포워더(Datadog이 고객 환경에 배포)가 Azure 리소스에 연결되어 있는 모습을 보여줍니다." style="width:100%">}}
 
@@ -148,12 +148,12 @@ LAW 로그는 일반적으로 Datadog에 2~5분 이내에 나타나지만, 처�
 
 컨트롤 플레인은 일련의 Azure Container Apps 작업과 캐싱을 위한 스토리지 계정으로 구성됩니다. 하나의 컨트롤 플레인이 선택한 구독에 배포되며 다음 작업을 수행합니다.
 - 진단 설정을 통해 로그를 기록할 수 있는 선택한 구독의 리소스를 발견합니다.
-- 로그 포워더가 추적하는 스토리지 계정으로 로그가 유입되는 발견된 리소스에 대해 진단 설정을 자동으로 구성합니다.
+- 발견된 리소스의 진단 설정을 자동으로 구성하여 로그가 로그 포워더에서 추적하는 스토리지 계정으로 유입되도록 합니다.
 - 리소스가 위치한 리전에서 로그 포워더를 확장하여 로그 볼륨에 맞게 동적으로 조정할 수 있도록 합니다.
 
 #### 로그 포워더 {#log-forwarders}
 
-로그 포워더는 Azure Container Apps 작업과 로그를 위한 스토리지 계정으로 구성됩니다. 로그 포워더는 로그 포워딩을 위해 선택한 각 구독의 컨트롤 플레인에 의해 배포됩니다. 구독당 배포되는 로그 포워더의 수는 리소스에서 생성된 로그 볼륨에 따라 확장됩니다. 로그 포워더는 다음 작업을 수행합니다.
+로그 포워더는 Azure Container Apps 작업과 로그를 위한 스토리지 계정으로 구성됩니다. 로그 포워더는 컨트롤 플레인에 의해 로그 포워딩 대상으로 선택한 각 구독에 배포됩니다. 구독당 배포되는 로그 포워더의 수는 리소스에서 생성된 로그 볼륨에 따라 확장됩니다. 로그 포워더는 다음 작업을 수행합니다.
 - 리소스의 진단 설정에서 생성된 로그를 스토리지 계정에 임시로 저장합니다.
 - 저장된 로그를 처리하고 이를 Datadog에 전달합니다.
 
@@ -211,8 +211,8 @@ python uninstall.py
 [1]: https://portal.azure.com/#create/Microsoft.Template/uri/CustomDeploymentBlade/uri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2Fazuredeploy.json/createUIDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2FDataDog%2Fintegrations-management%2Fmain%2Fazure%2Flogging_install%2Fdist%2FcreateUiDefinition.json
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [4]: /ko/getting_started/site/
-[5]: https://learn.microsoft.com/en-us/azure/cloud-shell/overview
-[8]: https://azure.microsoft.com/products/container-apps
+[5]: https://learn.microsoft.com/azure/cloud-shell/overview
+[8]: https://learn.microsoft.com/azure/container-apps/jobs
 [9]: https://learn.microsoft.com/azure/storage/common/storage-account-overview
 [10]: https://learn.microsoft.com/azure/azure-monitor/roles-permissions-security#monitoring-contributor
 [11]: https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/privileged#contributor

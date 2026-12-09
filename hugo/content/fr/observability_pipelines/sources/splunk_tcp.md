@@ -1,5 +1,5 @@
 ---
-description: Apprenez à collecter des journaux à partir de Splunk Heavy ou Universal
+description: Découvrez comment collecter des logs à partir de Splunk Heavy ou Universal
   Forwarders via TCP en utilisant l'Observability Pipelines Worker.
 disable_toc: false
 products:
@@ -12,7 +12,7 @@ title: Source Splunk Heavy ou Universal Forwarders (TCP)
 
 ## Présentation {#overview}
 
-Utilisez la source Splunk Heavy et Universal Forwards (TCP) d'Observability Pipelines pour recevoir les journaux envoyés à vos Splunk forwarders.
+Utilisez la source Splunk Heavy et Universal Forwarders (TCP) d'Observability Pipelines pour recevoir les logs envoyés à vos Forwarders Splunk.
 
 ## Prérequis {#prerequisites}
 
@@ -20,17 +20,15 @@ Utilisez la source Splunk Heavy et Universal Forwards (TCP) d'Observability Pipe
 
 ## Configuration {#setup}
 
-<div class="alert alert-danger">Pour la gestion des secrets : saisissez uniquement les identifiants de l'adresse TCP Splunk et, le cas échéant, de la clé de passe TLS. Ne <b>saisissez pas</b> les valeurs réelles.</div>
+<div class="alert alert-danger">Pour la gestion des secrets : saisissez uniquement les identifiants de l'adresse Splunk TCP et, le cas échéant, du mot de passe de la clé TLS. Ne <b>saisissez pas</b> les valeurs réelles.</div>
 
 Configurez cette source lorsque vous [configurez un pipeline][1]. Vous pouvez configurer un pipeline dans l'[UI][2], en utilisant l'[API][3], ou avec [Terraform][4]. Les instructions de cette section concernent la configuration de la source dans l'UI.
 
-Après avoir sélectionné la source TCP Splunk dans l'interface utilisateur du pipeline, saisissez l'identifiant de votre adresse TCP Splunk. Si vous le laissez vide, le [default](#secret-defaults) est utilisé.
+Après avoir sélectionné la source Splunk TCP dans la pipeline UI, saisissez l'identifiant de votre adresse Splunk TCP. Si vous le laissez vide, le [default](#secret-defaults) est utilisé.
 
-**Remarques** :
-- Par défaut, la source TCP Splunk ne limite pas la taille d'un événement. Pour éviter une consommation de mémoire illimitée, par exemple due à des connexions mal formées ou restant ouvertes indéfiniment, utilisez la variable d'environnement `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` pour définir une longueur de trame maximale en octets.
-- Si vous saisissez des identifiants de secret puis choisissez d'utiliser des variables d'environnement, la variable d'environnement est l'identifiant saisi précédé de `DD_OP_`. Par exemple, si vous avez saisi <code>PASSWORD_1</code> pour un identifiant de mot de passe, la variable d'environnement pour ce mot de passe est `DD_OP_PASSWORD_1`.
+{{% observability_pipelines/secrets_env_var_note %}}
 
-### Paramètres optionnels {#optional-settings}
+### Paramètres facultatifs {#optional-settings}
 
 #### Durée maximale de connexion {#maximum-connection-duration}
 
@@ -42,6 +40,20 @@ Saisissez le nombre maximal de secondes pour maintenir une connexion ouverte. Si
 
 {{% observability_pipelines/tls_settings_mtls %}}
 
+### Paramètres configurés avec des variables d'environnement {#settings-configured-with-environment-variables}
+
+#### Limite de connexion {#connection-limit}
+
+Par défaut, la source Splunk TCP ne limite pas le nombre de connexions. Pour définir un nombre maximal de connexions, définissez la variable d'environnement `DD_OP_SPLUNK_TCP_CONNECTION_LIMIT`. Si la variable n'est pas définie ou est définie sur `0`, il n'y a aucune limite.
+
+#### Longueur maximale de trame {#maximum-frame-length}
+
+Par défaut, la source Splunk TCP ne limite pas la taille d'un événement. Pour éviter une consommation de mémoire illimitée, par exemple due à des connexions mal formées ou à des connexions qui restent ouvertes indéfiniment, définissez la variable d'environnement `DD_OP_SPLUNK_TCP_MAX_FRAME_LENGTH` sur la longueur maximale de trame en octets.
+
+#### Keepalive TCP {#tcp-keepalive}
+
+Le keepalive TCP est activé par défaut avec un temps d'inactivité de 60 secondes. Cela permet de détecter les connexions mortes lorsque les clients se déconnectent sans fermer la connexion. Pour modifier le temps d'inactivité, définissez la variable d'environnement `DD_OP_SPLUNK_TCP_KEEPALIVE_TIME_SECS` sur le nombre de secondes.
+
 ## Valeurs par défaut des secrets {#secret-defaults}
 
 {{% observability_pipelines/set_secrets_intro %}}
@@ -49,10 +61,10 @@ Saisissez le nombre maximal de secondes pour maintenir une connexion ouverte. Si
 {{< tabs >}}
 {{% tab "Gestion des secrets" %}}
 
-- Identifiant de l'adresse TCP Splunk :
-	- Référence l'adresse du socket, telle que `0.0.0.0:9997` sur laquelle l'Observability Pipelines Worker écoute pour recevoir les journaux du Splunk Forwarder.
+- Identifiant de l'adresse Splunk TCP :
+	- Désigne l'adresse de socket, telle que `0.0.0.0:9997`, sur laquelle l'Observability Pipelines Worker écoute pour recevoir les logs du Splunk Forwarder.
 	- L'identifiant par défaut est `SOURCE_SPLUNK_TCP_ADDRESS`.
-- Identifiant de la phrase secrète TLS TCP Splunk (lorsque TLS est activé) :
+- Identifiant de la phrase secrète TLS de Splunk TCP (lorsque TLS est activé) :
 	- L'identifiant par défaut est `SOURCE_SPLUNK_TCP_KEY_PASS`.
 
 {{% /tab %}}

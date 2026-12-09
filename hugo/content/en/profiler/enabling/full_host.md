@@ -4,6 +4,9 @@ further_reading:
     - link: 'getting_started/profiler'
       tag: 'Documentation'
       text: 'Getting Started with Profiler'
+    - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+      tag: "Blog"
+      text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Limited Availability" >}}

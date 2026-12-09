@@ -100,6 +100,8 @@ Use the Jira ticket key in square brackets: `[DOCS-XXXXX] Brief description`
 
 ### PR Description Template
 
+For code changes in the `astro/` directory, use `.github/PULL_REQUEST_TEMPLATE/astro.md` instead (`gh pr create --template astro.md`). For all other PRs, use this template:
+
 ```
 <!-- *Note: Please remember to review the Datadog Documentation [Contribution Guidelines](https://github.com/DataDog/documentation/blob/master/CONTRIBUTING.md) if you have not yet done so.* -->
 ### What does this PR do? What is the motivation?
