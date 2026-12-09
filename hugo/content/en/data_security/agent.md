@@ -91,6 +91,8 @@ For more information, see the [Secrets Management][14] documentation.
 
 ## Telemetry collection
 
+<!-- Keep this section high level: do not list individual metrics. Update it only when the Agent starts collecting a new category of data. -->
+
 {{< site-region region="gov,gov2" >}}
 
 The Agent on non-government sites collects environmental, performance, and feature usage information about the Datadog Agent. When the Agent detects a government site, or the [Datadog Agent FIPS Proxy][1] is used, the Agent automatically disables this telemetry collection. When such detection is impossible (for example, if a proxy is being used), Agent telemetry is emitted, but immediately dropped at Datadog's intake.
