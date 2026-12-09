@@ -1,5 +1,5 @@
 ---
-title: Microsoft SQL Server Source
+title: SQL Server Source
 description: Learn how to use the Microsoft SQL Server source in a logs pipeline.
 disable_toc: false
 products:
@@ -16,7 +16,7 @@ products:
 The Microsoft SQL Server source is in Preview. Contact your account manager to request access.
 {{< /callout >}}
 
-{{% observability_pipelines/database_source/overview source="Microsoft SQL Server" %}}
+{{% observability_pipelines/database_source/overview source="SQL Server" %}}
 
 ### When to use this source
 
@@ -71,8 +71,7 @@ The queries of a SQL Server source run in parallel, each on its own schedule, an
 - By default, the pool has one connection per query, up to 50 connections.
 - To limit the load on your database, set the {{< ui >}}Max connections{{< /ui >}} field to a value from 1 to 50. See the [Setup](#setup) section for more information.
 - When more queries run at the same time than there are connections, a query waits for a free connection for up to the 5-minute query timeout.
-
-**Note**: A SQL Server source can run up to 1,000 queries.
+- A SQL Server source can run up to 1,000 queries.
 
 ## Prerequisites
 
@@ -135,7 +134,7 @@ Store each SQL query that the Worker executes in its own local file.
 
 <div class="alert alert-danger">For Secrets Management: Only enter the identifiers for the ADO.NET connection string and, if applicable, the Azure authentication client secret and certificate password. Do <b>not</b> enter the actual values.</div>
 
-Complete the [prerequisite steps](#prerequisites) first. Then, set up the SQL Server source and its environment variables when you [set up a pipeline][1]. The information below is configured in the pipelines UI.
+Complete the [prerequisite steps](#prerequisites) first. Then, set up the SQL Server source and its environment variables when you [set up a pipeline][1]. The instructions in this section are for setting up the source in the UI.
 
 After you select the SQL Server source in the pipeline UI:
 

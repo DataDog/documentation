@@ -50,8 +50,8 @@ These are the available sources:
 - [Socket][19]
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy or Universal Forwarders (TCP)][21]
-- [Sumo Logic Hosted Collector][22]
 - [SQL Server][26]
+- [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
 
