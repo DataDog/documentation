@@ -74,12 +74,23 @@ Viewing environments is controlled by the **Feature Flag Environment Config Read
 To manage an environment's permissions, you need **Feature Flag Environment Config Write** and Editor access to the environment.
 
 1. Navigate to [**Feature Flags > Settings > Environments**][6]. The **Access** column shows whether each environment is restricted.
+
+   {{< img src="feature_flags/concepts/environment-permissions-access-column.png" alt="Environments list in Feature Flags settings, with an Access column that shows whether each environment is Unrestricted or Restricted." style="width:100%;" >}}
+
 2. Click the environment you want to restrict.
 3. In the **Environment access** section, click **Edit Access**.
+
+   {{< img src="feature_flags/concepts/environment-permissions-side-panel.png" alt="Edit Environment side panel with the Environment access section, showing a restricted environment and the Edit Access button." style="width:60%;" >}}
+
 4. Add the users, service accounts, roles, or teams that need access, and choose an access level for each.
+
+   {{< img src="feature_flags/concepts/environment-permissions-access-modal.png" alt="Who has access? modal for an environment, with a role as Editor, a team as Contributor, and Viewer access for the organization." style="width:65%;" >}}
+
 5. Save your changes.
 
 On a flag's **Settings > Permissions** panel, the **Environment restrictions** section lists the restricted environments that limit who can change the flag.
+
+{{< img src="feature_flags/concepts/environment-permissions-flag-restrictions.png" alt="Permissions panel on a feature flag, with an Environment restrictions section that lists a restricted environment and who can edit it." style="width:65%;" >}}
 
 To manage environment permissions programmatically, use the [Restriction Policies API][7] with the resource ID `feature-flag-environment:<ENVIRONMENT_ID>`. The supported relations are `viewer`, `contributor`, and `editor`. The `viewer` relation can only be granted to your organization.
 
@@ -120,6 +131,8 @@ Approving or rejecting a change suggestion requires Editor access to the flag an
 - In Datadog, controls for changes that you don't have access to are disabled. Hover over a disabled control to see the access level and environments it requires.
 - If a change is denied, the error message names the environments that you don't have access to.
 - The API returns a `403 Permission Denied` error. When a saved filter update is denied, the response lists the flags and environments that you don't have access to in the `denied_flags` and `denied_environments` attributes.
+
+{{< img src="feature_flags/concepts/environment-permissions-disabled-control.png" alt="Disabled Add Targeting Rule button on a flag, with a tooltip that says Contributor access to the Production EU environment is required to make the change." style="width:100%;" >}}
 
 ## Cloning permissions
 
