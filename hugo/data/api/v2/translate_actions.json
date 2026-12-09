@@ -879,13 +879,13 @@
     "request_schema_description": "Request payload for updating a work item's due date."
   },
   "RemoveCaseInsights": {
-    "description": "Removes one or more previously added insights from a work item by specifying their type and resource identifier in the request body.",
+    "description": "Removes insights from a work item. Each insight in the request matches on its `type` and `resource_id`, and the\nserver ignores `ref`.",
     "summary": "Remove insights from a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."
   },
   "AddCaseInsights": {
-    "description": "Adds one or more insights to a work item. Insights are references to related Datadog resources (such as monitors, security signals, incidents, or error tracking issues) that provide investigative context. Up to 100 insights can be added per request. Each insight requires a type (see `CaseInsightType` for allowed values), a ref (URL path to the resource), and a resource_id.",
+    "description": "Adds insights to a work item. If the work item already has an insight with the same `type` and `resource_id`,\nthat insight stays unchanged. Each request can include up to 100 insights, and each work item can hold up\nto 500.",
     "summary": "Add insights to a work item",
     "request_description": "Work item insights request.",
     "request_schema_description": "Request payload for adding or removing work item insights."
@@ -1429,7 +1429,7 @@
     "summary": "Get Google Cloud Usage Cost config"
   },
   "UpdateCostGCPUsageCostConfig": {
-    "description": "Update the status of an Google Cloud Usage Cost config (active/archived).",
+    "description": "Update the status of a Google Cloud Usage Cost config (active or archived), or its committed use discount (CUD) metadata export. To set CUD metadata, send `cud_metadata_config` with `is_enabled: true`. To turn the CUD metadata export off, send an empty `cud_metadata_config` object with `is_enabled: true`. A CUD metadata update does not change the account status. `cud_metadata_config` is not available on the Government sites (US1-FED and US2-FED).",
     "summary": "Update Google Cloud Usage Cost config",
     "request_description": "",
     "request_schema_description": "Google Cloud Usage Cost config patch request."
@@ -1439,7 +1439,7 @@
     "summary": "List Cloud Cost Management OCI configs"
   },
   "SearchCostRecommendations": {
-    "description": "List cost recommendations matching a filter, with pagination and sorting.",
+    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30\nfor a monthly amount or by 365 for a yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
     "summary": "Search cost recommendations",
     "request_description": "",
     "request_schema_description": "JSON:API request body for filtering cost recommendations."
@@ -2383,7 +2383,7 @@
     "summary": "List environments"
   },
   "CreateFeatureFlagsEnvironment": {
-    "description": "Creates a new environment for organizing feature flags.",
+    "description": "Creates an environment for organizing feature flags. A non-null subject authorization provider ID\nmust be registered in the current organization and site, even when authorization is disabled. An unknown\nID returns `400 Bad Request`; an unavailable registry returns `503 Service Unavailable`.",
     "summary": "Create an environment",
     "request_description": "",
     "request_schema_description": "Request to create a new environment."
@@ -2397,7 +2397,7 @@
     "summary": "Get an environment"
   },
   "UpdateFeatureFlagsEnvironment": {
-    "description": "Updates an environment's name, DD_ENV values, and settings.\n\nEvery request must include `name` and `queries`, even when changing only `observe_full_evaluation_data`.\nTo preserve the current name and DD_ENV values, get the environment first and include those values in the request.\n\nOmitting `is_production` or `require_feature_flag_approval` resets that setting to `false`.\nInclude their current values to preserve them. Omitting `observe_full_evaluation_data` preserves its current value.",
+    "description": "Updates an environment's name, DD_ENV values, and settings.\n\nEvery request must include `name` and `queries`, even when changing only subject authorization or evaluation data settings.\nTo preserve the current name and DD_ENV values, get the environment first and include those values in the request.\n\nOmitting `is_production` or `require_feature_flag_approval` resets that setting to `false`.\nInclude their current values to preserve them. Omitting `observe_full_evaluation_data` preserves its current value. Omitting either subject authorization field preserves its stored value. Set `subject_authorization_oidc_provider_id` to `null` to clear the association while subject authorization is disabled. The following requests return `400 Bad Request`: enabling subject authorization without a provider, an unrecognized `subject_authorization_state` value, a malformed or zero UUID provider ID, or an unregistered provider ID. If the provider registry is unavailable, a new provider ID returns `503 Service Unavailable`. Omitted, cleared, or unchanged provider IDs skip the registry check, including when enabling a retained provider. Saving does not verify provider eligibility or key publication, so a successful save does not mean the environment is ready for assignment requests. Concurrent policy changes return `409 Conflict`; reload the environment and retry.",
     "summary": "Update an environment",
     "request_description": "",
     "request_schema_description": "Request to update an environment."
@@ -3029,7 +3029,7 @@
     "request_schema_description": "Create request for an attachment."
   },
   "CreateIncidentPostmortemAttachment": {
-    "description": "Create a postmortem attachment for an incident.\n\nThe endpoint accepts markdown for notebooks created in Confluence or Google Docs.\nPostmortems created from notebooks need to be formatted using frontend notebook cells,\nin addition to markdown format.",
+    "description": "Create a postmortem attachment for an incident.\n\nFor a template stored in Confluence or Google Docs, send the postmortem as Markdown in `content`.\nFor a template stored in Datadog Notebooks, send the postmortem as `cells`, in the cell format\nof the [Notebooks API](https://docs.datadoghq.com/api/latest/notebooks/). This schema models\nMarkdown cells. `content` is still read to detect AI template variables.",
     "summary": "Create postmortem attachment",
     "request_description": "",
     "request_schema_description": "Request body for creating a postmortem attachment."
@@ -4456,7 +4456,7 @@
     "request_schema_description": "A request to update the maximum session duration for an organization."
   },
   "SubmitLog": {
-    "description": "Send your logs to your Datadog platform over HTTP. Limits per HTTP request are:\n\n- Maximum content size per payload (uncompressed): 5MB\n- Maximum size for a single log: 1MB\n- Maximum array size if sending multiple logs in an array: 1000 entries\n\nAny log exceeding 1MB is accepted and truncated by Datadog:\n- For a single log request, the API truncates the log at 1MB and returns a 2xx.\n- For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.\n\nDatadog recommends sending your logs compressed.\nAdd the `Content-Encoding: gzip` header to the request when sending compressed logs.\nLog events can be submitted with a timestamp that is up to 18 hours in the past.\n\nThe status codes answered by the HTTP API are:\n- 202: Accepted: the request has been accepted for processing\n- 400: Bad request (likely an issue in the payload formatting)\n- 401: Unauthorized (likely a missing API Key)\n- 403: Permission issue (likely using an invalid API Key)\n- 408: Request Timeout, request should be retried after some time\n- 413: Payload too large (batch is above 5MB uncompressed)\n- 429: Too Many Requests, request should be retried after some time\n- 500: Internal Server Error, the server encountered an unexpected condition that prevented it from fulfilling the request, request should be retried after some time\n- 503: Service Unavailable, the server is not ready to handle the request probably because it is overloaded, request should be retried after some time",
+    "description": "Send your logs to your Datadog platform over HTTP. Limits per HTTP request are:\n\n- Maximum content size per payload (uncompressed): 5MB\n- Maximum size for a single log: 1MB\n- Maximum array size if sending multiple logs in an array: 1000 entries\n\nThe API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:\n- Datadog truncates the log at 1MB.\n- If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.\n\nA 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.\nFor a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.\n\nFor optimal performance, Datadog recommends that an individual log be no greater than 25KB.\nSee [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).\n\nDatadog recommends sending your logs compressed.\nAdd the `Content-Encoding: gzip` header to the request when sending compressed logs.\nLog events can be submitted with a timestamp that is up to 18 hours in the past.\n\nThe status codes answered by the HTTP API are:\n- 202: Accepted: the request has been accepted for processing\n- 400: Bad request (likely an issue in the payload formatting)\n- 401: Unauthorized (likely a missing API Key)\n- 403: Permission issue (likely using an invalid API Key)\n- 408: Request Timeout, request should be retried after some time\n- 413: Payload too large (batch is above 5MB uncompressed)\n- 429: Too Many Requests, request should be retried after some time\n- 500: Internal Server Error, the server encountered an unexpected condition that prevented it from fulfilling the request, request should be retried after some time\n- 503: Service Unavailable, the server is not ready to handle the request probably because it is overloaded, request should be retried after some time",
     "summary": "Send logs",
     "request_description": "Log to send (JSON format).",
     "request_schema_description": "Structured log message."
@@ -4472,7 +4472,7 @@
     "summary": "List Archive Searches"
   },
   "CreateArchiveSearch": {
-    "description": "Start a search over the logs stored in an archive.\n\nWithout a `rehydration` object, the search only scans the archive and reports how much data\nmatched. With one, the matched logs are also indexed into a retained historical view, which\nrequires the `logs_write_historical_view` permission.",
+    "description": "Start a search over the logs stored in an archive.\n\nWithout a `rehydration` object, the search only scans the archive and reports how much data\nmatched. With one, the matched logs are also indexed into a retained historical view, which\nrequires the `logs_write_historical_view` permission.\n\nThe public API does not provide a scan-size estimate before creating an Archive Search.\nAfter the search completes, use the [Get an Archive Search][1]\nendpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/",
     "summary": "Create an Archive Search",
     "request_description": "",
     "request_schema_description": "Request to create an Archive Search."
@@ -4714,6 +4714,10 @@
   "ListTagIndexingRuleExemptions": {
     "description": "Returns explicit exemptions and legacy tag configurations that exclude metrics from tag indexing rules.\nYou can filter results by metric name prefix, whether an exemption is safe to remove, or the UUID of a matching\ntag indexing rule. You can sort results by metric name or by estimated change in indexed volume.",
     "summary": "List tag indexing rule exemptions"
+  },
+  "ListMetricMetadata": {
+    "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.\nThe request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`\nvalues with the names you requested.",
+    "summary": "List metadata for multiple metrics"
   },
   "ListTagIndexingRules": {
     "description": "List tag indexing rules for an org, sorted by `rule_order`, with offset/limit pagination.",
@@ -5642,7 +5646,7 @@
     "request_schema_description": "Request body for a journey funnel analysis."
   },
   "QueryProductAnalyticsJourneyList": {
-    "description": "Return the individual sessions that reached, or dropped off at, a given step of the journey.\nEach row contains the identity join key, the event timestamp, and the columns requested\nin `entity_columns`.",
+    "description": "Return the individual sessions that reached, or dropped off at, a given step of the journey.\nEach row contains the identity join key, the event timestamp, and the columns requested\nin `entity_columns`.\nThis endpoint lists only sessions. Omit `query.search.join_keys`, or set its `primary` to `@session.id`.\nAny other primary join key, such as `@usr.id`, returns a 400 error.\nTo get the users behind the sessions, add `@usr.id` or `@usr.email` to `entity_columns`.",
     "summary": "List journey entities",
     "request_description": "",
     "request_schema_description": "Request body for a journey list query."
@@ -5666,7 +5670,7 @@
     "request_schema_description": "Request body for a retention grid query."
   },
   "QueryProductAnalyticsRetentionList": {
-    "description": "List the individual users or accounts counted in one cell of the retention grid.\nSet `computation_scope` to the cohort and return period you want to examine.",
+    "description": "List the individual users or accounts counted in one cell of the retention grid.\nSet `computation_scope` to the cohort and return period you want to examine.\nIndexes are zero-based, and the cohort index plus the return period index must be lower than the number of\ncohorts between `from` and `to`. Make the window long enough to contain the return period you ask for.",
     "summary": "List the entities behind a retention cell",
     "request_description": "The retention list query.",
     "request_schema_description": "Request body listing the individual entities behind one cell of the retention grid."
@@ -5684,13 +5688,13 @@
     "request_schema_description": "Request body for a retention scalar or retention timeseries query."
   },
   "QueryProductAnalyticsSankey": {
-    "description": "Compute a Sankey diagram of how sessions flow between the values of two facets,\nshowing where users continue and where they drop off at each step.",
+    "description": "Compute a Sankey diagram of how sessions flow from or to one view,\nshowing where users continue and where they drop off at each step.\nSet either `definition.source` or `definition.target`, and send the other one as an empty string.",
     "summary": "Compute a Sankey diagram",
     "request_description": "The Sankey diagram query.",
     "request_schema_description": "Request body for a Sankey diagram query."
   },
   "QueryEventFilteredUsers": {
-    "description": "Query users filtered by both user properties and event platform data",
+    "description": "Query users filtered by both user properties and event platform data.\n`event_query.query` selects users who have matching events in `event_query.time_frame`, which is in\nmilliseconds.\n`query` and `select_columns` use user profile attribute names, not event facets.",
     "summary": "Query event filtered users",
     "request_description": "",
     "request_schema_description": "Request body for querying users filtered by user properties combined with event platform activity."
@@ -5708,7 +5712,7 @@
     "request_schema_description": "Request body for querying users with optional filtering, column selection, and sorting."
   },
   "DeleteUserProfile": {
-    "description": "Delete a Product Analytics user profile.\nDeletion is asynchronous: the request is accepted and the profile is removed shortly after, usually within a few minutes.\nThis only deletes the user profile. To delete the RUM events of the user, use the RUM data deletion API.",
+    "description": "Delete a Product Analytics user profile.\nDeletion is asynchronous: Datadog accepts the request and removes the profile shortly after, usually within a\nfew minutes.\nThis only deletes the user profile. To delete the RUM events of the user, use the RUM data deletion API.",
     "summary": "Delete a user profile"
   },
   "GetMapping": {
@@ -5767,6 +5771,30 @@
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway provider."
   },
+  "DeleteAIGatewayModelByCanonical": {
+    "description": "Delete a manually managed model catalog entry, naming the model in the `canonical` query parameter. Discovered entries are read-only. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "summary": "Delete a provider model by canonical ID"
+  },
+  "UpdateAIGatewayModelByCanonical": {
+    "description": "Update a manually managed model catalog entry, naming the model in the `canonical` query parameter. Discovered entries are read-only. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "summary": "Update a provider model by canonical ID",
+    "request_description": "",
+    "request_schema_description": "Request to update a model catalog entry."
+  },
+  "DeleteAIGatewayModelPricingByCanonical": {
+    "description": "Clear a provider model's pricing override, naming the model in the `canonical` query parameter. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "summary": "Delete a model pricing override by canonical ID"
+  },
+  "GetAIGatewayModelPricingByCanonical": {
+    "description": "Get a provider model's pricing override and effective pricing source, naming the model in the `canonical` query parameter. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_read` and provider View. Catalog and pricing metadata inherit provider access. Direct reads of hidden resources return 404.",
+    "summary": "Get a model pricing override by canonical ID"
+  },
+  "UpdateAIGatewayModelPricingByCanonical": {
+    "description": "Set a provider model's pricing override, naming the model in the `canonical` query parameter. Unlike the endpoint that takes the canonical ID in the path, this one accepts canonical IDs that contain `/`. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "summary": "Set a model pricing override by canonical ID",
+    "request_description": "",
+    "request_schema_description": "Request body for setting model pricing."
+  },
   "ListAiGatewayModels": {
     "description": "List all model catalog entries for a provider. Requires `ai_gateway_config_read` and provider View. Catalog and pricing metadata inherit provider access. Lists omit hidden entries; direct reads of hidden resources return 404.",
     "summary": "List models for an AI Gateway provider"
@@ -5784,25 +5812,25 @@
     "request_schema_description": "Request to create several model catalog entries."
   },
   "DeleteAiGatewayModel": {
-    "description": "Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.\nDelete a manually managed model catalog entry by its canonical model ID. Discovered entries are read-only.",
+    "description": "Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.\nDelete a manually managed model catalog entry by its canonical model ID. Discovered entries are read-only.\nA canonical ID that contains `/` can't be sent in the path; use the `/api/v2/providers/{provider_id}/model` endpoint with the `canonical` query parameter instead.",
     "summary": "Delete a model from an AI Gateway provider"
   },
   "UpdateAiGatewayModel": {
-    "description": "Update a manually managed model catalog entry. Discovered entries are read-only. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "description": "Update a manually managed model catalog entry. Discovered entries are read-only. A canonical ID that contains `/` can't be sent in the path; use the `/api/v2/providers/{provider_id}/model` endpoint with the `canonical` query parameter instead. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
     "summary": "Update a model for an AI Gateway provider",
     "request_description": "",
     "request_schema_description": "Request to update a model catalog entry."
   },
   "DeleteAiGatewayModelPricing": {
-    "description": "Clear a custom provider model's pricing override. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "description": "Clear a custom provider model's pricing override. A canonical ID that contains `/` can't be sent in the path; use the `/api/v2/providers/{provider_id}/model-pricing` endpoint with the `canonical` query parameter instead. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
     "summary": "Delete a model pricing override"
   },
   "GetAiGatewayModelPricing": {
-    "description": "Get a custom provider model's pricing override and effective pricing source. Requires `ai_gateway_config_read` and provider View. Catalog and pricing metadata inherit provider access. Lists omit hidden entries; direct reads of hidden resources return 404.",
+    "description": "Get a custom provider model's pricing override and effective pricing source. A canonical ID that contains `/` can't be sent in the path; use the `/api/v2/providers/{provider_id}/model-pricing` endpoint with the `canonical` query parameter instead. Requires `ai_gateway_config_read` and provider View. Catalog and pricing metadata inherit provider access. Lists omit hidden entries; direct reads of hidden resources return 404.",
     "summary": "Get a model pricing override"
   },
   "UpdateAiGatewayModelPricing": {
-    "description": "Set a custom provider model's pricing override. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
+    "description": "Set a custom provider model's pricing override. A canonical ID that contains `/` can't be sent in the path; use the `/api/v2/providers/{provider_id}/model-pricing` endpoint with the `canonical` query parameter instead. Requires `ai_gateway_config_write` and provider Edit. Models and pricing inherit provider access.",
     "summary": "Set a model pricing override",
     "request_description": "",
     "request_schema_description": "Request body for setting model pricing."
@@ -5992,53 +6020,53 @@
     "request_schema_description": "Request object that includes the policy to update."
   },
   "ListCSMThreatsAgentRules": {
-    "description": "Get the list of Workload Protection agent rules.\n\nSet `policy_id` to only return the rules of one policy. Without it, the rules of all policies are returned.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Get the list of Workload Protection agent rules.\n\nSet `policy_id` to only return the rules of one policy. Without it, the rules of all policies are returned.",
     "summary": "Get all Workload Protection agent rules"
   },
   "CreateCSMThreatsAgentRule": {
-    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
     "summary": "Create a Workload Protection agent rule",
     "request_description": "The definition of the new agent rule",
     "request_schema_description": "Request object that includes the Agent rule to create"
   },
   "DeleteCSMThreatsAgentRule": {
-    "description": "Delete a specific Workload Protection agent rule.\n\nThe rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted.\nThis action cannot be undone.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Delete a specific Workload Protection agent rule.\n\nThe rule is removed from every policy that contains it. Datadog-managed rules cannot be deleted.\nThis action cannot be undone.",
     "summary": "Delete a Workload Protection agent rule"
   },
   "GetCSMThreatsAgentRule": {
-    "description": "Get the details of a specific Workload Protection agent rule.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Get the details of a specific Workload Protection agent rule.",
     "summary": "Get a Workload Protection agent rule"
   },
   "UpdateCSMThreatsAgentRule": {
-    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
     "summary": "Update a Workload Protection agent rule",
     "request_description": "New definition of the agent rule",
     "request_schema_description": "Request object that includes the Agent rule with the attributes to update"
   },
   "ListCSMThreatsAgentPolicies": {
-    "description": "Get the list of Workload Protection policies.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Get the list of Workload Protection policies.",
     "summary": "Get all Workload Protection policies"
   },
   "CreateCSMThreatsAgentPolicy": {
-    "description": "Create a new Workload Protection policy with the given parameters.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Create a new Workload Protection policy with the given parameters.",
     "summary": "Create a Workload Protection policy",
     "request_description": "The definition of the new Agent policy",
     "request_schema_description": "Request object that includes the Agent policy to create"
   },
   "DownloadCSMThreatsPolicy": {
-    "description": "The download endpoint generates a Workload Protection policy file from your currently active\nWorkload Protection agent rules, and downloads them as a `.policy` file. This file can then be deployed to\nyour agents to update the policy running in your environment.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "The download endpoint generates a Workload Protection policy file from your currently active\nWorkload Protection agent rules, and downloads them as a `.policy` file. This file can then be deployed to\nyour agents to update the policy running in your environment.",
     "summary": "Download the Workload Protection policy"
   },
   "DeleteCSMThreatsAgentPolicy": {
-    "description": "Delete a specific Workload Protection policy.\n\nDatadog-managed policies cannot be deleted. This action cannot be undone.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Delete a specific Workload Protection policy.\n\nDatadog-managed policies cannot be deleted. This action cannot be undone.",
     "summary": "Delete a Workload Protection policy"
   },
   "GetCSMThreatsAgentPolicy": {
-    "description": "Get the details of a specific Workload Protection policy.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Get the details of a specific Workload Protection policy.",
     "summary": "Get a Workload Protection policy"
   },
   "UpdateCSMThreatsAgentPolicy": {
-    "description": "Update a specific Workload Protection policy.\nReturns the policy object when the request is successful.\n\n**Note**: This endpoint is not available for the Government (US1-FED) site. Please reference the (US1-FED) specific resource below.",
+    "description": "Update a specific Workload Protection policy.\nReturns the policy object when the request is successful.",
     "summary": "Update a Workload Protection policy",
     "request_description": "New definition of the Agent policy",
     "request_schema_description": "Request object that includes the Agent policy with the attributes to update"
@@ -6235,12 +6263,12 @@
     "description": "Create a RUM application in your organization.\nThe application ID is generated by Datadog and returned in `data.attributes.application_id`. A client token is created with the application and returned in `data.attributes.client_token`. Use both to initialize the RUM SDK.\nThe application is created with the default retention filters unless `create_default_retention_filters` is `false`.",
     "summary": "Create a new RUM application",
     "request_description": "",
-    "request_schema_description": "RUM application creation request attributes."
+    "request_schema_description": "RUM application creation request."
   },
   "OrderRetentionFilters": {
     "description": "Order RUM retention filters for a RUM application.\nReturns RUM retention filter objects without attributes from the request body when the request is successful.",
     "summary": "Order RUM retention filters",
-    "request_description": "New definition of the RUM retention filter.",
+    "request_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.",
     "request_schema_description": "The list of RUM retention filter IDs along with their corresponding type to reorder.\nAll retention filter IDs should be included in the list created for a RUM application."
   },
   "ListRetentionFilters": {
@@ -6472,7 +6500,7 @@
     "summary": "Get a RUM operation"
   },
   "UpdateRUMOperation": {
-    "description": "Update an existing RUM operation. Fields omitted from the request body keep their existing value,\nwith the exception of `journey_rum`, which is required and fully replaced on every update.",
+    "description": "Update an existing RUM operation. The `name`, `tags`, and `journey_rum` fields are required, and\n`journey_rum` is fully replaced on every update. When omitted, `display_name`, `category`,\n`application_id`, and `feature_ids` keep their existing value, and `description` is cleared.",
     "summary": "Update a RUM operation",
     "request_description": "",
     "request_schema_description": "The request body for updating a RUM operation."
@@ -6489,6 +6517,14 @@
     "request_description": "",
     "request_schema_description": "Request body for the aggregated waterfall endpoint."
   },
+  "QueryRUMTimeseries": {
+    "description": "Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "summary": "Query RUM session timeseries"
+  },
+  "AggregateRUMTimeseries": {
+    "description": "Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.",
+    "summary": "Aggregate RUM session timeseries"
+  },
   "GetRUMRecoverySessionCount": {
     "description": "Return the full estimated number of recoverable sessions and the configured maximum per batch. The estimate is not capped at that maximum. This endpoint does not create a recovery request. Narrow the query or time range if the estimate exceeds max_recoverable_sessions. Creation checks a fresh estimate and returns 400 if it exceeds the configured maximum.",
     "summary": "Estimate recoverable sessions",
@@ -6500,7 +6536,7 @@
     "summary": "List batch recovery requests"
   },
   "CreateRUMRecoveryRequest": {
-    "description": "Start targeted or query-based batch recovery. Use the returned `data.id` to poll the recovery request for progress. Batch creation checks a fresh recoverable-session estimate against the configured maximum (100,000 by default), accepting estimates equal to the maximum. Use the count operation to check the current maximum; creation can still reject a changed estimate. Narrow the query or time range if the maximum is exceeded.\n\nCreation is not idempotent. After an uncertain response, check session search or batch listing before retrying.",
+    "description": "Start targeted or query-based batch recovery. Use the returned `data.id` to poll the recovery request for progress. Batch creation checks a fresh recoverable-session estimate against the configured maximum (100,000 by default), accepting estimates equal to the maximum. Use the count operation to check the current maximum; creation can still reject a changed estimate. Narrow the query or time range if the maximum is exceeded. Returns `429` when rate limited or when the batch recovery queue is full.\n\nCreation is not idempotent. After an uncertain response, check session search or batch listing before retrying.",
     "summary": "Create a recovery request",
     "request_description": "JSON:API request body.",
     "request_schema_description": "JSON:API document."
@@ -6777,8 +6813,48 @@
     "description": "Retrieve Application Security details for services matching the given name.\nReturns Application Security activation, compatibility, and product enablement\ninformation for each matching `(service, environment)` pair, along with a count\nof services that have Application Security Management (Threats) enabled.",
     "summary": "Get Application Security details for a service"
   },
+  "ListSecurityIaCCustomRules": {
+    "description": "List the custom IaC (Infrastructure as Code) rules of your organization, with the current revision of each rule.\nThe list doesn't include the Datadog default rules.\nUse this operation to search rules, and `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}` to get a rule by ID.\nResults are sorted by rule ID and paginated with `page[size]` and `page[number]`.\n`meta.page.total_filtered_count` is the number of rules that match the filters, across all pages.",
+    "summary": "List IaC custom rules"
+  },
+  "CreateSecurityIaCCustomRule": {
+    "description": "Create a custom IaC (Infrastructure as Code) rule written in Rego, and store its first revision.\nThe rule is created as a draft, which scans skip.\nPublish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.\nA request that sets `is_published` returns `400`.\nCheck the Rego with `POST /api/v2/security/code_security/iac_custom_rules/validate` before you create the rule.\nThe request returns `409` when a rule with the same ID exists.",
+    "summary": "Create an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to create an IaC custom rule."
+  },
+  "ValidateSecurityIaCCustomRule": {
+    "description": "Compile a Rego rule for an IaC (Infrastructure as Code) platform.\nWhen the request has a `sample_file`, the operation also runs the rule on that file and returns what it detects.\nThis operation doesn't store anything, so use it to check a rule before you create or update it.\n`is_valid` is `true` when the rule compiles and runs without errors.\nAn empty `findings` list with a `sample_file` means that the rule matches nothing in that file.\nWhen the scanner doesn't finish within 30 seconds, the operation returns `200` with `is_valid` set to `false`\nand an entry in `errors` whose `code` is `scanner_timeout`.",
+    "summary": "Validate an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to validate an IaC custom rule."
+  },
+  "DeleteSecurityIaCCustomRule": {
+    "description": "Delete a custom IaC (Infrastructure as Code) rule and all its revisions.\nScans stop running the rule.\nThe deletion is permanent.\nTo stop a rule and keep it, unpublish it with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.",
+    "summary": "Delete an IaC custom rule"
+  },
+  "GetSecurityIaCCustomRule": {
+    "description": "Get a custom IaC (Infrastructure as Code) rule and its current revision.\nUse `GET /api/v2/security/code_security/iac_custom_rules` to search rules.\nUse `GET /api/v2/security/code_security/iac_custom_rules/{rule_id}/revisions` to get the previous revisions.",
+    "summary": "Get an IaC custom rule"
+  },
+  "UpdateSecurityIaCCustomRule": {
+    "description": "Update a custom IaC (Infrastructure as Code) rule by storing a new revision.\nThe request sets only the fields that the API exposes.\nAttributes that the request omits keep their current values, and so do the fields that the API doesn't\nexpose: overrides, framework associations, aggregation, and test files.\nA `sample_file` replaces all the test files of the rule with that one sample.\nSet `provider`, `cwe_id`, or `sample_file` to an empty string to remove it.\nThe new revision runs in scans when the rule is published.\nWhen the new revision is published, the API compiles its Rego first.\nIf compilation fails, the request returns `400` with the errors in `detail` and stores nothing.\nA published rule whose `platform` doesn't support custom rules can't be updated or published.\nUnpublish it first, or set a supported `platform` in the same request.\nTo change only the publication state, use `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}/publish`.\nThe request returns `409` when the body `id` doesn't match the `rule_id` path parameter,\nor when another request changes the rule at the same time. In that case, get the rule again and retry.",
+    "summary": "Update an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to update an IaC custom rule."
+  },
+  "PublishSecurityIaCCustomRule": {
+    "description": "Publish a custom IaC (Infrastructure as Code) rule so that scans run it, or unpublish it so that scans skip it.\nSet `is_published` to `true` to publish, and to `false` to unpublish.\nBefore it publishes the rule, the API compiles its Rego.\nIf compilation fails, the request returns `400` with the errors in `detail` and stores nothing.\nA rule whose `platform` doesn't support custom rules can't be published.\nFirst, set a supported `platform` with `PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`.\nThe operation stores a new revision only when the publication state changes.\nA request that doesn't change the state returns the rule unchanged.\nThe request returns `409` when the body `id` doesn't match the `rule_id` path parameter,\nor when another request changes the rule at the same time. In that case, get the rule again and retry.",
+    "summary": "Publish or unpublish an IaC custom rule",
+    "request_description": "",
+    "request_schema_description": "The request to publish or unpublish an IaC custom rule."
+  },
+  "ListSecurityIaCCustomRuleRevisions": {
+    "description": "List the stored revisions of a custom IaC (Infrastructure as Code) rule, newest first.\nEach create, update, and publication change stores one revision.\nResults are paginated with `page[size]` and `page[number]`.\n`meta.page.total_filtered_count` is the number of revisions of the rule, across all pages.\nRevisions show only the fields that the API exposes.\nTo restore the exposed fields of a revision, send them to\n`PATCH /api/v2/security/code_security/iac_custom_rules/{rule_id}`:\nthe fields that the API doesn't expose (overrides, framework associations, aggregation, and test files)\nkeep their current values,\nand a `sample_file` replaces all the test files of the rule.\nThere is no operation that restores a whole revision.",
+    "summary": "List the revisions of an IaC custom rule"
+  },
   "ListSecurityFindings": {
-    "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\n### Query Syntax\n\nThis endpoint uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
+    "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\nThis endpoint takes the query, sort, and pagination as URL query parameters. `SearchSecurityFindings` (`POST /api/v2/security/findings/search`) accepts the same parameters in a JSON request body and returns the same results, so pick by how you want to send them. Use this endpoint when the query fits easily in a URL. To send the query in a JSON body without URL encoding, use `SearchSecurityFindings` instead. A `meta.page.after` cursor from either endpoint works on the other.\n\nUse this endpoint rather than `ListFindings` (`GET /api/v2/posture_management/findings`), which uses the legacy security findings data model and is planned for deprecation.\n\n### Query Syntax\n\nThis endpoint uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
     "summary": "List security findings"
   },
   "UpdateFindingsAssignee": {
@@ -6796,31 +6872,31 @@
     "summary": "Get a default inbox rule"
   },
   "DisableSecurityFindingsAutomationDefaultInboxRule": {
-    "description": "Disable a default inbox rule for the current organization.",
+    "description": "Disable a default inbox rule for the current organization.\nA disabled default rule stops adding the findings that match its `rule` to the Security\nInbox, and Datadog removes findings it added from the inbox unless another inbox rule matches them.\nDisable a default rule when it doesn't fit how your organization reviews findings. To add your own\nrules, use `CreateSecurityFindingsAutomationInboxRule`. Only `enabled`\nchanges. Existing findings can take up to two hours to update. To turn it back on, use `EnableSecurityFindingsAutomationDefaultInboxRule`.",
     "summary": "Disable a default inbox rule"
   },
   "EnableSecurityFindingsAutomationDefaultInboxRule": {
-    "description": "Enable a default inbox rule for the current organization.",
+    "description": "Enable a default inbox rule for the current organization.\nAn enabled default rule adds the findings that match its `rule` to the Security Inbox.\nDefault rules are enabled unless the organization disabled them. Only `enabled` changes;\nthe rule's `name`, `rule`, and `action` stay managed by Datadog. Existing findings can take up to two hours to update.\nTo turn it off again, use\n`DisableSecurityFindingsAutomationDefaultInboxRule`.",
     "summary": "Enable a default inbox rule"
   },
   "ListSecurityFindingsAutomationDueDateRules": {
-    "description": "Get all due date rules for the current organization.",
+    "description": "Get all due date rules for the current organization.\nA due date rule sets a remediation due date on the findings that match its `rule`: a number of\ndays per severity, counted from `action.due_from` (when the finding was first seen, or when a\nfix became available).\nThe response lists rules in evaluation order: Datadog checks each finding against the due date\nrules in this order and applies the first one that matches. A rule only matches findings whose\nseverity is listed in its `action.due_days_per_severity`. To change the order, use\n`ReorderSecurityFindingsAutomationDueDateRules`.",
     "summary": "Get all due date rules"
   },
   "CreateSecurityFindingsAutomationDueDateRule": {
-    "description": "Create a due date rule for the current organization.",
+    "description": "Create a due date rule for the current organization.\nThe rule sets a due date on every finding that matches `rule.finding_types`, `rule.query`, and\na severity listed in `action.due_days_per_severity`. It applies immediately to new findings;\nExisting findings can take up to two hours to update.\nDatadog adds the new rule to the end of the evaluation order. To move it, use\n`ReorderSecurityFindingsAutomationDueDateRules`. An organization can have at most 1,000 due date rules;\ncreating more fails with a `422` error.",
     "summary": "Create a due date rule",
     "request_description": "",
     "request_schema_description": "The body of a due date rule create request."
   },
   "ReorderSecurityFindingsAutomationDueDateRules": {
-    "description": "Reorder the list of due date rules for the current organization.",
+    "description": "Set the order in which due date rules are evaluated for the current organization.\nDatadog checks each finding against the due date rules in this order and applies only the first rule that matches.\nA rule only matches findings whose severity is listed in its `action.due_days_per_severity`.\nThe first item in `data` is evaluated first.\n`data` must list every due date rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationDueDateRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the evaluation order.",
     "summary": "Reorder due date rules",
     "request_description": "",
     "request_schema_description": "The body of a due date rule reorder request."
   },
   "DeleteSecurityFindingsAutomationDueDateRule": {
-    "description": "Delete a due date rule by ID.",
+    "description": "Delete a due date rule by ID.\nDeleting the rule removes the due dates it set on findings, unless another due date rule\nmatches them. Existing findings can take up to two hours to update. You can't restore a deleted rule. To stop a rule temporarily,\nupdate it with `enabled: false` instead.",
     "summary": "Delete a due date rule"
   },
   "GetSecurityFindingsAutomationDueDateRule": {
@@ -6828,29 +6904,29 @@
     "summary": "Get a due date rule"
   },
   "UpdateSecurityFindingsAutomationDueDateRule": {
-    "description": "Update a due date rule by ID.",
+    "description": "Update a due date rule by ID.\nThis request replaces the whole rule. Send every attribute you want to keep, because the API clears\noptional fields you omit and saves an omitted `enabled` as `false`. The rule keeps its ID and\nits position in the evaluation order.",
     "summary": "Update a due date rule",
     "request_description": "",
     "request_schema_description": "The body of a due date rule update request."
   },
   "ListSecurityFindingsAutomationInboxRules": {
-    "description": "Get all inbox rules for the current organization.",
+    "description": "Get all inbox rules for the current organization.\nAn inbox rule adds the findings that match its `rule` to the Security Inbox. This list\ndoesn't include the default inbox rules that Datadog manages. To get those, use\n`ListSecurityFindingsAutomationDefaultInboxRules`.\nThe response lists rules in evaluation order: Datadog checks each finding against the inbox\nrules in this order and applies the first one that matches. Datadog checks the default inbox rules\nbefore these rules. To change the order, use `ReorderSecurityFindingsAutomationInboxRules`.",
     "summary": "Get all inbox rules"
   },
   "CreateSecurityFindingsAutomationInboxRule": {
-    "description": "Create an inbox rule for the current organization.",
+    "description": "Create an inbox rule for the current organization.\nThe rule adds every finding that matches `rule.finding_types` and `rule.query` to the\nSecurity Inbox. It applies immediately to new findings; existing findings can\ntake up to two hours to update. Use inbox rules to surface findings that the Datadog default inbox rules\n(`ListSecurityFindingsAutomationDefaultInboxRules`) don't cover.\nDatadog adds the new rule to the end of the evaluation order. To move it, use\n`ReorderSecurityFindingsAutomationInboxRules`. An organization can have at most 1,000 inbox rules;\ncreating more fails with a `422` error.",
     "summary": "Create an inbox rule",
     "request_description": "",
     "request_schema_description": "The body of an inbox rule create request."
   },
   "ReorderSecurityFindingsAutomationInboxRules": {
-    "description": "Reorder the list of inbox rules for the current organization.",
+    "description": "Set the order in which inbox rules are evaluated for the current organization.\nDatadog checks each finding against the inbox rules in this order and applies only the first rule that matches.\nDatadog checks the default inbox rules (`ListSecurityFindingsAutomationDefaultInboxRules`) before these rules.\nThe first item in `data` is evaluated first.\n`data` must list every inbox rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationInboxRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the evaluation order.",
     "summary": "Reorder inbox rules",
     "request_description": "",
     "request_schema_description": "The body of an inbox rule reorder request."
   },
   "DeleteSecurityFindingsAutomationInboxRule": {
-    "description": "Delete an inbox rule by ID.",
+    "description": "Delete an inbox rule by ID.\nDatadog removes findings that the rule added from the Security Inbox, unless another inbox rule\nmatches them. Existing findings can take up to two hours to update.\nYou can't restore a deleted rule. To stop a rule temporarily, update it with `enabled: false`\ninstead.",
     "summary": "Delete an inbox rule"
   },
   "GetSecurityFindingsAutomationInboxRule": {
@@ -6858,29 +6934,29 @@
     "summary": "Get an inbox rule"
   },
   "UpdateSecurityFindingsAutomationInboxRule": {
-    "description": "Update an inbox rule by ID.",
+    "description": "Update an inbox rule by ID.\nThis request replaces the whole rule. Send every attribute you want to keep, because the API clears\noptional fields you omit and saves an omitted `enabled` as `false`. The rule keeps its ID and\nits position in the evaluation order.",
     "summary": "Update an inbox rule",
     "request_description": "",
     "request_schema_description": "The body of an inbox rule update request."
   },
   "ListSecurityFindingsAutomationMuteRules": {
-    "description": "Get all mute rules for the current organization.",
+    "description": "Get all mute rules for the current organization.\nA mute rule automatically mutes new and existing findings that match its `rule` (finding types and query),\nusing the reason in its `action`. To mute or unmute specific findings by ID as a one-time action,\nuse `MuteSecurityFindings` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the mute\nrules in this order and applies the first one that matches. To change the order, use\n`ReorderSecurityFindingsAutomationMuteRules`.",
     "summary": "Get all mute rules"
   },
   "CreateSecurityFindingsAutomationMuteRule": {
-    "description": "Create a mute rule for the current organization.",
+    "description": "Create a mute rule for the current organization.\nThe rule mutes every finding that matches `rule.finding_types` and `rule.query`, with the\nreason in `action.reason`, until `action.expire_at` if set. It applies immediately to\nnew findings; existing findings can take up to two hours to update. Use a rule to keep\nmuting a class of findings, including ones detected later. To mute or unmute specific\nfindings by ID as a one-time action, use `MuteSecurityFindings` instead. Mute rules don't change\nmanually muted findings.\nDatadog adds the new rule to the end of the evaluation order. To move it, use\n`ReorderSecurityFindingsAutomationMuteRules`. An organization can have at most 1,000 mute rules;\ncreating more fails with a `422` error.",
     "summary": "Create a mute rule",
     "request_description": "",
     "request_schema_description": "The body of a mute rule create request."
   },
   "ReorderSecurityFindingsAutomationMuteRules": {
-    "description": "Reorder the list of mute rules for the current organization.",
+    "description": "Set the order in which mute rules are evaluated for the current organization.\nDatadog checks each finding against the mute rules in this order and applies only the first rule that matches.\nThe first item in `data` is evaluated first.\n`data` must list every mute rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationMuteRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
     "summary": "Reorder mute rules",
     "request_description": "",
     "request_schema_description": "The body of a mute rule reorder request."
   },
   "DeleteSecurityFindingsAutomationMuteRule": {
-    "description": "Delete a mute rule by ID.",
+    "description": "Delete a mute rule by ID.\nDatadog unmutes findings that the rule muted, unless another mute rule matches them. Manually\nmuted findings stay muted. Existing findings can take up to two hours to update.\nYou can't restore a deleted rule. To stop a rule temporarily, update it with `enabled: false`\ninstead. Disabling a rule has the same effect on findings as deleting it.",
     "summary": "Delete a mute rule"
   },
   "GetSecurityFindingsAutomationMuteRule": {
@@ -6888,29 +6964,29 @@
     "summary": "Get a mute rule"
   },
   "UpdateSecurityFindingsAutomationMuteRule": {
-    "description": "Update a mute rule by ID.",
+    "description": "Update a mute rule by ID.\nThis request replaces the whole rule. Send every attribute you want to keep, because the API clears\noptional fields you omit and saves an omitted `enabled` as `false`. The rule keeps its ID and\nits position in the evaluation order.",
     "summary": "Update a mute rule",
     "request_description": "",
     "request_schema_description": "The body of a mute rule update request."
   },
   "ListSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Get all severity modifier rules for the current organization.",
+    "description": "Get all severity modifier rules for the current organization.\nA severity modifier rule changes the severity of the findings that match its `rule`: it either\nsets a fixed severity or shifts it up or down by one rank. Severity modifier rules run before\nmute, due date, inbox, and ticket creation rules, so those rules see the modified severity.\nTo override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the severity modifier\nrules in this order and applies the first one that would change the finding's severity. To change the order, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`.",
     "summary": "Get all severity modifier rules"
   },
   "CreateSecurityFindingsAutomationSeverityModifierRule": {
-    "description": "Create a severity modifier rule for the current organization.",
+    "description": "Create a severity modifier rule for the current organization.\nThe rule changes the severity of every finding that matches `rule.finding_types` and\n`rule.query`. It applies immediately to new findings; existing findings can\ntake up to two hours to update. Use a rule to continuously adjust the severity of a class of findings,\nsuch as all findings in a development environment. To override the severity of specific\nfindings by ID as a one-time action, use `UpdateFindingsSeverity` instead. `UpdateFindingsSeverity` can't\noverride or clear a severity set by a rule.\nDatadog adds the new rule to the end of the evaluation order. To move it, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`. An organization can have at most 1,000 severity modifier rules;\ncreating more fails with a `422` error.",
     "summary": "Create a severity modifier rule",
     "request_description": "",
     "request_schema_description": "The body of a severity modifier rule create request."
   },
   "ReorderSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Reorder the list of severity modifier rules for the current organization.",
+    "description": "Set the order in which severity modifier rules are evaluated for the current organization.\nDatadog checks each finding against the severity modifier rules in this order and applies only the first rule that would change the finding's severity.\nThe first item in `data` is evaluated first.\n`data` must list every severity modifier rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
     "summary": "Reorder severity modifier rules",
     "request_description": "",
     "request_schema_description": "The body of a severity modifier rule reorder request."
   },
   "DeleteSecurityFindingsAutomationSeverityModifierRule": {
-    "description": "Delete a severity modifier rule by ID.",
+    "description": "Delete a severity modifier rule by ID.\nUnresolved findings whose severity the rule changed go back to their Datadog severity, unless\nanother severity modifier rule matches them. Resolved findings keep the severity they had.\nExisting findings can take up to two hours to update.\nYou can't restore a deleted rule. To stop a rule temporarily, update it with `enabled: false`\ninstead.",
     "summary": "Delete a severity modifier rule"
   },
   "GetSecurityFindingsAutomationSeverityModifierRule": {
@@ -6918,29 +6994,29 @@
     "summary": "Get a severity modifier rule"
   },
   "UpdateSecurityFindingsAutomationSeverityModifierRule": {
-    "description": "Update a severity modifier rule by ID.",
+    "description": "Update a severity modifier rule by ID.\nThis request replaces the whole rule. Send every attribute you want to keep, because the API clears\noptional fields you omit and saves an omitted `enabled` as `false`. The rule keeps its ID and\nits position in the evaluation order.",
     "summary": "Update a severity modifier rule",
     "request_description": "",
     "request_schema_description": "The body of a severity modifier rule update request."
   },
   "ListSecurityFindingsAutomationTicketCreationRules": {
-    "description": "Get all ticket creation rules for the current organization.",
+    "description": "Get all ticket creation rules for the current organization.\nA ticket creation rule automatically creates tickets for new findings that match its `rule`,\nin Jira, Linear, or Datadog Work Management (`action.target`; formerly Case Management), up to\n`action.max_tickets_per_day`.\nEach returned rule includes its scope (`rule`), its target project, assignee, and ticket\nfields (`action`), and `action.auto_disabled_reason` when Datadog disabled the rule after a\nticketing integration error.\nThe response lists rules in evaluation order: Datadog checks each finding against the ticket creation\nrules in this order and applies the first one that matches. To change the order, use\n`ReorderSecurityFindingsAutomationTicketCreationRules`.",
     "summary": "Get all ticket creation rules"
   },
   "CreateSecurityFindingsAutomationTicketCreationRule": {
-    "description": "Create a ticket creation rule for the current organization.",
+    "description": "Create a ticket creation rule for the current organization.\nThe rule automatically creates tickets for new findings that match `rule.finding_types` and\n`rule.query`, in the project set by `action.target` and `action.project_id`. It doesn't\ncreate tickets for findings that existed before the rule. Use a rule to create tickets for findings\ncontinuously as Datadog detects them. To create tickets for specific existing findings, use\n`CreateJiraIssues` or `CreateCases` instead.\nDatadog adds the new rule to the end of the evaluation order. To move it, use\n`ReorderSecurityFindingsAutomationTicketCreationRules`. An organization can have at most 1,000 ticket creation rules;\ncreating more fails with a `422` error.",
     "summary": "Create a ticket creation rule",
     "request_description": "",
     "request_schema_description": "The body of a ticket creation rule create request."
   },
   "ReorderSecurityFindingsAutomationTicketCreationRules": {
-    "description": "Reorder the list of ticket creation rules for the current organization.",
+    "description": "Set the order in which ticket creation rules are evaluated for the current organization.\nDatadog checks each finding against the ticket creation rules in this order and applies only the first rule that matches.\nThe first item in `data` is evaluated first.\n`data` must list every ticket creation rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationTicketCreationRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
     "summary": "Reorder ticket creation rules",
     "request_description": "",
     "request_schema_description": "The body of a ticket creation rule reorder request."
   },
   "DeleteSecurityFindingsAutomationTicketCreationRule": {
-    "description": "Delete a ticket creation rule by ID.",
+    "description": "Delete a ticket creation rule by ID.\nTickets that the rule already created stay attached to their findings and aren't deleted.\nYou can't restore a deleted rule. To stop a rule temporarily, update it with\n`enabled: false` instead.",
     "summary": "Delete a ticket creation rule"
   },
   "GetSecurityFindingsAutomationTicketCreationRule": {
@@ -6948,79 +7024,79 @@
     "summary": "Get a ticket creation rule"
   },
   "UpdateSecurityFindingsAutomationTicketCreationRule": {
-    "description": "Update a ticket creation rule by ID.",
+    "description": "Update a ticket creation rule by ID.\nThis request replaces the whole rule. Send every attribute you want to keep, because the API clears\noptional fields you omit and saves an omitted `enabled` as `false`. The rule keeps its ID and\nits position in the evaluation order.\nTo re-enable a rule that Datadog disabled after a ticketing integration error, update it.\nUpdating a rule clears `action.auto_disabled_reason`.",
     "summary": "Update a ticket creation rule",
     "request_description": "",
     "request_schema_description": "The body of a ticket creation rule update request."
   },
   "DetachCase": {
-    "description": "Detach security findings from their case.\nThis operation dissociates security findings from their associated cases without deleting the cases themselves. You can detach security findings from multiple different cases in a single request, with a limit of 50 security findings per request. Security findings that are not currently attached to any case will be ignored.",
+    "description": "Detach security findings from their case.\nThis operation dissociates security findings from their associated cases without deleting the cases themselves. List the security findings to detach in `data.relationships.findings`. The API detaches each one from its current case, so you don't need to pass a case ID. You can detach security findings from multiple different cases in a single request, with a limit of 100 security findings per request. Security findings that are not currently attached to any case will be ignored.",
     "summary": "Detach security findings from their case",
     "request_description": "",
     "request_schema_description": "Request for detaching security findings from their case."
   },
   "CreateCases": {
-    "description": "Create cases for security findings.\nYou can create up to 50 cases per request and associate up to 50 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.",
+    "description": "Create cases for security findings.\nTo add security findings to a case that already exists, use `AttachCase` instead.\nYou can create up to 50 cases per request and associate up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the newly created case.",
     "summary": "Create cases for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create cases for security findings."
   },
   "AttachCase": {
-    "description": "Attach security findings to a case.\nYou can attach up to 50 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
+    "description": "Attach security findings to a case.\nIdentify the existing Case Management case with the `case_id` path parameter, using the case `id` or `key` that `SearchCases` or `CreateCases` returns. To open a new case for security findings, use `CreateCases` instead.\nYou can attach up to 100 security findings per case. Security findings that are already attached to another case will be detached from their previous case and attached to the specified case.",
     "summary": "Attach security findings to a case",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a case."
   },
   "AttachJiraIssue": {
-    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 50 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.",
+    "description": "Attach security findings to a Jira issue by providing the Jira issue URL.\nYou can attach up to 100 security findings per Jira issue. If the Jira issue is not linked to any case, this operation will create a case for the security findings and link the Jira issue to the newly created case. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the specified Jira issue.",
     "summary": "Attach security findings to a Jira issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Jira issue."
   },
   "CreateJiraIssues": {
-    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 50 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.",
+    "description": "Create Jira issues for security findings.\nThis operation creates a case in Datadog and a Jira issue linked to that case for bidirectional sync between Datadog and Jira. To configure the Jira integration, see [Bidirectional ticket syncing with Jira](https://docs.datadoghq.com/security/ticketing_integrations/#bidirectional-ticket-syncing-with-jira). You can create up to 50 Jira issues per request and associate up to 100 security findings per Jira issue. Security findings that are already attached to another Jira issue will be detached from their previous Jira issue and attached to the newly created Jira issue.",
     "summary": "Create Jira issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Jira issues for security findings."
   },
   "AttachLinearIssue": {
-    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 50 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.",
+    "description": "Attach security findings to a Linear issue by providing the Linear issue URL.\nYou can attach up to 100 security findings per Linear issue. If the Linear issue is not linked to any case, this operation will create a case for the security findings and link the Linear issue to the newly created case. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the specified Linear issue.",
     "summary": "Attach security findings to a Linear issue",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a Linear issue."
   },
   "CreateLinearIssues": {
-    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 50 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.",
+    "description": "Create Linear issues for security findings.\nThis operation creates a case in Datadog and a Linear issue linked to that case for bidirectional sync between Datadog and Linear. You can create up to 50 Linear issues per request and associate up to 100 security findings per Linear issue. Security findings that are already attached to another Linear issue will be detached from their previous Linear issue and attached to the newly created Linear issue.",
     "summary": "Create Linear issues for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create Linear issues for security findings."
   },
   "MuteSecurityFindings": {
-    "description": "Mute or unmute security findings.\nYou can mute or unmute up to 100 security findings per request. The request body must include `is_muted` and `reason` attributes. The allowed reasons depend on whether the finding is being muted or unmuted:\n  - To mute a finding: `PENDING_FIX`, `FALSE_POSITIVE`, `OTHER`, `NO_FIX`, `DUPLICATE`, `RISK_ACCEPTED`.\n  - To unmute a finding: `NO_PENDING_FIX`, `HUMAN_ERROR`, `NO_LONGER_ACCEPTED_RISK`, `OTHER`.",
+    "description": "Mute or unmute security findings.\nMute security findings that you want to ignore, such as false positives, accepted risks, or findings with a pending fix. Datadog issue explorers hide muted findings by default, and muted misconfigurations no longer count toward the posture score. Datadog automatically unmutes findings when their `expire_at` date passes. To unmute them earlier, set `is_muted` to `false`.\nYou can mute or unmute up to 100 security findings per request. The request body must include `is_muted` and `reason` attributes. The allowed reasons depend on whether the finding is being muted or unmuted:\n  - To mute a finding: `PENDING_FIX`, `FALSE_POSITIVE`, `OTHER`, `NO_FIX`, `DUPLICATE`, `RISK_ACCEPTED`.\n  - To unmute a finding: `NO_PENDING_FIX`, `HUMAN_ERROR`, `NO_LONGER_ACCEPTED_RISK`, `OTHER`.",
     "summary": "Mute or unmute security findings",
     "request_description": "",
     "request_schema_description": "Request to mute or unmute security findings."
   },
   "SearchSecurityFindings": {
-    "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\n### Query Syntax\n\nThe API uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
+    "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\nThis endpoint takes the query, sort, and pagination in a JSON request body. `ListSecurityFindings` (`GET /api/v2/security/findings`) accepts the same parameters as URL query parameters and returns the same results, so pick by how you want to send them. Use this endpoint to send the query without URL encoding, for example when it has many quotes, parentheses, or spaces. To get the next page, send `meta.page.after` as `data.attributes.page.cursor` in the request body. The `links.next` URL always points to `ListSecurityFindings`, with the query in the URL.\n\nUse this endpoint rather than `ListFindings` (`GET /api/v2/posture_management/findings`), which uses the legacy security findings data model and is planned for deprecation.\n\n### Query Syntax\n\nThe API uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
     "summary": "Search security findings",
     "request_description": "",
     "request_schema_description": "The request body for searching security findings."
   },
   "AttachServiceNowTicket": {
-    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 50 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.",
+    "description": "Attach security findings to a ServiceNow ticket by providing the ServiceNow ticket URL.\nYou can attach up to 100 security findings per ServiceNow ticket. If the ServiceNow ticket is not linked to any case, this operation will create a case for the security findings and link the ServiceNow ticket to the newly created case. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the specified ServiceNow ticket.",
     "summary": "Attach security findings to a ServiceNow ticket",
     "request_description": "",
     "request_schema_description": "Request for attaching security findings to a ServiceNow ticket."
   },
   "CreateServiceNowTickets": {
-    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 50 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.",
+    "description": "Create ServiceNow tickets for security findings.\nThis operation creates a case in Datadog and a ServiceNow ticket linked to that case for bidirectional sync between Datadog and ServiceNow. You can create up to 50 ServiceNow tickets per request and associate up to 100 security findings per ServiceNow ticket. Security findings that are already attached to another ServiceNow ticket will be detached from their previous ServiceNow ticket and attached to the newly created ServiceNow ticket.",
     "summary": "Create ServiceNow tickets for security findings",
     "request_description": "",
     "request_schema_description": "List of requests to create ServiceNow tickets for security findings."
   },
   "UpdateFindingsSeverity": {
-    "description": "Set or clear the manual severity override of security findings.\n\nYou can update up to 100 security findings per request.\nUse the `set` action with a `value` to apply a manual severity override.\n`value` is required for `set` and must be omitted for `clear`.\nThe `info` value sets the lowest severity the finding type allows.\nUse the `clear` action to remove a manual severity override.\n`clear` does not remove a severity set by an automation rule.\nThe optional `description` is accepted with both actions and has a limit of 280 characters.\n\nAuto-closed findings are excluded.\nFindings whose severity was set by an automation rule are skipped and listed in the response `meta.warnings`.\nIf every finding is skipped this way, the request fails with a `400` error.\nFindings that cannot be found are skipped without a warning.\nThe request fails with a `404` error only if none of the findings can be found.",
+    "description": "Set or clear the manual severity override of security findings.\n\nYou can update up to 100 security findings per request.\nUse the `set` action with a `value` to apply a manual severity override.\nThe allowed values are `critical`, `high`, `medium`, `low`, and `info`.\n`value` is required for `set` and must be omitted for `clear`.\nThe `info` value sets the lowest severity the finding type allows.\nUse the `clear` action to remove a manual severity override.\n`clear` does not remove a severity set by an automation rule.\nThe optional `description` is accepted with both actions and has a limit of 280 characters.\n\nAuto-closed findings are excluded.\nFindings whose severity was set by an automation rule are skipped and listed in the response `meta.warnings`.\nIf every finding is skipped this way, the request fails with a `400` error.\nFindings that cannot be found are skipped without a warning.\nThe request fails with a `404` error only if none of the findings can be found.",
     "summary": "Override the severity of security findings",
     "request_description": "",
     "request_schema_description": "Request to set or clear the manual severity override of security findings."
@@ -7052,7 +7128,7 @@
     "summary": "List ownership history by owner type"
   },
   "SearchRemediationGroups": {
-    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the kind object the\ngroup returns:\n\n| Grouping definition  | Finding type            | Kind object      |\n| -------------------- | ----------------------- | ---------------- |\n| `sca.package_update` | `library_vulnerability` | `package_update` |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach kind object lists the findings its grouping definition reads and the attribute each field comes from.\n\nThe search includes all open findings, regardless of when they were first detected.\n\nThis endpoint requires the `cases_read` permission and either the `security_monitoring_findings_read` or\n`appsec_vm_read` permission.",
+    "description": "Search the remediation groups of your organization. A remediation group gathers the open security findings\nthat one change fixes, such as updating a package in a repository or upgrading an image.\n\nEach group comes from a grouping definition, which sets the finding type it covers and the remediation kind\nobject the group returns:\n\n| Grouping definition    | Finding type                       | Remediation kind object |\n| ---------------------- | ---------------------------------- | ----------------------- |\n| `sca.package_update`   | `library_vulnerability`            | `package_update`        |\n| `cloudvm.image_update` | `host_and_container_vulnerability` | `image_update`          |\n\nGroups are computed from the attributes of security findings, described in the\n[security findings schema](https://docs.datadoghq.com/security/guide/findings-schema/). The description of\neach remediation kind object lists the findings its grouping definition reads and the attribute each field\ncomes from.\n\nFor a closed group with no open findings, the counts and query cover its auto-closed findings.\n\nIn addition to one of the permissions listed below, this endpoint requires the `cases_read` permission.",
     "summary": "Search remediation groups"
   },
   "ListAssetsSBOMs": {
@@ -7082,25 +7158,25 @@
     "request_schema_description": "Request body for creating or updating an indicator triage state."
   },
   "GetSignalNotificationRules": {
-    "description": "Returns the list of notification rules for security signals.",
+    "description": "Returns the list of notification rules for security signals.\nA signal-based notification rule sends a notification to its `targets` when a security signal matches its\nselectors (rule types, severities, and query), so you don't have to set up notifications on each detection rule.\nUse the signal routes for rules whose `trigger_source` is `security_signals`. For rules on security findings,\nsuch as vulnerabilities and misconfigurations (`trigger_source` `security_findings`), use\n`GetVulnerabilityNotificationRules`.\nThis route only returns rules whose `trigger_source` is `security_signals`. The response isn't paginated: it\ncontains every such rule in the organization, and the route takes no paging parameters.",
     "summary": "Get the list of signal-based notification rules"
   },
   "CreateSignalNotificationRule": {
-    "description": "Create a new notification rule for security signals and return the created rule.",
+    "description": "Create a new notification rule for security signals and return the created rule.\nSet `selectors.trigger_source` to `security_signals`. The signal routes only return rules with that trigger\nsource, so a rule with `security_findings` is read through `GetVulnerabilityNotificationRules` instead.\nTo notify on security findings, use `CreateVulnerabilityNotificationRule`.\n`selectors.rule_types` accepts the signal rule types `application_security`, `log_detection`,\n`workload_security`, and `signal_correlation`.\nGive at least one; finding rule types are rejected.\n`selectors.severities` accepts `critical`, `high`, `medium`, `low`, and `info`; `unknown` is rejected.\n`selectors.query` is at most 6,000 characters.\nEach entry in `targets` is a handle that starts with `@`, such as an email address\n(`@john.doe@email.com`) or an integration handle (`@slack-<VALUES>`); see `targets`.\n`time_aggregation` is only available for finding-based rules: omit it or set it to `0`.\nTrial organizations can't use email address targets: the request returns 400.\nRule names must be unique in the organization (case-insensitive); a duplicate name returns 409.\nAn organization can have at most 1,000 signal-based rules; past that, the request returns 429.",
     "summary": "Create a new signal-based notification rule",
     "request_description": "The body of the create notification rule request is composed of the rule type and the rule attributes:\nthe rule name, the selectors, the notification targets, and the rule enabled status.",
     "request_schema_description": "Body of the notification rule create request."
   },
   "DeleteSignalNotificationRule": {
-    "description": "Delete a notification rule for security signals.",
+    "description": "Delete a notification rule for security signals.\nGet the rule `id` from `GetSignalNotificationRules`.\nThis route doesn't check the rule's `trigger_source`, so make sure the `id` belongs to a signal rule.\nTo stop notifications without deleting the rule, set `enabled` to `false` with\n`PatchSignalNotificationRule` instead.",
     "summary": "Delete a signal-based notification rule"
   },
   "GetSignalNotificationRule": {
-    "description": "Get the details of a notification rule for security signals.",
+    "description": "Get the details of a notification rule for security signals.\nGet the rule `id` from `GetSignalNotificationRules`.\nReturns 404 when the rule's `trigger_source` is `security_findings`; read that rule with\n`GetVulnerabilityNotificationRule` instead.",
     "summary": "Get details of a signal-based notification rule"
   },
   "PatchSignalNotificationRule": {
-    "description": "Partially update the notification rule. All fields are optional; if a field is not provided, it is not updated.",
+    "description": "Partially update the notification rule. All fields except `version` are optional; if a field is not provided,\nit is not updated. Give at least one field to change.\nGet the rule `id` from `GetSignalNotificationRules`, then read the rule with `GetSignalNotificationRule`\nand send its current `version`. The `version` is incremented each time the rule is modified.\nA `version` that isn't the current one returns 409: fetch the rule again and retry.\nA missing or `0` `version` is rejected.\nIf you send `selectors`, it must include `trigger_source`, and every entry in `selectors.rule_types` must\nmatch that trigger source (give at least one). For `security_findings`, the rule types are\n`application_code_vulnerability`, `application_library_vulnerability`, `attack_path`,\n`container_image_vulnerability`, `identity_risk`, `misconfiguration`, `api_security`, `host_vulnerability`,\n`iac_misconfiguration`, `sast_vulnerability`, `secret_vulnerability`, `workload_activity`, `sensitive_data`,\nand `serverless_function_code_vulnerability`.\nFor `security_signals`, they are `application_security`, `log_detection`, `workload_security`, and\n`signal_correlation`.\nChanging `trigger_source` moves the rule to the other family's routes, and the change counts toward that\nfamily's limit of 1,000 rules.\n`selectors.severities` accepts `critical`, `high`, `medium`, `low`, and `info`; `unknown` is rejected.\n`selectors.query` is at most 6,000 characters. Finding-based rules can't filter on attributes in the\n`@workflow` or `@_dd` namespaces, on `@status`, or on `@compliance.evaluation`.\nEach entry in `targets` is a handle that starts with `@`, such as an email address\n(`@john.doe@email.com`) or an integration handle (`@slack-<VALUES>`); see `targets`.\nTrial organizations can't use email address targets: the request returns 400.",
     "summary": "Patch a signal-based notification rule",
     "request_description": "",
     "request_schema_description": "Body of the notification rule patch request."
@@ -7122,25 +7198,25 @@
     "request_schema_description": "A CycloneDX 1.5 Bill of Materials (BOM) document containing vulnerability data."
   },
   "GetVulnerabilityNotificationRules": {
-    "description": "Returns the list of notification rules for security vulnerabilities.",
+    "description": "Returns the list of notification rules for security findings.\nA finding-based notification rule sends a notification to its `targets` when a security finding, such as a\nvulnerability or a misconfiguration, matches its selectors (rule types, severities, and query). It can group\nnotifications over a `time_aggregation` window.\nUse the finding routes (under `/api/v2/security/vulnerabilities/`) for rules whose `trigger_source` is\n`security_findings`. For rules on security\nsignals (`trigger_source` `security_signals`), use `GetSignalNotificationRules`.\nThis route only returns rules whose `trigger_source` is `security_findings`. The response isn't paginated: it\ncontains every such rule in the organization, and the route takes no paging parameters.",
     "summary": "Get the list of vulnerability notification rules"
   },
   "CreateVulnerabilityNotificationRule": {
-    "description": "Create a new notification rule for security vulnerabilities and return the created rule.",
+    "description": "Create a new notification rule for security findings and return the created rule.\nSet `selectors.trigger_source` to `security_findings`. The finding routes only return rules with that\ntrigger source, so a rule with `security_signals` is read through `GetSignalNotificationRules` instead.\nTo notify on security signals, use `CreateSignalNotificationRule`.\n`selectors.rule_types` accepts the finding rule types `application_code_vulnerability`,\n`application_library_vulnerability`, `attack_path`, `container_image_vulnerability`, `identity_risk`,\n`misconfiguration`, `api_security`, `host_vulnerability`, `iac_misconfiguration`, `sast_vulnerability`,\n`secret_vulnerability`, `workload_activity`, `sensitive_data`, and `serverless_function_code_vulnerability`.\nGive at least one; signal rule types are rejected.\n`selectors.severities` accepts `critical`, `high`, `medium`, `low`, and `info`; `unknown` is rejected.\n`selectors.query` is at most 6,000 characters, and can't filter on attributes in the `@workflow` or `@_dd`\nnamespaces, on `@status`, or on `@compliance.evaluation`.\nEach entry in `targets` is a handle that starts with `@`, such as an email address\n(`@john.doe@email.com`) or an integration handle (`@slack-<VALUES>`); see `targets`.\n`time_aggregation` is a rolling window in seconds, from `1800` (30 minutes) to `2592000` (30 days); omit it\nor set it to `0` for no aggregation.\nTrial organizations can't use email address targets: the request returns 400.\nRule names must be unique in the organization (case-insensitive); a duplicate name returns 409.\nAn organization can have at most 1,000 finding-based rules; past that, the request returns 429.",
     "summary": "Create a new vulnerability-based notification rule",
     "request_description": "The body of the create notification rule request is composed of the rule type and the rule attributes:\nthe rule name, the selectors, the notification targets, and the rule enabled status.",
     "request_schema_description": "Body of the notification rule create request."
   },
   "DeleteVulnerabilityNotificationRule": {
-    "description": "Delete a notification rule for security vulnerabilities.",
+    "description": "Delete a notification rule for security findings.\nGet the rule `id` from `GetVulnerabilityNotificationRules`.\nThis route doesn't check the rule's `trigger_source`, so make sure the `id` belongs to a finding rule.\nTo stop notifications without deleting the rule, set `enabled` to `false` with\n`PatchVulnerabilityNotificationRule` instead.",
     "summary": "Delete a vulnerability-based notification rule"
   },
   "GetVulnerabilityNotificationRule": {
-    "description": "Get the details of a notification rule for security vulnerabilities.",
+    "description": "Get the details of a notification rule for security findings.\nGet the rule `id` from `GetVulnerabilityNotificationRules`.\nReturns 404 when the rule's `trigger_source` is `security_signals`; read that rule with\n`GetSignalNotificationRule` instead.",
     "summary": "Get details of a vulnerability notification rule"
   },
   "PatchVulnerabilityNotificationRule": {
-    "description": "Partially update the notification rule. All fields are optional; if a field is not provided, it is not updated.",
+    "description": "Partially update the notification rule. All fields except `version` are optional; if a field is not provided,\nit is not updated. Give at least one field to change.\nGet the rule `id` from `GetVulnerabilityNotificationRules`, then read the rule with\n`GetVulnerabilityNotificationRule` and send its current `version`. The `version` is incremented each time\nthe rule is modified. A `version` that isn't the current one returns 409: fetch the rule again and retry.\nA missing or `0` `version` is rejected.\nIf you send `selectors`, it must include `trigger_source`, and every entry in `selectors.rule_types` must\nmatch that trigger source (give at least one). For `security_findings`, the rule types are\n`application_code_vulnerability`, `application_library_vulnerability`, `attack_path`,\n`container_image_vulnerability`, `identity_risk`, `misconfiguration`, `api_security`, `host_vulnerability`,\n`iac_misconfiguration`, `sast_vulnerability`, `secret_vulnerability`, `workload_activity`, `sensitive_data`,\nand `serverless_function_code_vulnerability`.\nFor `security_signals`, they are `application_security`, `log_detection`, `workload_security`, and\n`signal_correlation`.\nChanging `trigger_source` moves the rule to the other family's routes, and the change counts toward that\nfamily's limit of 1,000 rules.\n`selectors.severities` accepts `critical`, `high`, `medium`, `low`, and `info`; `unknown` is rejected.\n`selectors.query` is at most 6,000 characters. Finding-based rules can't filter on attributes in the\n`@workflow` or `@_dd` namespaces, on `@status`, or on `@compliance.evaluation`.\nEach entry in `targets` is a handle that starts with `@`, such as an email address\n(`@john.doe@email.com`) or an integration handle (`@slack-<VALUES>`); see `targets`.\nTrial organizations can't use email address targets: the request returns 400.",
     "summary": "Patch a vulnerability-based notification rule",
     "request_description": "",
     "request_schema_description": "Body of the notification rule patch request."
@@ -7206,11 +7282,11 @@
     "summary": "Start a batch migration"
   },
   "ListCloudWorkloadSecurityAgentRules": {
-    "description": "Get the list of agent rules.\n\n**Note**: This endpoint should only be used for the Government (US1-FED) site.",
+    "description": "**Note**: This endpoint is deprecated. Use [Get all Workload Protection agent rules](https://docs.datadoghq.com/api/latest/csm-threats/#get-all-workload-protection-agent-rules)\ninstead, on all sites including US1-FED.\n\nGet the list of agent rules.",
     "summary": "Get all Workload Protection agent rules (US1-FED)"
   },
   "GetCloudWorkloadSecurityAgentRule": {
-    "description": "Get the details of a specific agent rule.\n\n**Note**: This endpoint should only be used for the Government (US1-FED) site.",
+    "description": "**Note**: This endpoint is deprecated. Use [Get a Workload Protection agent rule](https://docs.datadoghq.com/api/latest/csm-threats/#get-a-workload-protection-agent-rule)\ninstead, on all sites including US1-FED.\n\nGet the details of a specific agent rule.",
     "summary": "Get a Workload Protection agent rule (US1-FED)"
   },
   "ListSecurityMonitoringCriticalAssets": {
@@ -7251,6 +7327,10 @@
     "request_description": "The definition of the new integration configuration.",
     "request_schema_description": "Request body to create an entity context sync configuration."
   },
+  "GetAWSIdentityCenterAWSAccounts": {
+    "description": "Get the integrated AWS accounts that the AWS IAM Identity Center entity context sync reads users from, and\nwhether users have been collected from them. Collected users are a prerequisite for creating or enabling the\nAWS IAM Identity Center entity context sync configuration. The accounts include AWS Organization management\naccounts and any accounts that users were collected from.",
+    "summary": "Get AWS IAM Identity Center account prerequisites"
+  },
   "GetEntraIdAzureAppRegistrations": {
     "description": "Get the Azure App Registrations discovered for the organization and whether at least one of them has\nresource collection enabled, which is a prerequisite for activating the Entra ID entity context sync integration.",
     "summary": "Get Entra ID Azure App Registration prerequisites"
@@ -7290,7 +7370,7 @@
     "summary": "Deactivate an entity context sync integration"
   },
   "SendSecurityMonitoringNotificationPreview": {
-    "description": "Send a notification preview to test that a notification rule's targets are properly configured.",
+    "description": "Send a notification preview to test that a notification rule's targets are properly configured.\nThe request body has the same shape as the body of `CreateSignalNotificationRule` and `CreateVulnerabilityNotificationRule`.\nThe preview sends test notifications to the targets but doesn't save a notification rule. To save the rule, use\n`CreateSignalNotificationRule` or `CreateVulnerabilityNotificationRule`.\n\nFields to set in `data.attributes`:\n- `selectors.trigger_source`: `security_signals` for a signal-based rule, or `security_findings` for a rule on security findings and vulnerabilities.\n- `selectors.rule_types`: with `security_signals`, any of `application_security`, `log_detection`, `workload_security`\n  and `signal_correlation`. With `security_findings`, any of\n  `application_code_vulnerability`, `application_library_vulnerability`, `attack_path`, `container_image_vulnerability`,\n  `identity_risk`, `misconfiguration`, `api_security`, `host_vulnerability`, `iac_misconfiguration`, `sast_vulnerability`,\n  `secret_vulnerability`, `workload_activity`, `sensitive_data` and `serverless_function_code_vulnerability`.\n  Set at least one rule type. An empty list, or a rule type that doesn't match `selectors.trigger_source`, is rejected with HTTP 400.\n  The preview runs once for each rule type in this list.\n- `selectors.severities`: any of `critical`, `high`, `medium`, `low` and `info`. The value `unknown` is rejected with HTTP 400.\n- `selectors.query`: one or several `key:value` pairs on tags and attributes, for example `env:prod`, up to 6,000 characters.\n- `targets`: a list of 1 to 20 notification handles, each starting with `@` and up to 500 characters. Use `@<EMAIL>` for an email address,\n  `@slack-<CHANNEL>` or `@slack-<ACCOUNT>-<CHANNEL>` for a Slack channel, `@pagerduty-<SERVICE_NAME>` for a PagerDuty service,\n  and `@webhook-<WEBHOOK_NAME>` for a webhook. Other integrations use `@<INTEGRATION_NAME>-<VALUES>`, such as `@teams-` or `@jira-`.\n  Handles that contain parentheses `()` are not supported. In HIPAA-compliant organizations, webhook targets are rejected with a 403.\n  With `security_findings`, `@case-`, `@incident-`, `@jira-` and `@linear-` targets are rejected with HTTP 400.\n- `time_aggregation`: with `security_signals`, leave it out or set it to `0`. With `security_findings`, leave it out, set it to `0`,\n  or set it between 1,800 and 2,592,000 seconds (30 minutes to 30 days). `@workflow-` targets are rejected when it's greater than `0`.\n\nThe integration behind each target (Slack, PagerDuty, and so on) must already be configured in Datadog.\nThe response has one result per rule type. `SUCCESS` means a matching event was found and the test notification was queued.\n`DEFAULT` means no matching event was found and a placeholder test notification was queued instead.\n`ERROR` means the test notification couldn't be built or queued. A queued notification can still fail to reach its target later,\nfor example when the target's integration isn't configured or a target team doesn't exist, and the response doesn't report it.",
     "summary": "Test a notification rule",
     "request_description": "",
     "request_schema_description": "Body of the notification rule create request."
@@ -7714,12 +7794,12 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the Agent Observability scanning groups, with their rules included.\nThe list always includes the default Agent Observability scanning group.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
-    "summary": "List Agent Observability Scanning Groups"
+    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
-    "summary": "Get Agent Observability Scanning Group"
+    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {
     "description": "The metrics end-point allows you to post time-series data that can be graphed on Datadog’s dashboards.\nThe maximum payload size is 500 kilobytes (512000 bytes). Compressed payloads must have a decompressed size of less than 5 megabytes (5242880 bytes).\n\nIf you’re submitting metrics directly to the Datadog API without using DogStatsD, expect:\n\n- 64 bits for the timestamp\n- 64 bits for the value\n- 20 bytes for the metric names\n- 50 bytes for the timeseries\n- The full payload is approximately 100 bytes.\n\nHost name is one of the resources in the Resources field.",
@@ -8379,11 +8459,11 @@
     "request_schema_description": "JSON Patch request for a Synthetic test suite."
   },
   "ListSyntheticsBrowserTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic browser test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest result summaries for a Synthetic browser test.\nFor browser tests, `ListSyntheticsTestLatestResults` returns the same summaries.\n\nThe response includes up to 150 of the most recent matching result summaries. If it contains 150 summaries,\nmore runs may match even when you specify `from_ts` and `to_ts`. This endpoint doesn't support pagination.\nTo retrieve all matching summaries, query smaller, non-overlapping time windows.\n\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a browser test's latest results"
   },
   "GetSyntheticsBrowserTestResult": {
-    "description": "Get a specific full result from a given Synthetic browser test.",
+    "description": "Get the full result of a Synthetic browser test.\nFor browser tests, `GetSyntheticsTestResult` returns the same result.",
     "summary": "Get a browser test result"
   },
   "DeleteSyntheticsTests": {
@@ -8392,6 +8472,7 @@
     "request_schema_description": "Request body for bulk deleting Synthetic tests."
   },
   "GetSyntheticsFastTestResult": {
+    "description": "Retrieve a test editor preview result using the `fast_check_id` UUID\nreturned when the preview starts. If no result is available by the end of\nthe lookup, the response body is `null`. To run a saved Synthetic test by\npublic ID, use the Trigger Synthetic tests endpoint.",
     "summary": "Get a fast test result"
   },
   "CreateSyntheticsNetworkTest": {
@@ -8408,7 +8489,7 @@
     "request_schema_description": "Network Path test request."
   },
   "PollSyntheticsTestResults": {
-    "description": "Poll for test results given a list of result IDs. This is typically used after\ntriggering tests with CI/CD to retrieve results once they are available.",
+    "description": "Get results for runs started with the Trigger Synthetic tests or Trigger\ntests from CI/CD pipelines endpoints. Pass the returned run IDs in\n`result_ids` as a JSON-encoded array of strings.\n\nA pending run can appear in the response without `attributes.result.status`.\nKeep the finished results and poll the remaining run IDs until each has a\nfinal status or your deadline expires. If any requested run ID can't be\nfound, the request can return `404`.",
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {
@@ -8440,11 +8521,11 @@
     "summary": "Get parent suites for a test"
   },
   "ListSyntheticsTestLatestResults": {
-    "description": "Get the latest result summaries for a given Synthetic test.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
+    "description": "Get the latest run summaries for a Synthetic test, including API and browser tests.\nIf you know the test public ID and result ID, fetch that run directly with `GetSyntheticsTestResult`.\n\nThe response includes up to 150 of the most recent matching result summaries. If it contains 150 summaries,\nmore runs may match even when you specify `from_ts` and `to_ts`. This endpoint doesn't support pagination.\nTo retrieve all matching summaries, query smaller, non-overlapping time windows.\n\nTo find a failed run without a result ID, use `status=failed` with bounded `from_ts` and `to_ts` values\nin Unix milliseconds. For an unresolved alert, treat nearby failures as candidates only.\nPass the selected summary's `id` as `result_id` to `GetSyntheticsTestResult`.\nTo filter tests across your organization by monitor status, state, or tags, use\nthe Search Synthetic tests with filters endpoint.",
     "summary": "Get a test's latest results"
   },
   "GetSyntheticsTestResult": {
-    "description": "Get a specific full result from a given Synthetic test.",
+    "description": "Get the full result of a Synthetic test, including API and browser tests, by test public ID and result ID.\nKeep result IDs as strings. Leave the optional `timestamp` unset unless you know the exact result event time\nin Unix milliseconds.\n\nTo inspect what ran, follow `data.relationships.test` to the test resource in `included`, when present.\nIts `attributes.config` and `attributes.options` reflect run overrides and may differ from the current test.\n`attributes.version` identifies the saved test version when available.",
     "summary": "Get a test result"
   },
   "ListSyntheticsTestVersions": {
@@ -8907,7 +8988,7 @@
     "summary": "List AWS cloud authentication intake mappings"
   },
   "CreateAWSCloudAuthIntakeMapping": {
-    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog, and managed API key rotation must be enabled for the organization. Patterns that conflict with existing intake or persona mappings are rejected.",
+    "description": "Create an AWS cloud authentication intake mapping to authorize an AWS ARN pattern for Agent authentication. The AWS account must already be integrated with Datadog. Patterns that conflict with existing intake or persona mappings are rejected.",
     "summary": "Create an AWS cloud authentication intake mapping",
     "request_description": "",
     "request_schema_description": "Request used to create an AWS cloud authentication intake mapping."
@@ -8973,6 +9054,24 @@
   "GetGitHubCloudAuthPersonaMapping": {
     "description": "Get a specific GitHub cloud authentication persona mapping by ID. This endpoint retrieves a single configured persona mapping that associates a GitHub Actions OIDC principal with a Datadog user. The mapped principal can request an impersonation token.",
     "summary": "Get a GitHub cloud authentication persona mapping"
+  },
+  "ListOIDCCloudAuthIntakeMappings": {
+    "description": "List all Custom OIDC intake mappings in the organization.",
+    "summary": "List all Custom OIDC intake mappings"
+  },
+  "CreateOIDCCloudAuthIntakeMapping": {
+    "description": "Create a Custom OIDC intake mapping. An intake mapping lets tokens from a registered Custom OIDC\nprovider submit telemetry when their claims match the mapping. Custom OIDC authentication\nmust be enabled for the organization.",
+    "summary": "Create a Custom OIDC intake mapping",
+    "request_description": "",
+    "request_schema_description": "Request to create a Custom OIDC intake mapping."
+  },
+  "DeleteOIDCCloudAuthIntakeMapping": {
+    "description": "Delete a Custom OIDC intake mapping.",
+    "summary": "Delete a Custom OIDC intake mapping"
+  },
+  "GetOIDCCloudAuthIntakeMapping": {
+    "description": "Get a Custom OIDC intake mapping by UUID.",
+    "summary": "Get a Custom OIDC intake mapping"
   },
   "ListOIDCCloudAuthPersonaMappings": {
     "description": "List all Custom OIDC persona mappings in the organization.",

@@ -1,128 +1,138 @@
 ---
+description: サービスを定義し、UIコンポーネントを追跡することで、大規模なブラウザアプリケーションを整理し、チームの担当範囲の明確化とトラブルシューティングの効率化を図ります。
 disable_toc: false
 further_reading:
-- link: /real_user_monitoring/browser/
+- link: /real_user_monitoring/application_monitoring/browser/
   tag: ドキュメント
-  text: RUM ブラウザモニタリング
-title: ブラウザアプリケーションでサービスを定義し、UI コンポーネントを追跡する
+  text: RUM Browser Monitoring
+title: ブラウザアプリケーションでサービスを定義し、UIコンポーネントを追跡する
 ---
+## 概要 {#overview}
 
-## 概要
+RUM はブラウザアプリケーションからイベントをキャプチャし、それらを調査することで、ページの低速化やコードエラーのトラブルシューティング、またはアプリケーションの使用状況の分析を可能にします。キャプチャされたすべてのイベントは、クエリ、ダッシュボード作成、アラート設定のために [RUM Explorer][1] で利用できます。
 
-RUM は、ブラウザアプリケーションのすべてのイベントをキャプチャし、これにより遅いページやコードエラーのトラブルシューティング、またはアプリケーションの使用状況を分析するためにそれらを調査することができます。すべてのキャプチャイベントは [RUM エクスプローラー][1]でクエリ、ダッシュボード、アラートを行うことができます。
+ブラウザアプリケーションが大規模な場合、複数の Web 開発チームによって構築されている可能性が高いでしょう。各チームには、エラーや低速化のトラブルシューティング、または使用状況の分析を行う際に注力する担当領域があります。
 
-ブラウザ アプリケーションの規模が大きい場合、複数の Web 開発チームによって構築されている可能性があります。各チームは、エラー、速度低下、または使用状況の分析をトラブルシューティングする際に、重点的に取り組むべき領域を持っています。
+このガイドでは、RUM でアプリケーションを定義する方法を説明します。さらに、Web 開発チームが担当領域の健全性と利用状況を把握する必要がある、大規模アプリケーションにおける一般的なユースケースも説明します。
 
-このガイドでは、RUM でアプリケーションを定義する方法について説明します。さらに、Web 開発チームが所有する領域の健全性と使用状況の可視化を必要とするような、大規模なアプリケーションにおける一般的なユースケースについても説明します。
+## RUM アプリケーションの作成 {#create-a-rum-application}
 
-## RUM アプリケーションの作成
+ブラウザアプリケーションの追跡と分析の最初のステップは、[RUM アプリケーションを作成する][2]ことです。RUM アプリケーションは、特定のドメインで利用でき、顧客が Web サイトとして認識する画面を表示するブラウザアプリケーションに対応します。
 
-ブラウザアプリケーションを追跡・分析するための最初のステップは、[RUM アプリケーションを作成する][2]ことです。RUM アプリケーションは、顧客が Web サイトとして認識するような体験をレンダリングする、特定のドメインで利用可能なブラウザアプリケーションをマッピングします。
+## ブラウザアプリケーション内のページの追跡 {#track-pages-in-your-browser-application}
 
-## ブラウザアプリケーション内のページの追跡
+ブラウザアプリケーションがシングルページアプリケーションであれ、サーバーサイドレンダリングを使用するものであれ、Browser RUM SDK はルート変更を自動的に追跡し、ルート変更ごとにビューイベントを作成します。
 
-ブラウザアプリケーションが単一ページのアプリケーションであっても、サーバーサイドレンダリングを使用するアプリケーションであっても、ブラウザ RUM SDK は自動的にルート変更を追跡し、ルート変更ごとにビューイベントを作成します。
+- ビューには、`@view.url` で利用できる **URL** があり、例として `https://www.yourwebsite.com/about` があります。
+- ビューには、`@view.url_path` で利用できる **パス** があり、例として `/about` があります。
 
-- ビューには、`https://www.yourwebsite.com/about` のような `@view.url` で利用可能な **URL** があります。
-- ビューには、`/about` のような `@view.url_path` で利用可能な**パス**があります。
+例えば、ルート変更によるページビューの自動キャプチャだけでは十分な可視性が得られない場合は、ページに別の名前を指定することができます。これを行うには、[ビューを手動で追跡][3]し、それぞれに `@view.name` で利用できる名前(「About Us」など)を割り当てます。
 
-If, for example, automatically capturing pageviews by route change does not provide enough visibility, you can specify a different name for your pages. To do this, you can [track views manually][3] and assign them each a name available at `@view.name`, such as "About Us".
+## ページのレンダリングライフサイクル中のタイミングの追跡 {#track-timings-during-the-rendering-lifecycle-of-your-pages}
 
-## ページのレンダリングライフサイクルにおけるタイミングの追跡
+Browser SDK は、業界標準の各種タイミング、Core Web Vitals、ページの読み込み時間[など][4]を自動的に追跡します。
 
-Browser SDK は、業界標準のタイミング、Core Web Vitals、ページの読み込み時間[など][4]を自動的に追跡します。
+さらに、画像やコンポーネントなど、ページ上の特定のアイテムがレンダリングされるまでにかかる時間を追跡することも可能です。コード内でタイミングをキャプチャし、その値をビューイベントに貼り付けることで、より多くのタイミングを追跡できます。その方法の詳細については、[独自のパフォーマンスタイミングの追加][5]に関するドキュメントを参照します。
 
-さらに、イメージやコンポーネントなど、ページ上の特定のアイテムのレンダリングにかかる時間を追跡することができます。コードでキャプチャして、その値をビューイベントに貼り付けることで、さらに多くのタイミングを追跡できます。この方法の詳細については、[独自のパフォーマンスタイミングを追加する][5]のドキュメントを参照してください。
+タイミングがキャプチャされると、自動収集された他のタイミングと同様に利用可能になります。タイミングを使用して、以下の操作を実行できます。
 
-一度キャプチャしたタイミングは、自動収集されたタイミングと同様に利用することができます。タイミングを利用して、以下のようなことが可能です。
+- RUM Explorer で、コードのバージョン間における時間の分布を分析します
+- [ビューウォーターフォール][6]で、値が高くなっている可能性のある箇所を調査します
 
-- RUM エクスプローラーでコードのバージョン間の時間分布を分析する
-- [ビューウォーターフォール][6]で潜在的な高い値をトラブルシューティングする
+## Web ページ内のコンポーネントの追跡 {#track-components-in-web-pages}
 
-## Web ページ内のコンポーネントを追跡する
+ブラウザアプリケーションで、1 つのアプリケーション内の複数ページや複数のアプリケーションで共通して使われる UI コンポーネントを使用している場合、カスタムインスツルメンテーションを使用して、ページをまたいだこれらのコンポーネントの使用状況やレンダリング時間を追跡できます。
 
-ブラウザアプリケーションで、1 つのアプリケーション内の複数のページや複数のアプリケーションにまたがって存在する UI コンポーネントを使用している場合、カスタムインストルメンテーションを使用して、ページ間のこれらのコンポーネントの使用量とレンダリング時間を追跡することができます。
+[カスタムバイタルを生成][7]して、ページ間でのコンポーネントのライフサイクルを追跡します。`/myorders` ページと `/search` ページの両方で、以下の検索ボックスコンポーネントを使用していると仮定します。
 
-[カスタムアクションを生成][7]して、ページ間のコンポーネントのライフサイクルを追跡することができます。例えば、`/myorders` ページと `/search` ページの両方が、以下の検索ボックスコンポーネントを使用しているとします。
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-autofill.jpg" alt="カスタムバイタルを生成してページ間でのコンポーネントのライフサイクルを追跡" style="width:30%;">}}
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-autofill.jpg" alt="ページ間のコンポーネントのライフサイクルを追跡するためのカスタムアクションを生成する" style="width:30%;">}}
+検索コンポーネントのライフサイクルでは、以下の各マイルストーンでカスタムバイタルを送信することで、それぞれを追跡できます。
 
-カスタムアクションを毎回送信することで、検索コンポーネントのライフサイクルにおける以下のマイルストーンを追跡することができます。
+- `search_component_render`: 検索コンポーネントがレンダリングされます
+- `search_component_input`: 検索コンポーネントがユーザーのキーボード入力を受け取ります
+- `search_component_suggestions_display`: 検索コンポーネントが候補を表示します
 
-- `search_component_render`: 検索コンポーネントは、レンダリングする
-- `search_component_input`: 検索コンポーネントは、ユーザーのキーボードから入力を取得する
-- `search_component_suggestions_display`: 検索コンポーネントは、候補を表示する
+カスタムバイタルは、以下の属性を自動的に保持します。
 
-そして、このカスタムアクションは、自動的に以下の属性を担います。
-
-- 使用された RUM のアプリケーション
+- 使用された RUM アプリケーション
 - `@view`: レンダリングされたページ
-- `@geo`: ジオロケーション情報 (有効な場合)
+- `@geo`: 位置情報（有効な場合）
 - `@session`: ユーザーのセッション識別子
 
-カスタムインスツルメンテーションを使用すると、カスタムアクションに以下の属性を割り当てることができます。
+例えば、カスタムインスツルメンテーションを使用すると、カスタムバイタルに以下の属性を割り当てることができます。
 
-- 所属するチーム
-- レンダリングに要した時間
+- それが属するチーム
+- レンダリングにかかった時間
+- 推奨アイテムなどの追加コンテキスト
 
-```
-datadogRum.addAction('search_component_render', {
-    'team': 'Team A', // 例: 42.12
-    'time_to_full_render': 16.5, // 例: ['tomato', 'strawberries']
+```javascript
+window.DD_RUM.startDurationVital('search_component_render', {
+    context: {
+        'team': 'Team A',
+        'suggested_items': ['tomato', 'strawberries']
+    }
 })
+// ... component renders ...
+window.DD_RUM.stopDurationVital('search_component_render')
 ```
 
-次に RUM エクスプローラーから、以下を分析することができます。
+レンダリングにかかった時間は自動的に計算され、`@vital.duration`で利用可能です。
 
-- あるコンポーネントが最も多く使用されたページ
-- コンポーネントが最も多く使用されるブラウザアプリケーション
-- コンポーネントが完全にレンダリングされるまでの時間の P75 パーセンタイル
+RUM Explorer で、以下を分析できます。
 
-## チームオーナーシップの追跡
+- コンポーネントが最も多く使用されているページ
+- コンポーネントが最も多く使用されているブラウザアプリケーション
+- コンポーネントの完全なレンダリングにかかる時間のP75パーセンタイル
 
-### チームが一連のページを所有する
+## チームの担当範囲の追跡 {#track-team-ownership}
 
-ある Web 開発チームが、以下の例のような一連のページを所有しているとします。
+[ビューに基づく担当範囲][11]を使用すると、サービス名に基づいて RUM ビューにチームを自動的に割り当てることができ、チームは {{< ui >}}RUM Applications Overview{{< /ui >}} ページで直接、担当領域をフィルタリングして監視できるようになります。
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-track-team-ownership-2.png" alt="Web 開発者が所有する一連のページの例" style="width:90%;">}}
+### チームが一連のページを担当 {#teams-own-a-set-of-pages}
 
-RUM アプリケーション内で、以下のようにして、チームが所有するページの各セットにサービスを作成します。
+Web 開発チームが以下の例のような一連のページを担当していると仮定します。
 
-1. 構成オプション `trackViewsManually` を `true` に設定することで、手動でのビュー追跡をオンにします。
-2. Web サイトの各ページに、[デフォルトの RUM ビュー名をオーバーライドする手順][8]に従って、ビュー名とサービスを割り当てます。
-   - `/checkout`、`/payment`、`/confirmOrder` で利用できるページの `"purchase"` サービス。
-   - `/beds`、`/chairs/123`、`/search` で利用できるページの `"catalog"` サービス。
-3. [各サービスのソースマップをアップロードする][9]と、エラー追跡で最小化されていないスタックトレースを表示することができます。
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-track-team-ownership-2.png" alt="Web 開発チームが担当しうる一連のページの例" style="width:90%;">}}
 
-RUM の `service` 属性を使用して、指定されたチームのスコープのパフォーマンスや採用状況を把握することができます。
+RUM アプリケーション内で、以下の手順を実行して、チームが担当する一連のページごとにサービスを作成します。
 
-1. RUM アプリケーションの概要ページから、すべてのグラフを `service` で絞り込み、チームのスコープを全体的に把握することができます。
-2. RUM エクスプローラーで行うすべてのクエリは、`service` 属性を使用して以下をフィルタリングすることができます。
-   - サービス別エラー数 
-   - Pageviews by service
+1. 設定オプション `trackViewsManually` を `true` に設定して、手動ビュー追跡を有効にします。
+2. Web サイトの各ページについて、[デフォルトの RUM ビュー名を上書きする手順][8]に従って、ビュー名とサービスを割り当てます。
+   - `"purchase"`は、`/checkout`、`/payment`、`/confirmOrder`で利用できるページのサービスです。
+   - `"catalog"`は、`/beds`、`/chairs/123`、`/search`で利用できるページのサービスです。
+3. [各サービスのソースマップをアップロード][9]すると、Error Tracking でミニファイ前のスタックトレースを表示できます。
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-rum-applications-overview-page-4.png" alt="Shopist の Cart ページでユーザー名でグループ分けされたアクションを検索するクエリ" style="width:90%;">}}
+RUM で `service` 属性を使用して、特定のチームの担当範囲におけるパフォーマンスや導入状況に関するインサイトを取得します: 
 
-### チームが UI コンポーネントを所有する
+1. {{< ui >}}RUM Application Overview{{< /ui >}} ページで、`service` を使ってすべてのグラフを絞り込み、チームの担当範囲の全体像を把握します。
+2. RUM Explorer で実行するどのクエリでも、`service` 属性を使用してフィルタリングできます: 
+   -  サービス別のエラー
+   -  サービス別のページビュー
 
-{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-team-owns-ui-components-2.png" alt="カスタムアクションでコンポーネントを追跡可能" style="width:90%;">}}
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-rum-applications-overview-page-5.png" alt="Shopist のカートページでユーザー名ごとにグループ化されたアクションの検索クエリ" style="width:90%;">}}
 
-コンポーネントは、[前述][10]のカスタムアクションを使って追跡されます。
+### チームが UI コンポーネントを担当 {#teams-own-ui-components}
 
-1. カスタムアクションの定義内にチーム属性を追加します。
-2. カスタムアクションの属性として、コンポーネントのライフサイクルにおけるロード時間やその他のタイミングを追跡します。
+{{< img src="real_user_monitoring/guide/define-applications-services-components-rum/rum-guide-team-owns-ui-components-2.png" alt="カスタムバイタルによるコンポーネントの追跡" style="width:90%;">}}
 
-## 参考資料
+コンポーネントは、[前述][10]のカスタムバイタルを使用して追跡されます: 
+
+1. カスタムバイタルの定義内にチーム属性を追加します。
+2. コンポーネントのライフサイクル中の読み込み時間やその他の所要時間を、カスタムバイタルの属性として追跡します。
+
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/explorer/
-[2]: /ja/real_user_monitoring/browser/setup
-[3]: /ja/real_user_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names
-[4]: /ja/real_user_monitoring/browser/monitoring_page_performance/#all-performance-metrics
-[5]: /ja/real_user_monitoring/browser/monitoring_page_performance/#add-your-own-performance-timing
-[6]: /ja/real_user_monitoring/browser/monitoring_page_performance/#overview
-[7]: /ja/real_user_monitoring/guide/send-rum-custom-actions/?tab=npm
-[8]: /ja/real_user_monitoring/browser/advanced_configuration/?tab=npm#override-default-rum-view-names
+[1]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/
+[2]: /ja/real_user_monitoring/setup/install/?platform=browser
+[3]: /ja/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views
+[4]: /ja/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#all-performance-telemetry
+[5]: /ja/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#track-additional-performance-timings
+[6]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/
+[7]: /ja/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#measure-component-level-performance-with-custom-vitals
+[8]: /ja/real_user_monitoring/setup/enable_rum/track_navigation/?platform=browser#manually-track-views
 [9]: /ja/real_user_monitoring/guide/upload-javascript-source-maps/?tabs=webpackjs#upload-your-source-maps
 [10]: #track-components-in-web-pages
+[11]: /ja/real_user_monitoring/enrich_rum_data/define_view_owners/

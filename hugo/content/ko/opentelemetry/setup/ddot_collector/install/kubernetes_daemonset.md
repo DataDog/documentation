@@ -7,16 +7,16 @@ code_lang_weight: 1
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: 설명서
-  text: Datadog Agent와 함께 사용자 지정 OpenTelemetry 구성 요소 사용하기
-title: Kubernetes DaemonSet으로 DDOT Collector 설치하기
+  text: Agent의 Collector에 구성 요소 추가
+title: Kubernetes DaemonSet으로 Agent의 Collector 설정
 type: multi-code-lang
 ---
 ## 개요 {#overview}
 
-이 가이드는 Helm 또는 Datadog Operator를 사용하여 Kubernetes DaemonSet으로 Datadog Distribution of OpenTelemetry(DDOT) Collector를 배포하는 방법을 설명합니다.
+Helm 또는 Datadog Operator를 사용하여 Kubernetes DaemonSet으로 Agent의 Collector를 배포하세요. Agent의 Collector는 Datadog Agent와 별도의 프로세스로 함께 실행되는 OpenTelemetry Collector입니다. Agent 없이 DDOT Collector를 실행하려면 [Kubernetes에 DDOT Collector 설치][59]를 참조하세요.
 
 <div class="alert alert-info">
-  <strong>추가 OpenTelemetry 구성 요소가 필요하신가요?</strong> 기본 패키지에 포함된 구성 요소 외에 추가 구성 요소가 필요한 경우 Datadog Agent 기능을 확장하기 위해 <a href="/opentelemetry/setup/ddot_collector/custom_components">사용자 지정 OpenTelemetry 구성 요소 사용</a>을 참조하세요. 기본적으로 포함되는 구성 요소 목록은 <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector 구성 요소</a>를 참조하세요.
+  <strong>추가 OpenTelemetry 구성 요소가 필요하신가요?</strong> 기본 패키지에 포함된 구성 요소 외에 추가 구성 요소가 필요한 경우 <a href="/opentelemetry/setup/ddot_collector/custom_components">Agent의 Collector에 구성 요소 추가</a>에 따라 구성 요소를 추가하여 Datadog Agent의 기능을 확장하세요. 기본적으로 포함되는 구성 요소 목록은 <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector 구성 요소</a>를 참조하세요.
 </div>
 
 ## 요구 사항 {#requirements}
@@ -24,7 +24,7 @@ type: multi-code-lang
 이 가이드를 완료하려면 다음이 필요합니다.
 
 **Datadog 계정**:
-1. [Datadog 계정이 없는 경우 생성][1]합니다.
+1. Datadog 계정이 없는 경우 [Datadog 계정을 생성][1]합니다.
 1. [Datadog API 키][2]를 확인하거나 생성합니다.
 
 **소프트웨어**:
@@ -37,8 +37,6 @@ type: multi-code-lang
 **네트워크**: {{% otel-network-requirements %}}
 
 ## Datadog Agent와 OpenTelemetry Collector 설치 {#install-the-datadog-agent-with-opentelemetry-collector}
-
-<div class="alert alert-info">이 설치는 Datadog SDK + DDOT 및 OpenTelemetry SDK + DDOT 구성 모두에 필요합니다. Datadog SDK는 OpenTelemetry API를 구현하지만, OTLP 메트릭 및 로그를 처리하고 전달하기 위해서는 여전히 DDOT Collector가 필요합니다.</div>
 
 ### 설치 방법 선택 {#select-installation-method}
 
@@ -108,10 +106,10 @@ Datadog Operator 배포 후 Kubernetes 클러스터에 Datadog Agent, Cluster Ag
 {{< /code-block >}}
 
   - `<CLUSTER_NAME>`을 클러스터 이름으로 바꾸세요.
-  - `<DATADOG_SITE>`를 [Datadog 사이트][1]로 바꾸세요 사용자의 사이트는 {{< region-param key="dd_site" code="true" >}}사이트입니다. 오른쪽에서 올바른 {{< ui >}}DATADOG SITE{{< /ui >}}가 선택되었는지 확인하세요.
+  - `<DATADOG_SITE>`를 [Datadog 사이트][1]로 바꾸세요 현재 사이트는 {{< region-param key="dd_site" code="true" >}}사이트입니다. 오른쪽에서 올바른 {{< ui >}}DATADOG SITE{{< /ui >}}가 선택되었는지 확인하세요.
 
 {{% site-region region="gov,gov2" %}}
-<div class="alert alert-info">FED의 경우 FIPS 규격 준수 Agent 이미지를 사용하려면 <code>useFIPSAgent: true</code> 설정을 <code>spec.global</code> 아래에 추가하세요. <a href="/agent/configuration/fips-compliance/">FIPS 준수</a>를 참조하세요.</div>
+<div class="alert alert-info">FED의 경우 FIPS 규격 준수 Agent 이미지를 사용하려면 <code>useFIPSAgent: true</code> 설정을 <code>spec.global</code> 아래에 추가하세요. <a href="/agent/configuration/fips-compliance/">FIPS 규정 준수</a>를 참조하세요.</div>
 {{% /site-region %}}
 
 2. OpenTelemetry Collector 활성화:
@@ -127,7 +125,7 @@ Datadog Operator는 기본적으로 OpenTelemetry Collector를 포트 `4317`(이
 
 3. (필요시) 추가 Datadog 기능 활성화:
 
-<div class="alert alert-warning">이 기능을 활성화하면 추가 비용이 발생할 수 있습니다. 진행하기 전에 <a href="https://www.datadoghq.com/pricing/">가격 페이지</a>를 검토하고 고객 성공 관리자와 상담하세요.</div>
+<div class="alert alert-warning">이 기능을 활성화하면 추가 비용이 발생할 수 있습니다. 진행하기 전에 <a href="https://www.datadoghq.com/pricing/">가격 페이지</a>를 확인하고 고객 성공 관리자와 상담하세요.</div>
 
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="true" >}}
   # Enable Features
@@ -149,9 +147,9 @@ Datadog Operator는 기본적으로 OpenTelemetry Collector를 포트 `4317`(이
 
 추가 Datadog 기능을 활성화할 때는 Datadog 환경 변수에 의존하지 말고 Datadog 또는 OpenTelemetry Collector 구성 파일을 사용하세요.
 
-**참고**: Operator `v1.22.0`부터 DDOT 컨테이너는 `ddot-collector` 이미지를 사용하며 `-full` Agent 이미지는 사용하지 않습니다.
+**참고**: Operator `v1.22.0`부터 Agent의 Collector 컨테이너는 `ddot-collector` 이미지를 사용하며 `-full` Agent 이미지는 사용하지 않습니다.
 - 노드 Agent 이미지 태그를 재정의하는 경우 OTel 컨테이너가 스케줄링되도록 `7.67.0` 이상의 태그를 사용해야 합니다(`ddot-collector` 이미지는 `7.67.0` 이상에서만 지원됩니다).
-- 이미지에는 `ddot-collector``-full` 변형이 없습니다. `-full` 이미지가 필요한 경우 `spec.override.nodeAgent.image.name`을 전체 Agent 이미지(예: `registry.datadoghq.com/agent:7.72.1-full`)로 설정하세요.
+- 이미지에는 `ddot-collector``-full` 변형이 없습니다. `-full` 이미지가 필요한 경우 `spec.override.nodeAgent.image.name`를 전체 Agent 이미지로 설정하세요(예: `registry.datadoghq.com/agent:{{% version key="agent_version" %}}-full`).
 
 [1]: /ko/getting_started/site
 [2]: /ko/containers/guide/changing_container_registry/
@@ -159,13 +157,13 @@ Datadog Operator는 기본적으로 OpenTelemetry Collector를 포트 `4317`(이
 {{% tab "Helm" %}}
 YAML 파일을 사용해 [Datadog Agent 차트][1]의 Helm Chart 파라미터를 지정하세요.
 
-1. 빈 `datadog-values.yaml` 파일 생성:
+1. 비어 있는 `datadog-values.yaml` 파일을 생성합니다.
 
 ```shell
 touch datadog-values.yaml
 ```
 
-<div class="alert alert-info">지정하지 않은 파라미터는 <a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml">values.yaml</a>의 기본값을 사용합니다.</div>
+<div class="alert alert-info">지정되지 않은 파라미터에는 <a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml">values.yaml</a>의 기본값이 사용됩니다.</div>
 
 2. Datadog API 키 시크릿 구성:
 
@@ -178,7 +176,7 @@ datadog:
 [Datadog 사이트][2]를 `<DATADOG_SITE>`로 설정하세요. 설정하지 않으면 기본값으로 US1 사이트(`datadoghq.com`)가 사용됩니다.
 
 {{% site-region region="gov,gov2" %}}
-<div class="alert alert-info">FED의 경우 FIPS 규격 준수 Agent 이미지를 사용하려면 <code>useFIPSAgent: true</code> 설정을 <code>datadog-values.yaml</code> 아래에 추가하세요. <a href="/agent/configuration/fips-compliance/">FIPS 준수</a>를 참조하세요.</div>
+<div class="alert alert-info">FED의 경우 FIPS 규격 준수 Agent 이미지를 사용하려면 <code>useFIPSAgent: true</code> 설정을 <code>datadog-values.yaml</code> 아래에 추가하세요. <a href="/agent/configuration/fips-compliance/">FIPS 규정 준수</a>를 참조하세요.</div>
 {{% /site-region %}}
 
 3. OpenTelemetry Collector 활성화 및 필수 포트 구성:
@@ -212,7 +210,7 @@ datadog:
 
 4. (필요시) 추가 Datadog 기능 활성화:
 
-<div class="alert alert-warning">이 기능을 활성화하면 추가 비용이 발생할 수 있습니다. 진행하기 전에 <a href="https://www.datadoghq.com/pricing/">가격 페이지</a>를 검토하고 고객 성공 관리자와 상담하세요.</div>
+<div class="alert alert-warning">이 기능을 활성화하면 추가 비용이 발생할 수 있습니다. 진행하기 전에 <a href="https://www.datadoghq.com/pricing/">가격 페이지</a>를 확인하고 고객 성공 관리자와 상담하세요.</div>
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -242,7 +240,7 @@ datadog:
 {{< /code-block >}}
 
 {{% collapse-content title="완성된 datadog-values.yaml 파일" level="p" %}}
-완성된 `datadog-values.yaml` 파일은 다음과 유사해야 합니다.
+`datadog-values.yaml` 파일은 다음과 유사해야 합니다.
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="false" >}}
 datadog:
   site: datadoghq.com
@@ -281,7 +279,7 @@ datadog:
 
 ### OpenTelemetry Collector 구성 {#configure-the-opentelemetry-collector}
 
-DDOT Collector는 Datadog Agent 내부에서 실행되므로 수신되는 텔레메트리의 호스트 이름 속성이 Agent의 호스트 이름과 다른 이름으로 확인될 수 있습니다. `infraattributes` 프로세서는 대신 Agent 호스트 이름을 적용할 수 있습니다. 권장 구성은 [Hostname and Tagging][58]을 참조하세요.
+Agent의 Collector는 Datadog Agent와 별도의 프로세스로 실행되므로 수신되는 텔레메트리의 호스트 이름 속성이 Agent의 호스트 이름과 다른 이름으로 확인될 수 있습니다. `infraattributes` 프로세서는 대신 Agent 호스트 이름을 적용할 수 있습니다. 권장 구성은 [Hostname and Tagging][58]을 참조하세요.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -513,7 +511,7 @@ data:
           exporters: [debug, datadog]
 {{< /code-block >}}
 
-<div class="alert alert-danger">ConfigMap 내 Collector 구성 필드 이름은 <code>otel-config.yaml</code>이어야 합니다.</div>
+<div class="alert alert-danger">ConfigMap 내 Collector 구성 필드 이름은 <code>otel-config.yaml</code>대신 사용합니다.</div>
 
 2. `features.otelCollector.conf.configMap` 파라미터를 사용하여 `DatadogAgent` 리소스에서 해당 `otel-agent-config-map` ConfigMap을 참조합니다.
 {{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="false" >}}
@@ -697,7 +695,7 @@ service:
 
 #### 주요 구성 요소 {#key-components}
 
-Datadog으로 텔레메트리 데이터를 전송하기 위해 다음 구성 요소가 정의되어 있습니다.
+텔레메트리 데이터를 Datadog으로 전송하기 위해 다음 구성 요소가 정의되어 있습니다.
 
 {{< img src="/opentelemetry/embedded_collector/components-3.jpg" alt="Agent 배포 패턴을 나타내는 다이어그램" style="width:100%;" >}}
 
@@ -755,7 +753,7 @@ receivers:
 kubectl apply -f datadog-agent.yaml
 ```
 
-이 작업은 DDOT OpenTelemetry Collector가 포함된 Datadog Agent를 DaemonSet으로 배포합니다. Collector는 [Agent 배포 패턴][1]에 따라 애플리케이션과 동일한 호스트에서 실행됩니다. [Gateway 배포 패턴][2]의 경우 [DDOT Kubernetes Gateway 설치 가이드][3]를 따르세요.
+이 작업은 Agent의 Collector가 포함된 Datadog Agent를 DaemonSet으로 배포합니다. Collector는 [Agent 배포 패턴][1]에 따라 애플리케이션과 동일한 호스트에서 실행됩니다. [Gateway 배포 패턴][2]의 경우 [Kubernetes gateway 설치 가이드][3]를 따르세요.
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
@@ -781,7 +779,7 @@ Kubernetes 환경에서 OpenTelemetry Collector와 함께 Datadog Agent를 설�
 
 <div class="alert alert-info">배포 과정에서 경고 메시지가 표시될 수 있습니다. 이러한 경고는 무시해도 됩니다.</div>
 
-이 Helm 차트는 OpenTelemetry Collector가 포함된 Datadog Agent를 DaemonSet으로 배포합니다. Collector는 [Agent 배포 패턴][1]에 따라 애플리케이션과 동일한 호스트에 배포됩니다. [Gateway 배포 패턴][2]의 경우 [DDOT Kubernetes Gateway 설치 가이드][3]를 따르세요.
+이 Helm 차트는 OpenTelemetry Collector가 포함된 Datadog Agent를 DaemonSet으로 배포합니다. Collector는 [Agent 배포 패턴][1]에 따라 애플리케이션과 동일한 호스트에 배포됩니다. [Gateway 배포 패턴][2]의 경우 [Kubernetes gateway 설치 가이드][3]를 따르세요.
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
@@ -795,19 +793,19 @@ Kubernetes 환경에서 OpenTelemetry Collector와 함께 Datadog Agent를 설�
 
 ## Datadog으로 텔레메트리 전송 {#send-your-telemetry-to-datadog}
 
-텔레메트리 데이터를 Datadog으로 전송하려면 다음 단계를 수행합니다.
+텔레메트리 데이터를 Datadog으로 전송하려면 다음 단계를 따르세요.
 
-1. [애플리케이션 계측](#instrument-the-application)
+1. [애플리케이션을 계측](#instrument-the-application)합니다.
 2. [애플리케이션 구성](#configure-the-application)
 3. [관측 가능성 데이터 상관관계 설정](#correlate-observability-data)
-4. [애플리케이션 실행](#run-the-application)
+4. [애플리케이션을 실행](#run-the-application)합니다.
 
 ### 애플리케이션 계측 {#instrument-the-application}
 
 [OpenTelemetry API를 사용][12]하여 애플리케이션을 계측합니다.
 
 {{% collapse-content title="OpenTelemetry API로 계측된 예시 애플리케이션" level="p" %}}
-예시로는 이미 계측이 완료된 [Calendar 샘플 애플리케이션][9]을 사용할 수 있습니다. 다음 코드는 OpenTelemetry 주석 및 API를 사용하여 [CalendarService.getDate()][10] 메서드를 계측합니다.
+예시로는 이미 계측이 완료된 [Calendar 샘플 애플리케이션][9]을 사용할 수 있습니다. 다음 코드에서는 OpenTelemetry 주석 및 API를 사용하여 [CalendarService.getDate()][10] 메서드를 계측합니다.
    {{< code-block lang="java" filename="CalendarService.java" disable_copy="true" collapsible="false" >}}
 @WithSpan(kind = SpanKind.CLIENT)
 public String getDate() {
@@ -820,7 +818,7 @@ public String getDate() {
 
 ### 애플리케이션 구성 {#configure-the-application}
 
-애플리케이션 컨테이너는 동일한 호스트에서 실행 중인 DDOT Collector로 데이터를 전송해야 합니다. Collector는 DaemonSet으로 실행되므로 OTLP 엔드포인트로 로컬 호스트를 지정해야 합니다.
+애플리케이션 컨테이너는 동일한 호스트에서 실행 중인 Agent의 Collector로 데이터를 전송해야 합니다. Collector는 DaemonSet으로 실행되므로 OTLP 엔드포인트로 로컬 호스트를 지정해야 합니다.
 
 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수가 아직 설정되어 있지 않은 경우 애플리케이션의 Deployment 매니페스트 파일에 추가합니다.
    {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
@@ -840,9 +838,9 @@ env:
 
 ### 관측 가능성 데이터 상관관계 설정 {#correlate-observability-data}
 
-[unified service tagging][14]은 Datadog에서 메트릭, 트레이스 및 로그를 일관된 태그로 연결하여 서로 간에 쉽게 탐색할 수 있도록 해줍니다.
+[Unified Service Tagging][14]은 Datadog에서 관측 가능성 데이터를 서로 연결하여 일관된 태그로 메트릭, 트레이스 및 로그를 탐색할 수 있도록 해줍니다.
 
-컨테이너화된 환경에서는 OpenTelemetry Resource Attributes 환경 변수를 사용하여 `env`, `service`, `version`을 설정합니다. DDOT Collector는 이러한 태깅 구성을 탐지하고 컨테이너에서 수집한 데이터에 자동으로 적용합니다.
+컨테이너화된 환경에서는 OpenTelemetry Resource Attributes 환경 변수를 사용하여 `env`, `service`, `version`을 설정합니다. Agent의 Collector는 이러한 태깅 구성을 탐지하고 컨테이너에서 수집한 데이터에 적용합니다.
 
 애플리케이션의 Deployment 매니페스트에 다음 환경 변수를 추가하세요.
 
@@ -877,13 +875,13 @@ Datadog을 사용하여 애플리케이션의 관측 가능성 데이터를 확�
 
 Datadog Agent 및 Collector 구성을 확인하세요.
 
-{{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="Fleet Automation 페이지에서 Agent 및 Collector 구성을 검토할 수 있습니다." style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="Fleet Automation 페이지에서 Agent 및 Collector 구성 검토" style="width:100%;" >}}
 
-### 실시간 컨테이너 모니터링 {#live-container-monitoring}
+### Live Container Monitoring {#live-container-monitoring}
 
 Live Container Monitoring 기능을 사용하여 컨테이너 상태를 모니터링하세요.
 
-{{< img src="/opentelemetry/embedded_collector/containers.png" alt="Containers 페이지에서 컨테이너 상태를 확인하세요." style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/containers.png" alt="Containers 페이지에서 컨테이너 상태를 모니터링하세요." style="width:100%;" >}}
 
 ### 인프라 노드 상태 {#infrastructure-node-health}
 
@@ -893,7 +891,7 @@ Live Container Monitoring 기능을 사용하여 컨테이너 상태를 모니�
 
 ### 로그 {#logs}
 
-로그를 조회하여 애플리케이션 및 시스템 작동 문제를 모니터링 및 해결하세요.
+로그를 조회하여 애플리케이션 및 시스템 운영을 모니터링하고 문제를 해결하세요.
 
 {{< img src="/opentelemetry/embedded_collector/logs.png" alt="Log Explorer에서 로그를 조회하세요." style="width:100%;" >}}
 
@@ -911,7 +909,7 @@ Live Container Monitoring 기능을 사용하여 컨테이너 상태를 모니�
 
 ### Collector 상태 메트릭 {#collector-health-metrics}
 
-Collector 메트릭을 조회해 DDOT Collector의 상태를 모니터링하세요.
+Agent의 Collector 메트릭을 조회하여 Collector의 상태를 모니터링하세요.
 
 {{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="OTel 대시보드에서 Collector 상태 메트릭을 조회하세요." style="width:100%;" >}}
 
@@ -976,3 +974,4 @@ Collector 메트릭을 조회해 DDOT Collector의 상태를 모니터링하세�
 [56]: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/
 [57]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/README.md
 [58]: /ko/opentelemetry/config/hostname_tagging/#ddot-collector-exporting-directly-to-datadog
+[59]: /ko/opentelemetry/setup/ddot_collector/kubernetes/

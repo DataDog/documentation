@@ -257,6 +257,10 @@ Similar detail methods exist for other types: `getBooleanDetails()`, `getInteger
 
 Flag details help you debug evaluation behavior and understand why a user received a given value.
 
+## Record exposures in your own data store
+
+Use `ExposureHook` from `dd-sdk-android-flags-openfeature` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`. See [Record Feature Flag Exposures in Your Own Data Store][5] for minimum SDK requirements and other details.
+
 ## Observe provider events
 
 <div class="alert alert-info">Provider event observation is available in <code>dd-sdk-android-flags-openfeature</code> 3.6.0 and later. Use the same version for <code>dd-sdk-android-flags</code>.</div>
@@ -711,3 +715,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /feature_flags/concepts/opt_out/
+[5]: /feature_flags/guide/record_exposures_in_your_own_data_store/

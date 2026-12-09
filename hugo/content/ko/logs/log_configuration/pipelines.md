@@ -3,21 +3,21 @@ aliases:
 - /ko/logs/processing/pipelines/
 description: Datadog 파이프라인 및 프로세서를 사용하여 로그 구문 분석, 보강 및 관리
 further_reading:
+- link: /logs/log_configuration/processors
+  tag: 설명서
+  text: 사용 가능한 프로세서 전체 목록 참조
+- link: /logs/logging_without_limits/
+  tag: 설명서
+  text: Logging without Limits*
+- link: /logs/explorer/
+  tag: 설명서
+  text: 로그 탐색 방법 알아보기
+- link: /logs/troubleshooting/
+  tag: 설명서
+  text: 로그 문제 해결
 - link: https://learn.datadoghq.com/courses/log-pipelines
   tag: 학습 센터
   text: 로그 파이프라인 구축 및 관리
-- link: /logs/log_configuration/processors
-  tag: 문서
-  text: 사용 가능한 프로세서 전체 목록 참조
-- link: /logs/logging_without_limits/
-  tag: 문서
-  text: Logging without Limits*
-- link: /logs/explorer/
-  tag: 문서
-  text: 로그 탐색 방법 알아보기
-- link: /logs/troubleshooting/
-  tag: 문서
-  text: 로그 문제 해결
 - link: https://learn.datadoghq.com/courses/debugging-log-pipelines
   tag: 학습 센터
   text: 로그 파이프라인 디버깅
@@ -29,16 +29,19 @@ further_reading:
   text: Datadog Cloud SIEM으로 Cloudflare Zero Trust 모니터링
 - link: https://www.datadoghq.com/blog/monitor-1password-datadog-cloud-siem/
   tag: 블로그
-  text: Datadog Cloud SIEM으로 1Password 모니터링
+  text: Datadog Cloud SIEM으로 1Password 모니터링하기
 - link: https://www.datadoghq.com/blog/ocsf-common-data-model/
   tag: 블로그
-  text: Datadog Cloud SIEM에서 OCSF Common Data Model을 사용하여 데이터 정규화
+  text: Datadog Cloud SIEM에서 OCSF Common Data Model을 사용한 데이터 정규화
 - link: https://www.datadoghq.com/blog/cloud-siem-ocsf-processor
   tag: 블로그
   text: Datadog의 OCSF 프로세서를 사용하여 Cloud SIEM의 모든 로그 정규화
 - link: https://www.datadoghq.com/blog/internal-monitoring-email-delivery
   tag: 블로그
   text: Datadog을 사용해 이메일 전송 시스템에 대한 종합적이고 세분화된 가시성을 파악하는 방법
+- link: https://www.datadoghq.com/blog/auto-processing-log-pipelines/
+  tag: 블로그
+  text: Datadog Auto-Processing으로 모든 소스에서 유용한 로그를 가져오세요
 title: Pipelines
 ---
 ## 개요 {#overview}
@@ -47,7 +50,7 @@ title: Pipelines
 
 Datadog은 JSON 형식의 로그를 자동으로 [구문 분석][1]합니다. 그런 다음 로그를 처리 파이프라인을 통해 전송함으로써 모든 로그(원시 및 JSON)의 가치를 높일 수 있습니다. 파이프라인은 다양한 형식에서 로그를 취해 Datadog에서 공통 형식으로 변환합니다. 로그 파이프라인 및 처리 전략을 구현하면 조직에 [속성 명명 규칙][2]이 도입되므로 유익합니다.
 
-파이프라인을 사용하면 [프로세서][3]를 통해 로그를 순차적으로 연결하여 구문 분석하고 보강합니다. 이렇게 하면 반구조화된 텍스트에서 [패싯][4]으로 다시 사용할 의미 있는 정보 또는 속성이 추출됩니다. 파이프라인을 통과하여 수신되는 각 로그는 모든 파이프라인 필터에 대하여 테스트됩니다. 로그가 필터와 일치하면 모든 프로세서가 순차적으로 적용된 이후에 다음 파이프라인으로 넘어갑니다.
+파이프라인을 사용하면 [프로세서][3]를 통해 로그를 순차적으로 연결하여 구문 분석하고 보강합니다. 이렇게 하면 반구조화된 텍스트에서 [패싯][4]으로 다시 사용할 의미 있는 정보 또는 속성이 추출됩니다. 파이프라인을 통과하여 수신되는 각 로그는 모든 파이프라인 필터에 대하여 테스트됩니다. 필터와 일치하면 모든 프로세서가 순차적으로 적용된 이후에 다음 파이프라인으로 넘어갑니다.
 
 파이프라인 및 프로세서는 모든 유형의 로그에 적용될 수 있습니다. 로깅 구성을 변경하거나 서버 측 처리 규칙에 대한 변경 사항을 배포할 필요가 없습니다. 모든 것을 [파이프라인 구성 페이지][5] 안에서 구성할 수 있습니다.
 
@@ -81,7 +84,7 @@ JSON 로그 전처리에는 기본 구성이 함께 제공되어 표준 로그 �
 2. 예약된 속성을 기반으로 기본 매핑 변경:
 
 {{< tabs >}}
-{{% tab "소스" %}}
+{{% tab "Source" %}}
 
 #### 소스 속성 {#source-attribute}
 
@@ -183,7 +186,7 @@ Datadog Agent 또는 RFC5424 형식을 사용하면 로그에서 자동으로 �
 
 #### 트레이스 ID 속성 {#trace-id-attribute}
 
-기본적으로 [Datadog SDK는 트레이스 및 스팬 ID를 로그에 자동으로 주입][1]할 수 있습니다. 하지만 JSON 형식 로그에 다음 속성이 포함된 경우, Datadog은 그 값을 로그의 `trace_id`로 해석합니다.
+기본적으로 [Datadog SDK는 트레이스 및 스팬 ID를 로그에 자동으로 주입][1]할 수 있습니다. 하지만 JSON 형식 로그에 다음 속성이 포함된 경우, Datadog은 그 값을 로그의 `trace_id`로 해석합니다:
 
 * `dd.trace_id`
 * `contextMap.dd.trace_id`
@@ -295,7 +298,7 @@ Datadog에서는 통합 파이프라인을 사용하려면 해당하는 로그 `
 
 1. 이동하려는 파이프라인 위로 마우스를 가져간 다음 {{< ui >}}Move to{{< /ui >}} 아이콘을 클릭합니다.
 1. 원래 파이프라인을 이동하고자 하는 대상 파이프라인을 선택합니다. **참고**: 중첩된 파이프라인을 포함하는 파이프라인은 다른 최상위 위치로만 이동할 수 있습니다. 다른 파이프라인 안으로는 이동할 수 없습니다.
-1. {{< ui >}}Move{{< /ui >}}를 클릭합니다.
+1. {{< ui >}}Move{{< /ui >}}를 클릭하세요.
 
 ## 파이프라인 변경 사항 미리 보기 {#preview-pipeline-changes}
 
@@ -337,7 +340,7 @@ Datadog에서는 통합 파이프라인을 사용하려면 해당하는 로그 `
 <!-- vale Datadog.headings = YES -->
 
 {{< site-region region="us5" >}}
-<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서는 Agentless Scanning을 사용할 수 없습니다.</div>
+<div class="alert alert-warning">선택한 <a href="/getting_started/site">Datadog 사이트</a>({{< region-param key="dd_site_name" >}})에서는 Auto-Processing을 사용할 수 없습니다.</div>
 {{< /site-region >}}
 
 Auto-Processing은 사용자 지정 애플리케이션 로그를 구문 분석하고 타임스탬프, 상태, 트레이스 ID 및 스팬 ID를 포함한 핵심 속성을 추출합니다. 이를 통해 파이프라인을 수동으로 구성하지 않아도 로그를 검색, 필터링 및 상호 연결할 수 있습니다.
