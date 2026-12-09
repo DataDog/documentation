@@ -119,7 +119,7 @@ The application key must belong to a user or service account with the [**Databas
 
 Use `GET /objects/access/summary` to retrieve compact object identities and owners, permission counts, and PUBLIC grants without fetching each role's permission details. Choose one of two request modes:
 
-- **Table signatures:** Pass up to 100 comma-separated values in `filter[table_signatures]`. The response contains one item per requested signature, in request order, including unknown signatures with `state: not_found`. This mode is not paginated and cannot be combined with instance, database, list filters, or pagination parameters. For each signature, the API deterministically chooses the first ready occurrence by instance name, database, schema, and table. `evaluated_on` identifies that location. `coverage.instances_collected` and `coverage.instances_total` describe collected and total table occurrences; counts describe the selected occurrence, not combined access across instances.
+- **Table signatures:** Pass up to 100 comma-separated values in `filter[table_signatures]`. The response contains one item per requested signature, in request order, including unknown signatures with `state: not_found`. This mode is not paginated and cannot be combined with instance, database, list filters, or pagination parameters. For each signature, the API deterministically chooses the first ready occurrence by instance name, database, schema, and table. `evaluated_on` identifies that location. `coverage.instances_total` counts the distinct instances where the signature appears, and `coverage.instances_collected` counts those with at least one ready occurrence. A table that appears in several schemas or databases on one instance counts once. Counts describe the selected occurrence, not combined access across instances.
 - **Objects in a database:** Pass `filter[database_instance]` and `filter[database]`. Optionally narrow the list with an exact `filter[schema]`, `filter[object_type]`, a case-insensitive `filter[search]` substring of `schema.object`, or `filter[granted_to_public]=true` or `false`. `page[size]` defaults to 50 and has a maximum of 100. Response metadata includes the filtered `total_count`, collection timestamps, `dbms_version`, and `next_cursor` when more results are available.
 
 For example, list object summaries in the `billing` schema:
@@ -142,10 +142,10 @@ Each summary's JSON:API `attributes` includes its collection `state`: `ready`, `
 | `role_count` | Distinct roles with at least one supported usable permission, including inherited permissions and access after `SET ROLE`. |
 | `public_only_role_count` | Subset of `role_count` whose usable target-object permissions depend entirely on PUBLIC grants. |
 | `granted_to_public`, `public_privileges` | Whether PUBLIC has privileges and which ones. Column privileges include the column name. |
-| `privileges`, `has_grantable` | Usable privileges across roles, and whether any usable privilege is grantable. |
+| `privileges` | Usable privileges across roles. |
 | `blocked_role_count` | Roles with a granted permission blocked by prerequisites, with no usable permission or permission of unknown usability. |
 
-Counts describe collected permissions. Unknown counts are omitted; zero means a known zero. A `complete` result does not evaluate view dependencies, function internals, or row-level security.
+Counts describe collected permissions. Unknown counts are omitted; zero means a known zero. A `complete` result does not evaluate view dependencies, function internals, or row-level security. Each request has a computation limit shared by all of its summaries. When a request reaches it, the remaining summaries are `partial` and omit their counts.
 
 #### Inspect object access and PUBLIC grants
 
@@ -155,14 +155,14 @@ The response's `meta.public` summarizes PUBLIC grants across all roles, independ
 
 - `granted`, `privileges`, and `is_builtin_default` describe the PUBLIC grant and whether built-in defaults apply.
 - `usable_role_count` and `blocked_role_count` count roles with usable or blocked PUBLIC permissions. PUBLIC grants still require applicable database `CONNECT` and schema `USAGE` permissions.
-- `blocked_by_gate` breaks blocked roles down by prerequisite. A role can fail more than one prerequisite, so do not add these counts together.
+- `blocked_by_gate` breaks blocked roles down by prerequisite. A role counts under a prerequisite only when that prerequisite blocks every path the role has, so a prerequisite that the role gets past through `SET ROLE` is not counted. A role can fail more than one prerequisite, so do not add these counts together.
 - `public_only_role_count` counts roles that lose all usable target-object permissions without that object's PUBLIC grants. This comparison preserves database and schema grants, including PUBLIC grants on those prerequisites.
 
-Set `filter[exclude_public_only]=true` to omit these PUBLIC-only roles before pagination. The default is `false`. Roles that remain retain all their permission facts, including PUBLIC permissions. When classification is incomplete, the API retains roles rather than excluding them, and unknown counts can be absent.
+Set `filter[exclude_public_only]=true` to omit these PUBLIC-only roles before pagination. The default is `false`. Roles that remain retain all their permission facts, including PUBLIC permissions. When classification is incomplete, the API retains roles rather than excluding them and reports the results as `partial`, and unknown counts can be absent. If the object has no PUBLIC grant, the filter has no effect.
 
 #### Inspect roles, memberships, and ownership
 
-`GET /roles` lists instance-wide roles, regardless of `filter[database]`. It returns direct group references in `member_of` and the number of distinct direct members in `member_count`. `meta.total_count` is the filtered role count before pagination. `GET /roles/{role_oid}` includes reverse `members`, with the member, grantor, admin option, and inheritance and `SET ROLE` options for each membership. `members` can contain separate entries for different grantors of the same membership; `member_count` counts each direct member role only once.
+`GET /roles` lists instance-wide roles, regardless of `filter[database]`. It returns the groups each role directly belongs to in `group_roles` and the number of distinct direct members in `member_count`. `meta.total_count` is the filtered role count before pagination. `GET /roles/{role_oid}` returns `member_of`, with the group, grantor, admin option, and inheritance and `SET ROLE` options for each membership grant, and reverse `members` with the same details for each member. `member_of` and `members` can contain separate entries for different grantors of the same membership; `group_roles` and `member_count` count each role only once.
 
 Add `filter[database]` to `GET /roles` to request counts for that database:
 
