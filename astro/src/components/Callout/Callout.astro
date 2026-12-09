@@ -10,7 +10,8 @@ import {
 } from "./calloutLabels";
 
 interface Props {
-  url: string;
+  /** Required unless `btn_hidden` is set; the schema enforces this. */
+  url?: string;
   header?: string;
   btn_hidden?: boolean;
 }

@@ -53,6 +53,17 @@ describe("Callout component", () => {
     expect(html).toContain("Request Access");
   });
 
+  it("renders without a url when the button is hidden", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(Callout, {
+      props: { btn_hidden: true },
+      slots: { default: "No button here." },
+    });
+
+    expect(html).toContain("No button here.");
+    expect(html).not.toContain("callout__button");
+  });
+
   it("hides the button when btn_hidden is true", async () => {
     const html = await renderCallout({ btn_hidden: true });
 

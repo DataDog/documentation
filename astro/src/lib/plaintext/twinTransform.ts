@@ -142,7 +142,7 @@ function buildTwinAdapters(
     callout: (node) =>
       calloutNodes(
         {
-          url: String(attr(node, "url") ?? ""),
+          url: attr(node, "url") as string | undefined,
           header: attr(node, "header") as string | undefined,
           btnHidden: attr(node, "btn_hidden") as boolean | undefined,
         },

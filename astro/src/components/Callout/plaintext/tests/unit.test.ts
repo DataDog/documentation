@@ -44,6 +44,14 @@ describe("calloutNodes", () => {
     expect(md).not.toContain(URL);
   });
 
+  it("needs no url when btnHidden is true", () => {
+    const md = buildMarkdocStr(
+      calloutNodes({ btnHidden: true }, nodesFromMd("No button here.")),
+    ).trim();
+
+    expect(md).toBe("**Join the Preview!**\n\nNo button here.");
+  });
+
   it("does not emit a callout tag", () => {
     expect(render({ url: URL })).not.toContain("{% callout");
   });

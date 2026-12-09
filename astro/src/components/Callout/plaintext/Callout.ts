@@ -21,7 +21,7 @@ import {
 } from "../calloutLabels";
 
 export interface CalloutOptions {
-  url: string;
+  url?: string;
   header?: string;
   btnHidden?: boolean;
 }
@@ -37,7 +37,7 @@ export function calloutNodes(
     nodes.push(paragraph([inline([bold([plaintext(header)])])]));
   }
   nodes.push(...children);
-  if (!btnHidden) {
+  if (!btnHidden && url) {
     nodes.push(paragraph([inline([link(url, CALLOUT_BUTTON_LABEL)])]));
   }
 

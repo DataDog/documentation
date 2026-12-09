@@ -4,11 +4,11 @@ A card that invites readers to join a preview, with an optional button that open
 
 ## Properties
 
-| Property     | Type      | Default             | Description                                     |
-| ------------ | --------- | ------------------- | ----------------------------------------------- |
-| `url`        | `string`  | (required)          | The button's link                               |
-| `header`     | `string`  | `Join the Preview!` | The card's header. Set to `"false"` to hide it. |
-| `btn_hidden` | `boolean` | `false`             | Hides the **Request Access** button             |
+| Property     | Type      | Default             | Description                                                |
+| ------------ | --------- | ------------------- | ---------------------------------------------------------- |
+| `url`        | `string`  |                     | The button's link. Required unless `btn_hidden` is `true`. |
+| `header`     | `string`  | `Join the Preview!` | The card's header. Set to `"false"` to hide it.            |
+| `btn_hidden` | `boolean` | `false`             | Hides the **Request Access** button                        |
 
 ## Examples
 
@@ -24,7 +24,7 @@ This callout has a visible button that links to an external URL. Use it to drive
 
 **New Feature Available**
 
-This callout has the button hidden. Use it for informational announcements where no action is needed.
+This callout has the button hidden, so it needs no `url`. Use it for informational announcements where no action is needed.
 
 ### With header hidden
 

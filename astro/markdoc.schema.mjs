@@ -23,9 +23,23 @@ export default {
     },
     callout: {
       attributes: {
-        url: { type: String, required: true },
+        url: { type: String },
         header: { type: String },
         btn_hidden: { type: Boolean, default: false },
+      },
+      // Hugo renders a shown button with no url as a link to nowhere.
+      validate(node) {
+        const { url, btn_hidden } = node.attributes;
+        const hasUrl = typeof url === "string" && url.trim() !== "";
+        if (btn_hidden === true || hasUrl) return [];
+        return [
+          {
+            id: "callout-button-no-url",
+            level: "error",
+            message:
+              "A `callout` with a Request Access button needs a `url`. Set `url`, or hide the button with `btn_hidden=true`.",
+          },
+        ];
       },
     },
     tabs: {
