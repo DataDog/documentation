@@ -53,7 +53,7 @@ You may create a test using one of the following options:
 
        {{< img src="synthetics/api_tests/tcp_test_config_2.png" alt="Define TCP connection" style="width:90%;" >}}
 
-    8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+    8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
 ### Snippets

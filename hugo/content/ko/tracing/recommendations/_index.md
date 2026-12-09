@@ -10,16 +10,16 @@ algolia:
 description: APM Recommendations로 애플리케이션 성능과 안정성을 최적화하는 방법 알아보기.
 further_reading:
 - link: /tracing/
-  tag: 문서
+  tag: 설명서
   text: Application Performance Monitoring(APM)이란?
 - link: /tracing/guide/apm_dashboard/
-  tag: 문서
+  tag: 설명서
   text: APM 대시보드 가이드
 - link: /cloud_cost_management/recommendations/
-  tag: 문서
+  tag: 설명서
   text: Cloud Cost Recommendations
 - link: /database_monitoring/recommendations/
-  tag: 문서
+  tag: 설명서
   text: DBM Recommendations
 - link: https://www.datadoghq.com/blog/proactive-app-recommendations/
   tag: 블로그
@@ -102,8 +102,8 @@ APM Recommendations는 수집된 텔레메트리에서 최적화 기회를 찾�
 
 {{< img src="/tracing/recommendations/apm_recommendations-3.png" alt="안정성 및 성능 문제에 대한 요약 카드와 검토할 권장 사항 목록이 포함된 APM Recommendations 페이지" style="width:100%;" >}}
 
-{{< callout url="https://www.datadoghq.com/product-preview/apm-ai-recommendations/" header="AI 권장 사항 미리 보기를 사용해 보세요!" >}}
-이제 AI 기반 권장 사항 유형을 사용할 수 있으며, Datadog이 감지할 수 있는 [최적화 기회](?recommendation_prerequisite=APM+%2B+AI+Recs+%28Preview%29#supported-recommendations) 세트가 확장되었습니다.
+{{< callout url="https://www.datadoghq.com/product-preview/apm-recommendations-code-aware/" header="Code Aware 미리 보기에 참여하세요." >}}
+Code Aware는 소스 코드를 기준으로 권장 사항의 유효성을 검사하므로 서비스에 적용되는 권장 사항만 확인할 수 있습니다.
 {{< /callout >}}
 
 ## 전제 조건 {#prerequisites}
@@ -111,6 +111,8 @@ APM Recommendations는 수집된 텔레메트리에서 최적화 기회를 찾�
 특정 권장 사항은 특정 Datadog 제품에 의존합니다. {{< ui >}}Recommendation Prerequisite{{< /ui >}} 드롭다운을 사용하여 설정에 있는 Datadog 제품별로 권장 사항을 필터링합니다.
 
 [Bits Code][3]를 사용하여 권장 사항을 구현하려는 경우 [설정을 완료][4]해야 합니다.
+
+Code Aware(미리 보기)를 사용하려면 서비스에 [Source Code Integration][6]이 설정되어 있어야 합니다.
 
 ## 작동 방식 {#how-it-works}
 
@@ -123,6 +125,8 @@ Recommendations는 스택의 다양한 부분에서 수집된 데이터를 기�
 Datadog은 이러한 소스를 상호 연결하여 성능, 안정성 및 사용자 경험을 개선할 기회를 식별합니다.
 
 Datadog은 텔레메트리 신호(예: 상대적 요청 볼륨 및 성능 추세)를 바탕으로 문제의 잠재적 영향을 평가하여 우선순위 점수를 산출함으로써 권장 사항의 순위를 매깁니다. 서비스 안정성과 성능을 개선하기 위한 가장 중요한 인사이트가 먼저 표시됩니다.
+
+Code Aware(미리 보기)를 사용하면 Datadog이 소스 코드를 기준으로 권장 사항의 유효성을 검사합니다. Datadog은 코드에 적용되지 않는 권장 사항을 숨기고 나머지는 {{< ui >}}Validated{{< /ui >}} 배지로 표시합니다.
 
 ## 권장 사항 사용 {#using-recommendations}
 
@@ -166,3 +170,4 @@ APM Recommendations를 데이터 소스로 사용하는 목록 위젯을 추가�
 [3]: /ko/bits_ai/bits_code/
 [4]: /ko/bits_ai/bits_code/setup/
 [5]: https://app.datadoghq.com/apm/home
+[6]: /ko/source_code/

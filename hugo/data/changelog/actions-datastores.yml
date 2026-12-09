@@ -28,3 +28,9 @@ entries:
       - UpdateDatastore
       - UpdateDatastoreItem
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42501
+    operations:
+      - UpdateDatastoreItem
+    title: Allow implicit set keys in UpdateDatastoreItem item_changes

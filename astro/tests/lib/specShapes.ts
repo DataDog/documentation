@@ -113,6 +113,8 @@ function shapesOfOperation(
 function addOperationShapes(operation: any, add: AddShape) {
   if (operation.deprecated) add("op:deprecated");
   if (operation["x-unstable"]) add("op:x-unstable");
+  if (operation.deprecated && operation["x-unstable"])
+    add("op:deprecated-and-x-unstable");
   if (operation["x-hidden"]) add("op:x-hidden");
   if (!operation.description) add("op:no-description");
   addMarkdownShapes(operation.description, "op-desc", add);
