@@ -11048,7 +11048,7 @@ menu:
           - UpdateSecurityAgentOutreachPolicyRules
         unstable:
           - v2
-        order: 6
+        order: 7
     - name: Remove an allowed outreach domain
       url: /api/latest/bits-security-analyst/remove-an-allowed-outreach-domain/
       identifier: bits-security-analyst-remove-an-allowed-outreach-domain
@@ -11061,7 +11061,7 @@ menu:
           - RemoveSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 8
+        order: 9
     - name: Add an allowed outreach domain
       url: /api/latest/bits-security-analyst/add-an-allowed-outreach-domain/
       identifier: bits-security-analyst-add-an-allowed-outreach-domain
@@ -11074,7 +11074,7 @@ menu:
           - AddSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 7
+        order: 8
     - name: Update the outreach mode
       url: /api/latest/bits-security-analyst/update-the-outreach-mode/
       identifier: bits-security-analyst-update-the-outreach-mode
@@ -11087,7 +11087,7 @@ menu:
           - UpdateSecurityAgentOutreachMode
         unstable:
           - v2
-        order: 5
+        order: 6
     - name: Get the user outreach policy
       url: /api/latest/bits-security-analyst/get-the-user-outreach-policy/
       identifier: bits-security-analyst-get-the-user-outreach-policy
@@ -11100,7 +11100,7 @@ menu:
           - GetSecurityAgentOutreachPolicy
         unstable:
           - v2
-        order: 4
+        order: 5
     - name: Get a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/get-a-bits-security-analyst-investigation/
       identifier: bits-security-analyst-get-a-bits-security-analyst-investigation
@@ -11127,6 +11127,19 @@ menu:
         unstable:
           - v2
         order: 2
+    - name: Create a Bits Security Analyst investigation
+      url: /api/latest/bits-security-analyst/create-a-bits-security-analyst-investigation/
+      identifier: bits-security-analyst-create-a-bits-security-analyst-investigation
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentInvestigation
+        unstable:
+          - v2
+        order: 4
     - name: List Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/list-bits-security-analyst-investigations/
       identifier: bits-security-analyst-list-bits-security-analyst-investigations
@@ -24211,9 +24224,9 @@ menu:
       url: /api/latest/sensitive-data-scanner/
       identifier: sensitive-data-scanner
       generated: true
-    - name: Get Agent Observability Scanning Group
-      url: /api/latest/sensitive-data-scanner/get-agent-observability-scanning-group/
-      identifier: sensitive-data-scanner-get-agent-observability-scanning-group
+    - name: Get Target Scanning Group
+      url: /api/latest/sensitive-data-scanner/get-target-scanning-group/
+      identifier: sensitive-data-scanner-get-target-scanning-group
       parent: sensitive-data-scanner
       generated: true
       params:
@@ -24223,9 +24236,9 @@ menu:
           - GetScanningGroup
         unstable: []
         order: 11
-    - name: List Agent Observability Scanning Groups
-      url: /api/latest/sensitive-data-scanner/list-agent-observability-scanning-groups/
-      identifier: sensitive-data-scanner-list-agent-observability-scanning-groups
+    - name: List Target Scanning Groups
+      url: /api/latest/sensitive-data-scanner/list-target-scanning-groups/
+      identifier: sensitive-data-scanner-list-target-scanning-groups
       parent: sensitive-data-scanner
       generated: true
       params:

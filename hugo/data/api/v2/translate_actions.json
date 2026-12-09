@@ -7625,6 +7625,12 @@
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
   },
+  "CreateSecurityAgentInvestigation": {
+    "description": "Start a Bits Security Analyst investigation of a signal, or get its investigation if it already has one.\n\nIf the signal already has an investigation, in any state, the response has its latest investigation.\nOtherwise, an investigation starts, and the response has the new investigation in the `investigating` state.\nSet `rerun` to `true` to start a new investigation of a signal that already has one. If the signal's\ninvestigation is still running, the response has that investigation, and no new one starts.\nWhile the investigation is `investigating`, the response has a `Retry-After` header.\nThe investigation is available right away from `GET /api/v2/security_monitoring/security_agent/investigations/{investigation_id}`.\n\nThe response doesn't have the investigation's content: `conclusion`, `signal`, `key_entities`, `key_evidence`,\n`steps`, and `response_suggestions`. To get these attributes, get the investigation by its ID.\n\nThis endpoint is rate limited to 30 requests per minute per organization. Every investigation it starts,\nincluding a rerun, counts toward the organization's monthly investigation limit. Starting an investigation\nreturns `429` with the code `monthly_limit_reached` after the organization reaches that limit.",
+    "summary": "Create a Bits Security Analyst investigation",
+    "request_description": "",
+    "request_schema_description": "Request to start an investigation of a signal."
+  },
   "CountSecurityAgentInvestigations": {
     "description": "Count completed Bits Security Analyst investigations by the values of one field. Buckets are sorted by\nascending count. With `field=entity` or `field=signal_source`, an investigation counts in the bucket of\neach of its entities or sources.",
     "summary": "Count Bits Security Analyst investigations"
@@ -7794,12 +7800,12 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the Agent Observability scanning groups, with their rules included.\nThe list always includes the default Agent Observability scanning group.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
-    "summary": "List Agent Observability Scanning Groups"
+    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
-    "summary": "Get Agent Observability Scanning Group"
+    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {
     "description": "The metrics end-point allows you to post time-series data that can be graphed on Datadog’s dashboards.\nThe maximum payload size is 500 kilobytes (512000 bytes). Compressed payloads must have a decompressed size of less than 5 megabytes (5242880 bytes).\n\nIf you’re submitting metrics directly to the Datadog API without using DogStatsD, expect:\n\n- 64 bits for the timestamp\n- 64 bits for the value\n- 20 bytes for the metric names\n- 50 bytes for the timeseries\n- The full payload is approximately 100 bytes.\n\nHost name is one of the resources in the Resources field.",
@@ -8472,6 +8478,7 @@
     "request_schema_description": "Request body for bulk deleting Synthetic tests."
   },
   "GetSyntheticsFastTestResult": {
+    "description": "Retrieve a test editor preview result using the `fast_check_id` UUID\nreturned when the preview starts. If no result is available by the end of\nthe lookup, the response body is `null`. To run a saved Synthetic test by\npublic ID, use the Trigger Synthetic tests endpoint.",
     "summary": "Get a fast test result"
   },
   "CreateSyntheticsNetworkTest": {
@@ -8488,7 +8495,7 @@
     "request_schema_description": "Network Path test request."
   },
   "PollSyntheticsTestResults": {
-    "description": "Poll for test results given a list of result IDs. This is typically used after\ntriggering tests with CI/CD to retrieve results once they are available.",
+    "description": "Get results for runs started with the Trigger Synthetic tests or Trigger\ntests from CI/CD pipelines endpoints. Pass the returned run IDs in\n`result_ids` as a JSON-encoded array of strings.\n\nA pending run can appear in the response without `attributes.result.status`.\nKeep the finished results and poll the remaining run IDs until each has a\nfinal status or your deadline expires. If any requested run ID can't be\nfound, the request can return `404`.",
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {

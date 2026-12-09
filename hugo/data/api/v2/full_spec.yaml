@@ -30857,6 +30857,7 @@ components:
             For GitHub teams, this is `@<organization>/<team-slug>`.
             For ServiceNow groups, this is `<instance_name>/<sys_id>`.
           example: "@GitHubOrg/team-handle"
+          maxLength: 256
           type: string
         type:
           $ref: "#/components/schemas/ConnectedTeamRefDataType"
@@ -67446,12 +67447,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GCPSTSDelegateAccount:
       description: Datadog principal service account info.
@@ -135791,6 +135799,45 @@ components:
       type: string
       x-enum-varnames:
         - INVESTIGATION_COUNTS
+    SecurityAgentInvestigationCreateAttributes:
+      description: Attributes of the investigation to start.
+      properties:
+        rerun:
+          default: false
+          description: |-
+            Start a new investigation even if the signal already has one. If the signal's investigation is still
+            running, the response has that investigation instead. A rerun counts toward the monthly investigation
+            limit like any investigation.
+          example: false
+          type: boolean
+        signal_id:
+          description: |-
+            ID of the signal to investigate, in either its V1 form (starting with `AQ`) or its longer V3 form (starting with `Aw`).
+            Investigations use the V1 form, so their `signal_id` can differ from the ID you pass.
+          example: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+          type: string
+      required:
+        - signal_id
+      type: object
+    SecurityAgentInvestigationCreateData:
+      description: The investigation to start.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentInvestigationCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentInvestigationType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentInvestigationCreateRequest:
+      description: Request to start an investigation of a signal.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentInvestigationCreateData"
+      required:
+        - data
+      type: object
     SecurityAgentInvestigationData:
       description: |-
         An investigation and its content. `attributes` is absent when `fields[investigations]` is empty or lists
@@ -144553,13 +144600,15 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
       enum:
         - llm_observability
+        - ai_guard
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
+        - AI_GUARD
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -153237,8 +153286,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if the result is not yet available
-        (the test is still running or timed out before completing).
+        Fast test result response. Returns `null` if no result is available by the
+        end of the lookup.
       nullable: true
       properties:
         data:
@@ -153401,11 +153450,15 @@ components:
       enum:
         - fast-api
         - fast-browser
+        - api
+        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
+        - API
+        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -158044,13 +158097,15 @@ components:
       description: Team attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         created_at:
@@ -158059,10 +158114,11 @@ components:
           type: string
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           nullable: true
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
@@ -158075,10 +158131,11 @@ components:
           readOnly: true
           type: array
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
         is_managed:
@@ -158099,7 +158156,7 @@ components:
           format: date-time
           type: string
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
@@ -158122,10 +158179,11 @@ components:
           readOnly: true
           type: integer
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
       required:
@@ -158155,6 +158213,7 @@ components:
         managed_by:
           description: The entity that manages this team connection.
           example: "github_sync"
+          maxLength: 255
           type: string
         source:
           description: The name of the external source, such as `github` or `servicenow`.
@@ -158253,39 +158312,44 @@ components:
       description: Team creation attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -158334,6 +158398,7 @@ components:
         provisioned_by:
           description: The provisioner of the team hierarchy link
           example: "system"
+          maxLength: 255
           type: string
       required:
         - provisioned_by
@@ -158433,16 +158498,19 @@ components:
       description: Team hierarchy links connect different teams. This represents attributes from teams that are connected by the team hierarchy link.
       properties:
         avatar:
-          description: The team's avatar
+          description: The team's avatar, a single grapheme of at most 64 bytes.
           nullable: true
           type: string
         banner:
           description: The team's banner
           format: int64
+          maximum: 15
+          minimum: 0
           type: integer
         handle:
-          description: The team's handle
+          description: The team's handle. Limited to 195 bytes.
           example: team-handle
+          maxLength: 195
           type: string
         is_managed:
           description: Whether the team is managed
@@ -158455,8 +158523,9 @@ components:
           format: int64
           type: integer
         name:
-          description: The team's name
+          description: The team's name. Can't be blank.
           example: Team Name
+          maxLength: 200
           type: string
         summary:
           description: The team's summary
@@ -158883,10 +158952,10 @@ components:
         - type
       type: object
     TeamLinkAttributes:
-      description: Team link attributes
+      description: Team link attributes. A team can have at most 15 links.
       properties:
         label:
-          description: The link's label
+          description: The link's label. Can't be blank.
           example: Link label
           maxLength: 256
           type: string
@@ -158900,8 +158969,9 @@ components:
           readOnly: true
           type: string
         url:
-          description: The URL for the link
+          description: The URL for the link. Must use the `http`, `https`, `ftp`, or `ftps` scheme.
           example: "https://example.com"
+          maxLength: 8192
           type: string
       required:
         - label
@@ -159864,39 +159934,44 @@ components:
       description: Team update attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -277584,6 +277659,137 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Start a Bits Security Analyst investigation of a signal, or get its investigation if it already has one.
+
+        If the signal already has an investigation, in any state, the response has its latest investigation.
+        Otherwise, an investigation starts, and the response has the new investigation in the `investigating` state.
+        Set `rerun` to `true` to start a new investigation of a signal that already has one. If the signal's
+        investigation is still running, the response has that investigation, and no new one starts.
+        While the investigation is `investigating`, the response has a `Retry-After` header.
+        The investigation is available right away from `GET /api/v2/security_monitoring/security_agent/investigations/{investigation_id}`.
+
+        The response doesn't have the investigation's content: `conclusion`, `signal`, `key_entities`, `key_evidence`,
+        `steps`, and `response_suggestions`. To get these attributes, get the investigation by its ID.
+
+        This endpoint is rate limited to 30 requests per minute per organization. Every investigation it starts,
+        including a rerun, counts toward the organization's monthly investigation limit. Starting an investigation
+        returns `429` with the code `monthly_limit_reached` after the organization reaches that limit.
+      operationId: CreateSecurityAgentInvestigation
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      signal_id: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+                    type: investigations
+            schema:
+              $ref: "#/components/schemas/SecurityAgentInvestigationCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-10-30T14:02:40Z"
+                        rule_id: abc-def-ghi
+                        signal_id: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+                        state: completed
+                        updated_at: "2026-10-30T14:15:02Z"
+                        verdict: benign
+                      id: 7f3c9a2e-5d14-4e8b-9c61-2a0b4f8d1e53
+                      type: investigations
+              schema:
+                $ref: "#/components/schemas/SecurityAgentInvestigationResponse"
+          description: OK
+          headers:
+            Retry-After:
+              description: |-
+                Present while `state` is `investigating`: the number of seconds to wait before getting the
+                investigation.
+              schema:
+                description: Seconds to wait.
+                example: 300
+                format: int64
+                type: integer
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Bad Request
+
+            `signal_id` is missing or empty (`invalid_parameter`, with `source.pointer` set to
+            `/data/attributes/signal_id`), or the body isn't a valid request.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Forbidden
+
+            - `org_not_activated`: The organization hasn't activated Bits Security Analyst, or is a demo organization,
+              where investigations can't be started.
+            - `preview_not_enabled`: The organization doesn't have access to this API in preview.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Not Found
+
+            The ID isn't a signal ID, or no signal with this ID exists in the organization (`signal_not_found`).
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Conflict
+
+            The signal already has an investigation that this endpoint can't return, or another investigation of the
+            signal is still starting (`already_investigated`).
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Unprocessable Entity
+
+            Bits Security Analyst doesn't investigate signals from this source (`signal_not_supported`).
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+            - security_monitoring_signals_write
+      summary: Create a Bits Security Analyst investigation
+      tags:
+        - Bits Security Analyst
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: AND
+        permissions:
+          - security_monitoring_signals_read
+          - security_monitoring_signals_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations/count:
     get:
       description: |-
@@ -277849,7 +278055,7 @@ paths:
       summary: Get the user outreach policy
       tags:
         - Bits Security Analyst
-      x-menu-order: 4
+      x-menu-order: 5
       "x-permission":
         operator: OR
         permissions:
@@ -277920,7 +278126,7 @@ paths:
       summary: Update the outreach mode
       tags:
         - Bits Security Analyst
-      x-menu-order: 5
+      x-menu-order: 6
       "x-permission":
         operator: OR
         permissions:
@@ -278005,7 +278211,7 @@ paths:
       summary: Add an allowed outreach domain
       tags:
         - Bits Security Analyst
-      x-menu-order: 7
+      x-menu-order: 8
       "x-permission":
         operator: OR
         permissions:
@@ -278074,7 +278280,7 @@ paths:
       summary: Remove an allowed outreach domain
       tags:
         - Bits Security Analyst
-      x-menu-order: 8
+      x-menu-order: 9
       "x-permission":
         operator: OR
         permissions:
@@ -278164,7 +278370,7 @@ paths:
       summary: Update outreach policy rules
       tags:
         - Bits Security Analyst
-      x-menu-order: 6
+      x-menu-order: 7
       "x-permission":
         operator: OR
         permissions:
@@ -279821,8 +280027,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the Agent Observability scanning groups, with their rules included.
-        The list always includes the default Agent Observability scanning group.
+        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
+        The list always includes the default scanning group of the target.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -279904,7 +280110,7 @@ paths:
           description: Forbidden
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: List Agent Observability Scanning Groups
+      summary: List Target Scanning Groups
       tags:
         - Sensitive Data Scanner
       x-menu-order: 10
@@ -279915,7 +280121,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability scanning group, with its rules included.
+        Get an Agent Observability or AI Guard scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
@@ -279998,7 +280204,7 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get Agent Observability Scanning Group
+      summary: Get Target Scanning Group
       tags:
         - Sensitive Data Scanner
       x-menu-order: 11
@@ -289778,6 +289984,11 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
+      description: |-
+        Retrieve a test editor preview result using the `fast_check_id` UUID
+        returned when the preview starts. If no result is available by the end of
+        the lookup, the response body is `null`. To run a saved Synthetic test by
+        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289804,7 +290015,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: fast
+                          run_type: triggered
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -290109,8 +290320,14 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Poll for test results given a list of result IDs. This is typically used after
-        triggering tests with CI/CD to retrieve results once they are available.
+        Get results for runs started with the Trigger Synthetic tests or Trigger
+        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
+        `result_ids` as a JSON-encoded array of strings.
+
+        A pending run can appear in the response without `attributes.result.status`.
+        Keep the finished results and poll the remaining run IDs until each has a
+        final status or your deadline expires. If any requested run ID can't be
+        found, the request can return `404`.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.
@@ -300351,8 +300568,8 @@ tags:
       Use the Bits AI endpoints to retrieve AI-powered investigations.
     name: Bits AI
   - description: |-
-      Use the Bits Security Analyst endpoints to find the investigations of your Cloud SIEM signals, read an
-      investigation's verdict and findings, and count investigations.
+      Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their
+      investigations, read an investigation's verdict and findings, and count investigations.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the
