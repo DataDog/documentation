@@ -155,6 +155,8 @@ You can delete metric filtering rules from the [Metrics Settings page][6].
 
 <div class="alert alert-danger">These endpoints are subject to change while Agent-side filtering for custom metrics is in Preview.</div>
 
+These endpoints manage Agent-side filtering only. The API doesn't support server-side filtering. To create or manage server-side rules, use the [Metrics Settings page][6].
+
 These endpoints require a valid Datadog API key and application key. See [Getting started][8] in the API Reference for more information.
 
 ### Create a filtered metric policy
@@ -370,6 +372,7 @@ The Preview release has the following limitations.
 
 - A maximum of 150,000 metric names can be filtered.
 - Custom metrics from any source are supported, including metrics submitted through the API.
+- Server-side filtering rules can be managed only in the Datadog UI. The API supports only Agent-side filtering.
 
 ## Further reading
 
