@@ -91,6 +91,8 @@ Puede buscar tramos por los resultados de [evaluaciones][4]. Por ejemplo, si tie
 
 Utilice el atributo `@feedback` para encontrar tramos o trazas mediante envíos de [retroalimentación del usuario final][8]. Por ejemplo, si sus usuarios envían retroalimentación bajo la etiqueta `user_satisfaction` con valores categóricos `thumbs_up` o `thumbs_down`, podría utilizar la consulta: `@feedback.user_satisfaction.value:thumbs_down`.
 
+<div class="alert alert-info">Las consultas de comentarios solo están disponibles en Trace Explorer. El filtrado por comentarios no está disponible a través de la API HTTP.</div>
+
 | Consultar | Coincidir |
 | ----- | ----- |
 | `@feedback.user_satisfaction.value:thumbs_down` | Tramos o trazas que recibieron una calificación de pulgar hacia abajo para una etiqueta de retroalimentación llamada `user_satisfaction` |

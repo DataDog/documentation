@@ -77,7 +77,9 @@ Haga clic en {{< ui >}}New Reference Table +{{< /ui >}}, luego cargue un archivo
 
 {{< img src="reference_tables/schema_setup.png" alt="La sección Definir el esquema que muestra una tabla con org_id marcado como la clave principal y columnas con datos para id de la organización, nombre de la organización, organización principal, propietario de la cuenta y csm " style="width:100%;">}}
 
-**Nota**: El método de carga manual de CSV admite archivos de hasta 4 MB.
+**Nota**: El método de carga manual de CSV admite archivos de hasta 200MB.
+
+Después de crear una tabla, [edite sus filas en la UI](#edit-rows-in-the-ui) sin cargar otro archivo CSV.
 
 {{% /tab %}}
 {{% tab "Almacenamiento en la nube" %}}
@@ -129,7 +131,7 @@ Haga clic en {{< ui >}}New Reference Table +{{< /ui >}}, luego agregue un nombre
 2. En el Portal de Azure, seleccione la cuenta de almacenamiento que almacena los archivos de su Reference Table.
 3. Dentro de su cuenta de almacenamiento, navegue a {{< ui >}}Access Control (IAM){{< /ui >}} y seleccione {{< ui >}}Add{{< /ui >}} > {{< ui >}}Add Role Assignment{{< /ui >}}.
 4. Ingrese y seleccione el rol {{< ui >}}Storage Blob Data Reader{{< /ui >}}. El [rol {{< ui >}}Storage Blob Data Reader{{< /ui >}}][3] permite a Datadog leer y listar contenedores y blobs de almacenamiento.
-5. En la pestaña {{< ui >}}Members{{< /ui >}}, haga clic en {{< ui >}}+ Select members{{< /ui >}}. Seleccione el registro de la aplicación que creó en el paso 1.
+5. En la pestaña {{< ui >}}Members{{< /ui >}}, haga clic en {{< ui >}}\+ Select members{{< /ui >}}. Seleccione el registro de la aplicación que creó en el paso 1.
 
    {{< img src="reference_tables/add_members.png" alt="La sección Miembros en el Portal de Azure donde se selecciona un miembro y se completan los datos de Nombre, ID de objeto y Tipo" style="width:85%;">}}
 
@@ -207,7 +209,121 @@ Consulte [Creación, actualización y eliminación de una Reference Table con la
 {{% /tab %}}
 {{% tab "Integrations" %}}
 
-{{< partial name="reference_tables/ref-tables-saas-integrations.html" >}}
+{{% collapse-content title="Databricks" level="h3" id="databricks" %}}
+
+Primero, [configure la integración de Databricks][14] con una cuenta y [concédale acceso de lectura a los datos de la fuente][22].
+
+1. En la [página de Reference Tables][16], haga clic en {{< ui >}}New Reference Table{{< /ui >}} y seleccione {{< ui >}}Databricks{{< /ui >}}.
+2. Complete la configuración:
+   - {{< ui >}}Table name{{< /ui >}}: Un nombre único para la Reference Table en Datadog.
+   - {{< ui >}}Databricks Account{{< /ui >}}: Seleccione el espacio de trabajo que conectó en la integración de Databricks. Si no aparece en la lista, haga clic en {{< ui >}}Add Databricks account{{< /ui >}}.
+   - {{< ui >}}Databricks Table Name{{< /ui >}}: La tabla o vista de la fuente que se va a ingerir.
+   - {{< ui >}}Primary Key{{< /ui >}}: Una columna que identifica de forma única cada fila.
+3. Haga clic en {{< ui >}}Save{{< /ui >}}. Regresará a la página de Reference Tables.
+
+Para limitar la transferencia de datos y los costos de consulta, utilice una [vista][23] que seleccione solo las filas y columnas que necesita. Para consultas costosas, considere una vista materializada o una tabla precalculada.
+
+Después de la creación, puede editar {{< ui >}}Databricks Account{{< /ui >}} y {{< ui >}}Databricks Table Name{{< /ui >}}. Abra la tabla y haga clic en {{< ui >}}Update Config{{< /ui >}}. El nombre de la Reference Table y la clave principal no se pueden cambiar.
+
+#### Solución de problemas {#databricks-troubleshooting}
+
+Espere varios minutos a que se complete la sincronización inicial.
+
+- Consulte los [eventos de ingesta de Databricks][20] para ver el estado de la sincronización y los errores.
+- Busque la tabla por nombre en la [página de Reference Tables][16] y abra su vista previa para verificar los datos.
+- Si la ingesta falla, verifique los permisos de lectura de la cuenta y la configuración de la tabla o vista de la fuente.
+
+[14]: /es/integrations/databricks/#connect-to-a-new-databricks-workspace
+[16]: https://app.datadoghq.com/reference-tables
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Adatabricks%20service%3Aintegration-reference-table
+[22]: /es/integrations/databricks/#reference-table-configuration
+[23]: https://docs.databricks.com/aws/en/views/
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Salesforce" level="h3" id="salesforce" %}}
+
+Primero, [configure la integración de Salesforce][17] con una cuenta y [concédale acceso de lectura a los objetos y campos de la fuente][22].
+
+1. En la [página de Reference Tables][16], haga clic en {{< ui >}}New Reference Table{{< /ui >}} y seleccione {{< ui >}}Salesforce{{< /ui >}}.
+2. Complete la configuración:
+   - {{< ui >}}Table name{{< /ui >}}: Un nombre único para la Reference Table en Datadog.
+   - {{< ui >}}Salesforce Org{{< /ui >}}: Seleccione la organización que conectó en la integración de Salesforce. Si no aparece en la lista, haga clic en {{< ui >}}Add Salesforce account{{< /ui >}}.
+   - {{< ui >}}Primary Key{{< /ui >}}: Un campo devuelto por la consulta que identifica de forma única cada fila, como `Id`.
+   - {{< ui >}}Salesforce Query{{< /ui >}}: La consulta SOQL que se ejecutará, por ejemplo, `SELECT Id, AccountId, OwnerId, Name FROM Contact`. Seleccione campos directamente en el objeto, como `Name` o `CustomField__c`. Los campos de relación como `Account.Name` no son compatibles. Para verificar la consulta antes de guardarla, ejecútela en la [Salesforce Developer Console][19].
+3. Haga clic en {{< ui >}}Save{{< /ui >}}. Volverá a la página de Reference Tables.
+
+Después de la creación, puede editar {{< ui >}}Salesforce Query{{< /ui >}} abriendo la tabla y haciendo clic en {{< ui >}}Update Config{{< /ui >}}. El nombre de la tabla, la organización de Salesforce y la clave principal no se pueden cambiar.
+
+#### Solución de problemas {#salesforce-troubleshooting}
+
+Espere varios minutos a que se complete la sincronización inicial.
+
+- Consulte los [eventos de ingesta de Salesforce][20] para ver el estado de sincronización y los errores.
+- Busque la tabla por nombre en la [página de Reference Tables][16] y abra su vista previa para verificar los datos.
+- Si la ingesta falla, verifique el acceso de la cuenta a los objetos y campos consultados, y la consulta SOQL.
+
+[16]: https://app.datadoghq.com/reference-tables
+[17]: /es/integrations/salesforce/#step-4-connect-your-org
+[19]: https://help.salesforce.com/s/articleView?id=platform.code_dev_console_tab_query_editor.htm&type=5
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Asalesforce%20service%3Aintegration-reference-table
+[22]: /es/integrations/salesforce/#optional-enable-ingestion-of-reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="ServiceNow" level="h3" id="servicenow" %}}
+
+Primero, [configure la integración de ServiceNow][18] con una cuenta y luego [configure el acceso a Query Builder y programe una consulta][22].
+
+1. En la [página de Reference Tables][16], haga clic en {{< ui >}}New Reference Table{{< /ui >}} y seleccione {{< ui >}}ServiceNow{{< /ui >}}.
+2. Complete la configuración:
+   - {{< ui >}}Table name{{< /ui >}}: Un nombre único para la Reference Table en Datadog.
+   - {{< ui >}}Instance{{< /ui >}}: Seleccione la instancia que conectó en la integración de ServiceNow. Si no aparece en la lista, haga clic en {{< ui >}}Add ServiceNow account{{< /ui >}}.
+   - {{< ui >}}Query{{< /ui >}}: La consulta guardada de Query Builder que se va a ingerir.
+   - {{< ui >}}Primary Key{{< /ui >}}: Una columna de la CI raíz de la consulta que identifica de forma única cada fila.
+   - {{< ui >}}Additional Fields{{< /ui >}} (opcional): Rutas de campo de dot-walking para incluir además de los campos de Query Builder, como `vendor.manufacturer.name`.
+3. Haga clic en {{< ui >}}Save{{< /ui >}}. Regresa a la página de Reference Tables.
+
+Los campos adicionales deben usar rutas compatibles con la Table API de ServiceNow. El nombre de la columna combina el nombre de la tabla raíz con las dos últimas partes de la ruta. Por ejemplo, `vendor.manufacturer.name` con la tabla raíz `cmdb_ci_server` crea `cmdb_ci_server_manufacturer_name`.
+
+Después de la creación, puede editar {{< ui >}}Query{{< /ui >}} y {{< ui >}}Additional Fields{{< /ui >}}. Abra la tabla y haga clic en {{< ui >}}Update Config{{< /ui >}}. El nombre de la tabla, la instancia de ServiceNow y la clave principal no se pueden cambiar.
+
+#### Solución de problemas {#servicenow-troubleshooting}
+
+Espere varios minutos a que se complete la sincronización inicial después de que se ejecute la consulta programada de Query Builder.
+
+- Consulte los [eventos de ingesta de ServiceNow][20] para ver el estado de la sincronización y los errores.
+- Busque la tabla por nombre en la [página de Reference Tables][16] y abra su vista previa para verificar los datos.
+- Si la ingesta falla, verifique el acceso de la cuenta a Query Builder y la configuración de la consulta programada.
+
+[16]: https://app.datadoghq.com/reference-tables
+[18]: /es/integrations/servicenow/#configure-the-servicenow-tile-in-datadog
+[20]: https://app.datadoghq.com/event/explorer?query=source%3Aservicenow%20service%3Aintegration-reference-table
+[22]: /es/integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Snowflake" level="h3" id="snowflake" %}}
+
+Primero, [configure la integración de Snowflake][15] con una cuenta y [otórguele acceso de lectura a los datos de la fuente][22].
+
+1. En la [página de Reference Tables][16], haga clic en {{< ui >}}New Reference Table{{< /ui >}} y seleccione {{< ui >}}Snowflake{{< /ui >}}.
+2. Complete la configuración:
+   - {{< ui >}}Table name{{< /ui >}}: Un nombre único para la Reference Table en Datadog.
+   - {{< ui >}}Snowflake Account{{< /ui >}}: Seleccione la cuenta que conectó en la integración de Snowflake. Si no aparece en la lista, haga clic en {{< ui >}}Add Snowflake account{{< /ui >}}.
+   - {{< ui >}}Query{{< /ui >}}: SQL que selecciona los datos para ingerir, por ejemplo, `SELECT customer_id, tier FROM database.schema.customers`.
+   - {{< ui >}}Primary Key{{< /ui >}}: Una columna devuelta por la consulta que identifica de forma única cada fila.
+3. Haga clic en {{< ui >}}Save{{< /ui >}}. Se le redirige a la página de detalles de la tabla. Espere varios minutos a que se complete la sincronización inicial.
+
+Para limitar la transferencia de datos y los costos de consulta, restrinja su consulta a las filas y columnas que necesita.
+
+Después de la creación, puede editar {{< ui >}}Snowflake Account{{< /ui >}} y {{< ui >}}Query{{< /ui >}} abriendo la tabla y haciendo clic en {{< ui >}}Update Config{{< /ui >}}. El nombre de la tabla y la clave principal no se pueden cambiar.
+
+[15]: /es/integrations/snowflake-web/#connect-your-snowflake-account
+[16]: https://app.datadoghq.com/reference-tables
+[22]: /es/integrations/snowflake-web/#reference-tables
+
+{{% /collapse-content %}}
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -228,6 +344,27 @@ Los nombres de Reference Table y los encabezados de columna se validan utilizand
 | Los nombres y encabezados deben tener 56 caracteres o menos. 									| No se realiza ninguna normalización. Los nombres y encabezados que tengan más de 56 caracteres son rechazados y deben ser renombrados. |
 
 ## Modificar una Reference Table {#modify-a-reference-table}
+
+### Edite filas en la UI {#edit-rows-in-the-ui}
+
+Edite filas individuales en la UI en lugar de cargar otro archivo CSV. La edición en la UI solo está disponible para las tablas Reference Table con una fuente **Local File**. No está disponible para tablas en almacenamiento en la nube ni para tablas basadas en una integración. La edición requiere el permiso `reference_tables_write` y acceso de edición a la tabla. Consulte la sección [Permisos][13].
+
+1. Abra la página de detalles de la Reference Table.
+2. En **Table Preview**, haga clic en {{< ui >}}Edit Table{{< /ui >}}.
+3. Realice cambios en las filas:
+   - Haga clic en una celda para editar su valor.
+   - Haga clic en {{< ui >}}Add Row{{< /ui >}} para agregar una fila.
+   - Pase el cursor sobre una fila y haga clic en el icono de papelera ({{< ui >}}Remove row{{< /ui >}}) para eliminarla.
+4. Resuelva los errores de validación resaltados, incluidas las claves principales faltantes o duplicadas y los valores que no coinciden con los tipos de columna.
+5. Haga clic en {{< ui >}}Save Version{{< /ui >}} para aplicar los cambios.
+
+Sus cambios permanecerán en un borrador hasta que haga clic en {{< ui >}}Save Version{{< /ui >}}. El borrador incluye las ediciones que realice en diferentes páginas de la tabla y en las filas que encuentre con el campo de búsqueda. Las filas que no haya editado o eliminado permanecerán sin cambios. Haga clic en {{< ui >}}Cancel{{< /ui >}} y confirme para descartar los cambios no guardados.
+
+Para tablas con menos de 10 000 filas, utilice las páginas numeradas para explorar y editar todas las filas. Para tablas con 10 000 filas o más, la vista previa muestra las primeras 100 filas.
+
+Para cualquier tamaño de tabla, utilice el campo de búsqueda para buscar y editar una fila por su clave principal. El campo está etiquetado como {{< ui >}}Search by{{< /ui >}} seguido del nombre de la columna de clave principal, por ejemplo, {{< ui >}}Search by id{{< /ui >}}.
+
+### Reemplazar datos con un archivo CSV {#replace-data-with-a-csv-file}
 
 Para modificar una Reference Table existente con datos nuevos, seleccione una tabla y haga clic en {{< ui >}}Update Config{{< /ui >}} en la esquina superior derecha.
 El CSV seleccionado se inserta o actualiza en la tabla, lo que significa que:
@@ -323,3 +460,4 @@ Restrinja el acceso a tablas individuales especificando una lista de equipos, ro
 [5]: /es/help/
 [6]: /es/account_management/rbac/permissions/#reference-tables
 [7]: /es/ddsql_editor/#save-and-share-queries
+[13]: /es/reference_tables/#permissions

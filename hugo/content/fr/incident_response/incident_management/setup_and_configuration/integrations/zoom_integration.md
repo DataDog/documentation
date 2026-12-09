@@ -3,7 +3,7 @@ aliases:
 - /fr/service_management/incident_management/zoom_integration/
 - /fr/incident_response/incident_management/zoom_integration
 description: Créez des réunions Zoom pour les incidents Datadog en un clic ou automatiquement,
-  et générez des résumés de réunion par IA ainsi que des notebooks de transcriptions
+  et générez des résumés de réunion par IA ainsi que des notebooks de transcription
   en direct.
 further_reading:
 - link: /incident_response/incident_management/setup_and_configuration/integrations
@@ -19,7 +19,7 @@ title: Intégrez Zoom à Datadog Incident Management
 ---
 ## Présentation {#overview}
 
-L'intégration Zoom pour Datadog Incident Management permet à votre équipe de démarrer une réunion Zoom pour un incident. Vous pouvez créer des réunions en un clic ou automatiquement, en fonction de critères que vous définissez. Vous pouvez également générer des notebooks de transcriptions en direct et des résumés par IA des réunions Zoom liées aux incidents.
+L'intégration Zoom pour Datadog Incident Management permet à votre équipe de démarrer une réunion Zoom pour un incident. Vous pouvez créer des réunions en un clic ou automatiquement, en fonction de critères que vous définissez. Vous pouvez également générer des notebooks de transcription en direct et des résumés par IA des réunions Zoom d'incident.
 
 ## Prérequis {#prerequisites}
 
@@ -57,7 +57,7 @@ Lorsqu'un incident répond aux critères, Datadog crée une réunion Zoom en uti
 
 ### Utilisateur Zoom de secours {#fallback-zoom-user}
 
-Configurez un utilisateur Zoom de secours pour héberger les réunions lorsque Datadog ne peut pas trouver l'adresse e-mail d'un host dans le compte Zoom autorisé. Par exemple :
+Configurez un utilisateur Zoom de secours pour héberger les réunions lorsque Datadog ne peut pas résoudre l'adresse e-mail d'un host dans le compte Zoom autorisé. Par exemple :
 
 - L'utilisateur Datadog qui crée une réunion ne possède pas de compte dans le compte Zoom autorisé.
 - L'incident n'a pas de responsable d'incident (Incident Commander) lorsque Datadog crée une réunion automatiquement.
@@ -86,23 +86,23 @@ Pour plus de fonctionnalités Slack, consultez [Intégrer Slack à Datadog Incid
 ### Résumés de réunion et transcriptions {#meeting-summaries}
 
 {{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">Les résumés de réunion et les transcriptions de réunion en direct ne sont pas disponibles pour le site Datadog que vous avez sélectionné ({{< region-param key="dd_site_name" >}}).</div>
+<div class="alert alert-danger">Les résumés et les transcriptions en direct des réunions ne sont pas disponibles pour le site Datadog sélectionné ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
 Incident AI peut générer des résumés des réunions Zoom d'incident et, en option, enregistrer les transcriptions de réunion en direct dans des notebooks Datadog.
 
-<div class="alert alert-info">Lorsque les résumés de réunion sont activés, un <a href="https://www.datadoghq.com/legal/subprocessors/">sous-traitant</a> de Datadog enregistre et transcrit l'audio de la réunion. Pour plus de détails sur la conservation, consultez <a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">Conservation et suppression</a> dans Résumés et transcriptions de réunion.</div>
+<div class="alert alert-info">Lorsque les résumés de réunion sont activés, un <a href="https://www.datadoghq.com/legal/subprocessors/">sous-traitant</a> Datadog enregistre et transcrit l'audio de la réunion. Pour plus de détails sur la conservation, consultez <a href="/incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#retention-and-deletion">Conservation et suppression</a> dans Résumés et transcriptions de réunion.</div>
 
-#### Prérequis {#prerequisites-1}
+#### Prérequis pour les résumés de réunion et les transcriptions {#prerequisites-for-meeting-summaries-and-transcripts}
 
 - Les fonctionnalités d'IA doivent être activées pour votre organisation.
 - Vous devez utiliser un compte disposant de l'autorisation de modifier les paramètres d'incident.
-- Pour enregistrer les transcriptions de réunion en direct, votre organisation doit avoir accès aux transcriptions de réunion en direct. Si le paramètre **Generate meeting transcripts** n'est pas disponible, contactez le [support Datadog][5].
+- Si le paramètre **Generate meeting transcripts** n'est pas disponible, contactez le [support Datadog][5].
 - Les sous-titres de réunion doivent être activés dans Zoom pour qu'Incident AI puisse générer des résumés.
 
-#### Activer les résumés et les transcriptions de réunion {#enable-meeting-summaries-and-transcripts}
+#### Activer les résumés de réunion et les transcriptions {#enable-meeting-summaries-and-transcripts}
 
-Pour activer les résumés et les transcriptions des réunions Zoom liées aux incidents :
+Pour activer les résumés et les transcriptions de réunion pour les réunions Zoom d'incident :
 
 1. Accédez à [**Settings > Integrations**][2] et sélectionnez **Zoom**.
 2. Activez **Enable Zoom meeting creation**.
@@ -111,7 +111,7 @@ Pour activer les résumés et les transcriptions des réunions Zoom liées aux i
 5. (Facultatif) Ajoutez des conditions pour empêcher la génération de résumés pour des incidents spécifiques.
 6. Enregistrez vos paramètres.
 
-Pour consulter les résumés et les transcriptions, gérer l'accès au notebook des transcriptions et réinviter le transcripteur, consultez [Résumés et transcriptions de réunion][6].
+Pour consulter les résumés, voir les transcriptions, gérer l'accès au notebook de transcriptions et réinviter le transcripteur, consultez [Résumés et transcriptions de réunion][6].
 
 ## Pour aller plus loin {#further-reading}
 

@@ -88,7 +88,7 @@ Datadog also provides a solution for [instrumenting your Container Apps applicat
 
 ### Google Cloud Run
 
-Google Cloud Run is a lightweight, event-based, asynchronous compute solution that allows you to create small, single-purpose functions. To monitor serverless functions running on Google Cloud Platform, enable the [Google Cloud Platform integration][11].
+Google Cloud Run is a lightweight, event-based, asynchronous compute solution that allows you to create small, single-purpose functions. To monitor serverless functions running on Google Cloud, enable the [Google Cloud integration][11].
 
 Datadog also provides a solution for [instrumenting your Cloud Run applications][12] with a Serverless Agent to enable tracing, custom metrics, and direct log collection.
 
