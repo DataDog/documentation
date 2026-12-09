@@ -32,7 +32,7 @@ Datadog bills for Data Observability separately from this overhead.
 
 ## Quality Monitoring overhead
 
-A Data Observability monitor evaluates its metric on the schedule you set in [Monitor schedule][1]. Preset schedules range from {{< ui >}}Hourly{{< /ui >}} to {{< ui >}}Daily{{< /ui >}}, and a {{< ui >}}Custom schedule{{< /ui >}} can run as often as every 15 minutes. A {{< ui >}}Manual{{< /ui >}} (Preview) monitor runs only when triggered through the API. Manual monitors don't run on PostgreSQL, MySQL, or SQL Server. Each time a monitor runs, Data Observability collects the metric value, either by reading table metadata or by running a query against your data. How each metric is collected depends on the platform. Data Observability support for ClickHouse Cloud, Microsoft Fabric Warehouse, PostgreSQL, MySQL, and SQL Server is in Preview.
+A Data Observability monitor evaluates its metric on the schedule you set in [Monitor schedule][1]. Preset schedules range from {{< ui >}}Hourly{{< /ui >}} to {{< ui >}}Daily{{< /ui >}}, and a {{< ui >}}Custom schedule{{< /ui >}} can run as often as every 15 minutes. A {{< ui >}}Manual{{< /ui >}} (Preview) monitor runs only when triggered through the API. Manual monitors don't run on PostgreSQL, MySQL, or SQL Server. Each time a monitor runs, Data Observability collects the metric value, either by reading table metadata or by running a query against your data. How each metric is collected depends on the platform. Data Observability support for ClickHouse Cloud, Microsoft Fabric Warehouse, MySQL, and SQL Server is in Preview.
 
 {{< tabs >}}
 {{% tab "Snowflake" %}}

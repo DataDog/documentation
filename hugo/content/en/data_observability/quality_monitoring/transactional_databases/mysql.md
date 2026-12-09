@@ -17,7 +17,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability for MySQL is in Preview. Contact your Datadog representative to enable it for your organization.
+Data Observability for MySQL is in Preview.
 {{< /callout >}}
 
 ## Overview
@@ -34,7 +34,18 @@ Before you begin, make sure you have:
 - [Remote Configuration][4] enabled for your organization, on the API key the Agent uses, and on the Agent itself. Data quality monitors are delivered to the Agent over Remote Configuration, so without it your tables sync but your monitors never run. See [Enable Remote Configuration](#enable-remote-configuration).
 - Outbound network access from the Agent host to Datadog.
 - Permission to create MySQL users and grant privileges.
-- Preview access enabled for your organization by a Datadog representative.
+- [MySQL enabled in Data Observability settings](#enable-mysql-in-data-observability).
+
+## Enable MySQL in Data Observability
+
+MySQL metadata reaches Data Observability only after you turn on the integration for your organization.
+
+1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][18] and expand the {{< ui >}}MySQL{{< /ui >}} row.
+2. Turn on {{< ui >}}Sync MySQL to Data Observability{{< /ui >}}.
+
+Turning the toggle off stops new MySQL metadata from reaching Data Observability. Data already collected is not deleted.
+
+Changing the setting requires the [`manage_integrations`][6] permission.
 
 ## Enable Remote Configuration
 
@@ -165,7 +176,7 @@ If your tables do not appear, verify that:
    mysql -h <MYSQL_HOST> -u datadog -p -e 'SELECT 1 FROM <DATABASE_NAME>.orders LIMIT 1'
    ```
 
-4. A Datadog representative has enabled Preview access for your organization.
+4. The {{< ui >}}Sync MySQL to Data Observability{{< /ui >}} toggle is on in [Data Observability settings][18].
 
 ## Create data quality monitors
 
@@ -211,3 +222,4 @@ A monitor that has not received a result yet shows {{< ui >}}No data yet{{< /ui 
 [15]: /monitors/types/data_observability/
 [16]: /monitors/types/data_observability/#monitor-schedule
 [17]: /monitors/types/data_observability/?tab=customsql#select-your-metric-type
+[18]: https://app.datadoghq.com/data-obs/settings/integrations

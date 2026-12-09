@@ -17,7 +17,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability for SQL Server is in Preview. Contact your Datadog representative to enable it for your organization.
+Data Observability for SQL Server is in Preview.
 {{< /callout >}}
 
 ## Overview
@@ -35,7 +35,18 @@ Before you begin, make sure you have:
 - [Remote Configuration][4] enabled for your organization, on the API key the Agent uses, and on the Agent itself. Data quality monitors are delivered to the Agent over Remote Configuration, so without it your tables sync but your monitors never run. See [Enable Remote Configuration](#enable-remote-configuration).
 - Outbound network access from the Agent host to Datadog.
 - Permission to create database users and grant privileges in each database you want to track.
-- Preview access enabled for your organization by a Datadog representative.
+- [SQL Server enabled in Data Observability settings](#enable-sql-server-in-data-observability).
+
+## Enable SQL Server in Data Observability
+
+SQL Server metadata reaches Data Observability only after you turn on the integration for your organization.
+
+1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][18] and expand the {{< ui >}}SQL Server{{< /ui >}} row.
+2. Turn on {{< ui >}}Sync SQL Server to Data Observability{{< /ui >}}.
+
+Turning the toggle off stops new SQL Server metadata from reaching Data Observability. Data already collected is not deleted.
+
+Changing the setting requires the [`manage_integrations`][6] permission.
 
 ## Enable Remote Configuration
 
@@ -182,7 +193,7 @@ If your tables do not appear, verify that:
 2. `dbm: true` and `collect_schemas.enabled: true` are set on the instance.
 3. The `datadog` login can connect to each database you want to track, and the `datadog` user exists in each of those databases.
 4. On Azure SQL Database, each database has its own instance in `sqlserver.d/conf.yaml`, and `database_identifier.template` includes `$database`.
-5. A Datadog representative has enabled Preview access for your organization.
+5. The {{< ui >}}Sync SQL Server to Data Observability{{< /ui >}} toggle is on in [Data Observability settings][18].
 
 ## Create data quality monitors
 
@@ -206,6 +217,7 @@ A monitor that has not received a result yet shows {{< ui >}}No data yet{{< /ui 
 
 - Data Observability lists SQL Server tables from instances where `dbm` and `collect_schemas` are enabled, including instances that do not have `data_observability.enabled: true`. Monitors on tables from those instances have no data. To fix this, add `data_observability.enabled: true` to the instance and grant the `SELECT` privileges in [Grant read access to your data](#grant-read-access-to-your-data).
 - If more than one instance in `sqlserver.d/conf.yaml` has `data_observability.enabled: true` and the same `host` value, the Agent runs no monitor queries for that host. Enable `data_observability` on one instance for each host, such as an instance that uses `database_autodiscovery`. This limitation doesn't apply to Azure SQL Database instances (`azure.deployment_type: sql_database`), which the Agent matches by both host and database.
+- On Windows hosts that use the `adodbapi` connector, Agent `7.86.x` can stop running the SQL Server check when Datadog delivers new or changed monitor queries over Remote Configuration. The check stays unscheduled, and the instance sends no data until the Agent restarts. Agent `7.87.0` fixes this.
 
 ## Further reading
 
@@ -228,3 +240,4 @@ A monitor that has not received a result yet shows {{< ui >}}No data yet{{< /ui 
 [15]: /monitors/types/data_observability/
 [16]: /monitors/types/data_observability/#monitor-schedule
 [17]: /monitors/types/data_observability/?tab=customsql#select-your-metric-type
+[18]: https://app.datadoghq.com/data-obs/settings/integrations
