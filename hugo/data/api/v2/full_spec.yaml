@@ -207545,7 +207545,7 @@ paths:
             - notebooks_read
       summary: List notebook folders
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-menu-order: 1
       x-permission:
         operator: OR
@@ -207625,7 +207625,7 @@ paths:
             - notebooks_write
       summary: Create a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 2
       x-permission:
@@ -207675,7 +207675,7 @@ paths:
             - notebooks_write
       summary: Detach an item from its parent folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-menu-order: 11
       x-permission:
         operator: OR
@@ -207740,7 +207740,7 @@ paths:
             - notebooks_write
       summary: Update an item's parent folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 10
       x-permission:
@@ -207803,7 +207803,7 @@ paths:
             - notebooks_write
       summary: Move an item into a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 9
       x-permission:
@@ -207849,7 +207849,7 @@ paths:
             - notebooks_write
       summary: Delete a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-menu-order: 6
       x-permission:
         operator: OR
@@ -207927,7 +207927,7 @@ paths:
             - notebooks_read
       summary: Get a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-menu-order: 3
       x-permission:
         operator: OR
@@ -208003,7 +208003,7 @@ paths:
             - notebooks_write
       summary: Update a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 5
       x-permission:
@@ -208057,7 +208057,7 @@ paths:
             - notebooks_read
       summary: List items in a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-menu-order: 4
       x-permission:
         operator: OR
@@ -208136,7 +208136,7 @@ paths:
             - notebooks_write
       summary: Remove items from a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 8
       x-permission:
@@ -208222,7 +208222,7 @@ paths:
             - notebooks_write
       summary: Add items to a notebook folder
       tags:
-        - Notebook Folders
+        - Notebooks Folders
       x-codegen-request-body-name: body
       x-menu-order: 7
       x-permission:
@@ -301332,7 +301332,7 @@ tags:
     externalDocs:
       description: Notebooks documentation
       url: https://docs.datadoghq.com/notebooks/
-    name: Notebook Folders
+    name: Notebooks Folders
   - description: |-
       Create, read, and edit Datadog notebooks using Notebooks Flavored Markdown, which builds on GitHub
       Flavored Markdown with encodings for notebook content. Full-document Markdown includes the title as
