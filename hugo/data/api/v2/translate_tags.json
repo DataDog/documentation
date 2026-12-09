@@ -245,7 +245,7 @@
   },
   "downtimes": {
     "name": "Downtimes",
-    "description": "**Note**: Downtime V2 is currently in private beta. To request access, contact [Datadog support](https://docs.datadoghq.com/help/).\n\n[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
+    "description": "[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
   },
   "elastic-cloud-integration": {
     "name": "Elastic Cloud Integration",
@@ -345,7 +345,7 @@
   },
   "logs-archive-searches": {
     "name": "Logs Archive Searches",
-    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`."
+    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`.\n\nThe public API does not provide a scan-size estimate before creating an Archive Search.\nAfter the search completes, use the [Get an Archive Search][1]\nendpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/"
   },
   "logs-archives": {
     "name": "Logs Archives",
@@ -457,7 +457,7 @@
   },
   "rum": {
     "name": "RUM",
-    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information"
+    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information."
   },
   "rum-config": {
     "name": "RUM Config",
@@ -473,7 +473,7 @@
   },
   "rum-operations": {
     "name": "RUM Operations",
-    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
+    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
   },
   "rum-recovery": {
     "name": "RUM Recovery",

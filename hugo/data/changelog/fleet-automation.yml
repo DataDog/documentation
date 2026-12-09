@@ -31,3 +31,24 @@ entries:
       - TriggerFleetSchedule
     title: Clarify that Fleet Automation deployment file_path is relative to the
       Agent config directory
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CancelFleetDeploymentV2
+      - CreateFleetDeploymentConfigureV2
+      - CreateFleetDeploymentUpgradeV2
+      - CreateFleetSchedule
+      - DeleteFleetSchedule
+      - GetFleetAgentDetailV2
+      - GetFleetDeploymentV2
+      - GetFleetScheduleV2
+      - ListFleetAgentTracers
+      - ListFleetAgentVersionsV2
+      - ListFleetAgentsV2
+      - ListFleetDeploymentsV2
+      - ListFleetSchedulesV2
+      - ListFleetTracers
+      - TriggerFleetSchedule
+      - UpdateFleetSchedule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

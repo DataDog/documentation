@@ -1,100 +1,100 @@
 ---
 algolia:
-  category: Documentación
+  category: Documentation
   rank: 70
-  subcategory: Tests de API Synthetic
+  subcategory: Synthetic API Tests
   tags:
   - grpc
-  - test grpc
-  - tests grpc
-description: Simula solicitudes gRPC para monitorizar endpoints de API públicos e
-  internos.
+  - grpc test
+  - grpc tests
+description: Simule solicitudes gRPC para hacer un seguimiento de los puntos finales
+  de API públicos e internos.
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Presentación de la monitorización Synthetic de Datadog
+  text: Introducción a Datadog Synthetic Monitoring
 - link: https://www.datadoghq.com/blog/grpc-health-check-datadog-synthetic-monitoring/
   tag: Blog
-  text: Monitorización de tus API gRPC con Datadog
+  text: Supervise sus API gRPC con Datadog
 - link: https://learn.datadoghq.com/courses/intro-to-synthetic-tests
   tag: Centro de aprendizaje
-  text: Introducción a los tests Synthetic
+  text: Introducción a las pruebas Synthetic
 - link: /synthetics/multistep
   tag: Documentación
-  text: Solicitudes gRPC en cadena con tests de API de varios pasos
+  text: Encadene solicitudes gRPC con pruebas de API de varios pasos
 - link: /synthetics/private_locations
   tag: Documentación
-  text: Ejecución de tests gRPC en endpoints internos
+  text: Ejecute pruebas gRPC en puntos finales internos
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
-  text: Más información sobre los monitores de tests Synthetic
-title: Tests GRPC
+  text: Obtenga información sobre los monitores de prueba Synthetic
+title: Pruebas gRPC
 ---
-## Información general
+## Descripción general {#overview}
 
-Los tests gRPC te permiten monitorizar de forma proactiva tus servicios y sus servidores gRPC. Puedes elegir entre dos opciones:
+Las pruebas gRPC le permiten supervisar de forma proactiva sus servicios y servidores gRPC. Puede elegir entre dos tipos:
 
-Checks de comportamiento
-: Envía solicitudes gRPC a los endpoints de API de tus aplicaciones para verificar las respuestas y las condiciones definidas, como el tiempo de respuesta general, la cabecera o el contenido del cuerpo.
+Verificaciones de comportamiento
+: Envíe solicitudes gRPC a los puntos finales de API de sus aplicaciones para verificar las respuestas y las condiciones definidas, como el tiempo de respuesta general, el encabezado o el contenido del cuerpo.
 
-Checks de estado 
-Los checks de estado de gRPC son un estándar para informar sobre el estado de servicios gRPC. Determina si tus servidores y servicios gRPC responden, funcionan y son capaces de gestionar llamadas a procedimientos remotos (RPC).<br><br>Mediante la implementación de checks de estado de gRPC, puedes ejecutar tests de checks de estado de gRPC sin tener que proporcionar un archivo `.proto` a Datadog. Para obtener más información, consulta el [archivo `.proto` de checks de estado de ejemplo][1] compartido por la comunidad gRPC.
+Verificaciones de estado
+: Las verificaciones de estado de gRPC son un estándar para informar sobre el estado de los servicios gRPC. Determine si sus servidores y servicios gRPC responden, están en ejecución y son capaces de manejar llamadas a procedimientos remotos (RPC).<br><br>Al implementar verificaciones de estado de gRPC, puede ejecutar pruebas de verificación de estado de gRPC sin tener que proporcionar un archivo `.proto` a Datadog. Para obtener más información, consulte el [archivo de ejemplo de verificaciones de estado `.proto`][1] compartido por la comunidad de gRPC.
 
-Los tests gRPC pueden ejecutarse tanto desde [localizaciones gestionadas](#select-locations) como de [localizaciones privadas][2] dependiendo de tu preferencia de ejecución de tests desde fuera o dentro de tu red. Los tests gRPC pueden ejecutarse de forma programada, bajo demanda o directamente dentro de tus [pipelines CI/CD][3].
+Las pruebas gRPC pueden ejecutarse desde ubicaciones [administradas](#select-locations) y [privadas][2] según su preferencia para ejecutar la prueba desde fuera o dentro de su red. Las pruebas gRPC pueden ejecutarse según un horario, bajo demanda o directamente dentro de sus [canalizaciones de CI/CD][3].
 
-## Configuración 
+## Configuración {#configuration}
 
-Puedes crear un test utilizando una de las siguientes opciones:
+Puede crear una prueba utilizando una de las siguientes opciones:
 
-   - **Crea un test a partir de una plantilla**:
+   - **Cree una prueba a partir de una plantilla**:
 
-       1. Pasa el ratón por encima de una de las plantillas ya rellenadas y haz clic en **View Template** (Ver plantilla). Se abrirá un panel lateral en el que se mostrará la información de configuración rellenada previamente, que incluye: detalles de tests, detalles de solicitudes, aserciones, condiciones de alerta y parámetros de monitor. 
-       2. Haz clic en **+Create Test** (+Crear test) para abrir la página **Definir solicitud**, en la que podrás revisar y editar las opciones de configuración rellenadas previamente. Los campos presentados son idénticos a aquellos disponibles cuando se crea un test desde cero.
-       3. Haz clic en **Save Details** (Guardar detalles) para enviar tu test de API. <br /><br>
-          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vídeo de la página de inicio del test de la API Synthetics" video="true" >}}
+       1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: Detalles de la prueba, Detalles de la solicitud, Aserciones, Condiciones de alerta y Configuración del monitor.
+       2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+       3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API.<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
-   - **Crea un test desde cero**:
+   - **Cree una prueba desde cero**:
 
-       1. Para crear un test desde cero, haz clic en la plantilla **+ Start from scratch** (+ Empezar desde cero) y selecciona el tipo de solicitud `gRPC`.
-       2. Especifica el **Host** y el **Puerto** donde se ejecutará el test. De forma predeterminada, el puerto gRPC es `50051`.
-       3. Selecciona **Check de comportamiento** para realizar una llamada unaria o **Check de estado** para realizar un check de estado.<br /><br>
+       1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `gRPC`.
+       2. Especifique el {{< ui >}}Host{{< /ui >}} y {{< ui >}}Port{{< /ui >}} para ejecutar su prueba. El puerto gRPC predeterminado es `50051`.
+       3. Seleccione {{< ui >}}Behavior Check{{< /ui >}} para realizar una llamada unaria o {{< ui >}}Health Check{{< /ui >}} para realizar una verificación de estado.<br /><br>
 
       {{< tabs >}}
-      {{% tab "Check de comportamiento" %}}
+      {{% tab "Verificación de comportamiento" %}}
 
-Para un check de comportamiento, especifica la **Reflexión del servidor** o [carga un **Archivo Proto**][101] que define tu servidor gRPC. Selecciona un método e incluye un mensaje de solicitud. Datadog no admite métodos de streaming.<br /><br>
+Para una verificación de comportamiento, especifique el {{< ui >}}Server Reflection{{< /ui >}} o [cargue un {{< ui >}}Proto File{{< /ui >}}][101] que defina su servidor gRPC. Seleccione un método e incluya un mensaje de solicitud. Datadog no admite métodos de streaming.<br /><br>
 
-{{< img src="synthetics/api_tests/grpc_behavior_check_test_2.png" alt="Definir la solicitud gRPC" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/grpc_behavior_check_test_2.png" alt="Definir solicitud gRPC" style="width:90%;" >}}
 
 [101]: https://grpc.io/docs/what-is-grpc/introduction/#working-with-protocol-buffers
 
       {{% /tab %}}
-      {{% tab "Check de estado" %}}
+      {{% tab "Verificación de estado" %}}
 
-Para un check de estado, introduce el nombre del servicio. Deja este campo vacío, si quieres enviar un check de estado del servidor gRPC.<br /><br>
+Para una verificación de estado, ingrese el nombre del servicio. Deje este campo en blanco si desea enviar una verificación de estado al servidor gRPC.<br /><br>
 
-{{< img src="synthetics/api_tests/grpc_health_check_test_2.png" alt="Definir la solicitud gRPC" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/grpc_health_check_test_2.png" alt="Definir solicitud gRPC" style="width:90%;" >}}
 
       {{% /tab %}}
       {{< /tabs >}}
 
-   4. Añade **Opciones avanzadas** (opcional) a tu test:
+   4. Agregue {{< ui >}}Advanced Options{{< /ui >}} (opcional) a su prueba:
 
       {{< tabs >}}
       {{% tab "Opciones de solicitud" %}}
 
-- **Tiempo de espera**: Especifica la cantidad de tiempo en segundos antes de que se inicie un tiempo de espera en el test.
-- **Ignorar error de certificado del servidor**: Selecciona esta opción para que tu test gRPC continúe con la conexión, aunque se produzcan errores al validar el certificado SSL.
-- **Metadatos gRPC**: Añade y define metadatos para tu solicitud gRPC, para pasar metadatos entre servicios.
+- {{< ui >}}Time out{{< /ui >}}: Especifique el tiempo en segundos que debe transcurrir antes de que se agote el tiempo de espera de la prueba.
+- {{< ui >}}Ignore server certificate error{{< /ui >}}: Seleccione para que su prueba gRPC continúe con la conexión incluso si hay errores al validar el certificado SSL.
+- {{< ui >}}gRPC metadata{{< /ui >}}: Agregue y defina metadatos en su solicitud gRPC para transmitirlos entre servicios.
 
       {{% /tab %}}
       {{% tab "Autenticación" %}}
 
-- **Certificado de cliente**: Autentícate a través de mTLS cargando tu certificado de cliente (`.crt`) y la clave privada asociada (`.key`) en formato `PEM`.
+- {{< ui >}}Client certificate{{< /ui >}}: Autentíquese mediante mTLS cargando su certificado de cliente (`.crt`) y la clave privada asociada (`.key`) en formato `PEM`.
 
 <br/>
 
-Puedes utilizar la biblioteca `openssl` para convertir tus certificados. Por ejemplo, puedes convertir un certificado `PKCS12` en certificados y claves privadas en formato `PEM`.
+Puede utilizar la biblioteca `openssl` para convertir sus certificados. Por ejemplo, convierta un certificado `PKCS12` a claves privadas y certificados con formato `PEM`.
 
 ```bash
    openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
@@ -104,99 +104,102 @@ Puedes utilizar la biblioteca `openssl` para convertir tus certificados. Por eje
       {{% /tab %}}
       {{< /tabs >}}
 
-   5. **Pon un nombre** a tu test gRPC.
+   5. {{< ui >}}Name{{< /ui >}} su prueba gRPC.
 
-   6. Añade **etiquetas** (tags) de entorno así como cualquier otra etiqueta a tu test gRPC. A continuación, puedes utilizar estas etiquetas para filtrar tus tests Synthetic en la [página de monitorización Synthetic y tests continuos][4]. 
+   6. Agregue etiquetas de entorno {{< ui >}}Tags{{< /ui >}}, así como cualquier otra etiqueta, a su prueba gRPC. Luego puede usar estas etiquetas para filtrar sus pruebas Synthetic en la [página de Synthetic Monitoring & Continuous Testing][4].
 
-   7. Haz clic en **Invoke** (Invocar) para probar la configuración de la solicitud. Aparecerá una vista previa de la respuesta en la parte derecha de la pantalla.
+   7. Haga clic en {{< ui >}}Invoke{{< /ui >}} para probar la configuración de la solicitud. Se muestra una vista previa de la respuesta en el lado derecho de su pantalla.
 
-   8. Haz clic en **Create Test** (Crear test) para enviar tu test de API.
+   8. Haga clic en {{< ui >}}Save Test{{< /ui >}} para enviar su prueba de API.
 
-### Fragmentos
+### Fragmentos {#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### Definición de aserciones
+### Defina aserciones {#define-assertions}
 
-Las aserciones definen cuál es el resultado esperado de un test. Después de hacer clic en **Enviar**, se añade una aserción `response time` basada en la respuesta obtenida. Debes definir al menos una aserción para que sea monitorizada por tu test.
+Las aserciones definen cuál es el resultado esperado de una prueba. Después de hacer clic en {{< ui >}}Send{{< /ui >}}, se agrega una aserción sobre el `response time` basada en la respuesta obtenida. Debe definir al menos una aserción para que su prueba haga un seguimiento.
 
 {{< tabs >}}
-{{% tab "Check de comportamiento" %}}
+{{% tab "Verificación de comportamiento" %}}
 
 | Tipo | Operador | Tipo de valor |
 |---|---|---|
 | tiempo de respuesta | `is less than` | _Entero (ms)_ |
-| Respuesta gRPC | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][1], [`xpath`][2] | Cadena <br> [Expresión regular][3] |
-| Metadatos gRPC | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | Entero <br> [Expresión regular][3] |
+| respuesta de gRPC | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][1], [`xpath`][2] | _Cadena_ <br> _[Regex][3]_ |
+| metadatos de gRPC | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _Entero (ms)_ <br> _[Regex][3]_ |
 
-Puedes crear hasta 20 aserciones por test de API haciendo clic en **Nueva aserción** o haciendo clic directamente en la vista previa de la respuesta:
+Puede crear hasta 20 aserciones por prueba de API haciendo clic en {{< ui >}}New Assertion{{< /ui >}} o haciendo clic directamente en la vista previa de la respuesta:
 
-{{< img src="synthetics/api_tests/assertions_grpc_behavior_check_blur.png" alt="Definir aserciones en las que tu test gRPC tenga éxito o falle" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_grpc_behavior_check_blur.png" alt="Defina las aserciones que determinan si su prueba gRPC tiene éxito o falla" style="width:90%;" >}}
 
 [1]: https://restfulapi.net/json-jsonpath/
 [2]: https://www.w3schools.com/xml/xpath_syntax.asp
 [3]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 
 {{% /tab %}}
-{{% tab "Check de salud" %}}
+{{% tab "Verificación de estado" %}}
 
 | Tipo | Operador | Tipo de valor |
 |---|---|---|
 | tiempo de respuesta | `is less than` | _Entero (ms)_ |
-| estado del check de estado | `is`, `is not` | _Entero (ms)_ |
-| Metadatos gRPC | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _Entero (ms)_ |
+| estado de la verificación de estado | `is`, `is not` | _Entero (ms)_ |
+| metadatos de gRPC | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _Entero (ms)_ |
 
-Puedes crear hasta 20 aserciones por test de API haciendo clic en **Nueva aserción** o haciendo clic directamente en la vista previa de la respuesta:
+Puede crear hasta 20 aserciones por prueba de API haciendo clic en {{< ui >}}New Assertion{{< /ui >}} o haciendo clic directamente en la vista previa de la respuesta:
 
-{{< img src="synthetics/api_tests/assertions_grpc_health_check.png" alt="Definir aserciones en las que tu test gRPC tenga éxito o falle" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_grpc_health_check.png" alt="Defina las aserciones que determinan si su prueba gRPC tiene éxito o falla" style="width:90%;" >}}
 
-{{% /tab %}}{{< /tabs >}}
+{{% /tab %}}
+{{< /tabs >}}
 
-Si un test no contiene una aserción en el cuerpo de la respuesta, la carga útil del cuerpo cae y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el worker de Synthetics.
+Si una prueba no contiene una aserción sobre el cuerpo de la respuesta, la carga útil del cuerpo se descarta y devuelve un tiempo de respuesta asociado para la solicitud dentro del límite de tiempo de espera establecido por el Synthetics Worker.
 
-Si un test contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparecerá el error `Assertions on the body/response cannot be run beyond this limit`.
+Si una prueba contiene una aserción en el cuerpo de la respuesta y se alcanza el límite de tiempo de espera, aparece un error `Assertions on the body/response cannot be run beyond this limit`.
 
-### Seleccionar localizaciones
+### Seleccione ubicaciones {#select-locations}
 
-Selecciona las **Localizaciones** desde donde ejecutar tu test gRPC. Los tests gRPC pueden ejecutarse desde localizaciones gestionadas y también [privadas][2], en función de si prefieres ejecutar el test desde fuera o desde dentro de tu red.
+Seleccione la {{< ui >}}Locations{{< /ui >}} desde la cual ejecutar su prueba gRPC. Las pruebas gRPC pueden ejecutarse desde ubicaciones administradas y [privadas][2] según su preferencia para ejecutar la prueba desde fuera o dentro de su red.
 
 {{% managed-locations %}}
 
-### Indicar la frecuencia del test
+### Especifique la frecuencia de la prueba {#specify-test-frequency}
 
-Los tests gRPC se pueden ejecutar:
+Las pruebas gRPC pueden ejecutarse:
 
-* **De forma programada** para garantizar que los servicios más importantes siempre resulten accesibles para tus usuarios. Selecciona la frecuencia con la que quieres que Datadog ejecute tu test gRPC.
-* [**En tus pipelines CI/CD**][3] para empezar a realizar envíos sin temer que un código defectuoso pueda afectar a la experiencia de tus clientes.
-* **Bajo demanda** para ejecutar tus tests cuando sea más conveniente para tu equipo.
+* **Según un horario** para garantizar que sus servicios más importantes estén siempre accesibles para sus usuarios. Seleccione la frecuencia con la que desea que Datadog ejecute su prueba gRPC.
+* [**Dentro de sus canalizaciones de CI/CD**][3] para comenzar a realizar entregas sin temor a que un código defectuoso pueda afectar la experiencia de sus clientes.
+* **Bajo demanda** para ejecutar sus pruebas cuando tenga más sentido para su equipo.
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### Usar variables
+### Usar variables {#use-variables}
 
-Puedes utilizar las [variables globales definidas en la página **Parámetros**][9] en la URL, las opciones avanzadas y las aserciones de tus tests gRPC.
+Puede usar las [variables globales definidas en la página {{< ui >}}Settings{{< /ui >}}][9] en la URL, las opciones avanzadas y las aserciones de sus pruebas gRPC.
 
-Para visualizar tu lista de variables, escribe `{{` en el campo de tu elección.
+Para mostrar su lista de variables, escriba `{{` en el campo deseado.
 
-## Fallo del test
+## Falla de prueba {#test-failure}
 
-Un test se considera `FAILED` si no satisface una o más aserciones o si la solicitud ha fallado prematuramente. En algunos casos, el test puede fallar sin comprobar las aserciones respecto al endpoint.
+Una prueba se considera `FAILED` si no cumple con una o más aserciones o si la solicitud falló prematuramente. En algunos casos, la prueba puede fallar sin probar las aserciones contra el punto de conexión.
 
-Para obtener una lista completa de los códigos de error de gRPC, consulta [Errores de test de la API][10].
+Para obtener una lista completa de los códigos de error de gRPC, consulte [Errores de pruebas de API][10].
 
-## Permisos
+## Permisos {#permissions}
 
-De manera predeterminada, solo los usuarios con los roles de [administrador de Datadog y estándar de Datadog][11] pueden crear, editar y eliminar tests gRPC Synthetic. Para crear, editar y eliminar tests gRPC Synthetic, actualiza tu usuario a uno de esos dos [roles predeterminados][11].
+De forma predeterminada, solo los usuarios con los [roles Datadog Admin y Datadog Standard][11] pueden crear, editar y eliminar pruebas Synthetic de gRPC. Para obtener acceso para crear, editar y eliminar pruebas Synthetic de gRPC, asigne a su usuario uno de esos dos [roles predeterminados][11].
 
-Si estás utilizando la [función de rol personalizado][12], añade tu usuario a cualquier rol que incluya permisos `synthetics_read` y `synthetics_write`.
+Si está utilizando la [función de roles personalizados][12], agregue su usuario a cualquier rol personalizado que incluya los permisos `synthetics_read` y `synthetics_write`.
 
-### Restringir el acceso
+### Restringir acceso {#restrict-access}
 
 {{% synthetics_grace_permissions %}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

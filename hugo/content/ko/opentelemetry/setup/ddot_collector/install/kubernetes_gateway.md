@@ -4,7 +4,7 @@ code_lang_weight: 2
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: 설명서
-  text: Datadog Agent와 함께 사용자 지정 OpenTelemetry 구성 요소 사용하기
+  text: Agent의 Collector에 구성 요소 추가
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: 블로그
   text: DDOT 게이트웨이를 통해 OpenTelemetry 파이프라인을 중앙에서 관리 및 제어
@@ -20,11 +20,11 @@ further_reading:
 - link: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   tag: OpenTelemetry
   text: 테일 샘플링 프로세서
-title: Kubernetes에서 DDOT Collector를 게이트웨이 형태로 설치
+title: Kubernetes에서 Agent의 Collector를 게이트웨이로 설정
 type: multi-code-lang
 ---
 <div class="alert alert-info">
-이 가이드에서는 사용자가 DDOT Collector를 DaemonSet으로 배포하는 방법을 잘 알고 있다고 가정합니다. 자세한 내용은 <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Kubernetes에서 DDOT Collector를 DaemonSet으로 설치</a>를 참조하세요.
+이 가이드에서는 Datadog Agent와 함께 별도의 프로세스로 실행되는 OpenTelemetry Collector인 Agent의 Collector를 DaemonSet으로 배포하는 방법을 알고 있다고 가정합니다. 자세한 내용은 <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Kubernetes DaemonSet으로 Agent의 Collector 설정</a>을 참조하세요.
 </div>
 
 ## 개요 {#overview}
@@ -35,7 +35,7 @@ OpenTelemetry Collector는 여러 방식으로 배포할 수 있습니다. *Daem
 
 [게이트웨이][6] 패턴은 중앙 집중식 독립형 Collector 서비스를 사용하는 추가 배포 옵션을 제공합니다. 이 게이트웨이 계층에서는 데이터를 Datadog과 같은 하나 이상의 백엔드로 내보내기 전에 테일링 기반 샘플링, 집계, 필터링, 라우팅 등의 작업을 수행할 수 있습니다. 이는 관측 가능성 정책을 관리하고 강제 적용하기 위한 중앙 지점 역할을 합니다.
 
-{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="OpenTelemetry Collector 게이트웨이 패턴의 아키텍처 다이어그램입니다. 애플리케이션은 각 노드에서 실행 중인 로컬 DDOT DaemonSet으로 OTLP 데이터를 전송합니다. DaemonSet은 해당 데이터를 중앙 로드 밸런서로 전달하고, 로드 밸런서는 별도의 DDOT 게이트웨이 포드 배포로 이를 분산합니다. 그런 다음 게이트웨이 포드는 텔레메트리 데이터를 Datadog으로 전송합니다." style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="OpenTelemetry Collector 게이트웨이 패턴의 아키텍처 다이어그램입니다. 애플리케이션은 각 노드에서 실행 중인 로컬 Datadog Agent DaemonSet으로 OTLP 데이터를 전송합니다. DaemonSet은 해당 데이터를 중앙 로드 밸런서로 전달하고, 로드 밸런서는 이를 별도로 배포된 게이트웨이 포드에 분산합니다. 그런 다음 게이트웨이 포드는 텔레메트리 데이터를 Datadog으로 전송합니다." style="width:100%;" >}}
 
 게이트웨이를 활성화하는 경우:
 1.  Kubernetes 배포(`<RELEASE_NAME>-datadog-otel-agent-gateway-deployment`)는 독립형 **게이트웨이 Collector 포드를 관리합니다.**
@@ -51,7 +51,7 @@ OpenTelemetry Collector는 여러 방식으로 배포할 수 있습니다. *Daem
 * **Datadog 계정**:
     * [Datadog 계정][1]
     * Datadog[API 키][2]
-* **소프트웨어**:
+* **Software**:
     * Kubernetes 클러스터(v1.29 이상) EKS Fargate 및 GKE Autopilot은 지원되지 않습니다.
     * [Helm][3] (v3 이상).
     * Datadog Helm 차트 버전 3.160.1 이상 또는 Datadog Operator 버전 1.23.0 이상
@@ -61,11 +61,11 @@ OpenTelemetry Collector는 여러 방식으로 배포할 수 있습니다. *Daem
 
 ## 설치 및 구성 {#installation-and-configuration}
 
-이 가이드에서는 Datadog Operator 또는 Helm 차트를 사용하여 DDOT Collector 게이트웨이를 구성하는 방법을 설명합니다.
+이 가이드에서는 Datadog Operator 또는 Helm 차트를 사용하여 Agent의 Collector를 게이트웨이로 구성하는 방법을 설명합니다.
 
-<div class="alert alert-info">이 설치는 Datadog SDK + DDOT 및 OpenTelemetry SDK + DDOT 구성 모두에 필요합니다. Datadog SDK는 OpenTelemetry API를 구현하지만, OTLP 메트릭 및 로그를 처리하고 전달하기 위해서는 여전히 DDOT Collector가 필요합니다.</div>
+<div class="alert alert-info">이 설치는 Datadog SDK + Agent의 Collector 및 업스트림 OpenTelemetry SDK + Agent의 Collector 구성 모두에 필요합니다. 이 경로에서 Agent의 Collector는 OTLP 메트릭과 로그를 수신하고 전달합니다.</div>
 
-다음 설치 방법 중 하나를 선택합니다.
+다음 설치 방법 중 하나를 선택하세요.
 
 - **Datadog Operator**: Kubernetes 네이티브 방식으로 Datadog 설정을 자동으로 조정하고 유지 관리합니다. 사용자 지정 리소스 상태에 배포 상태, 상태 정보 및 오류를 보고하며, 상위 수준 구성 옵션을 통해 구성 오류의 위험을 줄입니다.
 - **Helm 차트**: Datadog Agent를 배포하는 간단한 방법입니다. 버전 관리, 롤백 및 템플릿 기능을 제공하므로 일관되고 더 쉽게 재현 가능한 배포가 가능합니다.
@@ -126,7 +126,7 @@ spec:
         keyName: api-key
 
   features:
-    # Enable the Collector in the Agent DaemonSet
+    # Enable the Agent's Collector in the Agent DaemonSet
     otelCollector:
       enabled: true
 
@@ -160,7 +160,7 @@ targetSystem: "linux"
 datadog:
   apiKey: <DATADOG_API_KEY>
   appKey: <DATADOG_APP_KEY>
-  # Enable the Collector in the Agent Daemonset
+  # Enable the Agent's Collector Daemonset
   otelCollector:
     enabled: true
 
@@ -232,21 +232,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
@@ -561,7 +563,7 @@ spec:
       # Custom image (optional)
       image:
         name: ddot-collector
-        tag: "{{< version key="ddot_gateway_version" >}}"
+        tag: "{{< version key="agent_version" >}}"
         pullPolicy: IfNotPresent
 
       # Pod-level security context
@@ -861,16 +863,16 @@ otelAgentGateway:
 
 ### 사용자 지정 Collector 이미지 사용 {#using-a-custom-collector-image}
 
-게이트웨이에서 사용자 지정 수집기 이미지를 사용하려면 이미지 리포지토리와 태그를 지정합니다. 사용자 지정 이미지 빌드 방법에 대한 지침은 [사용자 지정 OpenTelemetry 구성 요소 사용][5]을 참조하세요.
+게이트웨이에서 사용자 지정 수집기 이미지를 사용하려면 이미지 리포지토리와 태그를 지정합니다. 사용자 지정 이미지를 빌드하는 방법에 대한 지침은 [Agent의 Collector에 구성 요소 추가][5]를 참조하세요.
 
 <div class="alert alert-info">
 <strong>참고: </strong>Datadog Operator는 다음과 같은 이미지 이름 형식을 지원합니다.
 <ul>
   <li><code>name</code> - 이미지 이름(예: <code>ddot-collector</code>)</li>
-  <li><code>name:tag</code> - 태그가 지정된 이미지 이름(예: <code>ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
-  <li><code>registry/name:tag</code> - 전체 이미지 참조(예: <code>gcr.io/datadoghq/ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
+  <li><code>name:tag</code> - 태그가 지정된 이미지 이름(예: <code>ddot-collector:{{% version key="agent_version" %}}</code>)</li>
+  <li><code>registry/name:tag</code> - 전체 이미지 참조(예: <code>gcr.io/datadoghq/ddot-collector:{{% version key="agent_version" %}}</code>)</li>
 </ul>
-이 <code>registry/name</code> 형식(이름 필드에 태그가 없는 경우)은 별도의 필드 사용 시 <strong>지원되지 않습니다</strong> <code>tag</code> . 태그가 지정된 전체 이미지 참조를 필드에 포함하거나, <code>name</code> 별도의 필드를 사용하는 이미지 이름을 <code>tag</code> 사용합니다.
+상태 페이지에서 이메일 발신자 도메인을 선택하려면 <code>registry/name</code> 형식(이름 필드에 태그가 없는 경우)은 별도의 필드 사용 시 <strong>지원되지 않습니다</strong> <code>tag</code> . 태그가 지정된 전체 이미지 참조를 필드에 포함하거나, <code>name</code> 별도의 필드를 사용하는 이미지 이름을 <code>tag</code> 사용합니다.
 </div>
 
 {{< tabs >}}
@@ -925,7 +927,7 @@ otelAgentGateway:
 
 ### Horizontal Pod Autoscaler(HPA)를 통한 자동 확장 활성화 {#enable-autoscaling-with-horizontal-pod-autoscaler-hpa}
 
-DDOT Collector 게이트웨이는 Kubernetes Horizontal Pod Autoscaler(HPA) 기능을 통한 자동 확장을 지원합니다.
+Agent의 Collector 게이트웨이는 Kubernetes Horizontal Pod Autoscaler(HPA) 기능을 통한 자동 확장을 지원합니다.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -1345,17 +1347,17 @@ data:
 
 ## Fleet Automation에서 게이트웨이 포드 확인하기{#view-gateway-pods-on-fleet-automation}
 
-DDOT Collector 게이트웨이는 기본적으로 [Datadog 확장][11]을 포함하고 있습니다. 이 확장 기능은 Collector 빌드 정보 및 구성을 Datadog으로 내보내므로, Infrastructure Monitoring 및 Fleet Automation에서 텔레메트리 파이프라인을 모니터링할 수 있습니다.
+Agent의 Collector 게이트웨이는 기본적으로 [Datadog 확장][11]을 포함하고 있습니다. 이 확장 기능은 Collector 빌드 정보 및 구성을 Datadog으로 내보내므로, Infrastructure Monitoring 및 Fleet Automation에서 텔레메트리 파이프라인을 모니터링할 수 있습니다.
 
 게이트웨이 포드 확인하기
 
 1. {{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}}로 이동합니다.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="DDOT 게이트웨이 포드를 제시하는 Fleet Automation 페이지" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="게이트웨이 포드를 보여주는 Fleet Automation 페이지" style="width:100%;" >}}
 
 2. 게이트웨이 포드를 선택해 자세한 빌드 정보와 실행 중인 Collector 구성을 확인합니다.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="단일 DDOT 게이트웨이 포드의 Collector 구성을 보여주는 Fleet Automation 페이지" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="단일 게이트웨이 포드의 Collector 구성을 보여주는 Fleet Automation 페이지" style="width:100%;" >}}
 
 ## 알려진 제한 사항 {#known-limitations}
 
