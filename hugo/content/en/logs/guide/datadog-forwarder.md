@@ -59,13 +59,6 @@ The Datadog Forwarder supports the <code>arm64</code> architecture only.
 
 To deploy the Forwarder, the IAM role or user you deploy with needs the following permissions:
 
-<!--
-TODO: Verify this list against what the v6 CloudFormation template and Terraform module
-create. Your draft has a TODO for this too. Add a short reason for each permission, as your draft
-suggests.
--->
-<!-- Nabil: done (json cannot embed comments)-->
-
 ```json
 {
     "Effect": "Allow",
@@ -105,13 +98,6 @@ suggests.
 }
 ```
 
-<!-- Nabil: Dropped this V5 permission section because deploy-time permissions are the same or non-breaking (only adds). -->
-
-<!-- Nabil: I think we should have only one Cloudformation button pointing either on the commercial or the Gov template based on the current Datadog site chosed by customers in the UI. -->
-<!-- Same reasoning for the links: the links are partition-aware (https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml or https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml) -->
-<!-- This statement should be applied to all Installation and Update sections (and any other ones requiring partition/site awareness) -->
-<!-- Commercial: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template.s3.amazonaws.com/aws/forwarder/v6/latest.yaml -->
-<!-- Gov: https://console.aws.amazon.com/cloudformation/home#/stacks/create/review?stackName=datadog-forwarder&templateURL=https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/v6/latest.yaml -->
 ## Installation
 
 Before you install the Forwarder, confirm that you have the [required permissions](#permissions).
@@ -506,14 +492,7 @@ Avoid editing the Datadog Forwarder resources and configuration, such as the lam
 
 The following sections establish a non-exhaustive list of configuration applicable to the Datadog Forwarder. If you're looking for a complete list of options, we recommend taking a look at the [CloudFormation template][12] and the [Terraform module][3].
 
-### General
 
-| Environment variable | Cloudformation parameter | Terraform input | Description |
-|---|---|---|---|
-| `DD_SITE` | `DdSite` | `dd_site` | A Datadog site used to [authenticate](##Authentication) and send logs to. |
-| `DD_ADDITIONAL_TARGET_LAMBDAS` | `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | Comma-separated list of lambda function ARNs to invoke asynchronously with the same event. |
-| `DD_LOG_LEVEL` | `DdLogLevel` | `dd_log_level` | Forwarder's own log verbosity. |
-| — | `AdditionalLayerArns` | `additional_layers` | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
 
 ### Authentication
 
@@ -526,6 +505,7 @@ Workload Identity Federation isn't available for your selected Datadog site.
 The Datadog Forwarder requires a Datadog API key to authenticate, using one of the following methods:
 | Environment variable | Cloudformation parameter | Terraform input | Description |
 |---|---|---|---|
+| `DD_SITE` | `DdSite` | `dd_site` | A Datadog site used to authenticate and send logs to. |
 | — | `DdApiKey` | `dd_api_key` | Datadog API key, stored automatically in a new Secrets Manager secret. Ignored if `DdApiKeySecretArn` is set. |
 | `DD_API_KEY_SECRET_ARN` | `DdApiKeySecretArn` | `dd_api_key_secret_arn` | ARN of an existing Secrets Manager secret holding the Datadog API key. |
 | `DD_API_KEY_SSM_NAME` | `DdApiKeySsmParameterName` | `dd_api_key_ssm_parameter_name` | Name of an AWS System Manager parameter holding the Datadog API key. |
@@ -625,6 +605,14 @@ The Datadog Forwarder is also available as a FIPS 140-3 flavor validated under [
 | Environment variable | Cloudformation parameter | Terraform input | Description |
 |---|---|---|---|
 | — | `Fips` | `fips` | Forces the usage of the FIPS 140-3 validated flavor. |
+
+### Advanced
+
+| Environment variable | Cloudformation parameter | Terraform input | Description |
+|---|---|---|---|
+| `DD_LOG_LEVEL` | `DdLogLevel` | `dd_log_level` | Forwarder's own log verbosity. |
+| `DD_ADDITIONAL_TARGET_LAMBDAS` | `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | Comma-separated list of lambda function ARNs to invoke asynchronously with the same event (avoid creating circular dependencies with lambda functions logging each others' logs). |
+| — | `AdditionalLayerArns` | `additional_layers` | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
 
 ## Troubleshooting
 
