@@ -60,20 +60,20 @@ Recent searches are saved and surfaced in the dropdown for reuse.
 
 Use the facets panel next to the results to filter the list without typing a query. Select one or more values in a facet to narrow the results:
 
-- **Platform**: The integration the asset comes from. This facet appears when you haven't selected an integration.
-- **Asset type**: The kind of asset, shown with a readable name such as {{< ui >}}Table{{< /ui >}} or {{< ui >}}Metabase question{{< /ui >}}.
+- {{< ui >}}Platform{{< /ui >}}: The integration the asset comes from. This facet appears when you haven't selected an integration.
+- {{< ui >}}Asset type{{< /ui >}}: The kind of asset, shown with a readable name such as {{< ui >}}Table{{< /ui >}} or {{< ui >}}Metabase question{{< /ui >}}.
 - {{< ui >}}Account{{< /ui >}}, {{< ui >}}Database{{< /ui >}}, {{< ui >}}Schema{{< /ui >}}, and other facets that depend on the integrations you have connected.
-- **Tags**: Tag keys, grouped by source. Tags added in Datadog are listed under {{< ui >}}Custom tags{{< /ui >}}.
+- **Tags**: Tag keys, grouped by source. Tags added in Datadog are listed under {{< ui >}}Custom tags{{< /ui >}}. Tags from an integration are listed under a group named after it, such as {{< ui >}}dbt tags{{< /ui >}}.
 
 ## Asset pages
 
-Select an asset to open its page. The tabs on an asset page depend on the asset type. For example, a table page has {{< ui >}}Summary{{< /ui >}}, {{< ui >}}Monitors{{< /ui >}}, {{< ui >}}Lineage{{< /ui >}}, and {{< ui >}}Schema Changes{{< /ui >}} tabs. It also has a {{< ui >}}dbt{{< /ui >}} tab when a dbt model builds the table. The {{< ui >}}Summary{{< /ui >}} tab of a table page also lists the table's columns.
+Select an asset to open its page. The tabs on an asset page depend on the asset type. For example, a table page has {{< ui >}}Summary{{< /ui >}}, {{< ui >}}Monitors{{< /ui >}}, {{< ui >}}Lineage{{< /ui >}}, and {{< ui >}}Schema Changes{{< /ui >}} tabs. It also has a {{< ui >}}dbt{{< /ui >}} tab when a dbt model builds the table. The {{< ui >}}Summary{{< /ui >}} tab of a table page also lists the table's columns. The {{< ui >}}Monitors{{< /ui >}} and {{< ui >}}Schema Changes{{< /ui >}} tabs are disabled for an asset whose account isn't configured in Data Observability.
 
 <!-- SCREENSHOT: Data Catalog table page, a sample table with monitors and downstream dependencies, showing the Summary, Monitors, Lineage, and Schema Changes tabs, the column list on the Summary tab, and the navigation tree sidebar with red and gray monitor counts and lineage indicators. -->
 
 ### Schema change and query tabs
 
-- **Schema Changes**: The [schema changes][5] Datadog detected on the asset. Database, schema, table, and column pages have this tab, and so do Snowflake and BigQuery account pages. The tab is disabled for an asset whose account isn't configured in Data Observability. Viewing detected changes doesn't require a monitor. To get alerts when a schema changes, create a [schema change monitor][6]. Schema change monitors are in Preview.
+- **Schema Changes**: The [schema changes][5] Datadog detected on the asset. Database, schema, table, and column pages have this tab, and so do Snowflake and BigQuery account pages. Viewing detected changes doesn't require a monitor. To get alerts when a schema changes, create a [schema change monitor][6]. Schema change monitors are in Preview.
 - **Queries** (Preview): The top queries that read from or write to the asset, on separate {{< ui >}}Reads{{< /ui >}} and {{< ui >}}Writes{{< /ui >}} tabs. Snowflake, BigQuery, and Redshift table and column pages have this tab.
 
 ### Navigation tree
@@ -99,7 +99,7 @@ To remove an asset from Data Observability:
 
 Deleting an asset removes it and all of its descendants from Data Observability, including the lineage graph. For example, deleting a schema also removes its tables and their columns. The deletion can take a few minutes. If a source still reports the asset, it can reappear on the next sync.
 
-Deleting an asset requires the `Data Observability Catalog Write` [permission][7]. The Datadog Standard and Admin roles include it. Without it, {{< ui >}}Delete asset{{< /ui >}} appears in the menu but is disabled.
+Deleting an asset requires the `Data Observability Catalog Write` [permission][7]. The Datadog Standard and Admin roles include it. Without it, {{< ui >}}Delete asset{{< /ui >}} appears in the menu but is disabled and shows {{< ui >}}Permission required{{< /ui >}}.
 
 By default, Datadog also removes an asset when it receives no new metadata about it for 35 days.
 
