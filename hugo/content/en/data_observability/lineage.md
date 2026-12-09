@@ -25,8 +25,6 @@ Lineage shows how data flows through your stack—from source systems and wareho
 
 Datadog builds lineage automatically from metadata collected through your [Quality Monitoring][1] and [Jobs Monitoring][2] integrations (Snowflake, BigQuery, Databricks, dbt, Airflow, Azure Data Factory, Fivetran, Hightouch, Looker, Tableau, and others). Anything in the [Data Catalog][3] can appear in the graph.
 
-Lineage stops at BigQuery external tables. The Cloud Storage files that an external table reads don't appear upstream of it.
-
 {{< img src="data_observability/lineage/lineage-overview.png" alt="The Lineage page showing upstream and downstream dependencies for an anchored Snowflake table" style="width:100%;" >}}
 
 To open Lineage, go to {{< ui >}}Data Observability{{< /ui >}} > {{< ui >}}Lineage{{< /ui >}}.
@@ -121,7 +119,7 @@ Grouping is most useful for zooming out: group by {{< ui >}}Schemas{{< /ui >}} t
 
 ## Stale assets
 
-By default, Datadog removes an asset or a lineage edge from Data Observability when it receives no new metadata about it for 35 days. Metadata can come from an integration or from an OpenLineage event. For example, a dropped table or a retired job leaves the graph 35 days after a source last reported it.
+By default, Datadog removes an asset or a lineage edge from Data Observability when it receives no new metadata about it for 35 days. Metadata can come from an integration or from an OpenLineage event. For example, a retired job leaves the graph 35 days after a source last reported it.
 
 To remove a stale asset sooner, open it in the [Data Catalog][3] and select {{< ui >}}Delete asset{{< /ui >}}. Deleting an asset also removes it and all of its descendants from the lineage graph. If a source still reports the asset, it can reappear after the next sync.
 
