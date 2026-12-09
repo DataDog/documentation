@@ -4741,6 +4741,11 @@ menu:
       parent: single_step_apm
       identifier: single_step_apm_windows
       weight: 2014
+    - name: Serverless
+      url: tracing/trace_collection/single-step-apm/serverless
+      parent: single_step_apm
+      identifier: single_step_apm_serverless
+      weight: 2015
     - name: Manually managed SDKs
       url: tracing/trace_collection/dd_libraries/
       parent: tracing_trace_collection
