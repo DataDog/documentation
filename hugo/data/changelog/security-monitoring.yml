@@ -694,3 +694,11 @@ entries:
       - ValidateSecurityMonitoringRule
       - ValidateSecurityMonitoringSuppression
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42584
+    operations:
+      - CreateSecurityMonitoringBatchMigrationResources
+      - ListSecurityMonitoringBatchMigrationResources
+      - UpdateSecurityMonitoringBatchMigrationResource
+    title: Add log coverage to Cloud SIEM batch migration resources

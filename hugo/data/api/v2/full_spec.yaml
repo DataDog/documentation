@@ -138737,6 +138737,8 @@ components:
             or the name of a system actor.
           example: 3653d3c6-0c75-11ea-ad28-fb5701eabc7d
           type: string
+        logCoverage:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverage"
         name:
           description: The name of the resource.
           example: Repeated Windows login failures
@@ -138839,6 +138841,92 @@ components:
         - NATURAL_LANGUAGE
         - SPL
         - KQL
+    SecurityMonitoringBatchMigrationResourceLogCoverage:
+      description: How many of the logs the translated rule matches are analyzed by Cloud SIEM.
+      nullable: true
+      properties:
+        created_at:
+          description: When the counts were computed, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        queries:
+          description: One entry per counted query, in the order of the rule's queries.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageQuery"
+          type: array
+      required:
+        - created_at
+        - queries
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageError:
+      description: Why the count is missing. `query_failed` means the count query failed.
+      enum:
+        - query_failed
+      example: query_failed
+      type: string
+      x-enum-varnames:
+        - QUERY_FAILED
+    SecurityMonitoringBatchMigrationResourceLogCoverageQuery:
+      description: |-
+        The log counts for one query. A successful count has `from`, `to`, `total_count`, and
+        `siem_count`. A failed count has `error` instead.
+      properties:
+        error:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageError"
+        from:
+          description: The start of the counted time window, in RFC 3339 format.
+          example: "2026-09-14T12:03:00Z"
+          format: date-time
+          type: string
+        query:
+          description: The log search query that was counted.
+          example: source:windows @evt.id:4625
+          type: string
+        rule_query_index:
+          description: The index of the query in the rule's `queries`.
+          example: 0
+          format: int64
+          type: integer
+        rule_query_name:
+          description: The name of the query in the rule, or an empty string if it has none.
+          example: failed_logins
+          type: string
+        scope:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageScope"
+        siem_count:
+          description: The number of those logs that Cloud SIEM analyzed.
+          example: 0
+          format: int64
+          type: integer
+        to:
+          description: The end of the counted time window, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        total_count:
+          description: The number of logs the query matched in the window, across all indexes and Flex storage.
+          example: 120
+          format: int64
+          type: integer
+      required:
+        - scope
+        - rule_query_index
+        - rule_query_name
+        - query
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageScope:
+      description: |-
+        What was counted: `rule_query` for the rule's own query, or `log_source` for one source
+        it names, counted because the rule query matched nothing.
+      enum:
+        - rule_query
+        - log_source
+      example: rule_query
+      type: string
+      x-enum-varnames:
+        - RULE_QUERY
+        - LOG_SOURCE
     SecurityMonitoringBatchMigrationResourceOutput:
       additionalProperties: {}
       description: |-
