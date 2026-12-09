@@ -425,6 +425,15 @@ The following constraints apply to Live Debugger usage and configuration:
    - The generated name must be in scope at the logpoint and can change between builds.
    - This workaround does not apply to `instanceof`, which does not support qualified class names such as `foo_1.Foo`.
 
+- **Minified code**:
+   - Minifiers rename variables to short names, for example `user` to `a`. Logpoint messages, conditions, and variable capture expressions that use the original names fail with `ReferenceError`, even with source maps, and captured variables show the minified names.
+   - Next.js production builds and webpack's `production` mode minify server code by default.
+   - To keep the original names, turn off minification for server code, or turn off only variable renaming:
+     - Next.js with webpack: `experimental.serverMinification: false`
+     - webpack: `optimization.minimize: false`
+     - esbuild: `minifyWhitespace` and `minifySyntax` instead of `minify`
+     - Terser: `mangle: false`
+
 {% /if %}
 
 ## Troubleshooting
