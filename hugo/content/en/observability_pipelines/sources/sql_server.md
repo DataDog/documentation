@@ -12,7 +12,9 @@ products:
 
 ## Overview
 
-<div class="alert alert-info">Microsoft SQL Server source is in Preview. Contact your account manager to request access.</div>
+{{< callout url="#" btn_hidden="true" header="Join the Preview!" >}}
+The Microsoft SQL Server source is in Preview. Contact your account manager to request access.
+{{< /callout >}}
 
 {{% observability_pipelines/database_source/overview source="Microsoft SQL Server" %}}
 
