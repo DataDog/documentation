@@ -97,7 +97,7 @@ Configure automated Flaky Test Policies to govern how flaky tests are handled in
          <td>
            <p>If a flaky test no longer flakes for 30 days, it is automatically moved to the Fixed state. This automation is default behavior and can't be customized.</p>
            <p>Tests in the {{< ui >}}Disabled{{< /ui >}} state are excluded from this automation and are never automatically moved to {{< ui >}}Fixed{{< /ui >}}. Because disabled tests are skipped in CI, Datadog has no signal about whether they are still flaky. To make a disabled test eligible again, change its state to {{< ui >}}Active{{< /ui >}} or {{< ui >}}Quarantined{{< /ui >}}.</p>
-           <p>Before Datadog automatically moves a flaky test to {{< ui >}}Fixed{{< /ui >}}, it checks whether the test may be broken rather than fixed. A broken test is a flaky test whose runs on the repository's default branch all failed over the last 7 days. Datadog never automatically moves a broken test to {{< ui >}}Fixed{{< /ui >}}, which helps prevent quarantined tests that still fail from breaking CI again. For details, see <a href="#identify-broken-flaky-tests">Identify broken flaky tests</a>.</p>
+           <p>Before Datadog automatically moves a flaky test to {{< ui >}}Fixed{{< /ui >}}, it checks whether the test may be broken rather than fixed. A broken test is a flaky test whose runs on the repository's default branch all failed over the last 7 days. Datadog never automatically moves a broken test to {{< ui >}}Fixed{{< /ui >}}, which helps prevent quarantined tests that still fail from breaking CI again. For details, see the <a href="#identify-broken-flaky-tests">Identify broken flaky tests</a> section.</p>
          </td>
        </tr>
      </tbody>
@@ -111,6 +111,7 @@ A flaky test is not broken when any of the following is true:
 
 - At least one of its runs on the default branch passed over the last 7 days.
 - It didn't run on the default branch over the last 7 days, even if it ran on other branches.
+- All of its runs on the default branch over the last 7 days were skipped.
 - It didn't run at all over the last 7 days.
 - The default branch of the repository is unknown. You can configure the default branch of your repositories under [Repository Settings][2].
 
@@ -296,7 +297,7 @@ To fix a disabled test, do one of the following:
 
 ### Active or quarantined flaky tests are not automatically moved to Fixed
 
-Datadog doesn't automatically move a broken test to {{< ui >}}Fixed{{< /ui >}}. A test is broken when all of its non-skipped runs on the repository's default branch over the last 7 days failed. For details, see [Identify broken flaky tests](#identify-broken-flaky-tests).
+Datadog doesn't automatically move a broken test to {{< ui >}}Fixed{{< /ui >}}. A test is broken when all of its non-skipped runs on the repository's default branch over the last 7 days failed. For details, see the [Identify broken flaky tests](#identify-broken-flaky-tests) section.
 
 To check whether a test is broken, filter on `broken_test:true` in the Flaky Tests Management explorer. To see the test's runs on the default branch, search for the test in the [Test Optimization Explorer][19] and filter on the `@git.branch` facet, for example `@git.branch:main`. Replace `main` with your default branch. Fix the test, then use the [attempt-to-fix remediation flow](#confirm-fixes-for-flaky-tests) to confirm the fix.
 
