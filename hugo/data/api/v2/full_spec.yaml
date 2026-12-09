@@ -153057,8 +153057,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if the result is not yet available
-        (the test is still running or timed out before completing).
+        Fast test result response. Returns `null` if no result is available by the
+        end of the lookup.
       nullable: true
       properties:
         data:
@@ -153221,11 +153221,15 @@ components:
       enum:
         - fast-api
         - fast-browser
+        - api
+        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
+        - API
+        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -289519,6 +289523,11 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
+      description: |-
+        Retrieve a test editor preview result using the `fast_check_id` UUID
+        returned when the preview starts. If no result is available by the end of
+        the lookup, the response body is `null`. To run a saved Synthetic test by
+        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289545,7 +289554,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: fast
+                          run_type: triggered
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -289850,8 +289859,14 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Poll for test results given a list of result IDs. This is typically used after
-        triggering tests with CI/CD to retrieve results once they are available.
+        Get results for runs started with the Trigger Synthetic tests or Trigger
+        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
+        `result_ids` as a JSON-encoded array of strings.
+
+        A pending run can appear in the response without `attributes.result.status`.
+        Keep the finished results and poll the remaining run IDs until each has a
+        final status or your deadline expires. If any requested run ID can't be
+        found, the request can return `404`.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.
