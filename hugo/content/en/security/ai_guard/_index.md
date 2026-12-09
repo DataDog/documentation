@@ -187,6 +187,8 @@ When your organization exceeds a limit, AI Guard stops evaluating requests, and 
 
 To reduce how many evaluations your agent sends, use the [SDK][11] and call the evaluate method only where you want an evaluation. For example, evaluate only tool calls, or only some tool calls.
 
+Tool calls set to {{< ui >}}Pass{{< /ui >}} or {{< ui >}}Block{{< /ui >}} in [tools policies][18], and messages that match [custom rules][19], skip evaluation and aren't billed. These requests still count toward usage limits.
+
 In Python applications that use automatic or manual integrations, [skip evaluations with middleware][17] for requests that don't need them.
 
 ### Data residency, retention, and privacy
@@ -216,3 +218,5 @@ External model providers that AI Guard uses for evaluation operate under zero da
 [15]: /security/ai_guard/setup/http_api/
 [16]: /security/ai_guard/middleware/
 [17]: /security/ai_guard/middleware/#skip-evaluations-for-trusted-traffic
+[18]: /security/ai_guard/policies/#tools-policies
+[19]: /security/ai_guard/policies/#custom-rules
