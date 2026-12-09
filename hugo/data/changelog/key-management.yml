@@ -74,3 +74,9 @@ entries:
       - Validate
       - ValidateAPIKey
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42590
+    operations:
+      - Validate
+    title: Fix validate response organization UUID drift
