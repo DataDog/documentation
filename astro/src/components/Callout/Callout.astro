@@ -1,0 +1,44 @@
+---
+// Renders a card that invites readers to join a preview, for the Hugo
+// `{{< callout >}}` shortcode and the Hugo Cdocs `{% callout %}` tag.
+import styles from "./Callout.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import {
+  CALLOUT_BUTTON_LABEL,
+  DEFAULT_CALLOUT_HEADER,
+  HIDDEN_HEADER,
+} from "./calloutLabels";
+
+interface Props {
+  url: string;
+  header?: string;
+  btn_hidden?: boolean;
+}
+
+const {
+  url,
+  header = DEFAULT_CALLOUT_HEADER,
+  btn_hidden = false,
+} = Astro.props;
+const showHeader = header !== HIDDEN_HEADER;
+const cl = classListFactory(styles);
+---
+
+<div class={cl("callout")}>
+  {showHeader && <p class={cl("callout__header")}>{header}</p>}
+  <div class={cl("callout__body")}>
+    <slot />
+  </div>
+  {
+    !btn_hidden && (
+      <a
+        class={cl("callout__button")}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {CALLOUT_BUTTON_LABEL}
+      </a>
+    )
+  }
+</div>

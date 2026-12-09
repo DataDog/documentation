@@ -26,6 +26,7 @@
   --color-status-text: #4a4a4a;
   --color-info: #006bc2;
   --color-info-emphasis: #004a8c;
+  --color-info-tint: rgba(51, 153, 204, 0.1);
   --color-caution: #facc00;
   --color-caution-emphasis: #7f4205;
   --color-warning: #eb364b;

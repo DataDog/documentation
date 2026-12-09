@@ -20,6 +20,20 @@ describe("renderMdocWithTwins", () => {
     expect(out).not.toContain("{% x");
   });
 
+  it("renders a callout as its header, body, and button link", () => {
+    const source = [
+      '{% callout url="https://www.example.com/preview" header="Join the Beta!" %}',
+      "Request access to the beta.",
+      "{% /callout %}",
+    ].join("\n");
+    const out = renderMdocWithTwins(source);
+
+    expect(out).toContain("**Join the Beta!**");
+    expect(out).toContain("Request access to the beta.");
+    expect(out).toContain("[Request Access](https://www.example.com/preview)");
+    expect(out).not.toContain("{% callout");
+  });
+
   it("renders a card grid as a flat link list", () => {
     const source = [
       "{% card-grid %}",

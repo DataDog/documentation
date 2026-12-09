@@ -21,6 +21,13 @@ export default {
         },
       },
     },
+    callout: {
+      attributes: {
+        url: { type: String, required: true },
+        header: { type: String },
+        btn_hidden: { type: Boolean, default: false },
+      },
+    },
     tabs: {
       attributes: {},
     },

@@ -89,6 +89,10 @@ export default defineMarkdocConfig({
       render: component("./src/components/Alert/Alert.astro"),
       ...schema.tags.alert,
     },
+    callout: {
+      render: component("./src/components/Callout/Callout.astro"),
+      ...schema.tags.callout,
+    },
     tabs: {
       render: component("./src/components/Tabs/Tabs.astro"),
       ...schema.tags.tabs,
