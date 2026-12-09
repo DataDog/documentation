@@ -2426,6 +2426,12 @@
     "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts, the response is a JSON:API error. Large exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
     "summary": "Export feature flag change history"
   },
+  "CreateSavedFilter": {
+    "description": "Creates a reusable saved filter with targeting rules and inline conditions.\nBoth saved lists (LIST) and saved rules (RULES) use the same targeting-rule structure.\nIf creation_type is omitted, null, or empty, the saved filter is created as RULES.\n\nTargeting values must satisfy the selected operator and organization targeting limits.\nFor EQUALS, ONE_OF, and NOT_ONE_OF conditions, values must satisfy a matching saved attribute's number or semantic version type.\nValues for a STRICT saved attribute must also match its saved choices exactly.\nSaved filters cannot reference other saved filters.\n\nThe response includes server-generated identifiers and audit timestamps. Targeting rules can be returned in a different order from the request.\nOptional migration_metadata is stored for client-side tracking and does not provide server-side deduplication.",
+    "summary": "Create a saved filter",
+    "request_description": "",
+    "request_schema_description": "Request to create a saved filter."
+  },
   "GetSavedFilter": {
     "description": "Returns a saved filter by ID, including its full targeting rules, conditions, and values.\nSupports both saved lists and saved rules. Targeting rules are combined with OR,\nand conditions within each rule are combined with AND.\nReturns the stored filter definition rather than evaluating it against users or organizations.\nArchived filters can be retrieved. Filters that are deleted or belong to another organization return a not found error.",
     "summary": "Get a saved filter"
@@ -2435,6 +2441,10 @@
     "summary": "Patch a saved filter",
     "request_description": "",
     "request_schema_description": "Request to partially update a saved filter."
+  },
+  "ArchiveSavedFilter": {
+    "description": "Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.\nFeature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.\n\nArchiving an already archived saved filter succeeds without changing its original archive timestamp.\nSaved filters that are deleted or belong to another organization return a not found error.\nNo request body is required. A successful request returns no response body.",
+    "summary": "Archive a saved filter"
   },
   "GetFeatureFlag": {
     "description": "Returns the details of a specific feature flag\nincluding variants and environment status.",
@@ -7794,12 +7804,12 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the Agent Observability scanning groups, with their rules included.\nThe list always includes the default Agent Observability scanning group.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
-    "summary": "List Agent Observability Scanning Groups"
+    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
-    "summary": "Get Agent Observability Scanning Group"
+    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {
     "description": "The metrics end-point allows you to post time-series data that can be graphed on Datadog’s dashboards.\nThe maximum payload size is 500 kilobytes (512000 bytes). Compressed payloads must have a decompressed size of less than 5 megabytes (5242880 bytes).\n\nIf you’re submitting metrics directly to the Datadog API without using DogStatsD, expect:\n\n- 64 bits for the timestamp\n- 64 bits for the value\n- 20 bytes for the metric names\n- 50 bytes for the timeseries\n- The full payload is approximately 100 bytes.\n\nHost name is one of the resources in the Resources field.",
@@ -8472,6 +8482,7 @@
     "request_schema_description": "Request body for bulk deleting Synthetic tests."
   },
   "GetSyntheticsFastTestResult": {
+    "description": "Retrieve a test editor preview result using the `fast_check_id` UUID\nreturned when the preview starts. If no result is available by the end of\nthe lookup, the response body is `null`. To run a saved Synthetic test by\npublic ID, use the Trigger Synthetic tests endpoint.",
     "summary": "Get a fast test result"
   },
   "CreateSyntheticsNetworkTest": {
@@ -8488,7 +8499,7 @@
     "request_schema_description": "Network Path test request."
   },
   "PollSyntheticsTestResults": {
-    "description": "Poll for test results given a list of result IDs. This is typically used after\ntriggering tests with CI/CD to retrieve results once they are available.",
+    "description": "Get results for runs started with the Trigger Synthetic tests or Trigger\ntests from CI/CD pipelines endpoints. Pass the returned run IDs in\n`result_ids` as a JSON-encoded array of strings.\n\nA pending run can appear in the response without `attributes.result.status`.\nKeep the finished results and poll the remaining run IDs until each has a\nfinal status or your deadline expires. If any requested run ID can't be\nfound, the request can return `404`.",
     "summary": "Poll for test results"
   },
   "GetTestFileDownloadUrl": {

@@ -1,0 +1,27 @@
+{
+  "data": {
+    "type": "saved-filters",
+    "attributes": {
+      "name": "Test create saved filter Example-Feature-Flag",
+      "targeting_rules": [
+        {
+          "conditions": [
+            {
+              "operator": "ONE_OF",
+              "attribute": "test_saved_filter_example-feature-flag",
+              "value": [
+                "test-user-1",
+                "test-user-2"
+              ]
+            }
+          ]
+        }
+      ],
+      "migration_metadata": [
+        "synthetic",
+        1,
+        true
+      ]
+    }
+  }
+}

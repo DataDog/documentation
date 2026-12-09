@@ -173,3 +173,16 @@ entries:
       - UpdateSavedFilterAttributes
       - UpdateVariantForFeatureFlag
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42651
+    operations:
+      - ArchiveSavedFilter
+      - CreateSavedFilter
+    title: Publish saved-filter create and archive APIs
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42651
+    operations:
+      - UpdateSavedFilterAttributes
+    title: Publish saved-filter create and archive APIs
