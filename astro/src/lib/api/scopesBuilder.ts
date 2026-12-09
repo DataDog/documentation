@@ -12,9 +12,9 @@
  *     ("Identity Providers" before "IP Allowlist").
  *   - Each tag anchor appears once, under the first heading that lists the
  *     tag, so IDs stay unique.
- *   - A heading whose tags were all anchored earlier gets one anchor made
- *     from its tags (suffixed if a tag anchor already uses it), so every
- *     heading has an anchor to link to.
+ *   - A heading whose tags were all anchored earlier gets one numbered anchor
+ *     named after its first tag ("API Management, Synthetics" gets
+ *     `api-management-2`), so every heading has a short anchor to link to.
  *   - Endpoint links use the category slug overrides, and each link is listed
  *     once even when v1 and v2 both use the scope.
  *
@@ -257,14 +257,15 @@ function groupScopeNamesByTag(
   return scopeNamesByTag;
 }
 
-/** A heading's anchor, made from its canonical tags and suffixed until it is
- * unused. Adds the anchor to `usedAnchors`. */
+/** A heading's anchor: its first canonical tag's anchor plus the lowest unused
+ * number. Adds the anchor to `usedAnchors`. */
 function claimHeadingAnchor(tags: string[], usedAnchors: Set<string>): string {
-  const base = toSlug(tags.join(" "));
-  let anchor = base;
-  for (let suffix = 2; usedAnchors.has(anchor); suffix++) {
-    anchor = `${base}-${suffix}`;
-  }
+  // The first tag's own anchor is always taken: an earlier heading anchored
+  // every tag in this one. So numbering starts at 2.
+  const base = toScopeAnchor(tags[0]);
+  let suffix = 2;
+  while (usedAnchors.has(`${base}-${suffix}`)) suffix++;
+  const anchor = `${base}-${suffix}`;
   usedAnchors.add(anchor);
   return anchor;
 }
