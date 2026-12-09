@@ -24,7 +24,7 @@ To set up the processor:
     - Only logs that match the filter query are processed.
     - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
 1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. This option is enabled by default for Worker versions 2.24 and later. When enabled, the Worker:
-    - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting when several points share the same series and timestamp.
+    - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting.
     - Adds the `worker_uuid` tag to the generated metrics. The metrics destination uses the tag to aggregate metrics from different Workers instead of deduplicating them.
     - Drops count and gauge points generated from logs that arrive late. See [Late logs and metric accuracy](#late-logs-and-metric-accuracy) for more information.
 1. Click {{< ui >}}Manage Metrics{{< /ui >}} to create new metrics or edit existing metrics. This opens a side panel.
@@ -123,7 +123,9 @@ To convert a string timestamp to timestamp format:
 
 ## Late logs and metric accuracy
 
-When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker groups generated metric points by series and by the log's `timestamp`, and waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive more than 10 seconds after their timestamp. As a result, count metrics can be lower than the actual number of matching logs.
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, count and gauge metrics can be lower than expected if logs arrive more than 10 seconds after their timestamp.
+
+The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
 Logs can arrive late when, for example:
 - The pipeline has backpressure, such as when a destination is slow or unavailable.
@@ -133,10 +135,10 @@ Logs can arrive late when, for example:
 Distribution metrics are not affected. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
 
 To limit the impact of late logs:
-- Keep {{< ui >}}Aggregate generated metrics{{< /ui >}} enabled. When it is disabled, points from different Workers for the same series and timestamp overwrite each other.
+- Don't turn off {{< ui >}}Aggregate generated metrics{{< /ui >}} to avoid dropped points. Without aggregation, points from different Workers for the same series and timestamp overwrite each other, which causes more undercounting.
 - If accurate totals matter more than cost, generate a distribution metric instead of a count metric, and query the distribution's `count` aggregation. Distributions are billed differently from counts. See [Custom Metrics Billing][2] for more information.
 - Monitor the [processor buffer metrics][11] to detect backpressure.
-- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric, filtered on `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor.
+- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric. Filter by `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor.
 
 ## Health metrics
 
