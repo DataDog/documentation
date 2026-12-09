@@ -6,12 +6,6 @@ aliases:
 - /es/security/application_security/threats/inapp_waf_rules
 title: Reglas de In-App WAF
 ---
-{{< site-region region="gov" >}}
-<div class="alert alert-info">
-App and API Protection se encuentra en versión preliminar en el sitio de Datadog Government US1-FED.
-</div>
-{{< /site-region >}}
-
 ## Descripción general {#overview}
 
 Con App and API Protection (AAP) habilitada, el SDK de Datadog hace un seguimiento activo de todos los servicios web y solicitudes de API en busca de actividad de seguridad sospechosa.

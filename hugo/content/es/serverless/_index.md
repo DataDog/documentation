@@ -89,7 +89,7 @@ Datadog también ofrece una solución para [instrumentar sus aplicaciones de Con
 
 ### Google Cloud Run {#google-cloud-run}
 
-Google Cloud Run es una solución de cómputo asíncrona, ligera y basada en eventos que le permite crear funciones pequeñas de un solo propósito. Para hacer un seguimiento de las funciones sin servidor que se ejecutan en Google Cloud Platform, habilite la [integración de Google Cloud Platform][11].
+Google Cloud Run es una solución de cómputo asíncrona, ligera y basada en eventos que le permite crear funciones pequeñas de un solo propósito. Para hacer un seguimiento de las funciones sin servidor que se ejecutan en Google Cloud, habilite la [integración de Google Cloud][11].
 
 Datadog también ofrece una solución para [instrumentar sus aplicaciones de Cloud Run][12] con un Serverless Agent para habilitar el rastreo, métricas personalizadas y la recopilación directa de registros.
 
@@ -97,7 +97,7 @@ Datadog también ofrece una solución para [instrumentar sus aplicaciones de Clo
 
 Vercel es una plataforma para desplegar frameworks de frontend y funciones sin servidor, como aplicaciones de Next.js. La [integración de Vercel][15] recopila registros, métricas y trazas a través de Log Drains y Trace Drains de Vercel. No requiere ninguna biblioteca de Datadog ni cambios en el código. La vista de la aplicación {{< ui >}}Serverless{{< /ui >}} muestra las solicitudes, los errores y los registros de cada proyecto de Vercel.
 
-Los errores en los registros de Vercel Functions se agrupan en problemas en [Error Tracking][16]. Esto incluye la salida `console.error`, los errores registrados con Pino o Winston, las excepciones no controladas y los bloqueos de funciones. Error Tracking funciona solo con registros, sin trazas, pero Error Tracking para registros debe estar habilitado en su organización. Los problemas utilizan el nombre del proyecto de Vercel como `service` y aparecen en la página de cada proyecto en la vista de la aplicación {{< ui >}}Serverless{{< /ui >}}. Consulte [Vercel Error Tracking][17] para ver qué extrae la canalización de registros de la integración.
+Los errores en los registros de Vercel Functions se agrupan en problemas en [Error Tracking][16]. Esto incluye la salida `console.error`, los errores registrados con Pino o Winston, las excepciones no detectadas y las fallas de las funciones. Error Tracking funciona solo con registros, sin trazas, pero Error Tracking para registros debe estar habilitado en su organización. Los problemas utilizan el nombre del proyecto de Vercel como `service` y aparecen en la página de cada proyecto en la vista de la aplicación {{< ui >}}Serverless{{< /ui >}}. Consulte [Vercel Error Tracking][17] para ver qué extrae la canalización de registros de la integración.
 
 Para comenzar, instale [Datadog desde Vercel Marketplace][18] y, a continuación, siga la [configuración de la integración de Vercel][19].
 

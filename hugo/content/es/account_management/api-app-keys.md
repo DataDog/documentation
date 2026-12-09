@@ -18,6 +18,10 @@ Las claves de API son únicas para su organización. El Datadog Agent requiere u
 
 Las [claves de aplicación][2], junto con la clave de API de su organización, brindan a los usuarios acceso a la API programática de Datadog. Las claves de aplicación están asociadas con la cuenta de usuario que las creó y, de forma predeterminada, tienen los permisos del usuario que las creó. Algunas API requieren acceso adicional en la clave de aplicación antes de que pueda usarla. Consulte [Acceso a la API de acciones](#actions-api-access).
 
+Las claves de aplicación son únicas para la organización donde se crean. Un usuario que pertenece a más de una organización, como una organización principal y sus organizaciones secundarias, necesita una clave de aplicación independiente en cada una.
+
+<div class="alert alert-info">Para nuevas integraciones, incluidos los agentes de IA y los clientes MCP, utilice un <a href="/account_management/personal-access-tokens/">Personal Access Token</a> o un <a href="/account_management/service-access-tokens/">Service Access Token</a> en lugar de una clave de aplicación. Los tokens de acceso no necesitan una clave de API, requieren ámbitos y pueden caducar. Para conectar Datadog MCP Server, consulte <a href="/mcp_server/setup/#authentication">Autenticación del servidor MCP</a>.</div>
+
 ### Modo de lectura única {#one-time-read-mode}
 
 El modo de lectura única (OTR) es una función de seguridad que limita la visibilidad de los secretos de las claves de aplicación solo al momento de su creación. Cuando el modo OTR está habilitado, los secretos de las claves de aplicación solo se muestran una vez durante la creación y no se pueden recuperar posteriormente por motivos de seguridad.
@@ -77,7 +81,7 @@ Los tokens de cliente son únicos para su organización. Para administrar sus to
 
 ## Agregue una clave de API o un token de cliente {#add-an-api-key-or-client-token}
 
-Para agregar una clave de Datadog API o un token de cliente:
+Para agregar una clave de API de Datadog o un token de cliente:
 
 1. Vaya a la configuración de la organización y, a continuación, haga clic en la pestaña [**Claves de API**][1] o [**Tokens de cliente**][15].
 2. Haga clic en el botón {{< ui >}}New Key{{< /ui >}} o {{< ui >}}New Client Token{{< /ui >}}, según lo que esté creando.
@@ -93,7 +97,7 @@ Para agregar una clave de Datadog API o un token de cliente:
 
 ## Revocar claves de API o eliminar tokens de cliente {#revoke-api-keys-or-remove-client-tokens}
 
-Para revocar una clave de Datadog API, vaya a la lista de claves y haga clic en el {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto a la clave. Para eliminar un token de cliente, vaya a la lista de tokens y haga clic en el {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto al token.
+Para revocar una clave de API de Datadog, vaya a la lista de claves y haga clic en el {{< ui >}}Revoke{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto a la clave. Para eliminar un token de cliente, vaya a la lista de tokens y haga clic en el {{< ui >}}Delete{{< /ui >}} {{< img src="icons/delete.png" inline="true" style="width:14px;">}} icono junto al token.
 
 Una clave de API revocada permanece en la lista con un estado de {{< ui >}}Revoked{{< /ui >}} durante 7 días, periodo durante el cual puede restaurarla. Consulte [Restaurar una clave de API](#unrevoke-an-api-key). Los tokens de cliente no admiten esta ventana de restauración; una vez que elimina un token de cliente, no se puede recuperar.
 
@@ -128,7 +132,7 @@ Para agregar una clave de aplicación de Datadog, navegue a [**Configuración de
 <div class="alert alert-info">Si su organización tiene habilitado el modo de lectura única (OTR), asegúrese de almacenar de forma segura su clave de aplicación inmediatamente después de crearla. El secreto de la clave no se puede recuperar más tarde.</div>
 {{< /site-region >}}
 
-Debido a que las claves de API y las claves de aplicación son de larga duración y no tienen una fecha de vencimiento integrada, almacénelas en un administrador de secretos, como AWS Secrets Manager, HashiCorp Vault o Azure Key Vault, en lugar de en el código fuente o en archivos de entorno. AWS Secrets Manager admite [rotación administrada para claves de Datadog API y claves de aplicación][24].
+Debido a que las claves de API y las claves de aplicación son de larga duración y no tienen una fecha de vencimiento integrada, almacénelas en un administrador de secretos, como AWS Secrets Manager, HashiCorp Vault o Azure Key Vault, en lugar de en el código fuente o en archivos de entorno. AWS Secrets Manager admite [rotación administrada para claves de API de Datadog y claves de aplicación][24].
 
 **Notas:**
 
@@ -162,7 +166,7 @@ Para especificar contextos de autorización para las claves de aplicación, [rea
 
 ## Uso de múltiples claves de API {#using-multiple-api-keys}
 
-Considere configurar múltiples claves de API para su organización. Por ejemplo, utilice diferentes claves de API para cada uno de sus diversos métodos de implementación: una para desplegar un Agent en Kubernetes en AWS, una para implementarlo on prem con Chef, una para scripts de Terraform que automaticen sus tableros o monitores, y una para los desarrolladores que desplieguen localmente.
+Considere configurar múltiples claves de API para su organización. Por ejemplo, utilice diferentes claves de API para cada uno de sus diversos métodos de implementación: una para desplegar un Agent en Kubernetes en AWS, una para implementarlo on prem con Chef, una para scripts de Terraform que automaticen sus paneles o monitores, y una para los desarrolladores que desplieguen localmente.
 
 El uso de múltiples claves de API le permite rotar las claves como parte de su práctica de seguridad, o revocar una clave específica si se expone inadvertidamente o si desea dejar de utilizar el servicio con el que está asociada.
 

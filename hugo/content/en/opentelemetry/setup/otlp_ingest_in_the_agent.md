@@ -23,7 +23,7 @@ The Datadog Agent's OTLP endpoint is a way to send telemetry data directly from 
 
 The Datadog Agent's OTLP endpoint allows you to use observability features in the Datadog Agent. Some Datadog products, such as App and API Protection, Continuous Profiler, and Ingestion Rules, don't support data from applications instrumented with upstream OpenTelemetry SDKs. [OpenTelemetry Runtime Metrics are supported for some languages][10].
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Diagram: OpenTelemetry SDK sends data through OTLP to the Datadog Agent, which forwards it to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="Your application, instrumented with an OpenTelemetry SDK, sends OTLP to the Datadog Agent's OTLP endpoint. The Datadog Agent sends it to Datadog." style="width:100%;" >}}
 
 ## Initial setup
 

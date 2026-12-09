@@ -2,7 +2,7 @@
 aliases:
 - /es/llm_observability/evaluations/deepeval_evaluations/
 - /es/llm_observability/configure/evaluations/external_evaluations/deepeval/
-description: Utilice las evaluaciones de DeepEval con los experimentos de Agent Observability.
+description: Utilice evaluadores de DeepEval con Agent Observability Offline Experiments.
 further_reading:
 - link: /llm_observability/investigate/evaluations/external_evaluations
   tag: Documentación
@@ -16,14 +16,14 @@ title: Evaluaciones de DeepEval
 
 DeepEval es un marco de código abierto que proporciona métricas de LLM listas para usar y permite realizar evaluaciones de LLM personalizables. Para obtener más información, consulte la [documentación de DeepEval][3].
 
-Puede utilizar Agent Observability para ejecutar evaluaciones de DeepEval en [Experimentos][1]. Los resultados de la evaluación de DeepEval aparecen como resultados del evaluador vinculados a cada instancia en un [conjunto de datos de Agent Observability][5].
+Puede utilizar Agent Observability para ejecutar evaluadores de DeepEval en [Offline Experiments][1]. Los resultados de la evaluación de DeepEval aparecen como resultados del evaluador vinculados a cada instancia en un [conjunto de datos de Agent Observability][5].
 
 ## Configuración {#setup}
 
-1. Configure un [experimento de Agent Observability][2] y un [conjunto de datos de Agent Observability][4].
+1. Configure un [experimento sin conexión de Agent Observability][2] y un [Agent Observability Dataset][4].
 2. Proporcione un evaluador de DeepEval al parámetro `evaluators` en un `Experiment` de LLMObs, como se demuestra en el siguiente ejemplo de código. Para ver un ejemplo funcional, consulte la [demostración de DeepEval de Datadog en GitHub][6].
 
-```python 
+```python
 
 from deepeval.metrics import GEval
 from deepeval.test_case import LLMTestCaseParams
@@ -84,7 +84,7 @@ def num_exact_matches(inputs, outputs, expected_outputs, evaluators_results):
 
 experiment = LLMObs.experiment(
     name="<EXPERIMENT_NAME>",
-    task=my_task, 
+    task=my_task,
     dataset=dataset,
     evaluators=[deepeval_evaluator],
     summary_evaluators=[num_exact_matches], # optional
@@ -99,17 +99,17 @@ print(f"View experiment: {experiment.url}")
 ```
 
 ### Uso {#usage}
-Después de ejecutar un experimento con una evaluación de DeepEval, puede ver los resultados de la evaluación de DeepEval por instancia en la ejecución del experimento correspondiente en Datadog. En el experimento a continuación, se ejecutó un evaluador de DeepEval con el nombre "Correctness":
+Después de ejecutar un experimento con un evaluador de DeepEval, puede ver los resultados de la evaluación de DeepEval por instancia en la ejecución del experimento correspondiente en Datadog. En el experimento a continuación, se ejecutó un evaluador de DeepEval con el nombre "Correctness":
 
-{{< img src="llm_observability/deepeval-experiment-result.png" alt="Un experimento de Agent Observability con un evaluador de DeepEval." style="width:100%;" >}}
+{{< img src="llm_observability/deepeval-experiment-result.png" alt="Un experimento offline de Agent Observability con un evaluador de DeepEval." style="width:100%;" >}}
 
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/llm_observability/improve/experiments
-[2]: /es/llm_observability/improve/experiments/setup#create-an-experiment
+[1]: /es/llm_observability/improve/offline_experiments
+[2]: /es/llm_observability/guide/offline_experiments#create-an-experiment
 [3]: https://deepeval.com/docs/metrics-introduction
-[4]: /es/llm_observability/improve/experiments/setup#create-a-dataset
+[4]: /es/llm_observability/guide/offline_experiments#create-a-dataset
 [5]: /es/llm_observability/improve/datasets
 [6]: https://github.com/DataDog/llm-observability/blob/main/experiments/eval-integrations/1-deepeval-demo.py
