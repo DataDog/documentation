@@ -126,7 +126,7 @@ To display the smart link as a card while editing the notebook:
 
 ### Slash commands
 
-Type `/` at the start of a new paragraph for the full command menu. Try `/timeseries` to add a graph or `/date` for a date chip. After a space in existing rich text, `/` shows commands available at that position.
+Type `/` at the start of a new paragraph for the full command menu. Try `/timeseries` to add a graph or `/date` for a date chip. Graphs and other widgets are available on a blank line, while chips can be inserted inline in most content.
 
 {{< img src="/notebooks/notebooks_new/slash_command_menu.png" alt="Slash command menu that appears when you type / into a notebook" style="width:70%;" >}}
 
