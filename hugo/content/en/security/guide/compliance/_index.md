@@ -21,6 +21,7 @@ Each guide in this section explains which Datadog security products support a fr
 
 {{< whatsnext desc="Framework guides:" >}}
     {{< nextlink href="/security/guide/compliance/pci_dss" >}}PCI DSS Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/soc_2" >}}SOC 2 Compliance Guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading

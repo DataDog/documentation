@@ -16,6 +16,7 @@ disable_toc: true
 
 {{< whatsnext desc="Compliance Guides:" >}}
     {{< nextlink href="/security/guide/compliance/pci_dss" >}}PCI DSS Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/soc_2" >}}SOC 2 Compliance Guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Cloud SIEM Guides:" >}}
