@@ -56,3 +56,20 @@ entries:
       - UpdateSecurityAgentOutreachMode
       - UpdateSecurityAgentOutreachPolicyRules
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42619
+    operations:
+      - DeleteSecurityAgentActionConnection
+      - DeleteSecurityAgentRuleActivation
+      - GetSecurityAgentActionConnection
+      - GetSecurityAgentRuleActivation
+      - GetSecurityAgentSettings
+      - ListSecurityAgentActionConnections
+      - ListSecurityAgentRuleActivations
+      - UpdateSecurityAgentActionConnection
+      - UpdateSecurityAgentRuleActivation
+      - UpdateSecurityAgentRuleActivations
+      - UpdateSecurityAgentSettings
+    title: Add Bits Security Analyst settings, rule activation, and action 
+      connection endpoints

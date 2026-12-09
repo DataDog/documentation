@@ -11036,6 +11036,97 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update Bits Security Analyst settings
+      url: /api/latest/bits-security-analyst/update-bits-security-analyst-settings/
+      identifier: bits-security-analyst-update-bits-security-analyst-settings
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSettings
+        unstable:
+          - v2
+        order: 10
+    - name: Get Bits Security Analyst settings
+      url: /api/latest/bits-security-analyst/get-bits-security-analyst-settings/
+      identifier: bits-security-analyst-get-bits-security-analyst-settings
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSettings
+        unstable:
+          - v2
+        order: 9
+    - name: Set a detection rule activation
+      url: /api/latest/bits-security-analyst/set-a-detection-rule-activation/
+      identifier: bits-security-analyst-set-a-detection-rule-activation
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentRuleActivation
+        unstable:
+          - v2
+        order: 14
+    - name: Get a detection rule activation
+      url: /api/latest/bits-security-analyst/get-a-detection-rule-activation/
+      identifier: bits-security-analyst-get-a-detection-rule-activation
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentRuleActivation
+        unstable:
+          - v2
+        order: 13
+    - name: Deactivate a detection rule
+      url: /api/latest/bits-security-analyst/deactivate-a-detection-rule/
+      identifier: bits-security-analyst-deactivate-a-detection-rule
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentRuleActivation
+        unstable:
+          - v2
+        order: 15
+    - name: Bulk update detection rule activations
+      url: /api/latest/bits-security-analyst/bulk-update-detection-rule-activations/
+      identifier: bits-security-analyst-bulk-update-detection-rule-activations
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentRuleActivations
+        unstable:
+          - v2
+        order: 12
+    - name: List detection rule activations
+      url: /api/latest/bits-security-analyst/list-detection-rule-activations/
+      identifier: bits-security-analyst-list-detection-rule-activations
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentRuleActivations
+        unstable:
+          - v2
+        order: 11
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -11140,6 +11231,58 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Set an action connection binding
+      url: /api/latest/bits-security-analyst/set-an-action-connection-binding/
+      identifier: bits-security-analyst-set-an-action-connection-binding
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentActionConnection
+        unstable:
+          - v2
+        order: 18
+    - name: Get an action connection binding
+      url: /api/latest/bits-security-analyst/get-an-action-connection-binding/
+      identifier: bits-security-analyst-get-an-action-connection-binding
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentActionConnection
+        unstable:
+          - v2
+        order: 17
+    - name: Delete an action connection binding
+      url: /api/latest/bits-security-analyst/delete-an-action-connection-binding/
+      identifier: bits-security-analyst-delete-an-action-connection-binding
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentActionConnection
+        unstable:
+          - v2
+        order: 19
+    - name: List action connection bindings
+      url: /api/latest/bits-security-analyst/list-action-connection-bindings/
+      identifier: bits-security-analyst-list-action-connection-bindings
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentActionConnections
+        unstable:
+          - v2
+        order: 16
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts

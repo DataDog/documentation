@@ -7621,6 +7621,24 @@
     "description": "Unsubscribe from sample log generation for a Cloud SIEM content pack.\nAfter unsubscribing, no more sample logs are generated for the requested content pack.\n\n**Availability**: this endpoint is restricted to Cloud SIEM trial organizations on an\neligible pricing model. Non-trial orgs receive `403 Forbidden`, the feature flag may also reject\nrequests with `400 Bad Request`, and legacy pricing tiers receive a response with `status: not_available`.",
     "summary": "Unsubscribe from sample log generation"
   },
+  "ListSecurityAgentActionConnections": {
+    "description": "List all external tool action connection bindings configured for Bits Security Analyst in the organization.\nEach binding maps a supported external source identifier to a Workflow Automation action connection UUID.",
+    "summary": "List action connection bindings"
+  },
+  "DeleteSecurityAgentActionConnection": {
+    "description": "Remove the Workflow Automation action connection binding for an external source in Bits Security Analyst.",
+    "summary": "Delete an action connection binding"
+  },
+  "GetSecurityAgentActionConnection": {
+    "description": "Get the Workflow Automation action connection binding configured for a specific external source in Bits\nSecurity Analyst.",
+    "summary": "Get an action connection binding"
+  },
+  "UpdateSecurityAgentActionConnection": {
+    "description": "Bind a Workflow Automation action connection UUID to an external source for Bits Security Analyst. Only\nsupported external source identifiers are accepted. Sensitive integrations (such as `sentinelone` and\n`crowdstrike`) must be enabled for your organization, and return `403 Forbidden` otherwise. To enable them,\ncontact [Datadog support](https://docs.datadoghq.com/help/).",
+    "summary": "Set an action connection binding",
+    "request_description": "Action connection binding attributes.",
+    "request_schema_description": "Request payload for setting an action connection binding."
+  },
   "ListSecurityAgentInvestigations": {
     "description": "List Bits Security Analyst investigations.\n\nWithout `filter[signal_id]`, returns the latest investigation of each signal, filtered, sorted, and paginated.\nWith `filter[signal_id]`, returns every investigation of that signal, newest first. When the signal has no\ninvestigation, the first page carries `meta.reason`, which says why.",
     "summary": "List Bits Security Analyst investigations"
@@ -7658,6 +7676,40 @@
     "summary": "Update outreach policy rules",
     "request_description": "The rules to upsert.",
     "request_schema_description": "Request to upsert the outreach automation state of detection rules."
+  },
+  "ListSecurityAgentRuleActivations": {
+    "description": "List Cloud SIEM detection rule activation states for Bits Security Analyst with optional compatibility and\nenabled filters and offset pagination.",
+    "summary": "List detection rule activations"
+  },
+  "UpdateSecurityAgentRuleActivations": {
+    "description": "Enable or disable Bits Security Analyst investigations for multiple Cloud SIEM detection rules in a single\nrequest.",
+    "summary": "Bulk update detection rule activations",
+    "request_description": "List of rule activation updates to apply.",
+    "request_schema_description": "Request payload for bulk updating detection rule activations."
+  },
+  "DeleteSecurityAgentRuleActivation": {
+    "description": "Disable Bits Security Analyst investigations for a single Cloud SIEM detection rule. This endpoint skips\ncompatibility checks so deprecated or deleted detection rules can always be cleanly deactivated.",
+    "summary": "Deactivate a detection rule"
+  },
+  "GetSecurityAgentRuleActivation": {
+    "description": "Get the Bits Security Analyst activation status and compatibility metadata for a single Cloud SIEM detection\nrule.",
+    "summary": "Get a detection rule activation"
+  },
+  "UpdateSecurityAgentRuleActivation": {
+    "description": "Enable or disable Bits Security Analyst investigations for a single Cloud SIEM detection rule. Enabling a rule\nrequires the rule to be compatible with Bits Security Analyst.",
+    "summary": "Set a detection rule activation",
+    "request_description": "Activation state for the detection rule.",
+    "request_schema_description": "Request payload for setting a single detection rule activation."
+  },
+  "GetSecurityAgentSettings": {
+    "description": "Get the organization's Bits Security Analyst configuration settings, including activation state, minimum signal\nseverity, filter query, signal grouping settings, rule tuning thresholds, and standalone mode.\n\nOrganizations that have not saved custom settings return `200 OK` with the default values.",
+    "summary": "Get Bits Security Analyst settings"
+  },
+  "UpdateSecurityAgentSettings": {
+    "description": "Partially update the organization's Bits Security Analyst configuration settings. Omitted fields remain\nunchanged.\n\nSetting `activated: true` through this API enables investigations without automatically activating\ncompatible detection rules. Setting `activated: false` pauses investigations non-destructively while\npreserving active rules, `filter_query`, and `min_severity` (unlike the deactivate toggle in the Datadog app,\nwhich resets configuration).\n\nUpdating `grouping_settings` requires signal grouping to be enabled for your organization, and returns\n`403 Forbidden` otherwise. To enable it, contact [Datadog support](https://docs.datadoghq.com/help/).\nEach strategy ID is verified against Cloud SIEM.",
+    "summary": "Update Bits Security Analyst settings",
+    "request_description": "Settings attributes to update.",
+    "request_schema_description": "Request payload for updating Bits Security Analyst settings."
   },
   "ListSecurityMonitoringSignals": {
     "description": "The list endpoint returns security signals that match a search query.\nBoth this endpoint and the POST endpoint can be used interchangeably when listing\nsecurity signals.",

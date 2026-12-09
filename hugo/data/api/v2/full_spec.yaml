@@ -135480,6 +135480,162 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentActionConnectionAttributes:
+      description: Attributes of an external tool action connection binding.
+      properties:
+        connection_id:
+          description: Workflow Automation action connection UUID bound to this external source.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          format: uuid
+          type: string
+        created_at:
+          description: Timestamp when this binding was created.
+          example: "2026-11-01T08:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+        last_use:
+          description: Timestamp when Bits Security Analyst last invoked this connection, or `null` if never used.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+        updated_at:
+          description: Timestamp when this binding was last updated.
+          example: "2026-11-01T08:00:00Z"
+          format: date-time
+          readOnly: true
+          type: string
+      required:
+        - connection_id
+      type: object
+    SecurityAgentActionConnectionData:
+      description: External tool action connection binding resource object.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionAttributes"
+        id:
+          description: External source identifier (for example, `urlscan`, `sentinelone`, or `crowdstrike`).
+          example: urlscan
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentActionConnectionListResponse:
+      description: Response containing all configured external tool action connection bindings.
+      properties:
+        data:
+          description: List of action connection binding objects.
+          items:
+            $ref: "#/components/schemas/SecurityAgentActionConnectionData"
+          type: array
+      required:
+        - data
+      type: object
+    SecurityAgentActionConnectionResponse:
+      description: Response containing a single external tool action connection binding.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionData"
+      required:
+        - data
+      type: object
+    SecurityAgentActionConnectionType:
+      description: Resource type for an external tool action connection binding.
+      enum:
+        - action_connection_binding
+      example: action_connection_binding
+      type: string
+      x-enum-varnames:
+        - ACTION_CONNECTION_BINDING
+    SecurityAgentActionConnectionUpdateAttributes:
+      description: Attributes for setting an external tool action connection binding.
+      properties:
+        connection_id:
+          description: Workflow Automation action connection UUID to bind to this external source.
+          example: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+          format: uuid
+          type: string
+      required:
+        - connection_id
+      type: object
+    SecurityAgentActionConnectionUpdateData:
+      description: Request data object for setting an action connection binding.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentActionConnectionUpdateRequest:
+      description: Request payload for setting an action connection binding.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentActionConnectionUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentGroupingAction:
+      description: Action taken when a signal matches a grouping strategy.
+      enum:
+        - dedupe
+      example: dedupe
+      type: string
+      x-enum-varnames:
+        - DEDUPE
+    SecurityAgentGroupingOnMatch:
+      description: Behavior applied when a signal matches a grouping strategy.
+      properties:
+        action:
+          $ref: "#/components/schemas/SecurityAgentGroupingAction"
+      required:
+        - action
+      type: object
+    SecurityAgentGroupingSettings:
+      description: Signal grouping configuration for Bits Security Analyst investigations.
+      properties:
+        strategies:
+          description: Ordered list of selected Cloud SIEM signal grouping strategies (at most 1).
+          items:
+            $ref: "#/components/schemas/SecurityAgentGroupingStrategy"
+          maxItems: 1
+          type: array
+        version:
+          $ref: "#/components/schemas/SecurityAgentGroupingSettingsVersion"
+      required:
+        - version
+        - strategies
+      type: object
+    SecurityAgentGroupingSettingsVersion:
+      description: Schema version for grouping settings.
+      enum:
+        - 1
+      example: 1
+      format: int32
+      type: integer
+      x-enum-varnames:
+        - ONE
+    SecurityAgentGroupingStrategy:
+      description: A Cloud SIEM signal grouping strategy selected for Bits Security Analyst.
+      properties:
+        on_match:
+          $ref: "#/components/schemas/SecurityAgentGroupingOnMatch"
+        strategy_id:
+          description: Identifier of the Cloud SIEM signal grouping strategy.
+          example: strat-abc-123
+          type: string
+      required:
+        - strategy_id
+        - on_match
+      type: object
     SecurityAgentInvestigationAttributes:
       description: |-
         Attributes of an investigation. When `fields[investigations]` is set, only listed attributes are returned.
@@ -136376,6 +136532,333 @@ components:
       type: string
       x-enum-varnames:
         - OUTREACH_POLICY_RULES_UPDATE
+    SecurityAgentRuleActivationAttributes:
+      description: Activation status and compatibility metadata for a Cloud SIEM detection rule.
+      properties:
+        compatible:
+          description: Whether this detection rule is compatible with Bits Security Analyst.
+          example: true
+          readOnly: true
+          type: boolean
+        enabled:
+          description: Whether Bits Security Analyst investigations are enabled for this detection rule.
+          example: true
+          type: boolean
+        rule_type:
+          description: Cloud SIEM rule type (for example, `log_detection` or `signal_correlation`), or an empty string when the rule type is not available.
+          example: log_detection
+          readOnly: true
+          type: string
+        updated_at:
+          description: Timestamp when the activation state was last modified, or `null` if never explicitly configured.
+          example: "2026-11-15T10:00:00Z"
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
+      required:
+        - enabled
+        - compatible
+        - rule_type
+      type: object
+    SecurityAgentRuleActivationBulkItem:
+      description: A single rule activation entry in a bulk update request.
+      properties:
+        enabled:
+          description: Whether to enable Bits Security Analyst investigations for this detection rule.
+          example: true
+          type: boolean
+        rule_id:
+          description: The Cloud SIEM detection rule ID.
+          example: abc-def-ghi
+          type: string
+      required:
+        - rule_id
+        - enabled
+      type: object
+    SecurityAgentRuleActivationData:
+      description: Detection rule activation resource object.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationAttributes"
+        id:
+          description: The Cloud SIEM detection rule ID.
+          example: abc-def-ghi
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentRuleActivationListMeta:
+      description: Metadata for rule activation list responses.
+      properties:
+        page:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationListPageMeta"
+      required:
+        - page
+      type: object
+    SecurityAgentRuleActivationListPageMeta:
+      description: Pagination metadata for rule activation list responses.
+      properties:
+        total_filtered_count:
+          description: Total number of rule activations matching the query filters.
+          example: 42
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    SecurityAgentRuleActivationListResponse:
+      description: Response containing a paginated list of detection rule activations.
+      properties:
+        data:
+          description: List of detection rule activation objects.
+          items:
+            $ref: "#/components/schemas/SecurityAgentRuleActivationData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentRuleActivationResponse:
+      description: Response containing a single detection rule activation.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationData"
+      required:
+        - data
+      type: object
+    SecurityAgentRuleActivationType:
+      description: Resource type for a Bits Security Analyst detection rule activation.
+      enum:
+        - rule_activation
+      example: rule_activation
+      type: string
+      x-enum-varnames:
+        - RULE_ACTIVATION
+    SecurityAgentRuleActivationUpdateAttributes:
+      description: Attributes for setting a single detection rule activation.
+      properties:
+        enabled:
+          default: true
+          description: Whether to enable Bits Security Analyst investigations for this detection rule.
+          example: true
+          type: boolean
+      type: object
+    SecurityAgentRuleActivationUpdateData:
+      description: Request data object for setting a single detection rule activation.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentRuleActivationUpdateRequest:
+      description: Request payload for setting a single detection rule activation.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentRuleActivationsBulkUpdateAttributes:
+      description: Attributes for bulk updating detection rule activations.
+      properties:
+        rules:
+          description: List of detection rules and their desired activation states.
+          items:
+            $ref: "#/components/schemas/SecurityAgentRuleActivationBulkItem"
+          type: array
+      required:
+        - rules
+      type: object
+    SecurityAgentRuleActivationsBulkUpdateData:
+      description: Request data object for bulk updating detection rule activations.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationsBulkUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationsBulkUpdateType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentRuleActivationsBulkUpdateRequest:
+      description: Request payload for bulk updating detection rule activations.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentRuleActivationsBulkUpdateData"
+      required:
+        - data
+      type: object
+    SecurityAgentRuleActivationsBulkUpdateResponse:
+      description: Response containing the updated detection rule activation states.
+      properties:
+        data:
+          description: List of updated detection rule activation objects.
+          items:
+            $ref: "#/components/schemas/SecurityAgentRuleActivationData"
+          type: array
+      required:
+        - data
+      type: object
+    SecurityAgentRuleActivationsBulkUpdateType:
+      description: Resource type for bulk updating Bits Security Analyst detection rule activations.
+      enum:
+        - rule_activations_bulk_update
+      example: rule_activations_bulk_update
+      type: string
+      x-enum-varnames:
+        - RULE_ACTIVATIONS_BULK_UPDATE
+    SecurityAgentSettingsAttributes:
+      description: Organization settings for Bits Security Analyst.
+      properties:
+        activated:
+          description: Whether Bits Security Analyst investigations are enabled for the organization.
+          example: true
+          type: boolean
+        benign_noise_threshold:
+          description: Minimum count of prior benign investigations before suggesting rule tuning (`>= 1`).
+          example: 30
+          format: int64
+          minimum: 1
+          type: integer
+        filter_query:
+          description: Optional signal filter query limiting which signals Bits Security Analyst investigates.
+          example: "env:prod"
+          type: string
+        grouping_settings:
+          $ref: "#/components/schemas/SecurityAgentGroupingSettings"
+        is_standalone:
+          description: Whether Bits Security Analyst runs in standalone mode.
+          example: false
+          type: boolean
+        min_filtered_pct:
+          description: Minimum percentage of signals filtered before suggesting a rule tuning adjustment (`1` to `100`).
+          example: 5
+          format: int32
+          maximum: 100
+          minimum: 1
+          type: integer
+        min_severity:
+          description: |-
+            Minimum Cloud SIEM signal severity investigated by Bits Security Analyst
+            (`0` = info, `1` = low, `2` = medium, `3` = high, `4` = critical).
+          example: 2
+          format: int32
+          maximum: 4
+          minimum: 0
+          type: integer
+      required:
+        - activated
+        - min_severity
+        - filter_query
+        - grouping_settings
+        - min_filtered_pct
+        - benign_noise_threshold
+        - is_standalone
+      type: object
+    SecurityAgentSettingsData:
+      description: Bits Security Analyst settings resource object.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSettingsAttributes"
+        id:
+          description: Deterministic identifier for the organization settings singleton (`settings`).
+          example: settings
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSettingsType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSettingsResponse:
+      description: Response containing Bits Security Analyst organization settings.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSettingsData"
+      required:
+        - data
+      type: object
+    SecurityAgentSettingsType:
+      description: Resource type for Bits Security Analyst settings.
+      enum:
+        - security_agent_settings
+      example: security_agent_settings
+      type: string
+      x-enum-varnames:
+        - SECURITY_AGENT_SETTINGS
+    SecurityAgentSettingsUpdateAttributes:
+      description: Attributes to partially update on Bits Security Analyst organization settings.
+      properties:
+        activated:
+          description: |-
+            Enable or pause Bits Security Analyst investigations. Activation does not auto-enable rules; pausing is
+            non-destructive and preserves existing rule activations, filter query, and minimum severity.
+          example: true
+          type: boolean
+        benign_noise_threshold:
+          description: Minimum count of prior benign investigations before suggesting rule tuning (`>= 1`).
+          example: 30
+          format: int64
+          minimum: 1
+          type: integer
+        filter_query:
+          description: Signal filter query limiting which signals Bits Security Analyst investigates.
+          example: "env:prod"
+          type: string
+        grouping_settings:
+          $ref: "#/components/schemas/SecurityAgentGroupingSettings"
+        is_standalone:
+          description: Whether Bits Security Analyst runs in standalone mode.
+          example: false
+          type: boolean
+        min_filtered_pct:
+          description: Minimum percentage of signals filtered before suggesting a rule tuning adjustment (`1` to `100`).
+          example: 5
+          format: int32
+          maximum: 100
+          minimum: 1
+          type: integer
+        min_severity:
+          description: |-
+            Minimum Cloud SIEM signal severity investigated by Bits Security Analyst
+            (`0` = info, `1` = low, `2` = medium, `3` = high, `4` = critical).
+          example: 2
+          format: int32
+          maximum: 4
+          minimum: 0
+          type: integer
+      type: object
+    SecurityAgentSettingsUpdateData:
+      description: Request data object for updating Bits Security Analyst settings.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSettingsUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSettingsType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSettingsUpdateRequest:
+      description: Request payload for updating Bits Security Analyst settings.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSettingsUpdateData"
+      required:
+        - data
+      type: object
     SecurityAutomationRulesLinks:
       description: Pagination links for the list of automation rules.
       properties:
@@ -169804,6 +170287,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -273126,14 +273610,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273195,7 +273682,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273203,7 +273690,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273245,14 +273732,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273294,14 +273784,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273341,7 +273834,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273349,7 +273842,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273374,14 +273867,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273423,14 +273916,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273489,7 +273985,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273497,7 +273993,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273524,14 +274020,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273597,7 +274093,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273605,7 +274101,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273652,14 +274148,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -277188,6 +277684,241 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/security_agent/action_connections:
+    get:
+      description: |-
+        List all external tool action connection bindings configured for Bits Security Analyst in the organization.
+        Each binding maps a supported external source identifier to a Workflow Automation action connection UUID.
+      operationId: ListSecurityAgentActionConnections
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: All configured action connection bindings
+                  value:
+                    data:
+                      - attributes:
+                          connection_id: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                          created_at: "2026-11-01T08:00:00Z"
+                          last_use: "2026-11-15T10:00:00Z"
+                          updated_at: "2026-11-01T08:00:00Z"
+                        id: urlscan
+                        type: action_connection_binding
+              schema:
+                $ref: "#/components/schemas/SecurityAgentActionConnectionListResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List action connection bindings
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 16
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/action_connections/{source_id}:
+    delete:
+      description: |-
+        Remove the Workflow Automation action connection binding for an external source in Bits Security Analyst.
+      operationId: DeleteSecurityAgentActionConnection
+      parameters:
+        - description: The external source identifier (for example, `urlscan`, `sentinelone`, or `crowdstrike`).
+          in: path
+          name: source_id
+          required: true
+          schema:
+            example: urlscan
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete an action connection binding
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 19
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: |-
+        Get the Workflow Automation action connection binding configured for a specific external source in Bits
+        Security Analyst.
+      operationId: GetSecurityAgentActionConnection
+      parameters:
+        - description: The external source identifier (for example, `urlscan`, `sentinelone`, or `crowdstrike`).
+          in: path
+          name: source_id
+          required: true
+          schema:
+            example: urlscan
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Action connection binding
+                  value:
+                    data:
+                      attributes:
+                        connection_id: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        created_at: "2026-11-01T08:00:00Z"
+                        last_use: "2026-11-15T10:00:00Z"
+                        updated_at: "2026-11-01T08:00:00Z"
+                      id: urlscan
+                      type: action_connection_binding
+              schema:
+                $ref: "#/components/schemas/SecurityAgentActionConnectionResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get an action connection binding
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 17
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Bind a Workflow Automation action connection UUID to an external source for Bits Security Analyst. Only
+        supported external source identifiers are accepted. Sensitive integrations (such as `sentinelone` and
+        `crowdstrike`) must be enabled for your organization, and return `403 Forbidden` otherwise. To enable them,
+        contact [Datadog support](https://docs.datadoghq.com/help/).
+      operationId: UpdateSecurityAgentActionConnection
+      parameters:
+        - description: The external source identifier (for example, `urlscan`, `sentinelone`, or `crowdstrike`).
+          in: path
+          name: source_id
+          required: true
+          schema:
+            example: urlscan
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      connection_id: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                    type: action_connection_binding
+            schema:
+              $ref: "#/components/schemas/SecurityAgentActionConnectionUpdateRequest"
+        description: Action connection binding attributes.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Saved action connection binding
+                  value:
+                    data:
+                      attributes:
+                        connection_id: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                        created_at: "2026-11-15T10:00:00Z"
+                        last_use:
+                        updated_at: "2026-11-15T10:00:00Z"
+                      id: urlscan
+                      type: action_connection_binding
+              schema:
+                $ref: "#/components/schemas/SecurityAgentActionConnectionResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Set an action connection binding
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 18
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations:
     get:
       description: |-
@@ -277884,6 +278615,508 @@ paths:
       tags:
         - Bits Security Analyst
       x-menu-order: 6
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/rule_activations:
+    get:
+      description: |-
+        List Cloud SIEM detection rule activation states for Bits Security Analyst with optional compatibility and
+        enabled filters and offset pagination.
+      operationId: ListSecurityAgentRuleActivations
+      parameters:
+        - description: Filter detection rules by whether they are compatible with Bits Security Analyst.
+          in: query
+          name: filter[compatible]
+          required: false
+          schema:
+            type: boolean
+        - description: Filter detection rules by whether Bits Security Analyst investigation is enabled.
+          in: query
+          name: filter[enabled]
+          required: false
+          schema:
+            type: boolean
+        - description: Zero-indexed page number to return.
+          in: query
+          name: page[number]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+        - description: Number of rule activations per page (`1` to `100`).
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 25
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Paginated list of detection rule activations
+                  value:
+                    data:
+                      - attributes:
+                          compatible: true
+                          enabled: true
+                          rule_type: log_detection
+                          updated_at: "2026-11-15T10:00:00Z"
+                        id: abc-def-ghi
+                        type: rule_activation
+                    meta:
+                      page:
+                        total_filtered_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentRuleActivationListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List detection rule activations
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    patch:
+      description: |-
+        Enable or disable Bits Security Analyst investigations for multiple Cloud SIEM detection rules in a single
+        request.
+      operationId: UpdateSecurityAgentRuleActivations
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      rules:
+                        - enabled: true
+                          rule_id: abc-def-ghi
+                        - enabled: false
+                          rule_id: jkl-mno-pqr
+                    type: rule_activations_bulk_update
+            schema:
+              $ref: "#/components/schemas/SecurityAgentRuleActivationsBulkUpdateRequest"
+        description: List of rule activation updates to apply.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Updated rule activation states
+                  value:
+                    data:
+                      - attributes:
+                          compatible: true
+                          enabled: true
+                          rule_type: log_detection
+                          updated_at: "2026-11-15T10:05:00Z"
+                        id: abc-def-ghi
+                        type: rule_activation
+                      - attributes:
+                          compatible: true
+                          enabled: false
+                          rule_type: log_detection
+                          updated_at: "2026-11-15T10:05:00Z"
+                        id: jkl-mno-pqr
+                        type: rule_activation
+              schema:
+                $ref: "#/components/schemas/SecurityAgentRuleActivationsBulkUpdateResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Bulk update detection rule activations
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 12
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/rule_activations/{rule_id}:
+    delete:
+      description: |-
+        Disable Bits Security Analyst investigations for a single Cloud SIEM detection rule. This endpoint skips
+        compatibility checks so deprecated or deleted detection rules can always be cleanly deactivated.
+      operationId: DeleteSecurityAgentRuleActivation
+      parameters:
+        - description: The Cloud SIEM detection rule ID.
+          in: path
+          name: rule_id
+          required: true
+          schema:
+            example: abc-def-ghi
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Deactivate a detection rule
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 15
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: |-
+        Get the Bits Security Analyst activation status and compatibility metadata for a single Cloud SIEM detection
+        rule.
+      operationId: GetSecurityAgentRuleActivation
+      parameters:
+        - description: The Cloud SIEM detection rule ID.
+          in: path
+          name: rule_id
+          required: true
+          schema:
+            example: abc-def-ghi
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Detection rule activation state
+                  value:
+                    data:
+                      attributes:
+                        compatible: true
+                        enabled: true
+                        rule_type: log_detection
+                        updated_at: "2026-11-15T10:00:00Z"
+                      id: abc-def-ghi
+                      type: rule_activation
+              schema:
+                $ref: "#/components/schemas/SecurityAgentRuleActivationResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get a detection rule activation
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 13
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Enable or disable Bits Security Analyst investigations for a single Cloud SIEM detection rule. Enabling a rule
+        requires the rule to be compatible with Bits Security Analyst.
+      operationId: UpdateSecurityAgentRuleActivation
+      parameters:
+        - description: The Cloud SIEM detection rule ID.
+          in: path
+          name: rule_id
+          required: true
+          schema:
+            example: abc-def-ghi
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      enabled: true
+                    type: rule_activation
+            schema:
+              $ref: "#/components/schemas/SecurityAgentRuleActivationUpdateRequest"
+        description: Activation state for the detection rule.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Updated rule activation state
+                  value:
+                    data:
+                      attributes:
+                        compatible: true
+                        enabled: true
+                        rule_type: log_detection
+                        updated_at: "2026-11-15T10:05:00Z"
+                      id: abc-def-ghi
+                      type: rule_activation
+              schema:
+                $ref: "#/components/schemas/SecurityAgentRuleActivationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Set a detection rule activation
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 14
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/security_agent/settings:
+    get:
+      description: |-
+        Get the organization's Bits Security Analyst configuration settings, including activation state, minimum signal
+        severity, filter query, signal grouping settings, rule tuning thresholds, and standalone mode.
+
+        Organizations that have not saved custom settings return `200 OK` with the default values.
+      operationId: GetSecurityAgentSettings
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Current organization settings
+                  value:
+                    data:
+                      attributes:
+                        activated: true
+                        benign_noise_threshold: 30
+                        filter_query: "env:prod"
+                        grouping_settings:
+                          strategies: []
+                          version: 1
+                        is_standalone: false
+                        min_filtered_pct: 5
+                        min_severity: 2
+                      id: settings
+                      type: security_agent_settings
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSettingsResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get Bits Security Analyst settings
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 9
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    patch:
+      description: |-
+        Partially update the organization's Bits Security Analyst configuration settings. Omitted fields remain
+        unchanged.
+
+        Setting `activated: true` through this API enables investigations without automatically activating
+        compatible detection rules. Setting `activated: false` pauses investigations non-destructively while
+        preserving active rules, `filter_query`, and `min_severity` (unlike the deactivate toggle in the Datadog app,
+        which resets configuration).
+
+        Updating `grouping_settings` requires signal grouping to be enabled for your organization, and returns
+        `403 Forbidden` otherwise. To enable it, contact [Datadog support](https://docs.datadoghq.com/help/).
+        Each strategy ID is verified against Cloud SIEM.
+      operationId: UpdateSecurityAgentSettings
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      activated: true
+                      benign_noise_threshold: 25
+                      filter_query: "env:prod"
+                      min_filtered_pct: 10
+                      min_severity: 2
+                    type: security_agent_settings
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSettingsUpdateRequest"
+        description: Settings attributes to update.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Updated organization settings
+                  value:
+                    data:
+                      attributes:
+                        activated: true
+                        benign_noise_threshold: 25
+                        filter_query: "env:prod"
+                        grouping_settings:
+                          strategies: []
+                          version: 1
+                        is_standalone: false
+                        min_filtered_pct: 10
+                        min_severity: 2
+                      id: settings
+                      type: security_agent_settings
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSettingsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update Bits Security Analyst settings
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
       "x-permission":
         operator: OR
         permissions:
@@ -300070,7 +301303,8 @@ tags:
     name: Bits AI
   - description: |-
       Use the Bits Security Analyst endpoints to find the investigations of your Cloud SIEM signals, read an
-      investigation's verdict and findings, and count investigations.
+      investigation's verdict and findings, count investigations, and manage organization context, guidance, and
+      analyst configuration.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the
