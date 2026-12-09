@@ -23,3 +23,10 @@ entries:
     operations:
       - ListProcesses
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42535
+    operations:
+      - ListProcesses
+    title: Fix Containers, Container Images and Processes response schemas to 
+      match live responses
