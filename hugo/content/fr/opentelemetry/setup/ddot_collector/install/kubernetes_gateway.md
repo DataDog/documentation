@@ -4,7 +4,7 @@ code_lang_weight: 2
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentation
-  text: Utiliser des composants OpenTelemetry personnalisés avec le Datadog Agent
+  text: Ajouter des composants au collecteur de l'Agent
 - link: https://www.datadoghq.com/blog/ddot-gateway
   tag: Blog
   text: Centralisez et gérez votre pipeline OpenTelemetry avec la passerelle DDOT
@@ -20,22 +20,22 @@ further_reading:
 - link: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   tag: OpenTelemetry
   text: Processeur d'échantillonnage du suivi
-title: Installer le collecteur DDOT en tant que passerelle sur Kubernetes
+title: Configurer le collecteur de l'Agent en tant que passerelle sur Kubernetes
 type: multi-code-lang
 ---
 <div class="alert alert-info">
-Ce guide suppose que vous êtes familiarisé avec le déploiement du collecteur DDOT en tant que DaemonSet. Pour plus d'informations, consultez <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Installer le collecteur DDOT en tant que DaemonSet sur Kubernetes</a>.
+Ce guide suppose que vous savez comment déployer le collecteur de l'Agent, le collecteur OpenTelemetry qui s'exécute aux côtés du Datadog Agent en tant que processus distinct, sous forme de DaemonSet. Pour plus d'informations, consultez <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Configurer le collecteur de l'Agent en tant que DaemonSet Kubernetes</a>.
 </div>
 
 ## Présentation {#overview}
 
 Le collecteur OpenTelemetry peut être déployé de plusieurs manières. Le modèle *daemonset* est un déploiement courant où une instance de collecteur s'exécute sur chaque nœud Kubernetes aux côtés du Datadog Agent principal.
 
-{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="Schéma d'architecture du modèle de daemonset du collecteur OpenTelemetry. Un cluster Kubernetes contient trois nœuds. Sur chaque nœud, une application instrumentée avec OpenTelemetry envoie des données OTLP à un DaemonSet d'Agent local. Le DaemonSet d'Agent transfère ensuite ces données directement vers le backend Datadog." style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_daemonset.png" alt="Schéma d'architecture du modèle de daemonset du collecteur OpenTelemetry. Un cluster Kubernetes contient trois nœuds. Sur chaque nœud, une application instrumentée avec OpenTelemetry envoie des données OTLP à un Agent DaemonSet local. Le Agent DaemonSet transfère ensuite ces données directement vers le backend Datadog." style="width:100%;" >}}
 
 Le modèle [gateway][6] offre une option de déploiement supplémentaire qui utilise un service de collecteur centralisé et autonome. Cette couche de passerelle peut effectuer des actions telles que l'échantillonnage du suivi, l'agrégation, le filtrage et le routage avant d'exporter les données vers un ou plusieurs backends tels que Datadog. Il agit comme un point central pour la gestion et l'application des politiques d'observabilité.
 
-{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="Schéma d'architecture du modèle de passerelle du collecteur OpenTelemetry. Les applications envoient des données OTLP aux DaemonSets DDOT locaux s'exécutant sur chaque nœud. Les DaemonSets transfèrent ces données vers un équilibreur de charge central, qui les distribue vers un déploiement distinct de pods de passerelle DDOT. Ces pods de passerelle envoient ensuite les données de télémétrie à Datadog." style="width:100%;" >}}
+{{< img src="opentelemetry/embedded_collector/ddot_gateway_diagram.png" alt="Schéma d'architecture du modèle de passerelle du collecteur OpenTelemetry. Les applications envoient des données OTLP aux DaemonSets locaux du Datadog Agent s'exécutant sur chaque nœud. Les DaemonSets transfèrent ces données vers un équilibreur de charge central, qui les distribue vers un déploiement distinct de pods de passerelle. Ces pods de passerelle envoient ensuite les données de télémétrie à Datadog." style="width:100%;" >}}
 
 Lorsque vous activez la passerelle :
 1.  Un déploiement Kubernetes (`<RELEASE_NAME>-datadog-otel-agent-gateway-deployment`) gère les pods autonomes du collecteur **de passerelle**.
@@ -51,23 +51,23 @@ Avant de commencer, assurez-vous de disposer des éléments suivants :
 * **Compte Datadog**:
     * Un [compte Datadog][1].
     * Votre [clé d'API][2] Datadog.
-* **Logiciel** :
+* **Logiciel** :
     * Un cluster Kubernetes (v1.29+). EKS Fargate et GKE Autopilot ne sont pas pris en charge.
     * [Helm][3] (v3+).
     * Version 3.160.1+ du chart Helm Datadog ou version 1.23.0+ de Datadog Operator.
     * [kubectl][4].
-* **Réseau** :
+* **Réseau** :
   {{% otel-network-requirements %}}
 
 ## Installation et configuration {#installation-and-configuration}
 
-Ce guide montre comment configurer la passerelle du collecteur DDOT en utilisant Datadog Operator ou le chart Helm.
+Ce guide montre comment configurer le collecteur de l'Agent en tant que passerelle en utilisant Datadog Operator ou le chart Helm.
 
-<div class="alert alert-info">Cette installation est requise pour les configurations Datadog SDK + DDOT et OpenTelemetry SDK + DDOT. Bien que le SDK Datadog implémente l'API OpenTelemetry, il nécessite toujours le Collector DDOT pour traiter et transférer les métriques et logs OTLP.</div>
+<div class="alert alert-info">Cette installation est requise pour les configurations Datadog SDK + collecteur de l'Agent et SDK OpenTelemetry en amont + collecteur de l'Agent. Dans cette configuration, le collecteur de l'Agent reçoit et transfère les métriques et les logs OTLP.</div>
 
-Choisissez l'une des méthodes d'installation suivantes :
+Choisissez l'une des méthodes d'installation suivantes :
 
-- **Datadog Operator** : une approche native Kubernetes qui réconcilie et maintient automatiquement votre configuration Datadog. Il signale l'état du déploiement, l'intégrité et les erreurs dans le statut de sa ressource personnalisée (Custom Resource), et limite le risque de mauvaise configuration grâce à des options de configuration de plus haut niveau.
+- **Datadog Operator** : une approche native Kubernetes qui réconcilie et maintient automatiquement votre configuration Datadog. Il signale le statut de déploiement, l'état de santé et les erreurs dans le statut de sa ressource personnalisée, et il limite le risque de mauvaise configuration grâce à des options de configuration de plus haut niveau.
 - **Chart Helm** : Un moyen simple de déployer Datadog Agent. Il offre des fonctionnalités de gestion des versions, de restauration et de création de modèles, rendant les déploiements cohérents et plus faciles à répliquer.
 
 ### Installez Datadog Operator ou Helm {#install-the-datadog-operator-or-helm}
@@ -126,7 +126,7 @@ spec:
         keyName: api-key
 
   features:
-    # Enable the Collector in the Agent DaemonSet
+    # Enable the Agent's Collector in the Agent DaemonSet
     otelCollector:
       enabled: true
 
@@ -143,7 +143,7 @@ spec:
         gateway: "true"
 ```
 
-Appliquez la configuration :
+Appliquez la configuration :
 
 ```shell
 kubectl apply -f datadog-agent.yaml
@@ -160,7 +160,7 @@ targetSystem: "linux"
 datadog:
   apiKey: <DATADOG_API_KEY>
   appKey: <DATADOG_APP_KEY>
-  # Enable the Collector in the Agent Daemonset
+  # Enable the Agent's Collector Daemonset
   otelCollector:
     enabled: true
 
@@ -232,21 +232,23 @@ receivers:
       http:
         endpoint: 0.0.0.0:4318
 exporters:
-  debug:
-    verbosity: detailed
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     sending_queue:
       batch:
         flush_timeout: 10s
-processors:
-extension:
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
   datadog:
     api:
       key: ${env:DD_API_KEY}
+      site: {{< region-param key="dd_site" >}}
     deployment_type: gateway
 service:
+  extensions: [health_check, datadog]
   pipelines:
     traces:
       receivers: [otlp]
@@ -561,7 +563,7 @@ spec:
       # Custom image (optional)
       image:
         name: ddot-collector
-        tag: "{{< version key="ddot_gateway_version" >}}"
+        tag: "{{< version key="agent_version" >}}"
         pullPolicy: IfNotPresent
 
       # Pod-level security context
@@ -861,14 +863,14 @@ Pour garantir que les statistiques APM sont calculées sur 100 % de vos traces a
 
 ### Utilisation d'une image de collecteur personnalisée {#using-a-custom-collector-image}
 
-Pour utiliser une image de collecteur personnalisée pour votre passerelle, spécifiez le dépôt d'images et le tag. Si vous avez besoin d'instructions sur la façon de créer les images personnalisées, consultez [Utiliser des composants OpenTelemetry personnalisés][5].
+Pour utiliser une image de collecteur personnalisée pour votre passerelle, spécifiez le dépôt d'images et le tag. Si vous avez besoin d'instructions pour créer les images personnalisées, consultez [Ajouter des composants au collecteur de l'Agent][5].
 
 <div class="alert alert-info">
 <strong>Remarque :</strong> Datadog Operator prend en charge les formats de nom d'image suivants :
 <ul>
   <li><code>name</code> - Le nom de l'image (par exemple, <code>ddot-collector</code>)</li>
-  <li><code>name:tag</code> - Nom de l'image avec tag (par exemple, <code>ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
-  <li><code>registry/name:tag</code> - Référence complète de l'image (par exemple, <code>gcr.io/datadoghq/ddot-collector:{{% version key="ddot_gateway_version" %}}</code>)</li>
+  <li><code>name:tag</code> - Nom de l'image avec tag (par exemple, <code>ddot-collector:{{% version key="agent_version" %}}</code>)</li>
+  <li><code>registry/name:tag</code> - Référence complète de l'image (par exemple, <code>gcr.io/datadoghq/ddot-collector:{{% version key="agent_version" %}}</code>)</li>
 </ul>
 Le format <code>registry/name</code> (sans tag dans le champ name) <strong>n'est pas pris en charge</strong> lors de l'utilisation d'un champ <code>tag</code> séparé. Incluez la référence complète de l'image avec tag dans le champ <code>name</code> ou utilisez le nom de l'image avec un champ <code>tag</code> séparé.
 </div>
@@ -925,7 +927,7 @@ otelAgentGateway:
 
 ### Activer la mise à l'échelle automatique avec le Horizontal Pod Autoscaler (HPA) {#enable-autoscaling-with-horizontal-pod-autoscaler-hpa}
 
-La passerelle DDOT Collector prend en charge la mise à l'échelle automatique avec la fonctionnalité Horizontal Pod Autoscaler (HPA) de Kubernetes.
+La passerelle du collecteur de l'Agent prend en charge la mise à l'échelle automatique avec la fonctionnalité Horizontal Pod Autoscaler (HPA) de Kubernetes.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -1345,17 +1347,17 @@ Déployez chaque couche en tant que release Helm distincte, en commençant par l
 
 ## Afficher les pods de passerelle sur Fleet Automation {#view-gateway-pods-on-fleet-automation}
 
-La passerelle DDOT Collector inclut [Datadog extension][11] par défaut. Cette extension exporte les informations de build et les configurations du Collector vers Datadog, vous permettant de surveiller votre pipeline de télémétrie depuis Infrastructure Monitoring et Fleet Automation.
+La passerelle du collecteur de l'Agent inclut l'[extension Datadog][11] par défaut. Cette extension exporte les informations de build et les configurations du Collector vers Datadog, vous permettant de surveiller votre pipeline de télémétrie depuis Infrastructure Monitoring et Fleet Automation.
 
 Pour afficher vos pods de passerelle :
 
 1. Accédez à {{< ui >}}Integrations{{< /ui >}} > {{< ui >}}Fleet Automation{{< /ui >}}.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="Page Fleet Automation affichant les pods de passerelle DDOT" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation2.png" alt="Page Fleet Automation affichant les pods de passerelle" style="width:100%;" >}}
 
 2. Sélectionnez un pod de passerelle pour afficher les informations de build détaillées et la configuration du collecteur en cours d'exécution.
 
-  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="Page Fleet Automation affichant la configuration du collecteur d'un pod de passerelle DDOT" style="width:100%;" >}}
+  {{< img src="opentelemetry/embedded_collector/fleet_automation3.png" alt="Page Fleet Automation affichant la configuration du collecteur d'un pod de passerelle" style="width:100%;" >}}
 
 ## Limitations connues {#known-limitations}
 
