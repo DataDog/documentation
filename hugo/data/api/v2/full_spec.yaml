@@ -104983,8 +104983,8 @@ components:
           example: CROWDSTRIKE_FDR_SQS_URL
           type: string
         visibility_timeout_secs:
-          description: Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. Defaults to 300.
-          example: 300
+          description: Number of seconds a received SQS message is hidden from other consumers. Set it higher than the time needed to download and process the largest FDR file. `0` makes a message visible to other consumers right away, which can cause duplicate logs. Defaults to `600` (10 minutes) for Worker version 2.27.0 and later, and `300` (5 minutes) for earlier supported versions.
+          example: 600
           format: int64
           maximum: 43200
           minimum: 0
