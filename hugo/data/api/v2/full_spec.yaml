@@ -3014,6 +3014,18 @@ components:
         example: "550e8400-e29b-41d4-a716-446655440010"
         format: uuid
         type: string
+    feature_flag_creation_source:
+      description: |-
+        Caller-reported history attribution. When omitted, requests whose User-Agent starts with
+        `terraform-provider-datadog/` are attributed to `TF`. Other requests with no explicit source
+        have no source recorded. A flag created, updated, or archived with `TF` attribution is marked
+        as managed by Terraform. Values are case-sensitive.
+        Empty, unrecognized, or repeated values return a 400 Bad Request response.
+      in: query
+      name: creation_source
+      required: false
+      schema:
+        $ref: "#/components/schemas/FeatureFlagCreationSource"
     feature_flag_history_end_date:
       description: Only include changes made before this time, for example `2026-02-01T00:00:00Z`. The bound is exclusive, so a change made exactly at this time is not included. Omit for no upper bound. Must be after `start_date` when both are set.
       in: query
@@ -4305,8 +4317,6 @@ components:
           description: |-
             String-valued tags attached to the span. Tag keys starting with `_` are
             filtered out of the response.
-            When the span carries error details, they are flat keys here. These may include `error.message`,
-            `error.type`, `error.stack`, and `error.handling_stack`, depending on the tracing library and the span.
           example:
             env: production
             http.method: GET
@@ -36899,7 +36909,9 @@ components:
           example: "Variant ABC123"
           type: string
         value:
-          description: The value of the variant as a string.
+          description: |-
+            The variant value. For a STRING flag, an explicit empty string is valid.
+            Omitting the value or sending null returns 400.
           example: "true"
           type: string
       required:
@@ -47518,6 +47530,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleCreateRequest"
         scope:
@@ -47798,47 +47812,33 @@ components:
         - $ref: "#/components/schemas/DowntimeMonitorIncludedItem"
     DowntimeRunAs:
       description: |-
-        The principals (users, roles, or teams) allowed to act on behalf of the downtime.
+        The user the downtime runs as. The downtime only silences monitors this user can mute. On update, omitting
+        `run_as` resets it to the user making the update.
 
         **Note**: This feature is currently in Preview and may not be available for all organizations.
       items:
         $ref: "#/components/schemas/DowntimeRunAsItem"
-      readOnly: true
+      maxItems: 1
+      minItems: 1
       type: array
     DowntimeRunAsItem:
-      description: A set of principals allowed to act on behalf of the downtime.
+      description: A set of principals the downtime runs as.
       properties:
         principals:
-          description: List of principals allowed to act on behalf of the downtime.
+          description: The principal the downtime runs as. Only one user is supported.
+          example:
+            - "user:00000000-0000-1234-0000-000000000000"
           items:
-            $ref: "#/components/schemas/DowntimeRunAsPrincipal"
+            description: The principal identifier, formatted as `user:uuid`.
+            example: "user:00000000-0000-1234-0000-000000000000"
+            pattern: "^user:"
+            type: string
+          maxItems: 1
+          minItems: 1
           type: array
-      type: object
-    DowntimeRunAsPrincipal:
-      description: A principal (user, role, or team) allowed to act on behalf of the downtime.
-      properties:
-        id:
-          description: The ID of the principal.
-          example: "00000000-0000-1234-0000-000000000000"
-          type: string
-        type:
-          $ref: "#/components/schemas/DowntimeRunAsPrincipalType"
       required:
-        - id
-        - type
+        - principals
       type: object
-    DowntimeRunAsPrincipalType:
-      description: The type of principal allowed to act on behalf of the downtime.
-      enum:
-        - user
-        - role
-        - team
-      example: "user"
-      type: string
-      x-enum-varnames:
-        - USER
-        - ROLE
-        - TEAM
     DowntimeScheduleCreateRequest:
       description: Schedule for the downtime.
       oneOf:
@@ -48055,6 +48055,8 @@ components:
           $ref: "#/components/schemas/DowntimeNotifyEndStates"
         notify_end_types:
           $ref: "#/components/schemas/DowntimeNotifyEndTypes"
+        run_as:
+          $ref: "#/components/schemas/DowntimeRunAs"
         schedule:
           $ref: "#/components/schemas/DowntimeScheduleUpdateRequest"
         scope:
@@ -50387,11 +50389,6 @@ components:
           type: string
         subject_authorization_state:
           $ref: "#/components/schemas/EnvironmentSubjectAuthorizationState"
-        terraform_managed:
-          description: Indicates whether this environment is managed by Terraform.
-          example: true
-          readOnly: true
-          type: boolean
         updated_at:
           description: The timestamp when the environment was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -62877,6 +62874,11 @@ components:
             description: A tag associated with the feature flag.
             type: string
           type: array
+        terraform_managed:
+          description: Whether the flag is marked as managed by Terraform. The marker does not change permissions or approval requirements.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the feature flag was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -63007,16 +63009,18 @@ components:
         - feature_flag
       type: object
     FeatureFlagChangeEventCreationSource:
-      description: "Where the change was made: `UI` for the Datadog app, or `MCP` for a Model Context Protocol (MCP) client."
+      description: "Reported source of the change: `UI` for the Datadog app, `MCP` for a Model Context Protocol (MCP) client, or `TF` for Terraform. Null when no source was recorded."
       enum:
         - UI
         - MCP
+        - TF
       example: "UI"
       nullable: true
       type: string
       x-enum-varnames:
         - UI
         - MCP
+        - TF
     FeatureFlagChangeEventEnvironment:
       description: The environment the change applies to. Null for a change to the flag itself rather than to one environment.
       nullable: true
@@ -63160,6 +63164,18 @@ components:
       type: string
       x-enum-varnames:
         - CHANGE_EVENTS
+    FeatureFlagCreationSource:
+      description: "Caller-reported source of a feature flag change: `UI` for the Datadog app, `MCP` for a Model Context Protocol (MCP) client, or `TF` for Terraform."
+      enum:
+        - UI
+        - MCP
+        - TF
+      example: TF
+      type: string
+      x-enum-varnames:
+        - UI
+        - MCP
+        - TF
     FeatureFlagDistributionChannel:
       description: The distribution channel for the feature flag.
       enum:
@@ -63471,6 +63487,11 @@ components:
             description: A tag associated with the feature flag.
             type: string
           type: array
+        terraform_managed:
+          description: Whether the flag is marked as managed by Terraform. The marker does not change permissions or approval requirements.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the feature flag was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -139051,8 +139072,6 @@ components:
             or the name of a system actor.
           example: 3653d3c6-0c75-11ea-ad28-fb5701eabc7d
           type: string
-        logCoverage:
-          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverage"
         name:
           description: The name of the resource.
           example: Repeated Windows login failures
@@ -139155,92 +139174,6 @@ components:
         - NATURAL_LANGUAGE
         - SPL
         - KQL
-    SecurityMonitoringBatchMigrationResourceLogCoverage:
-      description: How many of the logs the translated rule matches are analyzed by Cloud SIEM.
-      nullable: true
-      properties:
-        created_at:
-          description: When the counts were computed, in RFC 3339 format.
-          example: "2026-09-21T12:03:00Z"
-          format: date-time
-          type: string
-        queries:
-          description: One entry per counted query, in the order of the rule's queries.
-          items:
-            $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageQuery"
-          type: array
-      required:
-        - created_at
-        - queries
-      type: object
-    SecurityMonitoringBatchMigrationResourceLogCoverageError:
-      description: Why the count is missing. `query_failed` means the count query failed.
-      enum:
-        - query_failed
-      example: query_failed
-      type: string
-      x-enum-varnames:
-        - QUERY_FAILED
-    SecurityMonitoringBatchMigrationResourceLogCoverageQuery:
-      description: |-
-        The log counts for one query. A successful count has `from`, `to`, `total_count`, and
-        `siem_count`. A failed count has `error` instead.
-      properties:
-        error:
-          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageError"
-        from:
-          description: The start of the counted time window, in RFC 3339 format.
-          example: "2026-09-14T12:03:00Z"
-          format: date-time
-          type: string
-        query:
-          description: The log search query that was counted.
-          example: source:windows @evt.id:4625
-          type: string
-        rule_query_index:
-          description: The index of the query in the rule's `queries`.
-          example: 0
-          format: int64
-          type: integer
-        rule_query_name:
-          description: The name of the query in the rule, or an empty string if it has none.
-          example: failed_logins
-          type: string
-        scope:
-          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageScope"
-        siem_count:
-          description: The number of those logs that Cloud SIEM analyzed.
-          example: 0
-          format: int64
-          type: integer
-        to:
-          description: The end of the counted time window, in RFC 3339 format.
-          example: "2026-09-21T12:03:00Z"
-          format: date-time
-          type: string
-        total_count:
-          description: The number of logs the query matched in the window, across all indexes and Flex storage.
-          example: 120
-          format: int64
-          type: integer
-      required:
-        - scope
-        - rule_query_index
-        - rule_query_name
-        - query
-      type: object
-    SecurityMonitoringBatchMigrationResourceLogCoverageScope:
-      description: |-
-        What was counted: `rule_query` for the rule's own query, or `log_source` for one source
-        it names, counted because the rule query matched nothing.
-      enum:
-        - rule_query
-        - log_source
-      example: rule_query
-      type: string
-      x-enum-varnames:
-        - RULE_QUERY
-        - LOG_SOURCE
     SecurityMonitoringBatchMigrationResourceOutput:
       additionalProperties: {}
       description: |-
@@ -150652,10 +150585,7 @@ components:
           type: object
         custom:
           additionalProperties: {}
-          description: |-
-            JSON object of custom spans data.
-            When the span carries error details, they are under `custom.error`. These may include `message`, `type`,
-            `stack`, and `handling_stack`, depending on the tracing library and the span.
+          description: JSON object of custom spans data.
           type: object
         end_timestamp:
           description: End timestamp of your span.
@@ -150737,11 +150667,6 @@ components:
         All computes in a request must have the same `type` (defaults to `total` when omitted),
         and `timeseries` computes must use the same `interval`.
         To get both totals and timeseries, send separate requests.
-        In a timeseries compute, time buckets with no matching spans are omitted rather than returned as zero,
-        and a query that matches nothing returns no bucket.
-        A measure compute over spans that do not carry the measure, including a misspelled measure name,
-        returns no bucket and no error. To tell the two cases apart, add a `count` compute.
-        Buckets then come back with their count, and the measure's value is left out of `compute` for groups that lack it.
       properties:
         aggregation:
           $ref: "#/components/schemas/SpansAggregationFunction"
@@ -150842,11 +150767,7 @@ components:
         - max
       type: object
     SpansGroupByMissing:
-      description: |-
-        The value to use for spans that don't have the facet used to group by.
-        Spans that lack the facet are left out of the results unless this is set.
-        With several group-by entries, only spans that carry every facet without a `missing` value are counted,
-        so a combined grouping can come back empty.
+      description: The value to use for spans that don't have the facet used to group by.
       oneOf:
         - $ref: "#/components/schemas/SpansGroupByMissingString"
         - $ref: "#/components/schemas/SpansGroupByMissingNumber"
@@ -151233,12 +151154,7 @@ components:
           type: string
       type: object
     SpansSort:
-      description: |-
-        Sort parameters when querying spans.
-        The default is `-timestamp` (newest first). With `timestamp`, results start at `filter.from`,
-        so one page may not reach the end of the time range.
-        Spans are ordered by their end time (`end_timestamp`), the same time that `filter.from`
-        and `filter.to` apply to.
+      description: Sort parameters when querying spans.
       enum:
         - timestamp
         - -timestamp
@@ -165633,6 +165549,8 @@ components:
           description: The description of the feature flag.
           example: "Updated description for feature flag XYZ789"
           type: string
+        distribution_channel:
+          $ref: "#/components/schemas/FeatureFlagDistributionChannel"
         json_schema:
           description: JSON schema for validation when value_type is JSON.
           example: '{"type": "object", "properties": {"enabled": {"type": "boolean"}}}'
@@ -165642,6 +165560,12 @@ components:
           description: The name of the feature flag.
           example: "Updated Feature Flag XYZ789"
           type: string
+        require_approval:
+          description: |-
+            Whether changes to this feature flag require approval. Setting it to `false` requires the
+            Feature Flag Approvals Override permission.
+          example: false
+          type: boolean
         tags:
           description: |-
             Tags associated with the feature flag. This field replaces the full set of
@@ -165654,6 +165578,18 @@ components:
             maxLength: 200
             type: string
           maxItems: 100
+          type: array
+        variants:
+          description: |-
+            The complete set of variants of the feature flag. Omit it to leave variants unchanged.
+            Variants are matched by `key`: stored variants missing from the array are deleted, new keys
+            are created, and existing variants keep their IDs. Moving a name from one surviving variant
+            to another surviving variant in one request (such as swapping or chaining renames) is not
+            supported and returns 409; names freed by variants omitted from the array can be reused in
+            the same request. Must contain at least one variant.
+          items:
+            $ref: "#/components/schemas/CreateVariant"
+          minItems: 1
           type: array
       type: object
     UpdateFeatureFlagData:
@@ -166455,7 +166391,9 @@ components:
           example: "Variant ABC123 Updated"
           type: string
         value:
-          description: The value of the variant as a string.
+          description: |-
+            The new variant value. On an individual variant update, omitting the value or sending
+            an empty string keeps the current value.
           example: "new_value"
           type: string
       type: object
@@ -196429,6 +196367,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -196530,8 +196471,7 @@ paths:
             example: "created_by,monitor"
             type: string
         - description: |-
-            If `true`, include the `run_as` attribute in the response, which lists the principals allowed to
-            act on behalf of the downtime.
+            If `true`, include the `run_as` attribute in the response, which lists the user the downtime runs as.
 
             **Note**: This feature is currently in Preview and may not be available for all organizations.
           in: query
@@ -196563,6 +196503,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -196665,6 +196608,9 @@ paths:
                         notify_end_types:
                           - canceled
                           - expired
+                        run_as:
+                          - principals:
+                              - "user:00000000-0000-1234-0000-000000000000"
                         scope: env:(staging OR prod) AND datacenter:us-east-1
                         status: active
                       id: "00000000-0000-1234-0000-000000000000"
@@ -205318,6 +205264,8 @@ paths:
       description: |-
         Creates a new feature flag with variants.
       operationId: CreateFeatureFlag
+      parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
       requestBody:
         content:
           application/json:
@@ -205528,7 +205476,6 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
-                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000017
                       type: environments
               schema:
@@ -205627,7 +205574,6 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
-                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000018
                       type: environments
               schema:
@@ -205713,7 +205659,6 @@ paths:
                         require_feature_flag_approval: true
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
-                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000019
                       type: environments
               schema:
@@ -206500,8 +206445,22 @@ paths:
         `team:<team-handle>` in the array. `tags` is a full replacement of the
         existing tag set (including any `team:` tag), so include every tag you
         want to keep, not just the ones you're adding.
+
+        When the flag requires approval, a Terraform-attributed update requires the Feature Flag
+        Approvals Override permission, even for a metadata-only edit. Without that permission
+        the request returns 403.
+
+        Include `variants` to replace the flag's variants in the same transaction as the other changes.
+        If the flag requires approval and a request with `variants` edits or deletes existing
+        variants or changes `distribution_channel`, the request returns 403 unless the caller has the
+        Feature Flag Approvals Override permission. A 403 response creates no suggestion. The request
+        returns 409 when a pending suggestion exists for a changed `distribution_channel`, or when a
+        variant suggestion is pending and the request edits or deletes any existing variant. For
+        non-Terraform requests, adding variants needs no approval and does not conflict with pending
+        suggestions, the same as creating a single variant.
       operationId: UpdateFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       requestBody:
         content:
@@ -206512,9 +206471,23 @@ paths:
                   data:
                     attributes:
                       description: Updated description for the feature flag
-                      enabled: true
                       name: Updated Feature Flag XYZ789
                       tags: ["team:feature-flagging"]
+                    type: feature-flags
+              variants:
+                value:
+                  data:
+                    attributes:
+                      description: Theme served on the checkout page
+                      name: Checkout theme
+                      tags: ["team:checkout"]
+                      variants:
+                        - key: control
+                          name: Control
+                          value: blue
+                        - key: treatment
+                          name: Treatment
+                          value: green
                     type: feature-flags
             schema:
               $ref: "#/components/schemas/UpdateFeatureFlagRequest"
@@ -206566,6 +206539,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -206588,8 +206567,11 @@ paths:
       description: |-
         Archives a feature flag. Archived flags are
         hidden from the main list but remain accessible and can be unarchived.
+        If the flag requires approval, a Terraform-attributed archive returns 403 unless the caller
+        has the Feature Flag Approvals Override permission.
       operationId: ArchiveFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       responses:
         "200":
@@ -206971,8 +206953,11 @@ paths:
       description: |-
         Unarchives a previously archived feature flag,
         making it visible in the main list again.
+        If the flag requires approval, a Terraform-attributed unarchive returns 403 unless the caller
+        has the Feature Flag Approvals Override permission.
       operationId: UnarchiveFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       responses:
         "200":
@@ -207049,6 +207034,7 @@ paths:
         the new variant in subsequent allocation syncs.
       operationId: CreateVariantForFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
       requestBody:
         content:
@@ -207132,6 +207118,7 @@ paths:
         When backend approvals are enabled and the flag requires approval, this endpoint creates and returns a `FlagSuggestion` with `201 Created` instead of deleting the variant immediately. If a pending suggestion already exists for this flag's variant property, the endpoint returns `409 Conflict`.
       operationId: DeleteVariantFromFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
         - $ref: "#/components/parameters/variant_id"
       responses:
@@ -207184,6 +207171,7 @@ paths:
         When backend approvals are enabled and the flag requires approval, this endpoint creates and returns a `FlagSuggestion` with `201 Created` instead of applying the change immediately. Use the returned suggestion `id` to approve or reject the change. If a pending suggestion already exists for this flag's variant property, the endpoint returns `409 Conflict`.
       operationId: UpdateVariantForFeatureFlag
       parameters:
+        - $ref: "#/components/parameters/feature_flag_creation_source"
         - $ref: "#/components/parameters/feature_flag_id"
         - $ref: "#/components/parameters/variant_id"
       requestBody:

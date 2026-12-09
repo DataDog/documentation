@@ -182,3 +182,18 @@ entries:
       - ListFeatureFlagsEnvironments
       - UpdateFeatureFlagsEnvironment
     title: Add Terraform ownership status to Feature Flags environment responses
+  - change_type: modified
+    date: '2026-12-07'
+    link: https://github.com/DataDog/documentation/pull/42531
+    operations:
+      - ArchiveFeatureFlag
+      - CreateFeatureFlag
+      - CreateVariantForFeatureFlag
+      - DeleteVariantFromFeatureFlag
+      - GetFeatureFlag
+      - ListFeatureFlagHistory
+      - ListFeatureFlags
+      - UnarchiveFeatureFlag
+      - UpdateFeatureFlag
+      - UpdateVariantForFeatureFlag
+    title: Document variants and Terraform attribution on feature flag updates
