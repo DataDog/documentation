@@ -30857,6 +30857,7 @@ components:
             For GitHub teams, this is `@<organization>/<team-slug>`.
             For ServiceNow groups, this is `<instance_name>/<sys_id>`.
           example: "@GitHubOrg/team-handle"
+          maxLength: 256
           type: string
         type:
           $ref: "#/components/schemas/ConnectedTeamRefDataType"
@@ -67446,12 +67447,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GCPSTSDelegateAccount:
       description: Datadog principal service account info.
@@ -138712,6 +138720,8 @@ components:
             or the name of a system actor.
           example: 3653d3c6-0c75-11ea-ad28-fb5701eabc7d
           type: string
+        logCoverage:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverage"
         name:
           description: The name of the resource.
           example: Repeated Windows login failures
@@ -138814,6 +138824,92 @@ components:
         - NATURAL_LANGUAGE
         - SPL
         - KQL
+    SecurityMonitoringBatchMigrationResourceLogCoverage:
+      description: How many of the logs the translated rule matches are analyzed by Cloud SIEM.
+      nullable: true
+      properties:
+        created_at:
+          description: When the counts were computed, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        queries:
+          description: One entry per counted query, in the order of the rule's queries.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageQuery"
+          type: array
+      required:
+        - created_at
+        - queries
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageError:
+      description: Why the count is missing. `query_failed` means the count query failed.
+      enum:
+        - query_failed
+      example: query_failed
+      type: string
+      x-enum-varnames:
+        - QUERY_FAILED
+    SecurityMonitoringBatchMigrationResourceLogCoverageQuery:
+      description: |-
+        The log counts for one query. A successful count has `from`, `to`, `total_count`, and
+        `siem_count`. A failed count has `error` instead.
+      properties:
+        error:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageError"
+        from:
+          description: The start of the counted time window, in RFC 3339 format.
+          example: "2026-09-14T12:03:00Z"
+          format: date-time
+          type: string
+        query:
+          description: The log search query that was counted.
+          example: source:windows @evt.id:4625
+          type: string
+        rule_query_index:
+          description: The index of the query in the rule's `queries`.
+          example: 0
+          format: int64
+          type: integer
+        rule_query_name:
+          description: The name of the query in the rule, or an empty string if it has none.
+          example: failed_logins
+          type: string
+        scope:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageScope"
+        siem_count:
+          description: The number of those logs that Cloud SIEM analyzed.
+          example: 0
+          format: int64
+          type: integer
+        to:
+          description: The end of the counted time window, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        total_count:
+          description: The number of logs the query matched in the window, across all indexes and Flex storage.
+          example: 120
+          format: int64
+          type: integer
+      required:
+        - scope
+        - rule_query_index
+        - rule_query_name
+        - query
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageScope:
+      description: |-
+        What was counted: `rule_query` for the rule's own query, or `log_source` for one source
+        it names, counted because the rule query matched nothing.
+      enum:
+        - rule_query
+        - log_source
+      example: rule_query
+      type: string
+      x-enum-varnames:
+        - RULE_QUERY
+        - LOG_SOURCE
     SecurityMonitoringBatchMigrationResourceOutput:
       additionalProperties: {}
       description: |-
@@ -144553,13 +144649,15 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
       enum:
         - llm_observability
+        - ai_guard
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
+        - AI_GUARD
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -153237,8 +153335,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if the result is not yet available
-        (the test is still running or timed out before completing).
+        Fast test result response. Returns `null` if no result is available by the
+        end of the lookup.
       nullable: true
       properties:
         data:
@@ -153401,11 +153499,15 @@ components:
       enum:
         - fast-api
         - fast-browser
+        - api
+        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
+        - API
+        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -158044,13 +158146,15 @@ components:
       description: Team attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         created_at:
@@ -158059,10 +158163,11 @@ components:
           type: string
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           nullable: true
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
@@ -158075,10 +158180,11 @@ components:
           readOnly: true
           type: array
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
         is_managed:
@@ -158099,7 +158205,7 @@ components:
           format: date-time
           type: string
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
@@ -158122,10 +158228,11 @@ components:
           readOnly: true
           type: integer
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           nullable: true
           type: array
       required:
@@ -158155,6 +158262,7 @@ components:
         managed_by:
           description: The entity that manages this team connection.
           example: "github_sync"
+          maxLength: 255
           type: string
         source:
           description: The name of the external source, such as `github` or `servicenow`.
@@ -158253,39 +158361,44 @@ components:
       description: Team creation attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -158334,6 +158447,7 @@ components:
         provisioned_by:
           description: The provisioner of the team hierarchy link
           example: "system"
+          maxLength: 255
           type: string
       required:
         - provisioned_by
@@ -158433,16 +158547,19 @@ components:
       description: Team hierarchy links connect different teams. This represents attributes from teams that are connected by the team hierarchy link.
       properties:
         avatar:
-          description: The team's avatar
+          description: The team's avatar, a single grapheme of at most 64 bytes.
           nullable: true
           type: string
         banner:
           description: The team's banner
           format: int64
+          maximum: 15
+          minimum: 0
           type: integer
         handle:
-          description: The team's handle
+          description: The team's handle. Limited to 195 bytes.
           example: team-handle
+          maxLength: 195
           type: string
         is_managed:
           description: Whether the team is managed
@@ -158455,8 +158572,9 @@ components:
           format: int64
           type: integer
         name:
-          description: The team's name
+          description: The team's name. Can't be blank.
           example: Team Name
+          maxLength: 200
           type: string
         summary:
           description: The team's summary
@@ -158883,10 +159001,10 @@ components:
         - type
       type: object
     TeamLinkAttributes:
-      description: Team link attributes
+      description: Team link attributes. A team can have at most 15 links.
       properties:
         label:
-          description: The link's label
+          description: The link's label. Can't be blank.
           example: Link label
           maxLength: 256
           type: string
@@ -158900,8 +159018,9 @@ components:
           readOnly: true
           type: string
         url:
-          description: The URL for the link
+          description: The URL for the link. Must use the `http`, `https`, `ftp`, or `ftps` scheme.
           example: "https://example.com"
+          maxLength: 8192
           type: string
       required:
         - label
@@ -159864,39 +159983,44 @@ components:
       description: Team update attributes
       properties:
         avatar:
-          description: Unicode representation of the avatar for the team, limited to a single grapheme
+          description: Unicode representation of the avatar for the team, limited to a single grapheme of at most 64 bytes.
           example: "🥑"
           nullable: true
           type: string
         banner:
           description: Banner selection for the team
           format: int64
+          maximum: 15
+          minimum: 0
           nullable: true
           type: integer
         description:
           description: Free-form markdown description/content for the team's homepage
+          maxLength: 16384
           type: string
         handle:
-          description: The team's identifier
+          description: The team's identifier. Limited to 195 bytes.
           example: example-team
           maxLength: 195
           type: string
         hidden_modules:
-          description: Collection of hidden modules for the team
+          description: Collection of hidden modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
         name:
-          description: The name of the team
+          description: The name of the team. Can't be blank.
           example: Example Team
           maxLength: 200
           type: string
         visible_modules:
-          description: Collection of visible modules for the team
+          description: Collection of visible modules for the team. Duplicates are removed, then at most 64 modules are allowed.
           items:
-            description: String identifier of the module
+            description: String identifier of the module, at most 64 bytes.
             type: string
+          maxItems: 64
           type: array
       required:
         - handle
@@ -279821,8 +279945,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the Agent Observability scanning groups, with their rules included.
-        The list always includes the default Agent Observability scanning group.
+        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
+        The list always includes the default scanning group of the target.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -279904,7 +280028,7 @@ paths:
           description: Forbidden
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: List Agent Observability Scanning Groups
+      summary: List Target Scanning Groups
       tags:
         - Sensitive Data Scanner
       x-menu-order: 10
@@ -279915,7 +280039,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability scanning group, with its rules included.
+        Get an Agent Observability or AI Guard scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
@@ -279998,7 +280122,7 @@ paths:
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get Agent Observability Scanning Group
+      summary: Get Target Scanning Group
       tags:
         - Sensitive Data Scanner
       x-menu-order: 11
@@ -289778,6 +289902,11 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
+      description: |-
+        Retrieve a test editor preview result using the `fast_check_id` UUID
+        returned when the preview starts. If no result is available by the end of
+        the lookup, the response body is `null`. To run a saved Synthetic test by
+        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289804,7 +289933,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: fast
+                          run_type: triggered
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -290109,8 +290238,14 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Poll for test results given a list of result IDs. This is typically used after
-        triggering tests with CI/CD to retrieve results once they are available.
+        Get results for runs started with the Trigger Synthetic tests or Trigger
+        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
+        `result_ids` as a JSON-encoded array of strings.
+
+        A pending run can appear in the response without `attributes.result.status`.
+        Keep the finished results and poll the remaining run IDs until each has a
+        final status or your deadline expires. If any requested run ID can't be
+        found, the request can return `404`.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.
