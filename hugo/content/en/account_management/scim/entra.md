@@ -29,7 +29,7 @@ SCIM in Datadog is an advanced feature available with the Infrastructure Pro, In
 
 This documentation assumes your organization manages user identities using an identity provider.
 
-If you don't use Workload Identity Federation, use a [Service Access Token][13] (SAT). A SAT belongs to a service account, so access does not depend on an individual user.
+To authenticate Entra ID to Datadog, use Workload Identity Federation (recommended) or a [Service Access Token][13] (SAT). For details, see [Configure automatic user provisioning](#configure-automatic-user-provisioning).
 
 When using SAML and SCIM together, Datadog strongly recommends disabling SAML just-in-time (JIT) provisioning to avoid discrepancies in access. Manage user provisioning through SCIM only.
 
@@ -61,7 +61,7 @@ Microsoft Entra ID can authenticate to Datadog in two ways:
 
 This setup moves back and forth between the Microsoft Entra admin center and Datadog. Keep both open.
 
-To connect a tenant in Datadog, your user needs the `workload_identity_federation_read`, `user_access_read`, `user_access_invite`, and `user_access_manage` permissions.
+To connect a tenant in Datadog, you need the `workload_identity_federation_read`, `user_access_read`, `user_access_invite`, and `user_access_manage` permissions.
 
 ### Start the configuration in Entra ID
 
@@ -80,9 +80,9 @@ To connect a tenant in Datadog, your user needs the `workload_identity_federatio
 1. In {{< ui >}}Application API URL{{< /ui >}}, paste the {{< ui >}}SCIM base URL{{< /ui >}} from Datadog.
 2. Under {{< ui >}}Register the workload identity app{{< /ui >}}, click {{< ui >}}Select workload identity{{< /ui >}}.
 3. Register a new app or select an existing one:
-    - To register an app, open the {{< ui >}}Register new{{< /ui >}} tab, enter an {{< ui >}}App registration name{{< /ui >}}, and click {{< ui >}}Register{{< /ui >}}.
-    - To reuse an app, open the {{< ui >}}Select existing{{< /ui >}} tab and pick it.
-4. Entra ID shows four values under {{< ui >}}Configure trust in the target application{{< /ui >}}. Copy them for the next step: {{< ui >}}Token Issuer (iss claim){{< /ui >}}, {{< ui >}}JWKS URI{{< /ui >}}, {{< ui >}}Subject (sub claim){{< /ui >}}, and {{< ui >}}Audience (aud claim){{< /ui >}}.
+    - To register a new app, open the {{< ui >}}Register new{{< /ui >}} tab, enter an {{< ui >}}App registration name{{< /ui >}}, and click {{< ui >}}Register{{< /ui >}}.
+    - To reuse an app, open the {{< ui >}}Select existing{{< /ui >}} tab and select the app.
+4. Under {{< ui >}}Configure trust in the target application{{< /ui >}}, Entra ID shows four values: {{< ui >}}Token Issuer (iss claim){{< /ui >}}, {{< ui >}}JWKS URI{{< /ui >}}, {{< ui >}}Subject (sub claim){{< /ui >}}, and {{< ui >}}Audience (aud claim){{< /ui >}}. Copy them to use in Datadog.
 
 ### Connect the tenant in Datadog
 
@@ -99,9 +99,9 @@ To connect a tenant in Datadog, your user needs the `workload_identity_federatio
 2. Click {{< ui >}}Create Integration{{< /ui >}}. The tenant appears under {{< ui >}}Connected tenants{{< /ui >}}.
 3. Copy the {{< ui >}}Client ID{{< /ui >}} shown for the tenant.
 
-{{< img src="/account_management/scim/datadog-connect-entra-tenant.png" alt="Connect Entra Tenant dialog in Datadog, with the trust values from Entra ID filled in" style="width:80%;" >}}
+{{< img src="/account_management/scim/datadog-connect-entra-tenant.png" alt="Connect Entra Tenant dialog in Datadog, with the trust values from Entra ID filled in." style="width:80%;" >}}
 
-{{< img src="/account_management/scim/datadog-entra-tenant-connected.png" alt="SCIM Provisioning tab in Datadog showing the connected tenant and its Client ID" style="width:80%;" >}}
+{{< img src="/account_management/scim/datadog-entra-tenant-connected.png" alt="SCIM Provisioning tab in Datadog showing the connected tenant and its Client ID." style="width:80%;" >}}
 
 ### Finish the configuration in Entra ID
 
@@ -111,9 +111,7 @@ To connect a tenant in Datadog, your user needs the `workload_identity_federatio
 2. Click {{< ui >}}Test connection{{< /ui >}}, and wait for the message confirming that the connection test was successful.
 3. Click {{< ui >}}Create{{< /ui >}}. Entra ID opens the provisioning overview for the app.
 
-{{< img src="/account_management/scim/entra-wif-provisioning-config.png" alt="New provisioning configuration page in Entra ID with workload identity values filled in and a successful connection test" style="width:80%;" >}}
-
-Provisioning starts paused. After you set your mappings (see the following section) and assign users and groups to the app, click {{< ui >}}Start provisioning{{< /ui >}}. To test with one user first, use {{< ui >}}Provision on demand{{< /ui >}}.
+{{< img src="/account_management/scim/entra-wif-provisioning-config.png" alt="New provisioning configuration page in Entra ID with workload identity values filled in and a successful connection test." style="width:80%;" >}}
 
 To use Workload Identity Federation for other workloads, such as Terraform or the Datadog Agent, see [Workload Identity Federation][1].
 
@@ -174,6 +172,10 @@ Roles follow the SCIM multi-valued attribute convention defined in [RFC 7643][9]
 ### Group attributes
 
 Group mapping is not supported.
+
+## Start provisioning
+
+Provisioning starts paused. After you set your mappings (see the [Attribute mapping](#attribute-mapping) section) and assign users and groups to the app, click {{< ui >}}Start provisioning{{< /ui >}}. To test with one user first, use {{< ui >}}Provision on demand{{< /ui >}}.
 
 [1]: /account_management/scim/
 [6]: https://entra.microsoft.com/
