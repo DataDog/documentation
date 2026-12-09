@@ -7281,6 +7281,12 @@
     "description": "Start translating the `pending` resources of a `draft` batch migration into Cloud SIEM\ndetection rules. The batch migration moves to `in_progress`, and its resources are\ntranslated asynchronously. Once no resource is `pending` or `in_progress`, the batch\nmigration moves to `completed`. Starting an `in_progress` batch migration again does not\nqueue duplicate work, so the request can be safely retried, including after a timeout or\na `5xx` error. Returns `409 Conflict` if the batch migration is `completed` or `canceled`.\n\nAn organization can translate up to 2000 resources in total across all of its batch\nmigrations. Resources that were already processed count toward this limit even after\nthey are deleted, and `pending` resources of `in_progress` batch migrations reserve\ncapacity. Returns `409 Conflict` if starting the batch migration would exceed this limit.\nTo request a higher limit for your organization, contact\n[Datadog support](https://docs.datadoghq.com/help/).",
     "summary": "Start a batch migration"
   },
+  "SearchCSMThreatsAgentEvents": {
+    "description": "Search the events sent by the Workload Protection agent, as shown in the Agent Events explorer.\nResults are paginated [similarly to logs][1]: pass `meta.page.after` from a response as `page.cursor`\nto get the next page.\n\nThe query is always scoped to Workload Protection agent events. Internal agent events are excluded\nunless `filter.include_internal_events` is `true`. Results respect the caller's data access restrictions.\n\n[1]: https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination",
+    "summary": "Search Workload Protection agent events",
+    "request_description": "",
+    "request_schema_description": "The request to search Workload Protection agent events."
+  },
   "ListCloudWorkloadSecurityAgentRules": {
     "description": "**Note**: This endpoint is deprecated. Use [Get all Workload Protection agent rules](https://docs.datadoghq.com/api/latest/csm-threats/#get-all-workload-protection-agent-rules)\ninstead, on all sites including US1-FED.\n\nGet the list of agent rules.",
     "summary": "Get all Workload Protection agent rules (US1-FED)"
