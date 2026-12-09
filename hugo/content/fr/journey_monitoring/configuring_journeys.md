@@ -37,7 +37,7 @@ Les alternatives courantes incluent :
   - [Entonnoirs dans le RUM Session Explorer][30] ou widgets d'entonnoir basés sur des événements RUM
   - Widgets qui suivent l'activité des utilisateurs, tels que les clics sur des boutons ou les pages vues
   - Métriques ou actions personnalisées qui mesurent le volume de flux, le temps jusqu'à l'achèvement ou les parcours terminés
-  - [Custom vitals][31] qui représentent des étapes techniques clés, que les opérations RUM peuvent représenter au sein d'un parcours
+  - [Données vitales personnalisées][31] qui correspondent à des étapes techniques clés que les opérations critiques peuvent représenter au sein d'un parcours
 - **Synthetic Monitoring & Testing** : Tests multiples qui couvrent le même flux mais ne sont pas organisés dans une collection de tests de parcours
 - **[Product Analytics][22]** : Entonnoirs, chemins de parcours ou autres visualisations qui suivent le comportement sur un flux de bout en bout
 
@@ -50,7 +50,7 @@ Consultez les [prérequis de Journey Monitoring][1]. Journey Monitoring nécessi
 Différentes étapes de configuration nécessitent différents produits :
 
 - La définition d'un parcours avec des événements d'action ou de vue nécessite un accès RUM et Product Analytics en version Preview, en essai ou payant.
-- L'ajout de données d'opération RUM nécessite un essai actif ou un abonnement payant à [RUM without Limits&trade;][4].
+- L'ajout de données d'opérations critiques nécessite un essai actif ou un abonnement payant à [RUM without Limits&trade;][4].
 - L'ajout d'une couverture Synthetic nécessite un essai actif ou un abonnement payant à [Synthetic Browser Tests][12] ou [Synthetic Mobile Tests][13].
 
 ### Autorisations et rôles {#permissions-and-roles}
@@ -82,7 +82,7 @@ Suivez ces directives pour que chaque parcours reste ciblé :
 
 **À ne pas faire :**
 
-- Créer un parcours pour une interaction unique et courte. Utilisez plutôt une opération RUM.
+- Créer un parcours pour une interaction unique et courte. Utilisez plutôt les opérations critiques.
 - Combinez plusieurs flux utilisateur distincts en un seul parcours.
 - Créez des parcours en double qui ne diffèrent que par la valeur d'un attribut, comme le pays.
 
@@ -129,7 +129,7 @@ Un événement de début doit clairement lancer le parcours et représenter une 
 
 <div class="alert alert-danger">Choisissez un événement de fin qui confirme que le parcours est terminé. Cliquer sur <strong>Pay</strong> ou <strong>Submit</strong> ne confirme pas la réussite. Si un événement ultérieur confirme la réussite, utilisez cet événement afin que les tentatives échouées ne soient pas comptabilisées comme des parcours terminés.</div>
 
-Par exemple :
+Par exemple :
 
 - **Parcours de connexion**
   - Début : L'utilisateur ouvre la page de connexion.
@@ -156,19 +156,19 @@ Les tags et l'attribution à une équipe responsable aident les équipes à trou
 
 Avec uniquement Synthetic Monitoring & Testing, les collections de tests apparaissent automatiquement sous forme de parcours. Créez une autre collection de tests pour ajouter un parcours.
 
-## Étape 2 : Ajouter des opérations RUM {#step-2-add-rum-operations}
+## Étape 2 : ajouter des opérations critiques {#step-2-add-critical-operations}
 
-Les opérations RUM mesurent la disponibilité et la latence des actions critiques dans le parcours. Utilisez-les pour déterminer si les performances techniques contribuent à l'abandon du parcours par les utilisateurs.
+Les opérations critiques mesurent la disponibilité et la latence des actions critiques dans le parcours. Utilisez-les pour déterminer si les performances techniques contribuent à l'abandon du parcours par les utilisateurs.
 
 Les SLO sur les opérations liées contribuent au [statut du parcours][6].
 
 ### Examinez les opérations correspondantes {#review-matching-operations}
 
-Datadog utilise la corrélation temporelle pour identifier les opérations RUM existantes qui peuvent faire partie du parcours. Ces opérations apparaissent sous la mention **Matching** dans le rapport détaillé.
+Datadog utilise la corrélation temporelle pour identifier les opérations existantes qui peuvent faire partie du parcours. Ces opérations apparaissent sous la mention **Matching** dans le rapport détaillé.
 
 Ne liez une opération que si les utilisateurs la rencontrent en effectuant le parcours.
 
-{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="Le rapport détaillé de Journey Monitoring affiche les opérations RUM repérées par corrélation temporelle, ainsi que les exécutions, le taux de réussite, la latence et les options de création de SLO." style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-matching-operations.png" alt="Le rapport détaillé de Journey Monitoring montrant les opérations repérées par corrélation temporelle, ainsi que les exécutions, le taux de réussite, la latence et les options de création de SLO." style="width:100%;" >}}
 
 ### Créer des opérations {#create-operations}
 
@@ -191,7 +191,7 @@ Lier une opération :
 
 ### Gérez les SLO des opérations {#manage-operation-slos}
 
-Chaque opération liée nécessite au moins un SLO pour que Datadog puisse évaluer sa contribution au parcours. Une opération peut avoir des SLO de disponibilité, des SLO de latence, ou les deux. Pour obtenir des conseils, consultez les [Meilleures pratiques pour créer des SLO sur les opérations RUM][11].
+Chaque opération liée nécessite au moins un SLO pour que Datadog puisse évaluer sa contribution au parcours. Une opération peut avoir des SLO de disponibilité, des SLO de latence, ou les deux. Pour obtenir des conseils, consultez les [Meilleures pratiques pour créer des SLO sur les opérations critiques][11].
 
 <div class="alert alert-tip">
 Commencez par l'opération qui a le plus grand impact sur la conversion du parcours. Ajoutez d'autres opérations si nécessaire.
@@ -238,12 +238,12 @@ La gestion de la couverture modifie les tests Synthetic, elle nécessite donc un
 
 ## Valider un parcours {#validate-a-journey}
 
-Après avoir configuré un parcours, vérifiez que :
+Après avoir configuré un parcours, vérifiez que :
 
 - Ses événements de début et de fin représentent le flux utilisateur prévu.
 - Ses KPI correspondent au trafic et au comportement utilisateur attendus.
 - Ses variantes représentent des chemins attendus distincts.
-- Chaque opération RUM liée représente une action critique et possède au moins un SLO.
+- Chaque opération liée représente une action critique et possède au moins un SLO.
 - Sa collection de tests contient des tests qui couvrent les chemins critiques.
 - Ses tags et l'équipe qui en est responsable aident les utilisateurs à trouver le parcours dans le catalogue.
 
@@ -258,12 +258,12 @@ Après avoir modifié les événements de début ou de fin d'un parcours, examin
 [1]: /fr/journey_monitoring/#prerequisites
 [2]: /fr/journey_monitoring/suggested_journeys/
 [3]: /fr/journey_monitoring/variants/
-[4]: /fr/real_user_monitoring/rum_without_limits/
+[4]: /fr/real_user_monitoring/
 [5]: /fr/journey_monitoring/details_report/
 [6]: /fr/journey_monitoring/status/
-[8]: /fr/real_user_monitoring/operations_monitoring/?tab=browser#create-operations-from-datadog
+[8]: /fr/real_user_monitoring/track_critical_operations/?tab=browser#create-operations-from-datadog
 [9]: /fr/api/latest/rum-operations/
-[10]: /fr/real_user_monitoring/operations_monitoring/?tab=browser#create-operations-with-the-sdk-apis
+[10]: /fr/real_user_monitoring/track_critical_operations/?tab=browser#create-operations-with-the-sdk-apis
 [11]: /fr/real_user_monitoring/guide/best-practices-for-creating-slos-on-operations/
 [12]: /fr/synthetics/browser_tests/
 [13]: /fr/synthetics/mobile_app_testing/
@@ -273,7 +273,7 @@ Après avoir modifié les événements de début ou de fin d'un parcours, examin
 [17]: /fr/journey_monitoring/details_report/#synthetic-monitoring--testing
 [18]: https://www.datadoghq.com/blog/bits-testing-test-coverage/
 [20]: /fr/journey_monitoring/overview/#journey-catalog
-[21]: /fr/real_user_monitoring/operations_monitoring/
+[21]: /fr/real_user_monitoring/track_critical_operations/
 [22]: /fr/product_analytics/
 [24]: /fr/journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
 [25]: /fr/service_level_objectives/
@@ -281,6 +281,6 @@ Après avoir modifié les événements de début ou de fin d'un parcours, examin
 [27]: /fr/product_analytics/charts/funnel_analysis/
 [28]: /fr/journey_monitoring/#rum-and-product-analytics
 [29]: /fr/journey_monitoring/#synthetics-only
-[30]: /fr/real_user_monitoring/explorer/visualize/#funnels
-[31]: /fr/real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#measure-component-level-performance-with-custom-vitals
+[30]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/visualize/#funnels
+[31]: /fr/real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#measure-component-level-performance-with-custom-vitals
 [32]: /fr/mcp_server/tools/#create_rum_operation

@@ -215,3 +215,110 @@ entries:
       - GetCommitmentsUtilizationScalar
       - GetCommitmentsUtilizationTimeseries
     title: Fix Cloud Cost Management commitments response schemas
+  - change_type: modified
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42288
+    operations:
+      - GetBudget
+      - ListBudgets
+      - UpsertBudget
+    title: CCM Align budget identifiers and nested anomaly validation
+  - change_type: modified
+    date: '2026-12-03'
+    link: https://github.com/DataDog/documentation/pull/42328
+    operations:
+      - CreateCostGCPUsageCostConfig
+      - GetCostGCPUsageCostConfig
+      - ListCostGCPUsageCostConfigs
+      - UpdateCostGCPUsageCostConfig
+    title: Add `cud_metadata_config` to Google Cloud Usage Cost config create 
+      and update requests
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateCostAWSCURConfig
+      - CreateCostAzureUCConfigs
+      - CreateCostGCPUsageCostConfig
+      - CreateCustomAllocationRule
+      - CreateTagPipelinesRuleset
+      - CreateUnitCost
+      - DeleteBudget
+      - DeleteCostAWSCURConfig
+      - DeleteCostAzureUCConfig
+      - DeleteCostGCPUsageCostConfig
+      - DeleteCostTagDescriptionByKey
+      - DeleteCustomAllocationRule
+      - DeleteCustomCostsFile
+      - DeleteCustomForecast
+      - DeleteTagPipelinesRuleset
+      - DeleteUnitCost
+      - GenerateCostTagDescriptionByKey
+      - GetBudget
+      - GetCommitmentsCommitmentList
+      - GetCommitmentsCoverageScalar
+      - GetCommitmentsCoverageTimeseries
+      - GetCommitmentsOnDemandHotspotsScalar
+      - GetCommitmentsSavingsScalar
+      - GetCommitmentsSavingsTimeseries
+      - GetCommitmentsUtilizationScalar
+      - GetCommitmentsUtilizationTimeseries
+      - GetCostAWSCURConfig
+      - GetCostAccountFilters
+      - GetCostAnomaly
+      - GetCostAzureUCConfig
+      - GetCostGCPUsageCostConfig
+      - GetCostTagDescriptionByKey
+      - GetCostTagKey
+      - GetCostTagMetadataCurrency
+      - GetCustomAllocationRule
+      - GetCustomCostsFile
+      - GetCustomForecast
+      - GetTagPipelinesRuleset
+      - GetUnitCost
+      - ListBudgets
+      - ListCostAWSCURConfigs
+      - ListCostAnomalies
+      - ListCostAzureUCConfigs
+      - ListCostCloudAccountsV2
+      - ListCostGCPUsageCostConfigs
+      - ListCostOCIConfigs
+      - ListCostTagDescriptions
+      - ListCostTagKeySources
+      - ListCostTagKeys
+      - ListCostTagMetadata
+      - ListCostTagMetadataMetrics
+      - ListCostTagMetadataMonths
+      - ListCostTagMetadataOrchestrators
+      - ListCostTags
+      - ListCustomAllocationRules
+      - ListCustomAllocationRulesStatus
+      - ListCustomCostsFiles
+      - ListTagPipelinesRulesets
+      - ListTagPipelinesRulesetsStatus
+      - ListUnitCosts
+      - ReorderCustomAllocationRules
+      - ReorderTagPipelinesRulesets
+      - SearchCostRecommendations
+      - UpdateCostAWSCURConfig
+      - UpdateCostAccountFilters
+      - UpdateCostAzureUCConfigs
+      - UpdateCostGCPUsageCostConfig
+      - UpdateCustomAllocationRule
+      - UpdateCustomCostsFile
+      - UpdateTagPipelinesRuleset
+      - UpdateUnitCost
+      - UploadCustomCostsFile
+      - UpsertBudget
+      - UpsertCostTagDescriptionByKey
+      - UpsertCustomForecast
+      - ValidateBudget
+      - ValidateCsvBudget
+      - ValidateQuery
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42580
+    operations:
+      - SearchCostRecommendations
+    title: Add time windows and projection to cost recommendations search

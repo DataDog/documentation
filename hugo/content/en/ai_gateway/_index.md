@@ -16,6 +16,9 @@ further_reading:
   - link: "/ai_gateway/getting_started/"
     tag: "Documentation"
     text: "Get Started with AI Gateway"
+  - link: "https://www.datadoghq.com/blog/govern-access-datadog-ai-gateway/"
+    tag: "Blog"
+    text: "Govern LLM traffic and control spend with Datadog AI Gateway"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}

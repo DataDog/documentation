@@ -1,6 +1,7 @@
 ---
 title: Datadog and OpenTelemetry Compatibility
 disable_sidebar: false
+filter_style: dropdown
 content_filters:
   - trait_id: otel_sdk
     option_group_id: otel_compatibility_sdk_options
@@ -73,7 +74,7 @@ Use this page to check which Datadog products and features each OpenTelemetry (O
 
 {% /if %}
 
-{% if or(equals($otel_sdk, "ddot_sdk"), and(equals($otel_sdk, "upstream_otel_sdk"), equals($otel_destination, "ddot_collector"))) %}
+{% if or(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}
 {% alert level="info" %}
 This setup is in Preview.
 {% /alert %}
@@ -187,7 +188,8 @@ point the frontmatter at them, and update each row.
 - [Continuous Profiler][23]
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Enable profiling in the DDOT SDK and configure it to send profiles to the Datadog Agent." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the DDOT Collector. The Datadog Agent transports the profiles to Datadog." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the upstream OpenTelemetry Collector. The Datadog Agent transports the profiles to Datadog." %}With Agent{% /tooltip %}{% /if %}
 ---
 - [Data Observability: Jobs Monitoring][24] (DJM)
 -
@@ -198,8 +200,8 @@ point the frontmatter at them, and update each row.
 - [Data Streams Monitoring][25] (DSM)
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your message brokers. The Datadog Agent can run on your broker hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
-  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your message brokers. The Datadog Agent can run on your broker hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent, which receives the Data Streams Monitoring data from the DDOT SDK. Monitoring your message brokers with Datadog Agent integrations is optional." %}With Agent{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent, which receives the Data Streams Monitoring data from the DDOT SDK. Monitoring your message brokers with Datadog Agent integrations is optional." %}With Agent{% /tooltip %}{% /if %}
 ---
 - [Dynamic Instrumentation][49]
 -
@@ -239,10 +241,12 @@ DDOT SDKs export traces, metrics, and logs over standard OTLP. These signals don
 
 Datadog recommends that you run the Datadog Agent with DDOT SDKs. Features marked **With Agent** need it:
 
-- **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration. The Datadog Agent doesn't change how your OTLP telemetry flows.
-- **Continuous Profiler**: Enable profiling in the DDOT SDK and send profiles to the Datadog Agent. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
+- **Remote Configuration**: For [Dynamic Instrumentation][49], [Live Debugger][51], and [remotely configured head sampling][52], the Datadog Agent proxies Remote Configuration and transports add-on data, such as Live Debugger snapshots. The Datadog Agent collects no core OpenTelemetry telemetry and doesn't change how your OTLP telemetry flows.
+- **Continuous Profiler**: Enable profiling in the DDOT SDK. The Datadog Agent transports Continuous Profiler profiles to Datadog, in the Datadog profile format until the OpenTelemetry profiles format is stable. Traces, metrics, and logs continue over OTLP to the Collector. See [Enable Continuous Profiler][60] for setup and language requirements.
 - **Host data**: For [Cloud Network Monitoring][18], [Live Container Monitoring][19], [Live Processes][20], and [Universal Service Monitoring][21], the Datadog Agent collects data from the host.
-- **Database and broker monitoring**: For [Database Monitoring][17] and [Data Streams Monitoring][25], DDOT SDKs instrument your application while the Datadog Agent monitors the database or message broker. You can run the Datadog Agent on those hosts instead of alongside your applications.
+- **Database Monitoring**: DDOT SDKs provide SQL query-level monitoring in your traces, with no Datadog Agent. To monitor your database servers for [Database Monitoring][17], run the Datadog Agent. It can run on your database hosts instead of alongside your applications.
+- **Data Streams Monitoring**: For [Data Streams Monitoring][25], DDOT SDKs instrument the applications that produce and consume messages, and send Data Streams Monitoring data to the Datadog Agent. Run the Datadog Agent where your applications can reach it. Monitoring your message brokers with Datadog Agent integrations is optional.
+- **App and API Protection and Code Security**: [App and API Protection][22] threat detection and exploit prevention with the rules built into the SDK, and the Runtime Code Analysis (IAST) of [Code Security][48], work without the Datadog Agent: their findings travel in the traces over OTLP. Features managed from Datadog, such as rule updates, blocking lists, exclusion filters, and turning on App and API Protection from the Datadog UI, use Remote Configuration and need the Datadog Agent. Without the Datadog Agent, Software Composition Analysis (SCA) needs `DD_API_KEY` set in each workload to send its dependency inventory.
 {% /if %}
 
 ## API support
@@ -293,13 +297,17 @@ DDOT SDKs (Java, .NET, Node.js, Python, and Go) support the OpenTelemetry Traces
 
 The OpenTelemetry community maintains and supports the upstream OpenTelemetry Collector. Datadog supports the traces, metrics, and logs it sends.
 
-For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
+During Preview, support for the DDOT Collector is best-effort. For the DDOT Collector and the Agent's Collector, support depends on who maintains a component and whether it ships with the Collector:
 
 | Level | Components | Fixes | Datadog Support |
 |---|---|---|---|
 | **Datadog Supported** | The DDOT Collector image and Datadog-owned components, such as the [Datadog Exporter][39], [Datadog Connector][39], [Infrastructure Attribute Processor][40], and [Datadog Extension][41]. | Datadog maintains these components and fixes bugs and security issues without waiting for an upstream release. | Troubleshoots them under your support agreement. |
 | **Community Supported** | Upstream OpenTelemetry components [included by default in the DDOT Collector][42] or the Agent's Collector. | Datadog tests them in each release and ships security fixes. The OpenTelemetry community handles behavior fixes upstream on a best-effort basis. | Helps you configure them. |
 | **Custom** | Components not included by default, such as ones you add to the DDOT Collector or [the Agent's Collector][43]. | Limited. Datadog provides setup documentation as a starting point. | Provides basic troubleshooting only. For more help, contact the [OpenTelemetry community][45] or the component maintainers. |
+
+### Profiler
+
+- **Full-Host Profiler**: Datadog maintains the [Full-Host Profiler][61]. During Limited Availability, support is best-effort.
 
 <!-- Only the upstream OpenTelemetry Collector has platform limits to list. Remove the condition if you add one for another destination. -->
 {% if equals($otel_destination, "upstream_otel_collector") %}
@@ -338,7 +346,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [23]: /profiler/
 [24]: /data_jobs/
 [25]: /data_streams/
-[26]: /opentelemetry/correlate/rum_and_traces/?tab=browserrum#opentelemetry-support
+[26]: /opentelemetry/correlate/rum_and_traces/?platform=browser#opentelemetry-support
 [27]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
 [28]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=dot_net&platform=traces
 [29]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=python&platform=traces
@@ -348,7 +356,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [33]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=ruby&platform=traces
 [34]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=php&platform=traces
 [35]: /opentelemetry/integrations/runtime_metrics/
-[36]: /real_user_monitoring/correlate_with_other_telemetry/apm/
+[36]: /opentelemetry/correlate/rum_and_traces/
 [37]: /network_monitoring/cloud_network_monitoring/setup/
 [38]: /integrations/guide/source-code-integration/?tab=go#configure-telemetry-tagging
 [39]: /opentelemetry/setup/collector_exporter/datadog_exporter/
@@ -373,3 +381,4 @@ Follow these practices when using Datadog with OpenTelemetry:
 [58]: /opentelemetry/instrument/ddot_sdks/api_support/
 [59]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=rust&platform=traces
 [60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
+[61]: /profiler/enabling/full_host/

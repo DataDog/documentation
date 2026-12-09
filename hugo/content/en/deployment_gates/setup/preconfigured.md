@@ -63,7 +63,7 @@ Settings for preconfigured monitor rules:
 
 - {{< ui >}}Monitors matching query{{< /ui >}}: Enter a monitor search query. For syntax and examples, see [Monitor search queries][2]. Can't be used with {{< ui >}}Specific monitors{{< /ui >}}.
 - {{< ui >}}Specific monitors{{< /ui >}}: Select individual monitors and, optionally, the exact groups to evaluate for each monitor. Only the selected groups are evaluated, so alerts on other groups don't fail the rule. If you don't select any groups, all groups for that monitor are evaluated. Can't be used with {{< ui >}}Monitors matching query{{< /ui >}}.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated.
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the selected monitors are evaluated. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][3].
 
 Example `options` object for a preconfigured monitor rule with specific monitor IDs, created through the API:
 
@@ -84,6 +84,7 @@ In each `monitor_ids` entry:
 
 [1]: /deployment_gates/#monitor-rules
 [2]: /deployment_gates/#monitor-search-queries
+[3]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{% tab "Watchdog Faulty Deployment Detection" %}}
 For how Watchdog Faulty Deployment Detection (FDD) rules are evaluated, see [Watchdog Faulty Deployment Detection rules][1].
@@ -92,9 +93,10 @@ Settings for preconfigured FDD rules:
 
 - {{< ui >}}Allowed Resources{{< /ui >}}: A comma-separated list of APM resources to include in the analysis. Can't be used with {{< ui >}}Excluded Resources{{< /ui >}}.
 - {{< ui >}}Excluded Resources{{< /ui >}}: A comma-separated list of APM resources to exclude from the analysis. Can't be used with {{< ui >}}Allowed Resources{{< /ui >}}.
-- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs.
+- {{< ui >}}Duration{{< /ui >}}: The period of time (in seconds) for which the analysis runs. For guidance on choosing a duration, see [Set the evaluation period based on service traffic][2].
 
 [1]: /deployment_gates/#watchdog-faulty-deployment-detection-rules
+[2]: /deployment_gates/#set-the-evaluation-period-based-on-service-traffic
 {{% /tab %}}
 {{< /tabs >}}
 

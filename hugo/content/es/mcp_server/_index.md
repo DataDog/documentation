@@ -18,6 +18,12 @@ further_reading:
 - link: mcp_server/tools
   tag: Documentación
   text: Herramientas del Datadog MCP Server
+- link: mcp_server/code_execution
+  tag: Documentación
+  text: Ejecución de código con el Datadog MCP Server
+- link: account_management/rbac/mcp_access
+  tag: Documentación
+  text: Access Control para MCP
 - link: bits_ai/
   tag: Documentación
   text: Descripción general de Bits AI
@@ -50,7 +56,6 @@ El [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) 
 {{< card-grid card_width="100px" >}}
   {{< image-card href="/mcp_server/setup/?tab=cursor" src="integrations_logos/cursor_avatar.svg" alt="Cursor" tooltip="Cursor" >}}
   {{< image-card href="/mcp_server/setup/?tab=claudecode" src="integrations_logos/claude-code_avatar.svg" alt="Claude Code" tooltip="Claude Code" >}}
-  {{< image-card href="/mcp_server/setup/?tab=geminicli" src="integrations_logos/google-gemini_avatar.svg" alt="Gemini CLI" tooltip="Gemini CLI" >}}
   {{< image-card href="/mcp_server/setup/?tab=vscode" src="integrations_logos/vscode_avatar.svg" alt="VS Code" tooltip="VS Code" >}}
   {{< image-card href="/mcp_server/setup/?tab=warp" src="integrations_logos/warp_avatar.png" alt="Warp" tooltip="Warp" >}}
   {{< image-card href="/mcp_server/setup/?tab=devin" src="integrations_logos/devin.png" alt="Devin" tooltip="Devin" >}}
@@ -60,8 +65,11 @@ El [Code Security MCP Server](/security/code_security/dev_tool_int/mcp_server/) 
   {{< image-card href="/mcp_server/setup/?tab=claude" src="integrations_logos/claude_app.png" alt="Claude Desktop" tooltip="Claude Desktop" >}}
   {{< image-card href="/mcp_server/setup/?tab=goose" src="integrations_logos/goose.svg" alt="Goose" tooltip="Goose" >}}
   {{< image-card href="/mcp_server/setup/?tab=opencode" src="integrations_logos/opencode.svg" alt="OpenCode" tooltip="OpenCode" >}}
+  {{< image-card href="/mcp_server/setup/?tab=pi" src="integrations_logos/pi.svg" alt="Pi" tooltip="Pi" >}}
   {{< image-card href="/mcp_server/setup/?tab=copilotcli" src="integrations_logos/github-copilot_avatar.svg" alt="GitHub Copilot" tooltip="GitHub Copilot" >}}
   {{< image-card href="/mcp_server/setup/?tab=kiro" src="integrations_logos/kiro.svg" alt="Kiro" tooltip="Kiro" >}}
+  {{< image-card href="/mcp_server/setup/?tab=grokbuild" src="integrations_logos/grok.png" alt="Grok Build" tooltip="Grok Build" >}}
+  {{< image-card href="/mcp_server/setup/?tab=antigravity" src="integrations_logos/antigravity.svg" alt="Antigravity" tooltip="Antigravity" >}}
   {{< image-card href="/mcp_server/setup/?tab=other" src="icons/developers.png" alt="Custom Agent" tooltip="Custom Agent" >}}
 {{< /card-grid >}}
 
@@ -88,23 +96,23 @@ La mayoría de las herramientas del MCP Server, como `search_datadog_logs`, cons
 
 ### Restrinja a qué datos puede acceder el Datadog MCP Server {#restrict-which-data-the-datadog-mcp-server-can-access}
 
-El servidor MCP reenvía las credenciales del usuario autenticado a las API de Datadog. Sus controles de acceso existentes se aplican exactamente igual que para el acceso directo a la API o a la interfaz de usuario. El servidor MCP no puede otorgar a un usuario acceso más allá del que ya tiene. No puede acceder a recursos que no sean visibles para ese usuario en la interfaz de usuario de Datadog.
+El MCP Server reenvía a las API de Datadog las credenciales de quien realiza la llamada: las del usuario que inició sesión o las de una cuenta de servicio cuando la conexión utiliza un Service Access Token. Sus controles de acceso existentes se aplican exactamente igual que para el acceso directo a la API o a la interfaz de usuario. El MCP Server no puede otorgar más acceso del que ya tiene ese usuario o esa cuenta de servicio. El MCP Server no puede acceder a recursos que no sean visibles para ese usuario o esa cuenta de servicio en la interfaz de usuario de Datadog.
 
 Debido a que su cliente de IA controla lo que envía a su proveedor de modelos, limitar lo que un proveedor puede recibir significa limitar lo que devuelve el MCP Server. Para limitar los datos que un usuario del MCP Server puede recuperar, utilice:
 
 - [Control de acceso basado en roles (RBAC)][38] para otorgar permisos por rol.
-- [Control de acceso a datos][39] para restringir qué usuarios pueden leer datos confidenciales, como registros o spans de APM.
+- [Data Access Control][39] para restringir qué usuarios pueden leer datos confidenciales, como registros o spans de APM.
 - [Consultas de restricción de registros][40] para limitar el acceso a los registros de un rol al subconjunto de registros que coinciden con una consulta.
 
 Las operaciones de escritura requieren el permiso correspondiente, como `monitors_write`, y el MCP Server lo verifica en cada llamada a herramienta. La llamada de un usuario de solo lectura a una herramienta habilitada para escritura es rechazada.
 
+Los administradores también pueden desactivar el MCP Server o sus herramientas de escritura para toda la organización. Pueden restringir qué acciones puede realizar cada cliente de IA, incluso cuando un usuario puede realizar esas acciones en otras partes de Datadog. Consulte [Access Control para MCP][41].
+
 ## Límites de tasa de uso justo {#fair-use-rate-limits}
 
-El MCP Server incluye los siguientes límites de uso justo:
-- Límites de ráfaga de 50 solicitudes/10 segundos por llamada a herramienta
-- 100,000 llamadas a herramientas mensuales. 
+El MCP Server tiene un límite de ráfaga de uso razonable de 50 llamadas a herramientas cada 10 segundos. No hay un límite mensual para las llamadas a herramientas.
 
-Estos límites están **sujetos a cambios** y pueden ajustarse si su caso de uso requiere más. Comuníquese con el [soporte de Datadog][37] para realizar solicitudes o consultas. 
+Este límite está **sujeto a cambios**, y Datadog puede aumentarlo si su caso de uso lo requiere. Comuníquese con el [soporte de Datadog][37] para realizar solicitudes o consultas.
 
 ## Hacer un seguimiento de las llamadas a herramientas del Datadog MCP Server {#monitoring-the-datadog-mcp-server-tool-calls}
 
@@ -159,3 +167,4 @@ El Datadog MCP Server se encuentra en pleno desarrollo. Utilice [este formulario
 [38]: /es/account_management/rbac/
 [39]: /es/account_management/rbac/data_access/
 [40]: /es/logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
+[41]: /es/account_management/rbac/mcp_access/
