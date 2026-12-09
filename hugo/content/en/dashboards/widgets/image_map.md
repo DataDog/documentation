@@ -53,35 +53,75 @@ The Image Map widget places live Datadog data on an image you upload, such as a 
    | Synthetic Runs | Plot Synthetic test results, such as pass rate or response time for each test or location. See the [Synthetic Monitoring results documentation][13] to configure a query. |
 
    **Note**: To show more than one value for each point, add more queries with the same group by. You can combine queries with formulas.
-3. Place each point on the image. See the [Place points on the image](#place-points-on-the-image) section.
-4. (Optional) Under {{< ui >}}Visual formatting rules{{< /ui >}}, add rules to color points by value.
-5. Enter a title for the widget.
+3. Under {{< ui >}}Select the column used to color elements{{< /ui >}}, choose the query or formula that sets each point's color and displayed value. You can choose any visible numeric query or formula. By default, the widget uses the first column. If you remove or hide the selected column, the widget uses the first visible numeric column.
+4. Place each point on the image. See the [Place points on the image](#place-points-on-the-image) section.
+5. (Optional) Under {{< ui >}}Visual formatting rules{{< /ui >}}, add rules to color points by value.
+6. Enter a title for the widget.
 
 ### Place points on the image
 
-After you define a query, the editor lists one point for each result group. The list sorts points into three tabs:
+After you define a query, the editor lists one row for each result group. Each row is a point that you can place on the image. The list sorts rows into tabs:
 
-- {{< ui >}}Placed{{< /ui >}}: Points that are on the image.
-- {{< ui >}}Not placed{{< /ui >}}: Points that aren't on the image yet. These points don't appear on the widget.
-- {{< ui >}}Unresolved{{< /ui >}}: Points whose underlying data has changed since they were placed.
+- {{< ui >}}All Available Data{{< /ui >}}: Every row that the query returns.
+- {{< ui >}}Placed{{< /ui >}}: Rows that are on the image.
+- {{< ui >}}Not Placed{{< /ui >}}: Rows that aren't on the image yet. These rows don't appear on the widget.
+- {{< ui >}}Unresolved{{< /ui >}}: Placed points that no query result matches. This tab appears when at least one point is unresolved. See [Unresolved points](#unresolved-points).
 
 To place points on the image:
 
-1. Find the point that you want to place. You can drag points from any tab except {{< ui >}}Unresolved{{< /ui >}}.
-2. Drag the point onto the image at the entity's location, such as the device's position on a floor plan.
+1. Find the row that you want to place. You can search the list, and drag rows from any tab except {{< ui >}}Unresolved{{< /ui >}}.
+2. Drag the row onto the image at the entity's location, such as the device's position on a floor plan.
 3. Repeat for each point that you want to show.
 
-To move a placed point, drag it to a new position on the image.
+To move a point, drag it to a new position on the image. You can move both placed and unresolved points.
+
+### Remove points
+
+To remove a point, do one of the following:
+
+- On the image, click the point and click {{< ui >}}Remove{{< /ui >}}. You can also select the point and press <kbd>Delete</kbd> or <kbd>Backspace</kbd>.
+- In the point list, hover over the point's row and click {{< ui >}}Remove{{< /ui >}}. If you placed the point more than once, click {{< ui >}}Remove N{{< /ui >}} to remove every placement.
+
+To remove every point in the {{< ui >}}Placed{{< /ui >}} or {{< ui >}}Unresolved{{< /ui >}} tab, click {{< ui >}}Remove all{{< /ui >}}.
+
+### Unresolved points
+
+Each placed point is saved with the tags of its result group. A point becomes unresolved when no query result matches all of those tags. This can happen when:
+
+- You edit the query or rename a tag value.
+- A host stops reporting.
+- The selected time range has no data for the group.
+- You change the group by. Points match on their full set of tags, so changing the group by makes every existing point unresolved.
+
+Unresolved points stay on the widget in gray at their saved positions, without a value. When a matching result returns, the point regains its color and value in the same position and moves back to the {{< ui >}}Placed{{< /ui >}} tab.
+
+How you handle an unresolved point depends on the cause:
+
+- **Temporary gap or accidental edit**: Leave the point in place, or undo the query change. The point recovers automatically. Removing an unresolved point permanently deletes its saved position.
+- **Permanent change, such as a renamed tag value**: The new tag value appears as a separate point in the {{< ui >}}Not Placed{{< /ui >}} tab, and you can't remap the existing point to it. Place the new point, then [remove](#remove-points) the unresolved one. If the change affects many points or widgets, update each point's `row_tags` in the [widget JSON](#widget-json) instead.
 
 ### Options
 
 #### Visual formatting rules
 
-Customize the color of points in your Image Map widget with conditional rules. For example, define thresholds that turn points green, yellow, or red to show status. A rule applies to the combined query result for each point.
+Customize the color of points in your Image Map widget with conditional rules. For example, define thresholds that turn points green, yellow, or red to show status. Rules evaluate the column selected under {{< ui >}}Select the column used to color elements{{< /ui >}}.
 
 #### Point labels
 
 Each placed point shows a label and the value that drives its color. The label uses only the first group by value. Hover over a point to see all of its group by values.
+
+## Widget JSON
+
+You can edit the Image Map widget's JSON to change settings that aren't available in the editor, or to update many points at once. Each placed point is an entry in `requests[].elements[]` with the following fields:
+
+| Field | Description |
+| ----- | ----------- |
+| `type` | The point's shape. The only supported value is `circle`. |
+| `cx`, `cy` | The position of the point's center, in pixels of the original image. |
+| `r` | The point's radius, in pixels of the original image. The radius scales with the displayed image. The editor doesn't have a setting for the radius. |
+| `row_tags` | The tags of the result group that the point represents, as a map of tag keys to lists of values. Edit this field to remap a point to a different group, such as after a tag value is renamed. |
+
+To show a different image when Datadog uses the dark theme, set `background_url_dark_theme` in addition to `background_url`.
 
 ## Further Reading
 
