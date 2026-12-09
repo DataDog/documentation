@@ -34,3 +34,9 @@ entries:
       - CreateTeamsOwnershipMappingsBatch
     title: Enable RUM teams ownership BDD scenarios and drop unreachable batch 
       409
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - ListTeamsOwnershipRules
+    title: Fix inaccurate RUM API descriptions and examples
