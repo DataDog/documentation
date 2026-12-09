@@ -22,9 +22,9 @@ Data Observability connects to data warehouses, data lakes, databases, job techn
 
 In the tables on this page:
 
-- **Yes** means the capability is available.
-- **Preview** means the capability is in Preview. See [Request Preview access](#request-preview-access).
-- A blank cell means the capability isn't listed as supported for that platform.
+- **Yes**: The capability is available.
+- **Preview**: The capability is in Preview. See the [Request Preview access](#request-preview-access) section.
+- **No**: The capability isn't supported for that platform.
 
 ## Data warehouses, data lakes, and databases
 
@@ -32,20 +32,20 @@ The **Freshness**, **Row count**, **Custom SQL**, and **Column metrics** columns
 
 | Platform | Freshness | Row count | Custom SQL | Column metrics | Schema change | Lineage | Query history |
 |---|---|---|---|---|---|---|---|
-| [Snowflake][3] | Yes | Yes | Yes | Yes | Preview | Yes | Yes |
-| [Databricks][4] | Yes | Yes | Yes | Yes | Preview | Yes | Yes |
-| [BigQuery][5] | Yes | Yes | Yes | Yes | Preview | Yes | Yes |
-| [Amazon Redshift][6] | Yes (column) | Yes | Yes | Yes | Preview | Yes | Yes |
-| [ClickHouse Cloud][7] | Preview | Preview | Preview | Preview | Preview | | |
-| [Microsoft Fabric Warehouse][8] | Preview (column) | Preview | Preview | Preview | | Preview | Preview |
-| [AWS Glue (Iceberg tables)][9] | Yes | Yes | | | | | |
-| [Amazon Athena][10] | | | | | | Preview | Preview |
-| [PostgreSQL][11] | Preview (column) | Preview | Preview | Preview | | | |
+| [Snowflake][3] | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| [Databricks][4] | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| [BigQuery][5] | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| [Amazon Redshift][6] | Yes (column) | Yes | Yes | Yes | Yes | Yes | Yes |
+| [ClickHouse Cloud][7] | Preview | Preview | Preview | Preview | Preview | No | No |
+| [Microsoft Fabric Warehouse][8] | Preview (column) | Preview | Preview | Preview | No | Preview | Preview |
+| [AWS Glue (Iceberg tables)][9] | Yes | Yes | No | No | No | No | No |
+| [Amazon Athena][10] | No | No | No | No | No | Preview | Preview |
+| [PostgreSQL][11] | Yes (column) | Yes | Yes | Yes | No | No | No |
 
 - Freshness marked **(column)** is measured from a datetime column. Table-level freshness isn't available.
-- **Lineage** means that Datadog builds lineage from the platform's own metadata or query history. Where this cell is blank, lineage can still come from dbt or OpenLineage jobs that read or write the platform's tables.
+- **Lineage** means that Datadog builds lineage from the platform's own metadata or query history. Where this cell is **No**, lineage can still come from dbt or OpenLineage jobs that read or write the platform's tables.
 - Lineage and query history for Microsoft Fabric Warehouse require the Contributor role or higher on the workspace. They also require the {{< ui >}}Collect query history{{< /ui >}} option in the integration settings.
-- Querying AWS Glue tables with Amazon Athena is in Preview. It adds group-by and custom filters on metrics, and monitoring for Glue tables that don't use the Iceberg table format.
+- Querying AWS Glue tables with Amazon Athena is in Preview. With Athena queries, you can group metrics by column, apply custom filters to metrics, and monitor Glue tables that don't use the Iceberg table format.
 - Amazon Athena query history builds lineage between the AWS Glue tables that your queries read and write.
 
 ## Job technologies
@@ -61,11 +61,11 @@ The **Jobs Monitoring** column means that [Jobs Monitoring][12] collects runs of
 | [Azure Data Factory][18] | Yes | Yes |
 | [Apache Spark on Kubernetes][19] | Yes | Yes |
 | [Apache Spark on Amazon EMR][20] | Yes | Yes |
-| [Apache Spark on Google Dataproc][21] | Yes | |
+| [Apache Spark on Google Dataproc][21] | Yes | No |
 | [Custom jobs (OpenLineage)][22] | Yes | Yes |
 
-- For AWS Glue jobs, lineage is available for jobs that run with the Spark engine, through an optional setup step.
-- For Apache Spark on Kubernetes and Amazon EMR, lineage requires OpenLineage collection, which is an optional setup step.
+- For AWS Glue jobs, lineage is available only for jobs that run with the Spark engine. To collect it, complete the optional [dataset lineage setup][35].
+- For Apache Spark on Kubernetes and Amazon EMR, lineage requires OpenLineage collection, which you turn on during setup.
 
 ## ELT and BI tools
 
@@ -85,18 +85,18 @@ ELT and BI tools add lineage between your warehouse tables and the tool's connec
 
 ## Request Preview access
 
-Datadog enables most Data Observability Preview features for each organization. To request access, contact your Datadog representative or [Datadog Support][33].
+Datadog enables the Preview capabilities on this page for each organization on request. To request access, contact your Datadog representative or [Datadog Support][33].
 
 After Datadog enables a Preview feature for your organization, follow the setup steps on that feature's page.
 
 ## Agent requirements
 
-Some sources are collected through the Datadog Agent and require a minimum Agent version:
+Datadog collects data from some sources through the Datadog Agent. These sources have minimum version requirements:
 
 | Source | Requirements |
 |---|---|
-| [PostgreSQL][11] | Datadog Agent 7.82.0 or later. [Remote Configuration][34] must be enabled for your organization, for the Agent's API key, and on the Agent. |
-| [Apache Spark on Kubernetes][19] | Datadog Agent 7.64.0 or later, and Java tracer 1.38.0 or later. To collect lineage with OpenLineage, Java tracer 1.48.0 or later. |
+| [PostgreSQL][11] | Datadog Agent 7.81.0 or later. [Remote Configuration][34] must be enabled for your organization, for the Agent's API key, and on the Agent. |
+| [Apache Spark on Kubernetes][19] | Datadog Agent 7.64.0 or later, and Java tracer 1.38.0 or later. To collect lineage with OpenLineage, Java tracer 1.48.0 or later and OpenLineage 1.29.0 or later. |
 
 ## Further reading
 
@@ -136,3 +136,4 @@ Some sources are collected through the Datadog Agent and require a minimum Agent
 [32]: /data_observability/quality_monitoring/business_intelligence/powerbi/
 [33]: /help/
 [34]: /remote_configuration/
+[35]: /data_observability/jobs_monitoring/glue/#optional-enable-dataset-lineage

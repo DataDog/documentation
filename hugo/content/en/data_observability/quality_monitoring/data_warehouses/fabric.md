@@ -14,7 +14,7 @@ further_reading:
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability for Microsoft Fabric Warehouse is in Preview. To request access, see <a href="/data_observability/supported_platforms/#request-preview-access">Request Preview access</a>.
+Data Observability for Microsoft Fabric Warehouse is in Preview. To request access, contact your Datadog representative or <a href="/help/">Datadog Support</a>.
 {{< /callout >}}
 
 ## Overview
