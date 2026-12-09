@@ -78,7 +78,7 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
 
 ```
-Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md setup Datadog Serverless Monitoring for my Azure Container Apps.
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure Container Apps.
 ```
 
 The skill detects how your container apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar or the In-Container setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.

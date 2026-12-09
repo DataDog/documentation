@@ -50,7 +50,7 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
 
 {{< code-block lang="text" >}}
-Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-cloud-run/SKILL.md setup Datadog Serverless Monitoring for my Cloud Run services.
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-cloud-run/SKILL.md, set up Datadog Serverless Monitoring for my Cloud Run services.
 {{< /code-block >}}
 
 The skill detects how your services are deployed (Terraform, service YAML, or gcloud and source deploys) and applies the matching Datadog setup: the Terraform module, the YAML sidecar, the Datadog CLI, or In-Container. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
