@@ -10,9 +10,9 @@ Then, instrument your application with an agent skill, or manually.
 
 To use an agent skill, paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
 
-```
+{{< code-block lang="text" >}}
 Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-cloud-run/SKILL.md setup Datadog Serverless Monitoring for my Cloud Run jobs.
-```
+{{< /code-block >}}
 
 The skill detects your Cloud Run jobs and applies the In-Container setup to each job's image. It edits your code and configuration but doesn't deploy.
 

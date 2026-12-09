@@ -65,9 +65,9 @@ Omit `--product` to run interactively, or add `--site` to target your Datadog si
 
 Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
 
-```
+{{< code-block lang="text" >}}
 Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-lambda/SKILL.md setup Datadog Serverless Monitoring for my AWS Lambda functions.
-```
+{{< /code-block >}}
 
 The skill detects how your functions are deployed (Serverless Framework, AWS SAM, AWS CDK, Terraform, SST v3, or the Datadog CLI) and applies the matching Datadog setup. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 
