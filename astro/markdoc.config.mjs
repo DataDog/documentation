@@ -93,6 +93,10 @@ export default defineMarkdocConfig({
       render: component("./src/components/Callout/Callout.astro"),
       ...schema.tags.callout,
     },
+    "site-region": {
+      render: component("./src/components/SiteRegion/SiteRegion.astro"),
+      ...schema.tags["site-region"],
+    },
     tabs: {
       render: component("./src/components/Tabs/Tabs.astro"),
       ...schema.tags.tabs,

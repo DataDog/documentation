@@ -1,0 +1,19 @@
+---
+// Renders content for some Datadog sites only, for the Hugo
+// `{{< site-region >}}` shortcode and the Hugo Cdocs `{% site-region %}` tag.
+//
+// The block is always in the HTML. The per-region CSS in BaseLayout hides it
+// unless the active site is one of the keys in its `data-region` list.
+import { parseRegionKeys } from "./regionKeys";
+
+interface Props {
+  /** Comma-separated region keys, such as `us,us3,eu`. */
+  region: string;
+}
+
+const { region } = Astro.props;
+---
+
+<div class="site-region" data-region={parseRegionKeys(region).join(" ")}>
+  <slot />
+</div>

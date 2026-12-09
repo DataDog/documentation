@@ -83,3 +83,29 @@ describe("callout tag schema validate()", () => {
     expect(errors).toHaveLength(0);
   });
 });
+
+describe("site-region tag schema validate()", () => {
+  const validate = schema.tags["site-region"].validate;
+
+  it("allows one known region", () => {
+    const errors = validate({ attributes: { region: "eu" } });
+    expect(errors).toHaveLength(0);
+  });
+
+  it("allows a comma-separated list of known regions", () => {
+    const errors = validate({ attributes: { region: "us, us3,us5,uk1" } });
+    expect(errors).toHaveLength(0);
+  });
+
+  it("errors on an unknown region", () => {
+    const errors = validate({ attributes: { region: "us,mars" } });
+    expect(errors).toHaveLength(1);
+    expect(errors[0].level).toBe("error");
+    expect(errors[0].message).toContain("mars");
+  });
+
+  it("errors on an empty region list", () => {
+    const errors = validate({ attributes: { region: " , " } });
+    expect(errors).toHaveLength(1);
+  });
+});
