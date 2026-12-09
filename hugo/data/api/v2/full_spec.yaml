@@ -51765,8 +51765,8 @@ components:
         action_fqns:
           description: |-
             The fully qualified action names this policy matches. Use `*` to match all actions
-            of the integration, or a fully qualified name prefixed with the integration's action
-            namespace (for example `com.datadoghq.script.*` for the Script integration).
+            of the integration, or a fully qualified name prefixed with the action
+            namespace of the integration (for example `com.datadoghq.script.*` for the Script integration).
           example:
             - "com.datadoghq.script.*"
           items:
@@ -52025,7 +52025,7 @@ components:
     ExecutionPolicyScope:
       description: |-
         Restricts where the policy applies. At most one scope type can be set,
-        and it must match the action pattern's integration. An empty object means
+        and it must match the integration of the action pattern. An empty object means
         the policy has no scope restriction.
       properties:
         aws:
@@ -171852,13 +171852,14 @@ paths:
       tags:
         - Execution Policy
       x-menu-order: 9
+      x-pagination:
+        limitParam: page[size]
+        pageParam: page[number]
+        resultsPath: data
       x-permission:
         operator: OR
         permissions:
           - execution_groups_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     post:
       description: Create a new execution policy.
       operationId: CreateExecutionPolicy
@@ -171930,9 +171931,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/actions/execution-policies/{policy_id}:
     delete:
       description: Delete a specific execution policy.
@@ -171964,9 +171962,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: Retrieve an existing execution policy by ID.
       operationId: GetExecutionPolicy
@@ -172020,9 +172015,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     put:
       description: |-
         Update an existing execution policy.
@@ -172105,9 +172097,6 @@ paths:
         operator: OR
         permissions:
           - execution_groups_write
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/agenthealth/hosts/{resource_id}/issues:
     get:
       description: Returns the active Agent Health issues for a node Agent or Cluster Agent resource.
