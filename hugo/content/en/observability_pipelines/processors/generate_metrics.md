@@ -138,7 +138,7 @@ To limit the impact of late logs:
 - Don't turn off {{< ui >}}Aggregate generated metrics{{< /ui >}} to avoid dropped points. Without aggregation, points from different Workers for the same series and timestamp overwrite each other, which causes more undercounting.
 - If accurate totals matter more than cost, generate a distribution metric instead of a count metric, and query the distribution's `count` aggregation. Distributions are billed differently from counts. See [Custom Metrics Billing][2] for more information.
 - Monitor the [processor buffer metrics][11] to detect backpressure.
-- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric. Filter by `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor.
+- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric. Filter by `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor. See [Find the component ID][13] for instructions.
 
 ## Health metrics
 
@@ -165,3 +165,4 @@ For [component metrics][10] and [processor buffer metrics][11] emitted by all pr
 [10]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
 [11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=processors#component-metrics
 [12]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
+[13]: /observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#find-the-component-id
