@@ -12,7 +12,11 @@ products:
 
 ## Overview
 
-<div class="alert alert-info">MySQL source is in Preview. Contact your account manager to request access.</div>
+{{< callout url="#" btn_hidden="true" header="Join the Preview!" >}}
+The MySQL source is in Preview. Contact your account manager to request access.
+{{< /callout >}}
+
+<div class="alert alert-danger">Datadog recommends Worker version 2.27.0 or later for the MySQL source. Multiple queries and checkpoint storage require version 2.27.0 or later.</div>
 
 {{% observability_pipelines/database_source/overview source="MySQL" %}}
 
@@ -226,7 +230,9 @@ For [component metrics][5] and [source buffer metrics][6] emitted by all sources
 
 ### Checkpoint metrics
 
-The MySQL source also emits these metrics for each incremental query and tags them with `query_name`. **Note**: Checkpoint metrics are available for Worker versions 2.27 and later. For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
+The MySQL source also emits these metrics for each incremental query and tags them with `query_name`.
+
+**Note**: Checkpoint metrics are available for Worker versions 2.27 and later. For Worker versions 2.26.x and earlier, see the `Checkpoint updated` log message for the latest checkpoint value.
 
 `pipelines.database_checkpoint_value`
 : The latest checkpoint value. The Worker emits this metric only when the incremental column contains numbers or timestamps. Timestamps are reported in Unix seconds.
