@@ -1608,7 +1608,7 @@ Deletes a derived metric definition. Deleting a definition can break dashboards,
 Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
 
 ### `search_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Searches published Datadog documentation and returns up to 10 matching passages with links to their source pages. Returns source passages, not a generated answer. Supports English, French, Japanese, Korean, and Spanish. Other languages return no results. Search uses AI models to match by meaning. If your organization has [disabled AI providers][92], search matches by keyword only.
 
@@ -1617,7 +1617,7 @@ Searches published Datadog documentation and returns up to 10 matching passages 
 - Which Datadog Agent settings control container log collection?
 
 ### `read_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Reads a full Datadog documentation page from a `docs.datadoghq.com` URL or a document ID returned by `search_datadog_documentation`. Reads long pages in parts. Site-specific values, such as endpoints, appear as placeholders like `<YOUR_MCP_SERVER_ENDPOINT>`.
 
