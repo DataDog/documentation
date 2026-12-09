@@ -23,13 +23,6 @@ Here is the list of supported runtimes, operating systems (OS) and hosting plans
 - **Operating Systems (OS)**: Windows, Linux
 - **Hosting Plans**: Dedicated (App Service) Plan, Premium Plan, Consumption Plan, Flex Consumption Plan
 
-{{< skill-callout
-    title="Set up Azure Functions monitoring with an agent"
-    text="Install the `dd-instrument-azure-serverless` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your function apps are deployed (Terraform, Bicep or ARM, or the Datadog CLI) and installs the Serverless Compatibility Layer and the Datadog tracer in each app. For .NET Windows function apps on Dedicated/App Service or Premium plans, where Datadog recommends the .NET APM Extension, follow the manual instructions instead."
-    action_name="copy_dd_instrument_azure_serverless_skill_install_cmd_functions" >}}
-npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-azure-serverless --full-depth -y
-{{< /skill-callout >}}
-
 The recommended installation method depends on your Azure Function’s configuration:
 - For .NET Windows Azure Functions running on Dedicated/App Service or Premium plans: use the [Datadog .NET APM Extension][9].
 - For all other configurations (including different runtimes, operating systems, or hosting plans): Follow the instructions below to install the Serverless Compatibility Layer.

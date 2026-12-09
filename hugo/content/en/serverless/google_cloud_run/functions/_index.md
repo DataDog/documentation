@@ -15,22 +15,16 @@ further_reading:
 <strong>Looking for 1st gen Cloud Run functions?</strong> If you're using Cloud Run functions (1st gen), previously known as Cloud Functions (1st gen), see <a href="/serverless/google_cloud_run/functions_1st_gen">Instrumenting 1st Gen Cloud Run Functions</a>.
 </div>
 
-{{< skill-callout
-    title="Set up Cloud Run Functions monitoring with an agent"
-    text="Install the `dd-instrument-cloud-run` skill in your AI coding agent (Claude Code, Cursor, Codex, and others) for guided setup. It detects how your functions are deployed (Terraform, or gcloud and source deploys) and adds the Datadog sidecar with the Terraform module or the Datadog CLI."
-    action_name="copy_dd_instrument_cloud_run_skill_install_cmd_functions" >}}
-npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-cloud-run --full-depth -y
-{{< /skill-callout >}}
-
 ## Set up with agentic onboarding
 
 {{< site-region region="gov,gov2" >}}
 <div class="alert alert-danger">This feature is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-Use agentic onboarding to set up monitoring for your Cloud Run functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Two complementary paths use the same Datadog account:
+Use agentic onboarding to set up monitoring for your Cloud Run functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Three complementary paths use the same Datadog account:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
+- **Agent skill**: Install a Datadog skill in your coding assistant, such as Claude Code, Cursor, or Codex. The assistant follows the skill's instructions, without the MCP server.
 - **MCP server**: Set up from your IDE through a coding assistant such as Claude Code or Cursor.
 
 {{< tabs >}}
@@ -43,6 +37,23 @@ npx @datadog/pup setup --product serverless --serverless-compute-type=gcp-cloud-
 ```
 
 Omit `--product` to run interactively, or add `--site` to target your Datadog site.
+
+{{% /tab %}}
+{{% tab "Agent skill" %}}
+
+Install the `dd-instrument-cloud-run` skill in your coding assistant (requires Node.js):
+
+```shell
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-instrument-cloud-run --full-depth -y
+```
+
+Then, from your project directory, try a prompt like:
+
+```
+Use the dd-instrument-cloud-run skill to monitor my GCP Cloud Run functions with Datadog.
+```
+
+The skill detects how your functions are deployed (Terraform, or gcloud and source deploys) and adds the Datadog sidecar with the Terraform module or the Datadog CLI. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
 
 {{% /tab %}}
 {{% tab "MCP server" %}}
