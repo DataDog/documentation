@@ -1,9 +1,10 @@
 /**
  * AST twin of the `{% callout %}` component (`Callout.astro`).
  *
- * The card styling means nothing to an AI agent, so the twin drops the
- * `{% callout %}` wrapper: the header becomes a bold paragraph, followed by the
- * body content and the button as a plain link.
+ * The twin keeps a bare `{% callout %}` wrapper so AI agents can see where
+ * the callout starts and ends. Its attributes are dropped: the header becomes
+ * a bold paragraph, followed by the body content and the button as a plain
+ * link.
  */
 
 import type { Node as MarkdocNode } from "@markdoc/markdoc";
@@ -13,6 +14,7 @@ import {
   link,
   paragraph,
   plaintext,
+  tag,
 } from "@lib/plaintext/helpers";
 import {
   CALLOUT_BUTTON_LABEL,
@@ -26,10 +28,10 @@ export interface CalloutOptions {
   btnHidden?: boolean;
 }
 
-export function calloutNodes(
+export function calloutNode(
   options: CalloutOptions,
   children: MarkdocNode[] = [],
-): MarkdocNode[] {
+): MarkdocNode {
   const { url, header = DEFAULT_CALLOUT_HEADER, btnHidden = false } = options;
   const nodes: MarkdocNode[] = [];
 
@@ -41,5 +43,5 @@ export function calloutNodes(
     nodes.push(paragraph([inline([link(url, CALLOUT_BUTTON_LABEL)])]));
   }
 
-  return nodes;
+  return tag("callout", {}, nodes);
 }

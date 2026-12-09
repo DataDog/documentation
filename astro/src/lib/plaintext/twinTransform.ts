@@ -27,7 +27,7 @@ import { collapseContentNode } from "@components/CollapseContent/plaintext/Colla
 import { alertNode, type AlertLevel } from "@components/Alert/plaintext/Alert";
 import { agentOnlyNode } from "@components/AgentOnly/plaintext/AgentOnly";
 import { checkmarkNode } from "@components/Checkmark/plaintext/Checkmark";
-import { calloutNodes } from "@components/Callout/plaintext/Callout";
+import { calloutNode } from "@components/Callout/plaintext/Callout";
 import {
   stepperNodes,
   type StepInput,
@@ -140,7 +140,7 @@ function buildTwinAdapters(
       ),
 
     callout: (node) =>
-      calloutNodes(
+      calloutNode(
         {
           url: attr(node, "url") as string | undefined,
           header: attr(node, "header") as string | undefined,
