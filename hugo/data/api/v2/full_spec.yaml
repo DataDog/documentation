@@ -153048,8 +153048,8 @@ components:
       type: object
     SyntheticsFastTestResult:
       description: |-
-        Fast test result response. Returns `null` if the result is not yet available
-        (the test is still running or timed out before completing).
+        Fast test result response. Returns `null` if no result is available by the
+        end of the lookup.
       nullable: true
       properties:
         data:
@@ -153212,11 +153212,15 @@ components:
       enum:
         - fast-api
         - fast-browser
+        - api
+        - network
       example: fast-api
       type: string
       x-enum-varnames:
         - FAST_API
         - FAST_BROWSER
+        - API
+        - NETWORK
     SyntheticsGlobalVariable:
       description: Synthetic global variable.
       properties:
@@ -169804,6 +169808,7 @@ components:
             security_monitoring_suppressions_write: Write Rule Suppressions.
             security_pipelines_read: View Security Pipelines.
             security_pipelines_write: Create, edit, and delete CSM Security Pipelines.
+            siem_entities_admin: Read and write Cloud SIEM Entity Risks, including Entity Packs.
             siem_entities_read: View Cloud SIEM entities.
             slos_corrections: >-
               Apply, edit, and delete SLO status corrections. A user with this permission can make status corrections, even if they do not have permission to edit those SLOs.
@@ -273126,14 +273131,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: List entity context sync configurations
       tags: ["Security Monitoring"]
       x-menu-order: 36
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273195,7 +273203,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Create an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273203,7 +273211,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273245,14 +273253,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get AWS IAM Identity Center account prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 191
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273294,14 +273305,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get Entra ID Azure App Registration prerequisites
       tags: ["Security Monitoring"]
       x-menu-order: 157
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273341,7 +273355,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate entity context sync credentials
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273349,7 +273363,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273374,14 +273388,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Delete an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 40
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273423,14 +273437,17 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_read
+        - AuthZ:
+            - siem_entities_admin
       summary: Get an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 38
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273489,7 +273506,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Update an entity context sync configuration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273497,7 +273514,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273524,14 +273541,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - integrations_read
+            - siem_entities_admin
       summary: Validate an entity context sync configuration
       tags: ["Security Monitoring"]
       x-menu-order: 42
       x-permission:
         operator: OR
         permissions:
-          - integrations_read
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273597,7 +273614,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Activate an entity context sync integration
       tags: ["Security Monitoring"]
       x-codegen-request-body-name: body
@@ -273605,7 +273622,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -273652,14 +273669,14 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - manage_integrations
+            - siem_entities_admin
       summary: Deactivate an entity context sync integration
       tags: ["Security Monitoring"]
       x-menu-order: 156
       x-permission:
         operator: OR
         permissions:
-          - manage_integrations
+          - siem_entities_admin
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
@@ -289497,6 +289514,11 @@ paths:
           - synthetics_write
   /api/v2/synthetics/tests/fast/{id}:
     get:
+      description: |-
+        Retrieve a test editor preview result using the `fast_check_id` UUID
+        returned when the preview starts. If no result is available by the end of
+        the lookup, the response body is `null`. To run a saved Synthetic test by
+        public ID, use the Trigger Synthetic tests endpoint.
       operationId: GetSyntheticsFastTestResult
       parameters:
         - description: The UUID of the fast test to retrieve the result for.
@@ -289523,7 +289545,7 @@ paths:
                           finished_at: 1679328001000
                           id: abc12345-1234-1234-1234-abc123456789
                           resolved_ip: "1.2.3.4"
-                          run_type: fast
+                          run_type: triggered
                           started_at: 1679328000000
                           status: passed
                         test_sub_type: http
@@ -289828,8 +289850,14 @@ paths:
   /api/v2/synthetics/tests/poll_results:
     get:
       description: |-
-        Poll for test results given a list of result IDs. This is typically used after
-        triggering tests with CI/CD to retrieve results once they are available.
+        Get results for runs started with the Trigger Synthetic tests or Trigger
+        tests from CI/CD pipelines endpoints. Pass the returned run IDs in
+        `result_ids` as a JSON-encoded array of strings.
+
+        A pending run can appear in the response without `attributes.result.status`.
+        Keep the finished results and poll the remaining run IDs until each has a
+        final status or your deadline expires. If any requested run ID can't be
+        found, the request can return `404`.
       operationId: PollSyntheticsTestResults
       parameters:
         - description: A JSON-encoded array of result IDs to poll for.
