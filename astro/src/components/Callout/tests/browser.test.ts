@@ -10,17 +10,20 @@ test.describe("Callout component — visual", () => {
 
   test("aligns the button to the right edge of the card", async ({ page }) => {
     const callout = page.locator(".callout").first();
-    const { cardRight, buttonRight, paddingRight } = await callout.evaluate(
-      (element) => ({
-        cardRight: element.getBoundingClientRect().right,
+    const { contentRight, buttonRight } = await callout.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        contentRight:
+          element.getBoundingClientRect().right -
+          parseFloat(style.borderRightWidth) -
+          parseFloat(style.paddingRight),
         buttonRight: element
           .querySelector(".callout__button")!
           .getBoundingClientRect().right,
-        paddingRight: parseFloat(getComputedStyle(element).paddingRight),
-      }),
-    );
+      };
+    });
 
-    expect(buttonRight).toBeCloseTo(cardRight - paddingRight, 0);
+    expect(buttonRight).toBeCloseTo(contentRight, 0);
   });
 
   test("callout with button matches screenshot", async ({ page }) => {
