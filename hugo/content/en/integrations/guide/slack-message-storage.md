@@ -29,7 +29,7 @@ Message storage applies to all eligible channels where the Datadog app is a memb
 | Notification option | Behavior |
 | ------------------- | -------- |
 | **Send a private message to every member in channels where the Datadog app is present** | Sends a direct message to each workspace member who shares an eligible channel with the Datadog app. Direct messages send asynchronously, so users in large workspaces may see a delay. |
-| **Post a message in a single channel** | Posts the notice to one unarchived channel (selected by the customer admin) the Datadog app is already in. Datadog does not join the channel automatically, and users outside that channel do not receive this initial notice. |
+| **Post a message in a single channel** | Posts the notice to one unarchived channel that you select and that the Datadog app is already in. Datadog does not join the channel automatically, and users outside that channel do not receive this initial notice. |
 | **Don't send a notification** | Enables storage without an initial announcement. Ongoing channel-join, member-join, and App Home notices still apply. |
 
 ## What Datadog stores
