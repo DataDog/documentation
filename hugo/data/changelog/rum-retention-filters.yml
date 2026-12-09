@@ -42,6 +42,12 @@ entries:
       - UpdateRetentionFilter
     title: Add operation and execution_context RUM retention filter event types
   - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - OrderRetentionFilters
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
     date: '2026-12-09'
     link: https://github.com/DataDog/documentation/pull/42439
     operations:

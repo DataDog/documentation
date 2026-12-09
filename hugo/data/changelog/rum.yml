@@ -114,6 +114,13 @@ entries:
       - QueryRUMTimeseries
     title: Publish stable RUM session timeseries API with Code Exec and Pup
   - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - AggregateRUMEvents
+      - CreateRUMApplication
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
     date: '2026-12-09'
     link: https://github.com/DataDog/documentation/pull/42439
     operations:
