@@ -31,3 +31,22 @@ entries:
       - RemoveUserFromRole
       - UpdateRole
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AddPermissionToRole
+      - AddUserToRole
+      - CloneRole
+      - CreateRole
+      - DeleteRole
+      - GetRole
+      - ListPermissions
+      - ListRolePermissions
+      - ListRoleTemplates
+      - ListRoleUsers
+      - ListRoles
+      - RemovePermissionFromRole
+      - RemoveUserFromRole
+      - UpdateRole
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

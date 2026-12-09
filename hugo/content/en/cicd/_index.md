@@ -7,6 +7,9 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/ci-cd-optimization/"
     tag: "Blog"
     text: "Ship faster, improve reliability, and control CI costs with Datadog CI/CD Optimization"
+  - link: "https://app.datadoghq.com/release-notes?category=Software%20Delivery"
+    tag: "Release Notes"
+    text: "Check out the latest Software Delivery releases! (App login required)"
 cascade:
     site_support_id: cicd_optimization
 ---

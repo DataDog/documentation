@@ -2016,6 +2016,19 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: List metadata for multiple metrics
+      url: /api/latest/metrics/list-metadata-for-multiple-metrics/
+      identifier: metrics-list-metadata-for-multiple-metrics
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricMetadata
+        unstable:
+          - v2
+        order: 34
     - name: List tag indexing rule exemptions
       url: /api/latest/metrics/list-tag-indexing-rule-exemptions/
       identifier: metrics-list-tag-indexing-rule-exemptions
@@ -15873,8 +15886,7 @@ menu:
           - v2
         operationids:
           - UpdateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get an execution policy
       url: /api/latest/execution-policy/get-an-execution-policy/
@@ -15886,8 +15898,7 @@ menu:
           - v2
         operationids:
           - GetExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Delete an execution policy
       url: /api/latest/execution-policy/delete-an-execution-policy/
@@ -15899,8 +15910,7 @@ menu:
           - v2
         operationids:
           - DeleteExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create an execution policy
       url: /api/latest/execution-policy/create-an-execution-policy/
@@ -15912,8 +15922,7 @@ menu:
           - v2
         operationids:
           - CreateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List execution policies
       url: /api/latest/execution-policy/list-execution-policies/
@@ -15925,8 +15934,7 @@ menu:
           - v2
         operationids:
           - ListExecutionPolicies
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Experiments
       url: /api/latest/experiments/
@@ -22104,6 +22112,30 @@ menu:
         unstable:
           - v2
         order: 11
+    - name: Aggregate RUM session timeseries
+      url: /api/latest/rum/aggregate-rum-session-timeseries/
+      identifier: rum-aggregate-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateRUMTimeseries
+        unstable: []
+        order: 16
+    - name: Query RUM session timeseries
+      url: /api/latest/rum/query-rum-session-timeseries/
+      identifier: rum-query-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryRUMTimeseries
+        unstable: []
+        order: 15
     - name: Search RUM events
       url: /api/latest/rum/search-rum-events/
       identifier: rum-search-rum-events

@@ -4,18 +4,21 @@ aliases:
   - /continuous_integration/setup_pipelines/circleci
   - /continuous_integration/pipelines/circleci/
 further_reading:
-    - link: "/continuous_integration/pipelines"
+    - link: "/cicd/ci_visibility/"
       tag: "Documentation"
       text: "Explore Pipeline Execution Results and Performance"
-    - link: "/continuous_integration/pipelines/custom_commands/"
+    - link: "/cicd/ci_visibility/custom_commands/"
       tag: "Documentation"
       text: "Extend Pipeline Visibility by tracing individual commands"
-    - link: "/continuous_integration/troubleshooting/"
+    - link: "/cicd/troubleshooting/pipelines/"
       tag: "Documentation"
       text: "Troubleshooting CI Visibility"
-    - link: "/continuous_integration/pipelines/custom_tags_and_measures/"
+    - link: "/cicd/ci_visibility/custom_tags_and_measures/"
       tag: "Documentation"
       text: "Extend Pipeline Visibility by adding custom tags and measures"
+    - link: "https://www.datadoghq.com/blog/circleci-monitoring-datadog/"
+      tag: "Blog"
+      text: "Monitor your CircleCI environment with Datadog"
 ---
 
 ## Overview

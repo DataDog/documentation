@@ -8,7 +8,8 @@ further_reading:
   text: Apprenez à créer un test mobile
 - link: /continuous_testing/cicd_integrations
   tag: Documentation
-  text: Exécutez vos tests synthétiques dans un pipeline d'intégration continue (CI)
+  text: Exécutez vos tests synthétiques dans un pipeline de Continuous Integration
+    (CI)
 is_beta: true
 title: Paramètres des tests d'applications mobiles
 ---
@@ -22,7 +23,7 @@ Gérez vos applications mobiles téléchargées et vos paramètres de paralléli
 
 ## Créez une application {#create-an-application}
 
-Pour ajouter une application mobile, accédez à l'[{{< ui >}}Mobile Applications List{{< /ui >}} onglet][5] et cliquez sur {{< ui >}}\+ Create Application{{< /ui >}}.
+Pour ajouter une application mobile, accédez à l'[{{< ui >}}Mobile Applications List{{< /ui >}} onglet][5] et cliquez sur {{< ui >}}\+ Create Application{{< /ui >}}. Pour ajouter des versions d'une application existante à partir d'un pipeline CI, utilisez la [commande `datadog-ci synthetics upload-application`][8].
 
 {{< tabs >}}
 {{% tab "Android" %}}
@@ -32,7 +33,9 @@ Pour ajouter une application mobile, accédez à l'[{{< ui >}}Mobile Application
 3. Nommez votre application mobile.
 4. Ajoutez des `env` tags ainsi que des tags supplémentaires à votre application mobile. Vous pouvez utiliser ces tags pour filtrer vos tests d'applications mobiles sur la [page Synthetic Monitoring & Continuous Testing][101]. 
 5. Optionnellement, saisissez une description pour votre application mobile.
-6. Téléchargez un [`.apk` fichier][102].
+6. Téléversez un seul fichier `.apk` universel compris entre 1 KiB et 2 GiB. Pour générer un APK universel à partir d'un Android App Bundle (`.aab`), utilisez [bundletool][102].
+
+   **Remarque** : les APK fractionnés sont téléversés sans erreur, mais les tests qui les utilisent échouent car l'application ne peut pas être installée.
 7. Saisissez un nom pour la version de votre application mobile. Optionnellement, sélectionnez {{< ui >}}Mark this version as latest{{< /ui >}}.
 8. Cliquez sur {{< ui >}}Create Application{{< /ui >}}.
 
@@ -49,7 +52,7 @@ Pour ajouter une application mobile, accédez à l'[{{< ui >}}Mobile Application
 3. Nommez votre application mobile.
 4. Ajoutez des `env` tags ainsi que des tags supplémentaires à votre application mobile. Vous pouvez utiliser ces tags pour filtrer vos tests d'applications mobiles sur la [page Synthetic Monitoring & Continuous Testing][101]. 
 5. Optionnellement, saisissez une description pour votre application mobile.
-6. Téléchargez un `.ipa` fichier.
+6. Téléversez un fichier `.ipa` compris entre 1 KiB et 2 GiB. Le fichier doit être une version Ad Hoc ou de développement.
 7. Saisissez un nom pour la version de votre application mobile. Optionnellement, sélectionnez {{< ui >}}Mark this version as latest{{< /ui >}}.
 8. Cliquez sur {{< ui >}}Create Application{{< /ui >}}.
 
@@ -77,7 +80,7 @@ Pour modifier ou supprimer une version d'une application mobile, survolez une ve
 Pour ajouter une version d'une application mobile existante :
 
 1. Survolez l'icône {{< ui >}}\+{{< /ui >}} dans une application mobile dans le {{< ui >}}Mobile Applications List{{< /ui >}} et cliquez sur {{< ui >}}Add new version{{< /ui >}}. 
-2. Téléchargez un [`.apk`][4] fichier ou un fichier `.ipa`
+2. Téléversez un `.apk` universel ou un fichier `.ipa` généré pour une distribution Ad Hoc ou de développement. Le fichier doit faire entre 1 KiB et 2 GiB. Pour générer un APK universel à partir d'un Android App Bundle (`.aab`), utilisez [bundletool][4].
 3. Saisissez un nom de version. 
 4. Optionnellement, sélectionnez {{< ui >}}Mark this version as latest{{< /ui >}}.
 5. Cliquez sur {{< ui >}}Add Version{{< /ui >}}.
@@ -107,3 +110,4 @@ Si vous utilisez la [fonctionnalité de rôle personnalisé][3], ajoutez votre u
 [5]: https://app.datadoghq.com/synthetics/settings/mobile-applications
 [6]: /fr/mobile_app_testing/mobile_app_tests/
 [7]: /fr/continuous_testing/settings/
+[8]: /fr/continuous_testing/cicd_integrations/configuration/#upload-application-command

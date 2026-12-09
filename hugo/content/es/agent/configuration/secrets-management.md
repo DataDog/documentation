@@ -122,18 +122,11 @@ secret_backend_config:
     aws_region: us-east-1
 ```
 
-##### Todas las opciones `aws_session` {#all-aws-session-options}
+##### Todas las `aws_session` opciones {#all-aws-session-options}
 
 Los siguientes campos `aws_session` configuran cómo el Datadog Agent se autentica en AWS. Todos los campos son opcionales; cuando no se establece ninguno, el Datadog Agent utiliza la [cadena de credenciales predeterminada][1007] (perfil de instancia, variables de entorno, archivo de configuración compartido, etcétera).
 
-| Campo | Descripción |
-|---|---|
-| `aws_region` | Región de AWS (por ejemplo, `us-east-1`). |
-| `aws_access_key_id` | ID de clave de acceso estática de AWS. Úselo con `aws_secret_access_key`. |
-| `aws_secret_access_key` | Clave de acceso secreta estática de AWS. Úselo con `aws_access_key_id`. |
-| `aws_profile` | Perfil con nombre del archivo de configuración compartido de AWS (`~/.aws/config`). |
-| `aws_role_arn` | ARN del rol de IAM para asumir con `sts:AssumeRole`. |
-| `aws_external_id` | ID externo para pasar al asumir un rol entre cuentas. |
+{{% secrets-management/aws-session-options %}}
 
 ##### `force_string` opción {#force-string-option}
 
@@ -146,6 +139,8 @@ secret_backend_config:
   aws_session:
     aws_region: us-east-1
 ```
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -393,18 +388,13 @@ property1: "ENC[/DatadogAgent/Production/ParameterKey1]"
 property2: "ENC[/DatadogAgent/Production/ParameterKey2]"
 ```
 
-##### Todas las opciones `aws_session` {#all-aws-session-options-1}
+##### Todas las `aws_session` opciones {#all-aws-session-options-1}
 
 Los siguientes campos `aws_session` configuran cómo el Datadog Agent se autentica en AWS. Todos los campos son opcionales; cuando no se establece ninguno, el Datadog Agent utiliza la [cadena de credenciales predeterminada][1007] (perfil de instancia, variables de entorno, archivo de configuración compartido, etcétera).
 
-| Campo | Descripción |
-|---|---|
-| `aws_region` | Región de AWS (por ejemplo, `us-east-1`). |
-| `aws_access_key_id` | ID de clave de acceso estática de AWS. Úselo con `aws_secret_access_key`. |
-| `aws_secret_access_key` | Clave de acceso secreta estática de AWS. Úselo con `aws_access_key_id`. |
-| `aws_profile` | Perfil con nombre del archivo de configuración compartido de AWS (`~/.aws/config`). |
-| `aws_role_arn` | ARN del rol de IAM para asumir con `sts:AssumeRole`. |
-| `aws_external_id` | ID externo para pasar al asumir un rol entre cuentas. |
+{{% secrets-management/aws-session-options %}}
+
+[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 {{% /tab %}}
 
@@ -660,20 +650,9 @@ api_key: "ENC[secretKeyNameInKeyVault]"
 
 Los siguientes `azure_session` campos controlan cómo el Agent se autentica en Azure. Todos los campos son opcionales; el Agent recurre a [Default Azure Credential][2001] (variables de entorno, Identidad de carga de trabajo, Identidad administrada asignada por el sistema, Azure CLI, etcétera) cuando ninguno está configurado.
 
-| Campo | Descripción |
-|---|---|
-| `azure_client_id` | ID de cliente de una Identidad administrada asignada por el usuario, o de una entidad de servicio. |
-| `azure_tenant_id` | ID de inquilino para la autenticación de entidad de servicio. Requerido junto con `azure_client_id` y un secreto de cliente o certificado. |
-| `azure_client_secret` | Secreto de cliente para la autenticación de entidad de servicio. |
-| `azure_client_certificate_path` | Ruta a un archivo de certificado PEM o PKCS12 para la autenticación de certificado de entidad de servicio. |
-| `azure_client_certificate_password` | Contraseña para el archivo de certificado (si está protegido por contraseña). |
-| `azure_client_send_certificate_chain` | Establezca en `true` para enviar la cadena de certificados completa al usar la autenticación de certificado. |
+{{% secrets-management/azure-session-options %}}
 
-La autenticación se selecciona según los campos que se proporcionen:
-- **Entidad de servicio con secreto**: `azure_tenant_id` + `azure_client_id` + `azure_client_secret`
-- **Entidad de servicio con certificado**: `azure_tenant_id` + `azure_client_id` + `azure_client_certificate_path`
-- **Identidad administrada asignada por el usuario**: `azure_client_id` solamente
-- **Credencial predeterminada de Azure** (recomendado): omita todos los campos `azure_session`
+[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 {{% /tab %}}
 
@@ -1218,33 +1197,13 @@ secret_backend_config:
 
 Los siguientes `vault_session` campos controlan cómo se autentica el Agent en Vault.
 
-| Campo | Descripción |
-|---|---|
-| `vault_auth_type` | Método de autenticación. Valores admitidos: `aws`, `kubernetes`. Cuando no se establece, se utiliza AppRole, userpass o LDAP según las credenciales proporcionadas. |
-| `vault_role_id` | ID de rol de AppRole. Úselo con `vault_secret_id`. |
-| `vault_secret_id` | ID secreto de AppRole. Úselo con `vault_role_id`. |
-| `vault_username` | Nombre de usuario para la autenticación userpass. Úselo con `vault_password`. |
-| `vault_password` | Contraseña para la autenticación userpass. Úselo con `vault_username`. |
-| `vault_ldap_username` | Nombre de usuario para la autenticación LDAP. Úselo con `vault_ldap_password`. |
-| `vault_ldap_password` | Contraseña para la autenticación LDAP. Úselo con `vault_ldap_username`. |
-| `vault_aws_role` | Nombre del rol de Vault para la autenticación IAM de AWS. Requerido cuando `vault_auth_type: aws`. |
-| `vault_aws_iam_server_id` | Valor para el encabezado `X-Vault-AWS-IAM-Server-ID`, utilizado para prevenir ataques de repetición. |
-| `aws_region` | Región de AWS para las solicitudes de autenticación IAM. El valor predeterminado es `us-east-1`. |
-| `vault_kubernetes_role` | Nombre del rol de Vault para la autenticación de Kubernetes. Requerido cuando `vault_auth_type: kubernetes`. |
-| `vault_kubernetes_jwt` | Token JWT de la cuenta de servicio de Kubernetes como una cadena. |
-| `vault_kubernetes_jwt_path` | Ruta al archivo de token JWT de Kubernetes. El valor predeterminado es `/var/run/secrets/kubernetes.io/serviceaccount/token`. |
-| `vault_kubernetes_mount_path` | Ruta de montaje de Vault para el método de autenticación de Kubernetes. |
-| `implicit_auth` | Establezca en `true` para omitir la autenticación y usar el token ya configurado en el entorno del cliente de Vault (por ejemplo, `VAULT_TOKEN`). |
+{{% secrets-management/vault-session-options %}}
 
 ##### Otras opciones de `secret_backend_config` para Vault {#other-secret-backend-config-options-for-vault}
 
 Los siguientes campos de nivel superior `secret_backend_config` también se aplican:
 
-| Campo | Descripción |
-|---|---|
-| `vault_address` | Dirección del servidor de Vault (por ejemplo, `http://myvaultaddress.net`). También se puede establecer con la variable de entorno `VAULT_ADDR`. |
-| `vault_token` | Token estático de Vault. Úselo cuando no dependa de un método de autenticación. |
-| `vault_namespace` | Espacio de nombres de Vault para entornos de Vault Enterprise. |
+{{% secrets-management/vault-secret-backend-config-options %}}
 
 ##### Configuración de TLS (`vault_tls_config`) {#tls-configuration-vault-tls-config}
 
@@ -1261,14 +1220,7 @@ secret_backend_config:
     insecure: false
 ```
 
-| Campo | Descripción |
-|---|---|
-| `ca_cert` | Ruta a un archivo de certificado de CA codificado en PEM. |
-| `ca_path` | Ruta a un directorio de archivos de certificado de CA codificados en PEM. |
-| `client_cert` | Ruta a un archivo de certificado de cliente codificado en PEM para mTLS. |
-| `client_key` | Ruta al archivo de clave privada para el certificado de cliente. |
-| `tls_server` | Nombre de servidor esperado para la verificación SNI de TLS. |
-| `insecure` | Establezca en `true` para deshabilitar la verificación de certificados TLS. No lo utilice en producción. |
+{{% secrets-management/vault-tls-config %}}
 
 {{% /tab %}}
 
@@ -2505,8 +2457,8 @@ secret_refresh_on_api_key_failure_interval: 10
 
 Esta configuración es compatible con `secret_refresh_interval`.
 
-### Habilitación de la actualización del recopilador DDOT {#enabling-ddot-collector-refresh}
-Si está utilizando [DDOT collector][6] y desea habilitar la actualización de API/APP, debe agregar la siguiente configuración adicional a su archivo `datadog.yaml`:
+### Habilitación de la actualización para el Agent's Collector {#enabling-ddot-collector-refresh}
+Si utiliza el [Agent's Collector][6], el OpenTelemetry Collector que se ejecuta junto con el Datadog Agent como un proceso independiente, y desea habilitar la actualización de API/APP, debe agregar la siguiente configuración adicional a su archivo `datadog.yaml`:
 
 ```
 agent_ipc:
@@ -2514,7 +2466,7 @@ agent_ipc:
   config_refresh_interval: 3600
 ```
 
-Esto garantiza que el DDOT collector permanezca sincronizado con el Agent después de que se actualicen los secretos. De manera similar a como el Agent verifica periódicamente su estado de configuración, el DDOT collector utiliza esta configuración para verificar regularmente si hay valores actualizados del Agent.
+Esto mantiene al Agent's Collector sincronizado con el Agent después de que se actualizan los secretos. De manera similar a como el Agent verifica periódicamente su estado de configuración, el Agent's Collector utiliza esta configuración para verificar regularmente si hay valores actualizados del Agent.
 
 ## Solución de problemas {#troubleshooting}
 
@@ -2769,7 +2721,7 @@ instances:
 [1]: /es/agent/kubernetes/integrations/
 [2]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#create-a-pod-that-has-access-to-the-secret-data-through-a-volume
 [3]: https://docs.docker.com/engine/swarm/secrets/
-[6]: /es/opentelemetry/setup/ddot_collector/
+[6]: /es/opentelemetry/setup/agent/#agents-collector
 [7]: /es/agent/configuration/agent-commands/#restart-the-agent
 [8]: /es/agent/configuration/agent-configuration-files/
 <!-- Links in tabs are scoped inside shortcodes, collapse-content links are not scoped -->
@@ -2777,11 +2729,9 @@ instances:
 [1000]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
 [1001]: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 [1006]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html
-[1007]: https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html
 
 <!-- Azure KeyVault Links -->
 [2000]: https://docs.microsoft.com/en-us/Azure/key-vault/secrets/quick-create-portal
-[2001]: https://learn.microsoft.com/en-us/azure/developer/go/azure-sdk-authentication
 
 <!-- HashiCorp Vault Links -->
 [3000]: https://learn.hashicorp.com/tutorials/vault/static-secrets
