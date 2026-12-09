@@ -2441,13 +2441,13 @@
     "summary": "Get a feature flag"
   },
   "UpdateFeatureFlag": {
-    "description": "Updates an existing feature flag's metadata such as\n name and description. Does not modify targeting rules or allocations.\n\nTo change the owning team, update `tags` and include a tag of the form\n`team:<team-handle>` in the array. `tags` is a full replacement of the\nexisting tag set (including any `team:` tag), so include every tag you\nwant to keep, not just the ones you're adding.",
+    "description": "Updates an existing feature flag's metadata such as\n name and description. Does not modify targeting rules or allocations.\n\nTo change the owning team, update `tags` and include a tag of the form\n`team:<team-handle>` in the array. `tags` is a full replacement of the\nexisting tag set (including any `team:` tag), so include every tag you\nwant to keep, not just the ones you're adding.\n\nWhen the flag requires approval, a Terraform-attributed update requires the Feature Flag\nApprovals Override permission, even for a metadata-only edit. Without that permission\nthe request returns 403.\n\nInclude `variants` to replace the flag's variants in the same transaction as the other changes.\nIf the flag requires approval and a request with `variants` edits or deletes existing\nvariants or changes `distribution_channel`, the request returns 403 unless the caller has the\nFeature Flag Approvals Override permission. A 403 response creates no suggestion. The request\nreturns 409 when a pending suggestion exists for a changed `distribution_channel`, or when a\nvariant suggestion is pending and the request edits or deletes any existing variant. For\nnon-Terraform requests, adding variants needs no approval and does not conflict with pending\nsuggestions, the same as creating a single variant.",
     "summary": "Update a feature flag",
     "request_description": "",
     "request_schema_description": "Request to update a feature flag."
   },
   "ArchiveFeatureFlag": {
-    "description": "Archives a feature flag. Archived flags are\nhidden from the main list but remain accessible and can be unarchived.",
+    "description": "Archives a feature flag. Archived flags are\nhidden from the main list but remain accessible and can be unarchived.\nIf the flag requires approval, a Terraform-attributed archive returns 403 unless the caller\nhas the Feature Flag Approvals Override permission.",
     "summary": "Archive a feature flag"
   },
   "CreateAllocationsForFeatureFlagInEnvironment": {
@@ -2471,7 +2471,7 @@
     "summary": "Enable a feature flag in an environment"
   },
   "UnarchiveFeatureFlag": {
-    "description": "Unarchives a previously archived feature flag,\nmaking it visible in the main list again.",
+    "description": "Unarchives a previously archived feature flag,\nmaking it visible in the main list again.\nIf the flag requires approval, a Terraform-attributed unarchive returns 403 unless the caller\nhas the Feature Flag Approvals Override permission.",
     "summary": "Unarchive a feature flag"
   },
   "CreateVariantForFeatureFlag": {
