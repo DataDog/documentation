@@ -132,14 +132,21 @@ If you are using the {{< ui >}}Cost Forecast{{< /ui >}} monitor type, you can tr
 {{% tab "Budget" %}}
 If you are using the {{< ui >}}Budget{{< /ui >}} monitor type, you can trigger an alert when the actual or the forecasted cloud cost exceeds a percentage of the budget you selected in the previous step.
 
-| Step             | Purpose                                                                           | Values                            |
-| ---------------- | --------------------------------------------------------------------------------- | --------------------------------- |
-| Evaluation basis | Whether the monitor compares actual spend or forecasted spend against the budget. | `actual`, `forecasted`            |
-| Granularity      | Level of detail at which the cost is evaluated.                                   | `overall` (total cost), `per_row` |
-| Threshold        | Percentage of budget that is utilized to trigger the alert.                       | Number between 0 and 100 (%)      |
-| Timeframe        | Evaluation window used to assess if the threshold is breached.                    | `all_months`, `current_month`     |
+| Step              | Purpose                                                                           | Values                                 |
+| ----------------- | --------------------------------------------------------------------------------- | -------------------------------------- |
+| Evaluation basis  | Whether the monitor compares actual spend or forecasted spend against the budget. | `actual`, `forecasted`                 |
+| Granularity       | Level of detail at which the cost is evaluated.                                   | `overall` (total cost), `per_row`      |
+| Alert threshold   | Percentage of budget that triggers the alert (`Over Budget`). Required.           | 100% or more                           |
+| Warning threshold | Percentage of budget that triggers a warning (`At Risk`). Optional.               | 1% or more, below the alert threshold  |
+| Timeframe         | Evaluation window used to assess if the threshold is breached.                    | `all_months`, `current_month`          |
 
 When you select {{< ui >}}is forecasted to reach{{< /ui >}}, the monitor uses the same [forecasting model][8] as budget cards and the budget status page.
+
+Set a warning threshold to get notified before your costs go over budget. For example, with a warning threshold of 80% and an alert threshold of 100%, the monitor warns you when costs exceed 80% of the budget, and alerts you when they exceed the full budget. If you leave the warning threshold empty, the monitor only alerts.
+
+When a budget monitor is in a warning state, the budget status page shows a yellow {{< ui >}}Warning{{< /ui >}} badge that lists the monitors in warning. An alerting monitor takes precedence over a warning.
+
+**Note**: An existing budget monitor with an alert threshold below 100% must have its alert threshold raised to 100% or more before you can save changes to it.
 
 [8]: /cloud_cost_management/planning/forecasting/
 {{% /tab %}}

@@ -177,7 +177,7 @@ You can add a budget to dashboards in two ways:
 
 ## Create an alert for your budget
 
-Create a [budget-based monitor][2] to alert when actual spend or forecasted spend is projected to exceed a percentage of the budget.
+Create a [budget-based monitor][2] to alert when actual spend or forecasted spend is projected to exceed a percentage of the budget. You can also set an optional warning threshold, so the monitor warns you that a budget is at risk before it goes over.
 
 ## View forecasts in budgets
 
