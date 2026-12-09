@@ -18,6 +18,7 @@ import CdocsFilterBar from "@components/CdocsFilterBar/CdocsFilterBar";
 import CdocsFilterBarFit from "@components/CdocsFilterBar/CdocsFilterBarFit.astro";
 import CdocsBareUrlRedirect from "@components/CdocsBareUrlRedirect/CdocsBareUrlRedirect.astro";
 import CopyPageButtonIsland from "@components/CopyPageButton/CopyPageButtonIsland.astro";
+import "../styles/cdocPage.css";
 import { resolvePageFilterValues } from "@lib/cdocs/filters";
 import { findParamRedirect } from "@lib/cdocs/paramRedirect";
 import { buildCanonicalPath } from "@lib/cdocs/canonicalUrl";
@@ -182,35 +183,3 @@ const plaintextHref = `${Astro.url.pathname.replace(/\/$/, "")}.md${Astro.url.se
 
   startCdocsPreferences();
 </script>
-
-<style>
-  .cdoc-layout {
-    display: flex;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .cdoc {
-    flex: 1;
-    min-width: 0;
-    padding: var(--space-lg);
-  }
-
-  .cdoc :global(h2) {
-    margin-top: var(--space-xl);
-  }
-
-  .cdoc-rightnav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-sm);
-    padding: 80px var(--space-md) var(--space-lg);
-    width: 180px;
-    flex-shrink: 0;
-  }
-
-  .cdoc-rightnav__plaintext-link {
-    font-size: var(--font-size-sm);
-  }
-</style>

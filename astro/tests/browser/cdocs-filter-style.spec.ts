@@ -9,6 +9,8 @@ const DROPDOWN_PAGE_URL = "/dd_e2e/cdocs/filter_style/";
 
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 375, height: 800 };
+// The pills fit the width of the whole page, but not beside the right nav.
+const MEDIUM = { width: 800, height: 800 };
 
 const pillsMenu = (page: Page) =>
   page.locator('.cdocs-filter-bar [data-cdocs-menu="pills"]');
@@ -113,6 +115,18 @@ test.describe("cdocs filter style", () => {
     await expect(
       page.locator('.cdocs-filter-bar[data-hydrated="true"]'),
     ).toHaveCount(0);
+  });
+
+  test("measures the bar beside the right nav before it hydrates", async ({
+    page,
+  }) => {
+    // The page's script runs before the browser parses the right nav, so the
+    // bar must already have its final width then.
+    await page.route("**/CdocsFilterBar.tsx*", (route) => route.abort());
+    await page.setViewportSize(MEDIUM);
+    await page.goto(AUTO_PAGE_URL);
+
+    await expectDropdowns(page);
   });
 
   test("choosing from a dropdown goes to the variant without a full reload", async ({

@@ -1,0 +1,33 @@
+/* The Cdocs page layout. It's a stylesheet import, not a <style> block, so the
+   dev server puts it in <head> too, before the filter bar's fit script runs.
+
+   A grid, not a flex row, so the right nav's column is reserved before the
+   browser parses the nav. Otherwise the filter bar measures wider than its
+   final width when its fit script runs. */
+.cdoc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(180px + 2 * var(--space-md));
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cdoc {
+  min-width: 0;
+  padding: var(--space-lg);
+}
+
+.cdoc h2 {
+  margin-top: var(--space-xl);
+}
+
+.cdoc-rightnav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 80px var(--space-md) var(--space-lg);
+}
+
+.cdoc-rightnav__plaintext-link {
+  font-size: var(--font-size-sm);
+}
