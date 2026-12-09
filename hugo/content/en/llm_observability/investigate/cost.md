@@ -222,6 +222,14 @@ How to fix:
 - For [auto-instrumentation][1], verify that your provider and SDK version emit cache-specific token counts.
 - For manual instrumentation, annotate `cache_read_input_tokens`, `cache_write_input_tokens`, and `non_cached_input_tokens` in addition to `input_tokens`. See the [SDK Reference][2] or [API][3].
 
+### Cost is about double what the provider billed
+
+If two instrumentations record the same LLM call, two LLM spans with the same token counts appear, and Datadog adds the cost of both. For example, since `anthropic` 1.14.0, the Anthropic Python SDK creates its own OpenTelemetry span for every call when a global tracer provider is set. An OpenTelemetry instrumentation library for Anthropic then records each call a second time.
+
+How to fix:
+- Turn off the spans of the Anthropic SDK: set `ANTHROPIC_OPEN_TELEMETRY=false`, or pass `open_telemetry=False` to the client.
+- For other duplicates, such as an instrumented framework on top of an instrumented provider SDK, turn off one of the two instrumentations. The OpenTelemetry GenAI semantic conventions track this case in [semantic-conventions-genai issue 682][12].
+
 [1]: /llm_observability/instrument/auto_instrumentation
 [2]: /llm_observability/instrument/sdk/?tab=python#monitoring-costs
 [3]: /llm_observability/instrument/api/#metrics
@@ -232,3 +240,4 @@ How to fix:
 [9]: /llm_observability/investigate/insights/#frontier-model-sizing
 [10]: /llm_observability/investigate/insights/#wasted-spend
 [11]: /llm_observability/instrument/multimodal/#automatic-instrumentation
+[12]: https://github.com/open-telemetry/semantic-conventions-genai/issues/682
