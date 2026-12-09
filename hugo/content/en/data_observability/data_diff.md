@@ -1,6 +1,6 @@
 ---
 title: Data Diff
-description: "Compare a source and a target dataset in Snowflake row by row to find the rows that were removed, added, or modified."
+description: "Compare a source and a target dataset row by row to find the rows that were removed, added, or modified."
 further_reading:
   - link: '/data_observability/'
     tag: 'Documentation'
@@ -22,7 +22,7 @@ Data Diff is in Preview. To request access, contact your Datadog representative.
 
 ## Overview
 
-Data Diff compares two datasets row by row. Each diff has a source dataset and a target dataset, and a Snowflake dataset can be a table or a SQL query. Datadog matches rows across the two datasets on the primary key columns you choose and compares the values in the columns you map. It reports each difference as one of the following:
+Data Diff compares two datasets row by row. Each diff has a source dataset and a target dataset. A dataset is a table, or in Snowflake, a SQL query. Datadog matches rows across the two datasets on the primary key columns you choose and compares the values in the columns you map. It reports each difference as one of the following:
 
 - {{< ui >}}Removed{{< /ui >}}: The row exists only in the source.
 - {{< ui >}}Added{{< /ui >}}: The row exists only in the target.
@@ -37,12 +37,16 @@ To alert on a schedule when a metric such as row count differs between two asset
 ## Prerequisites
 
 - Preview access for your organization. To request access, contact your Datadog representative.
-- A Snowflake account connected to Data Observability. See [Snowflake][2].
-- `SELECT` access for the Datadog role on the source and target tables, and on every table that a SQL dataset reads. The `grant_database_access` procedure in the [Snowflake setup][3] grants this access for each database you list.
+- The source and target databases connected to Data Observability. Data Diff supports the following platforms:
+  - Snowflake. See [Snowflake][2].
+  - MySQL, monitored through the Datadog Agent.
+
+  Support for Databricks Unity Catalog tables is available to some organizations. To request access, contact your Datadog representative.
+- `SELECT` access for the Datadog user or role on the source and target tables, and on every table that a SQL dataset reads. In Snowflake, the `grant_database_access` procedure in the [Snowflake setup][3] grants this access for each database you list.
 - Data Diff turned on for your organization. See [Turn on Data Diff](#turn-on-data-diff).
 - The Data Diff permissions for the actions you take. See [Permissions](#permissions).
 
-The source and target datasets can be in the same Snowflake account or in different Snowflake accounts. Diff queries run through the Data Observability connection of each account, on the default warehouse of the Datadog user, and use Snowflake credits.
+The source and target datasets can be in the same account, in different accounts, or on different platforms. Diff queries run through the Data Observability connection of each account and use compute in your databases. In Snowflake, they run on the default warehouse of the Datadog user and use Snowflake credits.
 
 ## Turn on Data Diff
 
@@ -100,17 +104,18 @@ Start a diff from any of these places:
 
 - **The Data Diff page**: Go to the [Data Diff page][5] and click {{< ui >}}Create Data Diff{{< /ui >}}.
 - **A table page in the [Data Catalog][7]**: Open the {{< ui >}}Data Diff{{< /ui >}} tab and click {{< ui >}}Create Data Diff{{< /ui >}}. You can also select {{< ui >}}Create Data Diff{{< /ui >}} from the page's actions menu. Datadog fills in the table as the source dataset.
+- **An AI agent**: Ask an agent to create the diff. See [Create and run diffs with an AI agent](#create-and-run-diffs-with-an-ai-agent).
 
 Then configure the diff:
 
 1. Optionally, enter a {{< ui >}}Name{{< /ui >}} and a {{< ui >}}Description{{< /ui >}}. If you leave the name blank, Datadog names the diff after its source and target tables.
 2. Select a {{< ui >}}Schedule{{< /ui >}}. {{< ui >}}On Demand{{< /ui >}} runs the diff only when you start it. Recurring schedules use UTC and can run at most every 15 minutes.
-3. Under {{< ui >}}Source Dataset{{< /ui >}}, select the Snowflake {{< ui >}}ACCOUNT{{< /ui >}}, then choose {{< ui >}}Table{{< /ui >}} or {{< ui >}}SQL{{< /ui >}}:
-   - {{< ui >}}Table{{< /ui >}}: In {{< ui >}}FROM{{< /ui >}}, enter the table path as `DATABASE.SCHEMA.TABLE`, or select a suggested table. You can enter a table that isn't in the catalog. Datadog marks it as {{< ui >}}Unsynced table{{< /ui >}}.
-   - {{< ui >}}SQL{{< /ui >}}: In {{< ui >}}Query{{< /ui >}}, enter a single `SELECT` or `WITH ... SELECT` query. Use fully qualified table names, such as `ANALYTICS.PUBLIC.ORDERS`. Each output column needs a unique name, and the column mapping uses these output names.
+3. Under {{< ui >}}Source Dataset{{< /ui >}}, select the {{< ui >}}ACCOUNT{{< /ui >}}, then choose {{< ui >}}Table{{< /ui >}} or {{< ui >}}SQL{{< /ui >}}:
+   - {{< ui >}}Table{{< /ui >}}: In {{< ui >}}FROM{{< /ui >}}, enter the table path, or select a suggested table. Enter the path as `DATABASE.SCHEMA.TABLE`, or as `DATABASE.TABLE` for MySQL. You can enter a table that isn't in the catalog. Datadog marks it as {{< ui >}}Unsynced table{{< /ui >}}.
+   - {{< ui >}}SQL{{< /ui >}}: Available for Snowflake accounts only. In {{< ui >}}Query{{< /ui >}}, enter a single `SELECT` or `WITH ... SELECT` query. Use fully qualified table names, such as `ANALYTICS.PUBLIC.ORDERS`. Each output column needs a unique name, and the column mapping uses these output names.
 4. For a table dataset, optionally expand {{< ui >}}Optional Filters{{< /ui >}}:
    - {{< ui >}}WHERE{{< /ui >}}: A SQL expression that filters the table, without the `WHERE` keyword. For example, `created_at >= '2026-01-01'`. To compare the same rows on both sides, use an equivalent filter on the source and the target.
-   - {{< ui >}}AT{{< /ui >}}: A date and time, in your Datadog time zone. Datadog uses [Snowflake Time Travel][8] to read the table as it existed at that time. The time is fixed, so a scheduled diff reads the table as of the same time on every run.
+   - {{< ui >}}AT{{< /ui >}}: Available for Snowflake tables only. A date and time, in your Datadog time zone. Datadog uses [Snowflake Time Travel][8] to read the table as it existed at that time. The time is fixed, so a scheduled diff reads the table as of the same time on every run.
 5. Configure the {{< ui >}}Target Dataset{{< /ui >}} the same way. To swap the source and target, click {{< ui >}}Switch{{< /ui >}}.
 6. Review the column mapping. See [Map columns](#map-columns).
 7. Optionally, expand {{< ui >}}Advanced Diff Options{{< /ui >}} and set the {{< ui >}}Differing row limit{{< /ui >}}. This limit is the maximum number of differing rows a run collects, from 0 to 1,000,000. Leave it blank or enter 0 to use the default of 10,000.
@@ -118,7 +123,7 @@ Then configure the diff:
 
 ### Map columns
 
-After you select both datasets, Datadog suggests a column mapping and a primary key. Datadog makes the suggestion with a Datadog-hosted AI model. The model receives the diff's name and description, the dataset tables or queries, and the {{< ui >}}WHERE{{< /ui >}} filters. It also receives column names, column types, and catalog attributes such as descriptions. It doesn't receive row values. If Datadog can't suggest a mapping, it matches columns by name. Review the primary key before you create the diff.
+The column mapping tells Datadog how the two datasets line up: which columns identify the same row on both sides, and which source column to compare with which target column. After you select both datasets, Datadog suggests a column mapping and a primary key. Review the primary key before you create the diff.
 
 The mapping has three groups:
 
@@ -130,19 +135,30 @@ To compare columns that have different names, select the matching column on the 
 
 <!-- SCREENSHOT: Create Data Diff form with sample Snowflake source and target tables selected, showing the Source Dataset and Target Dataset sections and the column mapping with Primary Keys, Compare columns, and Ignore columns. -->
 
+### Create and run diffs with an AI agent
+
+The `data-observability` toolset of the [Datadog MCP Server][9] includes tools for Data Diff. With them, any AI agent connected to the MCP Server, or [Bits Chat][10], can create and run diffs, list diffs, and read their results:
+
+- `create_data_observability_diff`
+- `run_data_observability_diff`
+- `list_data_observability_diffs`
+- `get_data_observability_diff`
+- `get_data_observability_diff_results`
+
+The Data Diff tools are in Preview. If your agent doesn't list them after you enable the `data-observability` toolset, contact your Datadog representative to request access. See [Set Up the Datadog MCP Server][11] to connect an agent and enable toolsets.
+
 ## Run a diff
 
 To start a run, open the diff and click {{< ui >}}Run Diff{{< /ui >}}. Scheduled diffs also run on their schedule. A run's status is {{< ui >}}Pending{{< /ui >}}, {{< ui >}}Running{{< /ui >}}, {{< ui >}}Succeeded{{< /ui >}}, {{< ui >}}Failed{{< /ui >}}, or {{< ui >}}Cancelled{{< /ui >}}.
 
 Data Diff doesn't sample. Each run compares every row that matches the dataset filters. The [run limits](#run-limits) cap how many rows a run reads back and reports.
 
-Each run queries your Snowflake accounts through their Data Observability connections:
+Each run queries your databases through their Data Observability connections. Datadog reads the column names and types of both datasets, compares the datasets, and saves the results to the configured storage.
 
-1. Datadog reads the column names and types of both datasets.
-2. Datadog compares the datasets:
-   - If the source and target are in the same Snowflake account, Datadog joins them in Snowflake and reads back only the rows that differ.
-   - If the source and target are in different Snowflake accounts, Datadog splits the primary key values into ranges. For each range, it compares row counts and checksums on both sides, then reads rows only from the ranges that don't match.
-3. Datadog saves the results to the configured storage.
+To keep runs fast and limit compute cost, Datadog avoids reading rows that match:
+
+- If the source and target are in the same account, Datadog joins them in that database and reads back only the rows that differ.
+- If the source and target are in different accounts or on different platforms, Datadog uses a checksum-based algorithm. It breaks both datasets into chunks by primary key and compares a row count and checksum for each chunk. Datadog reads rows only from the chunks that don't match, and skips identical segments.
 
 Only one run of a diff executes at a time. If a scheduled run starts while another run of the same diff is in progress, Datadog skips it. If you start a run while another run of the same diff is in progress, Datadog cancels the new run. The canceled run's message says that another run of the diff was in progress.
 
@@ -150,11 +166,11 @@ After you change a diff's schedule, the new schedule can take up to five minutes
 
 ### Cancel a run
 
-To cancel a pending or running run, open the diff and click {{< ui >}}Cancel diff{{< /ui >}}. In a list of diffs, {{< ui >}}Cancel diff{{< /ui >}} is also in the diff's actions menu. The run stops issuing new queries. A Snowflake query that has already started keeps running until it finishes or reaches the 15-minute query timeout. A run that you start while the canceled run is still stopping is also canceled.
+To cancel a pending or running run, open the diff and click {{< ui >}}Cancel diff{{< /ui >}}. In a list of diffs, {{< ui >}}Cancel diff{{< /ui >}} is also in the diff's actions menu. The run stops issuing new queries. A warehouse query that has already started can keep running until it finishes or reaches the 15-minute query timeout. A run that you start while the canceled run is still stopping is also canceled.
 
 ### Run limits
 
-- Each Snowflake query that a run issues times out after 15 minutes.
+- Each warehouse query that a run issues times out after 15 minutes.
 - A run that doesn't finish within two hours fails.
 - A run collects at most the configured differing row limit. The default is 10,000 rows.
 
@@ -163,31 +179,34 @@ To cancel a pending or running run, open the diff and click {{< ui >}}Cancel dif
 - Datadog excludes rows with a NULL value in any primary key column from the comparison. A run can still show {{< ui >}}No differences found{{< /ui >}} when such rows exist. Before you rely on a match, check that the primary key columns have no NULL values.
 - Two NULL values match. A NULL value and an empty string don't match.
 - String values are compared exactly, so differences in case count.
-- Timestamps are compared to the microsecond. `TIMESTAMP_LTZ` and `TIMESTAMP_TZ` values are compared in UTC, and `TIMESTAMP_NTZ` values are compared as stored.
-- `VARIANT`, `OBJECT`, and `ARRAY` values are compared as JSON. Differences in key order or number formatting don't count.
+- Timestamps are compared to the microsecond. In Snowflake, `TIMESTAMP_LTZ` and `TIMESTAMP_TZ` values are compared in UTC, and `TIMESTAMP_NTZ` values are compared as stored.
+- Snowflake `VARIANT`, `OBJECT`, and `ARRAY` values are compared as JSON. Differences in key order or number formatting don't count.
 - Datadog compares decimal and floating-point values to six decimal places. Differences past the sixth decimal place aren't reported. Integer values are compared exactly.
-- A decimal or floating-point value with a magnitude of 1e32 or more fails the run. A non-finite floating-point value, such as NaN or infinity, also fails the run.
 - During a run, Datadog can execute a SQL dataset's query more than once. Use queries that return stable, deterministic results. Volatile functions, or changes to the underlying data between reads, can make the result inconsistent.
 - {{< ui >}}AT{{< /ui >}} reads historical data with the table's current schema. The time you choose must be within the table's Time Travel retention period, or the run fails.
 
 ## View results
 
-Open a diff from the [Data Diff page][5] or from the {{< ui >}}Data Diff{{< /ui >}} tab in the Data Catalog. The {{< ui >}}Data Diff{{< /ui >}} tab appears on the pages for Snowflake accounts, databases, schemas, tables, and columns. On an account, database, or schema page, the tab lists diffs on the tables it contains. On a column page, it lists diffs on the column's table.
+Open a diff from the [Data Diff page][5] or from the {{< ui >}}Data Diff{{< /ui >}} tab in the Data Catalog. The [Data Diff page][5] lists each diff with its status, schedule, and last run. Search the list, or filter it by {{< ui >}}Status{{< /ui >}}, {{< ui >}}Platform{{< /ui >}}, {{< ui >}}Database{{< /ui >}}, {{< ui >}}Schema{{< /ui >}}, or {{< ui >}}Table{{< /ui >}}.
+
+In the Data Catalog, the {{< ui >}}Data Diff{{< /ui >}} tab appears on the pages for accounts, databases, schemas, tables, and columns on supported platforms. On an account, database, or schema page, the tab lists diffs on the tables it contains. On a column page, it lists diffs on the column's table.
 
 The diff page shows:
 
-- A timeline of the diff's runs, and the next scheduled run for a scheduled diff. Select a run to view its results.
-- {{< ui >}}Configuration{{< /ui >}}: The datasets, filters, differing row limit, and column mapping that the selected run used.
+- {{< ui >}}Source{{< /ui >}} and {{< ui >}}Target{{< /ui >}} cards with each dataset's account, table or query, row count, {{< ui >}}WHERE{{< /ui >}} filter, and primary key columns.
+- {{< ui >}}Run history{{< /ui >}}: A timeline of the diff's runs that shows the removed, modified, and added rows in each run, and the next scheduled run for a scheduled diff. Runs that hit the differing row limit or found no differences are marked. Select a run to view its results.
 - The results of the selected run:
-  - Toggle {{< ui >}}Removed{{< /ui >}}, {{< ui >}}Modified{{< /ui >}}, and {{< ui >}}Added{{< /ui >}} to choose which rows to show.
-  - To include columns whose values match, turn on the toggle that shows unchanged columns.
+  - Toggle {{< ui >}}Removed{{< /ui >}}, {{< ui >}}Modified{{< /ui >}}, and {{< ui >}}Added{{< /ui >}} to choose which rows to show. Each toggle shows its row count.
+  - To include columns whose values match, turn on the {{< ui >}}Show unchanged columns{{< /ui >}} toggle. The label includes the number of unchanged columns, for example {{< ui >}}Show 3 unchanged columns{{< /ui >}}.
   - If the datasets match, the page shows {{< ui >}}No differences found{{< /ui >}}.
+
+To see the datasets, filters, differing row limit, and column mapping that the selected run used, click {{< ui >}}Configuration{{< /ui >}}.
 
 <!-- SCREENSHOT: A diff page with sample data, showing the run timeline, the Configuration panel, and results with the Removed, Modified, and Added toggles and a modified value highlighted. -->
 
 ### Truncated results
 
-If a run's results are partial, the results show a {{< ui >}}Result Truncated{{< /ui >}} badge. Hover over the badge to see the reason:
+If a run's results are partial, the results show a badge. When the run reached the differing row limit, the badge names the limit, for example {{< ui >}}Truncated at the 10,000-row limit{{< /ui >}}. For other reasons, the badge reads {{< ui >}}Result Truncated{{< /ui >}}. Hover over the badge to see the reason:
 
 | Reason | Meaning |
 |---|---|
@@ -216,3 +235,6 @@ Open the diff and click the actions menu:
 [6]: /account_management/rbac/
 [7]: /data_observability/data_catalog/
 [8]: https://docs.snowflake.com/en/sql-reference/constructs/at-before
+[9]: /mcp_server/tools/#data-observability
+[10]: /bits_ai/bits_chat/
+[11]: /mcp_server/setup/
