@@ -182,3 +182,12 @@ entries:
       - ListFeatureFlagsEnvironments
       - UpdateFeatureFlagsEnvironment
     title: Add Terraform ownership status to Feature Flags environment responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42660
+    operations:
+      - CreateFeatureFlagsEnvironment
+      - DeleteFeatureFlagsEnvironment
+      - GetFeatureFlagsEnvironment
+      - UpdateFeatureFlagsEnvironment
+    title: Add Terraform support for Feature Flags environments
