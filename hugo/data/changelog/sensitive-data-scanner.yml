@@ -65,3 +65,10 @@ entries:
       - UpdateScanningGroup
       - UpdateScanningRule
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-11-27'
+    link: https://github.com/DataDog/documentation/pull/42270
+    operations:
+      - GetScanningGroup
+      - ListTargetScanningGroups
+    title: Add AI Guard to the Sensitive Data Scanner target group routes
