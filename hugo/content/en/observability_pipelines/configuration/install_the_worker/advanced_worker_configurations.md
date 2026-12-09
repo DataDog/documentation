@@ -111,7 +111,7 @@ Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how lon
 
 **Note**: The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
-On Kubernetes, if you use the Helm chart, set `terminationGracePeriodSeconds` instead. The chart sets `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` for you. See [Set the shutdown time limit][15] for more information.
+On Kubernetes, if you use the Helm chart, set `terminationGracePeriodSeconds` instead. The chart sets `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to 10 seconds less than that value. See [Set the shutdown time limit][15] for more information.
 
 ## Enable the health check endpoint and the liveness and readiness probes
 

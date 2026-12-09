@@ -28,8 +28,8 @@ The Observability Pipelines Worker runs on Kubernetes as a [StatefulSet][1]. Whe
 This guide covers how to:
 
 - [Size the disk buffer](#size-the-disk-buffer) for the backlog you want to retain
-- [Configure the disk buffer](#configure-the-destination-buffer) on your destinations
 - [Configure a persistent volume](#configure-persistent-volumes) for each Worker, sized larger than its buffer
+- [Configure the destination buffer](#configure-the-destination-buffer) on your destinations
 - [Set the shutdown time limit](#set-the-shutdown-time-limit) so terminating Workers can drain their buffers
 - [Monitor your buffers](#monitor-your-buffers) and [recover events](#recover-events-left-on-a-retained-volume) left on volumes after scaling down
 
@@ -41,7 +41,7 @@ To configure durable destination disk buffers on Kubernetes, you must meet the f
    - Installed with the Observability Pipelines [Helm chart][3]. See [Install the Worker on Kubernetes][4].
    - Version 2.19.0 or later, which supports the graceful shutdown time limit.
 - Your cluster has a [StorageClass][5] that can provision persistent volumes.
-    - **Note**: Some managed Kubernetes services do not include a default StorageClass. For example, Amazon EKS 1.30 and later do not set a default StorageClass. See [Amazon EKS storage][6] for more information.
+   - **Note**: Some managed Kubernetes services do not include a default StorageClass. For example, Amazon EKS 1.30 and later do not set a default StorageClass. See [Amazon EKS storage][6] for more information.
 - A [Container Storage Interface (CSI) driver][7] is installed for your storage backend.
 
 ## Size the disk buffer
@@ -78,13 +78,13 @@ In this example, a pipeline ingests 50 TB/day and runs a minimum of 25 Workers. 
 
    $$\text"2.5 TB" / {\text"2.08 TB per hour"} ≈ \text"1.2 hours"$$
 
-**Note**: The maximum disk buffer size is 5 TB per worker. For Worker versions 2.20.x and older, the maximum is 500 GB per worker.
+**Note**: The maximum disk buffer size is 5 TB per Worker. For Worker versions 2.20.x and earlier, the maximum is 500 GB per Worker.
 
 ## Configure persistent volumes
 
 The buffer size on the destination and the size of the persistent volume are configured separately. Configuring a persistent volume doesn't enable disk buffering on a destination, and configuring a disk buffer doesn't provision a volume.
 
-In the Helm chart's `values.yaml` file, enable persistence and set the volume size. This example provisions a 120 GiB volume for each Worker for a 100 GB buffer:
+In the Helm chart's `values.yaml` file, enable persistence and set the volume size. This example provisions a 120 GiB volume for each Worker to hold a 100 GB buffer:
 
 ```yaml
 persistence:
@@ -118,7 +118,7 @@ Use a StorageClass backed by network storage, such as Amazon Elastic Block Store
 
 ### Set the retention policy
 
-The `persistence.retentionPolicy` setting controls what happens to a Worker's Persistent Volume Claim (PVC) when the StatefulSet scales down or is deleted. By default, Kubernetes retains the PVCs.
+The `persistence.retentionPolicy` setting controls what happens to a Worker's persistent volume claim (PVC) when the StatefulSet scales down or is deleted. By default, Kubernetes retains the PVCs.
 
 `whenScaled: Retain`
 : Keeps a Worker's PVC and any events buffered on it when that Worker is scaled down.
@@ -166,7 +166,7 @@ The `max_size` value is in bytes. With `when_full` set to `block`, a full buffer
 
 ## Set the shutdown time limit
 
-When a Worker pod is stopped, such as during a rollout or a scale down, the Worker stops accepting new events and drains its buffered events to the destination. See [Graceful shutdown and draining][11] for the full shutdown sequence.
+When a Worker pod is stopped, such as during a rollout or a scale-down, the Worker stops accepting new events and drains its buffered events to the destination. See [Graceful shutdown and draining][11] for the full shutdown sequence.
 
 The pod's `terminationGracePeriodSeconds` setting controls how long Kubernetes waits before it stops the pod. If the Worker is still draining when this period ends, Kubernetes stops the pod and the remaining events stay on the persistent volume.
 
