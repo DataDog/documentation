@@ -133,6 +133,58 @@ Use Fleet Automation to update the OTel configuration of the Agent's Collector o
 
 To edit the Collector configuration of a single Agent, see [Edit the configuration of a single Agent or its Collector][12].
 
+### Remote configuration limits
+
+Fleet Automation checks each Collector configuration against a schema for each component before it deploys the configuration. A configuration that sets a blocked field, or a value outside the allowed limits, fails the check.
+
+#### Fields blocked on every component
+
+You can't set these fields remotely on any component:
+
+| Field | Reason |
+|---|---|
+| `endpoint`, and any field that ends in `_endpoint` | Changes where the Collector sends or receives data. |
+| `site` | Changes the Datadog site that receives your data. |
+| `insecure`, `insecure_skip_verify`, `use_insecure`, `no_verify_ssl` | Turns off TLS or certificate verification. |
+| `include_metadata` | Passes client request metadata, such as headers, into the pipeline. |
+| `output_paths`, and any field that ends in `_path` | Points to files on the host. |
+| `deployment_type`, `installation_method` | Set by the installer. |
+
+#### Shared settings
+
+Many components use the same settings for TLS, proxies, CORS, gRPC, and filters. These rules apply to every component that has the setting:
+
+| Setting | Restriction |
+|---|---|
+| `tls.min_version`, `tls.max_version` | Accepts TLS 1.2 or TLS 1.3. |
+| `proxy_url` | Must start with `https://`. |
+| `cors.allowed_origins`, `cors.allowed_headers`, `cors.exposed_headers` | Can't contain `*`. |
+| `authority` (gRPC) | A host name with an optional port, such as `example.com:443`. |
+| `balancer_name` (gRPC) | Accepts `round_robin` or `pick_first`. |
+| `max_recv_msg_size_mib` (gRPC) | Maximum: 512. |
+| `api.fail_on_invalid_key` | Not configurable remotely. |
+| `match_type` (filters) | Accepts `strict` or `regexp`. |
+| `regexp.cachemaxnumentries` (filters) | Maximum: 10,000. |
+| `metrics_include`, `metrics_exclude` (filters) | Each item sets exactly one of `strict` or `regexp`. |
+| `error_mode` (OTTL) | Accepts `ignore`, `propagate`, or `silent`. |
+
+#### General value limits
+
+Most fields also have these limits:
+
+- Fleet Automation rejects fields that a component doesn't define.
+- Text values can be up to 512 characters.
+- Lists can have up to 100 items.
+- Numbers must be from 0 to 1,000,000.
+- Durations use units such as `ms`, `s`, `m`, and `h`, for example `30s`.
+- File paths must be relative and can't contain `..`.
+
+#### Component restrictions
+
+The following table lists restrictions for individual components. Filter by component, or search for a field name.
+
+{{< multifilter-search resource="otel_collector_rc_restrictions" >}}
+
 ## Send a remote flare from the Agent's Collector
 
 You can send a flare from the Agent's Collector after you enable Remote Configuration on the Agent. For instructions, see [Send a remote flare][13].
