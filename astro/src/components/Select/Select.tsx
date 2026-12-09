@@ -19,6 +19,9 @@ export interface SelectProps {
   value: string;
   /** Called only when the chosen value differs from `value`. */
   onChange: (value: string) => void;
+  /** Called when the highlighted option changes, by pointer or arrow keys,
+   * with `null` when the menu closes. */
+  onActiveChange?: (value: string | null) => void;
 }
 
 /**
@@ -32,6 +35,7 @@ export function Select({
   options,
   value,
   onChange,
+  onActiveChange,
 }: SelectProps): JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -53,6 +57,9 @@ export function Select({
   }, [isOpen]);
 
   useCloseOnOutsidePointer(isOpen, wrapperRef, () => setIsOpen(false));
+
+  const activeValue = isOpen ? (options[activeIndex]?.value ?? null) : null;
+  useReportChange(activeValue, onActiveChange);
 
   const openMenu = () => {
     setActiveIndex(selectedIndex);
@@ -166,6 +173,19 @@ export function Select({
       </ul>
     </span>
   );
+}
+
+/** Calls `report` when `value` changes, but not on mount. */
+function useReportChange(
+  value: string | null,
+  report: ((value: string | null) => void) | undefined,
+): void {
+  const reportedRef = useRef(value);
+  useEffect(() => {
+    if (value === reportedRef.current) return;
+    reportedRef.current = value;
+    report?.(value);
+  }, [value]);
 }
 
 function useCloseOnOutsidePointer(

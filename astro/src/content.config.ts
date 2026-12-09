@@ -26,6 +26,9 @@ const en = defineCollection({
     type: z.enum(["static", "interactive"]).optional(),
     // cdocs (filterable product docs) fields:
     content_filters: z.array(contentFilterSchema).optional(),
+    // `auto` shows the filters as pills, or as dropdowns when the pills don't
+    // fit. `dropdown` always shows dropdowns. Same key and values as Hugo.
+    filter_style: z.enum(["auto", "dropdown"]).optional(),
     // Preserved from Hugo but unused in the PoC (redirects handled later).
     aliases: z.array(z.string()).optional(),
     // Names a key in `shared/site_support.yaml`, for the site-support banner.

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 
 const CDOC_URL = "/dd_e2e/cdocs/custom_instrumentation/";
 
@@ -235,6 +235,24 @@ test.describe("cdocs URLs for crawlers", () => {
 test.describe("links to cdocs pages", () => {
   const LINKS_URL = "/dd_e2e/cdocs/links/";
 
+  /**
+   * Hover a link until its href matches. The traits list loads when the page
+   * is idle, and a hover before that leaves the link alone. Each try moves
+   * the pointer off the link first: a hover on the spot the pointer is
+   * already on fires no new `pointerover`.
+   */
+  async function hoverUntilHref(
+    page: Page,
+    link: Locator,
+    href: string | RegExp,
+  ) {
+    await expect(async () => {
+      await page.mouse.move(0, 0);
+      await link.hover();
+      await expect(link).toHaveAttribute("href", href, { timeout: 1000 });
+    }).toPass();
+  }
+
   test.beforeEach(async ({ page }) => {
     await page.goto(LINKS_URL);
     await page.evaluate(() =>
@@ -254,14 +272,11 @@ test.describe("links to cdocs pages", () => {
       exact: true,
     });
 
-    // The traits list loads when the page is idle, so hover until it's in.
-    await expect(async () => {
-      await link.hover();
-      await expect(link).toHaveAttribute(
-        "href",
-        "/dd_e2e/cdocs/custom_instrumentation/?prog_lang=python",
-      );
-    }).toPass();
+    await hoverUntilHref(
+      page,
+      link,
+      "/dd_e2e/cdocs/custom_instrumentation/?prog_lang=python",
+    );
 
     await link.click();
     await expect(pill(page, "Python")).toHaveAttribute("aria-checked", "true");
@@ -272,13 +287,11 @@ test.describe("links to cdocs pages", () => {
       name: "Custom instrumentation with the Datadog API",
     });
 
-    await expect(async () => {
-      await link.hover();
-      await expect(link).toHaveAttribute(
-        "href",
-        "/dd_e2e/cdocs/custom_instrumentation/?api_type=dd_api&prog_lang=python",
-      );
-    }).toPass();
+    await hoverUntilHref(
+      page,
+      link,
+      "/dd_e2e/cdocs/custom_instrumentation/?api_type=dd_api&prog_lang=python",
+    );
   });
 
   test("links to pages that aren't Cdocs pages are left alone", async ({
@@ -291,10 +304,7 @@ test.describe("links to cdocs pages", () => {
     const otherLink = page.getByRole("link", { name: "Alert component" });
 
     // Wait until Cdocs links are being updated, then check the other one.
-    await expect(async () => {
-      await cdocsLink.hover();
-      await expect(cdocsLink).toHaveAttribute("href", /prog_lang=python/);
-    }).toPass();
+    await hoverUntilHref(page, cdocsLink, /prog_lang=python/);
     await otherLink.hover();
     await expect(otherLink).toHaveAttribute(
       "href",
