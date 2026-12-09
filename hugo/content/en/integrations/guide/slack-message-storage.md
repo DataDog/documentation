@@ -56,7 +56,7 @@ Some Datadog features can also retrieve individual messages directly from Slack 
 
 ## How stored messages are used
 
-Stored messages and reactions provide conversation context across various Datadog products and workflows. Datadog AI features use stored Slack messages only if your organization has AI features enabled. Datadog does not use stored Slack messages to improve products, including training generalized AI models or to benefit other Datadog customers.
+Stored messages and reactions provide conversation context across various Datadog products and workflows. Datadog AI features use stored Slack messages only if your organization has AI features enabled. Datadog does not use stored Slack messages to improve products, to train generalized AI models, or to benefit other Datadog customers.
 
 ## Security, redaction, and access controls
 
