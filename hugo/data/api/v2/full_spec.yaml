@@ -126862,6 +126862,99 @@ components:
         data:
           $ref: "#/components/schemas/RestrictionQueryWithoutRelationships"
       type: object
+    ResumeInvestigationRequest:
+      description: Request to resume a finished investigation with a follow-up message.
+      properties:
+        data:
+          $ref: "#/components/schemas/ResumeInvestigationRequestData"
+      required:
+        - data
+      type: object
+    ResumeInvestigationRequestData:
+      description: Data for the resume investigation request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ResumeInvestigationRequestDataAttributes"
+        type:
+          $ref: "#/components/schemas/ResumeInvestigationRequestType"
+      required:
+        - type
+        - attributes
+      type: object
+    ResumeInvestigationRequestDataAttributes:
+      description: Attributes for the resume investigation request.
+      properties:
+        message:
+          description: The follow-up message that the resumed investigation starts from, up to 4,096 characters.
+          example: "Check the deployment timeline."
+          maxLength: 4096
+          minLength: 1
+          type: string
+      required:
+        - message
+      type: object
+    ResumeInvestigationRequestType:
+      description: The resource type for resume investigation requests.
+      enum:
+        - resume_investigation_request
+      example: resume_investigation_request
+      type: string
+      x-enum-varnames:
+        - RESUME_INVESTIGATION_REQUEST
+    ResumeInvestigationResponse:
+      description: Response after resuming an investigation.
+      properties:
+        data:
+          $ref: "#/components/schemas/ResumeInvestigationResponseData"
+      required:
+        - data
+      type: object
+    ResumeInvestigationResponseData:
+      description: Data for the resume investigation response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ResumeInvestigationResponseDataAttributes"
+        id:
+          description: The unique identifier of the follow-up message that starts the resumed attempt. Same value as `steer_request_uuid`.
+          example: "a77b790c-1278-411e-9c34-82b63f401d4b"
+          type: string
+        type:
+          $ref: "#/components/schemas/ResumeInvestigationResponseType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ResumeInvestigationResponseDataAttributes:
+      description: Attributes for the resume investigation response.
+      properties:
+        attempt_number:
+          description: The number of the resumed attempt. The original run is attempt `0`, and resumed attempts are numbered from `1`.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        job_id:
+          description: The identifier of the job that runs the resumed attempt.
+          example: "resume-job-123"
+          type: string
+        steer_request_uuid:
+          description: The unique identifier of the follow-up message that starts the resumed attempt.
+          example: "a77b790c-1278-411e-9c34-82b63f401d4b"
+          type: string
+      required:
+        - steer_request_uuid
+        - job_id
+        - attempt_number
+      type: object
+    ResumeInvestigationResponseType:
+      description: The resource type for resume investigation responses.
+      enum:
+        - resume_investigation
+      example: resume_investigation
+      type: string
+      x-enum-varnames:
+        - RESUME_INVESTIGATION
     RetentionFilter:
       description: The definition of the retention filter.
       properties:
@@ -152136,6 +152229,92 @@ components:
       required:
         - data
       type: object
+    SteerInvestigationRequest:
+      description: Request to send a steering message to a running investigation.
+      properties:
+        data:
+          $ref: "#/components/schemas/SteerInvestigationRequestData"
+      required:
+        - data
+      type: object
+    SteerInvestigationRequestData:
+      description: Data for the steer investigation request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SteerInvestigationRequestDataAttributes"
+        type:
+          $ref: "#/components/schemas/SteerInvestigationRequestType"
+      required:
+        - type
+        - attributes
+      type: object
+    SteerInvestigationRequestDataAttributes:
+      description: Attributes for the steer investigation request.
+      properties:
+        message:
+          description: The guidance to give the running investigation, such as a service, hypothesis, or time range to focus on, up to 4,096 characters.
+          example: "Focus on the checkout service."
+          maxLength: 4096
+          minLength: 1
+          type: string
+      required:
+        - message
+      type: object
+    SteerInvestigationRequestType:
+      description: The resource type for steer investigation requests.
+      enum:
+        - steer_investigation_request
+      example: steer_investigation_request
+      type: string
+      x-enum-varnames:
+        - STEER_INVESTIGATION_REQUEST
+    SteerInvestigationResponse:
+      description: Response after sending a steering message to an investigation.
+      properties:
+        data:
+          $ref: "#/components/schemas/SteerInvestigationResponseData"
+      required:
+        - data
+      type: object
+    SteerInvestigationResponseData:
+      description: Data for the steer investigation response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SteerInvestigationResponseDataAttributes"
+        id:
+          description: The unique identifier of the steering message. Same value as `steer_request_uuid`.
+          example: "a77b790c-1278-411e-9c34-82b63f401d4b"
+          type: string
+        type:
+          $ref: "#/components/schemas/SteerInvestigationResponseType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SteerInvestigationResponseDataAttributes:
+      description: Attributes for the steer investigation response.
+      properties:
+        status:
+          description: The processing status of the steering message when it was accepted.
+          example: "pending"
+          type: string
+        steer_request_uuid:
+          description: The unique identifier of the steering message.
+          example: "a77b790c-1278-411e-9c34-82b63f401d4b"
+          type: string
+      required:
+        - steer_request_uuid
+        - status
+      type: object
+    SteerInvestigationResponseType:
+      description: The resource type for steer investigation responses.
+      enum:
+        - steer_investigation
+      example: steer_investigation
+      type: string
+      x-enum-varnames:
+        - STEER_INVESTIGATION
     StegadographyGetWidgetsRequest:
       description: Multipart form data containing the PNG image to scan for watermarks.
       properties:
@@ -177131,6 +177310,217 @@ paths:
         operator: OR
         permissions:
           - bits_investigations_read
+  /api/v2/bits-ai/investigations/{id}/resume:
+    post:
+      description: |-
+        Resume a finished Bits AI investigation with a follow-up message. The investigation runs again as a
+        new attempt under the same investigation ID, starting from the conversation of its previous attempt,
+        and its status changes to `in progress`. A resumed attempt uses AI credits like any other investigation run.
+
+        The request is rejected when:
+        - The investigation has not finished (its status is `pending` or `in progress`): `400` with the error
+          code `FAILED_PRECONDITION`. To guide a running investigation, steer it instead.
+        - The investigation has no stored conversation to resume from: `400` with the error code `FAILED_PRECONDITION`.
+        - Another resume of the investigation is already in flight: `409` with the error code `ALREADY_EXISTS`.
+        - AI credit products are disabled for the organization: `403` with the error code `AI_CREDITS_DISABLED`.
+        - The organization does not have enough AI credits: `429` with the error code `AI_CREDITS_EXHAUSTED`.
+
+        Resuming must be enabled for the organization.
+
+        This endpoint requires the `bits_investigations_write` permission.
+      operationId: ResumeInvestigation
+      parameters:
+        - description: The ID of the investigation.
+          example: "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      message: "Check the deployment timeline."
+                    type: resume_investigation_request
+            schema:
+              $ref: "#/components/schemas/ResumeInvestigationRequest"
+        description: Resume investigation request body.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        attempt_number: 1
+                        job_id: "resume-job-123"
+                        steer_request_uuid: "a77b790c-1278-411e-9c34-82b63f401d4b"
+                      id: "a77b790c-1278-411e-9c34-82b63f401d4b"
+                      type: resume_investigation
+              schema:
+                $ref: "#/components/schemas/ResumeInvestigationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - code: FAILED_PRECONDITION
+                        detail: "it is still running. You can steer it instead, or resume it once it finishes."
+                        status: "400"
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - code: ALREADY_EXISTS
+                        detail: "a resume attempt is already in flight for this investigation"
+                        status: "409"
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_investigations_write
+      summary: Resume a Bits AI investigation
+      tags:
+        - Bits AI
+      x-codegen-request-body-name: body
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_investigations_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/bits-ai/investigations/{id}/steer:
+    post:
+      description: |-
+        Send a steering message to a Bits AI investigation that is still running. The investigation
+        takes the message into account as it continues.
+
+        The request is rejected when:
+        - The investigation has already finished: `400` with the error code `FAILED_PRECONDITION`.
+          To follow up on a finished investigation, resume it instead.
+
+        Steering must be enabled for the organization.
+
+        This endpoint requires the `bits_investigations_write` permission.
+      operationId: SteerInvestigation
+      parameters:
+        - description: The ID of the investigation.
+          example: "a1b2c3d4-5e6f-7a8b-9c0d-1e2f3a4b5c6d"
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      message: "Focus on the checkout service."
+                    type: steer_investigation_request
+            schema:
+              $ref: "#/components/schemas/SteerInvestigationRequest"
+        description: Steer investigation request body.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        status: "pending"
+                        steer_request_uuid: "a77b790c-1278-411e-9c34-82b63f401d4b"
+                      id: "a77b790c-1278-411e-9c34-82b63f401d4b"
+                      type: steer_investigation
+              schema:
+                $ref: "#/components/schemas/SteerInvestigationResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - code: FAILED_PRECONDITION
+                        detail: "investigation has already completed"
+                        status: "400"
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_investigations_write
+      summary: Steer a Bits AI investigation
+      tags:
+        - Bits AI
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_investigations_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/budgets:
     get:
       description: List spend budgets for the organization, including active-window spend and effective capacity.

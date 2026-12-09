@@ -570,6 +570,18 @@
     "description": "Get a specific Bits AI investigation by ID.",
     "summary": "Get a Bits AI investigation"
   },
+  "ResumeInvestigation": {
+    "description": "Resume a finished Bits AI investigation with a follow-up message. The investigation runs again as a\nnew attempt under the same investigation ID, starting from the conversation of its previous attempt,\nand its status changes to `in progress`. A resumed attempt uses AI credits like any other investigation run.\n\nThe request is rejected when:\n- The investigation has not finished (its status is `pending` or `in progress`): `400` with the error\n  code `FAILED_PRECONDITION`. To guide a running investigation, steer it instead.\n- The investigation has no stored conversation to resume from: `400` with the error code `FAILED_PRECONDITION`.\n- Another resume of the investigation is already in flight: `409` with the error code `ALREADY_EXISTS`.\n- AI credit products are disabled for the organization: `403` with the error code `AI_CREDITS_DISABLED`.\n- The organization does not have enough AI credits: `429` with the error code `AI_CREDITS_EXHAUSTED`.\n\nResuming must be enabled for the organization.\n\nThis endpoint requires the `bits_investigations_write` permission.",
+    "summary": "Resume a Bits AI investigation",
+    "request_description": "Resume investigation request body.",
+    "request_schema_description": "Request to resume a finished investigation with a follow-up message."
+  },
+  "SteerInvestigation": {
+    "description": "Send a steering message to a Bits AI investigation that is still running. The investigation\ntakes the message into account as it continues.\n\nThe request is rejected when:\n- The investigation has already finished: `400` with the error code `FAILED_PRECONDITION`.\n  To follow up on a finished investigation, resume it instead.\n\nSteering must be enabled for the organization.\n\nThis endpoint requires the `bits_investigations_write` permission.",
+    "summary": "Steer a Bits AI investigation",
+    "request_description": "Steer investigation request body.",
+    "request_schema_description": "Request to send a steering message to a running investigation."
+  },
   "ListAiGatewayBudgets": {
     "description": "List spend budgets for the organization, including active-window spend and effective capacity.",
     "summary": "List AI Gateway budgets"

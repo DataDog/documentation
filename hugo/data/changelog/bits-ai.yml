@@ -29,3 +29,10 @@ entries:
       - ListInvestigations
       - TriggerInvestigation
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42621
+    operations:
+      - ResumeInvestigation
+      - SteerInvestigation
+    title: Add steer and resume Bits AI investigation endpoints
