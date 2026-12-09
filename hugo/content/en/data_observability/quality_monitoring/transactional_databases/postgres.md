@@ -16,10 +16,6 @@ further_reading:
     text: 'Remote Configuration'
 ---
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Data Observability for PostgreSQL is in Preview. Contact your Datadog representative to enable it for your organization.
-{{< /callout >}}
-
 ## Overview
 
 The PostgreSQL integration for Datadog Data Observability tracks table metadata, providing visibility into schemas, table dimensions, and row volumes across your environment.
@@ -32,9 +28,22 @@ Before you begin, make sure you have:
 
 - Datadog Agent `7.81.0` or later installed on a host that can reach your PostgreSQL instances. See [Agent installation][1] for your platform.
 - [Remote Configuration][8] enabled for your organization, on the API key the Agent uses, and on the Agent itself. Data quality monitors are delivered to the Agent over Remote Configuration, so without it your tables sync but your monitors never run. See [Enable Remote Configuration](#enable-remote-configuration).
-- Outbound network access from the Agent host to Datadog. See [Network Requirements for Data Observability][15].
+- Outbound network access from the Agent host to Datadog. See [Network Requirements for Data Observability][16].
 - Superuser access to your PostgreSQL instance, to create the Datadog user and grant privileges.
-- Preview access enabled for your organization by a Datadog representative.
+- [PostgreSQL enabled in Data Observability settings](#enable-postgresql-in-data-observability).
+
+## Enable PostgreSQL in Data Observability
+
+PostgreSQL metadata reaches Data Observability only after you turn on the integration for your organization.
+
+1. Navigate to [{{< ui >}}Datadog Data Observability{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][15] and expand the {{< ui >}}PostgreSQL{{< /ui >}} row.
+2. Turn on {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}}.
+
+   {{< img src="data_observability/transactional_databases/postgres-settings-toggle.png" alt="PostgreSQL row on the Data Observability Settings Integrations page with the Sync PostgreSQL to Data Observability toggle turned on." style="width:100%;" >}}
+
+Turning the toggle off stops new PostgreSQL metadata from reaching Data Observability. Data already collected is not deleted.
+
+Changing the setting requires the [`manage_integrations`][11] permission.
 
 ## Enable Remote Configuration
 
@@ -235,13 +244,13 @@ If your tables do not appear, verify that:
    psql -U datadog -d <DATABASE_NAME> -c 'SELECT 1 FROM <YOUR_SCHEMA>.orders LIMIT 1'
    ```
 
-3. A Datadog representative has enabled Preview access for your organization.
+3. The {{< ui >}}Sync PostgreSQL to Data Observability{{< /ui >}} toggle is on in [Data Observability settings][15].
 
 ## Create data quality monitors
 
 After your tables appear in the catalog, you can alert on their health.
 
-Navigate to a table in the [Data Observability catalog][3], select the {{< ui >}}Monitors{{< /ui >}} tab, and click {{< ui >}}Add Monitor{{< /ui >}}. In Preview, you can create:
+Navigate to a table in the [Data Observability catalog][3], select the {{< ui >}}Monitors{{< /ui >}} tab, and click {{< ui >}}Add Monitor{{< /ui >}}. You can create:
 
 - **Row count**: Alert on volume fluctuations, such as sudden drops or plateauing trends.
 - **Column-level metrics**: Monitor column attributes such as null ratios, cardinalities, or distribution shifts.
@@ -276,4 +285,5 @@ Data Observability lists all PostgreSQL tables from instances where `dbm` and `c
 [12]: /account_management/rbac/permissions/#permissions-list
 [13]: /agent/configuration/agent-configuration-files/#main-configuration-file
 [14]: /agent/guide/setup_remote_config/#agent-remote-configuration-status
-[15]: /data_observability/network/#postgresql
+[15]: https://app.datadoghq.com/data-obs/settings/integrations
+[16]: /data_observability/network/#postgresql

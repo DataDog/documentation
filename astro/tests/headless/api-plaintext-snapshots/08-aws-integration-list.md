@@ -439,6 +439,10 @@ DD_SITE="datadoghq.com" DD_API_KEY="<API-KEY>" DD_APP_KEY="<APP-KEY>" npx tsx "e
 
 ## v1
 
+{% alert level="warning" %}
+This endpoint is deprecated.
+{% /alert %}
+
 | Datadog site      | API endpoint                                             |
 | ----------------- | -------------------------------------------------------- |
 | app.datadoghq.com | GET https://api.datadoghq.com/api/v1/integration/aws     |
