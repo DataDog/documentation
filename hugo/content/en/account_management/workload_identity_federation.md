@@ -23,7 +23,7 @@ further_reading:
 
 ## Overview
 
-Workload Identity Federation lets you authenticate to the Datadog API, the Datadog Agent, and GitHub Actions workflows using AWS or GitHub credentials instead of static API and application keys.
+Workload Identity Federation lets you authenticate to the Datadog API, the Datadog Agent, and GitHub Actions with AWS or GitHub credentials instead of static keys.
 
 This page covers setup for two identity providers: AWS (for Datadog API calls and the Agent) and GitHub (for GitHub Actions).
 
@@ -267,9 +267,11 @@ The Terraform provider automatically uses your configured AWS credentials to aut
 <div class="alert alert-danger">Workload Identity Federation for GitHub Actions is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-<div class="alert alert-warning">Workload Identity Federation for GitHub Actions is in Preview and is available on commercial sites only. It is not available on US1-FED or US2-FED.</div>
+<div class="alert alert-warning">Workload Identity Federation for GitHub Actions is in Preview and is available on commercial sites only.</div>
 
-A GitHub Actions workflow exchanges its GitHub OIDC token for a short-lived Datadog credential. You do not need to store static API or application keys as GitHub secrets. Two mapping types are available:
+A GitHub Actions workflow exchanges its GitHub OIDC token for a short-lived Datadog credential. You do not need to store static API or application keys as GitHub secrets. Workload Identity Federation accepts OIDC tokens from GitHub Actions on github.com. GitHub Enterprise Server and GitHub Enterprise Cloud with data residency are not supported.
+
+Two mapping types are available:
 
 - **Identity mapping**: The workflow receives a Datadog access token for calling Datadog API endpoints as a Datadog user or service account.
 - **Intake mapping**: The workflow receives a Datadog API key for sending telemetry such as logs and metrics.
@@ -285,7 +287,7 @@ Setting up Workload Identity Federation for GitHub Actions involves two parts:
 
 ### Create a GitHub mapping in Datadog
 
-GitHub mappings match claims from the workflow's OIDC token instead of an AWS ARN pattern.
+GitHub mappings match claims from the workflow's OIDC token.
 
 #### Using the UI
 
@@ -323,7 +325,7 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/github/pers
 }'
 ```
 
-For the full request and response schemas, including the intake mapping endpoint, see the [Cloud Authentication API reference][8].
+For the full request and response schemas, including the intake mapping endpoint, see the [Workload Identity Federation API reference][8].
 
 ### Match claims safely
 
@@ -331,9 +333,9 @@ Claim matchers are regular expressions matched against the full value of each cl
 
 **Required claim**: Every mapping must include a `sub` matcher that pins a GitHub owner, such as `repo:my-org/.*`. This scopes the mapping to a single GitHub organization or user.
 
-**Recommended claims**: Pin `repository_owner_id` or `repository_id` exactly (these claims accept only literal digits), and narrow the mapping further with `repository` plus `ref` or `environment`. Other supported claims include `workflow`, `workflow_ref`, `job_workflow_ref`, `event_name`, `actor`, and `repository_visibility`.
+**Recommended claims**: Pin `repository_owner_id` or `repository_id` exactly (these claims accept only literal digits), and narrow the mapping further with `repository` plus `ref` or `environment`. Other supported claims are `repository_owner`, `workflow`, `workflow_ref`, `job_workflow_ref`, `event_name`, `actor`, `actor_id`, `enterprise`, `enterprise_id`, `ref_type`, `repository_visibility`, and `runner_environment`. The `*_id` claims accept only literal digits. `ref_type`, `repository_visibility`, and `runner_environment` accept only their documented values, separated by `|` to allow more than one.
 
-<div class="alert alert-warning">Wildcards can over-match. A <code>repository</code> pattern like <code>.*my-org/my-repo</code> also matches <code>evil-my-org/my-repo</code>, because <code>.*</code> matches any prefix. Match exact values, or anchor patterns to a known prefix such as <code>my-org/</code>, instead of using a leading <code>.*</code>.</div>
+<div class="alert alert-warning">Wildcards can over-match. A <code>ref</code> pattern like <code>refs/heads/main.*</code> also matches <code>refs/heads/main-test</code>, a branch that anyone with push access can create. Match exact values where you can, such as <code>refs/heads/main</code>.</div>
 
 ### Use the GitHub action in a workflow
 
@@ -382,6 +384,8 @@ jobs:
             -H "Authorization: Bearer ${DD_ACCESS_TOKEN}" \
             "https://api.${DD_SITE}/api/v2/current_user"
 ```
+
+The example calls `/api/v2/current_user` because it is read-only and shows which Datadog identity the token maps to. Use the access token to call other Datadog API endpoints in the same way.
 
 The action requests the GitHub OIDC token for the audience `datadog/<org_uuid>`. Set `org_uuid` to the organization where you created the mapping. For an intake mapping, use the `intake` entry point. It takes the same inputs and outputs an `api_key` for sending telemetry.
 
