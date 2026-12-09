@@ -4317,6 +4317,8 @@ components:
           description: |-
             String-valued tags attached to the span. Tag keys starting with `_` are
             filtered out of the response.
+            When the span carries error details, they are flat keys here. These may include `error.message`,
+            `error.type`, `error.stack`, and `error.handling_stack`, depending on the tracing library and the span.
           example:
             env: production
             http.method: GET
@@ -50389,6 +50391,11 @@ components:
           type: string
         subject_authorization_state:
           $ref: "#/components/schemas/EnvironmentSubjectAuthorizationState"
+        terraform_managed:
+          description: Indicates whether this environment is managed by Terraform.
+          example: true
+          readOnly: true
+          type: boolean
         updated_at:
           description: The timestamp when the environment was last updated.
           example: "2023-01-01T00:00:00Z"
@@ -139072,6 +139079,8 @@ components:
             or the name of a system actor.
           example: 3653d3c6-0c75-11ea-ad28-fb5701eabc7d
           type: string
+        logCoverage:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverage"
         name:
           description: The name of the resource.
           example: Repeated Windows login failures
@@ -139174,6 +139183,92 @@ components:
         - NATURAL_LANGUAGE
         - SPL
         - KQL
+    SecurityMonitoringBatchMigrationResourceLogCoverage:
+      description: How many of the logs the translated rule matches are analyzed by Cloud SIEM.
+      nullable: true
+      properties:
+        created_at:
+          description: When the counts were computed, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        queries:
+          description: One entry per counted query, in the order of the rule's queries.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageQuery"
+          type: array
+      required:
+        - created_at
+        - queries
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageError:
+      description: Why the count is missing. `query_failed` means the count query failed.
+      enum:
+        - query_failed
+      example: query_failed
+      type: string
+      x-enum-varnames:
+        - QUERY_FAILED
+    SecurityMonitoringBatchMigrationResourceLogCoverageQuery:
+      description: |-
+        The log counts for one query. A successful count has `from`, `to`, `total_count`, and
+        `siem_count`. A failed count has `error` instead.
+      properties:
+        error:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageError"
+        from:
+          description: The start of the counted time window, in RFC 3339 format.
+          example: "2026-09-14T12:03:00Z"
+          format: date-time
+          type: string
+        query:
+          description: The log search query that was counted.
+          example: source:windows @evt.id:4625
+          type: string
+        rule_query_index:
+          description: The index of the query in the rule's `queries`.
+          example: 0
+          format: int64
+          type: integer
+        rule_query_name:
+          description: The name of the query in the rule, or an empty string if it has none.
+          example: failed_logins
+          type: string
+        scope:
+          $ref: "#/components/schemas/SecurityMonitoringBatchMigrationResourceLogCoverageScope"
+        siem_count:
+          description: The number of those logs that Cloud SIEM analyzed.
+          example: 0
+          format: int64
+          type: integer
+        to:
+          description: The end of the counted time window, in RFC 3339 format.
+          example: "2026-09-21T12:03:00Z"
+          format: date-time
+          type: string
+        total_count:
+          description: The number of logs the query matched in the window, across all indexes and Flex storage.
+          example: 120
+          format: int64
+          type: integer
+      required:
+        - scope
+        - rule_query_index
+        - rule_query_name
+        - query
+      type: object
+    SecurityMonitoringBatchMigrationResourceLogCoverageScope:
+      description: |-
+        What was counted: `rule_query` for the rule's own query, or `log_source` for one source
+        it names, counted because the rule query matched nothing.
+      enum:
+        - rule_query
+        - log_source
+      example: rule_query
+      type: string
+      x-enum-varnames:
+        - RULE_QUERY
+        - LOG_SOURCE
     SecurityMonitoringBatchMigrationResourceOutput:
       additionalProperties: {}
       description: |-
@@ -150585,7 +150680,10 @@ components:
           type: object
         custom:
           additionalProperties: {}
-          description: JSON object of custom spans data.
+          description: |-
+            JSON object of custom spans data.
+            When the span carries error details, they are under `custom.error`. These may include `message`, `type`,
+            `stack`, and `handling_stack`, depending on the tracing library and the span.
           type: object
         end_timestamp:
           description: End timestamp of your span.
@@ -150667,6 +150765,11 @@ components:
         All computes in a request must have the same `type` (defaults to `total` when omitted),
         and `timeseries` computes must use the same `interval`.
         To get both totals and timeseries, send separate requests.
+        In a timeseries compute, time buckets with no matching spans are omitted rather than returned as zero,
+        and a query that matches nothing returns no bucket.
+        A measure compute over spans that do not carry the measure, including a misspelled measure name,
+        returns no bucket and no error. To tell the two cases apart, add a `count` compute.
+        Buckets then come back with their count, and the measure's value is left out of `compute` for groups that lack it.
       properties:
         aggregation:
           $ref: "#/components/schemas/SpansAggregationFunction"
@@ -150767,7 +150870,11 @@ components:
         - max
       type: object
     SpansGroupByMissing:
-      description: The value to use for spans that don't have the facet used to group by.
+      description: |-
+        The value to use for spans that don't have the facet used to group by.
+        Spans that lack the facet are left out of the results unless this is set.
+        With several group-by entries, only spans that carry every facet without a `missing` value are counted,
+        so a combined grouping can come back empty.
       oneOf:
         - $ref: "#/components/schemas/SpansGroupByMissingString"
         - $ref: "#/components/schemas/SpansGroupByMissingNumber"
@@ -151154,7 +151261,12 @@ components:
           type: string
       type: object
     SpansSort:
-      description: Sort parameters when querying spans.
+      description: |-
+        Sort parameters when querying spans.
+        The default is `-timestamp` (newest first). With `timestamp`, results start at `filter.from`,
+        so one page may not reach the end of the time range.
+        Spans are ordered by their end time (`end_timestamp`), the same time that `filter.from`
+        and `filter.to` apply to.
       enum:
         - timestamp
         - -timestamp
@@ -205476,6 +205588,7 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000017
                       type: environments
               schema:
@@ -205574,6 +205687,7 @@ paths:
                         require_feature_flag_approval: false
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000018
                       type: environments
               schema:
@@ -205659,6 +205773,7 @@ paths:
                         require_feature_flag_approval: true
                         subject_authorization_oidc_provider_id:
                         subject_authorization_state: disabled
+                        terraform_managed: false
                       id: 00000000-0000-0000-0000-000000000019
                       type: environments
               schema:
@@ -297304,6 +297419,15 @@ paths:
           required: false
           schema:
             example: Active
+            type: string
+        - description: |-
+            Filter on the exact user handle. This filter also returns Datadog-managed users,
+            which the list otherwise excludes. Defaults to no filtering.
+          in: query
+          name: filter[handle]
+          required: false
+          schema:
+            example: example-handle
             type: string
       responses:
         "200":

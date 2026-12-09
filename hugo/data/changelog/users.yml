@@ -51,3 +51,9 @@ entries:
       - UpdateUser
       - UpdateUserIdentityProviders
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-10-22'
+    link: https://github.com/DataDog/documentation/pull/40776
+    operations:
+      - ListUsers
+    title: Add handle filter parameter to ListUsers
