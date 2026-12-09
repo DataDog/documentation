@@ -5579,11 +5579,6 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
-    - name: Database Monitoring PR Reviews
-      url: database_monitoring/pr_reviews/
-      parent: dbm
-      identifier: dbm_pr_reviews
-      weight: 8
     - name: Role Observability
       url: database_monitoring/database_monitoring_role_observability/
       parent: dbm
