@@ -10,7 +10,7 @@ algolia:
 aliases:
 - /es/synthetics/tcp_test
 - /es/synthetics/tcp_check
-description: Simule conexiones TCP en sus hosts
+description: Simule conexiones TCP en sus servidores
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
@@ -20,7 +20,7 @@ further_reading:
   text: Comience con las pruebas de API
 - link: /synthetics/private_locations
   tag: Documentación
-  text: Ejecute pruebas TCP en hosts internos
+  text: Ejecute pruebas TCP en servidores internos
 - link: /synthetics/guide/synthetic-test-monitors
   tag: Documentación
   text: Obtenga información sobre los monitores de prueba Synthetic
@@ -28,7 +28,7 @@ title: Pruebas TCP
 ---
 ## Descripción general {#overview}
 
-Las pruebas TCP le permiten hacer un seguimiento de si se pueden establecer o no conexiones TCP de bajo nivel en los puertos de hosts determinados, asegurando la disponibilidad de varios servicios clave como `SSH` (22), `SMTP` (25), `DNS` (53), VPN sobre `HTTPS` (443) y cualquier servicio personalizado que resida en otros puertos. Con datos de tiempo de respuesta integrados, haga un seguimiento del rendimiento de sus aplicaciones de red y reciba alertas en caso de lentitud inesperada.
+Las pruebas TCP le permiten hacer un seguimiento de si se pueden establecer o no conexiones TCP de bajo nivel en los puertos de servidores determinados, asegurando la disponibilidad de varios servicios clave como `SSH` (22), `SMTP` (25), `DNS` (53), VPN sobre `HTTPS` (443) y cualquier servicio personalizado que resida en otros puertos. Con datos de tiempo de respuesta integrados, haga un seguimiento del rendimiento de sus aplicaciones de red y reciba alertas en caso de lentitud inesperada.
 
 Las pruebas TCP pueden ejecutarse desde ubicaciones [administradas](#select-locations) y [privadas][1] según su preferencia para ejecutar la prueba desde fuera o dentro de su red. Las pruebas TCP pueden ejecutarse según un horario, bajo demanda o directamente dentro de sus [CI/CD pipelines][2].
 
@@ -55,7 +55,7 @@ Puede crear una prueba utilizando una de las siguientes opciones:
 
        {{< img src="synthetics/api_tests/tcp_test_config_2.png" alt="Definir conexión TCP" style="width:90%;" >}}
 
-    8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+    8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
 ### Fragmentos {#snippets}

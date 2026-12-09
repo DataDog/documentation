@@ -56,7 +56,7 @@ The authentication process uses the [AWS Security Token Service (STS)][1] to ver
 ### Agent authentication flow
 
 1. **Credential detection:** The Agent retrieves AWS credentials from the environment it runs in
-2. **Proof generation:** The Agent creates a signed AWS STS request to prove access to the credentials
+2. **Proof generation:** The Agent creates a signed AWS STS `GetCallerIdentity` request to prove access to the credentials
 3. **Proof validation:** Datadog validates the signed request against AWS and verifies it against your organization's intake mapping configuration
 4. **API key issue:** If validation succeeds, Datadog issues a managed API key that is automatically rotated
 5. **Agent configuration:** The Agent uses the issued API key for all subsequent Datadog API calls
