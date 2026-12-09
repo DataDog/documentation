@@ -226,6 +226,8 @@ In this case, you should enable notifications for missing data. The sections bel
 
 **Note**: The monitor must be able to evaluate data before alerting on missing data. For example, if you create a monitor for `service:abc` and data from that `service` is not reporting, the monitor does not send alerts.
 
+**Note**: For Service Check monitors, the missing data window is fixed at two minutes and cannot be customized.
+
 If data is missing for `N` minutes, select an option from the dropdown menu:
 
 {{< img src="/monitors/create/on_missing_data.png" alt="No Data Options" style="width:70%;">}}
