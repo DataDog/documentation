@@ -80,26 +80,6 @@ In this example, a pipeline ingests 50 TB/day and runs a minimum of 25 Workers. 
 
 **Note**: The maximum disk buffer size is 5 TB per worker. For Worker versions 2.20.x and older, the maximum is 500 GB per worker.
 
-## Configure the destination buffer
-
-Configure the disk buffer on each destination that needs durable buffering. In the Observability Pipelines UI, enable **Buffering Options** on the destination and set:
-
-- **Buffer type**: Disk
-- **Buffer size**: The per-Worker size from your calculation
-- **Behavior on full buffer**: Block
-
-If you manage pipelines with the API or Terraform, the destination's buffer configuration for a 100 GB buffer looks like this:
-
-```json
-"buffer": {
-  "type": "disk",
-  "max_size": 100000000000,
-  "when_full": "block"
-}
-```
-
-The `max_size` value is in bytes. With `when_full` set to `block`, a full buffer propagates backpressure upstream instead of dropping events. See [Choosing buffer on-full behavior][8] for the trade-offs between `block` and `drop_newest`.
-
 ## Configure persistent volumes
 
 The buffer size on the destination and the size of the persistent volume are configured separately. Configuring a persistent volume doesn't enable disk buffering on a destination, and configuring a disk buffer doesn't provision a volume.
@@ -134,10 +114,7 @@ The 120 GiB volume in the earlier example meets this minimum.
 
 ### Choose a storage class
 
-Whether buffered events persist when a Worker pod is rescheduled or a node is recycled depends on your StorageClass:
-
-- **Network-backed storage** (for example, Amazon Elastic Block Store (EBS), Google Compute Engine Persistent Disk, or Azure Disk): The persistent volume generally persists when a node is removed. When Kubernetes reschedules the Worker pod, the volume reattaches to the new pod and the buffered events are retained.
-- **Local node storage** (for example, local volumes): The persistent volume is tied to the node. If the node is removed, the buffered events on that volume may be lost.
+Use a StorageClass backed by network storage, such as Amazon Elastic Block Store (EBS), Google Compute Engine Persistent Disk, or Azure Disk. A network-backed persistent volume is not tied to a specific node, so it persists when a node is removed. When Kubernetes reschedules the Worker pod, the volume reattaches to the new pod and the buffered events are retained.
 
 ### Set the retention policy
 
@@ -167,14 +144,33 @@ Setting `podManagementPolicy` to `OrderedReady` reduces how often a Worker pod s
 
 With the `Parallel` setting, a rescheduled Worker pod can show a transient volume multi-attach error if Kubernetes assigns it to a new node before its persistent volume detaches from the previous node. The pod recovers on its own. See [Multi-attach error when using persistence on Kubernetes][10] for more information.
 
+## Configure the destination buffer
+
+Configure the disk buffer on each destination that needs durable buffering. In the Observability Pipelines UI, enable **Buffering Options** on the destination and set:
+
+- **Buffer type**: Disk
+- **Buffer size**: The per-Worker size from your calculation
+- **Behavior on full buffer**: Block
+
+If you manage pipelines with the API or Terraform, the destination's buffer configuration for a 100 GB buffer looks like this:
+
+```json
+"buffer": {
+  "type": "disk",
+  "max_size": 100000000000,
+  "when_full": "block"
+}
+```
+
+The `max_size` value is in bytes. With `when_full` set to `block`, a full buffer propagates backpressure upstream instead of dropping events. See [Choosing buffer on-full behavior][8] for the trade-offs between `block` and `drop_newest`.
+
 ## Set the shutdown time limit
 
 When a Worker pod is stopped, such as during a rollout or a scale down, the Worker stops accepting new events and drains its buffered events to the destination. See [Graceful shutdown and draining][11] for the full shutdown sequence.
 
 The pod's `terminationGracePeriodSeconds` setting controls how long Kubernetes waits before it stops the pod. If the Worker is still draining when this period ends, Kubernetes stops the pod and the remaining events stay on the persistent volume.
 
-- **Helm chart**: Set `terminationGracePeriodSeconds` in the chart's `values.yaml` file. The chart sets the Worker's `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to `terminationGracePeriodSeconds` minus 10 seconds, so you don't need to set the environment variable separately. The chart's default `terminationGracePeriodSeconds` is 70 seconds, which gives the Worker 60 seconds to drain.
-- **Other deployments**: Set the pod's `terminationGracePeriodSeconds` to at least `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` plus 10 seconds.
+Set `terminationGracePeriodSeconds` in the chart's `values.yaml` file. The default is 70 seconds. The chart sets the Worker's drain limit (the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable) to 10 seconds less than `terminationGracePeriodSeconds`, so you don't need to set the environment variable separately. With the default setting, the Worker has 60 seconds to drain.
 
 Large disk buffers can take longer than 60 seconds to drain. To estimate how long the Worker needs, measure the drain throughput in your environment, then calculate:
 
@@ -182,7 +178,7 @@ $$\text"drain time (seconds)" = {\text"buffer size (MB)"} / {\text"drain through
 
 $$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor" + \text"10 seconds"$$
 
-The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time. If you don't use the Helm chart, also set `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to the drain time multiplied by the safety factor.
+The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time.
 
 ### Shutdown time limit example
 
@@ -202,7 +198,7 @@ In this example, a Worker drains a 100 GB (100,000 MB) buffer at 120 MB/s, with 
    terminationGracePeriodSeconds: 1010
    ```
 
-   With the Helm chart, this gives the Worker 1,000 seconds to drain. For other deployments, set `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to `1000`.
+   This gives the Worker 1,000 seconds to drain.
 
 ## Scaling and buffered data
 
