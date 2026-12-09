@@ -4029,6 +4029,12 @@ Permanently deletes a Datadog spreadsheet by ID. This action cannot be undone. U
 
 Tools for retrieving Watchdog stories and monitor alert histories for a service.
 
+{{< site-region region="us3,us5,eu,ap1,ap2,uk1,gov,gov2" >}}
+<div class="alert alert-danger">The <code>signals</code> toolset is not supported for your selected <a href="/getting_started/site/">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+Tools for retrieving Watchdog stories and monitor alert histories for a service.
+
 ### `get_signals_for_scope`
 *Toolset: **signals***\
 *Permissions Required: `Events Read`, `Timeseries Query`, and `Monitors Read`*\
