@@ -88,7 +88,7 @@ multifiltersearch:
       recommendation_description: Auto Scaling groups with non-containerized workloads that have low CPU and memory usage and can be downsized by adjusting their scaling strategies.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: Auto Scaling Group
@@ -96,7 +96,7 @@ multifiltersearch:
       recommendation_description: An Auto Scaling group that includes legacy instance types.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: Auto Scaling Group
@@ -104,7 +104,7 @@ multifiltersearch:
       recommendation_description: An Auto Scaling group with a minimum capacity of instances that can be reduced.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: CloudTrail Trail
@@ -112,7 +112,7 @@ multifiltersearch:
       recommendation_description: CloudTrail trails with paid events can be deleted to reduce costs.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: DynamoDB Table
@@ -192,7 +192,7 @@ multifiltersearch:
       recommendation_description: Volume that is not attached to an EC2 instance.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -200,7 +200,7 @@ multifiltersearch:
       recommendation_description: Volume that has no read or write activity.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -208,7 +208,7 @@ multifiltersearch:
       recommendation_description: An EBS volume using less than 80% of the provisioned IOPS for reads and writes.
       recommendation_prerequisites: '[Amazon EC2 integration](/integrations/amazon_ec2/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -216,7 +216,7 @@ multifiltersearch:
       recommendation_description: An EBS volume using less than the configured threshold of the provisioned throughput for reads and writes.
       recommendation_prerequisites: '[Amazon EC2 integration](/integrations/amazon_ec2/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -224,7 +224,7 @@ multifiltersearch:
       recommendation_description: An EBS volume with less than 20% of its storage capacity used.
       recommendation_prerequisites: '[Amazon EC2 integration](/integrations/amazon_ec2/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -232,7 +232,7 @@ multifiltersearch:
       recommendation_description: EBS volumes that are GP2 and can be upgraded to GP3 for cost reduction and performance improvement.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: EBS Volume
@@ -240,7 +240,7 @@ multifiltersearch:
       recommendation_description: EBS volumes that are IO1 and can be upgraded to GP3 for cost reduction and performance improvement.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Elastic IP
@@ -256,7 +256,7 @@ multifiltersearch:
       recommendation_description: EC2 instances with CPU and memory utilization less than the available resources of the next smallest instance in the family. Without the Datadog Agent, this recommendation is generated using CloudWatch metrics.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: EC2 Instance
@@ -264,7 +264,7 @@ multifiltersearch:
       recommendation_description: EC2 Instances of a previous generation that can be upgraded to a newer instance type.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: EC2 Instance
@@ -272,7 +272,7 @@ multifiltersearch:
       recommendation_description: EC2 Instances that can be migrated to an equivalent Graviton instance type.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: EC2 Instance
@@ -288,7 +288,7 @@ multifiltersearch:
       recommendation_description: EC2 instances with CPU and memory utilization under a customizable threshold. Without the Datadog Agent, this recommendation is generated using CloudWatch metrics.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: ECR Repository
@@ -296,7 +296,7 @@ multifiltersearch:
       recommendation_description: ECR repository with no pull activity that can be deleted to reduce costs.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: ECS Task Definition
@@ -312,7 +312,7 @@ multifiltersearch:
       recommendation_description: An ElastiCache Redis cluster with no cache hits and no replication or a Memcached cluster with no cache hits.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: OpenSearch Domain
@@ -320,7 +320,7 @@ multifiltersearch:
       recommendation_description: OpenSearch domain with no request activity.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Classic Load Balancer
@@ -328,7 +328,7 @@ multifiltersearch:
       recommendation_description: Classic Elastic Load Balancer with no active connections that is not attached to an EC2 instance.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Load Balancer
@@ -336,7 +336,7 @@ multifiltersearch:
       recommendation_description: An application load balancer with no traffic being processed.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Load Balancer
@@ -344,7 +344,7 @@ multifiltersearch:
       recommendation_description: A network load balancer with 0 processed bytes.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: Lambda
@@ -352,7 +352,7 @@ multifiltersearch:
       recommendation_description: AWS Lambda function with over-allocated provisioned concurrency.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: CloudWatch Log Group
@@ -360,7 +360,7 @@ multifiltersearch:
       recommendation_description: Reduce CloudWatch Logs storage costs by setting appropriate retention policies.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: MQ Broker
@@ -368,7 +368,7 @@ multifiltersearch:
       recommendation_description: An MQ broker with 0 connections.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: RDS Instance
@@ -376,7 +376,7 @@ multifiltersearch:
       recommendation_description: RDS instance with no client connections and no replica lag.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: RDS Instance
@@ -384,7 +384,7 @@ multifiltersearch:
       recommendation_description: RDS instances that AWS Compute Optimizer suggests downsizing to a smaller instance type.
       recommendation_prerequisites: '[AWS Cost Optimization Hub permissions](/cloud_cost_management/setup/aws/#permissions-for-aws-cost-optimization-hub-recommendations)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: RDS Instance
@@ -392,7 +392,7 @@ multifiltersearch:
       recommendation_description: RDS instances using less than 80% of provisioned IOPS over the past two weeks. Not applicable to Amazon Aurora instances, which do not have a configurable provisioned IOPS setting.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: RDS Instance
@@ -400,7 +400,7 @@ multifiltersearch:
       recommendation_description: An RDS running an engine version that is no longer supported and incurring [extended support charges](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html).
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: RDS Instance
@@ -408,7 +408,7 @@ multifiltersearch:
       recommendation_description: RDS Instances that can be migrated to an equivalent Graviton instance type.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: Redshift Cluster
@@ -416,7 +416,7 @@ multifiltersearch:
       recommendation_description: Redshift cluster with 0 database connections.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: AWS
       resource_type: S3 Bucket
@@ -488,7 +488,7 @@ multifiltersearch:
       recommendation_description: A bucket prefix has old Standard-class data with no lifecycle transition rule to move it to cheaper storage.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: AWS
       resource_type: SageMaker Endpoint
@@ -520,7 +520,7 @@ multifiltersearch:
       recommendation_description: A NAT Gateway that has no bytes sent through it.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: VPC NAT Gateway
@@ -528,7 +528,7 @@ multifiltersearch:
       recommendation_description: Resources that need a NAT gateway should use one that is in the same availability zone, or they can incur unnecessary cross-zone transfer charges.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: AWS
       resource_type: VPC NAT Gateway
@@ -536,7 +536,7 @@ multifiltersearch:
       recommendation_description: Resources in the same VPC should avoid communicating with each other through a NAT gateway because that incurs unnecessary NAT gateway processing charges.
       recommendation_prerequisites: '[NPM](/network_monitoring/performance/setup/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: AKS Cluster
@@ -544,7 +544,7 @@ multifiltersearch:
       recommendation_description: An AKS cluster with less than 5% CPU usage.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: AKS Cluster
@@ -552,7 +552,7 @@ multifiltersearch:
       recommendation_description: Identifies AKS node pools with GPUs where pods requested only part of the GPU capacity, even on their busiest day, and recommends running fewer nodes.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -560,7 +560,7 @@ multifiltersearch:
       recommendation_description: Identifies dedicated Azure App Service Plans that have hosted no apps for at least two weeks, and recommends deleting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -568,7 +568,7 @@ multifiltersearch:
       recommendation_description: Identifies Azure Functions Premium plans with no function executions or HTTP requests, and recommends deleting the plan and its function apps.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -576,7 +576,7 @@ multifiltersearch:
       recommendation_description: App Service Plans with no deployed apps that Azure Advisor recommends deleting.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -584,7 +584,7 @@ multifiltersearch:
       recommendation_description: Identifies App Service Plans whose peak CPU and memory would stay low on the next smaller size, and recommends moving them to it to cut on-demand plan charges.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: App Service Plan
@@ -592,7 +592,7 @@ multifiltersearch:
       recommendation_description: Identifies App Service Plans on Standard or Premium v2 sizes where a Premium v3 size with at least the same vCPU and memory costs less, and recommends upgrading them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: Managed Disk Snapshot
@@ -608,7 +608,7 @@ multifiltersearch:
       recommendation_description: A Container App has higher than necessary minimum replicas.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Container App
@@ -616,7 +616,7 @@ multifiltersearch:
       recommendation_description: An Azure Container App has no requests in the configured lookback period.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Container Registry
@@ -624,7 +624,7 @@ multifiltersearch:
       recommendation_description: A Container Registry that has never received successful pulls.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: Cosmos DB Account
@@ -632,7 +632,7 @@ multifiltersearch:
       recommendation_description: Identifies Cosmos DB accounts with containers whose peak request unit consumption fits within less provisioned throughput, and recommends lowering their manual throughput to cut on-demand charges.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Configure
       cloud_provider: Azure
       resource_type: Microsoft Fabric Capacity
@@ -664,7 +664,7 @@ multifiltersearch:
       recommendation_description: Load Balancer with 0 bytes transferred.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Log Analytics Workspace
@@ -680,7 +680,7 @@ multifiltersearch:
       recommendation_description: Managed disk is unattached and can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Managed Disk
@@ -688,7 +688,7 @@ multifiltersearch:
       recommendation_description: Managed disk with no read/write operations, which can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: Managed Disk
@@ -696,7 +696,7 @@ multifiltersearch:
       recommendation_description: Managed disk using less than the configured threshold of provisioned IOPS.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: Managed Disk
@@ -704,7 +704,7 @@ multifiltersearch:
       recommendation_description: Managed disk using less than the configured threshold of provisioned throughput.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: Managed Disk
@@ -712,7 +712,7 @@ multifiltersearch:
       recommendation_description: Identifies attached Premium SSD data disks that would cost less as Premium SSD v2 provisioned for their measured peak IOPS and throughput, and recommends converting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: Managed Disk
@@ -720,7 +720,7 @@ multifiltersearch:
       recommendation_description: Identifies attached Premium SSD disks whose measured peak IOPS and throughput fit within Standard SSD limits, and recommends migrating them to Standard SSD.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: MySQL Database
@@ -728,7 +728,7 @@ multifiltersearch:
       recommendation_description: Database server with no connections, which can be terminated.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: MySQL Database
@@ -736,7 +736,7 @@ multifiltersearch:
       recommendation_description: Identifies Azure Database for MySQL flexible servers whose peak CPU, memory, connections, and IOPS would stay low on fewer vCores, and recommends scaling compute down.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Azure Application Gateway
@@ -744,7 +744,7 @@ multifiltersearch:
       recommendation_description: Identifies Azure Application Gateways that served no requests over the lookback, and recommends deleting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Azure Firewall
@@ -768,7 +768,7 @@ multifiltersearch:
       recommendation_description: Identifies Azure Database for PostgreSQL flexible servers whose peak CPU, memory, connections, and IOPS would stay low on fewer vCores, and recommends scaling compute down.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Azure Managed Redis
@@ -776,7 +776,7 @@ multifiltersearch:
       recommendation_description: Azure Managed Redis cache with no get or set operations.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: SQL Server Database
@@ -784,7 +784,7 @@ multifiltersearch:
       recommendation_description: SQL Server Database with no successful connections and very minimal CPU, which can be terminated.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: SQL Server Database
@@ -792,7 +792,7 @@ multifiltersearch:
       recommendation_description: SQL Server database with low DTU usage that can be downsized.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: SQL Server Database
@@ -800,7 +800,7 @@ multifiltersearch:
       recommendation_description: SQL Server Database using less than 20% of provisioned storage capacity.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: SQL Server Database
@@ -808,7 +808,7 @@ multifiltersearch:
       recommendation_description: Identifies provisioned vCore SQL Server Databases whose peak CPU, workers, log write and data IO would stay low on fewer vCores, and recommends downsizing them to cut on-demand compute and SQL license charges.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Configure
       cloud_provider: Azure
       resource_type: SQL Server Database
@@ -816,7 +816,7 @@ multifiltersearch:
       recommendation_description: Identifies serverless SQL Server Databases with auto-pause disabled that sat idle for long stretches, and recommends enabling auto-pause so compute stops billing while they are idle.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: SQL Elastic Pool
@@ -840,7 +840,7 @@ multifiltersearch:
       recommendation_description: Identifies running SQL Managed Instances with near-zero CPU and low I/O over the lookback, and recommends deleting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: SQL Managed Instance
@@ -848,7 +848,7 @@ multifiltersearch:
       recommendation_description: Identifies SQL Managed Instances whose peak CPU would stay low on a smaller vCore size, and recommends downsizing them, at most two sizes at a time, to cut on-demand compute and SQL license charges.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Storage Account
@@ -856,7 +856,7 @@ multifiltersearch:
       recommendation_description: Identifies storage accounts whose previous blob versions hold a large share of their storage, and recommends deleting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Storage Account
@@ -864,7 +864,7 @@ multifiltersearch:
       recommendation_description: Storage Account with no transactions and negligible used capacity over the last 14 days.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: Storage Account
@@ -872,7 +872,7 @@ multifiltersearch:
       recommendation_description: Identifies storage account prefixes with Hot-tier block blob data that hasn't been modified in at least 90 days, and recommends moving that data to the Cool tier.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Synapse Dedicated SQL Pool
@@ -896,7 +896,7 @@ multifiltersearch:
       recommendation_description: VM instance with less than 5% user CPU and over 90% usable memory. Without the Datadog Agent, this recommendation is generated using Azure Monitor CPU metrics.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: VM Instance
@@ -904,7 +904,7 @@ multifiltersearch:
       recommendation_description: Identifies Azure VMs stopped without being deallocated, which Azure still bills for compute, and recommends deleting or deallocating them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: VM Instance
@@ -912,7 +912,7 @@ multifiltersearch:
       recommendation_description: VM instance that can be downsized to a smaller instance type. Without the Datadog Agent, this recommendation is generated using Azure Monitor CPU and, when available, memory metrics.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: VM Instance
@@ -920,7 +920,7 @@ multifiltersearch:
       recommendation_description: VM instance that can be migrated to an equivalent Arm instance type for a lower price.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: Azure
       resource_type: VM Instance
@@ -928,7 +928,7 @@ multifiltersearch:
       recommendation_description: VM instance running on a legacy generation series that has a recommended modern replacement.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: Azure
       resource_type: VM Scale Set
@@ -1008,7 +1008,7 @@ multifiltersearch:
       recommendation_description: Identifies BigQuery datasets billed only for long-term storage, meaning no table was modified in the last 90 days, and recommends deleting them after confirming nothing still reads them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: GCP
       resource_type: BigQuery Project
@@ -1032,7 +1032,7 @@ multifiltersearch:
       recommendation_description: Compute disks that are unattached and can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Compute Disk
@@ -1040,7 +1040,7 @@ multifiltersearch:
       recommendation_description: Compute disks that are unused and can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Compute Global Address
@@ -1048,7 +1048,7 @@ multifiltersearch:
       recommendation_description: Unused compute global IP addresses can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Compute Instance
@@ -1056,7 +1056,7 @@ multifiltersearch:
       recommendation_description: Compute instance with low CPU usage, high available memory, and minimal network activity.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: GCP
       resource_type: Compute Instance
@@ -1064,7 +1064,7 @@ multifiltersearch:
       recommendation_description: Compute instance with low CPU and memory usage that can be downsized to a smaller instance type.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: GCP
       resource_type: Compute Instance
@@ -1072,7 +1072,7 @@ multifiltersearch:
       recommendation_description: Identifies standalone N1 Compute Engine instances and recommends migrating them to a cheaper E2 or N2D machine type.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: GCP
       resource_type: Compute Instance Group
@@ -1096,7 +1096,7 @@ multifiltersearch:
       recommendation_description: Identifies Compute Engine Dataproc clusters that have been stopped or had no job or YARN activity over the lookback period and recommends deleting them.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: GCP
       resource_type: GKE Node Pool
@@ -1104,7 +1104,7 @@ multifiltersearch:
       recommendation_description: Identifies GKE node pools with GPUs where pods requested only part of the GPU capacity, even on their busiest day, and recommends running fewer nodes.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: CloudSQL Instance
@@ -1112,7 +1112,7 @@ multifiltersearch:
       recommendation_description: CloudSQL instances with minimal usage that can be deleted.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Downsize
       cloud_provider: GCP
       resource_type: CloudSQL Instance
@@ -1120,7 +1120,7 @@ multifiltersearch:
       recommendation_description: CloudSQL instances that are over-provisioned and can be downsized.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Storage Bucket
@@ -1128,7 +1128,7 @@ multifiltersearch:
       recommendation_description: Cloud Storage buckets that benefit from lifecycle rules to automatically delete noncurrent object versions.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Migrate
       cloud_provider: GCP
       resource_type: Storage Bucket
@@ -1136,7 +1136,7 @@ multifiltersearch:
       recommendation_description: Objects in the storage bucket can be automatically migrated to archival tiers for better rates.
       recommendation_prerequisites: ""
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Configure
       cloud_provider: GCP
       resource_type: Vertex AI Project
@@ -1200,7 +1200,7 @@ multifiltersearch:
       recommendation_description: Kubernetes pods that are stuck Pending, unhealthy, or Terminating on a node and still reserve paid node capacity.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: Azure
       resource_type: Kubernetes Pod
@@ -1208,7 +1208,7 @@ multifiltersearch:
       recommendation_description: Kubernetes pods that are stuck Pending, unhealthy, or Terminating on a node and still reserve paid node capacity.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Terminate
       cloud_provider: GCP
       resource_type: Kubernetes Pod
@@ -1216,7 +1216,7 @@ multifiltersearch:
       recommendation_description: Kubernetes pods that are stuck Pending, unhealthy, or Terminating on a node and still reserve paid node capacity.
       recommendation_prerequisites: '[Datadog Agent](/agent/)'
       copy_fix_prompt: "Yes"
-      fix_with_bits: "No"
+      fix_with_bits: "Yes"
     - category: Configure
       cloud_provider: OpenAI
       resource_type: API Key
@@ -1354,8 +1354,8 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
   - `-@jira_issues.issue_key:*` - Show only recommendations without a Jira issue
   - `jira_issues.issue_key:ABC*` - Filter by specific Jira project prefix
 
-- **[Bits Code][14] code fixes**: Code fixes are available for applicable S3 and DynamoDB recommendations, as well as the Downsize Kubernetes Deployment recommendation. In these situations, Bits Code creates production-ready pull requests to implement cloud resource changes and cost optimizations in Terraform or Helm charts, respectively. [Set up Bits Code][13] to use this feature.
-- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which automatically opens a pull request for a narrower set of recommendation types. No additional setup is required.
+- **[Bits Code][14] code fixes**: Code fixes are available for recommendations marked **Fix with Bits** in the [table below](#recommendation-and-resource-descriptions). Datadog needs to find the resource's Terraform or Helm code. Bits Code then creates production-ready pull requests to implement the change. [Set up Bits Code][13] to use this feature.
+- **Copy Fix Prompt**: For recommendations where a prompt fix is available, click {{< ui >}}Copy Fix Prompt{{< /ui >}} in the recommendation side panel. This copies a ready-to-use prompt to your clipboard, describing the recommendation, the affected resource, and the suggested change. Paste the prompt into the AI coding agent you already use, such as Grok Build, GitHub Copilot, or Claude Code. The agent can then implement the change in your repository. This differs from [Bits Code][14], which makes the change for you and opens a pull request. No additional setup is required.
 - **[Savings analysis in Bits Chat][20]**: Click {{< ui >}}Optimize{{< /ui >}} in the filter bar to have Bits Chat find savings opportunities in the filtered scope. Bits Chat can create Work Management work items or Notebooks so that each owning team can act on them.
 - **1-click Workflow Automation actions**: Actions are available for a limited set of recommendations, allowing users to execute suggested actions, such as clicking {{< ui >}}Delete EBS Volume{{< /ui >}}, directly within Cloud Cost Management.
 - **[Cost Optimization Automations][15]**: Set up automations that act on recommendations continuously on a recurring schedule. Automations are scoped to specific accounts, regions, and tags and include safeguards such as pre-action snapshots and optional human approval through Slack or Microsoft Teams.
