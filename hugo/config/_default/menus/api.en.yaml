@@ -17655,6 +17655,309 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: GPU Benchmarks
+      url: /api/latest/gpu-benchmarks/
+      identifier: gpu-benchmarks
+      generated: true
+    - name: Start a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 13
+    - name: List the sweeps of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-sweeps-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-sweeps-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkSweeps
+        unstable:
+          - v2
+        order: 12
+    - name: Start a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 7
+    - name: List the runs of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-runs-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-runs-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkRuns
+        unstable:
+          - v2
+        order: 6
+    - name: Update a GPU benchmark
+      url: /api/latest/gpu-benchmarks/update-a-gpu-benchmark/
+      identifier: gpu-benchmarks-update-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateGPUBenchmark
+        unstable:
+          - v2
+        order: 4
+    - name: Get a GPU benchmark
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmark
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a GPU benchmark
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmark
+        unstable:
+          - v2
+        order: 5
+    - name: Test the connection to an endpoint
+      url: /api/latest/gpu-benchmarks/test-the-connection-to-an-endpoint/
+      identifier: gpu-benchmarks-test-the-connection-to-an-endpoint
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - TestGPUBenchmarkConnection
+        unstable:
+          - v2
+        order: 17
+    - name: Compare a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 16
+    - name: Cancel a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 15
+    - name: Get a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 14
+    - name: Declare a run's endpoint configuration
+      url: /api/latest/gpu-benchmarks/declare-a-runs-endpoint-configuration/
+      identifier: gpu-benchmarks-declare-a-runs-endpoint-configuration
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeclareGPUBenchmarkRunEndpointConfig
+        unstable:
+          - v2
+        order: 11
+    - name: Compare a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 10
+    - name: Cancel a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 9
+    - name: Get a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 8
+    - name: Upload a GPU benchmark dataset part
+      url: /api/latest/gpu-benchmarks/upload-a-gpu-benchmark-dataset-part/
+      identifier: gpu-benchmarks-upload-a-gpu-benchmark-dataset-part
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UploadGPUBenchmarkDatasetPart
+        unstable:
+          - v2
+        order: 22
+    - name: Complete a GPU benchmark dataset upload
+      url: /api/latest/gpu-benchmarks/complete-a-gpu-benchmark-dataset-upload/
+      identifier: gpu-benchmarks-complete-a-gpu-benchmark-dataset-upload
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 23
+    - name: Get a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 20
+    - name: Delete a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 21
+    - name: Create a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 19
+    - name: List GPU benchmark datasets
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmark-datasets/
+      identifier: gpu-benchmarks-list-gpu-benchmark-datasets
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkDatasets
+        unstable:
+          - v2
+        order: 18
+    - name: Create a GPU benchmark
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmark
+        unstable:
+          - v2
+        order: 2
+    - name: List GPU benchmarks
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmarks/
+      identifier: gpu-benchmarks-list-gpu-benchmarks
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarks
+        unstable:
+          - v2
+        order: 1
     - name: GitHub Costs Integration
       url: /api/latest/github-costs-integration/
       identifier: github-costs-integration

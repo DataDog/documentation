@@ -1279,6 +1279,13 @@
       "description": "Update STS Service Account returns \"OK\" response with org folder resource collection enabled"
     }
   ],
+  "UpdateGPUBenchmark": [
+    {
+      "group": "gpu_benchmarks",
+      "suffix": "",
+      "description": "Update a GPU benchmark returns \"OK\" response"
+    }
+  ],
   "CreateOrganizationHandle": [
     {
       "group": "google_chat_integration",

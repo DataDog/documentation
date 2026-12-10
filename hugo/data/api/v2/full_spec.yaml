@@ -1060,6 +1060,51 @@ components:
       required: true
       schema:
         type: string
+    GpuBenchmarkDatasetIDParameter:
+      description: The dataset ID.
+      example: "00000000-0000-0000-0000-000000000000"
+      in: path
+      name: dataset_id
+      required: true
+      schema:
+        format: uuid
+        type: string
+    GpuBenchmarkIDPathParameter:
+      description: ID of the benchmark.
+      example: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+      in: path
+      name: benchmark_id
+      required: true
+      schema:
+        format: uuid
+        type: string
+    GpuBenchmarkIdempotencyKeyHeader:
+      description: A request with the same key as an earlier one for this benchmark returns the outcome of that request instead of starting another.
+      example: 4f2c9a1e-run-1
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema:
+        maxLength: 255
+        type: string
+    GpuBenchmarkRunIDPathParameter:
+      description: ID of the run.
+      example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+      in: path
+      name: run_id
+      required: true
+      schema:
+        format: uuid
+        type: string
+    GpuBenchmarkSweepIDPathParameter:
+      description: ID of the sweep.
+      example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+      in: path
+      name: sweep_id
+      required: true
+      schema:
+        format: uuid
+        type: string
     HistoricalJobID:
       description: The ID of the job.
       in: path
@@ -72957,6 +73002,2643 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/GovernanceNotificationSettingsUpdateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkAttributes:
+      description: Attributes of a GPU benchmark.
+      properties:
+        baseline_run_id:
+          description: "The run this benchmark's runs are compared with by default: a completed run of the organization, possibly of another benchmark. Not part of the run definition."
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          format: uuid
+          type: string
+        created_at:
+          description: Creation time.
+          example: "2026-11-11T10:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the user who created the benchmark.
+          example: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+          type: string
+        definition_version:
+          description: "Version of the run definition: the endpoint, the location and the workload. It increments when one of them changes."
+          example: 1
+          format: int64
+          type: integer
+        deployment:
+          $ref: "#/components/schemas/GpuBenchmarkDeployment"
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpoint"
+        gpu:
+          $ref: "#/components/schemas/GpuBenchmarkGpu"
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        max_duration_seconds:
+          description: A run that lasts longer is stopped. Not part of the run definition.
+          example: 600
+          format: int64
+          type: integer
+        name:
+          description: Name of the benchmark.
+          example: Llama 70B on H100
+          type: string
+        schedule:
+          $ref: "#/components/schemas/GpuBenchmarkSchedule"
+        tags:
+          $ref: "#/components/schemas/GpuBenchmarkTags"
+        targets:
+          $ref: "#/components/schemas/GpuBenchmarkTargets"
+        updated_at:
+          description: Last update time.
+          example: "2026-11-11T10:00:00Z"
+          format: date-time
+          type: string
+        workload:
+          $ref: "#/components/schemas/GpuBenchmarkWorkload"
+      required:
+        - name
+        - endpoint
+        - location
+        - workload
+        - max_duration_seconds
+        - definition_version
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    GpuBenchmarkComparability:
+      description: "Whether two runs measure the same thing. `settings_changed`: a field of the run definition differs; across benchmarks, only the workload and the request body count."
+      enum:
+        - comparable
+        - settings_changed
+      example: comparable
+      type: string
+      x-enum-varnames:
+        - COMPARABLE
+        - SETTINGS_CHANGED
+    GpuBenchmarkComparisonSource:
+      description: "How the run compared with was picked: `requested` with `with`, the benchmark's pinned `baseline`, or the `previous` completed run with the same definition."
+      enum:
+        - requested
+        - baseline
+        - previous
+      example: baseline
+      type: string
+      x-enum-varnames:
+        - REQUESTED
+        - BASELINE
+        - PREVIOUS
+    GpuBenchmarkConcurrencyLevels:
+      description: Concurrency levels, ascending and without repeats.
+      example:
+        - 1
+        - 2
+        - 4
+        - 8
+        - 16
+        - 32
+        - 64
+      items:
+        description: A concurrency level.
+        format: int64
+        maximum: 1024
+        minimum: 1
+        type: integer
+      maxItems: 16
+      type: array
+    GpuBenchmarkConfigCapture:
+      description: The deployment's configuration at one phase of the run.
+      properties:
+        captured_at:
+          description: When the configuration was read.
+          example: "2026-11-11T10:00:05Z"
+          format: date-time
+          type: string
+        engine:
+          $ref: "#/components/schemas/GpuBenchmarkInferenceEngine"
+        engine_version:
+          description: Version of the engine.
+          example: 0.6.3
+          type: string
+        groups:
+          $ref: "#/components/schemas/GpuBenchmarkConfigGroups"
+        model:
+          description: Model served.
+          example: meta-llama/Llama-3.1-70B-Instruct
+          type: string
+        status:
+          $ref: "#/components/schemas/GpuBenchmarkConfigCaptureStatus"
+      required:
+        - status
+        - engine
+        - captured_at
+        - groups
+      type: object
+    GpuBenchmarkConfigCaptureStatus:
+      description: "Whether every source of the configuration was read: `complete`, `partial` (a source could not be read) or `failed` (none could)."
+      enum:
+        - complete
+        - partial
+        - failed
+      example: complete
+      type: string
+      x-enum-varnames:
+        - COMPLETE
+        - PARTIAL
+        - FAILED
+    GpuBenchmarkConfigGroup:
+      description: The deployment's workers of one role. A field is omitted when no source reported it.
+      properties:
+        block_size:
+          description: KV cache block size, in tokens.
+          example: 16
+          format: int32
+          maximum: 2147483647
+          type: integer
+        data_parallel:
+          description: Data parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        expert_parallel:
+          description: Expert parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        gpu_memory_utilization:
+          description: Share of GPU memory the engine may use, from 0 to 1.
+          example: 0.9
+          format: double
+          type: number
+        gpu_model:
+          description: GPU model.
+          example: NVIDIA H100 80GB HBM3
+          type: string
+        gpus_per_replica:
+          description: GPUs per replica.
+          example: 8
+          format: int32
+          maximum: 2147483647
+          type: integer
+        image:
+          description: Container image of the engine.
+          example: vllm/vllm-openai:v0.6.3
+          type: string
+        instance_type:
+          description: Cloud instance type.
+          example: p5.48xlarge
+          type: string
+        kv_cache_dtype:
+          description: Data type of the KV cache.
+          example: fp8
+          type: string
+        kv_cache_size_tokens:
+          description: KV cache capacity, in tokens.
+          example: 1048576
+          format: int64
+          type: integer
+        kv_offloading:
+          description: KV cache offloading.
+          example: lmcache
+          type: string
+        max_batched_tokens:
+          description: Maximum number of tokens per batch.
+          example: 8192
+          format: int32
+          maximum: 2147483647
+          type: integer
+        max_model_len:
+          description: Maximum model context length, in tokens.
+          example: 131072
+          format: int32
+          maximum: 2147483647
+          type: integer
+        max_num_seqs:
+          description: Maximum number of sequences per batch.
+          example: 256
+          format: int32
+          maximum: 2147483647
+          type: integer
+        pipeline_parallel:
+          description: Pipeline parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        prefix_caching:
+          description: Whether prefix caching is on.
+          example: true
+          type: boolean
+        quantization:
+          description: Quantization of the weights.
+          example: fp8
+          type: string
+        replicas:
+          description: Number of replicas.
+          example: 2
+          format: int32
+          maximum: 2147483647
+          type: integer
+        role:
+          $ref: "#/components/schemas/GpuBenchmarkConfigGroupRole"
+        settings:
+          $ref: "#/components/schemas/GpuBenchmarkConfigSettings"
+        speculative_decoding:
+          description: Speculative decoding method.
+          example: eagle
+          type: string
+        tensor_parallel:
+          description: Tensor parallel size.
+          example: 8
+          format: int32
+          maximum: 2147483647
+          type: integer
+      required:
+        - role
+        - settings
+      type: object
+    GpuBenchmarkConfigGroupRole:
+      description: Role of a group of workers of the deployment.
+      enum:
+        - aggregated
+        - prefill
+        - decode
+        - frontend
+      example: aggregated
+      type: string
+      x-enum-varnames:
+        - AGGREGATED
+        - PREFILL
+        - DECODE
+        - FRONTEND
+    GpuBenchmarkConfigGroups:
+      description: Groups of workers, by role.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkConfigGroup"
+      type: array
+    GpuBenchmarkConfigSetting:
+      description: "One of the engine's other settings: an argument, an engine environment variable (named `env.<NAME>`), or a value the engine reported."
+      properties:
+        name:
+          description: Name of the setting.
+          example: enable-chunked-prefill
+          type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkConfigSettingSource"
+        value:
+          description: Value of the setting.
+          example: "true"
+          type: string
+      required:
+        - name
+        - value
+        - source
+      type: object
+    GpuBenchmarkConfigSettingSource:
+      description: "Where a setting was read: the deployment's manifest, its metrics, or its endpoint; or, for a configuration the client declared, `declared` or `baseten_api` (read from the Baseten API)."
+      enum:
+        - manifest
+        - metrics
+        - endpoint
+        - declared
+        - baseten_api
+      example: manifest
+      type: string
+      x-enum-varnames:
+        - MANIFEST
+        - METRICS
+        - ENDPOINT
+        - DECLARED
+        - BASETEN_API
+    GpuBenchmarkConfigSettings:
+      description: Other settings of the engine.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkConfigSetting"
+      type: array
+    GpuBenchmarkConnectionTestAttributes:
+      description: What one test request to the endpoint got back.
+      properties:
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpoint"
+        error:
+          description: Why the request failed.
+          example: connection refused
+          type: string
+        http_status:
+          description: Status code of the chat completion response. Omitted when there was none.
+          example: 200
+          format: int64
+          type: integer
+        latency_ms:
+          description: Time to the whole response, in milliseconds.
+          example: 412.9
+          format: double
+          type: number
+        model_listed:
+          description: Whether `GET /v1/models` lists the model. Omitted when the endpoint doesn't serve it.
+          example: true
+          type: boolean
+        ok:
+          description: Whether the endpoint answered with a success status and at least one token.
+          example: true
+          type: boolean
+        output_tokens:
+          description: Number of output tokens received.
+          example: 16
+          format: int64
+          type: integer
+        streamed:
+          description: Whether the content arrived in more than one chunk.
+          example: true
+          type: boolean
+        ttft_ms:
+          description: Time to the first content token, or to the whole response when not streaming, in milliseconds.
+          example: 182.4
+          format: double
+          type: number
+      required:
+        - endpoint
+        - ok
+        - ttft_ms
+        - latency_ms
+        - output_tokens
+        - streamed
+      type: object
+    GpuBenchmarkConnectionTestCreateAttributes:
+      description: The endpoint to test, as a benchmark would define it. The benchmark need not exist.
+      properties:
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointInput"
+      required:
+        - endpoint
+      type: object
+    GpuBenchmarkConnectionTestCreateData:
+      description: A connection test to run.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestCreateAttributes"
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestType"
+      required:
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkConnectionTestData:
+      description: The result of a connection test.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestAttributes"
+        id:
+          description: ID of the connection test.
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkConnectionTestRequest:
+      description: Request to test the connection to an endpoint.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestCreateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkConnectionTestResponse:
+      description: The result of a connection test.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkConnectionTestData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkConnectionTestType:
+      default: gpu_benchmark_connection_tests
+      description: Type of the GPU benchmark connection test resource.
+      enum:
+        - gpu_benchmark_connection_tests
+      example: gpu_benchmark_connection_tests
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_CONNECTION_TESTS
+    GpuBenchmarkCost:
+      description: |-
+        Estimated cost of the GPUs serving the run, at the run's load: every GPU of the
+        deployment as the run started (or else the benchmark's declared GPUs) counts for the
+        whole time, and input tokens, CPU, networking, storage and idle time are left out. Set
+        only when every GPU has a price: the benchmark's `gpu.hour_price_usd`, or a list price.
+        Computed when the run is read, so list price updates apply to past runs.
+      properties:
+        gpus:
+          description: The priced GPUs, by role.
+          items:
+            $ref: "#/components/schemas/GpuBenchmarkCostGpus"
+          type: array
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkCostSource"
+        usd_per_hour:
+          description: Price of all the deployment's GPUs for an hour, in US dollars.
+          example: 55.04
+          format: double
+          type: number
+        usd_per_million_output_tokens:
+          description: Cost of one million output tokens at the run's output throughput, in US dollars. Set once the run's results are recorded.
+          example: 8.2634
+          format: double
+          type: number
+        usd_per_million_total_tokens:
+          description: Cost of one million input and output tokens at the run's total throughput, in US dollars. Set once the run's results are recorded.
+          example: 1.6949
+          format: double
+          type: number
+      required:
+        - source
+        - usd_per_hour
+        - gpus
+      type: object
+    GpuBenchmarkCostGpus:
+      description: One role's GPUs and their price.
+      properties:
+        count:
+          description: Number of GPUs.
+          example: 8
+          format: int64
+          type: integer
+        model:
+          description: GPU model. Unset when nothing names it.
+          example: H100
+          type: string
+        role:
+          description: Role of the workers. Unset for the GPUs the benchmark declares.
+          example: decode
+          type: string
+        usd_per_gpu_hour:
+          description: Price of one GPU per hour, in US dollars.
+          example: 6.88
+          format: double
+          type: number
+      required:
+        - count
+        - usd_per_gpu_hour
+      type: object
+    GpuBenchmarkCostSource:
+      description: Where the price comes from. `benchmark` is the benchmark's `gpu.hour_price_usd`; `list_price` is an on-demand cloud list price for the GPU model.
+      enum:
+        - benchmark
+        - list_price
+      example: list_price
+      type: string
+      x-enum-varnames:
+        - BENCHMARK
+        - LIST_PRICE
+    GpuBenchmarkCreateAttributes:
+      description: Attributes of a GPU benchmark to create.
+      properties:
+        deployment:
+          $ref: "#/components/schemas/GpuBenchmarkDeployment"
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointInput"
+        gpu:
+          $ref: "#/components/schemas/GpuBenchmarkGpu"
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        max_duration_seconds:
+          description: "A run that lasts longer is stopped: 60 to 86400 seconds (24 hours), or for a scenario, at least its duration plus 3600 seconds of setup. Defaults to 600, or to a scenario's minimum."
+          example: 600
+          format: int64
+          maximum: 86400
+          minimum: 60
+          type: integer
+        name:
+          description: Name of the benchmark.
+          example: Llama 70B on H100
+          maxLength: 200
+          minLength: 1
+          type: string
+        schedule:
+          $ref: "#/components/schemas/GpuBenchmarkScheduleInput"
+        tags:
+          $ref: "#/components/schemas/GpuBenchmarkTags"
+        targets:
+          $ref: "#/components/schemas/GpuBenchmarkTargets"
+        workload:
+          $ref: "#/components/schemas/GpuBenchmarkWorkload"
+      required:
+        - name
+        - endpoint
+      type: object
+    GpuBenchmarkCreateData:
+      description: A GPU benchmark to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkCreateAttributes"
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkType"
+      required:
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkCreateRequest:
+      description: Request to create a GPU benchmark.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkCreateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkData:
+      description: "A GPU inference benchmark: an endpoint, where runs execute, and the traffic they send."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkAttributes"
+        id:
+          description: ID of the benchmark.
+          example: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkDataArray:
+      description: GPU benchmarks.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkData"
+      type: array
+    GpuBenchmarkDataset:
+      description: "A benchmark dataset, to replay the organization's own traffic: uploaded to Datadog, or left in a customer cluster, on a volume its runs mount."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetAttributes"
+        id:
+          description: The ID of the dataset.
+          example: "00000000-0000-0000-0000-000000000000"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkDatasetArray:
+      description: A list of benchmark datasets.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkDataset"
+      type: array
+    GpuBenchmarkDatasetAttributes:
+      description: Attributes of a benchmark dataset. Its content is never returned.
+      properties:
+        completed_at:
+          description: When the upload of the dataset completed. Set once the dataset is ready.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        created_at:
+          description: When the dataset was created.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: The UUID of the user who created the dataset.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        format:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetFormat"
+        has_timestamps:
+          description: Whether the records of the dataset have timestamps, which `timestamps` replay needs. Computed from the records of an uploaded dataset; declared for a dataset in a cluster, and always true for Weka traces.
+          example: true
+          type: boolean
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        name:
+          description: The name of the dataset.
+          example: "Production chat traffic"
+          type: string
+        part_count:
+          description: The number of parts of the dataset. Set once an uploaded dataset is ready. Not set for a dataset in a cluster.
+          example: 3
+          format: int64
+          type: integer
+        record_count:
+          description: The number of records of the dataset. Set once an uploaded dataset is ready. 0 for a dataset in a cluster, which Datadog never reads.
+          example: 250000
+          format: int64
+          type: integer
+        size_bytes:
+          description: The size of the dataset in bytes. Set once an uploaded dataset is ready. 0 for a dataset in a cluster, which Datadog never reads.
+          example: 104857600
+          format: int64
+          type: integer
+        status:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetStatus"
+        updated_at:
+          description: When the dataset was last updated.
+          example: "2026-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        volume:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetVolume"
+      required:
+        - name
+        - format
+        - status
+        - size_bytes
+        - record_count
+        - has_timestamps
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    GpuBenchmarkDatasetCompleteAttributes:
+      description: Attributes to complete a benchmark dataset upload with.
+      properties:
+        part_count:
+          description: |-
+            The number of parts of the dataset, from 1 to 16.
+            Every part from 1 to this number must be uploaded.
+          example: 3
+          format: int64
+          maximum: 16
+          minimum: 1
+          type: integer
+      required:
+        - part_count
+      type: object
+    GpuBenchmarkDatasetCompleteData:
+      description: Data to complete a benchmark dataset upload.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetCompleteAttributes"
+        id:
+          description: The ID of the dataset, which must match the one in the path.
+          example: "00000000-0000-0000-0000-000000000000"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkDatasetCompleteRequest:
+      description: Request to complete a benchmark dataset upload.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetCompleteData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkDatasetCreateAttributes:
+      description: Attributes to create a benchmark dataset with.
+      properties:
+        format:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetFormat"
+        has_timestamps:
+          description: For a `mooncake_trace` dataset in a cluster, declares that every record has a timestamp, for `timestamps` replay. Weka traces always have them. Not allowed for an uploaded dataset, whose value is computed from its records.
+          example: true
+          type: boolean
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        name:
+          description: The name of the dataset, from 1 to 200 characters.
+          example: "Production chat traffic"
+          maxLength: 200
+          minLength: 1
+          type: string
+        volume:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetVolume"
+      required:
+        - name
+        - format
+      type: object
+    GpuBenchmarkDatasetCreateData:
+      description: Data to create a benchmark dataset.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetCreateAttributes"
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetType"
+      required:
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkDatasetCreateRequest:
+      description: Request to create a benchmark dataset.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetCreateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkDatasetFormat:
+      description: The format of the records of a benchmark dataset.
+      enum:
+        - mooncake_trace
+        - weka_trace
+      example: mooncake_trace
+      type: string
+      x-enum-varnames:
+        - MOONCAKE_TRACE
+        - WEKA_TRACE
+    GpuBenchmarkDatasetPart:
+      description: An uploaded part of a benchmark dataset.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetPartAttributes"
+        id:
+          description: The ID of the part, the dataset ID and the part number joined by a colon.
+          example: "00000000-0000-0000-0000-000000000000:1"
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetPartType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkDatasetPartAttributes:
+      description: Attributes of an uploaded benchmark dataset part.
+      properties:
+        dataset_id:
+          description: The ID of the dataset the part belongs to.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        encoding:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetPartEncoding"
+        has_timestamps:
+          description: Whether the records of the part have timestamps.
+          example: true
+          type: boolean
+        part:
+          description: The part number.
+          example: 1
+          format: int64
+          type: integer
+        record_count:
+          description: The number of records of the part.
+          example: 80000
+          format: int64
+          type: integer
+        size_bytes:
+          description: The size of the part in bytes.
+          example: 33554432
+          format: int64
+          type: integer
+      required:
+        - dataset_id
+        - part
+        - encoding
+        - size_bytes
+        - record_count
+        - has_timestamps
+      type: object
+    GpuBenchmarkDatasetPartEncoding:
+      description: The encoding of an uploaded part, `gzip` when the part was sent gzipped, `identity` otherwise.
+      enum:
+        - gzip
+        - identity
+      example: gzip
+      type: string
+      x-enum-varnames:
+        - GZIP
+        - IDENTITY
+    GpuBenchmarkDatasetPartResponse:
+      description: Response with an uploaded benchmark dataset part.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetPart"
+      required:
+        - data
+      type: object
+    GpuBenchmarkDatasetPartType:
+      description: The JSON:API type of an uploaded benchmark dataset part.
+      enum:
+        - gpu_benchmark_dataset_parts
+      example: gpu_benchmark_dataset_parts
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_DATASET_PARTS
+    GpuBenchmarkDatasetPartUploadRequest:
+      description: The multipart body of a part upload.
+      properties:
+        file:
+          description: The part, as JSONL records, optionally gzipped, ending with a newline.
+          example: "part-1.jsonl.gz"
+          format: binary
+          type: string
+      required:
+        - file
+      type: object
+    GpuBenchmarkDatasetReplay:
+      default: concurrency
+      description: "How a dataset is replayed: `concurrency` has `concurrency` users replay its sessions, honoring their recorded delays; `timestamps` sends each request at its recorded time, with `concurrency` as a cap and no warm-up, and needs a dataset whose records all have a timestamp."
+      enum:
+        - concurrency
+        - timestamps
+      example: concurrency
+      type: string
+      x-enum-varnames:
+        - CONCURRENCY
+        - TIMESTAMPS
+    GpuBenchmarkDatasetResponse:
+      description: Response with a benchmark dataset.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDataset"
+      required:
+        - data
+      type: object
+    GpuBenchmarkDatasetStatus:
+      description: The status of a benchmark dataset, `uploading` until its upload completes, then `ready`. A dataset in a cluster has nothing to upload, and is `ready` once created.
+      enum:
+        - uploading
+        - ready
+      example: ready
+      type: string
+      x-enum-varnames:
+        - UPLOADING
+        - READY
+    GpuBenchmarkDatasetType:
+      description: The JSON:API type of a benchmark dataset.
+      enum:
+        - gpu_benchmark_datasets
+      example: gpu_benchmark_datasets
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_DATASETS
+    GpuBenchmarkDatasetVolume:
+      description: |-
+        Where a dataset is in its cluster: a file (Mooncake traces) or a directory of
+        per-trace JSON files (Weka traces) on a PersistentVolumeClaim of the cluster's
+        benchmark namespace, `datadog-gpu-benchmark`. Runs mount it read-only; Datadog never
+        reads it, so its records are only checked when a run loads them. Required for a
+        dataset in a cluster, and not allowed otherwise.
+      properties:
+        claim_name:
+          description: The name of the PersistentVolumeClaim, a DNS-1123 subdomain. The `datadog-gpu-benchmark` Helm chart creates `datadog-gpu-benchmark-datasets` with `datasetVolume.enabled`.
+          example: datadog-gpu-benchmark-datasets
+          maxLength: 253
+          pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+          type: string
+        path:
+          description: The path of the dataset, relative to the volume's root, already clean and without `..` segments.
+          example: 2026-11/traces.jsonl
+          maxLength: 1024
+          minLength: 1
+          type: string
+      required:
+        - claim_name
+        - path
+      type: object
+    GpuBenchmarkDatasetsResponse:
+      description: Response with a list of benchmark datasets.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetArray"
+        meta:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetsResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    GpuBenchmarkDatasetsResponseMeta:
+      description: Metadata of a list of benchmark datasets.
+      properties:
+        count:
+          description: The total number of datasets of the org.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - count
+      type: object
+    GpuBenchmarkDeployment:
+      description: The model deployment behind the endpoint, as GPU Monitoring identifies it. Runs record it, so runs of different benchmarks can be compared by deployment. Not part of the run definition.
+      properties:
+        datacenter:
+          description: Datacenter of the deployment.
+          example: us-east-1
+          maxLength: 200
+          type: string
+        env:
+          description: Environment of the deployment.
+          example: prod
+          maxLength: 200
+          type: string
+        name:
+          description: Value of the tag that names the deployment.
+          example: llama-70b-vllm
+          maxLength: 200
+          type: string
+        namespace:
+          description: Kubernetes namespace of the deployment.
+          example: inference
+          maxLength: 200
+          type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentSource"
+        tag_key:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentTagKey"
+      required:
+        - source
+        - tag_key
+        - name
+      type: object
+    GpuBenchmarkDeploymentConfig:
+      description: How the run's deployment was configured, read from your Datadog data when the run started and when it ended. A phase is omitted until it is captured. Only returned when getting a single run.
+      properties:
+        end:
+          $ref: "#/components/schemas/GpuBenchmarkConfigCapture"
+        start:
+          $ref: "#/components/schemas/GpuBenchmarkConfigCapture"
+      type: object
+    GpuBenchmarkDeploymentSettingDiff:
+      description: A setting of the deployment's start capture (`deployment_config.start`) that differs between the two runs.
+      properties:
+        field:
+          description: "`engine`, `engine_version`, `model`, a group field such as `tensor_parallel`, or `settings.<name>` for an engine setting."
+          example: settings.max_batch_size
+          type: string
+        from:
+          description: The value of the run compared with, empty when it was not reported.
+          example: "64"
+          type: string
+        from_source:
+          description: "Where the engine setting of the run compared with was read: `manifest`, `metrics`, `endpoint`, `declared` or `baseten_api`."
+          example: declared
+          type: string
+        role:
+          description: The group's role, matched between the runs. Omitted for the capture's own fields.
+          example: aggregated
+          type: string
+        to:
+          description: The value of the run, empty when it was not reported.
+          example: "128"
+          type: string
+        to_source:
+          description: Where the engine setting of the run was read.
+          example: manifest
+          type: string
+      required:
+        - field
+        - from
+        - to
+      type: object
+    GpuBenchmarkDeploymentSettingDiffs:
+      description: The settings of the deployments' start captures that differ, matching groups by role. Null when either run has no capture. They never make the runs not comparable.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkDeploymentSettingDiff"
+      nullable: true
+      type: array
+    GpuBenchmarkDeploymentSource:
+      description: The metrics a model deployment is read from.
+      enum:
+        - dynamo
+        - vllm
+        - sglang
+      example: vllm
+      type: string
+      x-enum-varnames:
+        - DYNAMO
+        - VLLM
+        - SGLANG
+    GpuBenchmarkDeploymentTagKey:
+      description: The tag that names a model deployment.
+      enum:
+        - dynamo_graph_deployment
+        - app
+        - service
+      example: service
+      type: string
+      x-enum-varnames:
+        - DYNAMO_GRAPH_DEPLOYMENT
+        - APP
+        - SERVICE
+    GpuBenchmarkDeploymentUpdate:
+      description: "The model deployment to link the benchmark to, replaced whole. `{}` removes the link. Otherwise `source`, `tag_key` and `name` are required, as on creation."
+      properties:
+        datacenter:
+          description: Datacenter of the deployment.
+          example: us-east-1
+          maxLength: 200
+          type: string
+        env:
+          description: Environment of the deployment.
+          example: prod
+          maxLength: 200
+          type: string
+        name:
+          description: Value of the tag that names the deployment.
+          example: llama-70b-vllm
+          maxLength: 200
+          type: string
+        namespace:
+          description: Kubernetes namespace of the deployment.
+          example: inference
+          maxLength: 200
+          type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentSource"
+        tag_key:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentTagKey"
+      type: object
+    GpuBenchmarkDistribution:
+      description: A normal distribution of a count, such as tokens or turns.
+      properties:
+        mean:
+          description: Mean of the distribution.
+          example: 1024
+          format: int64
+          type: integer
+        stddev:
+          default: 0
+          description: Standard deviation of the distribution.
+          example: 0
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - mean
+      type: object
+    GpuBenchmarkEndpoint:
+      description: The OpenAI-compatible chat completions endpoint under test.
+      properties:
+        extra_body:
+          $ref: "#/components/schemas/GpuBenchmarkExtraBody"
+        headers:
+          $ref: "#/components/schemas/GpuBenchmarkHeaderNames"
+        model:
+          description: Model name sent in requests.
+          example: meta-llama/Llama-3.1-8B-Instruct
+          type: string
+        server_metrics_urls:
+          $ref: "#/components/schemas/GpuBenchmarkServerMetricsURLs"
+        streaming:
+          description: Whether requests stream their responses.
+          example: true
+          type: boolean
+        url:
+          description: Base URL of the endpoint.
+          example: https://inference.example.com/v1
+          type: string
+      required:
+        - url
+        - model
+        - streaming
+      type: object
+    GpuBenchmarkEndpointConfigAttributes:
+      description: How a hosted endpoint was configured during the run.
+      properties:
+        captured_at:
+          description: When the configuration was read. Defaults to when it is declared.
+          example: "2026-11-23T15:00:00Z"
+          format: date-time
+          type: string
+        engine:
+          $ref: "#/components/schemas/GpuBenchmarkInferenceEngine"
+        engine_version:
+          description: Version of the engine.
+          example: a6a8c560
+          maxLength: 200
+          type: string
+        groups:
+          description: Groups of workers, by role, each role at most once.
+          items:
+            $ref: "#/components/schemas/GpuBenchmarkEndpointConfigGroup"
+          maxItems: 4
+          minItems: 1
+          type: array
+        model:
+          description: Model served.
+          example: datadog/scout-1.0
+          maxLength: 200
+          type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointConfigSource"
+      required:
+        - source
+        - groups
+      type: object
+    GpuBenchmarkEndpointConfigData:
+      description: A declared endpoint configuration.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointConfigAttributes"
+        id:
+          description: ID of the run, which must match the run ID in the path. A mismatch returns 400.
+          example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointConfigType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkEndpointConfigGroup:
+      description: "The endpoint's workers of one role, as declared: the fields of a captured group, with settings that take the configuration's source."
+      properties:
+        block_size:
+          description: KV cache block size, in tokens.
+          example: 16
+          format: int32
+          maximum: 2147483647
+          type: integer
+        data_parallel:
+          description: Data parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        expert_parallel:
+          description: Expert parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        gpu_memory_utilization:
+          description: Share of GPU memory the engine may use, from 0 to 1.
+          example: 0.9
+          format: double
+          type: number
+        gpu_model:
+          description: GPU model.
+          example: NVIDIA H100 80GB HBM3
+          maxLength: 200
+          type: string
+        gpus_per_replica:
+          description: GPUs per replica.
+          example: 8
+          format: int32
+          maximum: 2147483647
+          type: integer
+        image:
+          description: Container image of the engine.
+          example: vllm/vllm-openai:v0.6.3
+          maxLength: 512
+          type: string
+        instance_type:
+          description: Cloud instance type.
+          example: p5.48xlarge
+          maxLength: 200
+          type: string
+        kv_cache_dtype:
+          description: Data type of the KV cache.
+          example: fp8
+          maxLength: 200
+          type: string
+        kv_cache_size_tokens:
+          description: KV cache capacity, in tokens.
+          example: 1048576
+          format: int64
+          type: integer
+        kv_offloading:
+          description: KV cache offloading.
+          example: lmcache
+          maxLength: 200
+          type: string
+        max_batched_tokens:
+          description: Maximum number of tokens per batch.
+          example: 8192
+          format: int32
+          maximum: 2147483647
+          type: integer
+        max_model_len:
+          description: Maximum model context length, in tokens.
+          example: 131072
+          format: int32
+          maximum: 2147483647
+          type: integer
+        max_num_seqs:
+          description: Maximum number of sequences per batch.
+          example: 256
+          format: int32
+          maximum: 2147483647
+          type: integer
+        pipeline_parallel:
+          description: Pipeline parallel size.
+          example: 1
+          format: int32
+          maximum: 2147483647
+          type: integer
+        prefix_caching:
+          description: Whether prefix caching is on.
+          example: true
+          type: boolean
+        quantization:
+          description: Quantization of the weights.
+          example: fp8
+          maxLength: 200
+          type: string
+        replicas:
+          description: Number of replicas.
+          example: 2
+          format: int32
+          maximum: 2147483647
+          type: integer
+        role:
+          $ref: "#/components/schemas/GpuBenchmarkConfigGroupRole"
+        settings:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointConfigSettings"
+        speculative_decoding:
+          description: Speculative decoding method.
+          example: eagle
+          maxLength: 200
+          type: string
+        tensor_parallel:
+          description: Tensor parallel size.
+          example: 8
+          format: int32
+          maximum: 2147483647
+          type: integer
+      required:
+        - role
+        - settings
+      type: object
+    GpuBenchmarkEndpointConfigRequest:
+      description: Request to declare a run's endpoint configuration.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointConfigData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkEndpointConfigSetting:
+      description: "One of the endpoint's other settings. Names are letters, digits and `_ . - /`, unique in their group; a name with a secret word (`key`, `token`, `secret`, `password`, `auth`, `credential`, `cookie`) is refused."
+      properties:
+        name:
+          description: Name of the setting.
+          example: engine.hicache_size
+          maxLength: 200
+          type: string
+        value:
+          description: Value of the setting.
+          example: "120"
+          maxLength: 1024
+          type: string
+      required:
+        - name
+        - value
+      type: object
+    GpuBenchmarkEndpointConfigSettings:
+      description: Other settings of the endpoint, at most 512 across groups.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkEndpointConfigSetting"
+      type: array
+    GpuBenchmarkEndpointConfigSource:
+      description: "Where the declared configuration came from: written by hand (`declared`), or read from the Baseten API (`baseten_api`)."
+      enum:
+        - declared
+        - baseten_api
+      example: baseten_api
+      type: string
+      x-enum-varnames:
+        - DECLARED
+        - BASETEN_API
+    GpuBenchmarkEndpointConfigType:
+      default: gpu_benchmark_endpoint_configs
+      description: Declared endpoint configuration resource type.
+      enum:
+        - gpu_benchmark_endpoint_configs
+      example: gpu_benchmark_endpoint_configs
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_ENDPOINT_CONFIGS
+    GpuBenchmarkEndpointInput:
+      description: The OpenAI-compatible chat completions endpoint to benchmark.
+      properties:
+        extra_body:
+          $ref: "#/components/schemas/GpuBenchmarkExtraBody"
+        headers:
+          $ref: "#/components/schemas/GpuBenchmarkHeaderInputs"
+        model:
+          description: Model name sent in requests.
+          example: meta-llama/Llama-3.1-8B-Instruct
+          type: string
+        server_metrics_urls:
+          $ref: "#/components/schemas/GpuBenchmarkServerMetricsURLs"
+        streaming:
+          default: true
+          description: Whether requests stream their responses. Time per output token needs streaming.
+          example: true
+          type: boolean
+        url:
+          description: Base URL of the endpoint. With the `datadog` location, it must be a public HTTPS URL.
+          example: https://inference.example.com/v1
+          type: string
+      required:
+        - url
+        - model
+      type: object
+    GpuBenchmarkEndpointUpdate:
+      description: "Changes to the endpoint. Omitted fields are left unchanged; `extra_body: {}` removes the extra body and `server_metrics_urls: []` removes the server metrics URLs."
+      properties:
+        extra_body:
+          $ref: "#/components/schemas/GpuBenchmarkExtraBody"
+        headers:
+          $ref: "#/components/schemas/GpuBenchmarkHeaderInputs"
+        model:
+          description: Model name sent in requests.
+          example: meta-llama/Llama-3.1-8B-Instruct
+          type: string
+        server_metrics_urls:
+          $ref: "#/components/schemas/GpuBenchmarkServerMetricsURLs"
+        streaming:
+          description: Whether requests stream their responses.
+          example: true
+          type: boolean
+        url:
+          description: Base URL of the endpoint.
+          example: https://inference.example.com/v1
+          type: string
+      type: object
+    GpuBenchmarkExtraBody:
+      additionalProperties: {}
+      description: |-
+        Fields merged into the body of every request, such as sampling parameters. At most 32
+        fields and 4096 bytes encoded. Fields that runs set themselves are rejected: `model`,
+        `messages`, `prompt`, `stream`, `stream_options`, `n`, `max_tokens`,
+        `max_completion_tokens`, `min_tokens` (see `workload.force_min_tokens`) and
+        `ignore_eos`. Part of the run definition. Stored and returned as is, so not for
+        secrets: use headers. On update, it replaces the stored extra body as a whole, and `{}`
+        removes it.
+      example:
+        temperature: 0
+        top_p: 1
+      maxProperties: 32
+      type: object
+    GpuBenchmarkGpu:
+      description: |-
+        The GPUs behind the endpoint, as the benchmark declares them, for endpoints whose
+        deployment configuration GPU Monitoring can't read, such as a hosted API. Sweep steps
+        count GPUs from `count` when a run has no captured configuration, and runs are tagged
+        `gpu_type` with `type`. Not part of the run definition. On update, it replaces the
+        declared GPUs as a whole, and `{}` clears them.
+      properties:
+        count:
+          description: Number of GPUs that serve the endpoint.
+          example: 8
+          format: int64
+          maximum: 4096
+          minimum: 1
+          type: integer
+        hour_price_usd:
+          description: Price of one GPU per hour, in US dollars.
+          example: 5.5
+          format: double
+          maximum: 1000
+          minimum: 0
+          type: number
+        type:
+          description: The GPU model.
+          example: B200
+          maxLength: 64
+          type: string
+      type: object
+    GpuBenchmarkHeaderInput:
+      description: A custom header to send with every request, for example an API token. On create, every header needs a value. On update, a header without a value keeps the value stored for that name. Not supported when the location type is `cluster`.
+      properties:
+        name:
+          description: "The header name: an HTTP token, unique case-insensitively. Headers set by the load generator, and names starting with `proxy-`, are rejected."
+          example: Authorization
+          maxLength: 256
+          type: string
+        value:
+          description: "The header value. Write-only: it is stored encrypted and never returned."
+          example: Bearer <token>
+          maxLength: 8192
+          type: string
+          writeOnly: true
+      required:
+        - name
+      type: object
+    GpuBenchmarkHeaderInputs:
+      description: Custom headers to send with every request.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkHeaderInput"
+      maxItems: 20
+      type: array
+    GpuBenchmarkHeaderName:
+      description: "A custom header sent with every request. Only its name is returned: values are write-only."
+      properties:
+        name:
+          description: The header name.
+          example: Authorization
+          type: string
+      required:
+        - name
+      type: object
+    GpuBenchmarkHeaderNames:
+      description: Custom headers sent with every request, by name.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkHeaderName"
+      type: array
+    GpuBenchmarkInferenceEngine:
+      description: Inference engine of the deployment.
+      enum:
+        - vllm
+        - sglang
+        - trtllm
+        - unknown
+      example: vllm
+      type: string
+      x-enum-varnames:
+        - VLLM
+        - SGLANG
+        - TRTLLM
+        - UNKNOWN
+    GpuBenchmarkLatencyStats:
+      description: Percentiles of a latency, in milliseconds.
+      properties:
+        p50:
+          description: Median.
+          example: 210.5
+          format: double
+          type: number
+        p90:
+          description: 90th percentile.
+          example: 280.1
+          format: double
+          type: number
+        p99:
+          description: 99th percentile.
+          example: 344.0
+          format: double
+          type: number
+      type: object
+    GpuBenchmarkListMeta:
+      description: Metadata of a list.
+      properties:
+        count:
+          description: Total number of items matching the filters, across pages.
+          example: 1
+          format: int64
+          type: integer
+      type: object
+    GpuBenchmarkLocation:
+      description: Where runs execute. Part of the run definition.
+      properties:
+        orch_cluster_id:
+          description: The cluster's ID in Datadog's Kubernetes orchestrator data. Required when the type is `cluster`, and not allowed otherwise.
+          example: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkLocationType"
+      required:
+        - type
+      type: object
+    GpuBenchmarkLocationType:
+      default: datadog
+      description: "Where runs execute: `datadog` sends traffic from Datadog's infrastructure to a public endpoint; `cluster` runs a Kubernetes Job in your cluster, through the Private Action Runner of its Cluster Agent."
+      enum:
+        - datadog
+        - cluster
+      example: datadog
+      type: string
+      x-enum-varnames:
+        - DATADOG
+        - CLUSTER
+    GpuBenchmarkMetricDelta:
+      description: One headline number of both runs. `base` is the run compared with.
+      properties:
+        base:
+          description: The value of the run compared with.
+          example: 155.0
+          format: double
+          type: number
+        better:
+          description: Whether the change is an improvement. Omitted when it is within noise.
+          example: true
+          type: boolean
+        delta_pct:
+          description: (value − base) ÷ base, in percent.
+          example: 14.4
+          format: double
+          type: number
+        higher_is_better:
+          description: Whether a higher value is better, as for throughput, or worse, as for latency.
+          example: true
+          type: boolean
+        metric:
+          description: "The metric: `ttft_p50_ms`, `itl_p90_ms`, `interactivity_p50` (1000 ÷ time per output token), `output_token_throughput`, `session_e2e_p50_s`, `cost_per_million_output_tokens_usd` and others."
+          example: interactivity_p50
+          type: string
+        p_value:
+          description: "The p-value of the Welch t-test, for means."
+          example: 0.0001
+          format: double
+          type: number
+        significance:
+          $ref: "#/components/schemas/GpuBenchmarkMetricSignificance"
+        value:
+          description: The value of the run.
+          example: 177.3
+          format: double
+          type: number
+      required:
+        - metric
+        - higher_is_better
+      type: object
+    GpuBenchmarkMetricDeltas:
+      description: Deltas of the headline numbers.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkMetricDelta"
+      type: array
+    GpuBenchmarkMetricSignificance:
+      description: "Whether a delta is beyond noise: the Welch t-test (p < 0.05) for means, a 2% band otherwise."
+      enum:
+        - significant
+        - within_noise
+      example: significant
+      type: string
+      x-enum-varnames:
+        - SIGNIFICANT
+        - WITHIN_NOISE
+    GpuBenchmarkResponse:
+      description: A GPU benchmark.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkRunAttributes:
+      description: Attributes of a GPU benchmark run. The endpoint, location, workload, deployment, tags and GPUs are the benchmark's when the run started.
+      properties:
+        benchmark_id:
+          description: ID of the benchmark.
+          example: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+          format: uuid
+          type: string
+        cancel_requested_at:
+          description: When a cancel of the run was requested.
+          example: "2026-11-11T10:03:00Z"
+          format: date-time
+          type: string
+        cost:
+          $ref: "#/components/schemas/GpuBenchmarkCost"
+        created_at:
+          description: When the run started.
+          example: "2026-11-11T10:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the user who started the run.
+          example: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+          type: string
+        definition_version:
+          description: Version of the benchmark's run definition the run used.
+          example: 1
+          format: int64
+          type: integer
+        deployment:
+          $ref: "#/components/schemas/GpuBenchmarkDeployment"
+        deployment_config:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentConfig"
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpoint"
+        finished_at:
+          description: When the run reached a final status.
+          example: "2026-11-11T10:06:00Z"
+          format: date-time
+          type: string
+        gpu:
+          $ref: "#/components/schemas/GpuBenchmarkGpu"
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        max_duration_seconds:
+          description: The run is stopped if it lasts longer.
+          example: 600
+          format: int64
+          type: integer
+        reason:
+          description: Why the run failed, was invalid or timed out.
+          example: the endpoint returned HTTP 401 for every request
+          type: string
+        status:
+          $ref: "#/components/schemas/GpuBenchmarkRunStatus"
+        summary:
+          $ref: "#/components/schemas/GpuBenchmarkRunSummary"
+        sweep_id:
+          description: ID of the sweep the run is a step of.
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          format: uuid
+          type: string
+        tags:
+          $ref: "#/components/schemas/GpuBenchmarkTags"
+        targets:
+          $ref: "#/components/schemas/GpuBenchmarkTargets"
+        updated_at:
+          description: Last update time.
+          example: "2026-11-11T10:06:00Z"
+          format: date-time
+          type: string
+        verdict:
+          $ref: "#/components/schemas/GpuBenchmarkRunVerdict"
+        workload:
+          $ref: "#/components/schemas/GpuBenchmarkWorkload"
+      required:
+        - benchmark_id
+        - definition_version
+        - status
+        - endpoint
+        - location
+        - workload
+        - max_duration_seconds
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    GpuBenchmarkRunComparisonAttributes:
+      description: A run compared with another run.
+      properties:
+        comparability:
+          $ref: "#/components/schemas/GpuBenchmarkComparability"
+        cross_benchmark:
+          description: Whether the runs belong to different benchmarks, for example a self-hosted deployment and a hosted API.
+          example: true
+          type: boolean
+        deployment_settings:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentSettingDiffs"
+        metrics:
+          $ref: "#/components/schemas/GpuBenchmarkMetricDeltas"
+        settings:
+          $ref: "#/components/schemas/GpuBenchmarkSettingDiffs"
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkComparisonSource"
+        verdict:
+          $ref: "#/components/schemas/GpuBenchmarkVerdict"
+        verdict_reason:
+          description: Why the verdict is not_comparable, or the metrics behind it.
+          example: "better: [interactivity_p50]"
+          type: string
+        with_run_id:
+          description: The run compared with.
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          format: uuid
+          type: string
+      required:
+        - with_run_id
+        - source
+        - cross_benchmark
+        - comparability
+        - settings
+        - metrics
+        - verdict
+      type: object
+    GpuBenchmarkRunComparisonData:
+      description: A run compared with another run. Its ID is the run's.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkRunComparisonAttributes"
+        id:
+          description: ID of the run.
+          example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkRunComparisonType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkRunComparisonResponse:
+      description: A GPU benchmark run compared with another run.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkRunComparisonData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkRunComparisonType:
+      default: gpu_benchmark_run_comparisons
+      description: Type of the GPU benchmark run comparison resource.
+      enum:
+        - gpu_benchmark_run_comparisons
+      example: gpu_benchmark_run_comparisons
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_RUN_COMPARISONS
+    GpuBenchmarkRunData:
+      description: A run of a GPU benchmark.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkRunAttributes"
+        id:
+          description: ID of the run.
+          example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkRunType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkRunDataArray:
+      description: GPU benchmark runs.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkRunData"
+      type: array
+    GpuBenchmarkRunResponse:
+      description: A GPU benchmark run.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkRunData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkRunStatus:
+      description: Status of a run. `queued`, `applying`, `running` and `collecting` are in progress; `completed`, `cancelled`, `failed`, `invalid` and `timeout` are final.
+      enum:
+        - queued
+        - applying
+        - running
+        - collecting
+        - completed
+        - cancelled
+        - failed
+        - invalid
+        - timeout
+      example: completed
+      type: string
+      x-enum-varnames:
+        - QUEUED
+        - APPLYING
+        - RUNNING
+        - COLLECTING
+        - COMPLETED
+        - CANCELLED
+        - FAILED
+        - INVALID
+        - TIMEOUT
+    GpuBenchmarkRunSummary:
+      description: "Results of a run, once recorded: latencies in milliseconds, throughput per second."
+      properties:
+        good_request_fraction:
+          description: Share of requests within the targets, from 0 to 1. Only set when the run has targets.
+          example: 0.97
+          format: double
+          type: number
+        itl_ms:
+          $ref: "#/components/schemas/GpuBenchmarkLatencyStats"
+        output_token_throughput:
+          description: Output tokens per second, across all requests.
+          example: 1850.2
+          format: double
+          type: number
+        request_throughput:
+          description: Requests completed per second.
+          example: 7.2
+          format: double
+          type: number
+        sessions:
+          $ref: "#/components/schemas/GpuBenchmarkSessionSummary"
+        total_token_throughput:
+          description: Input and output tokens per second, across all requests.
+          example: 9020.7
+          format: double
+          type: number
+        ttft_ms:
+          $ref: "#/components/schemas/GpuBenchmarkLatencyStats"
+      required:
+        - ttft_ms
+        - itl_ms
+        - output_token_throughput
+        - total_token_throughput
+        - request_throughput
+      type: object
+    GpuBenchmarkRunType:
+      default: gpu_benchmark_runs
+      description: Type of the GPU benchmark run resource.
+      enum:
+        - gpu_benchmark_runs
+      example: gpu_benchmark_runs
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_RUNS
+    GpuBenchmarkRunVerdict:
+      description: The run compared with its benchmark's baseline or previous run. Only returned with a single run that has results.
+      properties:
+        comparability:
+          $ref: "#/components/schemas/GpuBenchmarkComparability"
+        compared_with_run_id:
+          description: The run compared with.
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          format: uuid
+          type: string
+        cross_benchmark:
+          description: Whether the run compared with belongs to another benchmark.
+          example: false
+          type: boolean
+        metrics:
+          $ref: "#/components/schemas/GpuBenchmarkMetricDeltas"
+        reason:
+          description: Why the verdict is not_comparable, or the metrics behind it.
+          example: "better: [interactivity_p50]"
+          type: string
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkComparisonSource"
+        verdict:
+          $ref: "#/components/schemas/GpuBenchmarkVerdict"
+      required:
+        - verdict
+        - compared_with_run_id
+        - source
+        - cross_benchmark
+        - comparability
+        - metrics
+      type: object
+    GpuBenchmarkRunsResponse:
+      description: A page of GPU benchmark runs.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkRunDataArray"
+        meta:
+          $ref: "#/components/schemas/GpuBenchmarkListMeta"
+      required:
+        - data
+      type: object
+    GpuBenchmarkScenario:
+      description: A named AIPerf scenario, which fixes everything but the load.
+      properties:
+        context:
+          $ref: "#/components/schemas/GpuBenchmarkScenarioContext"
+        duration_seconds:
+          default: 1800
+          description: Length of the profiling phase, in seconds.
+          example: 1800
+          format: int64
+          maximum: 3600
+          minimum: 900
+          type: integer
+        name:
+          $ref: "#/components/schemas/GpuBenchmarkScenarioName"
+      required:
+        - name
+      type: object
+    GpuBenchmarkScenarioContext:
+      default: 1m
+      description: Context length of the replayed traces. Use `256k` for endpoints with a context window of about 256k tokens.
+      enum:
+        - 1m
+        - 256k
+      example: 1m
+      type: string
+      x-enum-varnames:
+        - CONTEXT_1M
+        - CONTEXT_256K
+    GpuBenchmarkScenarioName:
+      description: "A named AIPerf scenario. `agentx` replays the AgentX traces published by SemiAnalysis: coding agent sessions, with their timing."
+      enum:
+        - agentx
+      example: agentx
+      type: string
+      x-enum-varnames:
+        - AGENTX
+    GpuBenchmarkSchedule:
+      description: |-
+        Starts a run of the benchmark on a cron, evaluated in UTC, at most once an hour. Runs
+        start within a few minutes of each firing, as the user who last set the schedule, and a
+        firing is skipped while the benchmark already has an active run or sweep. Not part of
+        the run definition.
+      properties:
+        cron:
+          description: A 5-field cron expression (minute, hour, day of month, month, day of week).
+          example: "0 6 * * *"
+          maxLength: 100
+          type: string
+        paused:
+          description: Keeps the cron without starting runs.
+          example: false
+          type: boolean
+        set_by:
+          description: UUID of the user who last set the schedule. Scheduled runs are created as theirs.
+          example: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+          readOnly: true
+          type: string
+      required:
+        - cron
+        - paused
+      type: object
+    GpuBenchmarkScheduleInput:
+      description: |-
+        Sets the benchmark's schedule, as the caller. On update, it replaces the schedule as a
+        whole, and `{}` removes it.
+      properties:
+        cron:
+          description: |-
+            A 5-field cron expression, evaluated in UTC, that fires at most once an hour. Empty
+            removes the schedule.
+          example: "0 6 * * *"
+          maxLength: 100
+          type: string
+        paused:
+          default: false
+          description: Keeps the cron without starting runs.
+          example: false
+          type: boolean
+      type: object
+    GpuBenchmarkServerMetricsURLs:
+      description: |-
+        Prometheus endpoints scraped during runs in addition to the endpoint's own, such as an
+        engine worker's `/metrics` behind a frontend. Each follows the same host rules as
+        `endpoint.url` for the benchmark's location, and appears once. Not part of the run
+        definition. On update, they replace the stored URLs as a whole, and `[]` removes them.
+      example:
+        - http://llama-70b-vllm-worker.inference.svc:8000/metrics
+      items:
+        description: URL of a Prometheus endpoint.
+        example: http://llama-70b-vllm-worker.inference.svc:8000/metrics
+        maxLength: 2048
+        type: string
+      maxItems: 4
+      type: array
+      uniqueItems: true
+    GpuBenchmarkSessionDurationStats:
+      description: Percentiles and mean of the end-to-end duration of the completed sessions, in seconds.
+      properties:
+        mean:
+          description: Mean.
+          example: 450.6
+          format: double
+          type: number
+        p50:
+          description: Median.
+          example: 412.3
+          format: double
+          type: number
+        p90:
+          description: 90th percentile.
+          example: 655.0
+          format: double
+          type: number
+        p99:
+          description: 99th percentile.
+          example: 901.8
+          format: double
+          type: number
+      type: object
+    GpuBenchmarkSessionSummary:
+      description: |-
+        The sessions replayed during the run's profiling phase, end to end. Only for runs that
+        replay traces, with a scenario or a dataset. A session is a root session and the
+        subagents it spawned, such as one agentic investigation. Only the completed sessions,
+        those the end of a fixed-duration phase didn't cut, count in the durations and the
+        rate.
+      properties:
+        completed:
+          description: Number of sessions completed.
+          example: 36
+          format: int64
+          type: integer
+        e2e_s:
+          $ref: "#/components/schemas/GpuBenchmarkSessionDurationStats"
+        per_hour:
+          description: Sessions completed per hour.
+          example: 72.0
+          format: double
+          type: number
+        started:
+          description: Number of sessions started.
+          example: 40
+          format: int64
+          type: integer
+      required:
+        - started
+        - completed
+        - e2e_s
+      type: object
+    GpuBenchmarkSettingDiff:
+      description: A field of the run definition that differs, as the runs' snapshots name it.
+      properties:
+        field:
+          description: The field, for example `workload.concurrency` or `endpoint.extra_body`.
+          example: workload.concurrency
+          type: string
+        from:
+          description: The value of the run compared with.
+          example: "8"
+          type: string
+        to:
+          description: The value of the run.
+          example: "16"
+          type: string
+      required:
+        - field
+        - from
+        - to
+      type: object
+    GpuBenchmarkSettingDiffs:
+      description: The fields of the run definition that differ.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkSettingDiff"
+      type: array
+    GpuBenchmarkSweepAttributes:
+      description: Attributes of a load sweep. The targets are the benchmark's when the sweep started.
+      properties:
+        benchmark_id:
+          description: ID of the benchmark.
+          example: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+          format: uuid
+          type: string
+        cancel_requested_at:
+          description: When a cancel of the sweep was requested.
+          example: "2026-11-11T10:30:00Z"
+          format: date-time
+          type: string
+        concurrency_levels:
+          $ref: "#/components/schemas/GpuBenchmarkConcurrencyLevels"
+        created_at:
+          description: When the sweep started.
+          example: "2026-11-11T10:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: UUID of the user who started the sweep.
+          example: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+          type: string
+        definition_version:
+          description: Version of the benchmark's run definition the sweep used.
+          example: 1
+          format: int64
+          type: integer
+        finished_at:
+          description: When the sweep reached a final status.
+          example: "2026-11-11T11:00:00Z"
+          format: date-time
+          type: string
+        goodput_threshold:
+          description: Share of requests within the targets a step needs to pass.
+          example: 0.95
+          format: double
+          type: number
+        kind:
+          $ref: "#/components/schemas/GpuBenchmarkSweepKind"
+        max_concurrency:
+          description: Highest concurrency of a search.
+          example: 64
+          format: int64
+          type: integer
+        min_concurrency:
+          description: Lowest concurrency of a search.
+          example: 1
+          format: int64
+          type: integer
+        reason:
+          description: Why the sweep failed.
+          example: the sweep could not be started
+          type: string
+        result:
+          $ref: "#/components/schemas/GpuBenchmarkSweepResult"
+        status:
+          $ref: "#/components/schemas/GpuBenchmarkSweepStatus"
+        steps:
+          $ref: "#/components/schemas/GpuBenchmarkSweepSteps"
+        targets:
+          $ref: "#/components/schemas/GpuBenchmarkTargets"
+        updated_at:
+          description: Last update time.
+          example: "2026-11-11T11:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - benchmark_id
+        - definition_version
+        - kind
+        - status
+        - goodput_threshold
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    GpuBenchmarkSweepComparisonAttributes:
+      description: A sweep compared step by step, matching steps by concurrency.
+      properties:
+        steps:
+          description: One comparison per completed step that has a run to compare with.
+          items:
+            $ref: "#/components/schemas/GpuBenchmarkSweepComparisonStep"
+          type: array
+        with_sweep_id:
+          description: The sweep compared with, when one was requested.
+          example: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+          format: uuid
+          type: string
+      required:
+        - steps
+      type: object
+    GpuBenchmarkSweepComparisonData:
+      description: A sweep compared step by step. Its ID is the sweep's.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkSweepComparisonAttributes"
+        id:
+          description: ID of the sweep.
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkSweepComparisonType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkSweepComparisonResponse:
+      description: A GPU benchmark sweep compared step by step.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkSweepComparisonData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkSweepComparisonStep:
+      description: A step of a sweep compared with another run at the same concurrency.
+      properties:
+        comparability:
+          $ref: "#/components/schemas/GpuBenchmarkComparability"
+        concurrency:
+          description: The step's concurrency.
+          example: 16
+          format: int64
+          type: integer
+        cross_benchmark:
+          description: Whether the runs belong to different benchmarks.
+          example: true
+          type: boolean
+        deployment_settings:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentSettingDiffs"
+        metrics:
+          $ref: "#/components/schemas/GpuBenchmarkMetricDeltas"
+        run_id:
+          description: The step's run.
+          example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+          format: uuid
+          type: string
+        settings:
+          $ref: "#/components/schemas/GpuBenchmarkSettingDiffs"
+        source:
+          $ref: "#/components/schemas/GpuBenchmarkComparisonSource"
+        verdict:
+          $ref: "#/components/schemas/GpuBenchmarkVerdict"
+        verdict_reason:
+          description: Why the verdict is not_comparable, or the metrics behind it.
+          example: "better: [interactivity_p50]"
+          type: string
+        with_run_id:
+          description: The run compared with.
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          format: uuid
+          type: string
+      required:
+        - concurrency
+        - run_id
+        - with_run_id
+        - source
+        - cross_benchmark
+        - comparability
+        - settings
+        - metrics
+        - verdict
+      type: object
+    GpuBenchmarkSweepComparisonType:
+      default: gpu_benchmark_sweep_comparisons
+      description: Type of the GPU benchmark sweep comparison resource.
+      enum:
+        - gpu_benchmark_sweep_comparisons
+      example: gpu_benchmark_sweep_comparisons
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_SWEEP_COMPARISONS
+    GpuBenchmarkSweepCreateAttributes:
+      description: Attributes of a sweep to start. A search takes a range, a curve its levels.
+      properties:
+        concurrency_levels:
+          $ref: "#/components/schemas/GpuBenchmarkConcurrencyLevels"
+        goodput_threshold:
+          default: 0.95
+          description: "Share of requests within the targets a step needs to pass: greater than 0 and at most 1."
+          example: 0.95
+          format: double
+          maximum: 1
+          type: number
+        kind:
+          $ref: "#/components/schemas/GpuBenchmarkSweepKind"
+        max_concurrency:
+          default: 64
+          description: Highest concurrency of a search, at least `min_concurrency`.
+          example: 64
+          format: int64
+          maximum: 1024
+          minimum: 1
+          type: integer
+        min_concurrency:
+          default: 1
+          description: Lowest concurrency of a search.
+          example: 1
+          format: int64
+          maximum: 1024
+          minimum: 1
+          type: integer
+      required:
+        - kind
+      type: object
+    GpuBenchmarkSweepCreateData:
+      description: A sweep to start.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkSweepCreateAttributes"
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkSweepType"
+      required:
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkSweepCreateRequest:
+      description: Request to start a load sweep.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkSweepCreateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkSweepData:
+      description: "A load sweep: runs of a benchmark at several concurrency levels, one after another."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkSweepAttributes"
+        id:
+          description: ID of the sweep.
+          example: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkSweepType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkSweepDataArray:
+      description: GPU benchmark sweeps.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkSweepData"
+      type: array
+    GpuBenchmarkSweepKind:
+      description: Kind of sweep. `search` finds the highest concurrency whose share of requests within the targets reaches `goodput_threshold`, and needs targets; `curve` runs every concurrency in `concurrency_levels`.
+      enum:
+        - search
+        - curve
+      example: search
+      type: string
+      x-enum-varnames:
+        - SEARCH
+        - CURVE
+    GpuBenchmarkSweepResponse:
+      description: A GPU benchmark sweep.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkSweepData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkSweepResult:
+      description: The highest concurrency within the targets.
+      properties:
+        concurrency:
+          description: The highest concurrency within the targets. Omitted when the kind is `none`.
+          example: 24
+          format: int64
+          type: integer
+        kind:
+          $ref: "#/components/schemas/GpuBenchmarkSweepResultKind"
+      required:
+        - kind
+      type: object
+    GpuBenchmarkSweepResultKind:
+      description: "Outcome of a sweep: `found` (a level above the result failed), `reached_max` (the highest level tried passed, so the result is a lower bound) or `none` (even the lowest level failed)."
+      enum:
+        - found
+        - reached_max
+        - none
+      example: found
+      type: string
+      x-enum-varnames:
+        - FOUND
+        - REACHED_MAX
+        - NONE
+    GpuBenchmarkSweepStatus:
+      description: Status of a sweep.
+      enum:
+        - queued
+        - running
+        - completed
+        - cancelled
+        - failed
+      example: completed
+      type: string
+      x-enum-varnames:
+        - QUEUED
+        - RUNNING
+        - COMPLETED
+        - CANCELLED
+        - FAILED
+    GpuBenchmarkSweepStep:
+      description: One run of a sweep.
+      properties:
+        concurrency:
+          description: Concurrency of the step.
+          example: 8
+          format: int64
+          type: integer
+        cost:
+          $ref: "#/components/schemas/GpuBenchmarkCost"
+        gpu_count:
+          description: Number of GPUs of the deployment when the run started, from its configuration, or else from the benchmark's declared `gpu.count` when the run has no captured configuration.
+          example: 8
+          format: int64
+          type: integer
+        passed:
+          description: Whether the step met the targets. Omitted until the run has a result, and on a sweep without targets.
+          example: true
+          type: boolean
+        run_id:
+          description: ID of the step's run.
+          example: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+          format: uuid
+          type: string
+        status:
+          $ref: "#/components/schemas/GpuBenchmarkRunStatus"
+        summary:
+          $ref: "#/components/schemas/GpuBenchmarkRunSummary"
+      required:
+        - run_id
+        - concurrency
+        - status
+      type: object
+    GpuBenchmarkSweepSteps:
+      description: Steps of the sweep. Only returned when getting a single sweep.
+      items:
+        $ref: "#/components/schemas/GpuBenchmarkSweepStep"
+      type: array
+    GpuBenchmarkSweepType:
+      default: gpu_benchmark_sweeps
+      description: Type of the GPU benchmark sweep resource.
+      enum:
+        - gpu_benchmark_sweeps
+      example: gpu_benchmark_sweeps
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARK_SWEEPS
+    GpuBenchmarkSweepsResponse:
+      description: A page of GPU benchmark sweeps.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkSweepDataArray"
+        meta:
+          $ref: "#/components/schemas/GpuBenchmarkListMeta"
+      required:
+        - data
+      type: object
+    GpuBenchmarkTags:
+      description: |-
+        Tags added to the metrics of the benchmark's runs: at most 20 `key:value` tags, of at
+        most 200 characters each, with one tag per key. Keys start with a lowercase letter,
+        followed by lowercase letters, digits, `_`, `-`, `.` or `/`. Keys that runs already
+        carry are rejected: `run_id`, `benchmark`, `benchmark_id`, `model`, `concurrency`,
+        `streaming`, `phase`, `sweep_id`, `org_id`, `dynamo_graph_deployment`, `app`,
+        `service`, `env`, `kube_namespace`, `datacenter`, `inference_source` and `gpu_type`.
+        Not part of the run definition. On update, they replace the stored tags as a whole, and
+        `[]` removes them.
+      example:
+        - team:inference
+        - cost_center:ml-platform
+      items:
+        description: "A `key:value` tag."
+        example: team:inference
+        maxLength: 200
+        pattern: "^[a-z][a-z0-9_.\\-/]*:.+$"
+        type: string
+      maxItems: 20
+      type: array
+    GpuBenchmarkTargets:
+      description: Latency targets. A request within all of them counts as a good request. Zero or omitted means no target.
+      properties:
+        itl_ms:
+          description: Target inter-token latency (time per output token), in milliseconds.
+          example: 50
+          format: double
+          minimum: 0
+          type: number
+        ttft_ms:
+          description: Target time to first token, in milliseconds.
+          example: 500
+          format: double
+          minimum: 0
+          type: number
+      type: object
+    GpuBenchmarkType:
+      default: gpu_benchmarks
+      description: Type of the GPU benchmark resource.
+      enum:
+        - gpu_benchmarks
+      example: gpu_benchmarks
+      type: string
+      x-enum-varnames:
+        - GPU_BENCHMARKS
+    GpuBenchmarkUpdateAttributes:
+      description: "Changes to a GPU benchmark. Omitted fields are left unchanged; `targets: {}` clears the targets, `deployment: {}` removes the link to a deployment, `tags: []` removes the tags and `gpu: {}` clears the declared GPUs."
+      properties:
+        baseline_run_id:
+          description: Pin a completed run of the organization, possibly of another benchmark, as the baseline. An empty string unpins it.
+          example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+          pattern: "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$"
+          type: string
+        deployment:
+          $ref: "#/components/schemas/GpuBenchmarkDeploymentUpdate"
+        endpoint:
+          $ref: "#/components/schemas/GpuBenchmarkEndpointUpdate"
+        gpu:
+          $ref: "#/components/schemas/GpuBenchmarkGpu"
+        location:
+          $ref: "#/components/schemas/GpuBenchmarkLocation"
+        max_duration_seconds:
+          description: A run that lasts longer is stopped.
+          example: 600
+          format: int64
+          maximum: 86400
+          minimum: 60
+          type: integer
+        name:
+          description: Name of the benchmark.
+          example: Llama 70B on H100
+          maxLength: 200
+          minLength: 1
+          type: string
+        schedule:
+          $ref: "#/components/schemas/GpuBenchmarkScheduleInput"
+        tags:
+          $ref: "#/components/schemas/GpuBenchmarkTags"
+        targets:
+          $ref: "#/components/schemas/GpuBenchmarkTargets"
+        workload:
+          $ref: "#/components/schemas/GpuBenchmarkWorkload"
+      type: object
+    GpuBenchmarkUpdateData:
+      description: Changes to a GPU benchmark.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/GpuBenchmarkUpdateAttributes"
+        id:
+          description: ID of the benchmark.
+          example: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/GpuBenchmarkType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    GpuBenchmarkUpdateRequest:
+      description: Request to update a GPU benchmark.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkUpdateData"
+      required:
+        - data
+      type: object
+    GpuBenchmarkVerdict:
+      description: "A run against the run it is compared with: a `regression` if a headline number got significantly worse, an `improvement` if at least one got better and none worse, `neutral` if all are within noise, `not_comparable` if a run has no results or the settings differ."
+      enum:
+        - improvement
+        - regression
+        - neutral
+        - not_comparable
+      example: improvement
+      type: string
+      x-enum-varnames:
+        - IMPROVEMENT
+        - REGRESSION
+        - NEUTRAL
+        - NOT_COMPARABLE
+    GpuBenchmarkWorkload:
+      description: "The traffic of a run: synthetic prompts, a scenario, or the organization's own dataset. Part of the run definition. On update, it replaces the stored workload as a whole."
+      properties:
+        concurrency:
+          description: "Number of requests in flight at once: 1 to 1024, or with a scenario, the number of sessions replayed at once, 1 to 128."
+          example: 8
+          format: int64
+          maximum: 1024
+          minimum: 1
+          type: integer
+        dataset:
+          $ref: "#/components/schemas/GpuBenchmarkWorkloadDataset"
+        dataset_entries:
+          default: 1000
+          description: Number of synthetic conversations generated and cycled through.
+          example: 1000
+          format: int64
+          maximum: 10000
+          minimum: 1
+          type: integer
+        force_min_tokens:
+          default: false
+          description: Pins each replayed request's `min_tokens` to its recorded output length, so that a server that ends responses early, for example after a tool call despite `ignore_eos`, still generates the recorded tokens. Only with `scenario` or `dataset`.
+          example: false
+          type: boolean
+        input_tokens:
+          $ref: "#/components/schemas/GpuBenchmarkDistribution"
+        output_tokens:
+          $ref: "#/components/schemas/GpuBenchmarkDistribution"
+        random_seed:
+          description: Seed of prompt generation, so that runs send the same prompts. Unset leaves runs unseeded, except a scenario's, which default to 42.
+          example: 42
+          format: int64
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        request_count:
+          description: Number of requests measured. Every turn of a conversation counts.
+          example: 1000
+          format: int64
+          maximum: 10000
+          minimum: 1
+          type: integer
+        scenario:
+          $ref: "#/components/schemas/GpuBenchmarkScenario"
+        turns:
+          $ref: "#/components/schemas/GpuBenchmarkDistribution"
+        warmup_concurrency:
+          description: Concurrency of the warm-up phase. Defaults to `concurrency`.
+          example: 4
+          format: int64
+          maximum: 1024
+          minimum: 1
+          type: integer
+        warmup_request_count:
+          description: Number of requests sent before measuring.
+          example: 10
+          format: int64
+          maximum: 1000
+          minimum: 0
+          type: integer
+      required:
+        - concurrency
+        - request_count
+        - warmup_request_count
+        - input_tokens
+        - output_tokens
+      type: object
+    GpuBenchmarkWorkloadDataset:
+      description: |-
+        A dataset of the organization, replayed instead of synthetic prompts: `input_tokens`,
+        `output_tokens`, `turns` and `dataset_entries` keep their values but are ignored. Not
+        allowed with a scenario. The dataset must be ready, and where the benchmark runs: an
+        uploaded dataset for runs from Datadog, a dataset in the same cluster for runs in a
+        cluster.
+      properties:
+        dataset_id:
+          description: The ID of the dataset.
+          example: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+          format: uuid
+          type: string
+        name:
+          description: The name of the dataset when the run started. Only returned on runs.
+          example: Production chat traffic
+          readOnly: true
+          type: string
+        replay:
+          $ref: "#/components/schemas/GpuBenchmarkDatasetReplay"
+      required:
+        - dataset_id
+      type: object
+    GpuBenchmarksResponse:
+      description: A page of GPU benchmarks.
+      properties:
+        data:
+          $ref: "#/components/schemas/GpuBenchmarkDataArray"
+        meta:
+          $ref: "#/components/schemas/GpuBenchmarkListMeta"
       required:
         - data
       type: object
@@ -212368,6 +215050,2074 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks:
+    get:
+      description: List the GPU inference benchmarks of your organization, most recently updated first.
+      operationId: ListGPUBenchmarks
+      parameters:
+        - description: Only return benchmarks whose name contains this value, case-insensitive.
+          example: llama
+          in: query
+          name: filter[name]
+          required: false
+          schema:
+            type: string
+        - description: Only return benchmarks linked to a model deployment read from this source (`dynamo`, `vllm` or `sglang`).
+          example: vllm
+          in: query
+          name: filter[deployment.source]
+          required: false
+          schema:
+            $ref: "#/components/schemas/GpuBenchmarkDeploymentSource"
+        - description: Only return benchmarks linked to a model deployment named by this tag (`dynamo_graph_deployment`, `app` or `service`).
+          example: service
+          in: query
+          name: filter[deployment.tag_key]
+          required: false
+          schema:
+            $ref: "#/components/schemas/GpuBenchmarkDeploymentTagKey"
+        - description: Only return benchmarks linked to a model deployment with this name, the value of its tag.
+          example: llama-70b-vllm
+          in: query
+          name: filter[deployment.name]
+          required: false
+          schema:
+            type: string
+        - description: Only return benchmarks linked to a model deployment in this env.
+          example: prod
+          in: query
+          name: filter[deployment.env]
+          required: false
+          schema:
+            type: string
+        - description: Only return benchmarks linked to a model deployment in this Kubernetes namespace.
+          example: inference
+          in: query
+          name: filter[deployment.namespace]
+          required: false
+          schema:
+            type: string
+        - description: Only return benchmarks linked to a model deployment in this datacenter.
+          example: us1.prod.dog
+          in: query
+          name: filter[deployment.datacenter]
+          required: false
+          schema:
+            type: string
+        - description: Maximum number of benchmarks to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 50
+            format: int64
+            maximum: 200
+            minimum: 1
+            type: integer
+        - description: Number of benchmarks to skip.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          created_at: "2026-11-11T10:00:00Z"
+                          created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                          definition_version: 1
+                          deployment:
+                            datacenter: us-east-1
+                            env: prod
+                            name: llama-70b-vllm
+                            namespace: inference
+                            source: vllm
+                            tag_key: service
+                          endpoint:
+                            headers:
+                              - name: Authorization
+                            model: meta-llama/Llama-3.1-8B-Instruct
+                            streaming: true
+                            url: https://inference.example.com/v1
+                          location:
+                            orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                            type: datadog
+                          max_duration_seconds: 600
+                          name: Llama 70B on H100
+                          targets:
+                            itl_ms: 50
+                            ttft_ms: 500
+                          updated_at: "2026-11-11T10:00:00Z"
+                          workload:
+                            concurrency: 8
+                            dataset_entries: 1000
+                            input_tokens:
+                              mean: 1024
+                              stddev: 0
+                            output_tokens:
+                              mean: 1024
+                              stddev: 0
+                            random_seed: 42
+                            request_count: 1000
+                            turns:
+                              mean: 1024
+                              stddev: 0
+                            warmup_request_count: 10
+                        id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        type: gpu_benchmarks
+                    meta:
+                      count: 1
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarksResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List GPU benchmarks
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 1
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: "Create a GPU inference benchmark. Runs execute from Datadog against a public endpoint, or, with the `cluster` location, in your Kubernetes cluster against any endpoint it can reach. Header values are write-only: responses only include header names."
+      operationId: CreateGPUBenchmark
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      endpoint:
+                        headers:
+                          - name: Authorization
+                            value: Bearer <token>
+                        model: meta-llama/Llama-3.1-8B-Instruct
+                        url: https://inference.example.com/v1
+                      name: Llama 70B on H100
+                      workload:
+                        concurrency: 8
+                        input_tokens:
+                          mean: 1024
+                          stddev: 0
+                        output_tokens:
+                          mean: 1024
+                          stddev: 0
+                        request_count: 1000
+                        warmup_request_count: 10
+                    type: gpu_benchmarks
+              hosted_api:
+                summary: A hosted API with sampling parameters, tags and declared GPUs
+                value:
+                  data:
+                    attributes:
+                      endpoint:
+                        extra_body:
+                          temperature: 0
+                          top_p: 1
+                        headers:
+                          - name: Authorization
+                            value: Bearer <token>
+                        model: meta-llama/Llama-3.1-70B-Instruct
+                        server_metrics_urls:
+                          - https://metrics.inference.example.com/worker-0/metrics
+                        url: https://api.inference.example.com/v1
+                      gpu:
+                        count: 8
+                        hour_price_usd: 5.5
+                        type: B200
+                      name: Hosted Llama 70B
+                      tags:
+                        - team:inference
+                      workload:
+                        concurrency: 8
+                        input_tokens:
+                          mean: 1024
+                          stddev: 0
+                        output_tokens:
+                          mean: 1024
+                          stddev: 0
+                        request_count: 1000
+                        warmup_request_count: 10
+                    type: gpu_benchmarks
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        endpoint:
+                          extra_body:
+                            temperature: 0
+                            top_p: 1
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        name: Llama 70B on H100
+                        tags:
+                          - team:inference
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:00:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                      type: gpu_benchmarks
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 2
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/datasets:
+    get:
+      description: List the organization's benchmark datasets, newest first.
+      operationId: ListGPUBenchmarkDatasets
+      parameters:
+        - description: Maximum number of datasets to return, up to 200.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 50
+            format: int64
+            maximum: 200
+            minimum: 1
+            type: integer
+        - description: Number of datasets to skip.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          completed_at: "2026-11-10T09:05:00Z"
+                          created_at: "2026-11-10T09:00:00Z"
+                          created_by: 9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+                          format: mooncake_trace
+                          has_timestamps: true
+                          name: Production chat traffic
+                          part_count: 3
+                          record_count: 250000
+                          size_bytes: 104857600
+                          status: ready
+                          updated_at: "2026-11-10T09:05:00Z"
+                        id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                        type: gpu_benchmark_datasets
+                    meta:
+                      count: 1
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkDatasetsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List GPU benchmark datasets
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 18
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create a dataset, for benchmarks that replay the organization's own traffic (Mooncake
+        or Weka traces). By default the dataset is uploaded: upload its parts, then complete it.
+        With a `cluster` location, the dataset stays on a volume of that cluster, which only
+        benchmarks that run there can replay: it is ready once created and has no parts.
+        An organization can have at most 20 datasets.
+      operationId: CreateGPUBenchmarkDataset
+      requestBody:
+        content:
+          application/json:
+            examples:
+              cluster:
+                summary: A dataset in a cluster
+                value:
+                  data:
+                    attributes:
+                      format: weka_trace
+                      location:
+                        orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                        type: cluster
+                      name: In-cluster agent traces
+                      volume:
+                        claim_name: datadog-gpu-benchmark-datasets
+                        path: weka/2026-11
+                    type: gpu_benchmark_datasets
+              default:
+                value:
+                  data:
+                    attributes:
+                      format: mooncake_trace
+                      name: Production chat traffic
+                    type: gpu_benchmark_datasets
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkDatasetCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                cluster:
+                  summary: A dataset in a cluster
+                  value:
+                    data:
+                      attributes:
+                        completed_at: "2026-11-19T09:00:00Z"
+                        created_at: "2026-11-19T09:00:00Z"
+                        created_by: 9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+                        format: weka_trace
+                        has_timestamps: true
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: cluster
+                        name: In-cluster agent traces
+                        record_count: 0
+                        size_bytes: 0
+                        status: ready
+                        updated_at: "2026-11-19T09:00:00Z"
+                        volume:
+                          claim_name: datadog-gpu-benchmark-datasets
+                          path: weka/2026-11
+                      id: 7a2d3b4c-0000-4000-8000-000000000004
+                      type: gpu_benchmark_datasets
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-11-10T09:00:00Z"
+                        created_by: 9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+                        format: mooncake_trace
+                        has_timestamps: false
+                        name: Production chat traffic
+                        record_count: 0
+                        size_bytes: 0
+                        status: uploading
+                        updated_at: "2026-11-10T09:00:00Z"
+                      id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                      type: gpu_benchmark_datasets
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkDatasetResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create a GPU benchmark dataset
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 19
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/datasets/{dataset_id}:
+    delete:
+      description: |-
+        Delete a benchmark dataset and its content. A dataset that a benchmark or a run
+        in progress uses cannot be deleted.
+      operationId: DeleteGPUBenchmarkDataset
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkDatasetIDParameter"
+      responses:
+        "204":
+          description: No Content
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete a GPU benchmark dataset
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 21
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a benchmark dataset. Its content is never returned.
+      operationId: GetGPUBenchmarkDataset
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkDatasetIDParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        completed_at: "2026-11-10T09:05:00Z"
+                        created_at: "2026-11-10T09:00:00Z"
+                        created_by: 9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+                        format: mooncake_trace
+                        has_timestamps: true
+                        name: Production chat traffic
+                        part_count: 3
+                        record_count: 250000
+                        size_bytes: 104857600
+                        status: ready
+                        updated_at: "2026-11-10T09:05:00Z"
+                      id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                      type: gpu_benchmark_datasets
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkDatasetResponse"
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a GPU benchmark dataset
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 20
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/datasets/{dataset_id}/complete:
+    post:
+      description: |-
+        Complete a dataset's upload: every part from 1 to `part_count` must be uploaded.
+        The dataset becomes ready and can no longer change. A dataset in a cluster has nothing
+        to complete, so the request returns 409 for it.
+      operationId: CompleteGPUBenchmarkDataset
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkDatasetIDParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      part_count: 3
+                    id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                    type: gpu_benchmark_datasets
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkDatasetCompleteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        completed_at: "2026-11-10T09:05:00Z"
+                        created_at: "2026-11-10T09:00:00Z"
+                        created_by: 9c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f
+                        format: mooncake_trace
+                        has_timestamps: true
+                        name: Production chat traffic
+                        part_count: 3
+                        record_count: 250000
+                        size_bytes: 104857600
+                        status: ready
+                        updated_at: "2026-11-10T09:05:00Z"
+                      id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                      type: gpu_benchmark_datasets
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkDatasetResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Complete a GPU benchmark dataset upload
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 23
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/datasets/{dataset_id}/parts/{part}:
+    put:
+      description: |-
+        Upload one part of a dataset whose status is `uploading`, as the multipart field `file`.
+        The part holds JSONL records, optionally gzipped, and ends with a newline. It can be at most
+        64 MiB as sent and 512 MiB decompressed. Datadog checks every record against the dataset's
+        format. Sending a part again replaces it. A dataset in a cluster has no parts, so the request
+        returns 409 for it.
+      operationId: UploadGPUBenchmarkDatasetPart
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkDatasetIDParameter"
+        - description: The part number, from 1 to 16.
+          example: 1
+          in: path
+          name: part
+          required: true
+          schema:
+            format: int64
+            maximum: 16
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          multipart/form-data:
+            examples:
+              default:
+                value:
+                  file: part-1.jsonl.gz
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkDatasetPartUploadRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        dataset_id: 3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f
+                        encoding: gzip
+                        has_timestamps: true
+                        part: 1
+                        record_count: 80000
+                        size_bytes: 33554432
+                      id: "3f8b2c1e-6d4a-4e9b-8c7f-1a2b3c4d5e6f:1"
+                      type: gpu_benchmark_dataset_parts
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkDatasetPartResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "413":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Payload Too Large
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Upload a GPU benchmark dataset part
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 22
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/runs/{run_id}:
+    get:
+      description: Get a GPU inference benchmark run, with its results and the deployment's configuration.
+      operationId: GetGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkRunIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        cost:
+                          gpus:
+                            - count: 8
+                              model: H100
+                              role: aggregated
+                              usd_per_gpu_hour: 6.88
+                          source: list_price
+                          usd_per_hour: 55.04
+                          usd_per_million_output_tokens: 8.2634
+                          usd_per_million_total_tokens: 1.6949
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        deployment_config:
+                          end:
+                            captured_at: "2026-11-11T10:00:05Z"
+                            engine: vllm
+                            engine_version: 0.6.3
+                            groups:
+                              - block_size: 16
+                                data_parallel: 1
+                                expert_parallel: 1
+                                gpu_memory_utilization: 0.9
+                                gpu_model: NVIDIA H100 80GB HBM3
+                                gpus_per_replica: 8
+                                image: vllm/vllm-openai:v0.6.3
+                                instance_type: p5.48xlarge
+                                kv_cache_dtype: fp8
+                                kv_cache_size_tokens: 1048576
+                                kv_offloading: lmcache
+                                max_batched_tokens: 8192
+                                max_model_len: 131072
+                                max_num_seqs: 256
+                                pipeline_parallel: 1
+                                prefix_caching: true
+                                quantization: fp8
+                                replicas: 2
+                                role: aggregated
+                                settings:
+                                  - name: enable-chunked-prefill
+                                    source: manifest
+                                    value: "true"
+                                speculative_decoding: eagle
+                                tensor_parallel: 8
+                            model: meta-llama/Llama-3.1-70B-Instruct
+                            status: complete
+                          start:
+                            captured_at: "2026-11-11T10:00:05Z"
+                            engine: vllm
+                            engine_version: 0.6.3
+                            groups:
+                              - block_size: 16
+                                data_parallel: 1
+                                expert_parallel: 1
+                                gpu_memory_utilization: 0.9
+                                gpu_model: NVIDIA H100 80GB HBM3
+                                gpus_per_replica: 8
+                                image: vllm/vllm-openai:v0.6.3
+                                instance_type: p5.48xlarge
+                                kv_cache_dtype: fp8
+                                kv_cache_size_tokens: 1048576
+                                kv_offloading: lmcache
+                                max_batched_tokens: 8192
+                                max_model_len: 131072
+                                max_num_seqs: 256
+                                pipeline_parallel: 1
+                                prefix_caching: true
+                                quantization: fp8
+                                replicas: 2
+                                role: aggregated
+                                settings:
+                                  - name: enable-chunked-prefill
+                                    source: manifest
+                                    value: "true"
+                                speculative_decoding: eagle
+                                tensor_parallel: 8
+                            model: meta-llama/Llama-3.1-70B-Instruct
+                            status: complete
+                        endpoint:
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        finished_at: "2026-11-11T10:06:00Z"
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        status: completed
+                        summary:
+                          good_request_fraction: 0.97
+                          itl_ms:
+                            p50: 210.5
+                            p90: 280.1
+                            p99: 344.0
+                          output_token_throughput: 1850.2
+                          request_throughput: 7.2
+                          total_token_throughput: 9020.7
+                          ttft_ms:
+                            p50: 210.5
+                            p90: 280.1
+                            p99: 344.0
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:06:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 8
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/runs/{run_id}/cancel:
+    post:
+      description: "Cancel a GPU inference benchmark run. The run stops asynchronously: its status becomes `cancelled` once traffic has stopped."
+      operationId: CancelGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkRunIDPathParameter"
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        cancel_requested_at: "2026-11-11T10:03:00Z"
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        endpoint:
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        status: running
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:06:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: Accepted
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Cancel a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 9
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_run
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/runs/{run_id}/compare:
+    get:
+      description: "Compare a GPU inference benchmark run with another run: the settings that differ, whether they are comparable, the deltas of the headline numbers with noise markers, and a verdict. Without `with`, the run is compared with its benchmark's baseline run, or the previous completed run of the benchmark with the same definition. The other run may belong to another benchmark of the organization, for example a hosted API: their endpoints then differ by design."
+      operationId: CompareGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkRunIDPathParameter"
+        - description: The run to compare with.
+          in: query
+          name: with
+          required: false
+          schema:
+            example: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        comparability: comparable
+                        cross_benchmark: true
+                        metrics:
+                          - base: 155.0
+                            better: true
+                            delta_pct: 14.4
+                            higher_is_better: true
+                            metric: interactivity_p50
+                            significance: significant
+                            value: 177.3
+                          - base: 1700.0
+                            better: true
+                            delta_pct: -78.8
+                            higher_is_better: false
+                            metric: ttft_mean_ms
+                            p_value: 0.0001
+                            significance: significant
+                            value: 360.0
+                        settings:
+                          - field: endpoint.url
+                            from: https://hosted.example.com/v1
+                            to: http://frontend.inference:8000/v1
+                        source: baseline
+                        verdict: improvement
+                        verdict_reason: "better: [interactivity_p50 ttft_p50_ms]"
+                        with_run_id: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_run_comparisons
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunComparisonResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Compare a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 10
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/runs/{run_id}/endpoint_config:
+    put:
+      description: "Declare how a hosted endpoint was configured during a run, for endpoints whose configuration Datadog can't capture from the organization's data, such as a model provider's API. It is stored as the run's `start` deployment configuration, each setting with the declared `source`; sending it again replaces it. Runs of a benchmark linked to a deployment are refused: their configuration is captured."
+      operationId: DeclareGPUBenchmarkRunEndpointConfig
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkRunIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      captured_at: "2026-11-23T15:00:00Z"
+                      engine: sglang
+                      engine_version: a6a8c560
+                      groups:
+                        - block_size: 64
+                          image: baseten/dynamo-cache-aware-routing:bis-8tsrds
+                          kv_cache_dtype: fp8_e4m3
+                          max_num_seqs: 32
+                          role: aggregated
+                          settings:
+                            - name: engine.hicache_size
+                              value: "120"
+                          speculative_decoding: NEXTN, 3 steps, 4 draft tokens
+                          tensor_parallel: 4
+                      model: datadog/scout-1.0
+                      source: baseten_api
+                    id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                    type: gpu_benchmark_endpoint_configs
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkEndpointConfigRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-11-23T14:40:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment_config:
+                          start:
+                            captured_at: "2026-11-23T15:00:00Z"
+                            engine: sglang
+                            engine_version: a6a8c560
+                            groups:
+                              - block_size: 64
+                                image: baseten/dynamo-cache-aware-routing:bis-8tsrds
+                                kv_cache_dtype: fp8_e4m3
+                                max_num_seqs: 32
+                                role: aggregated
+                                settings:
+                                  - name: engine.hicache_size
+                                    source: baseten_api
+                                    value: "120"
+                                speculative_decoding: NEXTN, 3 steps, 4 draft tokens
+                                tensor_parallel: 4
+                            model: datadog/scout-1.0
+                            status: complete
+                        endpoint:
+                          headers:
+                            - name: Authorization
+                          model: datadog/scout-1.0
+                          streaming: true
+                          url: https://model-abc.api.baseten.co/environments/production/sync/v1
+                        finished_at: "2026-11-23T14:52:00Z"
+                        location:
+                          type: datadog
+                        max_duration_seconds: 600
+                        status: completed
+                        updated_at: "2026-11-23T15:00:00Z"
+                        workload:
+                          concurrency: 16
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 512
+                            stddev: 0
+                          request_count: 1000
+                          turns:
+                            mean: 1
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Declare a run's endpoint configuration
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 11
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/sweeps/{sweep_id}:
+    get:
+      description: "Get a load sweep with its steps: each step's run, status, results and whether it met the targets."
+      operationId: GetGPUBenchmarkSweep
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkSweepIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        finished_at: "2026-11-11T11:00:00Z"
+                        goodput_threshold: 0.95
+                        kind: search
+                        max_concurrency: 64
+                        min_concurrency: 1
+                        result:
+                          concurrency: 24
+                          kind: found
+                        status: completed
+                        steps:
+                          - concurrency: 8
+                            cost:
+                              gpus:
+                                - count: 8
+                                  model: H100
+                                  role: aggregated
+                                  usd_per_gpu_hour: 6.88
+                              source: list_price
+                              usd_per_hour: 55.04
+                              usd_per_million_output_tokens: 8.2634
+                              usd_per_million_total_tokens: 1.6949
+                            gpu_count: 8
+                            passed: true
+                            run_id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                            status: completed
+                            summary:
+                              good_request_fraction: 0.97
+                              itl_ms:
+                                p50: 210.5
+                                p90: 280.1
+                                p99: 344.0
+                              output_token_throughput: 1850.2
+                              request_throughput: 7.2
+                              total_token_throughput: 9020.7
+                              ttft_ms:
+                                p50: 210.5
+                                p90: 280.1
+                                p99: 344.0
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T11:00:00Z"
+                      id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                      type: gpu_benchmark_sweeps
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkSweepResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a GPU benchmark sweep
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 14
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/sweeps/{sweep_id}/cancel:
+    post:
+      description: Cancel a load sweep. The step in progress stops asynchronously; the sweep's status becomes `cancelled` once it has.
+      operationId: CancelGPUBenchmarkSweep
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkSweepIDPathParameter"
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        cancel_requested_at: "2026-11-11T10:30:00Z"
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        goodput_threshold: 0.95
+                        kind: search
+                        max_concurrency: 64
+                        min_concurrency: 1
+                        status: running
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T11:00:00Z"
+                      id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                      type: gpu_benchmark_sweeps
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkSweepResponse"
+          description: Accepted
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Cancel a GPU benchmark sweep
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 15
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_run
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/sweeps/{sweep_id}/compare:
+    get:
+      description: "Compare each completed step of a GPU inference benchmark sweep with the step of another sweep at the same concurrency. Without `with`, each step is compared with its benchmark's baseline (or the baseline sweep's step at the same concurrency) or its previous completed run."
+      operationId: CompareGPUBenchmarkSweep
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkSweepIDPathParameter"
+        - description: The sweep to compare with.
+          in: query
+          name: with
+          required: false
+          schema:
+            example: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        steps:
+                          - comparability: comparable
+                            concurrency: 16
+                            cross_benchmark: true
+                            metrics:
+                              - base: 155.0
+                                better: true
+                                delta_pct: 14.4
+                                higher_is_better: true
+                                metric: interactivity_p50
+                                significance: significant
+                                value: 177.3
+                            run_id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                            settings: []
+                            source: requested
+                            verdict: improvement
+                            with_run_id: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+                        with_sweep_id: 2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e
+                      id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                      type: gpu_benchmark_sweep_comparisons
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkSweepComparisonResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Compare a GPU benchmark sweep
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 16
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/test-connection:
+    post:
+      description: "Send one short chat completion to an endpoint, as a benchmark would define it, and report what came back: status, latency, output tokens and whether `/v1/models` lists the model. A failed request is a 200 with `ok` false. The test is sent from Datadog, whatever the location."
+      operationId: TestGPUBenchmarkConnection
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkConnectionTestRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        endpoint:
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        http_status: 200
+                        latency_ms: 412.9
+                        model_listed: true
+                        ok: true
+                        output_tokens: 16
+                        streamed: true
+                        ttft_ms: 182.4
+                      id: 7d8e9f0a-1b2c-4d3e-8f4a-5b6c7d8e9f0a
+                      type: gpu_benchmark_connection_tests
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkConnectionTestResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Test the connection to an endpoint
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/{benchmark_id}:
+    delete:
+      description: Delete a GPU inference benchmark and its runs. A benchmark with a run in progress cannot be deleted.
+      operationId: DeleteGPUBenchmark
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 5
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get a GPU inference benchmark.
+      operationId: GetGPUBenchmark
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        endpoint:
+                          extra_body:
+                            temperature: 0
+                            top_p: 1
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        name: Llama 70B on H100
+                        tags:
+                          - team:inference
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:00:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                      type: gpu_benchmarks
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkResponse"
+          description: OK
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update a GPU inference benchmark. Omitted fields are left unchanged. Changing the endpoint, the location or the workload increments `definition_version`.
+      operationId: UpdateGPUBenchmark
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        endpoint:
+                          extra_body:
+                            temperature: 0
+                            top_p: 1
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        name: Llama 70B on H100
+                        tags:
+                          - team:inference
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:00:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                      type: gpu_benchmarks
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 4
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/{benchmark_id}/runs:
+    get:
+      description: List the runs of a GPU inference benchmark, newest first.
+      operationId: ListGPUBenchmarkRuns
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+        - description: Only return the runs of this sweep.
+          in: query
+          name: filter[sweep_id]
+          required: false
+          schema:
+            format: uuid
+            type: string
+        - description: Maximum number of runs to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 50
+            format: int64
+            maximum: 200
+            minimum: 1
+            type: integer
+        - description: Number of runs to skip.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                          created_at: "2026-11-11T10:00:00Z"
+                          created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                          definition_version: 1
+                          deployment:
+                            datacenter: us-east-1
+                            env: prod
+                            name: llama-70b-vllm
+                            namespace: inference
+                            source: vllm
+                            tag_key: service
+                          endpoint:
+                            headers:
+                              - name: Authorization
+                            model: meta-llama/Llama-3.1-8B-Instruct
+                            streaming: true
+                            url: https://inference.example.com/v1
+                          finished_at: "2026-11-11T10:06:00Z"
+                          location:
+                            orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                            type: datadog
+                          max_duration_seconds: 600
+                          status: completed
+                          summary:
+                            good_request_fraction: 0.97
+                            itl_ms:
+                              p50: 210.5
+                              p90: 280.1
+                              p99: 344.0
+                            output_token_throughput: 1850.2
+                            request_throughput: 7.2
+                            total_token_throughput: 9020.7
+                            ttft_ms:
+                              p50: 210.5
+                              p90: 280.1
+                              p99: 344.0
+                          targets:
+                            itl_ms: 50
+                            ttft_ms: 500
+                          updated_at: "2026-11-11T10:06:00Z"
+                          workload:
+                            concurrency: 8
+                            dataset_entries: 1000
+                            input_tokens:
+                              mean: 1024
+                              stddev: 0
+                            output_tokens:
+                              mean: 1024
+                              stddev: 0
+                            random_seed: 42
+                            request_count: 1000
+                            turns:
+                              mean: 1024
+                              stddev: 0
+                            warmup_request_count: 10
+                        id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                        type: gpu_benchmark_runs
+                    meta:
+                      count: 1
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List the runs of a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 6
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: "Start a run of a GPU inference benchmark on its current definition. The run executes asynchronously: poll it until its status is final. A benchmark runs one run or sweep at a time."
+      operationId: CreateGPUBenchmarkRun
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+        - $ref: "#/components/parameters/GpuBenchmarkIdempotencyKeyHeader"
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        deployment:
+                          datacenter: us-east-1
+                          env: prod
+                          name: llama-70b-vllm
+                          namespace: inference
+                          source: vllm
+                          tag_key: service
+                        endpoint:
+                          headers:
+                            - name: Authorization
+                          model: meta-llama/Llama-3.1-8B-Instruct
+                          streaming: true
+                          url: https://inference.example.com/v1
+                        location:
+                          orch_cluster_id: 9f2b3c1e-6a2d-4c7e-9a1f-2b3c4d5e6f70
+                          type: datadog
+                        max_duration_seconds: 600
+                        status: queued
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T10:06:00Z"
+                        workload:
+                          concurrency: 8
+                          dataset_entries: 1000
+                          input_tokens:
+                            mean: 1024
+                            stddev: 0
+                          output_tokens:
+                            mean: 1024
+                            stddev: 0
+                          random_seed: 42
+                          request_count: 1000
+                          turns:
+                            mean: 1024
+                            stddev: 0
+                          warmup_request_count: 10
+                      id: 0c1d2e3f-4a5b-4c6d-8e7f-a0b1c2d3e4f5
+                      type: gpu_benchmark_runs
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkRunResponse"
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Start a GPU benchmark run
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 7
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_run
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/gpu/benchmarks/{benchmark_id}/sweeps:
+    get:
+      description: List the load sweeps of a GPU inference benchmark, newest first, without their steps.
+      operationId: ListGPUBenchmarkSweeps
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+        - description: Maximum number of sweeps to return.
+          in: query
+          name: page[limit]
+          required: false
+          schema:
+            default: 50
+            format: int64
+            maximum: 200
+            minimum: 1
+            type: integer
+        - description: Number of sweeps to skip.
+          in: query
+          name: page[offset]
+          required: false
+          schema:
+            default: 0
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                          created_at: "2026-11-11T10:00:00Z"
+                          created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                          definition_version: 1
+                          finished_at: "2026-11-11T11:00:00Z"
+                          goodput_threshold: 0.95
+                          kind: search
+                          max_concurrency: 64
+                          min_concurrency: 1
+                          result:
+                            concurrency: 24
+                            kind: found
+                          status: completed
+                          targets:
+                            itl_ms: 50
+                            ttft_ms: 500
+                          updated_at: "2026-11-11T11:00:00Z"
+                        id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                        type: gpu_benchmark_sweeps
+                    meta:
+                      count: 1
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkSweepsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List the sweeps of a GPU benchmark
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 12
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: "Start a load sweep of a GPU inference benchmark: runs at several concurrency levels, one after another, on the benchmark's current definition and targets. A `search` finds the highest concurrency whose share of requests within the targets reaches `goodput_threshold`, and needs targets; a `curve` runs every level of `concurrency_levels`. A benchmark runs one run or sweep at a time."
+      operationId: CreateGPUBenchmarkSweep
+      parameters:
+        - $ref: "#/components/parameters/GpuBenchmarkIDPathParameter"
+        - $ref: "#/components/parameters/GpuBenchmarkIdempotencyKeyHeader"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GpuBenchmarkSweepCreateRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        benchmark_id: 6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+                        created_at: "2026-11-11T10:00:00Z"
+                        created_by: 3b7a9c2e-1d4f-4e8a-9b6c-5d2e1f0a8b7c
+                        definition_version: 1
+                        goodput_threshold: 0.95
+                        kind: search
+                        max_concurrency: 64
+                        min_concurrency: 1
+                        status: queued
+                        targets:
+                          itl_ms: 50
+                          ttft_ms: 500
+                        updated_at: "2026-11-11T11:00:00Z"
+                      id: 1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d
+                      type: gpu_benchmark_sweeps
+              schema:
+                $ref: "#/components/schemas/GpuBenchmarkSweepResponse"
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Start a GPU benchmark sweep
+      tags:
+        - GPU Benchmarks
+      x-menu-order: 13
+      x-permission:
+        operator: OR
+        permissions:
+          - gpu_benchmarks_run
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/hamr:
     get:
       description: |-
@@ -302988,6 +307738,11 @@ tags:
     externalDocs:
       url: https://docs.datadoghq.com/integrations/google_cloud_platform
     name: GCP Integration
+  - description: "GPU Benchmarks send load to an OpenAI-compatible inference endpoint and measure how fast it serves your users: time to first token, time per output token, throughput, and errors, at the load you set. Datadog compares each run with previous runs and, when GPU Monitoring identifies them, records the GPUs and inference server behind the endpoint. Benchmarks can also run in your own Kubernetes cluster through its Cluster Agent's Private Action Runner, and can replay datasets of your own traffic."
+    externalDocs:
+      description: Find out more at
+      url: https://docs.datadoghq.com/gpu_monitoring/
+    name: GPU Benchmarks
   - description: |-
       Manage your Datadog GitHub Costs integration accounts and account resources
       directly through the Datadog API. See the
