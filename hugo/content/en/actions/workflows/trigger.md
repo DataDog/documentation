@@ -294,9 +294,10 @@ curl -X POST \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-   If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. To send a request body in a different format, see [Access the API request body](#access-the-api-request-body). The following example uses two input parameters, `example_input1` and `example_input2`:
+1. Configure the request body:
+   - **Pass input parameters**: If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. Datadog maps the fields in `meta.payload` to the workflow's input parameters. The following example uses two input parameters, `example_input1` and `example_input2`:
 
-   {{< code-block lang="shell" >}}
+     {{< code-block lang="shell" >}}
 curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
@@ -306,7 +307,11 @@ curl -X POST \
     "example_input2": "..."
   } } }' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
-   {{< /code-block >}}
+     {{< /code-block >}}
+
+   - **Send a request body in a different format**: If you can't control the format of the request body, such as when another tool sends the request, you can instead send any body and parse it in the workflow.
+
+   The full request body is available in the workflow as `Source.api.requestBody`. For more information, see [Access the API request body](#access-the-api-request-body).
 1. Click {{< ui >}}Save{{< /ui >}}.
 1. Click {{< ui >}}Publish{{< /ui >}} to publish the workflow. A workflow must be published before you can trigger it with a POST request. Published workflows accrue costs based on workflow runs. For more information, see the [Datadog Pricing page][11].
 
