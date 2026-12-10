@@ -69,8 +69,9 @@ Manual approval escalates a request to a list of approvers, who can approve or d
 To change the approvers:
 
 1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Controls{{< /ui >}}.
-2. Edit the manual approval configuration.
-3. Select the users who can approve requests. Only users with the `user_access_manage` permission are eligible.
+1. Edit the manual approval configuration.
+1. Select the users who can approve requests. Only users with the `user_access_manage` permission are eligible.
+1. Click {{< ui >}}Save{{< /ui >}}.
 
 When Datadog creates the configuration, it adds up to 15 default approvers. Default approvers are active users, excluding service accounts, who hold all three of the `user_access_manage`, `billing_edit`, and `org_management` permissions, starting with the oldest accounts. The configuration requires at least one approver and supports up to 100.
 
@@ -83,9 +84,9 @@ Approvers review pending requests from the {{< ui >}}Pending Requests{{< /ui >}}
 Auto-approval lets eligible users unblock themselves immediately, without a manual review step.
 
 1. Navigate to [Organization Settings][1] and select {{< ui >}}Access Controls{{< /ui >}}.
-2. Create an auto-approval configuration. Your organization supports up to 10 configurations.
-3. Select the roles this configuration auto-approves.
-4. Optionally, restrict which users, teams, or roles can trigger this configuration. If you leave this field empty, the configuration applies to all users.
+1. Create an auto-approval configuration. Your organization supports up to 10 configurations.
+1. Select the roles this configuration auto-approves.
+1. Optionally, restrict which users, teams, or roles can trigger this configuration. If you leave this field empty, the configuration applies to all users.
 
 ### Temporary access (Preview)
 
