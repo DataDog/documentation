@@ -117,9 +117,9 @@ Navigate to [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}CI Visibility{{<
 
 Use [facets][9] to customize the search query and identify changes in time spent on each level of your pipeline.
 
-Once you click into a pipeline, you can access individual pipeline executions listed in the {{< ui >}}Pipeline Executions{{< /ui >}} section. When you click on a pipeline execution, you can see a flame graph or a list of spans in the {{< ui >}}Trace{{< /ui >}} tab. 
+Once you click into a pipeline, you can access individual pipeline executions listed in the {{< ui >}}Pipeline Executions{{< /ui >}} section. When you click on a pipeline execution, you can see a flame chart or a list of spans in the {{< ui >}}Trace{{< /ui >}} tab. 
 
-{{< img src="/getting_started/ci_visibility/executions.png" alt="Pipeline execution results visualized as a flame graph for the Staging Build and Test pipeline" style="width:100%" >}}
+{{< img src="/getting_started/ci_visibility/executions.png" alt="Pipeline execution results visualized as a flame chart for the Staging Build and Test pipeline" style="width:100%" >}}
 
 You can identify bottlenecks in your pipeline and examine individual nodes ranked from the largest to smallest percentage of execution time. 
 

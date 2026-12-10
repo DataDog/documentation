@@ -68,7 +68,7 @@ Each invocation is associated with a trace. Click on {{< ui >}}Open Trace{{< /ui
 
 {{< img src="getting_started/serverless/dd_flame_graph_2.png" alt="Close-up of two functions" style="width:80%;">}}
 
-The {{< ui >}}Flame Graph{{< /ui >}} tab shows exactly what happened during the duration of this invocation, including which services had the highest percentage of the total execution time. The flame graph displays the request as it travels from APIGateway, through your `create-product-function`. 
+The {{< ui >}}Flame Chart{{< /ui >}} tab shows exactly what happened during the duration of this invocation, including which services had the highest percentage of the total execution time. The flame chart displays the request as it travels from APIGateway, through your `create-product-function`. 
 
 If you zoom out, you will also see the entire end to end trace through all of the downstream services.
 

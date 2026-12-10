@@ -33,7 +33,7 @@ The out-of-the-box [Agent Observability Operational Insights dashboard][6] provi
 
 Debug complex LLM workflows with detailed execution visibility:
 
-{{< img src="llm_observability/index/llm_trace_light.png" alt="Detail view of a trace in Agent Observability, featuring a flame graph that visually represents each service call. 'OpenAI.createResponse' is selected, and a detailed span view is displayed — including input messages and output messages." style="width:100%">}}
+{{< img src="llm_observability/index/llm_trace_light.png" alt="Detail view of a trace in Agent Observability, featuring a flame chart that visually represents each service call. 'OpenAI.createResponse' is selected, and a detailed span view is displayed — including input messages and output messages." style="width:100%">}}
 
 - **End-to-end trace analysis**: Visualize complete request flows from user input through model calls, tool calls, and response generation.
 - **Span-level debugging**: Examine individual operations within chains, including preprocessing steps, model calls, and post-processing logic.
@@ -61,7 +61,7 @@ This enables you to quickly identify issues, monitor performance, and gain insig
 
 ### Correlate APM and Agent Observability
 
-{{< img src="llm_observability/index/llm_apm_example_light.png" alt="A trace in Datadog APM with a flame graph. The selected span's Overview tab includes an Agent Observability section with a link to view the span in Agent Observability, along with input and output text." style="width:100%">}}
+{{< img src="llm_observability/index/llm_apm_example_light.png" alt="A trace in Datadog APM with a flame chart. The selected span's Overview tab includes an Agent Observability section with a link to view the span in Agent Observability, along with input and output text." style="width:100%">}}
 
 For applications instrumented with Datadog APM, you can [correlate APM and Agent Observability][2] through the SDK. Correlating APM with Agent Observability full end-to-end visibility and thorough analysis, from app issues to LLM-specific root causes.
 

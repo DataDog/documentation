@@ -52,7 +52,7 @@ AI Guard is in Preview. Get real-time security guardrails for your AI apps and a
 
 {{% /site-region %}}
 
-{{< img src="/security/application_security/app-sec-landing-page.png" alt="A security signal panel in Datadog, which displays attack flows and flame graphs" width="75%">}}
+{{< img src="/security/application_security/app-sec-landing-page.png" alt="A security signal panel in Datadog, which displays attack flows and flame charts" width="75%">}}
 
 **App and API Protection (AAP)** provides unified visibility and security for your applications and APIs, helping you detect, investigate, and prevent threats across modern workloads.
 

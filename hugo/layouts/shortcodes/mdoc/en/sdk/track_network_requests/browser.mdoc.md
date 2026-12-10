@@ -143,7 +143,7 @@ To get end-to-end visibility into requests as they move across layers of your st
 
 * Locate backend problems that resulted in a user-facing error.
 * Identify the extent to which users are affected by an issue within your stack.
-* See complete end-to-end requests on the flame graphs, allowing you to navigate between RUM and APM and back with precise context.
+* See complete end-to-end requests on the flame charts, allowing you to navigate between RUM and APM and back with precise context.
 
 See [Track Frontend-to-Backend Traces][6] for information about setting up this feature.
 
