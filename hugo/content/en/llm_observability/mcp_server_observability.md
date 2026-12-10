@@ -30,40 +30,35 @@ On the **MCP** page in Agent Observability, select your MCP server application.
 
 ### See who uses your server
 
-<!-- TODO screenshot: llm_observability/mcp_server/usage_tab.png
-     The Usage tab: summary cards (tool calls, top tool, top client), Tool Trends, and the Clients (by tool calls) donut. -->
+{{< img src="llm_observability/mcp_server/usage_tab.png" alt="The Usage tab of the MCP page, with summary cards, tool call trends, and the share of tool calls by client" style="width:100%;" >}}
 
-The **Usage** tab shows tool call volume over time and the week-over-week change for each tool. The **Clients** section shows each client's share of tool calls, and how the calls from each client change over time. The tools table shows the top client of each tool.
+The **Usage** tab shows tool call volume over time and the week-over-week change for each tool. The **Clients** section shows each client's share of tool calls, such as Claude Code, Cursor, or Codex, and how the calls from each client change over time. The tools table shows the top client of each tool.
 
 ### Find the tools that fail
 
-<!-- TODO screenshot: llm_observability/mcp_server/quality_tab.png
-     The Quality tab: error summary cards, Error Groups table, and the tool quality chart. -->
+{{< img src="llm_observability/mcp_server/quality_tab.png" alt="The Quality tab of the MCP page, with error summary cards, errors over time, and Error Groups" style="width:100%;" >}}
 
 The **Quality** tab shows which tools return errors, and which tools add the most latency. **Error Groups** group tool errors by message. Select a group to see the affected tools, the affected sessions, and the client that gets the error most often.
 
-The tool quality chart compares your tools by error rate, latency, or the fail rate of [evaluations][1] that run on your tool calls.
+**Tool Analysis** compares your tools by error rate, latency, or the fail rate of [evaluations][1] that run on your tool calls.
 
 ### Understand what agents try to do
 
-<!-- TODO screenshot: llm_observability/mcp_server/task_patterns.png
-     The Task Patterns section on the Usage tab, with task groups and session counts. -->
+{{< img src="llm_observability/mcp_server/task_patterns.png" alt="The Task Patterns table, with tasks such as Track Shipments And Escalate Delays and their share of sessions" style="width:100%;" >}}
 
-**Task Patterns** groups agent sessions by the task that the agent tried to complete, such as "debug a failing deployment" or "find a customer's order". Use Task Patterns to see which tasks your server supports well, and which tasks need many tool calls or end in errors.
+**Task Patterns** groups agent sessions by the task that the agent tried to complete, such as "Track Shipments And Escalate Delays" or "Retrieve Customer And Order Details". Use Task Patterns to see which tasks your server supports well, and which tasks need many tool calls or end in errors.
 
 Task Patterns use the [intent and session ID](#intents-and-sessions) of each tool call.
 
-<!-- TODO screenshot: llm_observability/mcp_server/tool_span_intent.png
-     A tool span in the trace side panel, with the agent's intent and the tool input and output. -->
+{{< img src="llm_observability/mcp_server/tool_intents.png" alt="The Intent tab of a tool, with the reasons that agents gave for each call" style="width:100%;" >}}
 
-Open any tool call to see the agent's reason for the call, next to the tool input and output.
+For each tool, the **Intent** tab lists the reasons that agents gave for their calls. Compare these reasons with your tool description to find calls that the tool was not designed for.
 
 ### Inspect each tool
 
-<!-- TODO screenshot: llm_observability/mcp_server/tool_side_panel.png
-     The tool side panel: calls, error rate, latency, unique sessions, and the clients donut. -->
+{{< img src="llm_observability/mcp_server/tool_side_panel.png" alt="The tool side panel, with call volume, error rate, latency, unique sessions, and clients for one tool" style="width:100%;" >}}
 
-Select a tool to see its calls, error rate, latency, unique sessions, and clients.
+Select a tool to see its calls, error rate, latency, output size, unique sessions, and clients. The **Spans** tab lists each call with its input and output.
 
 ## Supported SDKs
 
