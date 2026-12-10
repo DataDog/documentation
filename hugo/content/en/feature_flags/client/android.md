@@ -445,7 +445,7 @@ OpenFeatureAPI.setEvaluationContext(
 )
 {{< /code-block >}}
 
-`Datadog.clearAllData()` deletes the Flags cache on disk. The delete runs in the background. The call does not change the assignments in memory. Set a new evaluation context after the call to replace them.
+`Datadog.clearAllData()` deletes the Flags cache on disk. The SDK deletes the cache in the background. The call does not change the assignments in memory. Set a new evaluation context after the call to replace them.
 
 <div class="alert alert-warning"><code>Datadog.clearAllData()</code> deletes all unsent data that the Datadog SDK stores on the device, for all features, such as RUM and Logs. It does not delete data that the SDK already sent to Datadog.</div>
 
