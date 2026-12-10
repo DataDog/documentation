@@ -154,6 +154,9 @@ These metrics are available for browser applications. They come from browser Syn
 | `rum.measure.lighthouse.best_practices` | Lighthouse Best Practices category score (0 to 100). | Default, Percentiles breakdown, View Name |
 | `rum.measure.lighthouse.seo` | Lighthouse SEO category score (0 to 100). | Default, Percentiles breakdown, View Name |
 | `rum.measure.lighthouse.agentic` | Lighthouse Agentic category score (0 to 100). | Default, Percentiles breakdown, View Name |
+| `rum.measure.lighthouse.largest_contentful_paint` | Largest Contentful Paint measured by the Lighthouse audit: time until the largest DOM object in the viewport is rendered. | Default, Percentiles breakdown, View Name |
+| `rum.measure.lighthouse.first_contentful_paint` | First Contentful Paint measured by the Lighthouse audit: time until the browser first renders any text, image (including background images), non-white canvas, or SVG. | Default, Percentiles breakdown, View Name |
+| `rum.measure.lighthouse.total_blocking_time` | Total Blocking Time measured by the Lighthouse audit: total time between First Contentful Paint and Time to Interactive during which the main thread was blocked long enough to prevent input responsiveness. | Default, Percentiles breakdown, View Name |
 
 ## When metrics are computed
 
