@@ -125,8 +125,6 @@ To convert a string timestamp to timestamp format:
 
 When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points when the log's timestamp is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops points whose timestamp is more than 10 seconds in the future, for example because of clock skew.
 
-Aggregation is enabled by default for Worker versions 2.24 and later. If you upgrade from an earlier version, aggregation can turn on for existing Generate Metrics processors without a configuration change.
-
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
 The Worker measures lateness by comparing the log's `timestamp`, as set by the time the log reaches the processor, with the Worker's clock. Logs can be late because they are already old when they enter the pipeline, or because they are delayed inside the pipeline.
