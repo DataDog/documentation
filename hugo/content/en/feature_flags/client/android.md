@@ -409,7 +409,7 @@ These controls do not replace an application consent system. Assignment requests
 
 The SDK stores the last flag assignments on disk. This lets the app start offline with known flag values. Each `FlagsClient` keeps one cached entry. The key of this entry is the client name. The evaluation context is not part of the key. The OpenFeature provider uses a `FlagsClient` internally, so the same behavior applies.
 
-The SDK keeps the exposure de-duplication cache in memory only. The SDK does not write it to disk.
+The SDK keeps the exposure deduplication cache only in memory.
 
 ### Clear flag data on logout
 
