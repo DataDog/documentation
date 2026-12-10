@@ -17,10 +17,7 @@
         "jobs_query": "search for databricks_job",
         "job_type": "databricks.job",
         "query_dialect": "aastra",
-        "run_filter": "env:prod",
-        "monitor_options": {
-          "alert_on_every_failure": true
-        }
+        "run_filter": "env:prod"
       }
     ]
   }
