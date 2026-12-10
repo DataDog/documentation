@@ -41,3 +41,9 @@ entries:
       - UpdateApplicationSecurityWafExclusionFilter
       - UpdateApplicationSecurityWafPolicy
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42727
+    operations:
+      - DeleteApplicationSecurityWafPolicy
+    title: Document 400 on the WAF policy DELETE for Datadog-managed policies
