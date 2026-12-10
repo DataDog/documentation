@@ -54,29 +54,26 @@ Worker version 2.27.0 gives you access to the following:
     - Adds 69 rules, including API key and token detection for vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
     - Narrows or corrects the pattern of 9 rules, such as the Azure shared access signature, Brazil CNPJ, and Stripe restricted API key rules. The Azure Entra ID token scanner validates matches differently.
     - Updates the default keywords of 11 rules, including the AWS secret access key, Brazil CPF, France social security number, IBAN, US driver's license, and US Social Security number scanners.
+- Most processors process events faster, especially the Reduce processor.
 - Search queries now evaluate some attribute and tag wildcard patterns faster, including `*foo` and `*foo*`. Match results don't change.
 - The Worker now:
     - Logs why configuration updates from Datadog fail, when it retries them, and when it recovers. It also logs when no Worker or pipeline configuration changes are needed.
     - Applies configuration updates faster for pipelines with many or large Custom Processors.
     - Uses less memory for TLS connections, because destinations share one copy of the system CA certificates.
     - Applies changes to the system CA certificate bundle after a Worker restart, instead of after a configuration update.
-    - Has improved processing performance for processors that run in parallel and for processors that read every field of an event, such as the Reduce processor.
 
 #### Fixes
 
 - The Custom Processor now:
     - Raises a runtime error for invalid metric edits, such as assigning a string to `.gauge.value`. By default, it forwards the original event.
     - Drops an event and logs an error when it can't forward the original event after a runtime error, and keeps processing later events.
-- A pipeline now loads even when a destination is configured to receive events only from disabled processors or disabled processor groups:
-    - A Datadog Logs destination that routes to multiple organizations is removed, along with its routes, when all of its inputs come from disabled processors or processor groups.
-    - Disabling a processor group omits destinations that read from a secondary output of a processor in the group, such as the metrics output of a Generate Metrics processor or the overflow output of a Quota or Spike Protection processor. This matches the behavior when you disable the processor itself.
+- A pipeline now loads when all of a destination's inputs come from disabled processors or processor groups, such as a destination that reads only the overflow output of a disabled Quota processor. The destination is left out of the pipeline, including a Datadog Logs destination that routes to multiple organizations.
 - The Enrichment Table processor now reloads a file when its modification time changes, such as after the system clock is set back.
 - The Parse JSON, Grok Parser, and Parse XML processors now name the field that failed to parse in their `Failed to parse.` warnings: `Value not found at <field>.`, `Value at <field> is not a string type.`, and `Value at <field> is not valid XML data: <error>.`
 - The Reduce processor now merges a field with a quoted path, such as `"a-b"`, only once, with its configured merge strategy.
 - The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` setting in the shared AWS configuration file (`~/.aws/config`).
 - The OpenTelemetry, Splunk HEC, and Splunk TCP sources now pick up a TLS certificate rotation that happens while the source is starting or being rebuilt.
 - TLS-enabled sources, such as the OpenTelemetry source, now support TLS 1.3. Your configured TLS protocol and cipher settings still apply, and no configuration changes are needed.
-- TCP-based sources now include the remote `peer_addr` in shutdown warnings and framing error logs. The Socket source in UDP mode reports the sender as `peer_addr` in truncation warnings and decoding logs.
 - HTTP-based destinations, such as the HTTP Client destination, now:
     - Limit connection setup, including the TCP connection, the TLS handshake, and a proxy `CONNECT` tunnel, to 65 seconds.
     - Enable TCP keepalive on outbound connections. The first probe is sent after 60 seconds of inactivity, then every 60 seconds, for up to 9 probes.
