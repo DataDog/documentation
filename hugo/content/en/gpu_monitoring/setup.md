@@ -46,7 +46,7 @@ If using Google Kubernetes Engine (GKE) with Container-Optimized OS (COS) nodes,
 
 Configuring GPU Monitoring does not require DCGM. You need to opt-in to the collection of GPU Monitoring metrics at the Agent. Setup depends on your environment: non-Kubernetes/uniform, Kubernetes cluster, or mixed cluster.
 
-The core Agent collects standard NVIDIA GPU metrics, such as temperature and memory usage, through NVIDIA Management Library (NVML). The GPU Monitoring module in System Probe supports features that require elevated privileges, such as GPU device permission patching on GKE. The deprecated GPU eBPF probes are disabled by default starting with [Agent 7.83][16].
+The core Agent collects standard NVIDIA GPU metrics, such as temperature and memory usage, through NVIDIA Management Library (NVML). The System Probe GPU Monitoring module supports GPU device permission patching on GKE and collects some advanced NVLink metrics.
 
 After you've enabled the collection of GPU Monitoring metrics, you can opt-in to enable several integrations for more advanced insights:
 - For cloud costs and cloud instance-type information: enable the [AWS][9], [Google Cloud][10], [Azure][11], or [Oracle][12] cloud integrations in your Datadog UI.
@@ -215,7 +215,7 @@ Enable the GPU check in the core Agent to collect standard NVIDIA GPU metrics on
 
     Under **Running Checks**, confirm the `gpu` check reports metric samples.
 
-3. In [Metrics Explorer][17], filter to the host and confirm that a standard GPU metric, such as `gpu.memory.free`, has recent datapoints.
+3. In [Metrics Explorer][16], filter to the host and confirm that a standard GPU metric, such as `gpu.device.total`, has recent datapoints.
 
 {{% /tab %}}
 
@@ -357,7 +357,7 @@ To set up GPU Monitoring on a mixed cluster, use the Operator's [Agent Profiles]
                  mountPath: /var/lib/kubelet/pod-resources
    ```
 
-   Apply your changes to the `DatadogAgent` resource.
+   Apply your changes to the `DatadogAgent` resource. These changes are safe to apply to all Datadog Agents, regardless of whether they run on GPU nodes.
 
 3. Create a [Datadog Agent Profile][2] that targets GPU nodes and enables GPU Monitoring on these targeted nodes.
 
@@ -521,5 +521,4 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 [13]: /infrastructure/process?tab=linuxwindows#installation
 [14]: /containers/datadog_operator/providers/
 [15]: /gpu_monitoring/dra/
-[16]: https://github.com/DataDog/datadog-agent/releases/tag/7.83.0
-[17]: /metrics/explorer/
+[16]: /metrics/explorer/
