@@ -91,14 +91,12 @@ Prepared statement support is available for SQL Server and, with limitations, fo
 
 ### MySQL
 
-<!-- TODO: replace 7.XX.0 with the first Agent version that ships collect_raw_query_statement for the mysql check -->
-
 | Query Execution Method | Support | Description | Example | Supported Agent Version |
 |------------|---------|-------------|---------|---------------|
-| Direct Executions | {{< X >}} | Ad-hoc SQL statements with literal values in the query text. Most drivers fill in values on the client side, including Connector/J (JDBC) with default settings, PyMySQL, and mysql2. Query samples and explain plans show these values. | `SELECT * FROM users WHERE id = 123` | 7.XX.0+ |
-| Functions | {{< X >}} | Stored functions invoked with SELECT. | `SELECT get_user_name(123);` | 7.XX.0+ |
-| Stored Procedures | {{< X >}} | Procedures invoked with CALL. | `CALL procname(123)` | 7.XX.0+ |
-| Prepared Statements (binary protocol) | {{< X >}} | Server-side prepared statements over the binary protocol (for example, Connector/J with `useServerPrepStmts=true` or `go-sql-driver/mysql`). On MySQL 8.0 and later, values appear in query samples from query activity only. Explain plans are not collected. | `SELECT * FROM users WHERE id = ?` executed with bound value `123` | 7.XX.0+ |
+| Direct Executions | {{< X >}} | Ad-hoc SQL statements with literal values in the query text. Most drivers fill in values on the client side, including Connector/J (JDBC) with default settings, PyMySQL, and mysql2. Query samples and explain plans show these values. | `SELECT * FROM users WHERE id = 123` | 7.87.0+ |
+| Functions | {{< X >}} | Stored functions invoked with SELECT. | `SELECT get_user_name(123);` | 7.87.0+ |
+| Stored Procedures | {{< X >}} | Procedures invoked with CALL. | `CALL procname(123)` | 7.87.0+ |
+| Prepared Statements (binary protocol) | {{< X >}} | Server-side prepared statements over the binary protocol (for example, Connector/J with `useServerPrepStmts=true` or `go-sql-driver/mysql`). On MySQL 8.0 and later, values appear in query samples from query activity only. Explain plans are not collected. | `SELECT * FROM users WHERE id = ?` executed with bound value `123` | 7.87.0+ |
 | Prepared Statements (SQL) |  | Not supported. Prepared statements run with SQL `PREPARE` and `EXECUTE ... USING @var` record no parameter values. | `PREPARE stmt FROM 'SELECT * FROM users WHERE id = ?'; EXECUTE stmt USING @id;` | |
 
 The Agent captures parameter values from the query text it reads, with the following limitations:
