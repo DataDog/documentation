@@ -13751,6 +13751,19 @@ menu:
           - ListCostTagDescriptions
         unstable: []
         order: 42
+    - name: Aggregate cost recommendations
+      url: /api/latest/cloud-cost-management/aggregate-cost-recommendations/
+      identifier: cloud-cost-management-aggregate-cost-recommendations
+      parent: cloud-cost-management
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateCostRecommendations
+        unstable:
+          - v2
+        order: 79
     - name: Search cost recommendations
       url: /api/latest/cloud-cost-management/search-cost-recommendations/
       identifier: cloud-cost-management-search-cost-recommendations

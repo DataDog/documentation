@@ -33267,7 +33267,8 @@ components:
         currency:
           description: |-
             ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
-            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost`.
+            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost` and
+            the monetary computes of `AggregateCostRecommendations`.
           type: string
       type: object
     CostRecommendationDataType:
@@ -128601,6 +128602,435 @@ components:
       required:
         - data
       type: object
+    RecommendationsAggregateBucket:
+      description: The computes of one group of recommendations.
+      properties:
+        by:
+          $ref: "#/components/schemas/RecommendationsAggregateBucketBy"
+        computes:
+          $ref: "#/components/schemas/RecommendationsAggregateBucketComputes"
+        currency:
+          description: |-
+            ISO 4217 currency code of the bucket's monetary computes. Present only when the request has a
+            monetary compute. Empty for recommendations recorded without a currency. A `__TOTAL__` bucket
+            has the currency only when the other buckets have exactly one non-empty currency; with more,
+            it has none, and its monetary computes are left out.
+          example: USD
+          type: string
+      required:
+        - by
+        - computes
+      type: object
+    RecommendationsAggregateBucketBy:
+      additionalProperties:
+        description: The bucket's value for the field.
+        type: string
+      description: The bucket's value for each `group_by` field, keyed by the `expression` as written in the request.
+      example:
+        "@cloud_provider": aws
+        "@resource_type": EC2 Instance
+      type: object
+    RecommendationsAggregateBucketComputes:
+      additionalProperties:
+        $ref: "#/components/schemas/RecommendationsAggregateBucketValue"
+      description: |-
+        The bucket's value for each compute, keyed by `output`. A compute with no value in the bucket is left
+        out.
+      example:
+        recs: 12
+        savings: 41.2
+      type: object
+    RecommendationsAggregateBucketValue:
+      description: |-
+        The value of a compute in a bucket, a number for a `total` compute or a list of points for a
+        `timeseries` compute.
+      oneOf:
+        - $ref: "#/components/schemas/RecommendationsAggregateBucketValueSingleNumber"
+        - $ref: "#/components/schemas/RecommendationsAggregateBucketValueTimeseries"
+    RecommendationsAggregateBucketValueSingleNumber:
+      description: The value of a `total` compute.
+      format: double
+      type: number
+    RecommendationsAggregateBucketValueTimeseries:
+      description: The points of a `timeseries` compute, ordered by time.
+      items:
+        $ref: "#/components/schemas/RecommendationsAggregateBucketValueTimeseriesPoint"
+      type: array
+      x-generate-alias-as-model: true
+    RecommendationsAggregateBucketValueTimeseriesPoint:
+      description: One point of a `timeseries` compute.
+      properties:
+        time:
+          description: |-
+            Start of the point's interval. Intervals start at 00:00 UTC, so with `interval: 1d` each point
+            is the UTC day of one generation.
+          example: "2026-11-28T00:00:00Z"
+          format: date-time
+          type: string
+        value:
+          description: The value for this point.
+          example: 41.2
+          format: double
+          type: number
+      required:
+        - time
+        - value
+      type: object
+    RecommendationsAggregateCompute:
+      description: A value to compute for each bucket.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/RecommendationsAggregateFunction"
+        expression:
+          description: |-
+            Field to aggregate, for example `@potential_daily_savings`. Required for every aggregation except
+            `count`, where it can be omitted or set to `*` to count recommendations. Use `cardinality` of `@id`
+            to count distinct recommendations across generations.
+          example: "@potential_daily_savings"
+          type: string
+        interval:
+          description: |-
+            Width of each timeseries point, a whole number of days from `1d` to `3650d`, such as `1d` or `7d`.
+            Defaults to `1d`, where each point is one generation. A longer interval aggregates every generation
+            it covers. A timeseries can have at most 100 points, and all timeseries computes in a request must
+            use the same interval.
+          example: 1d
+          type: string
+        output:
+          description: |-
+            Name of the compute in each bucket's `computes`. Defaults to `c` followed by the index of the
+            compute (`c0`, `c1`). Names must be unique.
+          example: savings
+          maxLength: 128
+          type: string
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateComputeType"
+      required:
+        - aggregation
+      type: object
+    RecommendationsAggregateComputeType:
+      description: |-
+        `total` returns one value per bucket. `timeseries` returns one point per `interval`. Defaults to
+        `timeseries` when the time range holds more than one generation or `interval` is set, and to
+        `total` otherwise.
+      enum:
+        - total
+        - timeseries
+      example: timeseries
+      type: string
+      x-enum-varnames:
+        - TOTAL
+        - TIMESERIES
+    RecommendationsAggregateFunction:
+      description: |-
+        Aggregation to compute. `cardinality` counts distinct values; `pc75` to `pc99` are percentiles.
+      enum:
+        - count
+        - cardinality
+        - sum
+        - avg
+        - min
+        - max
+        - median
+        - pc75
+        - pc90
+        - pc95
+        - pc98
+        - pc99
+      example: sum
+      type: string
+      x-enum-varnames:
+        - COUNT
+        - CARDINALITY
+        - SUM
+        - AVG
+        - MIN
+        - MAX
+        - MEDIAN
+        - PERCENTILE_75
+        - PERCENTILE_90
+        - PERCENTILE_95
+        - PERCENTILE_98
+        - PERCENTILE_99
+    RecommendationsAggregateGroupBy:
+      description: A field to group recommendations by.
+      properties:
+        expression:
+          description: |-
+            Field to group by: `@a.b` for an attribute or a bare name for a tag (for example, `team`). Group by
+            `@cloud_provider` along with `@resource_type`, because a resource type name isn't unique across
+            cloud providers.
+          example: "@cloud_provider"
+          type: string
+        limit:
+          default: 10
+          description: |-
+            Maximum number of buckets of this field within each bucket of the fields before it. The product
+            of the limits of all fields can't exceed 10,000. With a monetary compute, the buckets are also
+            grouped by currency with a limit of 5 (6 when a field has `total`), so the product of the other
+            limits can't exceed 2,000 (1,666).
+          example: 5
+          format: int64
+          maximum: 10000
+          minimum: 1
+          type: integer
+        missing:
+          description: |-
+            The value to group recommendations under when they don't have the field. Can't be `__TOTAL__`,
+            which labels total buckets.
+          example: Untagged
+          type: string
+        sort:
+          $ref: "#/components/schemas/RecommendationsAggregateSort"
+        total:
+          default: false
+          description: |-
+            If true, adds buckets with the value `__TOTAL__` for this field, holding the computes over all of
+            its values. With a timeseries compute, only the first `group_by` field can have `total`.
+          type: boolean
+      required:
+        - expression
+      type: object
+    RecommendationsAggregateRequest:
+      description: Request to aggregate cost recommendations.
+      example:
+        data:
+          attributes:
+            computes:
+              - aggregation: sum
+                expression: "@potential_daily_savings"
+                output: savings
+              - aggregation: count
+                output: recs
+            filter: "@status:Open"
+            group_by:
+              - expression: "@cloud_provider"
+                limit: 5
+                sort:
+                  aggregation: sum
+                  expression: "@potential_daily_savings"
+                  order: desc
+                  type: measure
+              - expression: "@resource_type"
+                limit: 20
+                sort:
+                  aggregation: sum
+                  expression: "@potential_daily_savings"
+                  order: desc
+                  type: measure
+          type: recommendations_aggregate_request
+      properties:
+        data:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestData"
+      required:
+        - data
+      type: object
+    RecommendationsAggregateRequestAttributes:
+      description: The recommendations to aggregate, and what to compute over them.
+      properties:
+        computes:
+          description: |-
+            Values to compute for each bucket. At least one is required, and at most 10 are supported.
+          example:
+            - aggregation: sum
+              expression: "@potential_daily_savings"
+              output: savings
+            - aggregation: count
+              output: recs
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateCompute"
+          maxItems: 10
+          minItems: 1
+          type: array
+        filter:
+          default: "*"
+          description: Filter expression selecting the recommendations, as in `SearchCostRecommendations`.
+          example: "@status:Open"
+          type: string
+        from:
+          description: |-
+            Start of the time range to read, inclusive. Accepts an ISO 8601 date and time (for example,
+            `2026-11-30T12:00:00Z`; a time without an offset is UTC), a date (`2026-11-30`, read as 00:00 UTC),
+            a Unix timestamp, or date math. A number is a Unix timestamp in seconds when that is at most
+            10 years after the current time, and in milliseconds otherwise. Date math starts from `now`, or
+            from a timestamp followed by `||` (for example, `2026-11-30||+12h`), and applies any number of
+            `+` or `-` steps (for example, `now-7d`) and `/` rounding steps (for example, `now/d`), with the
+            units `y`, `M`, `w`, `d`, `h` or `H` (hours), `m`, `s`, and `ms`. A step number is at most
+            2147483647, and smaller limits apply to some units. Rounding moves `from` back to the start of
+            the unit. Times are resolved to the millisecond: a fractional time rounds up to the next
+            millisecond, and `meta.window` shows the rounded range read. Times before 1970 or after 9999
+            are rejected. Defaults to 1 day before `to`. A 1-day range holds exactly one generation, so
+            leave out both `from` and `to` to aggregate the current recommendations.
+          example: now-3d
+          type: string
+        group_by:
+          description: |-
+            Fields to group by, outermost first. Each bucket has one value per field. Without `group_by`, the
+            response has one bucket, or one per currency with a monetary compute, and none when no
+            recommendations match.
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateGroupBy"
+          maxItems: 10
+          type: array
+        scope:
+          $ref: "#/components/schemas/RecommendationsFilterRequestScope"
+        to:
+          description: |-
+            End of the time range to read, exclusive, in the same formats as `from`. Rounding moves `to`
+            forward to the end of the unit. Defaults to now. `from` must be before `to`. A range that holds
+            no whole millisecond or no generation returns no buckets, with every compute in `missing_computes`.
+          example: now
+          type: string
+        view:
+          description: |-
+            Status view to aggregate: `all`, `active` (not dismissed), `dismissed`, `open`, `in-progress`, or
+            `completed`. Defaults to `all`.
+          example: all
+          type: string
+      required:
+        - computes
+      type: object
+    RecommendationsAggregateRequestData:
+      description: JSON:API resource for a cost recommendations aggregate request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestAttributes"
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    RecommendationsAggregateRequestDataType:
+      default: recommendations_aggregate_request
+      description: Cost recommendations aggregate request resource type.
+      enum:
+        - recommendations_aggregate_request
+      example: recommendations_aggregate_request
+      type: string
+      x-enum-varnames:
+        - RECOMMENDATIONS_AGGREGATE_REQUEST
+    RecommendationsAggregateResponse:
+      description: Aggregated cost recommendations.
+      properties:
+        data:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseData"
+        meta:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    RecommendationsAggregateResponseAttributes:
+      description: The aggregation results.
+      properties:
+        buckets:
+          description: |-
+            The buckets, ordered by the first `group_by` field, then by each following field within it. Empty
+            when no recommendation matched.
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateBucket"
+          type: array
+      required:
+        - buckets
+      type: object
+    RecommendationsAggregateResponseData:
+      description: JSON:API resource holding the aggregation results.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseAttributes"
+        id:
+          description: The filter expression that was applied.
+          example: "@status:Open"
+          type: string
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RecommendationsAggregateResponseDataType:
+      default: recommendations_aggregate
+      description: Cost recommendations aggregate resource type.
+      enum:
+        - recommendations_aggregate
+      example: recommendations_aggregate
+      type: string
+      x-enum-varnames:
+        - RECOMMENDATIONS_AGGREGATE
+    RecommendationsAggregateResponseMeta:
+      description: Metadata about the aggregation.
+      properties:
+        approximate:
+          description: |-
+            True when some buckets were dropped while aggregating, so values and the choice of top buckets
+            may be approximate.
+          example: false
+          type: boolean
+        missing_computes:
+          description: Outputs of computes that have no value in any bucket.
+          example: []
+          items:
+            description: A compute output.
+            type: string
+          type: array
+        recently_changed:
+          description: |-
+            Number of recommendations matching the filter whose status changed in the last few minutes, for
+            example through a dismissal or a work item update. The buckets use the recorded status, which can
+            lag by up to about 3 minutes, so up to this many recommendations may be counted under their
+            previous status. `0` means the buckets agree with the live status. Always `0` when the time range
+            doesn't include the latest generation. When `filter` mentions status, dismissal, or work item
+            attributes (text containing `status`, `dismiss`, or `work_item`, such as `@status` or
+            `@is_dismissed`), the filter isn't applied to this count, which then covers every recently changed recommendation in the latest
+            generation of the time range, so it is an upper bound.
+          example: 0
+          format: int64
+          type: integer
+        view:
+          description: The status view applied to the recommendations.
+          example: all
+          type: string
+        window:
+          $ref: "#/components/schemas/CostRecommendationWindow"
+      required:
+        - window
+        - view
+        - approximate
+        - missing_computes
+        - recently_changed
+      type: object
+    RecommendationsAggregateSort:
+      description: |-
+        Order of the buckets of one `group_by` field. Without a sort, buckets are ordered alphabetically, in
+        ascending order. A sort without `order` is descending.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/RecommendationsAggregateFunction"
+        expression:
+          description: |-
+            Field of the compute to sort by (only for `type: measure`). `aggregation` and `expression` must
+            match one of the request's computes; for `count`, the expression can be omitted.
+          example: "@potential_daily_savings"
+          type: string
+        order:
+          $ref: "#/components/schemas/QuerySortOrder"
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateSortType"
+      type: object
+    RecommendationsAggregateSortType:
+      default: alphabetical
+      description: |-
+        `alphabetical` orders by the field's value; `measure` orders by one of the request's computes.
+      enum:
+        - alphabetical
+        - measure
+      example: measure
+      type: string
+      x-enum-varnames:
+        - ALPHABETICAL
+        - MEASURE
     RecommendationsFilterRequest:
       description: JSON:API request body for filtering cost recommendations.
       example:
@@ -193043,8 +193473,9 @@ paths:
         returns in `tag.a`.
 
         Savings and costs are daily amounts in the organization's Cloud Cost Management display currency,
-        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30
-        for a monthly amount or by 365 for a yearly amount.
+        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary
+        computes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for
+        a yearly amount.
 
         Status is live when the time range holds only the latest generation, as the default range does:
         the `status` attribute, `view`, and a projected `@status` include dismissals and work item
@@ -193173,6 +193604,187 @@ paths:
         cursorPath: meta.page.next_page_token
         limitParam: page[size]
         resultsPath: data
+      x-permission:
+        operator: OR
+        permissions:
+          - cloud_cost_management_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/cost/recommendations/aggregate:
+    post:
+      description: |-
+        Compute counts, sums, and other aggregations over cost recommendations, grouped by fields and
+        optionally over time. Use it for totals and breakdowns, and `SearchCostRecommendations` to list
+        the recommendations themselves.
+
+        Recommendations are generated once a day for each organization. Each run, called a generation,
+        is a complete snapshot of the organization's recommendations, and all of its events carry the
+        time of the run. The request aggregates the events with `from` <= timestamp < `to` (returned in
+        `meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last
+        24 hours, aggregates the current recommendations. A compute without `type` is a `total`, one value
+        per bucket, unless it sets `interval` or the range holds more than one generation; then it is a
+        `timeseries`. With `interval: 1d`, the default, each point is one generation, and its `time` is
+        00:00 UTC on the day of that generation. `interval` is a whole number of days, and a timeseries can have
+        at most 100 points. A `type: total` compute over more than one generation aggregates every
+        generation in the range, so `count` counts each recommendation once per generation it is in;
+        use `cardinality` of `@id` to count distinct recommendations.
+
+        `@a.b` refers to the recommendation attribute `a.b` (`custom.a.b` in a search `projection`), and a
+        bare `a` refers to the tag `a` (`tag.a` in a search `projection`). Group by `@cloud_provider`
+        along with `@resource_type`, because a resource type name isn't unique across cloud providers.
+
+        Savings and costs are daily amounts, so a `sum` over one generation, such as the default range or a
+        point with `interval: 1d`, is a daily total: multiply it by 30 for a monthly amount or by 365 for a
+        yearly amount. A `sum` over several generations adds up each generation's daily amount.
+        Any compute on `@potential_daily_savings` or `@daily_cost`, except `count` and `cardinality`, is
+        monetary. Datadog never combines amounts in different currencies, so the response also groups the
+        buckets by currency and gives it in each bucket's `currency`. Computes on other money attributes
+        aren't grouped by currency; add their currency attribute to `group_by` yourself.
+
+        Buckets use the status recorded with each recommendation, which can take up to about 3 minutes to
+        reflect a dismissal or work item change. `meta.recently_changed` says how many matching
+        recommendations changed status in that time, so may be counted under their previous status.
+
+        The response isn't paginated: each `group_by` field returns at most its `limit` buckets. A request
+        that doesn't complete in time returns a 504 error; retry it later.
+      operationId: AggregateCostRecommendations
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      computes:
+                        - aggregation: sum
+                          expression: "@potential_daily_savings"
+                          output: savings
+                        - aggregation: count
+                          output: recs
+                      filter: "@status:Open"
+                      group_by:
+                        - expression: "@cloud_provider"
+                          limit: 5
+                          sort:
+                            aggregation: sum
+                            expression: "@potential_daily_savings"
+                            order: desc
+                            type: measure
+                        - expression: "@resource_type"
+                          limit: 20
+                          sort:
+                            aggregation: sum
+                            expression: "@potential_daily_savings"
+                            order: desc
+                            type: measure
+                    type: recommendations_aggregate_request
+              timeseries:
+                summary: Daily savings by team over the last 3 days
+                value:
+                  data:
+                    attributes:
+                      computes:
+                        - aggregation: sum
+                          expression: "@potential_daily_savings"
+                          output: savings
+                      from: now-3d
+                      group_by:
+                        - expression: team
+                          limit: 20
+                          missing: Untagged
+                          sort:
+                            order: asc
+                            type: alphabetical
+                    type: recommendations_aggregate_request
+            schema:
+              $ref: "#/components/schemas/RecommendationsAggregateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        buckets:
+                          - by:
+                              "@cloud_provider": aws
+                              "@resource_type": EC2 Instance
+                            computes:
+                              recs: 11
+                              savings: 39.5
+                            currency: USD
+                          - by:
+                              "@cloud_provider": gcp
+                              "@resource_type": Compute Instance
+                            computes:
+                              recs: 4
+                              savings: 12.25
+                            currency: USD
+                      id: "@status:Open"
+                      type: recommendations_aggregate
+                    meta:
+                      approximate: false
+                      missing_computes: []
+                      recently_changed: 0
+                      view: all
+                      window:
+                        from: "2026-11-30T08:30:00Z"
+                        to: "2026-12-01T08:30:00Z"
+                timeseries:
+                  summary: Daily savings by team over the last 3 days
+                  value:
+                    data:
+                      attributes:
+                        buckets:
+                          - by:
+                              team: Untagged
+                            computes:
+                              savings:
+                                - time: "2026-11-28T00:00:00Z"
+                                  value: 41.2
+                                - time: "2026-11-29T00:00:00Z"
+                                  value: 40.8
+                                - time: "2026-11-30T00:00:00Z"
+                                  value: 39.5
+                            currency: USD
+                      id: "*"
+                      type: recommendations_aggregate
+                    meta:
+                      approximate: false
+                      missing_computes: []
+                      recently_changed: 0
+                      view: all
+                      window:
+                        from: "2026-11-28T08:30:00Z"
+                        to: "2026-12-01T08:30:00Z"
+              schema:
+                $ref: "#/components/schemas/RecommendationsAggregateResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cloud_cost_management_read
+      summary: Aggregate cost recommendations
+      tags:
+        - Cloud Cost Management
+      x-codegen-request-body-name: body
+      x-menu-order: 79
       x-permission:
         operator: OR
         permissions:
