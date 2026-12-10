@@ -7733,6 +7733,22 @@
     "request_description": "",
     "request_schema_description": "Payload for bulk converting security monitoring rules to Terraform."
   },
+  "ListSecurityMonitoringRuleHealth": {
+    "description": "List the health status of your organization's Cloud SIEM detection rules. The status\nreflects any `MUTED` or `ACK` hygiene action recorded on the rule.",
+    "summary": "List rule health"
+  },
+  "BatchGetSecurityMonitoringRuleHealth": {
+    "description": "Get the health status of up to 500 Cloud SIEM detection rules, in the order of the\nrequested rule IDs. A rule without health data is returned with the status `UNSUPPORTED`.",
+    "summary": "Get the health of a batch of rules",
+    "request_description": "",
+    "request_schema_description": "Request to get the health status of a batch of rules."
+  },
+  "BatchRecordSecurityMonitoringRuleHygieneActions": {
+    "description": "Record a hygiene action for each of up to 500 Cloud SIEM detection rules. Each rule ID\ncan appear only once per request. If any rule has no health data, no action is recorded\nand the request fails with a `404`.",
+    "summary": "Record hygiene actions for a batch of rules",
+    "request_description": "",
+    "request_schema_description": "Request to record hygiene actions on a batch of rules."
+  },
   "StartSecurityMonitoringRuleProposal": {
     "description": "Start generating a proposed Cloud SIEM detection rule from a natural-language\ndescription, or from an SPL or KQL rule. The proposal is based on your organization's\nlog sources, log fields, and existing detection rules. When logs from the matching\nsource are available, the proposed query is tested against your recent logs.\n\nThe proposed rule is generated asynchronously. This endpoint returns a proposal `id`\nwith the status `pending`. To get the proposed rule, pass this `id` to the get-a-rule-proposal\nendpoint and poll the endpoint until the status is `completed` or `failed`. A proposal\nusually takes a few minutes, and up to 10 minutes.\n\nThis endpoint does not create or modify any detection rules in Cloud SIEM. To translate\nmany rules at once, use batch migrations instead.",
     "summary": "Start a rule proposal",
@@ -7772,6 +7788,20 @@
   "ConvertExistingSecurityMonitoringRule": {
     "description": "Convert an existing rule from JSON to Terraform for Datadog provider\nresource `datadog_security_monitoring_rule`. You can do so for the following rule types:\n- App and API Protection\n- Cloud SIEM (log detection and signal correlation)\n- Workload Protection\n\nYou can convert Cloud Security configuration rules using Terraform's [Datadog Cloud Configuration Rule resource](https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/cloud_configuration_rule).",
     "summary": "Convert an existing rule from JSON to Terraform"
+  },
+  "GetSecurityMonitoringRuleHealth": {
+    "description": "Get the health detail of a Cloud SIEM detection rule, including the presence of each\nfield the rule's queries rely on. The status reflects any `MUTED` or `ACK` hygiene\naction recorded on the rule.",
+    "summary": "Get a rule's health"
+  },
+  "GetSecurityMonitoringRuleHygieneAction": {
+    "description": "Get the latest hygiene action recorded on a Cloud SIEM detection rule. A rule without\nany recorded action is returned with the action `NO_ACTION`.",
+    "summary": "Get a rule's hygiene action"
+  },
+  "RecordSecurityMonitoringRuleHygieneAction": {
+    "description": "Record a hygiene action on a Cloud SIEM detection rule. `MUTED` overrides the rule's\nhealth status for 30 days. `ACK` overrides it until the rule's detection logic changes and\nthe rule has health data for the new version. Updates that only change the rule's name,\nmessage, tags, or notifications do not end an `ACK`. `NO_ACTION` clears any previous\noverride.",
+    "summary": "Record a rule's hygiene action",
+    "request_description": "",
+    "request_schema_description": "Request to record a hygiene action on a rule."
   },
   "RestoreSecurityMonitoringRule": {
     "description": "Restores a custom detection rule to a previously saved historical version.\nOnly custom rules can be restored. Default and partner rules return 400.\nThe restore creates a new version entry; it does not overwrite history.",

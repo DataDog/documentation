@@ -2961,6 +2961,13 @@
       "description": "Get suppressions affecting future rule returns \"OK\" response"
     }
   ],
+  "BatchGetSecurityMonitoringRuleHealth": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Get the health of a batch of rules returns \"OK\" response"
+    }
+  ],
   "EditSecurityMonitoringSignalAssignee": [
     {
       "group": "security_monitoring",
@@ -2992,6 +2999,20 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Patch a vulnerability-based notification rule returns \"Notification rule successfully patched.\" response"
+    }
+  ],
+  "RecordSecurityMonitoringRuleHygieneAction": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record a rule's hygiene action returns \"Created\" response"
+    }
+  ],
+  "BatchRecordSecurityMonitoringRuleHygieneActions": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Record hygiene actions for a batch of rules returns \"Created\" response"
     }
   ],
   "ReorderSecurityFindingsAutomationDueDateRules": [

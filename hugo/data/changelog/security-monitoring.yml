@@ -752,3 +752,14 @@ entries:
       - UpdateSecurityFindingsAutomationSeverityModifierRule
       - UpdateSecurityFindingsAutomationTicketCreationRule
     title: New endpoints for finding notification rules
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42689
+    operations:
+      - BatchGetSecurityMonitoringRuleHealth
+      - BatchRecordSecurityMonitoringRuleHygieneActions
+      - GetSecurityMonitoringRuleHealth
+      - GetSecurityMonitoringRuleHygieneAction
+      - ListSecurityMonitoringRuleHealth
+      - RecordSecurityMonitoringRuleHygieneAction
+    title: Add Rule Health API specs

@@ -2770,6 +2770,31 @@ components:
       required: true
       schema:
         type: string
+    SecurityMonitoringRuleHealthIncludeFieldGates:
+      description: Set to `true` to include each field's drift gates (`gates`) in `fieldPresence`.
+      in: query
+      name: includeFieldGates
+      required: false
+      schema:
+        default: false
+        type: boolean
+    SecurityMonitoringRuleHealthIncludeLogCounts:
+      description: Set to `true` to include each field's 30-day log count history (`logCounts`) in `fieldPresence`.
+      in: query
+      name: includeLogCounts
+      required: false
+      schema:
+        default: false
+        type: boolean
+    SecurityMonitoringRuleHealthStatusFilter:
+      description: |-
+        Filter rules by health status, case-insensitive. Filters on the status returned in the
+        response, after any `MUTED` or `ACK` override.
+      in: query
+      name: status
+      required: false
+      schema:
+        $ref: "#/components/schemas/SecurityMonitoringRuleHealthStatus"
     SecurityMonitoringRuleID:
       description: The ID of the rule.
       in: path
@@ -3429,6 +3454,30 @@ components:
             $ref: "#/components/schemas/JSONAPIErrorResponse"
       description: Not Found
     SecurityMonitoringBatchMigrationUnauthorizedResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Unauthorized
+    SecurityMonitoringRuleHealthBadRequestResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Bad Request
+    SecurityMonitoringRuleHealthForbiddenResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Forbidden
+    SecurityMonitoringRuleHealthNotFoundResponse:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
+      description: Not Found
+    SecurityMonitoringRuleHealthUnauthorizedResponse:
       content:
         application/json:
           schema:
@@ -145930,6 +145979,521 @@ components:
       type: string
       x-enum-varnames:
         - LOG4SHELL
+    SecurityMonitoringRuleHealthAttributes:
+      description: Attributes of the health detail of a rule.
+      properties:
+        actionNote:
+          description: The note of the hygiene action that overrides the status, or `null` if no action overrides it.
+          example: Expected drift during the log pipeline migration.
+          nullable: true
+          type: string
+        fieldPresence:
+          description: The presence of each field the rule's queries rely on.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringRuleHealthFieldPresence"
+          type: array
+        lastEvaluatedAt:
+          description: The time the rule health was last evaluated, as a Unix timestamp in milliseconds.
+          example: 1761652800000
+          format: int64
+          type: integer
+        ruleCompatibleVersion:
+          description: The rule compatible version the health data was computed for.
+          example: 3
+          format: int64
+          type: integer
+        ruleId:
+          description: The ID of the detection rule.
+          example: abc-def-ghi
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthStatus"
+      required:
+        - ruleId
+        - ruleCompatibleVersion
+        - status
+        - lastEvaluatedAt
+        - fieldPresence
+        - actionNote
+      type: object
+    SecurityMonitoringRuleHealthBatchGetRequest:
+      description: Request to get the health status of a batch of rules.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthBatchGetRequestData"
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHealthBatchGetRequestAttributes:
+      description: Attributes of the batch rule health request.
+      properties:
+        ruleIds:
+          description: The IDs of the detection rules to get the health status of.
+          example:
+            - abc-def-ghi
+          items:
+            type: string
+          maxItems: 500
+          minItems: 1
+          type: array
+      required:
+        - ruleIds
+      type: object
+    SecurityMonitoringRuleHealthBatchGetRequestData:
+      description: Data of the batch rule health request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthBatchGetRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthBatchGetRequestType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHealthBatchGetRequestType:
+      default: batch_get_rule_health_request
+      description: The batch rule health request resource type. The value is always `batch_get_rule_health_request`.
+      enum:
+        - batch_get_rule_health_request
+      example: batch_get_rule_health_request
+      type: string
+      x-enum-varnames:
+        - BATCH_GET_RULE_HEALTH_REQUEST
+    SecurityMonitoringRuleHealthData:
+      description: Health detail of a rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthAttributes"
+        id:
+          description: The ID of the rule health record.
+          example: 0b6d4b7e-3f2a-4c1d-9e8f-7a6b5c4d3e2f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHealthFieldGates:
+      description: |-
+        The drift gates evaluated on the field, each `true` when the gate fired. Only present when
+        `includeFieldGates` is `true`.
+      properties:
+        allZero:
+          description: The field did not appear in any log of the period.
+          example: false
+          type: boolean
+        dowMisaligned:
+          description: The drift is explained by a day-of-week pattern.
+          example: false
+          type: boolean
+        drift:
+          description: The field's log volume drifted from its baseline.
+          example: true
+          type: boolean
+        fieldTooNew:
+          description: The field is too new to have a baseline.
+          example: false
+          type: boolean
+        insufficientActivity:
+          description: The field has too little activity to detect drift.
+          example: false
+          type: boolean
+        noBaseline:
+          description: The field has no baseline to compare against.
+          example: false
+          type: boolean
+        scopeSelfDrift:
+          description: The whole scope's log volume drifted from its baseline.
+          example: false
+          type: boolean
+        scopeSelfTooNew:
+          description: The scope is too new to have a baseline.
+          example: false
+          type: boolean
+        scopeZeroTrailing:
+          description: The whole scope stopped receiving logs recently.
+          example: false
+          type: boolean
+        trailingSilence:
+          description: The field stopped appearing in recent logs.
+          example: false
+          type: boolean
+      required:
+        - fieldTooNew
+        - allZero
+        - insufficientActivity
+        - trailingSilence
+        - noBaseline
+        - drift
+        - dowMisaligned
+        - scopeZeroTrailing
+        - scopeSelfDrift
+        - scopeSelfTooNew
+      type: object
+    SecurityMonitoringRuleHealthFieldPresence:
+      description: The presence of a field the rule's queries rely on, within a scope.
+      properties:
+        fieldName:
+          description: The name of the field.
+          example: "@evt.name"
+          type: string
+        fieldValue:
+          description: The field value the rule's query matches, as it appears in logs. Only present when the query matches a value.
+          example: StartSession
+          type: string
+        gates:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthFieldGates"
+        logCount:
+          description: The number of logs containing the field in the latest evaluation. Only present when available.
+          example: 110
+          format: int64
+          type: integer
+        logCounts:
+          description: |-
+            The field's daily log counts over the last 30 days, in ascending date order. Days
+            without data are omitted. Only present when `includeLogCounts` is `true`.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringRuleHealthLogCount"
+          type: array
+        presenceRate:
+          description: The rate at which the field is present in the scope's logs. Only present when available.
+          example: 0.25
+          format: double
+          type: number
+        presenceRateChange:
+          description: |-
+            The relative change between `logCount` and the field's 29-day baseline average log count,
+            or `null` if either value is missing.
+          example: -0.5
+          format: double
+          nullable: true
+          type: number
+        scope:
+          description: The log scope the field presence is measured in.
+          example: source:cloudtrail
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthFieldPresenceStatus"
+      required:
+        - scope
+        - fieldName
+        - presenceRateChange
+        - status
+      type: object
+    SecurityMonitoringRuleHealthFieldPresenceStatus:
+      description: |-
+        The presence status of a field.
+        - `MONITORING`: no issue was found with the field.
+        - `DRIFTING`: the field's log volume drifted from its baseline.
+        - `TRAILING_SILENCE`: the field stopped appearing in recent logs.
+        - `NO_MATCHES`: the field did not appear in any log of the period.
+        - `UNSUPPORTED`: the field has no presence data.
+      enum:
+        - MONITORING
+        - DRIFTING
+        - TRAILING_SILENCE
+        - NO_MATCHES
+        - UNSUPPORTED
+      example: DRIFTING
+      type: string
+      x-enum-varnames:
+        - MONITORING
+        - DRIFTING
+        - TRAILING_SILENCE
+        - NO_MATCHES
+        - UNSUPPORTED
+    SecurityMonitoringRuleHealthListResponse:
+      description: Response containing the health status of rules.
+      properties:
+        data:
+          description: The health status of each rule.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringRuleHealthSummaryData"
+          type: array
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHealthLogCount:
+      description: The log count of a field for one day.
+      properties:
+        coveredDate:
+          description: The day the log count covers, in `YYYY-MM-DD` format.
+          example: "2026-10-28"
+          type: string
+        logCount:
+          description: The number of logs containing the field on that day.
+          example: 110
+          format: int64
+          type: integer
+      required:
+        - coveredDate
+        - logCount
+      type: object
+    SecurityMonitoringRuleHealthResponse:
+      description: Response containing the health detail of a rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthData"
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHealthStatus:
+      description: |-
+        The health status of a rule.
+        - `UNSUPPORTED`: the rule has no health data.
+        - `MONITORING`: no issue was found with the fields the rule relies on.
+        - `NEEDS_ATTENTION`: one or more fields the rule relies on show an issue.
+        - `MUTED`: a `MUTED` hygiene action overrides the status, for 30 days.
+        - `ACK`: an `ACK` hygiene action overrides the status, until the rule's detection logic changes and the rule has health data for the new version. Updates that only change the rule's name, message, tags, or notifications do not end an `ACK`.
+      enum:
+        - UNSUPPORTED
+        - MONITORING
+        - NEEDS_ATTENTION
+        - MUTED
+        - ACK
+      example: NEEDS_ATTENTION
+      type: string
+      x-enum-varnames:
+        - UNSUPPORTED
+        - MONITORING
+        - NEEDS_ATTENTION
+        - MUTED
+        - ACK
+    SecurityMonitoringRuleHealthSummaryAttributes:
+      description: Attributes of the health status of a rule.
+      properties:
+        actionNote:
+          description: The note of the hygiene action that overrides the status, or `null` if no action overrides it.
+          example: Expected drift during the log pipeline migration.
+          nullable: true
+          type: string
+        ruleCompatibleVersion:
+          description: The rule compatible version the health data was computed for.
+          example: 3
+          format: int64
+          type: integer
+        ruleId:
+          description: The ID of the detection rule.
+          example: abc-def-ghi
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthStatus"
+      required:
+        - ruleId
+        - ruleCompatibleVersion
+        - status
+        - actionNote
+      type: object
+    SecurityMonitoringRuleHealthSummaryData:
+      description: Health status of a rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthSummaryAttributes"
+        id:
+          description: The ID of the rule health record.
+          example: 0b6d4b7e-3f2a-4c1d-9e8f-7a6b5c4d3e2f
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHealthType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHealthType:
+      default: rule_health
+      description: The rule health resource type. The value is always `rule_health`.
+      enum:
+        - rule_health
+      example: rule_health
+      type: string
+      x-enum-varnames:
+        - RULE_HEALTH
+    SecurityMonitoringRuleHygieneActionAttributes:
+      description: Attributes of the hygiene action of a rule.
+      properties:
+        action:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionType"
+        actionAuthorId:
+          description: The ID of the user who recorded the action. Not present when the rule has no recorded action.
+          example: "1234567"
+          type: string
+        actionId:
+          description: The ID of the recorded action. Not present when the rule has no recorded action.
+          example: 5f0c1e2d-8a7b-4c6d-9e0f-1a2b3c4d5e6f
+          type: string
+        appliesToRuleCompatibleVersion:
+          description: The rule compatible version of the rule when the action was recorded.
+          example: 3
+          format: int64
+          type: integer
+        createdAt:
+          description: The time the action was recorded, as a Unix timestamp in milliseconds. Not present when the rule has no recorded action.
+          example: 1761652800000
+          format: int64
+          type: integer
+        note:
+          description: The note explaining the action. Empty when no note was given.
+          example: Expected drift during the log pipeline migration.
+          type: string
+      required:
+        - action
+        - note
+        - appliesToRuleCompatibleVersion
+      type: object
+    SecurityMonitoringRuleHygieneActionBatchItem:
+      description: A hygiene action to record on a rule.
+      properties:
+        action:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionType"
+        note:
+          description: A note explaining the action.
+          example: Expected drift during the log pipeline migration.
+          maxLength: 1000
+          type: string
+        ruleId:
+          description: The ID of the detection rule.
+          example: abc-def-ghi
+          type: string
+      required:
+        - ruleId
+        - action
+      type: object
+    SecurityMonitoringRuleHygieneActionBatchRequest:
+      description: Request to record hygiene actions on a batch of rules.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionBatchRequestData"
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHygieneActionBatchRequestAttributes:
+      description: Attributes of the hygiene actions to record.
+      properties:
+        actions:
+          description: The hygiene actions to record, at most one per rule.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionBatchItem"
+          maxItems: 500
+          minItems: 1
+          type: array
+      required:
+        - actions
+      type: object
+    SecurityMonitoringRuleHygieneActionBatchRequestData:
+      description: Data of the hygiene actions to record.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionBatchRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionBatchRequestType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHygieneActionBatchRequestType:
+      default: batch_rule_hygiene_action_request
+      description: The batch hygiene action request resource type. The value is always `batch_rule_hygiene_action_request`.
+      enum:
+        - batch_rule_hygiene_action_request
+      example: batch_rule_hygiene_action_request
+      type: string
+      x-enum-varnames:
+        - BATCH_RULE_HYGIENE_ACTION_REQUEST
+    SecurityMonitoringRuleHygieneActionData:
+      description: Hygiene action of a rule.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionAttributes"
+        id:
+          description: The ID of the detection rule.
+          example: abc-def-ghi
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionResourceType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHygieneActionListResponse:
+      description: Response containing the hygiene actions recorded on rules.
+      properties:
+        data:
+          description: The recorded hygiene actions.
+          items:
+            $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionData"
+          type: array
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHygieneActionRequest:
+      description: Request to record a hygiene action on a rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionRequestData"
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHygieneActionRequestAttributes:
+      description: Attributes of the hygiene action to record.
+      properties:
+        action:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionType"
+        note:
+          description: A note explaining the action.
+          example: Expected drift during the log pipeline migration.
+          maxLength: 1000
+          type: string
+      required:
+        - action
+      type: object
+    SecurityMonitoringRuleHygieneActionRequestData:
+      description: Data of the hygiene action to record.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionResourceType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityMonitoringRuleHygieneActionResourceType:
+      default: rule_hygiene_action
+      description: The rule hygiene action resource type. The value is always `rule_hygiene_action`.
+      enum:
+        - rule_hygiene_action
+      example: rule_hygiene_action
+      type: string
+      x-enum-varnames:
+        - RULE_HYGIENE_ACTION
+    SecurityMonitoringRuleHygieneActionResponse:
+      description: Response containing the hygiene action of a rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionData"
+      required:
+        - data
+      type: object
+    SecurityMonitoringRuleHygieneActionType:
+      description: |-
+        A hygiene action on a rule.
+        - `MUTED`: overrides the rule's health status for 30 days.
+        - `ACK`: overrides the rule's health status until the rule's detection logic changes and the rule has health data for the new version. Updates that only change the rule's name, message, tags, or notifications do not end an `ACK`.
+        - `NO_ACTION`: clears any previous override.
+      enum:
+        - MUTED
+        - ACK
+        - NO_ACTION
+      example: MUTED
+      type: string
+      x-enum-varnames:
+        - MUTED
+        - ACK
+        - NO_ACTION
     SecurityMonitoringRuleImpossibleTravelOptions:
       description: Options on impossible travel detection method.
       properties:
@@ -284802,6 +285366,180 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_rules_read
+  /api/v2/security_monitoring/rules/health:
+    get:
+      description: |-
+        List the health status of your organization's Cloud SIEM detection rules. The status
+        reflects any `MUTED` or `ACK` hygiene action recorded on the rule.
+      operationId: ListSecurityMonitoringRuleHealth
+      parameters:
+        - $ref: "#/components/parameters/SecurityMonitoringRuleHealthStatusFilter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          actionNote:
+                          ruleCompatibleVersion: 3
+                          ruleId: abc-def-ghi
+                          status: NEEDS_ATTENTION
+                        id: 0b6d4b7e-3f2a-4c1d-9e8f-7a6b5c4d3e2f
+                        type: rule_health
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHealthListResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: List rule health
+      tags:
+        - Security Monitoring
+      x-menu-order: 198
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+  /api/v2/security_monitoring/rules/health/batch:
+    post:
+      description: |-
+        Get the health status of up to 500 Cloud SIEM detection rules, in the order of the
+        requested rule IDs. A rule without health data is returned with the status `UNSUPPORTED`.
+      operationId: BatchGetSecurityMonitoringRuleHealth
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      ruleIds:
+                        - abc-def-ghi
+                    type: batch_get_rule_health_request
+            schema:
+              $ref: "#/components/schemas/SecurityMonitoringRuleHealthBatchGetRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          actionNote: Expected drift during the log pipeline migration.
+                          ruleCompatibleVersion: 3
+                          ruleId: abc-def-ghi
+                          status: MUTED
+                        id: 0b6d4b7e-3f2a-4c1d-9e8f-7a6b5c4d3e2f
+                        type: rule_health
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHealthListResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: Get the health of a batch of rules
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 199
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+  /api/v2/security_monitoring/rules/hygiene/actions/batch:
+    post:
+      description: |-
+        Record a hygiene action for each of up to 500 Cloud SIEM detection rules. Each rule ID
+        can appear only once per request. If any rule has no health data, no action is recorded
+        and the request fails with a `404`.
+      operationId: BatchRecordSecurityMonitoringRuleHygieneActions
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      actions:
+                        - action: ACK
+                          note: Reviewed, the field drift is expected.
+                          ruleId: abc-def-ghi
+                    type: batch_rule_hygiene_action_request
+            schema:
+              $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionBatchRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          action: ACK
+                          actionAuthorId: "1234567"
+                          actionId: 5f0c1e2d-8a7b-4c6d-9e0f-1a2b3c4d5e6f
+                          appliesToRuleCompatibleVersion: 3
+                          createdAt: 1761652800000
+                          note: Reviewed, the field drift is expected.
+                        id: abc-def-ghi
+                        type: rule_hygiene_action
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionListResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_write
+      summary: Record hygiene actions for a batch of rules
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 202
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/rules/proposals:
     post:
       description: |-
@@ -285361,6 +286099,195 @@ paths:
         operator: OR
         permissions:
           - security_monitoring_rules_read
+  /api/v2/security_monitoring/rules/{rule_id}/health:
+    get:
+      description: |-
+        Get the health detail of a Cloud SIEM detection rule, including the presence of each
+        field the rule's queries rely on. The status reflects any `MUTED` or `ACK` hygiene
+        action recorded on the rule.
+      operationId: GetSecurityMonitoringRuleHealth
+      parameters:
+        - $ref: "#/components/parameters/SecurityMonitoringRuleID"
+        - $ref: "#/components/parameters/SecurityMonitoringRuleHealthIncludeLogCounts"
+        - $ref: "#/components/parameters/SecurityMonitoringRuleHealthIncludeFieldGates"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        actionNote:
+                        fieldPresence:
+                          - fieldName: "@evt.name"
+                            fieldValue: StartSession
+                            logCount: 110
+                            presenceRate: 0.25
+                            presenceRateChange: -0.5
+                            scope: source:cloudtrail
+                            status: DRIFTING
+                        lastEvaluatedAt: 1761652800000
+                        ruleCompatibleVersion: 3
+                        ruleId: abc-def-ghi
+                        status: NEEDS_ATTENTION
+                      id: 0b6d4b7e-3f2a-4c1d-9e8f-7a6b5c4d3e2f
+                      type: rule_health
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHealthResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: Get a rule's health
+      tags:
+        - Security Monitoring
+      x-menu-order: 200
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+  /api/v2/security_monitoring/rules/{rule_id}/hygiene/actions:
+    get:
+      description: |-
+        Get the latest hygiene action recorded on a Cloud SIEM detection rule. A rule without
+        any recorded action is returned with the action `NO_ACTION`.
+      operationId: GetSecurityMonitoringRuleHygieneAction
+      parameters:
+        - $ref: "#/components/parameters/SecurityMonitoringRuleID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        action: MUTED
+                        actionAuthorId: "1234567"
+                        actionId: 5f0c1e2d-8a7b-4c6d-9e0f-1a2b3c4d5e6f
+                        appliesToRuleCompatibleVersion: 3
+                        createdAt: 1761652800000
+                        note: Expected drift during the log pipeline migration.
+                      id: abc-def-ghi
+                      type: rule_hygiene_action
+                no_action:
+                  value:
+                    data:
+                      attributes:
+                        action: NO_ACTION
+                        appliesToRuleCompatibleVersion: 0
+                        note: ""
+                      id: abc-def-ghi
+                      type: rule_hygiene_action
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_read
+      summary: Get a rule's hygiene action
+      tags:
+        - Security Monitoring
+      x-menu-order: 203
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_read
+    post:
+      description: |-
+        Record a hygiene action on a Cloud SIEM detection rule. `MUTED` overrides the rule's
+        health status for 30 days. `ACK` overrides it until the rule's detection logic changes and
+        the rule has health data for the new version. Updates that only change the rule's name,
+        message, tags, or notifications do not end an `ACK`. `NO_ACTION` clears any previous
+        override.
+      operationId: RecordSecurityMonitoringRuleHygieneAction
+      parameters:
+        - $ref: "#/components/parameters/SecurityMonitoringRuleID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      action: MUTED
+                      note: Expected drift during the log pipeline migration.
+                    type: rule_hygiene_action
+            schema:
+              $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        action: MUTED
+                        actionAuthorId: "1234567"
+                        actionId: 5f0c1e2d-8a7b-4c6d-9e0f-1a2b3c4d5e6f
+                        appliesToRuleCompatibleVersion: 3
+                        createdAt: 1761652800000
+                        note: Expected drift during the log pipeline migration.
+                      id: abc-def-ghi
+                      type: rule_hygiene_action
+              schema:
+                $ref: "#/components/schemas/SecurityMonitoringRuleHygieneActionResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthBadRequestResponse"
+        "401":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthUnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/SecurityMonitoringRuleHealthNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_rules_write
+      summary: Record a rule's hygiene action
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 201
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/rules/{rule_id}/restore/{version}:
     post:
       description: |-
@@ -290466,9 +291393,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: |-
         Retrieves the content of a specific JavaScript source map file. Provide either
@@ -290591,9 +291515,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/list:
     get:
       description: |-
@@ -290965,9 +291886,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/restore:
     patch:
       description: |-
@@ -291207,9 +292125,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/service_repository_info:
     post:
       description: |-
@@ -291276,9 +292191,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/spans/analytics/aggregate:
     post:
       description: |-
