@@ -2,6 +2,10 @@
 title: Bits Guardrails
 description: "Define which remediation actions Bits can take, where they apply, and who must approve them."
 site_support_id: bits_remediation
+further_reading:
+- link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+  tag: "Blog"
+  text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 ---
 
 Guardrails let admins define which remediation actions Bits can take, where those actions apply, and who needs to approve them. For example, an {{< ui >}}Ask{{< /ui >}} guardrail for `rollbackDeployment` scoped to `service:checkout` notifies predefined approvers before Bits rolls back a deployment for the checkout service.
@@ -54,8 +58,12 @@ If more than one guardrail covers the same action and resource, the more restric
 
 For example, suppose one {{< ui >}}Deny{{< /ui >}} guardrail is scoped to `env:prod`, and one {{< ui >}}Ask{{< /ui >}} guardrail is scoped to `service:checkout` and `env:prod`. For `checkout` resources in `prod`, the {{< ui >}}Deny{{< /ui >}} guardrail applies.
 
-[1]: https://app.datadoghq.com/bits-ai/guardrails
+[1]: https://app.datadoghq.com/bits/settings/guardrails
 [2]: /actions/execution_policies/
 [3]: https://app.datadoghq.com/organization-settings/roles
 [4]: /integrations/slack/
 [5]: /bits_ai/bits_remediation/infrastructure_actions/
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

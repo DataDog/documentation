@@ -18,9 +18,9 @@ further_reading:
 private: true
 title: Test basé sur un objectif
 ---
-{{< beta-callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
 Le test basé sur un objectif est en préversion. Demandez l'accès pour rejoindre la liste d'attente.
-{{< /beta-callout >}}
+{{< /callout >}}
 
 ## Présentation {#overview}
 
@@ -30,33 +30,34 @@ Contrairement à un test de navigateur, un test basé sur un objectif ne suit pa
 
 ## Créer un test basé sur un objectif {#create-a-goal-based-test}
 
-Vous pouvez créer un test basé sur un objectif de deux façons :
+Vous pouvez créer un test basé sur un objectif de deux façons :
 
-- Laissez [Bits Testing][1] en générer un automatiquement dans le cadre d'une collection de tests de parcours.
+- Générez-en un automatiquement avec [Bits Testing][1] dans le cadre d'une collection de tests de parcours.
 - Créez-en un manuellement en cliquant sur {{< ui >}}New Test{{< /ui >}} et en sélectionnant Test basé sur un objectif.
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_type_selection.png" alt="La boîte de dialogue 'New Synthetics Test' avec 'Goal-Based Test' sélectionné" style="width:50%;" >}}
+{{< img src="synthetics/goal_based_testing/goal_based_test.png" alt="La boîte de dialogue 'New Synthetics Test' avec 'Goal-Based Test' sélectionné" style="width:60%;" >}}
 
-Lors de la création manuelle d'un test basé sur un objectif, fournissez :
+### Création manuelle d'un test {#manual-test-creation}
 
-- Une **URL de départ** pour l'application testée.
-- Un **objectif**, rédigé sous forme d'invite en langage clair (par exemple, « Demandez au chatbot d'assistance une recommandation de produit »).
-- Un **emplacement** depuis lequel exécuter le test. Voir les [emplacements pris en charge](#supported-locations).
-- Optionnellement, un [Agent Profile][2] pour réutiliser des variables telles que les identifiants de connexion.
+Pour créer manuellement un test basé sur un objectif :
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_creation.png" alt="Le panneau Nouveau test basé sur un objectif avec les champs URL de départ et objectif" style="width:60%;" >}}
+- Saisissez une **URL de départ** pour l'application testée.
+- Rédigez un **objectif** sous forme d'invite en langage clair (par exemple, « Demandez au chatbot d'assistance une recommandation de produit »).
+- Sélectionnez un **emplacement** depuis lequel exécuter le test. Voir les [emplacements pris en charge](#supported-locations).
+- Si vous le souhaitez, sélectionnez un [profil][2] pour réutiliser des variables telles que les identifiants de connexion.
+- Cliquez sur {{< ui >}}Run Now{{< /ui >}}.
+
+{{< img src="synthetics/goal_based_testing/new_goal_based_test.png" alt="Le panneau Nouveau test basé sur un objectif avec les champs URL de départ et objectif" style="width:80%;" >}}
 
 ### Emplacements pris en charge {#supported-locations}
 
-Les tests basés sur un objectif s'exécutent uniquement depuis les emplacements gérés par Datadog listés dans [Run Bits Testing][4].
+Les tests basés sur un objectif s'exécutent depuis les mêmes emplacements que Bits Testing, y compris les emplacements privés utilisant l'exécution à distance. Consultez [Déclencher un job Bits Testing][4].
 
-Pour la tarification, consultez [Bits Testing billing][3].
-
-## Comment le test basé sur un objectif évalue une exécution {#how-goal-based-testing-evaluates-a-run}
+## Évaluer une exécution de test {#evaluate-a-test-run}
 
 Après avoir lancé un test basé sur un objectif, l'agent explore votre application à partir de l'URL de départ, en se ramifiant à travers les différents chemins qu'un utilisateur pourrait emprunter vers l'objectif.
 
-Lorsque l'exécution se termine, le test rapporte un résultat **Réussite** si l'une des branches explorées a atteint l'objectif. Il rapporte un résultat **Échec** si aucune branche n'a atteint l'objectif ou si l'agent a rencontré une erreur. Parallèlement au résultat, le test basé sur un objectif affiche :
+Lorsque l'exécution se termine, le test rapporte un résultat **Réussite** si l'une des branches explorées a atteint l'objectif. Il rapporte un résultat **Échec** si aucune branche n'a atteint l'objectif ou si l'agent a rencontré une erreur. Parallèlement au résultat, le test basé sur un objectif affiche :
 
 - Un résumé expliquant le raisonnement derrière le résultat « réussite » ou « échec ».
 - Navigation pas à pas des actions entreprises par l'agent, afin que vous puissiez examiner exactement ce qu'il a tenté.
@@ -70,15 +71,20 @@ Une fois la première exécution terminée, cliquez sur l'icône {{< ui >}}Edit 
 - Planifier le test pour qu'il s'exécute de façon récurrente.
 - Modifier le nom du test.
 - Ajouter des tags.
-- Changer le Agent Profile sélectionné.
+- Modifiez le profil sélectionné.
+- Cliquez sur {{< ui >}}Save Test{{< /ui >}}.
 
 {{< img src="synthetics/goal_based_testing/goal_based_test_schedule.png" alt="L'étape de planification de l'assistant de création de test basé sur un objectif, avec les options d'intervalle de récurrence." style="width:80%;" >}}
 
-## Lectures complémentaires {#further-reading}
+## Facturation {#billing}
+
+Pour connaître les tarifs, consultez [la tarification de Synthetic Monitoring][3].
+
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /fr/synthetics/bits_testing/
-[2]: /fr/synthetics/bits_testing/#agent-profiles
-[3]: /fr/synthetics/bits_testing/#billing
-[4]: /fr/synthetics/bits_testing/#run-bits-testing
+[2]: /fr/synthetics/bits_testing/#profiles
+[3]: https://www.datadoghq.com/pricing/?product=synthetic-monitoring#products
+[4]: /fr/synthetics/bits_testing/#trigger-a-bits-testing-job

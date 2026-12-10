@@ -5,10 +5,10 @@ further_reading:
 - link: /tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
   tag: Documentation
   text: Configurer un score Apdex par service
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentation
   text: Dashboards RUM
-- link: /real_user_monitoring/application_monitoring/browser/data_collected
+- link: /real_user_monitoring/setup/data_collected/?platform=browser
   tag: Documentation
   text: Données RUM Browser recueillies
 - link: /real_user_monitoring/android/data_collected
@@ -17,8 +17,8 @@ further_reading:
 - link: /real_user_monitoring/ios/data_collected
   tag: Documentation
   text: Données RUM recueillies (iOS)
-title: Calculer votre score Apdex et des indicateurs de performance personnalisés
-  avec les données RUM
+title: Calculer l'Apdex et des indicateurs de performance personnalisés avec les données
+  RUM
 ---
 ## Présentation {#overview}
 
@@ -53,7 +53,7 @@ L'exemple ci-dessous calcule un score Apdex en utilisant la métrique de perform
 #### Requête A :{#query-a}
 
 1. Dans {{< ui >}}Graph your data{{< /ui >}}, sélectionnez `RUM` comme source de données pour la requête `a` et saisissez `@view.largest_contentful_paint:<2s`.
-2. Appuyez sur Entrée ou cliquez sur **Update query** dans le menu déroulant. La requête `Largest Contentful Paint:<2s` apparaît à côté de `RUM` pour la requête `a`.
+2. Appuyez sur Enter ou cliquez sur **Update query** dans le menu déroulant. La requête `Largest Contentful Paint:<2s` apparaît à côté de `RUM` pour la requête `a`.
 
 #### Requête B {#query-b}
 
@@ -64,8 +64,8 @@ L'exemple ci-dessous calcule un score Apdex en utilisant la métrique de perform
 #### Requête C {#query-c}
 
 1. Pour créer la requête `c`, cliquez sur {{< ui >}}\+ Add Query{{< /ui >}}.
-2. Sélectionnez `RUM` comme source de données pour la requête `c` et saisissez `@Type:view`.
-3. Appuyez sur Entrée ou cliquez sur **Update query** dans le menu déroulant. La requête `Type:view` apparaît à côté de `RUM` pour la requête `c`.
+2. Sélectionnez `RUM` comme source de données pour la requête `c` et saisissez `@type:view`.
+3. Appuyez sur Entrée ou cliquez sur **Update query** dans le menu déroulant. La requête `type:view` apparaît à côté de `RUM` pour la requête `c`.
 
 {{< img src="real_user_monitoring/guide/quick-graph.png" alt="Score Apdex dans un quick graph" style="width:100%;">}}
 
@@ -142,11 +142,11 @@ Cliquez sur l'icône Copier située sur la droite pour copier le JSON du graphiq
 
 Dans l'exemple qui précède, le score Apdex prend en compte les événements RUM de type View et la métrique de performance Largest Contentful Paint.  
 
-Vous pouvez également calculer d'autres scores Apdex à l'aide des méthodes suivantes :
+Vous pouvez également calculer d'autres scores Apdex à l'aide des méthodes suivantes :
 
 - Pour voir la tendance du score Apdex au fil du temps, sélectionnez {{< ui >}}Timeseries{{< /ui >}} au lieu de {{< ui >}}Query Value{{< /ui >}} dans {{< ui >}}Select your visualization{{< /ui >}}.
 - Pour calculer le score Apdex pour une application spécifique, ajoutez une requête `@application.name` supplémentaire et mettez à jour votre formule.
-- Pour calculer le score Apdex avec une autre métrique de performance RUM telle que First Contentful Paint, remplacez `@view.LargestContentfulPaint` par `@view.FirstContentfulPaint` dans les requêtes.
+- Pour calculer le score Apdex avec une autre métrique de performance RUM telle que First Contentful Paint, remplacez `@view.largest_contentful_paint` par `@view.first_contentful_paint` dans les requêtes.
 
 Pour calculer des indicateurs de performance supplémentaires pour vos applications, déterminez les points de données dont vous avez besoin et quels événements RUM sont pertinents pour vous avant de [créer un quick graph](#create-a-quick-graph).
 
@@ -157,5 +157,5 @@ Pour calculer des indicateurs de performance supplémentaires pour vos applicati
 [1]: /fr/dashboards/guide/quick-graphs/
 [2]: /fr/tracing/guide/configure_an_apdex_for_your_traces_with_datadog_apm
 [3]: /fr/real_user_monitoring/application_monitoring/browser/
-[4]: /fr/real_user_monitoring/android/
-[5]: /fr/real_user_monitoring/ios/
+[4]: /fr/real_user_monitoring/setup/install/?platform=android
+[5]: /fr/real_user_monitoring/setup/install/?platform=ios

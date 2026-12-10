@@ -2016,6 +2016,19 @@ menu:
           - ListTagIndexingRules
         unstable: []
         order: 15
+    - name: List metadata for multiple metrics
+      url: /api/latest/metrics/list-metadata-for-multiple-metrics/
+      identifier: metrics-list-metadata-for-multiple-metrics
+      parent: metrics
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListMetricMetadata
+        unstable:
+          - v2
+        order: 34
     - name: List tag indexing rule exemptions
       url: /api/latest/metrics/list-tag-indexing-rule-exemptions/
       identifier: metrics-list-tag-indexing-rule-exemptions
@@ -9194,8 +9207,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEvents
-        unstable:
-          - v2
+        unstable: []
         order: 30
     - name: Upload records to an Agent Observability dataset
       url: /api/latest/agent-observability/upload-records-to-an-agent-observability-dataset/
@@ -9207,8 +9219,7 @@ menu:
           - v2
         operationids:
           - UploadLLMObsDatasetRecordsFile
-        unstable:
-          - v2
+        unstable: []
         order: 48
     - name: List Agent Observability offline experiment events (v2)
       url: /api/latest/agent-observability/list-agent-observability-experiment-events-v2/
@@ -9220,8 +9231,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEventsV2
-        unstable:
-          - v2
+        unstable: []
         order: 50
     - name: List Agent Observability dataset versions
       url: /api/latest/agent-observability/list-agent-observability-dataset-versions/
@@ -9233,8 +9243,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasetVersions
-        unstable:
-          - v2
+        unstable: []
         order: 43
     - name: Restore an Agent Observability dataset version
       url: /api/latest/agent-observability/restore-an-agent-observability-dataset-version/
@@ -9246,8 +9255,7 @@ menu:
           - v2
         operationids:
           - RestoreLLMObsDatasetVersion
-        unstable:
-          - v2
+        unstable: []
         order: 47
     - name: Delete Agent Observability dataset records
       url: /api/latest/agent-observability/delete-agent-observability-dataset-records/
@@ -9259,8 +9267,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Append records to an Agent Observability dataset
       url: /api/latest/agent-observability/append-records-to-an-agent-observability-dataset/
@@ -9272,8 +9279,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 8
     - name: Update Agent Observability dataset records
       url: /api/latest/agent-observability/update-agent-observability-dataset-records/
@@ -9285,8 +9291,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List Agent Observability dataset records
       url: /api/latest/agent-observability/list-agent-observability-dataset-records/
@@ -9298,8 +9303,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasetRecords
-        unstable:
-          - v2
+        unstable: []
         order: 7
     - name: Export an Agent Observability dataset
       url: /api/latest/agent-observability/export-an-agent-observability-dataset/
@@ -9311,8 +9315,7 @@ menu:
           - v2
         operationids:
           - ExportLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 44
     - name: Unlock Agent Observability dataset draft state
       url: /api/latest/agent-observability/unlock-agent-observability-dataset-draft-state/
@@ -9324,8 +9327,7 @@ menu:
           - v2
         operationids:
           - UnlockLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 42
     - name: Lock Agent Observability dataset draft state
       url: /api/latest/agent-observability/lock-agent-observability-dataset-draft-state/
@@ -9337,8 +9339,7 @@ menu:
           - v2
         operationids:
           - LockLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 41
     - name: Get Agent Observability dataset draft state
       url: /api/latest/agent-observability/get-agent-observability-dataset-draft-state/
@@ -9350,8 +9351,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsDatasetDraftState
-        unstable:
-          - v2
+        unstable: []
         order: 40
     - name: Clone an Agent Observability dataset
       url: /api/latest/agent-observability/clone-an-agent-observability-dataset/
@@ -9363,8 +9363,7 @@ menu:
           - v2
         operationids:
           - CloneLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 46
     - name: Batch update Agent Observability dataset records
       url: /api/latest/agent-observability/batch-update-agent-observability-dataset-records/
@@ -9376,8 +9375,7 @@ menu:
           - v2
         operationids:
           - BatchUpdateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 45
     - name: Update an Agent Observability dataset
       url: /api/latest/agent-observability/update-an-agent-observability-dataset/
@@ -9389,8 +9387,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Delete Agent Observability datasets
       url: /api/latest/agent-observability/delete-agent-observability-datasets/
@@ -9402,8 +9399,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsDatasets
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Create an Agent Observability dataset
       url: /api/latest/agent-observability/create-an-agent-observability-dataset/
@@ -9415,8 +9411,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsDataset
-        unstable:
-          - v2
+        unstable: []
         order: 6
     - name: List Agent Observability datasets
       url: /api/latest/agent-observability/list-agent-observability-datasets/
@@ -9428,8 +9423,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsDatasets
-        unstable:
-          - v2
+        unstable: []
         order: 5
     - name: List patterns topics with clustered points
       url: /api/latest/agent-observability/list-patterns-topics-with-clustered-points/
@@ -9441,8 +9435,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTopicsWithClusteredPoints
-        unstable:
-          - v2
+        unstable: []
         order: 60
     - name: List patterns topics
       url: /api/latest/agent-observability/list-patterns-topics/
@@ -9454,8 +9447,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTopics
-        unstable:
-          - v2
+        unstable: []
         order: 58
     - name: List patterns templates
       url: /api/latest/agent-observability/list-patterns-templates/
@@ -9467,8 +9459,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsTemplates
-        unstable:
-          - v2
+        unstable: []
         order: 74
     - name: Get patterns run status
       url: /api/latest/agent-observability/get-patterns-run-status/
@@ -9480,8 +9471,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPatternsRunStatus
-        unstable:
-          - v2
+        unstable: []
         order: 56
     - name: Trigger a patterns run
       url: /api/latest/agent-observability/trigger-a-patterns-run/
@@ -9493,8 +9483,7 @@ menu:
           - v2
         operationids:
           - TriggerLLMObsPatterns
-        unstable:
-          - v2
+        unstable: []
         order: 55
     - name: List patterns runs
       url: /api/latest/agent-observability/list-patterns-runs/
@@ -9506,8 +9495,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsRuns
-        unstable:
-          - v2
+        unstable: []
         order: 57
     - name: Delete a patterns configuration
       url: /api/latest/agent-observability/delete-a-patterns-configuration/
@@ -9519,8 +9507,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 54
     - name: Get a patterns configuration
       url: /api/latest/agent-observability/get-a-patterns-configuration/
@@ -9532,8 +9519,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 61
     - name: Create or update a patterns configuration
       url: /api/latest/agent-observability/create-or-update-a-patterns-configuration/
@@ -9545,8 +9531,7 @@ menu:
           - v2
         operationids:
           - UpsertLLMObsPatternsConfig
-        unstable:
-          - v2
+        unstable: []
         order: 53
     - name: List patterns configurations
       url: /api/latest/agent-observability/list-patterns-configurations/
@@ -9558,8 +9543,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsConfigs
-        unstable:
-          - v2
+        unstable: []
         order: 62
     - name: List patterns clustered points
       url: /api/latest/agent-observability/list-patterns-clustered-points/
@@ -9571,8 +9555,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPatternsClusteredPoints
-        unstable:
-          - v2
+        unstable: []
         order: 59
     - name: Search Agent Observability spans
       url: /api/latest/agent-observability/search-agent-observability-spans/
@@ -9584,8 +9567,7 @@ menu:
           - v2
         operationids:
           - SearchLLMObsSpans
-        unstable:
-          - v2
+        unstable: []
         order: 35
     - name: List Agent Observability spans
       url: /api/latest/agent-observability/list-agent-observability-spans/
@@ -9597,8 +9579,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsSpans
-        unstable:
-          - v2
+        unstable: []
         order: 34
     - name: Update an Agent Observability prompt version
       url: /api/latest/agent-observability/update-an-agent-observability-prompt-version/
@@ -9610,8 +9591,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 71
     - name: Get a specific Agent Observability prompt version
       url: /api/latest/agent-observability/get-a-specific-agent-observability-prompt-version/
@@ -9623,8 +9603,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 70
     - name: Create a new Agent Observability prompt version
       url: /api/latest/agent-observability/create-a-new-agent-observability-prompt-version/
@@ -9636,8 +9615,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsPromptVersion
-        unstable:
-          - v2
+        unstable: []
         order: 69
     - name: List versions of an Agent Observability prompt
       url: /api/latest/agent-observability/list-versions-of-an-agent-observability-prompt/
@@ -9649,8 +9627,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPromptVersions
-        unstable:
-          - v2
+        unstable: []
         order: 68
     - name: Update an Agent Observability prompt
       url: /api/latest/agent-observability/update-an-agent-observability-prompt/
@@ -9662,8 +9639,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 66
     - name: Get an Agent Observability prompt
       url: /api/latest/agent-observability/get-an-agent-observability-prompt/
@@ -9675,8 +9651,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 65
     - name: Delete an Agent Observability prompt
       url: /api/latest/agent-observability/delete-an-agent-observability-prompt/
@@ -9688,8 +9663,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 67
     - name: Create an Agent Observability prompt
       url: /api/latest/agent-observability/create-an-agent-observability-prompt/
@@ -9701,8 +9675,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsPrompt
-        unstable:
-          - v2
+        unstable: []
         order: 64
     - name: List Agent Observability prompts
       url: /api/latest/agent-observability/list-agent-observability-prompts/
@@ -9714,8 +9687,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsPrompts
-        unstable:
-          - v2
+        unstable: []
         order: 63
     - name: Update an Agent Observability project
       url: /api/latest/agent-observability/update-an-agent-observability-project/
@@ -9727,8 +9699,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsProject
-        unstable:
-          - v2
+        unstable: []
         order: 3
     - name: Delete Agent Observability projects
       url: /api/latest/agent-observability/delete-agent-observability-projects/
@@ -9740,8 +9711,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsProjects
-        unstable:
-          - v2
+        unstable: []
         order: 4
     - name: Create an Agent Observability project
       url: /api/latest/agent-observability/create-an-agent-observability-project/
@@ -9753,8 +9723,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsProject
-        unstable:
-          - v2
+        unstable: []
         order: 2
     - name: List Agent Observability projects
       url: /api/latest/agent-observability/list-agent-observability-projects/
@@ -9766,8 +9735,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsProjects
-        unstable:
-          - v2
+        unstable: []
         order: 1
     - name: List LLM integration models
       url: /api/latest/agent-observability/list-llm-integration-models/
@@ -9779,8 +9747,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsIntegrationModels
-        unstable:
-          - v2
+        unstable: []
         order: 37
     - name: Run an LLM inference
       url: /api/latest/agent-observability/run-an-llm-inference/
@@ -9792,8 +9759,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsIntegrationInference
-        unstable:
-          - v2
+        unstable: []
         order: 38
     - name: List LLM integration accounts
       url: /api/latest/agent-observability/list-llm-integration-accounts/
@@ -9805,8 +9771,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsIntegrationAccounts
-        unstable:
-          - v2
+        unstable: []
         order: 36
     - name: Push events for an Agent Observability offline experiment
       url: /api/latest/agent-observability/push-events-for-an-agent-observability-experiment/
@@ -9818,8 +9783,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsExperimentEvents
-        unstable:
-          - v2
+        unstable: []
         order: 17
     - name: List Agent Observability offline experiment spans (v1)
       url: /api/latest/agent-observability/list-agent-observability-experiment-spans-v1/
@@ -9831,8 +9795,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperimentEventsV1
-        unstable:
-          - v2
+        unstable: []
         order: 49
     - name: Update an Agent Observability offline experiment
       url: /api/latest/agent-observability/update-an-agent-observability-experiment/
@@ -9844,8 +9807,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsExperiment
-        unstable:
-          - v2
+        unstable: []
         order: 15
     - name: Delete Agent Observability offline experiments
       url: /api/latest/agent-observability/delete-agent-observability-experiments/
@@ -9857,8 +9819,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsExperiments
-        unstable:
-          - v2
+        unstable: []
         order: 16
     - name: Create an Agent Observability offline experiment
       url: /api/latest/agent-observability/create-an-agent-observability-experiment/
@@ -9870,8 +9831,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsExperiment
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: List Agent Observability offline experiments
       url: /api/latest/agent-observability/list-agent-observability-experiments/
@@ -9883,8 +9843,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsExperiments
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Simple search offline experiment entities
       url: /api/latest/agent-observability/simple-search-experimentation-entities/
@@ -9896,8 +9855,7 @@ menu:
           - v2
         operationids:
           - SimpleSearchLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 32
     - name: Search Agent Observability offline experiments
       url: /api/latest/agent-observability/search-agent-observability-experimentation/
@@ -9909,8 +9867,7 @@ menu:
           - v2
         operationids:
           - SearchLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 31
     - name: Aggregate Agent Observability offline experiments
       url: /api/latest/agent-observability/aggregate-agent-observability-experimentation/
@@ -9922,8 +9879,7 @@ menu:
           - v2
         operationids:
           - AggregateLLMObsExperimentation
-        unstable:
-          - v2
+        unstable: []
         order: 33
     - name: Update annotation queue label schema
       url: /api/latest/agent-observability/update-annotation-queue-label-schema/
@@ -9935,8 +9891,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsAnnotationQueueLabelSchema
-        unstable:
-          - v2
+        unstable: []
         order: 52
     - name: Get annotation queue label schema
       url: /api/latest/agent-observability/get-annotation-queue-label-schema/
@@ -9948,8 +9903,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotationQueueLabelSchema
-        unstable:
-          - v2
+        unstable: []
         order: 51
     - name: Delete annotation queue interactions
       url: /api/latest/agent-observability/delete-annotation-queue-interactions/
@@ -9961,8 +9915,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotationQueueInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 24
     - name: Add annotation queue interactions
       url: /api/latest/agent-observability/add-annotation-queue-interactions/
@@ -9974,8 +9927,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsAnnotationQueueInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 22
     - name: Delete annotations
       url: /api/latest/agent-observability/delete-annotations/
@@ -9987,8 +9939,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotations
-        unstable:
-          - v2
+        unstable: []
         order: 29
     - name: Create or update annotations
       url: /api/latest/agent-observability/create-or-update-annotations/
@@ -10000,8 +9951,7 @@ menu:
           - v2
         operationids:
           - UpsertLLMObsAnnotations
-        unstable:
-          - v2
+        unstable: []
         order: 28
     - name: Get an annotated queue interaction
       url: /api/latest/agent-observability/get-an-annotated-queue-interaction/
@@ -10013,8 +9963,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteraction
-        unstable:
-          - v2
+        unstable: []
         order: 73
     - name: Get annotated queue interactions
       url: /api/latest/agent-observability/get-annotated-queue-interactions/
@@ -10026,8 +9975,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteractions
-        unstable:
-          - v2
+        unstable: []
         order: 23
     - name: Update an Agent Observability annotation queue
       url: /api/latest/agent-observability/update-an-agent-observability-annotation-queue/
@@ -10039,8 +9987,7 @@ menu:
           - v2
         operationids:
           - UpdateLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 20
     - name: Delete an Agent Observability annotation queue
       url: /api/latest/agent-observability/delete-an-agent-observability-annotation-queue/
@@ -10052,8 +9999,7 @@ menu:
           - v2
         operationids:
           - DeleteLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 21
     - name: Create an Agent Observability annotation queue
       url: /api/latest/agent-observability/create-an-agent-observability-annotation-queue/
@@ -10065,8 +10011,7 @@ menu:
           - v2
         operationids:
           - CreateLLMObsAnnotationQueue
-        unstable:
-          - v2
+        unstable: []
         order: 19
     - name: List Agent Observability annotation queues
       url: /api/latest/agent-observability/list-agent-observability-annotation-queues/
@@ -10078,8 +10023,7 @@ menu:
           - v2
         operationids:
           - ListLLMObsAnnotationQueues
-        unstable:
-          - v2
+        unstable: []
         order: 18
     - name: Get annotated interactions by content IDs
       url: /api/latest/agent-observability/get-annotated-interactions-by-content-ids/
@@ -10091,8 +10035,7 @@ menu:
           - v2
         operationids:
           - GetLLMObsAnnotatedInteractionsByTraceIDs
-        unstable:
-          - v2
+        unstable: []
         order: 39
     - name: Create or update a custom evaluator configuration
       url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
@@ -11105,7 +11048,7 @@ menu:
           - UpdateSecurityAgentOutreachPolicyRules
         unstable:
           - v2
-        order: 6
+        order: 7
     - name: Remove an allowed outreach domain
       url: /api/latest/bits-security-analyst/remove-an-allowed-outreach-domain/
       identifier: bits-security-analyst-remove-an-allowed-outreach-domain
@@ -11118,7 +11061,7 @@ menu:
           - RemoveSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 8
+        order: 9
     - name: Add an allowed outreach domain
       url: /api/latest/bits-security-analyst/add-an-allowed-outreach-domain/
       identifier: bits-security-analyst-add-an-allowed-outreach-domain
@@ -11131,7 +11074,7 @@ menu:
           - AddSecurityAgentOutreachPolicyDomain
         unstable:
           - v2
-        order: 7
+        order: 8
     - name: Update the outreach mode
       url: /api/latest/bits-security-analyst/update-the-outreach-mode/
       identifier: bits-security-analyst-update-the-outreach-mode
@@ -11144,7 +11087,7 @@ menu:
           - UpdateSecurityAgentOutreachMode
         unstable:
           - v2
-        order: 5
+        order: 6
     - name: Get the user outreach policy
       url: /api/latest/bits-security-analyst/get-the-user-outreach-policy/
       identifier: bits-security-analyst-get-the-user-outreach-policy
@@ -11157,7 +11100,7 @@ menu:
           - GetSecurityAgentOutreachPolicy
         unstable:
           - v2
-        order: 4
+        order: 5
     - name: Get a Bits Security Analyst investigation
       url: /api/latest/bits-security-analyst/get-a-bits-security-analyst-investigation/
       identifier: bits-security-analyst-get-a-bits-security-analyst-investigation
@@ -11184,6 +11127,19 @@ menu:
         unstable:
           - v2
         order: 2
+    - name: Create a Bits Security Analyst investigation
+      url: /api/latest/bits-security-analyst/create-a-bits-security-analyst-investigation/
+      identifier: bits-security-analyst-create-a-bits-security-analyst-investigation
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentInvestigation
+        unstable:
+          - v2
+        order: 4
     - name: List Bits Security Analyst investigations
       url: /api/latest/bits-security-analyst/list-bits-security-analyst-investigations/
       identifier: bits-security-analyst-list-bits-security-analyst-investigations
@@ -13105,6 +13061,58 @@ menu:
         unstable:
           - v2
         order: 21
+    - name: Get a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/get-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-get-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 30
+    - name: Delete a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/delete-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-delete-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 32
+    - name: Create a Custom OIDC intake mapping
+      url: /api/latest/cloud-authentication/create-a-custom-oidc-intake-mapping/
+      identifier: cloud-authentication-create-a-custom-oidc-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOIDCCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 31
+    - name: List all Custom OIDC intake mappings
+      url: /api/latest/cloud-authentication/list-all-custom-oidc-intake-mappings/
+      identifier: cloud-authentication-list-all-custom-oidc-intake-mappings
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOIDCCloudAuthIntakeMappings
+        unstable:
+          - v2
+        order: 29
     - name: Get a GitHub cloud authentication persona mapping
       url: /api/latest/cloud-authentication/get-a-github-cloud-authentication-persona-mapping/
       identifier: cloud-authentication-get-a-github-cloud-authentication-persona-mapping
@@ -14418,6 +14426,114 @@ menu:
         operationids:
           - GetCodeCoverageBranchSummary
         unstable: []
+        order: 1
+    - name: Code Security
+      url: /api/latest/code-security/
+      identifier: code-security
+      generated: true
+    - name: List the revisions of an IaC custom rule
+      url: /api/latest/code-security/list-the-revisions-of-an-iac-custom-rule/
+      identifier: code-security-list-the-revisions-of-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRuleRevisions
+        unstable:
+          - v2
+        order: 7
+    - name: Publish or unpublish an IaC custom rule
+      url: /api/latest/code-security/publish-or-unpublish-an-iac-custom-rule/
+      identifier: code-security-publish-or-unpublish-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - PublishSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 6
+    - name: Update an IaC custom rule
+      url: /api/latest/code-security/update-an-iac-custom-rule/
+      identifier: code-security-update-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 4
+    - name: Get an IaC custom rule
+      url: /api/latest/code-security/get-an-iac-custom-rule/
+      identifier: code-security-get-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an IaC custom rule
+      url: /api/latest/code-security/delete-an-iac-custom-rule/
+      identifier: code-security-delete-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 5
+    - name: Validate an IaC custom rule
+      url: /api/latest/code-security/validate-an-iac-custom-rule/
+      identifier: code-security-validate-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ValidateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 8
+    - name: Create an IaC custom rule
+      url: /api/latest/code-security/create-an-iac-custom-rule/
+      identifier: code-security-create-an-iac-custom-rule
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityIaCCustomRule
+        unstable:
+          - v2
+        order: 2
+    - name: List IaC custom rules
+      url: /api/latest/code-security/list-iac-custom-rules/
+      identifier: code-security-list-iac-custom-rules
+      parent: code-security
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityIaCCustomRules
+        unstable:
+          - v2
         order: 1
     - name: Compliance
       url: /api/latest/compliance/
@@ -15769,6 +15885,32 @@ menu:
           - SearchIssues
         unstable: []
         order: 1
+    - name: Get the Error Tracking ingestion summary
+      url: /api/latest/error-tracking/get-the-error-tracking-ingestion-summary/
+      identifier: error-tracking-get-the-error-tracking-ingestion-summary
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetErrorTrackingIngestionSummary
+        unstable:
+          - v2
+        order: 8
+    - name: List Error Tracking skip reasons
+      url: /api/latest/error-tracking/list-error-tracking-skip-reasons/
+      identifier: error-tracking-list-error-tracking-skip-reasons
+      parent: error-tracking
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListErrorTrackingSkipReasons
+        unstable:
+          - v2
+        order: 9
     - name: Execution Policy
       url: /api/latest/execution-policy/
       identifier: execution-policy
@@ -15783,8 +15925,7 @@ menu:
           - v2
         operationids:
           - UpdateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get an execution policy
       url: /api/latest/execution-policy/get-an-execution-policy/
@@ -15796,8 +15937,7 @@ menu:
           - v2
         operationids:
           - GetExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 11
     - name: Delete an execution policy
       url: /api/latest/execution-policy/delete-an-execution-policy/
@@ -15809,8 +15949,7 @@ menu:
           - v2
         operationids:
           - DeleteExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: Create an execution policy
       url: /api/latest/execution-policy/create-an-execution-policy/
@@ -15822,8 +15961,7 @@ menu:
           - v2
         operationids:
           - CreateExecutionPolicy
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: List execution policies
       url: /api/latest/execution-policy/list-execution-policies/
@@ -15835,8 +15973,7 @@ menu:
           - v2
         operationids:
           - ListExecutionPolicies
-        unstable:
-          - v2
+        unstable: []
         order: 9
     - name: Experiments
       url: /api/latest/experiments/
@@ -16847,6 +16984,30 @@ menu:
           - UnarchiveFeatureFlag
         unstable: []
         order: 14
+    - name: Create a flag change suggestion
+      url: /api/latest/feature-flags/create-a-flag-change-suggestion/
+      identifier: feature-flags-create-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateFlagSuggestion
+        unstable: []
+        order: 28
+    - name: Set the approval requirement for a feature flag
+      url: /api/latest/feature-flags/set-the-approval-requirement-for-a-feature-flag/
+      identifier: feature-flags-set-the-approval-requirement-for-a-feature-flag
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateFeatureFlagApprovals
+        unstable: []
+        order: 27
     - name: Enable a feature flag in an environment
       url: /api/latest/feature-flags/enable-a-feature-flag-in-an-environment/
       identifier: feature-flags-enable-a-feature-flag-in-an-environment
@@ -16931,6 +17092,66 @@ menu:
           - GetFeatureFlag
         unstable: []
         order: 17
+    - name: Reject a flag change suggestion
+      url: /api/latest/feature-flags/reject-a-flag-change-suggestion/
+      identifier: feature-flags-reject-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - RejectFlagSuggestion
+        unstable: []
+        order: 32
+    - name: Approve a flag change suggestion
+      url: /api/latest/feature-flags/approve-a-flag-change-suggestion/
+      identifier: feature-flags-approve-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ApproveFlagSuggestion
+        unstable: []
+        order: 30
+    - name: Apply an approved flag change suggestion
+      url: /api/latest/feature-flags/apply-an-approved-flag-change-suggestion/
+      identifier: feature-flags-apply-an-approved-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ApplyFlagSuggestion
+        unstable: []
+        order: 31
+    - name: Get a flag change suggestion
+      url: /api/latest/feature-flags/get-a-flag-change-suggestion/
+      identifier: feature-flags-get-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetFlagSuggestion
+        unstable: []
+        order: 29
+    - name: Delete or discard a flag change suggestion
+      url: /api/latest/feature-flags/delete-or-discard-a-flag-change-suggestion/
+      identifier: feature-flags-delete-or-discard-a-flag-change-suggestion
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteFlagSuggestion
+        unstable: []
+        order: 33
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
@@ -17444,6 +17665,309 @@ menu:
           - v2
         operationids:
           - ListForms
+        unstable:
+          - v2
+        order: 1
+    - name: GPU Benchmarks
+      url: /api/latest/gpu-benchmarks/
+      identifier: gpu-benchmarks
+      generated: true
+    - name: Start a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 13
+    - name: List the sweeps of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-sweeps-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-sweeps-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkSweeps
+        unstable:
+          - v2
+        order: 12
+    - name: Start a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/start-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-start-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 7
+    - name: List the runs of a GPU benchmark
+      url: /api/latest/gpu-benchmarks/list-the-runs-of-a-gpu-benchmark/
+      identifier: gpu-benchmarks-list-the-runs-of-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkRuns
+        unstable:
+          - v2
+        order: 6
+    - name: Update a GPU benchmark
+      url: /api/latest/gpu-benchmarks/update-a-gpu-benchmark/
+      identifier: gpu-benchmarks-update-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateGPUBenchmark
+        unstable:
+          - v2
+        order: 4
+    - name: Get a GPU benchmark
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmark
+        unstable:
+          - v2
+        order: 3
+    - name: Delete a GPU benchmark
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmark
+        unstable:
+          - v2
+        order: 5
+    - name: Test the connection to an endpoint
+      url: /api/latest/gpu-benchmarks/test-the-connection-to-an-endpoint/
+      identifier: gpu-benchmarks-test-the-connection-to-an-endpoint
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - TestGPUBenchmarkConnection
+        unstable:
+          - v2
+        order: 17
+    - name: Compare a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 16
+    - name: Cancel a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 15
+    - name: Get a GPU benchmark sweep
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-sweep/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-sweep
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkSweep
+        unstable:
+          - v2
+        order: 14
+    - name: Declare a run's endpoint configuration
+      url: /api/latest/gpu-benchmarks/declare-a-runs-endpoint-configuration/
+      identifier: gpu-benchmarks-declare-a-runs-endpoint-configuration
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeclareGPUBenchmarkRunEndpointConfig
+        unstable:
+          - v2
+        order: 11
+    - name: Compare a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/compare-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-compare-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompareGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 10
+    - name: Cancel a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/cancel-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-cancel-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CancelGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 9
+    - name: Get a GPU benchmark run
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-run/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-run
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkRun
+        unstable:
+          - v2
+        order: 8
+    - name: Upload a GPU benchmark dataset part
+      url: /api/latest/gpu-benchmarks/upload-a-gpu-benchmark-dataset-part/
+      identifier: gpu-benchmarks-upload-a-gpu-benchmark-dataset-part
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UploadGPUBenchmarkDatasetPart
+        unstable:
+          - v2
+        order: 22
+    - name: Complete a GPU benchmark dataset upload
+      url: /api/latest/gpu-benchmarks/complete-a-gpu-benchmark-dataset-upload/
+      identifier: gpu-benchmarks-complete-a-gpu-benchmark-dataset-upload
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CompleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 23
+    - name: Get a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/get-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-get-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 20
+    - name: Delete a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/delete-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-delete-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 21
+    - name: Create a GPU benchmark dataset
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark-dataset/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark-dataset
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmarkDataset
+        unstable:
+          - v2
+        order: 19
+    - name: List GPU benchmark datasets
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmark-datasets/
+      identifier: gpu-benchmarks-list-gpu-benchmark-datasets
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarkDatasets
+        unstable:
+          - v2
+        order: 18
+    - name: Create a GPU benchmark
+      url: /api/latest/gpu-benchmarks/create-a-gpu-benchmark/
+      identifier: gpu-benchmarks-create-a-gpu-benchmark
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateGPUBenchmark
+        unstable:
+          - v2
+        order: 2
+    - name: List GPU benchmarks
+      url: /api/latest/gpu-benchmarks/list-gpu-benchmarks/
+      identifier: gpu-benchmarks-list-gpu-benchmarks
+      parent: gpu-benchmarks
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListGPUBenchmarks
         unstable:
           - v2
         order: 1
@@ -21209,6 +21733,23 @@ menu:
           - ListOpsgenieAccounts
         unstable: []
         order: 6
+    - name: Orchestration
+      url: /api/latest/orchestration/
+      identifier: orchestration
+      generated: true
+    - name: Get periodic cluster autoscaling recommendations
+      url: /api/latest/orchestration/get-periodic-cluster-autoscaling-recommendations/
+      identifier: orchestration-get-periodic-cluster-autoscaling-recommendations
+      parent: orchestration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetClusterAutoscalingPeriodicRecommendations
+        unstable:
+          - v2
+        order: 1
     - name: Org Authorized Clients
       url: /api/latest/org-authorized-clients/
       identifier: org-authorized-clients
@@ -21959,8 +22500,7 @@ menu:
           - v2
         operationids:
           - GetServiceRepositoryInfo
-        unstable:
-          - v2
+        unstable: []
         order: 14
     - name: Restore source maps
       url: /api/latest/rum/restore-source-maps/
@@ -21972,8 +22512,7 @@ menu:
           - v2
         operationids:
           - RestoreSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 13
     - name: List source maps
       url: /api/latest/rum/list-source-maps/
@@ -21985,8 +22524,7 @@ menu:
           - v2
         operationids:
           - ListSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 12
     - name: Get a JavaScript source map
       url: /api/latest/rum/get-a-javascript-source-map/
@@ -21998,8 +22536,7 @@ menu:
           - v2
         operationids:
           - GetSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 10
     - name: Delete source maps
       url: /api/latest/rum/delete-source-maps/
@@ -22011,9 +22548,32 @@ menu:
           - v2
         operationids:
           - DeleteSourcemaps
-        unstable:
-          - v2
+        unstable: []
         order: 11
+    - name: Aggregate RUM session timeseries
+      url: /api/latest/rum/aggregate-rum-session-timeseries/
+      identifier: rum-aggregate-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - AggregateRUMTimeseries
+        unstable: []
+        order: 16
+    - name: Query RUM session timeseries
+      url: /api/latest/rum/query-rum-session-timeseries/
+      identifier: rum-query-rum-session-timeseries
+      parent: rum
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - QueryRUMTimeseries
+        unstable: []
+        order: 15
     - name: Search RUM events
       url: /api/latest/rum/search-rum-events/
       identifier: rum-search-rum-events
@@ -24089,9 +24649,9 @@ menu:
       url: /api/latest/sensitive-data-scanner/
       identifier: sensitive-data-scanner
       generated: true
-    - name: Get Agent Observability Scanning Group
-      url: /api/latest/sensitive-data-scanner/get-agent-observability-scanning-group/
-      identifier: sensitive-data-scanner-get-agent-observability-scanning-group
+    - name: Get Target Scanning Group
+      url: /api/latest/sensitive-data-scanner/get-target-scanning-group/
+      identifier: sensitive-data-scanner-get-target-scanning-group
       parent: sensitive-data-scanner
       generated: true
       params:
@@ -24101,9 +24661,9 @@ menu:
           - GetScanningGroup
         unstable: []
         order: 11
-    - name: List Agent Observability Scanning Groups
-      url: /api/latest/sensitive-data-scanner/list-agent-observability-scanning-groups/
-      identifier: sensitive-data-scanner-list-agent-observability-scanning-groups
+    - name: List Target Scanning Groups
+      url: /api/latest/sensitive-data-scanner/list-target-scanning-groups/
+      identifier: sensitive-data-scanner-list-target-scanning-groups
       parent: sensitive-data-scanner
       generated: true
       params:

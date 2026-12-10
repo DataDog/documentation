@@ -2,42 +2,41 @@
 aliases:
 - /ja/real_user_monitoring/guide/track-rum-usage-with-attribution-tags/
 beta: true
-description: カスタム属性タグによる RUM の使用量の追跡方法について
+description: カスタムアトリビューションタグを使用した RUM(リアルユーザーモニタリング)使用量の追跡方法
 further_reading:
 - link: /account_management/billing/usage_attribution/
-  tag: Documentation
-  text: 計画と使用設定
-title: 使用量属性タグによる RUM の使用量の追跡
+  tag: ドキュメント
+  text: プランと使用量の設定
+title: 使用量アトリビューションタグによる RUM 使用量の追跡
 ---
+## 概要 {#overview}
 
-## 概要
+[Usage Attribution][1](使用量アトリビューション)ページでは、データ使用量と使用量の種類に関する情報と機能を提供します。デフォルトでは、データ使用量は製品、組織、タグキーなどのより広範なカテゴリで表示およびフィルタリングできます。組織ごとに最大 3 つの使用量アトリビューションタグを定義し、各 RUM アプリケーションの UI から直接管理できます。
 
-[Usage Attribution][1] ページでは、データの使用量と使用タイプに関連する情報と機能を提供します。デフォルトでは、データ使用量は、製品、組織、またはタグ キーなどのより広いカテゴリー単位で表示およびフィルタリングできます。組織ごとに最大 3 つの使用量属性タグを定義し、各 RUM アプリケーションの UI から直接管理することができます。
+このガイドでは、以下の手順について説明します。
 
-このガイドでは、以下の方法について説明します。
+- RUM 使用量のアトリビューションを設定し、[Usage Attribution] ページでカスタムカテゴリ別に表示できるようにします(実際の値に対する誤差は +/- 20%)。これにより、単一の集計値を表示する代わりに、部門、製品、その他のカテゴリごとに RUM セッションとコストを追跡できます。
+- 組織レベルでのタグ設定を必須にします(推奨)。
 
-- RUM の使用量属性を構成して、Usage Attribution ページでカスタム カテゴリー別に表示できるようにする方法 (精度は実際の値の±20%以内)。これにより、単一の集計数値を表示するのではなく、異なる部門、製品、またはその他のカテゴリーについて RUM セッションとコストを追跡できます。
-- 組織レベルでのタグの設定を必須化する方法 (推奨)。
+例として、このガイドでは部門別に RUM 使用量を追跡する方法を説明します。
 
-例として、このガイドでは、部門別の RUM の使用量を追跡する方法を説明します。
+## RUM 使用量のアトリビューション設定 {#set-up-rum-usage-attribution}
 
-## RUM 使用量属性を設定する
+SDK レベルで RUM 使用量アトリビューションタグを設定できます。
 
-RUM 使用量属性タグは SDK レベルで設定できます。
+### タグの確認 {#check-your-tags}
 
-### タグを確認する
+使用量のカテゴリはタグによって決定されます。RUM 使用量のアトリビューションを設定する前に、使用するタグが [Usage Attribution] ページで設定されていることを確認してください。{{< ui >}}Edit tags{{< /ui >}} をクリックし、使用量の表示に使用するタグを選択して、{{< ui >}}Save{{< /ui >}} をクリックします。この例では、"department" をタグとして追加しました。
 
-使用量のカテゴリーは、タグによって決定されます。RUM 使用量属性を設定する前に、Usage Attribution ページで使用したいタグが構成されていることを確認します。**Edit tags** をクリックし、使用量の表示に使用するタグを選択し、**Save** をクリックします。この例では、タグとして "department" を追加しています。
+{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/rum-use-attribution-tags-1.jpeg" alt="[Usage Attribution] ページでのタグの確認" style="width:100%;">}}
 
-{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/rum-use-attribution-tags-1.jpeg" alt="Usage Attribution ページでタグを確認する" style="width:100%;">}}
-
-**ブラウザ セッション**にタグを設定するには、セッションの開始時 (`datadogRum.init` を呼び出した直後) に [`setGlobalContextProperty`][3] メソッドを使用して RUM グローバル コンテキストを設定します。例えば、マーケティング部門でセッションを追跡できるようにタグ付けする方法は以下のとおりです。
+**ブラウザセッション**のタグを設定するには、セッションの開始時(`datadogRum.init` を呼び出した直後)に、[`setGlobalContextProperty`][3] メソッドを使用して RUM グローバルコンテキストを設定します。例えば、マーケティング部門向けに追跡できるようにセッションにタグを付ける方法は次のとおりです。
 
 ```javascript
 datadogRum.setGlobalContextProperty('department', 'marketing');
 ```
 
-**モバイルセッション**用のタグを設定するには、[`addAttribute`][5] メソッドを使用します。以下はその例です。
+**モバイルセッション**のタグを設定するには、[`addAttribute`][5] メソッドを使用します。例を次に示します。
 
 ```
 //Android
@@ -47,54 +46,54 @@ GlobalRumMonitor.get().addAttribute("department", "marketing")
 RumMonitor.shared().addAttribute(forKey: "department", value: "marketing")
 ```
 
-**注**: いくつかのタグはデフォルトで含まれています (`service`、`env`、`version`、`application.id`、`application.name`)。それ以外のタグについては、上記の方法でグローバルコンテキストを設定します。
+**注**: いくつかのタグはデフォルトで含まれています(`service`、`env`、`version`、`application.id`、`application.name`)。その他の項目については、上記の方法でグローバルコンテキストを設定します。
 
-このステップをデプロイすると、新しい RUM セッションは、追加したタグに従って追跡されます。
+このステップをデプロイすると、追加したタグに従って新しい RUM セッションが追跡されます。
 
-## RUM 使用量を表示する
-新たにタグ付けされたセッションは、[Usage Attribution][1] ページに表示されます。Session Replay Sessions と RUM Sessions の列を見れば、部門別のセッション数を確認することができます。
+## RUM 使用量の表示 {#view-rum-usage}
+新しくタグ付けされたセッションは、[Usage Attribution][1] ページに表示されます。[RUM with Session Replay Sessions](セッションリプレイ付き RUM セッション)列と [RUM Sessions](RUM セッション)列を確認すると、部門ごとのセッション数を確認できます。
 
-{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/rum-use-attribution-tags-3.png" alt="部門別の RUM 使用量を表示する" style="width:100%;">}}
+{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/rum-use-attribution-tags-3.png" alt="部門別の RUM 使用量の表示" style="width:100%;">}}
 
-使用量情報は、[`GetHourlyUsageAttribution`][5] エンドポイントでも入手できます。
+使用量の情報は、[`GetHourlyUsageAttribution`][5] エンドポイントからも取得できます。
 
-## 組織レベルでのタグの設定を必須化する
+## 組織レベルでのタグ設定の必須化 {#enforce-tags-to-be-set-at-the-org-level}
 
-RUM アプリケーションで使用量属性タグを必須化し、Datadog の請求額への寄与を追跡します。この設定は、アプリケーションにインスツルメンテーションを追加したり、追加し直したりしなくても適用できます。この設定が有効な場合、Datadog で RUM アプリケーションを作成または更新する際にタグを設定する必要があります。
+RUM アプリケーションに使用量アトリビューションタグの設定を必須とし、Datadog の請求額に対する各アプリケーションの寄与を追跡します。この設定は、アプリケーションのインスツルメンテーションや再インスツルメンテーションを行わずに適用できます。この設定が有効な場合、Datadog で RUM アプリケーションを作成または更新する際にタグを設定する必要があります。
 
-**注**: 属性タグがデータ レベル (SDK によって収集されたイベント内) とアプリケーション レベルの両方で設定されている場合、Datadog はアプリケーション レベルで設定された情報を使用します。
+**注**: アトリビューションタグがデータレベル(SDK によって収集されたイベント内)とアプリケーションレベルの両方で設定されている場合、Datadog はアプリケーションレベルで設定された情報を使用します。
 
-親組織と子組織を持ち、その両方で設定が適用される Datadog 環境では、それぞれに属性タグを設定する必要があります。たとえば、親組織で 3 つのタグが必須で、子組織で 2 つのタグが必須の場合、子組織は親組織のタグを継承し、子組織のアプリケーションあたりのタグ数は合計 5 つになります (この例では、親組織のアプリケーションで必須のタグは 3 つのみです)。
+親組織と子組織がある Datadog 環境で、この設定が両方に適用されている場合、それぞれにアトリビューションタグを設定する必要があります。例えば、親組織で 3 つのタグ、子組織で 2 つのタグが必要な場合、子組織は親組織のタグを継承するため、子組織のアプリケーションには合計 5 つのタグが必要になります(この例では、親組織のアプリケーションに必要なタグは 3 つのみです)。
 
-**注**: 親組織でタグが必須でない場合も、子組織は親組織からタグを継承します。
+**注**: 親組織でタグの設定が必須でない場合でも、子組織は親組織からタグを継承します。
 
-1. RUM Settings Write 権限があることを確認します。
-2. **Digital Experience** > **Real User Monitoring** > **Manage Applications** > **Enforce Usage Attribution** に移動します。
-3. **Enforce tags for usage attribution on all applications** (すべてのアプリケーションで使用量属性のタグを必須にする) のトグルをクリックして有効にします。これを有効にすると、すべてのタグが設定されている場合にのみ、アプリを作成または更新できます。
+1. [RUM Settings Write](RUM 設定の書き込み)権限と [Usage Edit](使用量の編集)権限があることを確認してください。
+2. {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Manage Applications{{< /ui >}} > {{< ui >}}Enforce Usage Attribution{{< /ui >}} に移動します。
+3. トグルをクリックして {{< ui >}}Enforce tags for usage attribution on all applications{{< /ui >}} に切り替えます。これを有効にすると、すべてのタグが設定されている場合にのみ、アプリを作成または更新できます。
 
-   {{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/enforce-usage-attribution-toggle-1.png" alt="アプリケーション レベルで使用量属性タグの設定を必須にするためのトグル。" style="width:100%;">}}
+   {{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/enforce-usage-attribution-toggle-1.png" alt="アプリケーションレベルで [Enforce Usage Attribution Tags](使用量アトリビューションタグの設定を必須にする)設定を切り替えます。" style="width:100%;">}}
 
-   この設定を有効にすると、以前に作成したアプリのタグ値が空になるため、手動で値を設定し直す必要があります。
+   この設定を有効にすると、以前に作成されたアプリのタグ値は空になるため、手動で値を入力する必要があります。
 
-### RUM アプリケーションの使用量属性タグの管理
-使用量属性タグが必須化され、構成が完了すると、RUM セッションにタグを付けることができます。
+### RUM アプリケーションの使用量アトリビューションタグの管理 {#manage-usage-attribution-tags-for-your-rum-applications}
+使用量アトリビューションタグの設定を必須にし、タグを設定したら、そのタグを RUM セッションに付けることができます。
 
-UI でアプリケーションの使用量属性タグを管理するには
+UI でアプリケーションの使用量アトリビューションタグを管理するには、次の手順に従います。
 
-1. [RUM Application Management][2] ページに移動します。
-2. 新しいアプリケーションの作成時やアプリケーションの更新時に、必須タグがいくつ追加されたかを確認することができます。
-3. **Edit tags** をクリックして、[構成した使用量属性タグ][6]を割り当てます。
-4. **Save Changes** をクリックします。
+1. [RUM Application Management][2](RUM アプリケーション管理)ページに移動します。
+2. 新しいアプリケーションを作成するときや既存のアプリケーションを更新するときに、必須タグがいくつ追加されているかを確認できます。
+3. {{< ui >}}Edit tags{{< /ui >}} をクリックして、[設定済みの使用量アトリビューションタグ][6]を割り当てます。
+4. {{< ui >}}Save Changes{{< /ui >}} をクリックします。
 
-{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/enforce-usage-attribution-tags.png" alt="タグを必須化した後に、必須の使用量属性タグを追加するためのプロンプト" style="width:60%;">}}
+{{< img src="real_user_monitoring/guide/rum-usage-attribution-tags/enforce-usage-attribution-tags.png" alt="タグの設定を必須にした後、必須の使用量アトリビューションタグの追加を促すメッセージ。" style="width:60%;">}}
 
-## 参考資料
+## 関連資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/billing/usage-attribution
 [2]: https://app.datadoghq.com/rum/list
-[3]: /ja/real_user_monitoring/application_monitoring/browser/advanced_configuration/?tab=npm#global-context
+[3]: /ja/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
 [4]: /ja/api/latest/usage-metering/#get-hourly-usage-attribution-v1
-[5]: /ja/real_user_monitoring/application_monitoring/android/advanced_configuration/?tab=kotlin#track-attributes
+[5]: /ja/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=android#add-global-attributes
 [6]: /ja/real_user_monitoring/guide/tracking-rum-usage-with-usage-attribution-tags/#check-your-tags

@@ -26,109 +26,55 @@ title: Ruby Feature Flags
 ---
 ## 概要 {#overview}
 
-このページでは、Datadog Feature Flags SDK を使用して Ruby アプリケーションをインスツルメントする方法について説明します。Ruby SDK は、機能フラグ管理のオープン標準である [OpenFeature][3] と統合されます。`datadog` 2.46.0 以降では、デフォルトで Datadog が管理する CDN から直接フラグ構成を読み込みます。
+Datadog Ruby SDK は、デフォルトで Datadog から直接フラグ構成を受信し、ローカルでフラグを評価します。機能フラグ管理のオープン標準である [OpenFeature][3] と統合されます。
 
-構成の配信やローカルフラグ評価に Datadog Agent は必要ありません。Agent による配信を維持するには、[Agent Remote Configuration](#agent-configuration-delivery) を選択します。
+## はじめに {#getting-started}
 
-<div class="alert alert-warning">実験エクスポージャーイベントおよび集計された Event Platform Proxy (EVP) フラグ評価イベントには、互換性のある Datadog Agent またはローカルテレメトリリレーが必要です。Ruby は、リレーが使用できない場合の直接的なイベント配信をサポートしていません。ここでの <code>feature_flag.evaluations</code> メトリクスには、個別に構成された OpenTelemetry エクスポートパスが必要です。<a href="/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry">Feature Flags のテレメトリを送信する</a>を参照してください。</div>
+Ruby 3.1 以降と `datadog` 2.49.0 以降、および `openfeature-sdk` 0.5.1 以降を使用してください。`datadog` gem には、フラグ評価に必要なネイティブ拡張機能が含まれています。本番環境でのサポートは、[サポートされている Linux オペレーティングシステム][2]に限定されています。JRuby の場合は、[Java SDK](#use-the-java-sdk-on-jruby) を使用してください。
 
-## 前提条件 {#prerequisites}
+1. これらの依存関係を `Gemfile` に追加し、`bundle install` を実行します。
 
-デフォルトのエージェントレスセットアップには、以下が必要です。
+   ```ruby
+   gem 'datadog', '~> 2.49'
+   gem 'openfeature-sdk', '>= 0.5.1'
+   ```
 
-- **Datadog Ruby SDK** `datadog` バージョン **2.46.0 以降**
-- **Ruby ランタイム** バージョン 3.1 以降 (Datadog Feature Flags OpenFeature インテグレーションをフル活用するため)
-- **OpenFeature Ruby SDK** `openfeature-sdk` バージョン 0.5.1 以降 (プロバイダーフック、エクスポージャーロギング、フラグ評価メトリクスのサポート用)
-- **Datadog [API キー][4]およびサイト**: API キーと、組織をホストする Datadog サイト
-- **サービスと環境の構成** - Feature Flags はサービスと環境のターゲットとなります。
-- **サポートされているオペレーティングシステム** - 本番環境でのサポートは [Linux オペレーティングシステム][2]に限定されています。macOS と Windows は、ネイティブでサポートされている本番ターゲットではありませんが、これらのオペレーティングシステムで実行される Docker 化された Linux 環境はサポートされています。macOS でのローカル開発では、互換性のあるビルド済みネイティブアーティファクトが利用可能な場合に個のアーティファクトを使用できます。
+2. アプリケーションプロセスで Datadog [API キー][4] とフラグ環境を設定します。
 
-<div class="alert alert-info">Datadog Ruby トレーサーでは、APM 用の古い Ruby ランタイムがサポートされています。Ruby 2.5 を含む古い Ruby バージョンのアプリケーションは、引き続き Datadog APM を使用できますが、Ruby 3.1 以降にアップグレードするまでは、OpenFeature を介した Datadog Feature Flags は使用できません。完全な Feature Flags テレメトリに必要なプロバイダーフックサーフェスを公開する OpenFeature Ruby SDK バージョンには、Ruby 3.1 以降が必要です。</div>
+   ```bash
+   export DD_API_KEY='<DATADOG_API_KEY>'
+   export DD_ENV='<YOUR_ENVIRONMENT>'
+   ```
 
-## インストールと初期化 {#installing-and-initializing}
+   組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定してください。
 
-アプリケーションの `Gemfile` に Datadog トレーサーと OpenFeature SDK を追加し、`bundle install` を実行します。
+   ```bash
+   export DD_SITE={{< region-param key="dd_site" code="true" >}}
+   ```
 
-```ruby
-gem 'datadog', '~> 2.46'
-gem 'openfeature-sdk', '>= 0.5.1'
-```
+3. Enable a Boolean flag named `my-flag` for your environment with the **Server** distribution channel. Register the provider and evaluate the flag:
 
-### Agentless 構成 {#agentless-configuration}
+   ```ruby
+   require 'datadog'
+   require 'open_feature/sdk'
+   require 'datadog/open_feature/provider'
 
-起動前にアプリケーションプロセスで以下の環境変数を設定します。
+   OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
+   client = OpenFeature::SDK.build_client
+   enabled = client.fetch_boolean_value(flag_key: 'my-flag', default_value: false)
+   ```
 
-```bash
-DD_API_KEY=<DATADOG_API_KEY>
-DD_SITE={{< region-param key="dd_site" code="true" >}}
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-```
+Datadog Agent、APM インスツルメンテーション、有効化設定、またはソース設定は不要です。プロバイダー登録により、構成の配信が開始されます。gem のインストールやプロバイダーの構築だけでは、ポーリングは開始されません。
 
-新規セットアップの場合、Feature Flags の有効化やソース設定は必要ありません。OpenFeature に Datadog プロバイダーを登録してポーリングを開始します。トレーサーのインストールや `Datadog::OpenFeature::Provider.new` の構築のみでは、Agentless 構成のリクエストは開始されません。
+Agent 配信を使用する既存のインストール環境については、これらの手順を使用する前に[既存のセットアップを移行する](#migrate-an-existing-setup)に従ってください。
 
-### プロバイダーを初期化する {#initialize-the-provider}
+## プロバイダーを初期化する {#initialize-the-provider}
 
-アプリケーションの起動時にプロバイダーを初期化します。
+`set_provider_and_wait` は、最初の有効な構成を待機します。デフォルトの初期化タイムアウトは 30 秒です。初期化に失敗した場合、このメソッドは `OpenFeature::SDK::ProviderInitializationError` を発生させます。
 
-```ruby
-require 'datadog'
-require 'open_feature/sdk'
-require 'datadog/open_feature/provider'
+アプリケーションを呼び出し元が提供するデフォルト値で開始する必要がある場合は、その例外を処理してください。一時的な配信失敗の後もポーリングは継続され、プロバイダーは有効な構成を受け取った時点で回復できます。ブロックしない初期化の場合は、`OpenFeature::SDK.set_provider` を使用してください。構成が利用可能になるまで、評価はデフォルト値を返します。
 
-Datadog.configure do |config|
-  # Optional: set the first-configuration wait in milliseconds (default: 30000).
-  config.feature_flags.initialization_timeout_ms = 30_000
-end
-
-begin
-  OpenFeature::SDK.set_provider_and_wait(Datadog::OpenFeature::Provider.new)
-rescue OpenFeature::SDK::ProviderInitializationError => e
-  warn "Feature Flags initialization failed: #{e.message}"
-end
-
-client = OpenFeature::SDK.build_client
-```
-
-`set_provider_and_wait` は、プロバイダーが最初の有効な構成を受信するか初期化が失敗するまでブロックします。デフォルトの初期化タイムアウトは 30 秒です。`config.feature_flags.initialization_timeout_ms` または `DD_EXPERIMENTAL_FLAGGING_PROVIDER_INITIALIZATION_TIMEOUT_MS` で構成します。OpenFeature メソッドは `timeout:` 引数を受け入れません。
-
-この例では `ProviderInitializationError` をキャッチするため、アプリケーションは呼び出し元から提供されたデフォルト値で続行できます。一時的な配信失敗が原因で初期化がタイムアウトした場合でもポーリングは継続され、プロバイダーは有効な構成を受け取った時点で回復できます。ブロックしない初期化を希望する場合は、代わりに `OpenFeature::SDK.set_provider` を使用してください。構成が利用可能になるまで、評価はデフォルト値を返します。
-
-SDK はデフォルトで 30 秒ごとにポーリングを行い、5 秒のリクエストタイムアウトを使用します。有効な構成を受信した後は、一時的な配信エラーが発生してもその構成が保持されます。ポーリングおよびカスタムエンドポイントの設定については、[構成ソース][6]を参照してください。Ruby は正の整数のポーリング間隔を上限なしで受け入れますが、リクエストタイムアウトは 1 秒から 300 秒の間でなければなりません。
-
-### Agent 構成配信 {#agent-configuration-delivery}
-
-Agent 管理のフラグ配信には、[Remote Configuration][1] が有効で Agent 上に API キーが設定された Datadog Agent 7.55 以降を使用します。`datadog` 2.46.0 以降では、ソースを明示的に選択します。
-
-```bash
-DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
-DD_REMOTE_CONFIGURATION_ENABLED=true
-DD_SERVICE=<YOUR_SERVICE_NAME>
-DD_ENV=<YOUR_ENVIRONMENT>
-```
-
-[プロバイダーを初期化する](#initialize-the-provider)セクションのプロバイダー初期化コードを使用します。`remote_config` を選択すると、アプリケーションがプロバイダーを登録する前であってもトレーサーの開始時に Feature Flags サブスクリプションが有効になります。構成配信用の API キーは Agent に設定します。
-
-2.24.0 以降、`datadog` より前のバージョンでは、Agent Remote Configuration に `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` または `config.open_feature.enabled = true` を使用します。
-
-### 既存のセットアップを移行する {#migrate-an-existing-setup}
-
-2.46.0 以降では、`DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` と `config.open_feature.enabled` は非推奨となっています。明示的なソースが選択されていない場合、`true` の従来の値は Remote Configuration を保持し、`false` は Feature Flags を無効にします。
-
-Agentless 配信に移行するには、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` を設定し、上記のアプリケーション認証情報を構成してから、環境と Ruby 構成の両方から従来の設定を削除します。Agent 配信を維持するには、従来の設定を削除する前に `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` を設定します。[既存の Remote Configuration セットアップを移行する][7]を参照してください。
-
-`DD_FEATURE_FLAGS_ENABLED=false`は、選択したソースに関係なく Feature Flags と両方の構成配信パスを無効にします。Feature Flags を無効にするには、従来の設定の代わりにそれを使用します。
-
-### フラグ評価メトリクス {#flag-evaluation-metrics}
-
-フラグ評価メトリクスは、個別の OpenTelemetry パイプラインを使用します。アプリケーションバンドルにメトリクス gem を追加する:
-
-```ruby
-gem 'opentelemetry-metrics-sdk', '>= 0.8.0'
-gem 'opentelemetry-exporter-otlp-metrics', '>= 0.4.0'
-```
-
-`DD_METRICS_OTEL_ENABLED=true` を設定し、[サーバーサイドのフラグ評価メトリクスをセットアップする][5]に記載されているようにエクスポーターを構成します。Agentless 構成を有効にしても、メトリクスエクスポートは構成されません。
+初期化タイムアウトを変更するには、`config.feature_flags.initialization_timeout_ms` または `DD_EXPERIMENTAL_FLAGGING_PROVIDER_INITIALIZATION_TIMEOUT_MS` を使用してください。OpenFeature メソッドは `timeout:` 引数を受け入れません。
 
 ## 評価コンテキストを設定する {#set-the-evaluation-context}
 
@@ -148,9 +94,9 @@ context = OpenFeature::SDK::EvaluationContext.new(
 
 ターゲティングキーは、一貫したトラフィックディストリビューション (パーセンテージロールアウト) に使用されます。追加の属性により、上記の例で「米国のユーザーに対して有効にする」や「プレミアム層のユーザーに対して有効にする」といったターゲティングルールが可能になります。
 
-## フラグ評価テレメトリおよび実験参加を制御する{#control-flag-evaluation-telemetry-and-experiment-participation}
+## フラグ評価テレメトリおよび実験参加を制御する {#control-flag-evaluation-telemetry-and-experiment-participation}
 
-テレメトリのオプトアウトには、`datadog` バージョン `2.47.0` 以降が必要です。Experimentation のオプトアウトには、`datadog` バージョン `2.49.0` 以降が必要です。組み合わせの例には、`2.49.0` 以降が必要です。両方の制御は独立しており、デフォルトで無効になっています。共通の動作については、[フラグ評価と Experimentation のオプトアウト][14]を参照してください。
+テレメトリのオプトアウトには、`datadog` バージョン `2.47.0` 以降が必要です。Experimentation のオプトアウトには、`datadog` バージョン `2.49.0` 以降が必要です。組み合わせの例には、`2.49.0` 以降が必要です。両方の制御は独立しており、デフォルトで無効になっています。共通の動作については、[フラグ評価と Experimentation のオプトアウト][15]を参照してください。
 
 プロバイダーを構築する前に、以下の変数を設定します。
 
@@ -187,7 +133,7 @@ enabled = client.fetch_boolean_value(
 
 タイムスタンプより厳密に前にアクティブ化された割り当てを保持するには、`future_experiments_only` または `experimentation_opt_out_mode: :future_experiments_only` を使用します。どちらの有効モードでも、形式が正しくないサブジェクトのタイムスタンプは `INVALID_CONTEXT` で拒否され、アプリケーションのデフォルトが返されます。「今後の実験のみ」モードでは、以前の登録状況ではなく、割り当てのアクティブ化を確認します。
 
-テレメトリのオプトアウトにより、アプリケーションで有効になっている各項目 (新しい評価イベント、評価メトリクス、および自動フラグスパンアノテーション) が抑制されます。エクスポージャーは、対象となる割り当てに対して有効なままになります。リクエストごとに個別のコンテキストをs指定します。テレメトリを再開するには、ブール値 `false` を指定するか、この属性を削除します。実験を再度許可するには、タイムスタンプを削除します。継承されたコンテキスト値の適用方法については、[サーバー SDK の構成][15]を参照してください。
+テレメトリのオプトアウトにより、アプリケーションで有効になっている各項目 (新しい評価イベント、評価メトリクス、および自動フラグスパンアノテーション) が抑制されます。エクスポージャーは、対象となる割り当てに対して有効なままになります。リクエストごとに個別のコンテキストを指定します。テレメトリを再開するには、ブール値 `false` を指定するか、この属性を削除します。実験を再度許可するには、タイムスタンプを削除します。継承されたコンテキスト値の適用方法については、[サーバー SDK を構成する][16]を参照してください。
 
 ## フラグを評価する {#evaluate-flags}
 
@@ -315,17 +261,71 @@ end
 
 ## 独自のデータストアにエクスポージャーを記録する {#record-exposures-in-your-own-data-store}
 
-独自のログ、データウェアハウス、または分析パイプラインにエクスポージャーを記録するには、`Datadog::OpenFeature::ExposureHook` を使用します。各フラグ評価の後、プロバイダーが Datadog に使用するものと同じエクスポージャーの判定に基づいてコードが呼び出されます。Datadog へのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` を設定します。SDK の最小要件およびその他の詳細については、[独自のデータストアに Feature Flag のエクスポージャーを記録する][12]を参照してください。
+独自のログ、データウェアハウス、または分析パイプラインにエクスポージャーを記録するには、`Datadog::OpenFeature::ExposureHook` を使用します。各フラグ評価の後、プロバイダーが Datadog に使用するものと同じエクスポージャーの判定に基づいてコードが呼び出されます。Datadog へのエクスポージャーの送信を停止するには、`DD_FEATURE_FLAGS_EXPOSURES_DATADOG_LOGGING_ENABLED=false` を設定します。SDK の最小要件およびその他の詳細については、[独自のデータストアに Feature Flag のエクスポージャーを記録する][13]を参照してください。
+
+## 高度な構成 {#advanced-configuration}
+
+`DD_SERVICE` および `DD_VERSION` は、サービスおよびアプリケーションのバージョン情報を追加します。これらはフラグ構成の受信のオプションです。環境によってフラグ構成が選択されます。
+
+SDK はデフォルトで 30 秒ごとにポーリングを行い、5 秒のリクエストタイムアウトを使用します。有効な構成を受信した後は、一時的な配信エラーが発生してもその構成が保持されます。ポーリングおよびカスタムエンドポイントの設定については、[構成ソース][6]を参照してください。
+
+### エクスポージャーおよび評価イベントを送信する {#send-exposures-and-evaluation-events}
+
+Agentless 配信の場合、Ruby は実験エクスポージャーおよび集計されたフラグ評価イベントに対して、互換性のあるローカル Event Platform Proxy (EVP) リレーを優先します。互換性のあるリレーが利用できない場合は、両方のイベントタイプを Datadog に直接送信します。直接配信では、アプリケーションの `DD_API_KEY` および `DD_SITE` 設定が使用されます。
+
+サーバーレステレメトリオプションについては、[機能フラグテレメトリを送信する][12]を参照してください。フラグ評価メトリクスは、個別の OpenTelemetry エクスポートパスを使用します。
+
+### Agent 配信 {#agent-delivery}
+
+Agent 経由でフラグ構成を受信するには、Remote Configuration を明示的に選択します。
+
+```bash
+export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+export DD_REMOTE_CONFIGURATION_ENABLED=true
+export DD_ENV='<YOUR_ENVIRONMENT>'
+```
+
+[Remote Configuration][1] が有効な Datadog Agent 7.55 以降を使用します。Agent で API キーを構成します。[はじめに](#getting-started)と同じアプリケーションコードでプロバイダーを登録します。
+
+`remote_config` を選択すると、プロバイダーの登録前であっても、Datadog SDK の起動時に Feature Flags サブスクリプションが有効になります。このソースは、構成とイベント配信に Agent を使用します。
+
+### 既存のセットアップを移行する {#migrate-an-existing-setup}
+
+ソースが明示的に選択されていない場合、従来の `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED=true` または `config.open_feature.enabled = true` は Remote Configuration を保持します。`false` の従来の値は Feature Flags を無効にします。
+
+Agentless 配信に移行するには、以下の手順を実行します。
+
+1. `datadog` 2.49.0 以降にアップグレードします。
+2. アプリケーションプロセスで `DD_API_KEY` を設定し、フラグ環境を `DD_ENV` に保持します。
+3. 組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。
+4. `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=agentless` を設定します。
+5. `DD_EXPERIMENTAL_FLAGGING_PROVIDER_ENABLED` およびすべての `config.open_feature.enabled` の割り当てを削除します。
+6. アプリケーションを再起動し、プロバイダーの初期化後に既知のフラグを確認します。
+
+Agent 配信を維持するには、従来の設定を削除する前に `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` を設定します。Feature Flags を無効にするには、`DD_FEATURE_FLAGS_ENABLED=false` を使用します。
+
+検証とロールバックの手順については、[既存の Remote Configuration 設定を移行する][7]を参照してください。
+
+### フラグ評価メトリクス {#flag-evaluation-metrics}
+
+フラグ評価メトリクスは、個別の OpenTelemetry パイプラインを使用します。アプリケーションバンドルにメトリクス gem を追加する:
+
+```ruby
+gem 'opentelemetry-metrics-sdk', '>= 0.8.0'
+gem 'opentelemetry-exporter-otlp-metrics', '>= 0.4.0'
+```
+
+`DD_METRICS_OTEL_ENABLED=true` を設定し、[サーバーサイドのフラグ評価メトリクスをセットアップする][5]に記載されているようにエクスポーターを構成します。Agentless 配信を有効にしても、メトリクスのエクスポートは構成されません。
 
 ## 評価イベントとプライバシー {#evaluation-events-and-privacy}
 
-EVP フラグ評価イベントにおけるターゲティングキーのハッシュ化および環境制御のコンテキスト収集には、`datadog` 2.46.0 以降を使用してください。デフォルトでは、これらのイベントは有効になっています。このイベントパスのみを無効にするには、`DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` を設定してください。収集されるデータ、オプトアウトのスコープ、および配信要件については、[サーバーサイドの評価イベントとプライバシー][13]を参照してください。
+EVP フラグ評価イベントにおけるターゲティングキーのハッシュ化および環境制御のコンテキスト収集には、`datadog` 2.46.0 以降を使用します。デフォルトでは、これらのイベントは有効になっています。このイベントパスのみを無効にするには、`DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false` を設定します。収集されるデータ、オプトアウトのスコープ、および配信要件については、[サーバーサイドの評価イベントとプライバシー][14]を参照してください。
 
 ## テスト {#testing}
 
 実際の `Datadog::OpenFeature::Provider` を使用して専用の Datadog テスト環境に対してテストを行うか、OpenFeature の `InMemoryProvider` に置き換えてテストコード内でフラグ値を直接制御することができます。このセクションでは、テストを外部から隔離し、オフライン環境でも実行可能なインメモリ方式について説明します。`InMemoryProvider` は `openfeature-sdk` に同梱されているため、追加の gem は不要です。
 
-Ruby SDK の `InMemoryProvider` は、フラグキーのプレーンハッシュを値として取ります。バリアントとターゲティングルールはサポートされていません。プロセスグローバルなシングルトンで OpenFeature プロバイダーが設定されるため、プロバイダーを入れ替えるテストでは、フラグの状態が他の例に漏れないよう、終了処理 (teardown) で元に戻す必要があります。`around` フックを使用すると、セットアップ、復元、例外処理を 1 つのブロックでクリーンに実行できます。
+Ruby SDK の `InMemoryProvider` は、フラグキーのプレーンハッシュを値として取ります。バリアントとターゲティングルールはサポートされていません。プロセスグローバルなシングルトンで OpenFeature プロバイダーが設定されるため、プロバイダーを入れ替えるテストでは、フラグの状態が他の例に漏れないよう、終了処理で元に戻す必要があります。`around` フックを使用すると、セットアップ、復元、例外処理を 1 つのブロックでクリーンに実行できます。
 
 ```ruby
 # spec/support/feature_flags.rb
@@ -370,20 +370,17 @@ end
 
 Ruby SDK は JRuby 上での Feature Flags をサポートしていません。JRuby 上では、Ruby SDK はログに警告を出力し、Feature Flags を有効にしません。代わりに [Java SDK][8] を使用してください。JRuby は Java インテグレーションを通じて Java SDK を呼び出します。
 
-[Java SDK 互換性要件][9]に記載されているバージョンを使用してください。
+`dd-openfeature` 1.69.0 以降と、[Java SDK の互換性要件][9]に記載されている依存関係を使用してください。スタンドアロンの Agentless 配信では `dd-java-agent` は不要です。
 
-1. `dd-openfeature` JAR ファイル、OpenFeature Java SDK JAR ファイル、およびそれらの依存関係を取得します。たとえば、Maven を使用してそれらをディレクトリにコピーします。
-2. `require` を使用してアプリケーションに JAR ファイルを読み込みます。
-3. 構成ソースの環境変数を設定します。[サーバー SDK 構成ソース][6]を参照してください。
-4. `dd-java-agent` で JRuby を起動します。`-J` オプションを使用して、`-javaagent` オプションを JVM に渡します。
+1. `dd-openfeature` の JAR ファイルとその依存関係を取得します。たとえば、Maven を使用してそれらをディレクトリにコピーします。
+2. JRuby を起動する前に、API キーとフラグ環境を設定します。組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を設定します。
+3. `require` を使用してアプリケーションに JAR ファイルを読み込み、プロバイダーを登録します。
 
 ```shell
-export DD_SERVICE=<YOUR_SERVICE_NAME>
-export DD_ENV=<YOUR_ENVIRONMENT>
-# Use Agent Remote Configuration. Agentless delivery is the default.
-export DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config
+export DD_API_KEY='<DATADOG_API_KEY>'
+export DD_ENV='<YOUR_ENVIRONMENT>'
 
-jruby -J-javaagent:/path/to/dd-java-agent.jar app.rb
+jruby app.rb
 ```
 
 ```ruby
@@ -394,7 +391,7 @@ Dir['/path/to/jars/*.jar'].each { |jar| require jar }
 
 java_import 'dev.openfeature.sdk.OpenFeatureAPI'
 java_import 'dev.openfeature.sdk.MutableContext'
-java_import 'datadog.trace.api.openfeature.Provider'
+java_import 'com.datadog.openfeature.Provider'
 
 # Set the provider. Wait for the first flag configuration.
 api = OpenFeatureAPI.getInstance
@@ -407,7 +404,7 @@ context.add('tier', 'premium')
 enabled = client.getBooleanValue('checkout.new', false, context)
 ```
 
-JAR ファイルのみではフラグ配信は有効になりません。Datadog プロバイダーは `dd-java-agent` のクラスを使用します。JVM が `dd-java-agent` を読み込まない場合、プロバイダーは初期化されません。その場合、フラグ評価はデフォルト値を返します。
+Agent 配信の場合は、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config` を設定し、JVM オプション `-javaagent` を使用して互換性のある `dd-java-agent` を読み込んでください。たとえば、`jruby -J-javaagent:/path/to/dd-java-agent.jar app.rb` を実行します。Agent の要件については、[Java SDK の構成][8]を参照してください。
 
 プロバイダーイベント、エラー処理、および評価メソッドについては、[Java SDK][8] ページを参照してください。JRuby は同じクラスとメソッドを使用します。
 
@@ -415,10 +412,10 @@ JAR ファイルのみではフラグ配信は有効になりません。Datadog
 
 アプリケーションが JRuby 上で実行される場合は、Java SDK を使用します。[JRuby で Java SDK を使用する][10]を参照してください。
 
-### Agentless 構成が機能しない {#agentless-configuration-not-working}
+### Agentless 配信が機能しない {#agentless-delivery-not-working}
 
-- `datadog` 2.46.0 以降がインストールされており、アプリケーションが Datadog OpenFeature プロバイダーを登録していることを確認します。
-- アプリケーションプロセス内の `DD_API_KEY`、`DD_SITE`、`DD_SERVICE`、および `DD_ENV` を確認します。
+- `datadog` 2.49.0 以降がインストールされており、アプリケーションが Datadog OpenFeature プロバイダーを登録していることを確認します。
+- アプリケーションプロセス内の `DD_API_KEY` および `DD_ENV` を確認します。組織が `datadoghq.com` 以外のサイトを使用している場合は、`DD_SITE` を確認します。
 - `DD_FEATURE_FLAGS_ENABLED` が `false` でないことを確認します。
 - `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` を新規セットアップに設定しないままにするか、`agentless` に設定します。移行時に従来の有効化設定を削除します。
 - `ufc-server.ff-cdn.<DD_SITE>` へのアウトバウンド HTTPS を許可します。
@@ -428,13 +425,13 @@ JAR ファイルのみではフラグ配信は有効になりません。Datadog
 
 ### Remote Configuration のコネクションの問題 {#remote-configuration-connection-issues}
 
-- `datadog` 2.46.0 以降で、`DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` が `remote_config` に設定されていることを確認します。
+- `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE` が `remote_config` に設定されていることを確認します。
 - Agent と Ruby トレーサーで Remote Configuration が有効になっていることを確認します。
 - アプリケーションの起動時に Datadog Agent が利用可能であったことを確認します。Agent が利用可能になった後も問題が解消しない場合は、アプリケーションを再起動してください。[Agent の可用性][11]を参照してください。
-- Agent 上の API キーと、アプリケーション内の `DD_SERVICE` および `DD_ENV` を確認します。
+- Agent 上の API キーと、アプリケーション内の `DD_ENV` を確認します。
 - アプリケーションが Agent にリーチできることを確認します。`DD_TRACE_DEBUG=true` を有効にし、Remote Configuration エラーのトレーサーログを確認します。
 
-## 参考資料{#further-reading}
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -446,10 +443,11 @@ JAR ファイルのみではフラグ配信は有効になりません。Datadog
 [6]: /ja/feature_flags/concepts/configuration_sources/
 [7]: /ja/feature_flags/concepts/configuration_sources/#migrate-an-existing-remote-configuration-setup
 [8]: /ja/feature_flags/server/java/
-[9]: /ja/feature_flags/server/java/#compatibility-requirements
+[9]: /ja/feature_flags/server/java/#getting-started
 [10]: #use-the-java-sdk-on-jruby
 [11]: /ja/feature_flags/concepts/configuration_sources/#agent-availability
-[12]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
-[13]: /ja/feature_flags/guide/server_evaluation_events/
-[14]: /ja/feature_flags/concepts/opt_out/
-[15]: /ja/feature_flags/concepts/opt_out/#configure-server-sdks
+[12]: /ja/feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
+[13]: /ja/feature_flags/guide/record_exposures_in_your_own_data_store/
+[14]: /ja/feature_flags/guide/server_evaluation_events/
+[15]: /ja/feature_flags/concepts/opt_out/
+[16]: /ja/feature_flags/concepts/opt_out/#configure-server-sdks

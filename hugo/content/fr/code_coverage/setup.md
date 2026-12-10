@@ -58,22 +58,34 @@ Si tout est configuré correctement, une coche verte s'affiche sur la page [Int�
 [1]: /fr/integrations/github/#github-apps-1
 [2]: https://app.datadoghq.com/integrations/github/configuration
 {{% /tab %}}
-{{% tab "Gitlab" %}}
+{{% tab "GitLab" %}}
 
 Suivez les instructions de la [documentation sur l'intégration du code source GitLab][1] pour savoir comment connecter vos dépôts GitLab à Datadog.
 
-Consultez le [Guide d'intégration du code source Datadog][2] pour plus de contexte.
+Consultez le [Guide de la Source Code Integration Datadog][2] pour plus de contexte.
 
 [1]: /fr/integrations/gitlab-source-code/
 [2]: /fr/integrations/guide/source-code-integration/?tab=gitlabsaasonprem#connect-your-git-repositories-to-datadog
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-Suivez les instructions du [Guide d'intégration du code source Datadog][1] pour savoir comment connecter vos dépôts Azure DevOps à Datadog.
+Suivez les instructions du [Guide de la Source Code Integration Datadog][1] pour savoir comment connecter vos dépôts Azure DevOps à Datadog.
 en utilisant l'[intégration du code source Azure DevOps][2].
 
 [1]: /fr/integrations/guide/source-code-integration/?tab=azuredevopssaasonly#connect-your-git-repositories-to-datadog
 [2]: https://app.datadoghq.com/integrations/azure-devops-source-code/
+{{% /tab %}}
+{{% tab "Bitbucket" %}}
+
+<div class="alert alert-info">
+L'intégration prend uniquement en charge les dépôts Bitbucket Cloud et nécessite un espace de travail Bitbucket Cloud Premium. Bitbucket Server et Data Center ne sont <strong>pas</strong> pris en charge.
+</div>
+
+Installez l'[intégration de code source Bitbucket][1] de Datadog pour vous connecter à vos dépôts Bitbucket. Utilisez la [tuile d'intégration][2] ou installez l'intégration lors de la prise en main d'autres produits Datadog.
+
+[1]: /fr/integrations/bitbucket-source-code/
+[2]: https://app.datadoghq.com/integrations/bitbucket-source-code/
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -406,7 +418,7 @@ steps:
 </code>
 </pre>
 
-Sinon, si `datadog-ci` est installé, vous pouvez l'exécuter directement :
+Sinon, si `datadog-ci` est installé, vous pouvez l'exécuter directement :
 
 <pre>
 <code class="language-yaml" data-lang="yaml">
@@ -421,7 +433,7 @@ steps:
 
 [1]: https://github.com/marketplace/actions/datadog-code-coverage-upload
 {{% /tab %}}
-{{% tab "Gitlab" %}}
+{{% tab "GitLab" %}}
 <pre>
 <code class="language-yaml" data-lang="yaml">
 test:
@@ -446,7 +458,7 @@ test:
 La commande recherche de manière récursive les fichiers de rapport de couverture pris en charge dans les répertoires spécifiés ; il suffit donc généralement de spécifier le répertoire actuel (`.`).
 Consultez la [`datadog-ci` documentation][14] pour plus de détails sur la commande `datadog-ci coverage upload`.
 
-Peu après la fin du téléchargement du rapport de couverture de code, Datadog ajoute un commentaire de PR avec les valeurs de pourcentage de couverture de code. Pour ajouter une ventilation par fichier de la couverture totale et de la couverture des correctifs au commentaire, consultez [Commentaires de PR][21].
+Peu après la fin du téléchargement du rapport de couverture de code, Datadog ajoute un commentaire de PR avec les valeurs de pourcentage de couverture de code. Pour ajouter une ventilation par fichier de la couverture totale et de la couverture des correctifs au commentaire, consultez [Commentaires de PR][21]. Pour annoter les lignes non couvertes directement sur le diff de la pull request, consultez les [annotations en ligne][22].
 Vous pouvez également consulter vos données de couverture agrégées par pull request sur la [page Code Coverage][15] dans Datadog, avec la possibilité d'examiner les fichiers et les lignes de code individuels.
 
 {{< img src="/code_coverage/pr_details.png" text="Code Coverage PR details page in Datadog" style="width:100%" >}}
@@ -456,7 +468,7 @@ Vous pouvez également consulter vos données de couverture agrégées par pull 
 ### La commande d'envoi de la couverture ne détecte pas les fichiers de rapport de couverture {#coverage-upload-command-does-not-detect-coverage-report-files}
 
 La commande `datadog-ci coverage upload` détecte automatiquement les fichiers de rapport de couverture pris en charge dans les répertoires spécifiés à l'aide d'heuristiques, telles que les noms de fichiers et les extensions.
-Si vos fichiers de rapport de couverture ne correspondent pas aux modèles attendus, la commande pourrait ne pas les détecter automatiquement. Dans ce cas, spécifiez le format du rapport et fournissez les chemins d'accès aux fichiers en tant qu'arguments positionnels. Exemple :
+Si vos fichiers de rapport de couverture ne correspondent pas aux modèles attendus, la commande pourrait ne pas les détecter automatiquement. Dans ce cas, spécifiez le format du rapport et fournissez les chemins d'accès aux fichiers en tant qu'arguments positionnels. Par exemple :
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --format=lcov \
@@ -481,7 +493,7 @@ datadog-ci coverage upload --format=cobertura reports/cobertura.xml
 ### L'envoi de la couverture génère l'erreur « Could not sync git metadata » {#coverage-upload-outputs-could-not-sync-git-metadata-error}
 
 L'envoi des métadonnées Git n'est requis que si vous ne pouvez pas intégrer directement votre fournisseur CI avec Datadog.
-Si vous utilisez une [intégration de fournisseur de code source][18], telle que l'application Datadog GitHub ou l'intégration Gitlab, vous pouvez désactiver l'envoi des métadonnées git en passant l'indicateur `--skip-git-metadata-upload=1` à la commande `datadog-ci coverage upload`, comme ceci :
+Si vous utilisez une [intégration de fournisseur de code source][18], telle que l'application Datadog GitHub ou l'intégration GitLab, vous pouvez désactiver l'envoi des métadonnées git en passant l'indicateur `--skip-git-metadata-upload=1` à la commande `datadog-ci coverage upload`, comme ceci :
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --skip-git-metadata-upload=1 .
@@ -502,7 +514,7 @@ Les sources de test ne sont pas considérées comme des fichiers exécutables ca
 ### L'interface utilisateur Datadog affiche des chemins de fichiers incorrects {#datadog-ui-shows-incorrect-file-paths}
 
 Code Coverage repose sur le fait que les chemins de fichiers dans les rapports de couverture soient absolus ou relatifs à la racine du dépôt.
-Si les chemins dans votre rapport sont relatifs à un répertoire différent dans votre dépôt, spécifiez le chemin de base correct (relatif à la racine du dépôt) avec l'option `--base-path` lors de l'exécution de la commande `datadog-ci coverage upload`, comme ceci :
+Si les chemins dans votre rapport sont relatifs à un répertoire différent dans votre dépôt, spécifiez le chemin de base correct (relatif à la racine du dépôt) avec l'option `--base-path` lors de l'exécution de la commande `datadog-ci coverage upload`, comme ceci :
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --base-path=frontend/src .
@@ -514,12 +526,12 @@ Certains outils de couverture incluent des lignes non exécutables (telles que d
 
 Lors du téléchargement, l'interface de ligne de commande analyse automatiquement vos fichiers sources pour identifier ces lignes non exécutables afin qu'elles puissent être exclues des calculs de couverture.
 
-Les corrections de fichiers prennent en charge les langages suivants : Go, Kotlin, C/C++, Swift, Objective-C et PHP.
+Les corrections de fichiers prennent en charge les langages suivants : Go, Kotlin, C/C++, Swift, Objective-C et PHP.
 
-Vous pouvez contrôler ce comportement avec les options suivantes :
+Vous pouvez contrôler ce comportement avec les options suivantes :
 
-- `--disable-file-fixes` : Désactivez entièrement la génération de corrections de fichiers.
-- `--file-fixes-search-path <dir>` : Remplacez le répertoire racine utilisé pour analyser les fichiers sources. Par défaut, la racine du dépôt est utilisée. Ceci est utile dans les monorepos ou lorsque vos rapports de couverture ne couvrent qu'un sous-ensemble de la base de code, car cela accélère l'analyse en limitant l'arborescence des répertoires parcourus.
+- `--disable-file-fixes` : Désactivez entièrement la génération de corrections de fichiers.
+- `--file-fixes-search-path <dir>` : Remplacez le répertoire racine utilisé pour analyser les fichiers sources. Par défaut, la racine du dépôt est utilisée. Ceci est utile dans les monorepos ou lorsque vos rapports de couverture ne couvrent qu'un sous-ensemble de la base de code, car cela accélère l'analyse en limitant l'arborescence des répertoires parcourus.
 
 ### Discrépance entre l'interface utilisateur Datadog et les valeurs des rapports de couverture {#discrepancy-between-datadog-ui-and-coverage-report-values}
 
@@ -554,6 +566,7 @@ Pour une description de la manière dont les rapports sont fusionnés et dont ch
 [16]: https://reportgenerator.io/
 [17]: /fr/tests/setup/
 [18]: /fr/code_coverage/setup/#integrate-with-source-code-provider
-[19]: https://app.datadoghq.com/organization-settings/data-access-controls
+[19]: https://app.datadoghq.com/organization-settings/access-controls
 [20]: /fr/code_coverage/coverage_calculation
 [21]: /fr/code_coverage/configuration#pr-comments
+[22]: /fr/code_coverage/configuration#inline-annotations

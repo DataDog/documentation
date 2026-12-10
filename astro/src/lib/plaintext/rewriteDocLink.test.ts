@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { rewriteInternalDocLink } from "./rewriteDocLink";
+import {
+  resolvePlaintextDocHref,
+  rewriteInternalDocLink,
+} from "./rewriteDocLink";
 
 describe("rewriteInternalDocLink", () => {
   it("appends .md to a root-absolute doc path", () => {
@@ -60,5 +63,35 @@ describe("rewriteInternalDocLink", () => {
 
   it("leaves the bare site root untouched", () => {
     expect(rewriteInternalDocLink("/")).toBe("/");
+  });
+});
+
+describe("resolvePlaintextDocHref", () => {
+  it("points a doc link at its .md twin when no site is given", () => {
+    expect(resolvePlaintextDocHref("/agent/guide/")).toBe("/agent/guide.md");
+  });
+
+  it("makes the .md twin absolute against the site", () => {
+    expect(
+      resolvePlaintextDocHref("/agent/guide/", "https://docs.datadoghq.com"),
+    ).toBe("https://docs.datadoghq.com/agent/guide.md");
+  });
+
+  it("keeps the branch segment of a preview site", () => {
+    expect(
+      resolvePlaintextDocHref(
+        "/agent/guide/",
+        "https://docs-staging.datadoghq.com/jen/branch/",
+      ),
+    ).toBe("https://docs-staging.datadoghq.com/jen/branch/agent/guide.md");
+  });
+
+  it("leaves external links alone", () => {
+    expect(
+      resolvePlaintextDocHref(
+        "https://example.com/page",
+        "https://docs.datadoghq.com",
+      ),
+    ).toBe("https://example.com/page");
   });
 });
