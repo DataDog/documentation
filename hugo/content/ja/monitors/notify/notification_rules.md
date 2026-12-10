@@ -12,7 +12,7 @@ further_reading:
   text: Datadog モニター通知ルールでモニターアラートをルーティングする
 title: 通知ルール
 ---
-## 概要{#overview}
+## 概要 {#overview}
 
 モニター通知ルールは、タグとルールロジックに基づいてチームにアラートを自動的に送信するための事前定義された条件のセットです。各モニターの受信者を個別に構成する代わりに通知ルールを使用すると、一度定義するだけでルールのスコープに一致するすべてのモニター通知を自動的にルーティングできます。
 
@@ -27,7 +27,7 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 1. [{{< ui >}}Notification Rules{{< /ui >}}][1] に移動します。
 2. [{{< ui >}}New Rule{{< /ui >}}] (新規ルール) をクリックします。
 3. [スコープを構成する](#configure-the-scope): このルールにルーティングされるモニター通知に必要なタグを定義します。
-4. [ルーティングと受信者を構成する](#configure-the-routing-and-recipients): 通知のルーティング方法を選択し、受信者を指定します。
+4. [ルーティングと受信者を構成する](#configure-the-routing-and-recipients): 通知のルーティング方法を選択し、受信者を指定して、通知のスレッド化を構成します。
 5. 明確で識別可能なルール名を追加します。
 
 ### スコープを構成する {#configure-the-scope}
@@ -81,7 +81,7 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 - **ステータスベースの条件**: モニターが特定のステータス (アラート、OK、警告、またはデータなし) に遷移したときに受信者に通知します。
 - **タグベースの条件**: 特定のタグキーが指定された値を持つときに受信者に通知します (例: `env:prod`)。各条件は 1 つのタグキーのみをサポートします。
 
-通知はメールまたは任意の統合チャネルに送信できます。ルールごとの通知受信者の上限は 50 です。詳細については、[Notifications][2]を参照してください。
+通知はメールまたは任意のインテグレーションチャネルに送信できます。ルールごとの通知受信者の上限は 50 です。詳細については、[Notifications][2]を参照してください。
 
 #### 動的ルーティング {#dynamic-routing}
 
@@ -96,6 +96,25 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 | {{< ui >}}Fallback{{< /ui >}} | ルーティングが解決できない場合 (たとえば、サービスにチームが割り当てられていない、または構成された通知チャネルがチームにない場合)、アラートはフォールバック受信者に送信されます。フォールバック受信者は、手動ルーティング受信者と同様に動作します。| すべての動的ルーティングルールに必要です。|
 
 サービスベースとチームベースのルーティングは、Slack、メール、PagerDuty、Microsoft Teams をサポートしています。Teams は、[Teams 設定][4]で通知チャネルを構成できます。
+
+#### 通知のスレッド化 {#notification-threading}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">モニター通知のスレッド化は、 {{< region-param key="dd_site_name" >}} サイトではサポートされていません。</div>
+{{< /site-region >}}
+
+通知のスレッド化では、1 つのアラートサイクル (最初の未復旧状態から復旧まで) のモニターアラートが単一のスレッドにグループ化されます。スレッド化は、[Slack][6]、[Microsoft Teams][7]、および [Google Chat][8] で利用できます。
+
+- {{< ui >}}Thread Notifications{{< /ui >}}(新しいルールのデフォルト): モニターの最新ステータスでトップレベルのメッセージを更新します。各ステータスの遷移は、スレッド内の返信として投稿されます。
+- {{< ui >}}Separate Notifications{{< /ui >}}: 各モニター通知を個別に送信します。
+
+既存のルールでスレッド化を有効にするには、ルールを編集して {{< ui >}}Thread Notifications{{< /ui >}} を選択し、保存します。
+
+スレッド化には、以下のいずれかのインテグレーションハンドルタイプが必要です。
+
+- **Slack**: Datadog for Slack アプリのハンドル。Slack Webhook (Legacy) ハンドルはサポートされていません。
+- **Microsoft Teams**: Datadog Microsoft Teams アプリを使用したテナントベースのハンドル。Microsoft Workflows Webhooks および非推奨の Office 365 コネクタはサポートされていません。
+- **Google Chat**: 名前付きスペース内の Google Organization ハンドル。ダイレクトメッセージおよび Google Organization なしで接続されたスペースはサポートされていません。
 
 ## 通知ルールの管理 {#managing-notification-rules}
 
@@ -230,3 +249,6 @@ Datadog でモニター通知ルールを作成するには、次を実行しま
 [3]: /ja/getting_started/search/#event-based-queries
 [4]: /ja/account_management/teams/
 [5]: /ja/internal_developer_portal/catalog/
+[6]: /ja/integrations/slack/
+[7]: /ja/integrations/microsoft-teams/
+[8]: /ja/integrations/google-hangouts-chat/

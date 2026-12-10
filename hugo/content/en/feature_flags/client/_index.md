@@ -24,7 +24,7 @@ Set up Datadog Feature Flags for your applications. Follow the platform-specific
 
 Datadog Feature Flags is built on the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/), an open source, vendor-neutral specification for feature flag APIs. If you're new to OpenFeature concepts like providers, evaluation context, and hooks, see the [OpenFeature concepts documentation](https://openfeature.dev/docs/category/concepts).
 
-To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][5] section of the Feature Flags overview.
+To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][7] section of the Feature Flags overview.
 
 {{< card-grid card_width="200px">}}
   {{< image-card href="/feature_flags/client/android/" src="integrations_logos/android_large.svg" alt="Android" >}}
@@ -41,6 +41,8 @@ To compare client and server SDKs, or to learn about shared concepts such as eva
 
 The JavaScript SDK, `@datadog/openfeature-browser`, supports [flag key obfuscation][2] for precomputed assignments in version `2.1.0` or later. No additional provider configuration is required.
 
+To protect flag assignments from response tampering, the JavaScript (browser) SDK can verify that each response comes from Datadog and was not changed or replayed. This feature, response signing, is in Preview. See [Verify Flag Responses with Response Signing][5].
+
 ## How client SDKs receive assignments
 
 By default, client SDKs use precomputed assignments. The SDK sends the evaluation context, including the `targetingKey` and other attributes, to Datadog. Datadog evaluates the flags for that context and returns the resulting assignments. The SDK stores the assignments, and evaluations read them locally.
@@ -49,7 +51,7 @@ A client SDK requests assignments in these cases:
 
 - **Initialization**: When the application sets the first evaluation context, usually while initializing the provider.
 - **Evaluation context changes**: Each time the application sets a new evaluation context, for example, when a user logs in or logs out.
-- **Manual refresh (Dart and Flutter)**: When the application calls `refresh()` on the Flutter `DatadogProvider`. See [Dart and Flutter Feature Flags][6].
+- **Manual refresh (Dart and Flutter)**: When the application calls `refresh()` on the Flutter `DatadogProvider`. See [Dart and Flutter Feature Flags][8].
 
 Client SDKs do not poll for flag changes. A change made in Datadog reaches a client application the next time the SDK requests assignments.
 
@@ -72,13 +74,13 @@ Some client SDKs also store assignments across application restarts:
 | JavaScript, React, and Angular (`@datadog/openfeature-browser`) | Yes, in the browser's IndexedDB, for each client token and evaluation context. If IndexedDB is unavailable, assignments are kept in memory only. |
 | Android | Yes, on the device, for each named `FlagsClient` instance. |
 | iOS | Yes, on the device, for each named `FlagsClient` instance. Stored assignments are used when the evaluation context matches. |
-| Dart and Flutter (`DatadogProvider`) | Only when the application provides a `store`. See [Last-known assignment storage][7]. |
+| Dart and Flutter (`DatadogProvider`) | Only when the application provides a `store`. See [Last-known assignment storage][9]. |
 | Unity | No. Assignments are kept in memory only. |
 
 If a request for assignments fails, the result depends on what the SDK has:
 
 - **No assignments are available**: Evaluations return the default value passed in your code. For example, this happens on first launch without network access.
-- **Assignments are available**: The SDK can continue to use them and report a stale or error state. Some settings, such as [strict context switching][8] in Dart and Flutter, instead return defaults after a failed refresh. SDKs also differ in whether they keep using assignments from the previous evaluation context after a failed context change.
+- **Assignments are available**: The SDK can continue to use them and report a stale or error state. Some settings, such as [strict context switching][10] in Dart and Flutter, instead return defaults after a failed refresh. SDKs also differ in whether they keep using assignments from the previous evaluation context after a failed context change.
 
 To handle these states in your application, see the provider state or event section of your platform's setup guide.
 
@@ -148,8 +150,10 @@ See your platform's SDK page (select from the top of this page) for a concrete t
 ## Context attribute requirements
 
 <div class="alert alert-warning">
-Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong> and can cause exposure events to be silently dropped.
+Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong>. Depending on the SDK, they can cause flag assignment requests to fail or exposure events to be silently dropped.
 </div>
+
+Datadog also limits the number of attributes, string value length, and event size. See [Attribute limits][6].
 
 Use flat attributes in your evaluation context:
 
@@ -185,7 +189,9 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
-[5]: /feature_flags/#how-feature-flags-sdks-work
-[6]: /feature_flags/client/flutter/
-[7]: /feature_flags/client/flutter/#last-known-assignment-storage
-[8]: /feature_flags/client/flutter/#strict-context-switching
+[5]: /feature_flags/guide/prevent_response_tampering/
+[6]: /feature_flags/concepts/evaluation_context/#attribute-limits
+[7]: /feature_flags/#how-feature-flags-sdks-work
+[8]: /feature_flags/client/flutter/
+[9]: /feature_flags/client/flutter/#last-known-assignment-storage
+[10]: /feature_flags/client/flutter/#strict-context-switching

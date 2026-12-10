@@ -9,7 +9,7 @@ further_reading:
   text: "Trace Google Pub/Sub workloads in Cloud Run with Datadog"
 ---
 
-First, set up the [Datadog-Google Cloud Platform integration][1] to collect metrics and logs from Google Cloud services. Remember to add the `cloud asset viewer` role to your service account and enable the Cloud Asset Inventory API in Google Cloud.
+First, set up the [Datadog-Google Cloud integration][1] to collect metrics and logs from Google Cloud services. Remember to add the `cloud asset viewer` role to your service account and enable the Cloud Asset Inventory API in Google Cloud.
 
 Then, select your runtime below for instructions on how to instrument your application:
 

@@ -34,7 +34,7 @@ Datadog Feature Flags server SDKs use agentless delivery: they receive flag conf
 
 The SDKs implement the [OpenFeature standard](https://openfeature.dev/docs/reference/intro/). Register the Datadog provider with OpenFeature to use its evaluation API.
 
-To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][20] section of the Feature Flags overview.
+To compare client and server SDKs, or to learn about shared concepts such as evaluation context and bucketing, see the [How Feature Flags SDKs work][21] section of the Feature Flags overview.
 
 ## Getting started
 
@@ -92,7 +92,7 @@ Agentless delivery
 Agent delivery
 : Set `DD_FEATURE_FLAGS_CONFIGURATION_SOURCE=remote_config`. The Datadog Agent receives flag configuration through [Remote Configuration][1], and the SDK's Remote Configuration client polls the Agent every 5 seconds by default.
 
-To change polling, timeout, or endpoint settings, see the [Configure agentless delivery][21] section of the Server SDK Configuration Sources page.
+To change polling, timeout, or endpoint settings, see the [Configure agentless delivery][22] section of the Server SDK Configuration Sources page.
 
 Each evaluation runs the targeting rules in memory against the evaluation context passed to that evaluation. A single process can evaluate flags for many users, sessions, or requests without downloading additional configuration.
 
@@ -103,7 +103,7 @@ Each evaluation runs the targeting rules in memory against the evaluation contex
 - Before the SDK receives its first configuration, evaluations return the default value passed in your code with the `PROVIDER_NOT_READY` error code. This also applies after a process restart while Datadog is unreachable.
 - Provider initialization can wait for the first configuration. The wait time and how a timeout is reported differ by language. See the setup guide for your language in the [Getting started](#getting-started) section.
 
-For Agent delivery, see the [Agent availability][22] section of the Server SDK Configuration Sources page.
+For Agent delivery, see the [Agent availability][23] section of the Server SDK Configuration Sources page.
 
 ## Collect traces with flag evaluations
 
@@ -161,8 +161,10 @@ See your language's SDK page (select from the top of this page) for a concrete t
 ## Context attribute requirements
 
 <div class="alert alert-warning">
-Evaluation context attributes must be flat primitive values (strings, numbers, booleans). Nested objects and arrays are <strong>not supported</strong> and will cause exposure events to be silently dropped.
+Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong> and cause exposure events to be silently dropped.
 </div>
+
+Datadog also limits the number of attributes, string value length, and event size. See [Attribute limits][20].
 
 Use flat attributes in your evaluation context:
 
@@ -220,6 +222,7 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [17]: /feature_flags/implementation_patterns/opentelemetry/#option-b-run-the-datadog-sdk-alongside-opentelemetry
 [18]: /feature_flags/concepts/opt_out/
 [19]: /feature_flags/guide/server_evaluation_events/
-[20]: /feature_flags/#how-feature-flags-sdks-work
-[21]: /feature_flags/concepts/configuration_sources/#configure-agentless-delivery
-[22]: /feature_flags/concepts/configuration_sources/#agent-availability
+[20]: /feature_flags/concepts/evaluation_context/#attribute-limits
+[21]: /feature_flags/#how-feature-flags-sdks-work
+[22]: /feature_flags/concepts/configuration_sources/#configure-agentless-delivery
+[23]: /feature_flags/concepts/configuration_sources/#agent-availability

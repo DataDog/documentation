@@ -27,3 +27,36 @@ entries:
       - ListTeamsOwnershipMappings
       - ListTeamsOwnershipRules
     title: Make RUM Teams Ownership endpoints stable and opt into pup
+  - change_type: modified
+    date: '2026-11-27'
+    link: https://github.com/DataDog/documentation/pull/42254
+    operations:
+      - CreateTeamsOwnershipMappingsBatch
+    title: Enable RUM teams ownership BDD scenarios and drop unreachable batch 
+      409
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - ListTeamsOwnershipRules
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateTeamsOwnershipMapping
+      - CreateTeamsOwnershipMappingsBatch
+      - DeleteTeamsOwnershipMapping
+      - GetTeamsOwnershipMapping
+      - ListTeamsOwnershipMappings
+      - ListTeamsOwnershipRules
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - CreateTeamsOwnershipMapping
+      - GetTeamsOwnershipMapping
+      - ListTeamsOwnershipMappings
+      - ListTeamsOwnershipRules
+    title: Type RUM application IDs as UUID

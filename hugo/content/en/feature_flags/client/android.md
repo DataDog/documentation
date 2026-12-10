@@ -134,7 +134,7 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 Define who or what the flag evaluation applies to using an `ImmutableContext`. The evaluation context includes user or session information used to determine which flag variations should be returned. Set this before evaluating flags to help ensure proper targeting.
 
-<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
+<div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped. For other limits, see <a href="/feature_flags/concepts/evaluation_context/#attribute-limits">Attribute limits</a>.</div>
 
 {{< code-block lang="kotlin" >}}
 import dev.openfeature.kotlin.sdk.ImmutableContext
@@ -256,6 +256,10 @@ print(details.errorCode)  // Error code, if any
 Similar detail methods exist for other types: `getBooleanDetails()`, `getIntegerDetails()`, `getDoubleDetails()`, and `getObjectDetails()`.
 
 Flag details help you debug evaluation behavior and understand why a user received a given value.
+
+## Record exposures in your own data store
+
+Use `ExposureHook` from `dd-sdk-android-flags-openfeature` to record exposures in your own data store or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`. See [Record Feature Flag Exposures in Your Own Data Store][5] for minimum SDK requirements and other details.
 
 ## Observe provider events
 
@@ -711,3 +715,4 @@ class CheckoutFlagsTest {
 [3]: https://github.com/open-feature/kotlin-sdk/pull/226
 
 [4]: /feature_flags/concepts/opt_out/
+[5]: /feature_flags/guide/record_exposures_in_your_own_data_store/

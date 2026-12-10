@@ -6,8 +6,8 @@ description: Configurez les autorisations de service worker tiers pour Session R
 further_reading:
 - link: /session_replay/
   tag: Documentation
-  text: En savoir plus sur Session Replay
-title: Autoriser les workers de services tiers pour Session Replay
+  text: En savoir plus sur Session Replay
+title: Autoriser les service workers tiers pour Session Replay
 ---
 ## Présentation {#overview}
 

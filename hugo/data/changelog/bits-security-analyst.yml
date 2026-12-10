@@ -43,3 +43,38 @@ entries:
       - UpdateSecurityAgentOutreachMode
       - UpdateSecurityAgentOutreachPolicyRules
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - AddSecurityAgentOutreachPolicyDomain
+      - CountSecurityAgentInvestigations
+      - GetSecurityAgentInvestigation
+      - GetSecurityAgentOutreachPolicy
+      - ListSecurityAgentInvestigations
+      - RemoveSecurityAgentOutreachPolicyDomain
+      - UpdateSecurityAgentOutreachMode
+      - UpdateSecurityAgentOutreachPolicyRules
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41893
+    operations:
+      - CreateSecurityAgentInvestigation
+    title: Add Bits Security Analyst investigation create endpoint
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/41893
+    operations:
+      - AddSecurityAgentOutreachPolicyDomain
+      - GetSecurityAgentOutreachPolicy
+      - RemoveSecurityAgentOutreachPolicyDomain
+      - UpdateSecurityAgentOutreachMode
+      - UpdateSecurityAgentOutreachPolicyRules
+    title: Add Bits Security Analyst investigation create endpoint
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42612
+    operations:
+      - GetSecurityAgentInvestigation
+    title: Add new attributes to Bits Security Analyst investigations

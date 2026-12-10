@@ -1,51 +1,51 @@
 ---
 code_lang: expo
 code_lang_weight: 30
-description: Configura Error Tracking y los informes de fallos de las aplicaciones
-  móviles de Expo en Datadog"
+description: Configure el Error Tracking y los reportes de fallos para aplicaciones
+  móviles Expo en Datadog"
 further_reading:
 - link: https://www.datadoghq.com/blog/debug-android-crashes/
   tag: Blog
-  text: Para depurar los fallos de Android de forma más rápida con Datadog
+  text: Depure los fallos de Android más rápido con Datadog
 - link: https://www.datadoghq.com/blog/ios-crash-reporting-datadog/
   tag: Blog
-  text: Para depurar los fallos de iOS de forma más eficaz con Datadog
+  text: Depure los fallos de iOS de manera eficiente con Datadog
 - link: /error_tracking/
   tag: Documentación
-  text: Más información sobre el seguimiento de errores
+  text: Obtenga información sobre Error Tracking
 - link: /error_tracking/explorer
   tag: Documentación
-  text: Visualizar los datos de Error Tracking en el Explorer
-title: Notificación de fallos y seguimiento de errores de Expo
-type: lenguaje de código múltiple
+  text: Visualice los datos de Error Tracking en el Explorador
+title: Reportes de fallos y Error Tracking de Expo
+type: multi-code-lang
 ---
+## Descripción general {#overview}
 
-## Información general
+Habilite los reportes de fallos y el Error Tracking de Expo para obtener reportes de fallos completos y tendencias de errores para sus aplicaciones móviles Expo.
 
-Activa Expo Crash Reporting y Error Tracking para obtener informes exhaustivos de fallos y tendencias de errores para tus aplicaciones móviles de Expo.
+Con esta función, puede acceder a:
 
-Con esta función, puedes acceder a:
+-   Paneles y atributos agregados de fallos de Expo
+-   Reportes de fallos de iOS simbolizados y de Android desofuscados
+-   Análisis de tendencias con Error Tracking de Expo
 
--   Dashboards y atributos de fallos agregados Expo
--   Informes de fallos de iOS simbolizados y de Android desofuscados
--   Análisis de tendencias con el seguimiento de errores de Expo
+Para simbolizar sus seguimientos de pila y desofuscar los fallos de Android, cargue sus archivos `.dSYM`, archivos de mapeo de Proguard y mapas de código fuente en Datadog utilizando el plugin de configuración `expo-datadog`.
 
-Para simbolizar los stack traces y desenmascarar los bloqueos de Android, carga los archivos `.dSYM`, los archivos de asignación de Proguard y los mapas fuente en Datadog mediante el complemento de configuración `expo-datadog`.
+Los símbolos de depuración se utilizan para desofuscar los seguimientos de pila, lo que ayuda a depurar errores. Al utilizar un ID de compilación único que se genera, Datadog hace coincidir automáticamente los seguimientos de pila correctos con los símbolos de depuración correspondientes. Esto asegura que, independientemente de cuándo se cargaron los símbolos de depuración (ya sea durante las compilaciones de preproducción o producción), la información correcta esté disponible para procesos de control de calidad eficientes al revisar los fallos y errores reportados en Datadog.
 
-Los símbolos de depuración se utilizan para desenmascarar stack traces, lo que ayuda a depurar errores. Con un ID de compilación único que se genera, Datadog hace coincidir automáticamente los stack traces correctos con los símbolos de depuración correspondientes. Esto garantiza que, independientemente de cuándo se hayan cargado los símbolos de depuración (ya sea durante las compilaciones de preproducción o de producción), se disponga de la información correcta para un control de calidad eficaz al revisar los fallos y errores notificados en Datadog.
+**Nota:** Error Tracking puede utilizarse como un producto independiente o junto con [Real User Monitoring (RUM)][12]. Si está utilizando RUM, Error Tracking ya está incluido. Consulte la [documentación de configuración de RUM para Expo][3] para obtener información sobre la configuración específica de RUM.
 
-**Nota:** Error Tracking puede utilizarse como producto independiente o junto con [Real User Monitoring (RUM)][12]. Si utilizas RUM, Error Tracking ya está incluido. Consulta la [Documentación de configuración de RUM Expo][3] para la configuración específica de RUM.
+Sus informes de fallos aparecen en [{{< ui >}}Error Tracking{{< /ui >}}][1].
 
-Tus informes de bloqueos aparecen en [**Error Tracking**][1].
+## Configuración {#setup}
 
-## Configuración
+### Paso 1 - Instalar paquetes {#step-1-install-packages}
 
-### Paso 1: Instalar paquetes
-
-Instala los paquetes necesarios para Expo Error Tracking:
+Instale los paquetes necesarios para el Error Tracking de Expo:
 
 {{< tabs >}}
 {{% tab "NPM" %}}
+
 ```sh
 npm install expo-datadog @datadog/mobile-react-native
 npm install @datadog/datadog-ci --save-dev
@@ -53,6 +53,7 @@ npm install @datadog/datadog-ci --save-dev
 {{% /tab %}}
 
 {{% tab "Yarn" %}}
+
 ```sh
 yarn add expo-datadog @datadog/mobile-react-native
 yarn add -D @datadog/datadog-ci
@@ -60,13 +61,13 @@ yarn add -D @datadog/datadog-ci
 {{% /tab %}}
 {{< /tabs >}}
 
-### Paso 2: Navegación del seguimiento de vistas
+### Paso 2 - Rastrear la navegación de vistas {#step-2-track-view-navigation}
 
-Para que las sesiones de Error Tracking aparezcan en Datadog, debes implementar el seguimiento de vistas, que puede inicializarse manual o automáticamente.
+Para ver las sesiones de Error Tracking en Datadog, debe implementar el seguimiento de vistas, el cual puede inicializarse de forma manual o automática.
 
-#### Rastreo manual
+#### Seguimiento manual {#manual-tracking}
 
-Puedes iniciar y detener manualmente una vista utilizando los siguientes métodos `startView()` y `stopView()`:
+Puede iniciar y detener manualmente una vista utilizando los siguientes métodos `startView()` y `stopView()`:
 
 ```js
 import { DdRum } from 'expo-datadog';
@@ -82,12 +83,12 @@ DdRum.startView(
 DdRum.stopView('<view-key>', { 'custom.bar': 42 }, Date.now());
 ```
 
-#### Rastreo automático
+#### Seguimiento automático {#automatic-tracking}
 
-El rastreo automático de vistas es compatible con los siguientes módulos:
+El seguimiento automático de vistas es compatible con los siguientes módulos:
 
-- Navegación de React: [@Datadog/mobile-react-navigation][7]
-- Navegación de React Native: [@Datadog/mobile-react-native-navigation][8]
+- React Navigation: [@Datadog/mobile-react-navigation][7]
+- React Native Navigation: [@Datadog/mobile-react-native-navigation][8]
 
 Ejemplo con React Navigation:
 
@@ -101,9 +102,9 @@ Ejemplo con React Navigation:
   }}>
 ```
 
-### Paso 3: Inicializar el kit de desarrollo de software (SDK)
+### Paso 3 - Inicializar el SDK {#step-3-initialize-the-sdk}
 
-Añade el siguiente código a tu archivo de inicialización para configurar Error Tracking:
+Agregue el siguiente código a su archivo de inicialización para configurar Error Tracking:
 
 ```js
 import { CoreConfiguration } from 'expo-datadog';
@@ -113,7 +114,7 @@ const config = new CoreConfiguration(
     '<ENVIRONMENT_NAME>',
     trackingConsent,
     {
-        site: 'US1', // Optional: Select your Datadog website ("US1", "US3", "US5", "EU1", or "US1_FED"). Default is "US1".
+        site: 'US1', // Optional: Select your Datadog website ("US1", "US3", "US5", "EU1", "AP1", "AP2", "US1_FED", or "US2_FED"). Default is "US1".
         rumConfiguration: {
             applicationId: '<APPLICATION_ID>', // RUM Application ID
             trackInteractions: true, // Track user interactions (set to false if using Error Tracking only)
@@ -130,11 +131,11 @@ const config = new CoreConfiguration(
 await DdSdkReactNative.initialize(config);
 ```
 
-**Nota:** Si estás utilizando Error Tracking como producto independiente sin RUM, puedes establecer los parámetros de interacción del usuario y seguimiento de recursos XHR en `false`. Sin embargo, el paso 2 de seguimiento de vistas sigue siendo necesario para que se creen sesiones de Error Tracking.
+**Nota:** Si utiliza Error Tracking como un producto independiente sin RUM, puede establecer los parámetros de seguimiento de interacción del usuario y de recursos XHR en `false`. Sin embargo, el seguimiento de vistas (Paso 2) sigue siendo necesario para que se creen las sesiones de Error Tracking.
 
-### Paso 4: Configurar el complemento de Expo
+### Paso 4 - Configurar el plugin de Expo {#step-4-configure-the-expo-plugin}
 
-Añade `expo-datadog` a tus complementos en el archivo `app.json`:
+Agregue `expo-datadog` a sus plugins en el archivo `app.json`:
 
 ```json
 {
@@ -144,19 +145,19 @@ Añade `expo-datadog` a tus complementos en el archivo `app.json`:
 }
 ```
 
-Este complemento carga automáticamente dSYM, mapas fuente y archivos de mapas Proguard en cada compilación de EAS.
+Este plugin carga automáticamente archivos dSYM, mapas de código fuente y archivos de mapeo de Proguard en cada compilación de EAS.
 
-#### Opciones de configuración del complemento
+#### Opciones de configuración del plugin {#plugin-configuration-options}
 
-Puedes personalizar el comportamiento del complemento con estas opciones:
+Puede personalizar el comportamiento del plugin con estas opciones:
 
-| Parámetro                     | Valor predeterminado | Descripción                                                                                                                        |
+| Parámetro                     | Predeterminado | Descripción                                                                                                                        |
 | ----------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `iosDsyms`                    | `true`  | Permite la carga de archivos dSYMS para la simbolización de fallos nativos de iOS.                                                  |
-| `iosSourcemaps`               | `true`  | Habilita la carga de mapas de origen JavaScript en compilaciones de iOS.                                                                     |
-| `androidSourcemaps`           | `true`  | Habilita la carga de mapas de origen JavaScript en compilaciones de Android.                                                                 |
-| `androidProguardMappingFiles` | `true`  | Habilita la carga de archivos de asignación Proguard para desofuscar fallos nativos de Android (sólo se aplica si la ofuscación está habilitada). |
-| `datadogGradlePluginVersion`  | `"1.+"` | Versión de `dd-sdk-android-gradle-plugin` utilizada para cargar los archivos de asignación Proguard.     |
+| `iosDsyms`                    | `true`  | Habilita la carga de archivos dSYM para la simbolización de bloqueos nativos de iOS.                                                  |
+| `iosSourcemaps`               | `true`  | Habilita la carga de mapas de código fuente de JavaScript en compilaciones de iOS.                                                                     |
+| `androidSourcemaps`           | `true`  | Habilita la carga de mapas de código fuente de JavaScript en compilaciones de Android.                                                                 |
+| `androidProguardMappingFiles` | `true`  | Habilita la carga de archivos de mapeo de Proguard para desofuscar bloqueos nativos de Android (solo se aplica si la ofuscación está habilitada). |
+| `datadogGradlePluginVersion`  | `"1.+"` | Versión de `dd-sdk-android-gradle-plugin` utilizada para cargar archivos de mapeo de Proguard.     |
 
 Ejemplo con configuración personalizada:
 
@@ -180,9 +181,9 @@ Ejemplo con configuración personalizada:
 }
 ```
 
-### Paso 5: Configurar los secretos de EAS
+### Paso 5 - Configurar secretos de EAS {#step-5-configure-eas-secrets}
 
-Los secretos de Expo Application Services (EAS) son variables de entorno seguras que almacenan información confidencial como claves de API para tus compilaciones de Expo. Ejecuta `eas secret:create` para configurar tus credenciales de Datadog:
+Los secretos de Expo Application Services (EAS) son variables de entorno seguras que almacenan información confidencial como claves de API para sus compilaciones de Expo. Ejecute `eas secret:create` para configurar sus credenciales de Datadog:
 
 ```sh
 # Set your Datadog API key
@@ -192,11 +193,11 @@ eas secret:create --scope project --name DATADOG_API_KEY --value <YOUR_API_KEY>
 eas secret:create --scope project --name DATADOG_SITE --value datadoghq.eu
 ```
 
-### Paso 6: Configurar los mapas fuente para una simbología precisa
+### Paso 6 - Configurar mapas de código fuente para una simbolización precisa {#step-6-configure-source-maps-for-accurate-symbolication}
 
-#### Opción A: Utiliza el complemento de Datadog Metro (recomendado)
+#### Opción A: Usar el plugin de Datadog Metro (recomendado) {#option-a-use-datadog-metro-plugin-recommended}
 
-Partiendo de `@datadog/mobile-react-native@2.10.0` y `@datadog/datadog-ci@v3.13.0`, añade el complemento de Datadog Metro a tu `metro.config.js`:
+A partir de `@datadog/mobile-react-native@2.10.0` y `@datadog/datadog-ci@v3.13.0`, agregue Datadog Metro Plugin a su `metro.config.js`:
 
 ```js
 const { getDatadogExpoConfig } = require("@datadog/mobile-react-native/metro");
@@ -204,13 +205,59 @@ const config = getDatadogExpoConfig(__dirname);
 module.exports = config;
 ```
 
-#### Opción B: Inyección manual de ID de depuración
+#### Opción B: Inyección manual de ID de depuración {#option-b-manual-debug-id-injection}
 
-Alternativamente, utiliza el comando `datadog-ci react-native inject-debug-id` para adjuntar manualmente un ID de depuración único a tu paquete de aplicaciones y mapa fuente. Consulta la [documentación del comando][5] para obtener instrucciones de uso.
+Como alternativa, use el comando `datadog-ci react-native inject-debug-id` para adjuntar manualmente un ID de depuración único al bundle y al mapa de código fuente de su aplicación. Consulte la [documentación del comando][5] para obtener instrucciones de uso.
 
-### Paso 7: Añadir datos del repositorio git (solo EAS)
+#### Cargar mapas de código fuente para actualizaciones de EAS {#upload-source-maps-for-eas-updates}
 
-Si utilizas EAS para crear tu aplicación Expo, establece `cli.requireCommit` en `true` en tu archivo `eas.json` para añadir los datos del repositorio git a tus archivos de asignación:
+Al crear una [actualización de EAS](https://docs.expo.dev/eas-update/introduction/), debe cargar los mapas de código fuente correspondientes a Datadog. Esto ayuda a garantizar la precisión de Error Tracking y de la simbolización.
+
+##### 1. Cree la actualización de EAS {#1-create-the-eas-update}
+
+Ejecute el comando de actualización como de costumbre:
+
+```
+eas update --channel [channel-name] --message "[message]"
+```
+
+Esto genera una carpeta `dist` en la raíz de su proyecto.
+
+##### 2. Localice los mapas de código fuente {#2-locate-the-sourcemaps}
+
+Dentro de la carpeta `dist`, busque los bundles y mapas de código fuente generados:
+
+* Rutas de ejemplo:
+
+  * `./dist/_expo/static/js/ios`
+  * `./dist/_expo/static/js/android`
+
+* Pares de archivos que puede ver:
+
+  * Hermes: `.hbc` (bundle) y `.hbc.map` (mapa de código fuente)
+  * JSC: `.js` o `.jsbundle` (bundle) y `*.map` (mapa de código fuente)
+
+##### 3. Cargue los mapas de código fuente {#3-upload-the-sourcemaps}
+
+Instale la versión más reciente de `datadog-ci`.
+Para cada plataforma (Android e iOS), cargue los símbolos de depuración usando:
+
+```
+npx datadog-ci react-native upload \
+  --platform [ios OR android] \
+  --service com.example.service \
+  --bundle [BUNDLE_FILE] \
+  --sourcemap [SOURCEMAP_FILE] \
+  --release-version [YOUR_RELEASE_VERSION] \
+  --build-version [YOUR_BUILD_VERSION]
+```
+
+Los mapas de código fuente incluyen un ID de depuración único generado a partir del contenido del bundle.
+Este ID cambia con cada actualización de EAS. Como resultado, **incluso si el servicio, la versión de lanzamiento y la versión de compilación siguen siendo los mismos, Datadog recibe una nueva carga del mapa de código fuente**.
+
+### Paso 7 - Agregar datos del repositorio de Git (solo EAS) {#step-7-add-git-repository-data-eas-only}
+
+Si está utilizando EAS para compilar su aplicación de Expo, establezca `cli.requireCommit` en `true` en su archivo `eas.json` para agregar datos del repositorio Git a sus archivos de mapeo:
 
 ```json
 {
@@ -220,14 +267,14 @@ Si utilizas EAS para crear tu aplicación Expo, establece `cli.requireCommit` en
 }
 ```
 
-## Para test tu implementación
+## Pruebe su implementación {#test-your-implementation}
 
-Para verificar la configuración de Expo Error Tracking, debes emitir un error en tu aplicación y confirmar que el error aparece en Datadog.
+Para verificar su configuración de Error Tracking para Expo, necesita provocar un error en su aplicación y confirmar que el error aparece en Datadog.
 
-Para test tu implementación
+Para probar su implementación:
 
-1. Ejecuta tu aplicación en un simulador, emulador o dispositivo real. Si estás ejecutando en iOS, asegúrate de que el depurador no está conectado. De lo contrario, Xcode captura el fallo antes de que lo haga el SDK de Datadog.
-2. Ejecuta un código que contenga un error o bloqueo. Por ejemplo:
+1. Ejecute su aplicación en un simulador, emulador o en un dispositivo real. Si ejecuta la aplicación en iOS, asegúrese de que el depurador no esté conectado. De lo contrario, Xcode captura el fallo antes que el SDK de Datadog.
+2. Ejecute código que contenga un error o provoque un fallo. Por ejemplo:
 
    ```javascript
    const throwError = () => {
@@ -235,19 +282,19 @@ Para test tu implementación
    }
    ```
 
-3. Para los informes de error ofuscados que no provocan un fallo, puedes verificar la simbolización y la desofuscación en [**Rastreo de errores**][1].
-4. Para los fallos, después de que se produzcan, reinicia tu aplicación y espera a que el SDK de React Native cargue el informe del fallo en [**Rastreo de errores**][1].
+3. Para informes de error ofuscados que no resultan en un fallo, puede verificar la simbolización y desofuscación en [{{< ui >}}Error Tracking{{< /ui >}}][1].
+4. Para los fallos, después de que ocurra el fallo, reinicie su aplicación y espere a que el SDK de React Native cargue el informe de fallo en [{{< ui >}}Error Tracking{{< /ui >}}][1].
 
-Para asegurarse de que tus mapas fuente se envían y enlazan correctamente con tu aplicación, también puedes generar colisiones con el paquete [`react-native-performance-limiter`][6].
+Para asegurarse de que sus mapas de código fuente se envíen y vinculen correctamente a su aplicación, también puede generar fallos con el paquete [`react-native-performance-limiter`][6].
 
-Instálalo con yarn o npm y luego vuelve a instalar tus pods:
+Instálelo con yarn o npm y luego vuelva a instalar sus pods:
 
 ```shell
 yarn add react-native-performance-limiter # or npm install react-native-performance-limiter
 (cd ios && pod install)
 ```
 
-Genera un fallo en el subproceso de JavaScript desde tu aplicación:
+Provoque un fallo en el hilo de JavaScript desde su aplicación:
 
 ```javascript
 import { crashJavascriptThread } from 'react-native-performance-limiter';
@@ -257,9 +304,9 @@ const crashApp = () => {
 };
 ```
 
-Vuelve a compilar tu aplicación para la versión para enviar los nuevos mapas fuente, desencadenar el fallo y esperar en la página [Error Tracking][1] que aparezca el error.
+Recompile su aplicación para la versión de lanzamiento a fin de enviar los nuevos mapas de código fuente, provoque el fallo y espere a que aparezca el error en la página de [Error Tracking][1].
 
-Para probar la carga de tus archivos dSYM y de asignación Proguard, genera un fallo en el subproceso principal nativo:
+Para probar la carga de sus archivos dSYMs y de mapeo de Proguard, provoque un fallo en el hilo principal nativo en su lugar:
 
 ```javascript
 import { crashNativeMainThread } from 'react-native-performance-limiter';
@@ -269,22 +316,22 @@ const crashApp = () => {
 };
 ```
 
-## Expo Go
+## Expo Go {#expo-go}
 
-Si estás utilizando Expo Go, cambia a las compilaciones de desarrollo (recomendado) o sigue utilizando Expo Go sin Datadog, mientras lo ejecutas en tu aplicación independiente (no recomendado).
+Si está utilizando Expo Go, cambie a compilaciones de desarrollo (recomendado) o continúe usando Expo Go sin Datadog mientras Datadog se ejecuta en su aplicación independiente (no recomendado).
 
-### Cambia de Expo Go a las compilaciones de desarrollo
+### Cambie de Expo Go a compilaciones de desarrollo {#switch-from-expo-go-to-development-builds}
 
-Las [compilaciones de desarrollo][9] de tu aplicación son compilaciones de depuración que contienen el paquete `expo-dev-client`.
+Las [compilaciones de desarrollo][9] de su aplicación son compilaciones de depuración que contienen el paquete `expo-dev-client`.
 
-1. Habilita el [código nativo personalizado para ejecutar][10] con `expo run:android` y `expo run:ios`.
-2. Para empezar a utilizar tu aplicación de desarrollo, ejecuta `expo install expo-dev-client` y `expo start --dev-client`. Se instala y se inicia el [paquete `expo-dev-client`][11] para ejecutar el código nativo añadido en el modo de desarrollador.
+1. Habilite la [ejecución de código nativo personalizado][10] con `expo run:android` y `expo run:ios`.
+2. Para comenzar a usar su aplicación de desarrollo, ejecute `expo install expo-dev-client` y `expo start --dev-client`. Esto instala e inicia el [paquete `expo-dev-client`][11] para ejecutar el código nativo agregado en modo de desarrollo.
 
-### Desarrollar con Expo Go
+### Desarrolle con Expo Go {#develop-with-expo-go}
 
-Cuando tu aplicación se ejecuta dentro de Expo Go, no puedes añadir ningún código nativo personalizado que no forme parte de la aplicación Expo Go. Dado que el kit de desarrollo de software (SDK) de React Native depende de cierto código nativo personalizado para ejecutarse, puedes desarrollar tu aplicación dentro de Expo Go sin Datadog y utilizar Datadog en tus compilaciones independientes.
+Cuando su aplicación se ejecuta dentro de Expo Go, no puede agregar ningún código nativo personalizado que no sea parte de la aplicación Expo Go. Debido a que el SDK de React Native depende de algo de código nativo personalizado para ejecutarse, puede desarrollar su aplicación dentro de Expo Go sin Datadog y usar Datadog en sus compilaciones independientes.
 
-Tu aplicación se bloquea en Expo Go cuando se llama a algún código nativo (que no está incluido). Para utilizar Datadog con tu aplicación independiente y seguir utilizando Expo Go en el desarrollo, añade el siguiente archivo TypeScript a tu proyecto:
+Su aplicación falla en Expo Go cuando se llama a algún código nativo (que no está incluido). Para usar Datadog con su aplicación independiente y seguir usando Expo Go en el desarrollo, agregue el siguiente archivo TypeScript a su proyecto:
 
 ```typescript
 // mockDatadog.ts
@@ -328,7 +375,7 @@ if (__DEV__) {
 }
 ```
 
-A continuación, impórtalo antes de inicializar el SDK de React Native de Datadog:
+Luego, impórtelo antes de inicializar el SDK de React Native de Datadog:
 
 ```typescript
 import './mockDatadog';
@@ -338,11 +385,11 @@ const config = new CoreConfiguration(/* your config */);
 DdSdkReactNative.initialize(config);
 ```
 
-## Opciones de configuración adicionales
+## Opciones de configuración adicionales {#additional-configuration-options}
 
-{{% collapse-content title="Desactivar las cargas de archivos" level="h4" expanded=false id="disable-file-uploads" %}}
+{{% collapse-content title="Deshabilitar cargas de archivos" level="h3" expanded=false id="disable-file-uploads" %}}
 
-Puedes desactivar la carga de algunos archivos estableciendo los parámetros `iosDsyms`, `iosSourcemaps`, `androidProguardMappingFiles`, o `androidSourcemaps` en `false`.
+Puede deshabilitar la carga de algunos archivos configurando los parámetros `iosDsyms`, `iosSourcemaps`, `androidProguardMappingFiles` o `androidSourcemaps` en `false`.
 
 ```json
 {
@@ -361,31 +408,31 @@ Puedes desactivar la carga de algunos archivos estableciendo los parámetros `io
 }
 ```
 
-Si quieres deshabilitar **cualquier carga de archivos**, elimina `expo-datadog` de la lista de complementos.
+Si desea deshabilitar **todas las cargas de archivos**, elimine `expo-datadog` de la lista de complementos.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Lista de mapas fuente cargados" level="h4" expanded=false id="list-uploaded-source-maps" %}}
+{{% collapse-content title="Listar mapas del código fuente cargados" level="h3" expanded=false id="list-uploaded-source-maps" %}}
 
-Para verificar que tus mapas fuente, dSYMs y archivos de asignación Proguard se han cargado correctamente y están disponibles para la simbolización, puedes hacer una lista de todos los símbolos de depuración cargados.
+Para verificar que sus mapas del código fuente, dSYMs y archivos de mapeo de Proguard se hayan cargado correctamente y estén disponibles para la simbolización, puede listar todos los símbolos de depuración cargados.
 
-Consulta la página [Símbolos de depuración de RUM][13] para ver todos los símbolos cargados.
-
-{{% /collapse-content %}}
-
-{{% collapse-content title="Especifica una versión de lanzamiento personalizada" level="h4" expanded=false id="specify-custom-release-version" %}}
-
-Utiliza la variable de entorno `DATADOG_RELEASE_VERSION` para especificar una versión diferente para tus mapas fuente, a partir de `@datadog/mobile-react-native@2.3.5` y `@datadog/datadog-ci@v2.37.0`.
-
-Cuando el SDK se inicializa con un sufijo de versión, debes anular manualmente la versión de lanzamiento para que el mapa fuente y las versiones de compilación coincidan.
+Consulte la página [RUM Debug Symbols][13] para ver todos los símbolos cargados.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Usar Expo con Datadog y Sentry" level="h4" expanded=false id="use-expo-with-datadog-sentry" %}}
+{{% collapse-content title="Especificar una versión de lanzamiento personalizada" level="h3" expanded=false id="specify-custom-release-version" %}}
 
-Los complementos de configuración de Datadog y Sentry utilizan expresiones regulares para modificar la fase de compilación de iOS "Empaquetar código e imágenes React Native" para enviar el mapa fuente. Esto puede hacer que las compilaciones de EAS fallen con un error `error: Found argument 'datadog-ci' which wasn't expected, or isn't valid in this context`.
+Use la variable de entorno `DATADOG_RELEASE_VERSION` para especificar una versión de lanzamiento diferente para sus mapas del código fuente, a partir de `@datadog/mobile-react-native@2.3.5` y `@datadog/datadog-ci@v2.37.0`.
 
-Para utilizar ambos complementos, asegúrate de añadir el complemento `expo-datadog` primero en orden en tu archivo `app.json`:
+Cuando el SDK se inicializa con un sufijo de versión, debe anular manualmente la versión de lanzamiento para que las versiones del mapa del código fuente y de la compilación coincidan.
+
+{{% /collapse-content %}}
+
+{{% collapse-content title="Usar Expo con Datadog y Sentry" level="h3" expanded=false id="use-expo-with-datadog-sentry" %}}
+
+Ambos complementos de configuración de Datadog y Sentry usan expresiones regulares para modificar la fase de compilación de iOS "Bundle React Native code and images" para enviar el mapa del código fuente. Esto puede hacer que sus compilaciones de EAS fallen con un error `error: Found argument 'datadog-ci' which wasn't expected, or isn't valid in this context`.
+
+Para usar ambos complementos, asegúrese de agregar primero el complemento `expo-datadog` en su archivo `app.json`:
 
 ```
 "plugins": [
@@ -394,15 +441,15 @@ Para utilizar ambos complementos, asegúrate de añadir el complemento `expo-dat
 ]
 ```
 
-Si estás utilizando `expo-dev-client` y ya tienes el complemento `expo-datadog`, revierte sus cambios en el archivo `project.pbxproj` antes de añadir `sentry-expo` y ejecutar `npx expo prebuild` con ambos complementos.
+Si está usando `expo-dev-client` y ya tiene el complemento `expo-datadog`, revierta sus cambios en el archivo `project.pbxproj` antes de agregar `sentry-expo` y ejecutar `npx expo prebuild` con ambos complementos.
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="Comprobar los límites de tamaño de los archivos del mapa fuente" level="h4" expanded=false id="check-source-map-size" %}}
+{{% collapse-content title="Verificar los límites de tamaño de los archivos de mapas del código fuente" level="h3" expanded=false id="check-source-map-size" %}}
 
-El tamaño de los mapas fuente y los archivos de mapas está limitado a **500 MB** cada uno, mientras que los archivos dSYM pueden llegar a **2 GB** cada uno.
+Los mapas del código fuente y los archivos de mapeo tienen un límite de tamaño de **800 MB** cada uno. Cada archivo dSYM tiene un límite de **2 GB** sin comprimir, y cada archivo zip de archivos dSYM que cargue tiene un límite de **800 MB**.
 
-Para calcular el tamaño de los mapas de origen y del paquete, ejecuta el siguiente comando:
+Para calcular el tamaño de sus mapas del código fuente y del paquete, ejecute el siguiente comando:
 
 ```shell
 npx react-native bundle \
@@ -419,17 +466,17 @@ payloadsize=$(($sourcemapsize + $bundlesize))
 echo "Size of source maps and bundle is $(($payloadsize / 1000000))MB"
 ```
 
-Si aún no existe un directorio `build`, créalo primero ejecutando `mkdir build` y, a continuación, ejecuta el comando anterior.
+Si el directorio `build` aún no existe, créelo primero ejecutando `mkdir build`, luego ejecute el comando anterior.
 
 {{% /collapse-content %}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/rum/error-tracking
 [2]: https://github.com/DataDog/expo-datadog
-[3]: /es/real_user_monitoring/mobile_and_tv_monitoring/react_native/setup/expo/
+[3]: /es/real_user_monitoring/setup/install/?platform=react_native
 [4]: https://app.datadoghq.com/source-code/setup/rum
 [5]: https://github.com/DataDog/datadog-ci/blob/master/packages/datadog-ci/src/commands/react-native/README.md#inject-debug-id
 [6]: https://www.npmjs.com/package/react-native-performance-limiter

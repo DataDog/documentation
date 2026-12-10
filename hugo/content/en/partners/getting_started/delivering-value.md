@@ -74,7 +74,6 @@ Datadog offers various channels through which you or your clients can notify use
 - Integrations, such as:
   - [Slack][24]
   - [PagerDuty][25]
-  - [Flowdock][26]
   - [ServiceNow][27]
   - [Google Chat][28]
   - [Microsoft Teams][29]
@@ -168,7 +167,6 @@ Find out how to monitor individual client and aggregate usage of the Datadog pla
 [23]: /monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime/
 [24]: /integrations/slack/?tab=slackapplication
 [25]: /integrations/pagerduty/
-[26]: /integrations/flowdock/
 [27]: /integrations/servicenow/
 [28]: /integrations/google_hangouts_chat/
 [29]: /integrations/microsoft_teams/
