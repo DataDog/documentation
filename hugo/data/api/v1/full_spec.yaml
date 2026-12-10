@@ -15762,7 +15762,7 @@ components:
         thresholds:
           additionalProperties:
             $ref: "#/components/schemas/SLOThreshold"
-          description: mapping of string timeframe to the SLO threshold.
+          description: Mapping of string timeframe to the SLO threshold.
           example: {"my_service": {"target": 95, "timeframe": "7d"}}
           type: object
         to_ts:
