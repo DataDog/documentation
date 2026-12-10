@@ -294,7 +294,7 @@ curl -X POST \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-   If the workflow includes input parameters, include them in the request payload. The following example uses two input parameters, `example_input1` and `example_input2`:
+   If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. To send a request body in a different format, see [Access the API request body](#access-the-api-request-body). The following example uses two input parameters, `example_input1` and `example_input2`:
 
    {{< code-block lang="shell" >}}
 curl -X POST \
