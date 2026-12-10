@@ -505,6 +505,37 @@ For precomputed configuration, pass the same `experimentationOptOutMode` to `fet
 
 See [Browser Rules-Based Evaluation][4] for configuration and tracking-hook setup.
 
+## Clear cached flag data
+
+`DatadogProvider` stores flag assignments in IndexedDB, in the `dd-flagging` database. The provider keeps one entry for each evaluation context. When you call `OpenFeature.setContext()` for a new user, the entry for the previous user stays in storage. The provider also stores the exposure deduplication cache in IndexedDB.
+
+<!-- TODO: Add the minimum @datadog/openfeature-browser version for clearCachedData() and clearAllCachedData(). -->
+
+### Clear flag data on logout
+
+When a user logs out, call `provider.clearCachedData()`. Then set a logged-out evaluation context:
+
+```javascript
+await provider.clearCachedData();
+await OpenFeature.setContext({ targetingKey: '<ANONYMOUS_ID>' });
+```
+
+`clearCachedData()` deletes the stored flags of all evaluation contexts for the provider's client token. It also clears the exposure deduplication cache, in memory and in IndexedDB. It removes the flags in memory and stops a context update that is in progress.
+
+After the call, the provider status is `NOT_READY`. Flag evaluations return your default values with the `PROVIDER_NOT_READY` error code. The provider becomes ready again after the next `OpenFeature.setContext()` call completes.
+
+### Clear flag data on account deletion
+
+When a user deletes their account, call `provider.clearCachedData()`. If your application has not created a provider yet, call the static method `DatadogProvider.clearAllCachedData()`. This method deletes the stored data for all client tokens:
+
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+
+await DatadogProvider.clearAllCachedData();
+```
+
+Both methods resolve even if the deletion fails, so you don't need to handle rejections.
+
 ## Advanced: application-managed configuration
 
 Use `DatadogCoreProvider` from `@datadog/openfeature-browser/rules-based` in SDK 2.0.0 and later only when your application needs to own configuration delivery or evaluate rules locally across context changes. Your application supplies and refreshes configuration with `setConfiguration()` and explicitly registers and manages any tracking hooks.

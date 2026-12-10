@@ -523,6 +523,50 @@ try await flagsClient.setEvaluationContext(context)
 
 These controls do not replace an application consent system. Assignment requests and permitted experiment exposures can still contain user data.
 
+## Clear cached flag data
+
+The SDK stores the last flag assignments on disk so the app can start offline with known flag values. Each `FlagsClient` keeps one cached entry, keyed by client name. The evaluation context is not part of the key.
+
+The SDK keeps the exposure deduplication cache only in memory.
+
+### Clear flag data on logout
+
+Do one of these steps when a user logs out:
+
+- If your app has a logged-out or anonymous context, set that context on each client. When the SDK receives the new assignments, they replace the cached entry for that client on disk and in memory.
+- To delete the cached data from disk, call `Datadog.clearAllData()`. Then set a new evaluation context. The new context replaces the assignments in memory. See [Clear flag data on account deletion](#clear-flag-data-on-account-deletion).
+
+{{< code-block lang="swift" >}}
+let anonymousContext = FlagsEvaluationContext(
+    targetingKey: "<ANONYMOUS_ID>",
+    attributes: [:]
+)
+try await flagsClient.setEvaluationContext(anonymousContext)
+{{< /code-block >}}
+
+If you [use OpenFeature](#use-with-openfeature), set the logged-out context through `OpenFeatureAPI.shared`:
+
+{{< code-block lang="swift" >}}
+await OpenFeatureAPI.shared.setEvaluationContextAndWait(
+    evaluationContext: MutableContext(targetingKey: "<ANONYMOUS_ID>")
+)
+{{< /code-block >}}
+
+### Clear flag data on account deletion
+
+When a user deletes their account, call `Datadog.clearAllData()`. Then set a new evaluation context:
+
+{{< code-block lang="swift" >}}
+import DatadogCore
+
+Datadog.clearAllData()
+try await flagsClient.setEvaluationContext(anonymousContext)
+{{< /code-block >}}
+
+`Datadog.clearAllData()` deletes the Flags cache on disk. The SDK deletes the cache in the background. The call does not change the assignments in memory. Set a new evaluation context after the call to replace them.
+
+<div class="alert alert-warning"><code>Datadog.clearAllData()</code> deletes all unsent data that the Datadog SDK stores on the device, for all features, such as RUM and Logs. It does not delete data that the SDK already sent to Datadog.</div>
+
 ## Advanced configuration
 
 The `Flags.enable()` API accepts optional configuration with options listed below.
