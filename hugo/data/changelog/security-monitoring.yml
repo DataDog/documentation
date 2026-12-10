@@ -762,3 +762,11 @@ entries:
       - ListVulnerableAssets
     title: Fix arm-api spec drift for ServerlessFunctionCode asset type and SBOM
       metadata bom-ref
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42737
+    operations:
+      - ConvertExistingSecurityMonitoringRule
+      - ConvertSecurityMonitoringRuleFromJSONToTerraform
+    title: Capitalize the security monitoring rule convert response ruleId 
+      description
