@@ -57,7 +57,7 @@ To create a notification rule, specify the conditions under which the rule shoul
 1. Under **Destination**, select a routing mode:
     - **Manual routing**: Click {{< ui >}}Add Recipient{{< /ui >}} and specify the recipients you want to notify. You can notify individuals or teams, and more. See [Notification channels][2] for more information. For rules on findings, incident and case targets are not supported, and Jira and Linear targets are deprecated: existing rules that use them keep working, but new rules cannot use them. To create tickets for findings automatically, use a [ticket creation rule][5]. Workflow targets are only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6. Trial organizations cannot use email address targets.
     - **Dynamic routing** (Preview): Automatically route notifications to the responsible team based on the `team` tag on findings. Specify a **Fallback Channel** for findings that cannot be dynamically routed. See [Dynamic routing](#dynamic-routing) for requirements.<br />**Note**: Dynamic routing is only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6.
-   {{< sec-hipaa-limits >}}
+   {{% sec-hipaa-limits %}}
 1. To send test notifications for this rule, click {{< ui >}}Test Notifications{{< /ui >}}.
   1. In the modal, select the security products you want to test.
   1. Click {{< ui >}}Run Test{{< /ui >}}.
