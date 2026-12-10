@@ -74,7 +74,7 @@ Worker version 2.27.0 gives you access to the following:
 - The Enrichment Table processor now reloads a file when its modification time changes, such as after the system clock is set back.
 - The Parse JSON, Grok Parser, and Parse XML processors now name the field that failed to parse in their `Failed to parse.` warnings: `Value not found at <field>.`, `Value at <field> is not a string type.`, and `Value at <field> is not valid XML data: <error>.`
 - The Reduce processor now merges a field with a quoted path, such as `"a-b"`, only once, with its configured merge strategy.
-- The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` setting in the AWS config file.
+- The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` setting in the shared AWS configuration file (`~/.aws/config`).
 - The OpenTelemetry, Splunk HEC, and Splunk TCP sources now pick up a TLS certificate rotation that happens while the source is starting or being rebuilt.
 - TLS-enabled sources, such as the OpenTelemetry source, now support TLS 1.3. Your configured TLS protocol and cipher settings still apply, and no configuration changes are needed.
 - TCP-based sources now include the remote `peer_addr` in shutdown warnings and framing error logs. The Socket source in UDP mode reports the sender as `peer_addr` in truncation warnings and decoding logs.
