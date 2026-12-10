@@ -7126,7 +7126,7 @@
     "request_schema_description": "The body of a mute rule update request."
   },
   "ListSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Get all severity modifier rules for the current organization.\nA severity modifier rule changes the severity of the findings that match its `rule`: it either\nsets a fixed severity or shifts it up or down by one rank. Severity modifier rules run before\nmute, due date, inbox, and ticket creation rules, so those rules see the modified severity.\nTo override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the severity modifier\nrules in this order and applies the first one that would change the finding's severity. To change the order, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`.",
+    "description": "Get all severity modifier rules for the current organization.\nA severity modifier rule changes the severity of the findings that match its `rule`: it either\nsets a fixed severity or shifts it up or down by one rank. Severity modifier rules run before\nmute, due date, inbox, and ticket creation rules, so those rules see the modified severity.\nTo override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.\nThe response lists rules in evaluation order: Datadog checks each finding against the severity modifier\nrules in this order and applies the first one that would change the severity of the finding.\nTo change the order, use\n`ReorderSecurityFindingsAutomationSeverityModifierRules`.",
     "summary": "Get all severity modifier rules"
   },
   "CreateSecurityFindingsAutomationSeverityModifierRule": {
@@ -7136,7 +7136,7 @@
     "request_schema_description": "The body of a severity modifier rule create request."
   },
   "ReorderSecurityFindingsAutomationSeverityModifierRules": {
-    "description": "Set the order in which severity modifier rules are evaluated for the current organization.\nDatadog checks each finding against the severity modifier rules in this order and applies only the first rule that would change the finding's severity.\nThe first item in `data` is evaluated first.\n`data` must list every severity modifier rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
+    "description": "Set the order in which severity modifier rules are evaluated for the current organization.\nDatadog checks each finding against the severity modifier rules in this order and applies only\nthe first rule that would change the severity of the finding.\nThe first item in `data` is evaluated first.\n`data` must list every severity modifier rule exactly once, using the IDs that\n`ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the\nrequest fails with a `422` error and the order doesn't change. Datadog adds rules created later\nto the end of the order.",
     "summary": "Reorder severity modifier rules",
     "request_description": "",
     "request_schema_description": "The body of a severity modifier rule reorder request."
@@ -7232,6 +7232,36 @@
     "summary": "Mute or unmute security findings",
     "request_description": "",
     "request_schema_description": "Request to mute or unmute security findings."
+  },
+  "ListSecurityFindingsNotificationRules": {
+    "description": "Returns the list of notification rules for security findings. Invalid `page[number]` or `page[size]` values return a 400.",
+    "summary": "Get all findings notification rules"
+  },
+  "CreateSecurityFindingsNotificationRule": {
+    "description": "Create a notification rule for security findings and return the created rule. An organization can have at most 1,000 findings notification rules; past that, the request returns 429. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.",
+    "summary": "Create a findings notification rule",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule create request."
+  },
+  "SendSecurityFindingsNotificationPreview": {
+    "description": "Send a test notification for an unsaved notification rule, to check that its targets are configured correctly. No rule is saved. Trial organizations can't use email address targets: the request returns 400. For dynamic routing, the test notification is sent to the fallback target. The response has one preview result per finding type in the rule. `success` means a matching finding was found and the test notification was queued. `default` means no matching finding was found and a placeholder test notification was queued instead. `error` means the test notification couldn't be built or queued. A queued notification can still fail to reach its target later, for example when the target's integration isn't configured, and the response doesn't report it.",
+    "summary": "Send a findings notification preview",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule preview request."
+  },
+  "DeleteSecurityFindingsNotificationRule": {
+    "description": "Delete a notification rule for security findings.",
+    "summary": "Delete a findings notification rule"
+  },
+  "GetSecurityFindingsNotificationRule": {
+    "description": "Get the details of a notification rule for security findings.",
+    "summary": "Get a findings notification rule"
+  },
+  "UpdateSecurityFindingsNotificationRule": {
+    "description": "Update a notification rule for security findings by replacing all of its attributes. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.",
+    "summary": "Update a findings notification rule",
+    "request_description": "",
+    "request_schema_description": "The body of the notification rule update request."
   },
   "SearchSecurityFindings": {
     "description": "Get a list of security findings that match a search query. [See the schema for security findings](https://docs.datadoghq.com/security/guide/findings-schema/).\n\nThis endpoint takes the query, sort, and pagination in a JSON request body. `ListSecurityFindings` (`GET /api/v2/security/findings`) accepts the same parameters as URL query parameters and returns the same results, so pick by how you want to send them. Use this endpoint to send the query without URL encoding, for example when it has many quotes, parentheses, or spaces. To get the next page, send `meta.page.after` as `data.attributes.page.cursor` in the request body. The `links.next` URL always points to `ListSecurityFindings`, with the query in the URL.\n\nUse this endpoint rather than `ListFindings` (`GET /api/v2/posture_management/findings`), which uses the legacy security findings data model and is planned for deprecation.\n\n### Query Syntax\n\nThe API uses the logs query syntax. Findings attributes (living in the attributes.attributes. namespace) are prefixed by @ when queried. Tags are queried without a prefix.\n\nExample: `@severity:(critical OR high) @status:open team:platform`",
