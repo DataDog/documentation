@@ -280,6 +280,8 @@ Triggering a workflow using an API call requires an [API key][8] and an [applica
 
 You can trigger a workflow by sending a POST request with the workflow ID to the endpoint `https://api.datadoghq.com/api/v2/workflows/WORKFLOW-ID/instances`. When you add an API trigger to a workflow, the trigger interface gives you an example cURL request that you can use to trigger the workflow.
 
+### Add an API trigger to your workflow
+
 To add an API trigger to a workflow:
 1. Click {{< ui >}}Add Trigger{{< /ui >}} > {{< ui >}}API{{< /ui >}}.
 1. On the workflow canvas, click {{< ui >}}API{{< /ui >}} and note the example workflow cURL request, which includes the required headers and data to trigger your workflow.
@@ -294,10 +296,16 @@ curl -X POST \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
 {{< /code-block >}}
 
-1. Configure the request body:
-   - **Pass input parameters**: If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. Datadog maps the fields in `meta.payload` to the workflow's input parameters. The following example uses two input parameters, `example_input1` and `example_input2`:
+1. Click {{< ui >}}Save{{< /ui >}}.
+1. Click {{< ui >}}Publish{{< /ui >}} to publish the workflow. A workflow must be published before you can trigger it with a POST request. Published workflows accrue costs based on workflow runs. For more information, see the [Datadog Pricing page][11].
 
-     {{< code-block lang="shell" >}}
+### Pass data in the API request body
+
+When you trigger the workflow with a POST request, format the request body in one of the following ways:
+
+- **Pass input parameters**: If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. Datadog maps the fields in `meta.payload` to the workflow's input parameters. The following example uses two input parameters, `example_input1` and `example_input2`:
+
+  {{< code-block lang="shell" >}}
 curl -X POST \
   -H "Content-Type: application/json" \
   -H "DD-API-KEY: ${DD_API_KEY}" \
@@ -307,19 +315,11 @@ curl -X POST \
     "example_input2": "..."
   } } }' \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
-     {{< /code-block >}}
+  {{< /code-block >}}
 
-   - **Send a request body in a different format**: If you can't control the format of the request body, such as when another tool sends the request, you can instead send any body and parse it in the workflow.
+- **Send a request body in a different format**: If you can't control the format of the request body, such as when another tool sends the request, you can instead send any body and parse it in the workflow.
 
-   The full request body is available in the workflow as `Source.api.requestBody`. For more information, see [Access the API request body](#access-the-api-request-body).
-1. Click {{< ui >}}Save{{< /ui >}}.
-1. Click {{< ui >}}Publish{{< /ui >}} to publish the workflow. A workflow must be published before you can trigger it with a POST request. Published workflows accrue costs based on workflow runs. For more information, see the [Datadog Pricing page][11].
-
-### Access the API request body
-
-In later steps of your workflow, use `Source.api.requestBody` to reference the body of the incoming API request. `Source.api.requestBody` contains the raw request body as a string, regardless of the body's format.
-
-If the request uses the `meta.payload` format, Datadog also maps the payload fields to the workflow's [input parameters][5]. For any other format, parse `Source.api.requestBody` yourself. If the request body is JSON, parse it with `JSON.parse()` before accessing individual fields. For example, use `${JSON.parse(Source.api.requestBody).my_field}` instead of `Source.api.requestBody.my_field`.
+In any workflow step that runs after the trigger, use `Source.api.requestBody` to reference the body of the incoming API request. `Source.api.requestBody` contains the raw request body as a string, regardless of the body's format, including requests that use `meta.payload`. If the request body is JSON, parse it with `JSON.parse()` before accessing individual fields. For example, use `${JSON.parse(Source.api.requestBody).my_field}` instead of `Source.api.requestBody.my_field`.
 
 ## Scheduled triggers
 
