@@ -72,3 +72,9 @@ entries:
       - UpdateSecurityAgentOutreachMode
       - UpdateSecurityAgentOutreachPolicyRules
     title: Add Bits Security Analyst investigation create endpoint
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42612
+    operations:
+      - GetSecurityAgentInvestigation
+    title: Add new attributes to Bits Security Analyst investigations
