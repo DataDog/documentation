@@ -66,3 +66,22 @@ entries:
       - UpdatePermanentRetentionFilter
       - UpdateRetentionFilter
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - DeleteExclusionFilter
+      - DeleteRetentionFilter
+      - GetExclusionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListExclusionFilters
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - OrderRetentionFilters
+      - UpdateExclusionFilter
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Type RUM application IDs as UUID
