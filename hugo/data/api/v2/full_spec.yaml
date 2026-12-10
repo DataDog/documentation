@@ -5013,11 +5013,8 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          deprecated: true
-          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
+          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
           example: true
           readOnly: true
           type: boolean
@@ -5030,11 +5027,8 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-          maxLength: 2048
           minLength: 1
           type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5089,43 +5083,6 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
-    AWSCloudAuthIntakeMappingUpdateAttributes:
-      additionalProperties: false
-      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
-      minProperties: 1
-      properties:
-        arn_pattern:
-          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
-          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-          maxLength: 2048
-          minLength: 1
-          type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
-      type: object
-    AWSCloudAuthIntakeMappingUpdateData:
-      description: AWS intake mapping update data.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
-        id:
-          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
-          example: c5c758c6-18c2-4484-ae3f-46b84128404a
-          type: string
-        type:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
-      required:
-        - type
-        - attributes
-      type: object
-    AWSCloudAuthIntakeMappingUpdateRequest:
-      description: Request to update an AWS cloud authentication intake mapping.
-      properties:
-        data:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
-      required:
-        - data
-      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -19288,7 +19245,8 @@ components:
         - in_production
       type: object
     AssetType:
-      description: The asset type
+      description: >-
+        The asset type. `ServerlessFunction` is deprecated and no longer returned or accepted by the API; use `ServerlessFunctionCode` instead.
       enum:
         - Repository
         - Service
@@ -19296,6 +19254,7 @@ components:
         - HostImage
         - Image
         - ServerlessFunction
+        - ServerlessFunctionCode
       example: Repository
       type: string
       x-enum-varnames:
@@ -19305,6 +19264,7 @@ components:
         - HOSTIMAGE
         - IMAGE
         - SERVERLESSFUNCTION
+        - SERVERLESSFUNCTIONCODE
     AssetVersion:
       description: Asset version.
       properties:
@@ -107054,8 +107014,6 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -107096,8 +107054,6 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -136325,6 +136281,10 @@ components:
     SBOMMetadataComponent:
       description: The component that the BOM describes.
       properties:
+        bom-ref:
+          description: An identifier that can be used to reference the component elsewhere in the BOM. It is built as `<asset_type>|<asset_name>`.
+          example: "Repository|github.com/datadog/datadog-agent"
+          type: string
         name:
           description: The name of the component. This will often be a shortened, single name of the component.
           example: "github.com/datadog/datadog-agent"
@@ -174609,17 +174569,6 @@ components:
           description: The id of the instance.
           type: string
       type: object
-    WorkloadIdentityFederationCapabilities:
-      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
-      example:
-        - par_enrollment
-      items:
-        maxLength: 64
-        minLength: 1
-        pattern: "^[a-z0-9_]+$"
-        type: string
-      type: array
-      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -174802,6 +174751,8 @@ components:
               Manage Teams. Create, delete, rename, and edit metadata of all Teams. To control Team membership across all Teams, use the User Access Manage permission.
             teams_read: >-
               Read Teams data. A User with this permission can view Team names, metadata, and which Users are on each Team.
+            telemetry_rules_activate: Activate and manage Telemetry Rules.
+            telemetry_rules_read: View Telemetry Rule configurations.
             test_optimization_read: View Test Optimization.
             test_optimization_settings_write: Update service settings in Test Optimization.
             test_optimization_write: Update flaky tests from Flaky Tests Management of Test Optimization.
@@ -242651,6 +242602,18 @@ paths:
               schema:
                 format: int64
                 type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Internal Server Error. A backend read failed; the response never omits fields instead.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Service Unavailable. The check of which requested metrics belong to your organization couldn't run. Retry the request.
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -278414,7 +278377,7 @@ paths:
 
         The `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).
         Subsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required
-        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)
+        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)
         with code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.
 
         ### Pagination
@@ -278447,7 +278410,7 @@ paths:
             minimum: 1
             type: integer
         - description: >-
-            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunction`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
+            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
           example: Repository
           in: query
           name: filter[asset_type]
@@ -291324,7 +291287,7 @@ paths:
     post:
       description: |-
         The API endpoint to aggregate spans into buckets and compute metrics and timeseries.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         A request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups
         including time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry
@@ -291417,7 +291380,7 @@ paths:
         Use this endpoint to see your latest spans.
         Omit `page[cursor]` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpansGet
@@ -291528,7 +291491,7 @@ paths:
         Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).
         Omit `page.cursor` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpans
@@ -306582,83 +306545,6 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
-    patch:
-      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
-      operationId: UpdateAWSCloudAuthIntakeMapping
-      parameters:
-        - $ref: "#/components/parameters/IntakeMappingID"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      capabilities:
-                        - par_enrollment
-                    type: aws_cloud_auth_intake_mapping
-            schema:
-              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-                        capabilities:
-                          - par_enrollment
-                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
-                      type: aws_cloud_auth_intake_mapping
-              schema:
-                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Conflict
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - workload_identity_federation_write
-      summary: Update an AWS cloud authentication intake mapping
-      tags:
-        - Cloud Authentication
-      x-codegen-request-body-name: body
-      x-menu-order: 17
-      x-permission:
-        operator: OR
-        permissions:
-          - workload_identity_federation_write
-      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -307261,7 +307147,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -307342,7 +307228,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 32
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -307393,7 +307279,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 33
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -307460,7 +307346,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 31
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -307515,7 +307401,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -307595,7 +307481,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 24
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -307646,7 +307532,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -307714,7 +307600,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 23
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -307768,7 +307654,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 17
       x-permission:
         operator: OR
         permissions:
@@ -307846,7 +307732,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 20
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -307903,7 +307789,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -307970,7 +307856,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 19
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -308023,7 +307909,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -308100,7 +307986,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 28
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:
@@ -308145,7 +308031,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -308205,7 +308091,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 27
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -309458,6 +309344,10 @@ tags:
   - description: |-
       Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)
       pages directly through the Datadog API.
+
+      **Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.
+
+      The host only determines which Datadog site receives the request. Your access token determines which organization the request applies to.
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
@@ -309511,9 +309401,6 @@ tags:
       Send server-side events to Product Analytics. Server-Side Events Ingestion allows you to collect custom events
       from any server-side source, and retains events for 15 months. Server-side events are helpful for understanding
       causes of a funnel drop-off which are external to the client-side (for example, payment processing error).
-
-      **Note**: Sending server-side events impacts billing. Review the [pricing page](https://www.datadoghq.com/pricing/?product=product-analytics#products)
-      and contact your Customer Success Manager for more information.
     name: Product Analytics
   - description: |-
       Look up the Datadog SKUs that are generally available, together with the public list
