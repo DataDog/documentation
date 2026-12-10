@@ -145,7 +145,7 @@ By default, the Browser SDK starts the profiler when the SDK is started (when `d
 To profile the entire page load, add the early collection script to your page. It is a very small script (about 250 bytes gzipped) that starts the profiler before anything else runs. When the SDK starts, it takes over the running profiler, so the first profile covers the time from the start of the page.
 
 {% alert %}
-Early collection requires Browser SDK version <VERSION_TBD> or later, and the setup described in [Step 1](#step-1---set-up-rum) and [Step 2](#step-2---configure-the-profiling-sampling-rate). It is supported in browsers that implement the [JS Self-Profiling API][3] (Chromium-based browsers such as Chrome and Edge).
+Early collection requires Browser SDK version 7.20.0 or later, and the setup described in [Step 1](#step-1---set-up-rum) and [Step 2](#step-2---configure-the-profiling-sampling-rate). It is supported in browsers that implement the [JS Self-Profiling API][3] (Chromium-based browsers such as Chrome and Edge).
 {% /alert %}
 
 1. Make sure your web servers serve HTML pages with the `Document-Policy: js-profiling` HTTP response header, as described in Step 2. Without this header, early collection does nothing.
@@ -154,23 +154,23 @@ Early collection requires Browser SDK version <VERSION_TBD> or later, and the se
 
     ```html
     <head>
-      <script src="https://www.datadoghq-browser-agent.com/datadog-early-collection.js"></script>
+      <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-early-collection.js"></script>
 
       <!-- Your RUM SDK bundle and other scripts come after -->
-      <script src="https://www.datadoghq-browser-agent.com/us1/v6/datadog-rum.js"></script>
+      <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"></script>
       <script>
         window.DD_RUM.init({ /* ... */ profilingSampleRate: 25 })
       </script>
     </head>
     ```
 
-    Do not add the `async` or `defer` attributes: the script must run synchronously, before your other scripts. The script is served from the Datadog CDN and cached by the browser, so it is downloaded only once and later page loads use the cached copy.
+    Do not add the `async` or `defer` attributes: the script must run synchronously, before your other scripts. The script is served from the Datadog CDN, with the same datacenter path and major version as the RUM SDK bundle (`us1/v7` in this example), and receives updates automatically within that major version. The browser caches it, so it is downloaded only once and later page loads use the cached copy.
 
     Do not modify the script. It has no configuration option.
 
 {% collapse-content title="Inline the early collection script" id="early-collection-inline" %}
 
-Instead of loading the script from the CDN, you can copy the content of `https://www.datadoghq-browser-agent.com/datadog-early-collection.js` and paste it in an inline `<script>` tag, as the first script of your page. This avoids a request for the script, but your copy does not receive updates. Loading the script from the CDN is the most future-proof option.
+Instead of loading the script from the CDN, you can copy the content of `https://www.datadoghq-browser-agent.com/us1/v7/datadog-early-collection.js` and paste it in an inline `<script>` tag, as the first script of your page. This avoids a request for the script, but your copy does not receive updates. Loading the script from the CDN is the most future-proof option.
 
 ```html
 <head>
