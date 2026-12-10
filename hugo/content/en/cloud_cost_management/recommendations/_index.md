@@ -152,7 +152,7 @@ multifiltersearch:
       recommendation_description: Migrating to the Infrequent Access (IA) table class offers more potential savings from storage rates compared to the additional costs from capacity rates.
       recommendation_prerequisites: ""
       copy_fix_prompt: "No"
-      fix_with_bits: "Yes"
+      fix_with_bits: "No"
     - category: Migrate
       cloud_provider: AWS
       resource_type: DynamoDB Table
@@ -176,7 +176,7 @@ multifiltersearch:
       recommendation_description: Migrating to the Standard table class offers potential savings from capacity rates compared to the additional costs from storage rates, or it uses the Standard table class' free tier for storage.
       recommendation_prerequisites: ""
       copy_fix_prompt: "No"
-      fix_with_bits: "Yes"
+      fix_with_bits: "No"
     - category: Terminate
       cloud_provider: AWS
       resource_type: EBS Snapshot
