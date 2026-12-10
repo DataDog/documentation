@@ -116,8 +116,8 @@ Las recomendaciones de APM le ayudan a mejorar el rendimiento y la confiabilidad
 
 {{< img src="/tracing/recommendations/apm_recommendations-3.png" alt="Página de recomendaciones de APM con tarjetas de resumen para problemas de confiabilidad y rendimiento y una lista de recomendaciones para revisar" style="width:100%;" >}}
 
-{{< callout url="https://www.datadoghq.com/product-preview/apm-ai-recommendations/" header="¡Únase a la vista previa de recomendaciones de IA!" >}}
-Ya están disponibles los tipos de recomendaciones impulsadas por IA, lo que amplía el conjunto de [oportunidades de optimización](?recommendation_prerequisite=APM+%2B+AI+Recs+%28Preview%29#supported-recommendations) que Datadog puede detectar.
+{{< callout url="https://www.datadoghq.com/product-preview/apm-recommendations-code-aware/" header="¡Únase a la vista previa de Code Aware!" >}}
+Code Aware valida las recomendaciones con respecto a su código fuente, por lo que solo verá las recomendaciones que se aplican a sus servicios.
 {{< /callout >}}
 
 ## Requisitos previos {#prerequisites}
@@ -125,6 +125,8 @@ Ya están disponibles los tipos de recomendaciones impulsadas por IA, lo que amp
 Ciertas recomendaciones dependen de productos específicos de Datadog. Use el menú desplegable {{< ui >}}Recommendation Prerequisite{{< /ui >}} para filtrar las recomendaciones por los productos de Datadog en su configuración.
 
 Si planea usar [Bits Code][3] para implementar recomendaciones, debe [completar su configuración][4].
+
+Para usar Code Aware (vista previa), debe tener configurada [Source Code Integration][6] para sus servicios.
 
 ## Cómo funciona {#how-it-works}
 
@@ -137,6 +139,8 @@ Las recomendaciones se basan en datos recopilados de diferentes partes de su sta
 Datadog correlaciona estas fuentes para identificar oportunidades de mejora en el rendimiento, la confiabilidad y la experiencia del usuario.
 
 Datadog clasifica las recomendaciones calculando una puntuación de prioridad que pondera el impacto potencial de un problema frente a las señales de telemetría, como el volumen relativo de solicitudes y las tendencias de rendimiento. Las perspectivas más críticas para mejorar la confiabilidad y el rendimiento del servicio aparecen primero.
+
+Con Code Aware (vista previa), Datadog valida las recomendaciones con respecto a su código fuente. Datadog oculta las recomendaciones que no se aplican a su código y marca el resto con una insignia {{< ui >}}Validated{{< /ui >}}.
 
 ## Uso de recomendaciones {#using-recommendations}
 
@@ -180,3 +184,4 @@ Agregue un widget de lista con APM Recommendations como fuente para revisar las 
 [3]: /es/bits_ai/bits_code/
 [4]: /es/bits_ai/bits_code/setup/
 [5]: https://app.datadoghq.com/apm/home
+[6]: /es/source_code/

@@ -2,7 +2,7 @@
 further_reading:
 - link: profiler/enabling
   tag: Documentation
-  text: Activer le profileur en continu pour votre application
+  text: Activer Continuous Profiler pour votre application
 - link: getting_started/profiler
   tag: Documentation
   text: Prise en main du profileur
@@ -127,7 +127,7 @@ Mutex
 : Le temps pendant lequel les fonctions ont attendu sur des mutex durant la période de profilage (par défaut : 60s). Les traces de pile dans ce profil pointent vers l'opération `Unlock()` qui a permis à une autre goroutine bloquée sur le mutex de continuer. Les contentions de mutex courtes utilisant des spinlocks ne sont pas capturées par ce profil, mais peuvent être vues dans le profil CPU. Voir aussi la note sur la façon dont cette mesure change dans la version `1.33.0` dans [Delta profiles](#delta-profiles).
 
 Block
-Le temps pendant lequel les fonctions ont attendu sur des mutex et des opérations de channel pendant la période de profilage (par défaut : 60s). Sleep, GC, Network et Syscall ne sont pas capturés dans ce profil. Les opérations bloquantes ne sont capturées qu'après avoir été débloquées, ce profil ne peut donc pas être utilisé pour déboguer des applications qui semblent bloquées. Pour les contentions de mutex, les traces de pile dans ce profil pointent vers des opérations bloquées `Lock()`. Cela vous indique où votre programme est bloqué, tandis que le profil de mutex vous indique quelle partie de votre programme provoque la contention. Voir les recherches de Datadog sur le [Block Profiling in Go][1] pour des informations plus approfondies. Voir aussi la note sur la façon dont cette mesure change dans la version `1.33.0` dans [Delta profiles](#delta-profiles). **Note** : Le Block Profiler peut entraîner une surcharge notable pour les charges de travail en production. Si vous l'activez en production, préférez des taux élevés (tels que `100000000`, qui correspond à 100 millisecondes) et surveillez les signes d'augmentation de la latence ou de l'utilisation du CPU.
+Le temps pendant lequel les fonctions ont attendu sur des mutex et des opérations de channel pendant la période de profilage (par défaut : 60s). Sleep, GC, Network et Syscall ne sont pas capturés dans ce profil. Les opérations bloquantes ne sont capturées qu'après avoir été débloquées, ce profil ne peut donc pas être utilisé pour déboguer des applications qui semblent bloquées. Pour les contentions de mutex, les traces de pile dans ce profil pointent vers des opérations bloquées `Lock()`. Cela vous indique où votre programme est bloqué, tandis que le profil de mutex vous indique quelle partie de votre programme provoque la contention. Voir les recherches de Datadog sur le [Block Profiling in Go][1] pour des informations plus approfondies. Voir aussi la note sur la façon dont cette mesure change dans la version `1.33.0` dans [Delta profiles](#delta-profiles). **Note** : Le Block Profiler peut entraîner une surcharge notable pour les charges de travail en production. Si vous l'activez en production, préférez des taux élevés (tels que `100000000`, qui correspond à 100 millisecondes) et surveillez les signes d'augmentation de la latence ou de l'utilisation du CPU.
 
 Goroutines
 : Un instantané du nombre de goroutines exécutant actuellement les mêmes fonctions (à la fois sur CPU et en attente hors CPU). Un nombre croissant de goroutines entre les instantanés peut indiquer que le programme présente des fuites de goroutines. Dans la plupart des applications saines, ce profil est dominé par les pools de workers et le nombre de goroutines qu'ils utilisent. Les applications extrêmement sensibles à la latence et utilisant un grand nombre de goroutines (> 10 000) doivent être conscientes que l'activation de ce profil nécessite des pauses « stop-the-world ». Les pauses ne se produisent qu'une fois par période de profilage (par défaut 60s) et durent normalement environ `1µsec` par goroutine. Les applications typiques avec un SLO de latence p99 d'environ `100ms` peuvent généralement ignorer cet avertissement. Voir les recherches de Datadog sur le [Goroutine Profiling in Go][2] pour des informations plus approfondies.
@@ -145,7 +145,7 @@ Goroutines
 {{< /programming-lang >}}
 {{< programming-lang lang="ruby" >}}
 
-Une fois le profilage activé, les types de profils suivants sont collectés pour les [versions Ruby prises en charge][1] :
+Une fois le profilage activé, les types de profils suivants sont collectés pour les [versions Ruby prises en charge][1] :
 
 PROCESSEUR
 : Le temps que chaque fonction a passé à s'exécuter sur le CPU, y compris le code Ruby et le code natif.
@@ -238,7 +238,7 @@ Consommation CPU du Garbage Collector (v3.19+)
 : Le temps que les threads du Garbage Collector ont passé à s'exécuter sur le CPU.<br />
 _Nécessite : .NET Framework (avec Datadog Agent 7.51+ et v3.2+) / .NET 5+_
 
-**Remarque** : Avant .NET 10, le profilage {{< ui >}}Allocations{{< /ui >}} et {{< ui >}}Live Heap{{< /ui >}} peut montrer davantage les objets plus volumineux que les plus petits en raison de l'algorithme d'échantillonnage utilisé par le runtime .NET. Datadog recommande d'utiliser .NET 10+ pour des résultats statistiquement plus corrects.
+**Remarque** : Avant .NET 10, le profilage {{< ui >}}Allocations{{< /ui >}} et {{< ui >}}Live Heap{{< /ui >}} peut montrer davantage les objets plus volumineux que les plus petits en raison de l'algorithme d'échantillonnage utilisé par le runtime .NET. Datadog recommande d'utiliser .NET 10+ pour des résultats statistiquement plus corrects.
 
 
 [1]: /fr/profiler/enabling/dotnet/#requirements
@@ -259,7 +259,7 @@ _Remarque: Non disponible lorsque le JIT est actif sur PHP `8.0.0`-`8.1.20` et `
 
 Mémoire allouée (v0.88+)
 : La quantité de mémoire tas allouée par chaque fonction pendant la période de profilage (par défaut: 67s), y compris les allocations qui ont été libérées par la suite. Les allocations de pile ne sont pas suivies.<br />
-_Remarque : Non disponible lorsque le JIT est actif sur PHP `8.0.0`-`8.1.20` et `8.2.0`-`8.2.7`_
+_Remarque : Non disponible lorsque le JIT est actif sur PHP `8.0.0`-`8.1.20` et `8.2.0`-`8.2.7`_
 
 Exceptions levées (v0.92+)
 : Le nombre d'exceptions interceptées ou non interceptées levées par chaque méthode, ainsi que leur type.
@@ -283,18 +283,18 @@ Allocations
 : Le nombre d'allocations par chaque fonction pendant la période de profilage (par défaut: 59s), y compris les allocations qui ont été libérées par la suite. Les allocations de pile ne sont pas suivies.
 
 Mémoire allouée
-: La quantité de mémoire de tas allouée par chaque fonction pendant la période de profilage (par défaut : 59s), y compris les allocations qui ont été libérées par la suite. Les allocations de pile ne sont pas suivies.
+: La quantité de mémoire de tas allouée par chaque fonction pendant la période de profilage (par défaut : 59s), y compris les allocations qui ont été libérées par la suite. Les allocations de pile ne sont pas suivies.
 
 [1]: /fr/profiler/enabling/ddprof/
 {{< /programming-lang >}}
 {{< programming-lang lang="full_host" >}}
 
-Une fois le profilage activé, les types de profil suivants sont collectés pour les [langages et versions pris en charge][1] :
+Une fois le profilage activé, le profileur collecte le type de profil suivant pour les [langages et environnements d'exécution pris en charge][1] :
 
 Temps CPU (eBPF)
-: Temps que chaque méthode ou fonction a passé à s'exécuter sur le CPU. Dans les programmes multithread, le temps CPU peut être supérieur au temps écoulé : si 2 threads s'exécutent pendant 45s chacun, vous verrez « Temps CPU eBPF, 1m 30s par minute ».
+: Temps que chaque méthode ou fonction a passé à s'exécuter sur le CPU. Dans les programmes multithread, le temps CPU peut être supérieur au temps écoulé : si 2 threads s'exécutent pendant 45s chacun, vous verrez « Temps CPU eBPF, 1m 30s par minute ».
 
-[1]: /fr/profiler/enabling/full_host/
+[1]: /fr/profiler/enabling/full_host/#supported-languages-and-runtimes
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 

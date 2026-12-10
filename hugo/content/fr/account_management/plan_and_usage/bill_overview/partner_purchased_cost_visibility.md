@@ -18,11 +18,11 @@ Si vous achetez Datadog par l'intermédiaire d'un partenaire, vous pouvez obteni
 
 ## Fonctionnalités clés {#key-features}
 
-- **Coût estimé depuis le début du mois** : Consultez un total cumulé de vos coûts Datadog à tout moment pendant le mois, sans attendre votre facture.
-- **Coût historique** : Examinez les coûts des mois précédents après la clôture de chaque mois. Les données remontent à 15 mois, ou jusqu'à votre changement de contrat le plus récent si celui-ci est plus récent.
-- **Ventilation des coûts quotidiens** : Consultez un graphique à barres jour par jour de vos coûts pour repérer les changements de coûts dès qu'ils se produisent.
-- **Grouper par produit** : Ventilez les coûts par catégorie de produit et dimension de facturation, telles que les hôtes d'infrastructure, les logs indexés ou les métriques personnalisées.
-- **Grouper par sous-organisation** : Si vous utilisez plusieurs sous-organisations Datadog, filtrez et consultez les coûts pour chacune d'entre elles individuellement.
+- **Coût estimé depuis le début du mois** : Consultez un total cumulé de vos coûts Datadog à tout moment pendant le mois, sans attendre votre facture.
+- **Coût historique** : Examinez les coûts des mois précédents après la clôture de chaque mois. Les données remontent jusqu'à 15 mois pour tout contrat dont votre partenaire a publié les tarifs. Si votre contrat change, les mois précédents continuent d'afficher les coûts aux tarifs de votre contrat précédent.
+- **Ventilation des coûts quotidiens** : Consultez un graphique à barres jour par jour de vos coûts pour repérer les changements de coûts dès qu'ils se produisent.
+- **Grouper par produit** : Ventilez les coûts par catégorie de produit et dimension de facturation, telles que les hosts d'infrastructure, les logs indexés ou les métriques personnalisées.
+- **Grouper par sous-organisation** : Si vous utilisez plusieurs sous-organisations Datadog, filtrez et consultez les coûts pour chacune d'entre elles individuellement.
 
 ## Fonctionnement {#how-it-works}
 
@@ -40,7 +40,6 @@ Votre partenaire partage vos tarifs avec Datadog. Datadog utilise ces tarifs et 
 
 ### Précision des coûts estimés {#estimated-cost-accuracy}
 
-- **La tarification à la demande par paliers n'est pas prise en charge.** Les données de coût ne sont pas affichées pour les SKU actifs de suivi des erreurs (Error Tracking) et d'observabilité LLM (LLM Observability).
 - **Les produits basés sur un pourcentage ne sont pas pris en charge.** Les données de coût ne sont pas affichées pour les SKU Audit Trail ou Premier Support.
 - **Tous les coûts sont estimés.** Les coûts sont calculés à partir des tarifs fournis par votre partenaire ; par conséquent, les coûts historiques sont également des estimations, même après la clôture d'un mois. Dans la plupart des cas, les coûts indiqués dans la Vue d'ensemble de la facturation correspondent à la facture de votre partenaire. Des différences mineures (quelques centimes) peuvent survenir en raison de nuances dans les calculs de facturation. Si vous constatez des écarts importants, contactez votre partenaire.
 

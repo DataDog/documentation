@@ -1,0 +1,87 @@
+entries:
+  - change_type: modified
+    date: '2026-11-18'
+    link: https://github.com/DataDog/documentation/pull/41952
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Document RUM retention filter metadata and undo created filters in 
+      BDD tests
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - DeleteExclusionFilter
+      - DeleteRetentionFilter
+      - GetExclusionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListExclusionFilters
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - OrderRetentionFilters
+      - UpdateExclusionFilter
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42523
+    operations:
+      - CreateRetentionFilter
+      - GetRetentionFilter
+      - ListRetentionFilters
+      - UpdateRetentionFilter
+    title: Add operation and execution_context RUM retention filter event types
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - OrderRetentionFilters
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - DeleteExclusionFilter
+      - DeleteRetentionFilter
+      - GetExclusionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListExclusionFilters
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - OrderRetentionFilters
+      - UpdateExclusionFilter
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - DeleteExclusionFilter
+      - DeleteRetentionFilter
+      - GetExclusionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListExclusionFilters
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - OrderRetentionFilters
+      - UpdateExclusionFilter
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Type RUM application IDs as UUID
