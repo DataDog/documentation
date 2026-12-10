@@ -11153,6 +11153,58 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update a procedural knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-procedural-knowledge-entry/
+      identifier: bits-security-analyst-update-a-procedural-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentProceduralKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: Get a procedural knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-procedural-knowledge-entry/
+      identifier: bits-security-analyst-get-a-procedural-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentProceduralKnowledge
+        unstable:
+          - v2
+        order: 12
+    - name: Create a procedural knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-procedural-knowledge-entry/
+      identifier: bits-security-analyst-create-a-procedural-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentProceduralKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: List procedural knowledge entries
+      url: /api/latest/bits-security-analyst/list-procedural-knowledge-entries/
+      identifier: bits-security-analyst-list-procedural-knowledge-entries
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentProceduralKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts

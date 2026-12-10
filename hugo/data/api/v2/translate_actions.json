@@ -7381,6 +7381,26 @@
     "description": "Get a list of vulnerable assets.\n\n### Pagination\n\nPlease review the [Pagination section for the \"List Vulnerabilities\"](#pagination) endpoint.\n\n### Filtering\n\nPlease review the [Filtering section for the \"List Vulnerabilities\"](#filtering) endpoint.\n\n### Metadata\n\nPlease review the [Metadata section for the \"List Vulnerabilities\"](#metadata) endpoint.",
     "summary": "List vulnerable assets"
   },
+  "ListSecurityAgentProceduralKnowledge": {
+    "description": "List the organization's procedural knowledge: step-by-step procedures Bits Security Analyst follows in the\ninvestigations whose signal tags match their scope. Deleted procedures are never returned.",
+    "summary": "List procedural knowledge entries"
+  },
+  "CreateSecurityAgentProceduralKnowledge": {
+    "description": "Create a procedure. The server assigns its `knowledge_id`. The name must be unique among the organization's\nprocedures. A procedure without tags applies to every investigation; an organization can have at most 5.\n`status` defaults to `enabled`.",
+    "summary": "Create a procedural knowledge entry",
+    "request_description": "The procedure to create.",
+    "request_schema_description": "Request to create or replace a procedure."
+  },
+  "GetSecurityAgentProceduralKnowledge": {
+    "description": "Get a procedure by its ID. A deleted procedure returns `404`.",
+    "summary": "Get a procedural knowledge entry"
+  },
+  "UpdateSecurityAgentProceduralKnowledge": {
+    "description": "Replace a procedure with the given fields. Each change increments `version`; sending the current fields again\nchanges nothing. An omitted `status` or `tags` keeps its current value; `tags: []` removes the scope.",
+    "summary": "Update a procedural knowledge entry",
+    "request_description": "The new fields of the procedure.",
+    "request_schema_description": "Request to create or replace a procedure."
+  },
   "ListSecurityMonitoringBatchMigrations": {
     "description": "List the batch migrations of your organization. A batch migration groups detection\nrules from another SIEM that the Datadog Detection Agent translates into Cloud SIEM\ndetection rules. To retrieve a single batch migration, filter by its ID with\n`filter[query]=id:<batch_id>`. Poll this endpoint to follow the progress of a batch\nmigration through its `status` and `resourceStatusCounts`.",
     "summary": "List batch migrations"

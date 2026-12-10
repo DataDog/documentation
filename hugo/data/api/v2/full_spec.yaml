@@ -2672,6 +2672,14 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentProceduralKnowledgeID:
+      description: The ID of the procedure.
+      example: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+      in: path
+      name: knowledge_id
+      required: true
+      schema:
+        type: string
     SecurityFilterID:
       description: The ID of the security filter.
       in: path
@@ -140586,6 +140594,263 @@ components:
       type: string
       x-enum-varnames:
         - OUTREACH_POLICY_RULES_UPDATE
+    SecurityAgentProceduralKnowledge:
+      description: A procedural knowledge entry resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeAttributes"
+        id:
+          description: The ID of the procedure.
+          example: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentProceduralKnowledgeAttributes:
+      description: Attributes of a procedural knowledge entry response.
+      properties:
+        entry:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeEntry"
+        max_contents_length:
+          description: The maximum length of a procedure's `content`, in Unicode code points.
+          example: 30000
+          format: int64
+          type: integer
+        max_name_length:
+          description: The maximum length of a procedure's `name`, in bytes.
+          example: 200
+          format: int64
+          type: integer
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - entry
+        - max_contents_length
+        - max_name_length
+      type: object
+    SecurityAgentProceduralKnowledgeEntry:
+      description: A procedure.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved this version.
+          example: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+          type: string
+        content:
+          description: The steps Bits Security Analyst follows.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          type: string
+        created_at:
+          description: When this version was saved. Same as `modified_at`.
+          example: "2026-11-02T09:15:00Z"
+          format: date-time
+          type: string
+        knowledge_id:
+          description: The ID of the procedure.
+          example: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+          type: string
+        modified_at:
+          description: When this version was saved.
+          example: "2026-11-02T09:15:00Z"
+          format: date-time
+          type: string
+        name:
+          description: The name of the procedure, unique in the organization.
+          example: Triage impossible travel
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeStatus"
+        tags:
+          description: |-
+            The signal tags the procedure applies to, as `key:value` or `key:*`. Empty when the procedure applies to
+            every investigation.
+          example:
+            - source:okta
+          items:
+            type: string
+          type: array
+        version:
+          description: The version of the procedure, incremented by each change.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - knowledge_id
+        - version
+        - name
+        - content
+        - tags
+        - status
+        - author_uuid
+        - created_at
+        - modified_at
+      type: object
+    SecurityAgentProceduralKnowledgeList:
+      description: The organization's procedures.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeListAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeListType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentProceduralKnowledgeListAttributes:
+      description: Attributes of the organization's procedures.
+      properties:
+        entries:
+          description: The procedures.
+          items:
+            $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeEntry"
+          type: array
+        max_contents_length:
+          description: The maximum length of a procedure's `content`, in Unicode code points.
+          example: 30000
+          format: int64
+          type: integer
+        max_name_length:
+          description: The maximum length of a procedure's `name`, in bytes.
+          example: 200
+          format: int64
+          type: integer
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - entries
+        - max_contents_length
+        - max_name_length
+      type: object
+    SecurityAgentProceduralKnowledgeListMeta:
+      description: Metadata of the procedure list.
+      properties:
+        total_count:
+          description: The number of procedures returned.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_count
+      type: object
+    SecurityAgentProceduralKnowledgeListResponse:
+      description: Response with the organization's procedures.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeList"
+        meta:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentProceduralKnowledgeListType:
+      default: bits-ai-analyst-procedural-knowledge-list
+      description: Type of the procedural knowledge list resource.
+      enum:
+        - bits-ai-analyst-procedural-knowledge-list
+      example: bits-ai-analyst-procedural-knowledge-list
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_PROCEDURAL_KNOWLEDGE_LIST
+    SecurityAgentProceduralKnowledgeRequest:
+      description: Request to create or replace a procedure.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeRequestData"
+      required:
+        - data
+      type: object
+    SecurityAgentProceduralKnowledgeRequestAttributes:
+      description: The fields of a procedure to save.
+      properties:
+        content:
+          description: The steps Bits Security Analyst follows, at most 30000 Unicode code points. Must not be empty.
+          example: |-
+            1. Check the user's recent VPN logins.
+            2. Ask the user to confirm the login.
+          maxLength: 30000
+          minLength: 1
+          type: string
+        name:
+          description: The name of the procedure, at most 200 bytes, unique in the organization. Must not be blank.
+          example: Triage impossible travel
+          minLength: 1
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeStatus"
+        tags:
+          description: |-
+            The signal tags the procedure applies to, at most 20, each `key:value` or `key:*` of at most 60 bytes. Omit
+            them or send an empty list for a procedure that applies to every investigation. On update, omitted tags keep
+            their current value.
+          example:
+            - source:okta
+          items:
+            maxLength: 60
+            pattern: "^[^:]+:.+$"
+            type: string
+          maxItems: 20
+          type: array
+      required:
+        - name
+        - content
+      type: object
+    SecurityAgentProceduralKnowledgeRequestData:
+      description: Data of a procedural knowledge entry request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentProceduralKnowledgeResponse:
+      description: Response with one procedure.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentProceduralKnowledge"
+      required:
+        - data
+      type: object
+    SecurityAgentProceduralKnowledgeStatus:
+      description: The status of a procedure. Bits Security Analyst follows `enabled` procedures only.
+      enum:
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - ENABLED
+        - DISABLED
+    SecurityAgentProceduralKnowledgeType:
+      default: bits-ai-analyst-procedural-knowledge
+      description: Type of the procedural knowledge entry resource.
+      enum:
+        - bits-ai-analyst-procedural-knowledge
+      example: bits-ai-analyst-procedural-knowledge
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_PROCEDURAL_KNOWLEDGE
     SecurityAutomationRulesLinks:
       description: Pagination links for the list of automation rules.
       properties:
@@ -279515,6 +279780,343 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is a private preview.
         If you are interested in accessing this API, [fill out this form](https://forms.gle/kMYC1sDr6WDUBDsx9).
+  /api/v2/security_monitoring/analyst_procedural_knowledge:
+    get:
+      description: |-
+        List the organization's procedural knowledge: step-by-step procedures Bits Security Analyst follows in the
+        investigations whose signal tags match their scope. Deleted procedures are never returned.
+      operationId: ListSecurityAgentProceduralKnowledge
+      parameters:
+        - description: Only return procedures with this status. When omitted, returns both `enabled` and `disabled`.
+          in: query
+          name: status
+          required: false
+          schema:
+            $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeStatus"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's procedures
+                  value:
+                    data:
+                      attributes:
+                        entries:
+                          - author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                            content: |-
+                              1. Check the user's recent VPN logins.
+                              2. Ask the user to confirm the login.
+                            created_at: "2026-11-02T09:15:00Z"
+                            knowledge_id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                            modified_at: "2026-11-02T09:15:00Z"
+                            name: Triage impossible travel
+                            status: enabled
+                            tags:
+                              - source:okta
+                            version: 1
+                        max_contents_length: 30000
+                        max_name_length: 200
+                        org_id: 1234567
+                      id: "1234567"
+                      type: bits-ai-analyst-procedural-knowledge-list
+                    meta:
+                      total_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List procedural knowledge entries
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Create a procedure. The server assigns its `knowledge_id`. The name must be unique among the organization's
+        procedures. A procedure without tags applies to every investigation; an organization can have at most 5.
+        `status` defaults to `enabled`.
+      operationId: CreateSecurityAgentProceduralKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Ask the user to confirm the login.
+                      name: Triage impossible travel
+                      tags:
+                        - source:okta
+                    type: bits-ai-analyst-procedural-knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeRequest"
+        description: The procedure to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created procedure
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: |-
+                            1. Check the user's recent VPN logins.
+                            2. Ask the user to confirm the login.
+                          created_at: "2026-12-10T10:00:00Z"
+                          knowledge_id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                          modified_at: "2026-12-10T10:00:00Z"
+                          name: Triage impossible travel
+                          status: enabled
+                          tags:
+                            - source:okta
+                          version: 1
+                        max_contents_length: 30000
+                        max_name_length: 200
+                        org_id: 1234567
+                      id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                      type: bits-ai-analyst-procedural-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create a procedural knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/analyst_procedural_knowledge/{knowledge_id}:
+    get:
+      description: Get a procedure by its ID. A deleted procedure returns `404`.
+      operationId: GetSecurityAgentProceduralKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentProceduralKnowledgeID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: |-
+                            1. Check the user's recent VPN logins.
+                            2. Ask the user to confirm the login.
+                          created_at: "2026-12-10T10:00:00Z"
+                          knowledge_id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                          modified_at: "2026-12-10T10:00:00Z"
+                          name: Triage impossible travel
+                          status: enabled
+                          tags:
+                            - source:okta
+                          version: 1
+                        max_contents_length: 30000
+                        max_name_length: 200
+                        org_id: 1234567
+                      id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                      type: bits-ai-analyst-procedural-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get a procedural knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 12
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace a procedure with the given fields. Each change increments `version`; sending the current fields again
+        changes nothing. An omitted `status` or `tags` keeps its current value; `tags: []` removes the scope.
+      operationId: UpdateSecurityAgentProceduralKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentProceduralKnowledgeID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        1. Check the user's recent VPN logins.
+                        2. Ask the user to confirm the login.
+                      name: Triage impossible travel
+                      status: disabled
+                    type: bits-ai-analyst-procedural-knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeRequest"
+        description: The new fields of the procedure.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: |-
+                            1. Check the user's recent VPN logins.
+                            2. Ask the user to confirm the login.
+                          created_at: "2026-12-10T11:00:00Z"
+                          knowledge_id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                          modified_at: "2026-12-10T11:00:00Z"
+                          name: Triage impossible travel
+                          status: disabled
+                          tags:
+                            - source:okta
+                          version: 2
+                        max_contents_length: 30000
+                        max_name_length: 200
+                        org_id: 1234567
+                      id: 9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                      type: bits-ai-analyst-procedural-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentProceduralKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update a procedural knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 13
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/batch-migrations:
     get:
       description: |-
