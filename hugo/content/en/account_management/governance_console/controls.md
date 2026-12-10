@@ -21,6 +21,8 @@ Governance Console Controls audit and enforce organizational standards. You can 
 
    To verify your configuration, use the {{< ui >}}Manual Mitigation{{< /ui >}} tab to see what is being detected by this control.
 
+   If a control detects fewer assets than you expect, check whether it excludes assets with no recorded usage. By default, the {{< ui >}}Unused API Keys{{< /ui >}} and {{< ui >}}Unused Application Keys{{< /ui >}} controls skip keys with no usage history. The {{< ui >}}Unused Dashboards{{< /ui >}} control skips dashboards with no view history. To include these assets, turn on {{< ui >}}Include Keys Without Usage History{{< /ui >}} or {{< ui >}}Include Dashboards Without View History{{< /ui >}}. The control then flags an asset with no history after the asset has existed longer than the control's inactivity threshold.
+
 3. {{< ui >}}Configure notifications{{< /ui >}}.
    
    Under {{< ui >}}Notify users{{< /ui >}}, select your notification recipients and frequency. The notification email summarizes identified and unresolved control detections and includes a link back to the Governance Console control to review and mitigate.
