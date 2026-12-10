@@ -1,29 +1,28 @@
 ---
-description: Aprende cómo monitorizar aplicaciones multiplataforma creadas con Capacitor
-  a través del SDK RUM del navegador.
+description: Aprenda a monitorear aplicaciones multiplataforma creadas con Capacitor
+  a través del SDK de RUM del navegador.
 further_reading:
 - link: /real_user_monitoring/
   tag: Documentación
-  text: Más información sobre Real User Monitoring
-title: Monitorizar aplicaciones Capacitor con el SDK del navegador
+  text: Obtenga más información sobre Real User Monitoring
+title: Monitoree aplicaciones de Capacitor utilizando el SDK del navegador
 ---
+## Descripción general {#overview}
 
-## Información general
+[Capacitor][1] es un entorno de ejecución nativo de código abierto para crear aplicaciones Web Native que se ejecutan de forma nativa en iOS y Android, así como aplicaciones web progresivas, con JavaScript, HTML y CSS.
 
-[Capacitor][1] es un tiempo de ejecución nativo de código abierto para crear aplicaciones web nativas que se ejecutan de forma nativa en iOS, Android y aplicaciones web progresivas con JavaScript, HTML y CSS.
+Puede instalar y configurar el SDK del navegador de Datadog para comenzar a monitorear las aplicaciones que ha creado con Capacitor. La configuración le proporciona visibilidad de la parte de JavaScript de su aplicación (excluye la visibilidad de la aplicación nativa).
 
-Puedes instalar y configurar el SDK del navegador Datadog para empezar a monitorizar las aplicaciones que creaste con Capacitor. La configuración te proporciona visibilidad de la porción JavaScript de tu aplicación (excluye la visibilidad de la aplicación nativa).
+**Nota**: Las aplicaciones envueltas por Capacitor para ejecutar un destino **iOS** utilizan `capacitor://` como esquema predeterminado para servir activos locales.
 
-**Nota**: Las aplicaciones envueltas por Capacitor para ejecutar un objetivo **iOS** utilizan `capacitor://` como esquema por defecto para servir recursos locales.
+## Instalación {#installation}
 
-## Instalación
+Para instalar el SDK del navegador de Datadog para admitir aplicaciones de Capacitor:
 
-Para instalar el SDK del navegador Datadog para que sea compatible con las aplicaciones Capacitor:
+1. Configure e instale [RUM Browser Monitoring][3], siguiendo los pasos para CDN sync, CDN async o npm.
+2. Establezca el parámetro `sessionPersistence` en `"local-storage"` en la configuración de inicialización de RUM.
 
-1. Configura e instala la [monitorización del navegador RUM][3], siguiendo los pasos para CDN sínc., CDN asínc. o npm.
-2. Configura el parámetro `sessionPersistence` como `"local-storage"` en la configuración de inicialización de RUM.
-
-   **Nota**: Esta configuración permite a Datadog recopilar datos RUM sin depender de las cookies del navegador.
+   **Nota**: Esta configuración permite a Datadog recopilar datos de RUM sin depender de las cookies del navegador.
 
    ```javascript
    datadogRum.init({
@@ -35,26 +34,26 @@ Para instalar el SDK del navegador Datadog para que sea compatible con las aplic
    });
    ```
 
-3. Una vez que hayas configurado el SDK correctamente, tus datos rellenarán el [Explorador RUM][3].
+3. Una vez que haya configurado el SDK correctamente, sus datos aparecerán en [RUM Explorer][3].
 
-## Solucionar problemas
+## Solución de problemas {#troubleshooting}
 
-### Sólo tengo visibilidad de la porción JavaScript de mi aplicación, pero no de la porción nativa
+### Solo tengo visibilidad de la parte de JavaScript de mi aplicación, pero no de la parte nativa {#i-only-have-visibility-on-the-javascript-portion-of-my-application-but-not-the-native-part}
 
-Este es el comportamiento esperado. La porción nativa de una aplicación Capacitor, ya sea mediante el uso de complementos o código personalizado, no se monitoriza. Por lo general, los complementos envían un estado de respuesta que puede ser rastreado desde el lado JavaScript de la aplicación. Sin embargo, si un complemento se bloquea o si toda la aplicación se bloquea debido a problemas de código nativo, esto no se informa a Datadog.
+Este es el comportamiento esperado. La parte nativa de una aplicación de Capacitor, ya sea mediante el uso de plugins o código personalizado, no se monitorea. Por lo general, los plugins reenvían un estado de respuesta que se puede rastrear desde el lado de JavaScript de la aplicación. Sin embargo, si un plugin falla, o si toda la aplicación falla debido a problemas de código nativo, no se informa a Datadog.
 
-### ¿Por qué no puedo hacer un seguimiento de las aplicaciones Capacitor híbridas que apuntan tanto a recursos locales como remotos?
+### ¿Por qué no puedo rastrear aplicaciones híbridas de Capacitor que tienen como destino tanto activos locales como remotos? {#why-cant-i-track-hybrid-capacitor-applications-that-target-both-local-and-remote-assets}
 
-La política de igual origen impide el seguimiento (utilizando la misma sesión) de una aplicación que carga páginas tanto locales (`capacitor://`) como remotas (`http(s)://`).
+La política del mismo origen impide rastrear (con la misma sesión) una aplicación que carga páginas tanto desde una ubicación local (`capacitor://`) como desde una ubicación remota (`http(s)://`).
 
-Esto significa que cualquier aplicación que utilice Capacitor para integrar una página de inicio y luego redirija al usuario a un sitio web alojado en Internet, puede ver **dos** sesiones creadas para ese usuario:
+Esto significa que cualquier aplicación que utilice Capacitor para integrar una página de destino y que luego redirija al usuario a un sitio web alojado en Internet puede ver **dos** sesiones creadas para ese usuario:
 
-- Uno para la porción de inicio (integrada) de la aplicación
-- Uno para la porción remota de la aplicación
+- Una para la parte (integrada) de la página de destino de la aplicación
+- Una para la parte remota de la aplicación
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://capacitorjs.com/
-[2]: /es/real_user_monitoring/browser/setup/
-[3]: /es/real_user_monitoring/explorer/
+[2]: /es/real_user_monitoring/setup/install/?platform=browser
+[3]: /es/real_user_monitoring/investigate_problems/explore_retained_data/

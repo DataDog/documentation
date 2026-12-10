@@ -35,7 +35,7 @@ Configure el trazado para obtener visibilidad de extremo a extremo en sus aplica
 
 La [Ingestion Control page][3] ofrece una visión general de los volúmenes de ingesta y los ajustes de configuración en sus servicios.
 
-{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page.png" style="width:100%;" alt="Descripción general de la página de Ingestion Control" >}}
+{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page_redesigned.png" style="width:100%;" alt="Descripción general de la página de Ingestion Control" >}}
 
 ## Processing Pipelines {#processing-pipelines}
 

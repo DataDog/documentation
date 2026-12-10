@@ -24,6 +24,10 @@ further_reading:
 - link: /monitors/
   tag: Documentation
   text: Monitors
+- link: https://www.datadoghq.com/blog/agentic-reporting-product-analytics/
+  tag: Blog
+  text: Laissez vos dashboards produit vous faire rapport grâce au Dashboard Reporter
+    Agent
 title: Dashboard Reporter Agent
 ---
 ## Présentation {#overview}
@@ -128,7 +132,7 @@ Vous pouvez modifier les dashboards, le format de rapport, la destination ou la 
 1. Depuis la page Agents, cliquez sur l'agent.
 2. Effectuez vos modifications de l'une des manières suivantes :
    - **Demandez à l'agent** : Décrivez la modification dans le chat. Par exemple : `Add the Checkout Funnel dashboard and send reports on Mondays at 9:00 AM.`
-   - **Modifiez la configuration** : sur la page Agents ou depuis un dashboard auquel l’Agent est abonné, survolez l’Agent et cliquez sur {{< ui >}}Edit{{< /ui >}}. Vous pouvez modifier les dashboards auxquels l’Agent est abonné, le format du rapport, la fréquence ou la destination.
+   - **Modifiez la configuration** : sur la page Agents, ou depuis un dashboard auquel vous êtes abonné, survolez l’Agent et cliquez sur {{< ui >}}Edit{{< /ui >}}. Vous pouvez modifier les dashboards auxquels vous êtes abonné, le format du rapport, la fréquence ou la destination.
 
 ### Suspendez ou reprenez un agent {#pause-or-resume-an-agent}
 

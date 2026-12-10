@@ -33,12 +33,12 @@ Puede configurar IaC Security utilizando:
 
 El siguiente formato de configuración se aplica a todas las ubicaciones de configuración: nivel de organización, nivel de repositorio y nivel de repositorio (archivo).
 
-El archivo de configuración debe comenzar con `schema-version: v1.4`, seguido de una clave `iac` que contenga la configuración de análisis.
+El archivo de configuración debe comenzar con una clave `schema-version`, seguida de una clave `iac` que contenga la configuración de análisis.
 
 La estructura completa es la siguiente:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   # Do not run these rules.
   ignore-rules:
@@ -93,14 +93,14 @@ iac:
           - libbpf/ci/run-qemu
 {{< /code-block >}}
 
-La clave `iac` admite los siguientes campos:
+La clave `iac` se introdujo en `schema-version: v1.2` y admite los siguientes campos. Cada campo tiene su propio `schema-version` mínimo, así que utilice la versión más alta requerida por los campos que configure:
 
-| **Propiedad** | **Tipo** | **Descripción** |
-| --- | --- | --- |
-| `ignore-rules` | Matriz | Una lista de IDs de reglas para ignorar. |
-| `use-rules` | Matriz | Una lista de IDs de reglas para ejecutar. Si se especifica, _solo_ se ejecutan estas reglas. `ignore-rules` tiene prioridad sobre `use-rules`: una regla en ambas matrices es ignorada. |
-| `global-config` | Objeto | Configuración global para el escáner de IaC. |
-| `rule-configs` | Objeto | Configuraciones por regla. Las claves son IDs de regla. |
+| **Propiedad** | **Tipo** | **Descripción** | **Mínimo `schema-version`** |
+| --- | --- | --- | --- |
+| `ignore-rules` | Matriz | Una lista de IDs de reglas para ignorar. | `v1.2` |
+| `use-rules` | Matriz | Una lista de IDs de reglas para ejecutar. Si se especifica, _solo_ se ejecutan estas reglas. `ignore-rules` tiene prioridad sobre `use-rules`: una regla en ambas matrices es ignorada. | `v1.2` |
+| `global-config` | Objeto | Configuración global para el escáner de IaC. | `v1.2` |
+| `rule-configs` | Objeto | Configuraciones por regla. Las claves son IDs de regla. | `v1.3` |
 
 ## Configuración de regla {#rule-configuration}
 
@@ -110,7 +110,7 @@ Para modificar qué reglas se ejecutan:
 - **Deshabilitar reglas específicas**: liste bajo `ignore-rules`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   ignore-rules:
     - A
@@ -118,7 +118,7 @@ iac:
 {{< /code-block >}}
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   use-rules:
     - A
@@ -128,18 +128,18 @@ Reemplace marcadores de posición como `A` y `B` con IDs de regla de Code Securi
 
 ## Configuración global {#global-configuration}
 
-El objeto `global-config` controla la configuración de todo el repositorio:
+El objeto `global-config` controla los ajustes de todo el repositorio:
 
-| **Propiedad** | **Tipo** | **Descripción** |
-| --- | --- | --- |
-| `only-paths` | Matriz | Rutas de archivo o patrones glob. Solo se analizan los archivos que coinciden. |
-| `ignore-paths` | Matriz | Rutas de archivo o patrones glob para excluir. Los archivos que coinciden no se analizan. |
-| `only-severities` | Matriz | Niveles de severidad a reportar. Los hallazgos con otras severidades no son reportados. |
-| `ignore-severities` | Matriz | Niveles de severidad a ignorar. |
-| `only-categories` | Array | Tipos de regla a reportar. Los hallazgos con otros tipos de regla no se reportan. |
-| `ignore-categories` | Array | Tipos de regla a ignorar. |
-| `ignore-platforms` | Array | Plataformas a omitir. Las reglas de estas plataformas no se aplican. |
-| `only-platforms` | Array | Plataformas a escanear. Las reglas de otras plataformas no se aplican. |
+| **Propiedad** | **Tipo** | **Descripción** | **Mínimo `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | Arreglo | Rutas de archivo o patrones glob. Solo se analizan los archivos que coinciden. | `v1.2` |
+| `ignore-paths` | Arreglo | Rutas de archivo o patrones glob para excluir. Los archivos que coinciden no se analizan. | `v1.2` |
+| `only-severities` | Matriz | Niveles de severidad a reportar. Los hallazgos con otras severidades no son reportados. | `v1.2` |
+| `ignore-severities` | Matriz | Niveles de severidad a ignorar. | `v1.2` |
+| `only-categories` | Array | Tipos de regla a reportar. Los hallazgos con otros tipos de regla no se reportan. | `v1.2` |
+| `ignore-categories` | Array | Tipos de regla a ignorar. | `v1.2` |
+| `ignore-platforms` | Array | Plataformas a omitir. Las reglas de estas plataformas no se aplican. | `v1.3` |
+| `only-platforms` | Array | Plataformas a escanear. Las reglas de otras plataformas no se aplican. | `v1.3` |
 
 ### Niveles de gravedad {#severities}
 
@@ -154,7 +154,7 @@ Use `ignore-severities` para ignorar hallazgos basados en el nivel de gravedad. 
 - `info`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-severities:
@@ -167,7 +167,7 @@ iac:
 Use `ignore-paths` para excluir archivos o directorios específicos del escaneo. Use `only-paths` para escanear solo archivos o directorios específicos. Estas opciones admiten patrones glob.
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-paths:
@@ -199,7 +199,7 @@ Use `ignore-categories` para ignorar hallazgos con tipos de regla específicos. 
 - `Supply-Chain`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     ignore-categories:
@@ -221,7 +221,7 @@ Use `ignore-platforms` para omitir plataformas específicas. Use `only-platforms
 - `Terraform`
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   global-config:
     only-platforms:
@@ -235,19 +235,19 @@ Use `rule-configs` para configurar reglas individuales.
 
 Cada clave bajo `rule-configs` es un ID de regla. Se admiten las siguientes propiedades por regla:
 
-| **Propiedad** | **Tipo** | **Descripción** |
-| --- | --- | --- |
-| `only-paths` | Matriz | Rutas de archivo o patrones glob. La regla se aplica solo a los archivos que coinciden con estos patrones. |
-| `ignore-paths` | Matriz | Rutas de archivo o patrones glob para excluir. La regla no se aplica a los archivos que coinciden con estos patrones. |
-| `arguments` | Objeto | Parámetros específicos de la regla que ajustan el comportamiento de la misma. Los nombres de los argumentos y los tipos de valor admitidos dependen de la regla. |
-| `severity` | Cadena | Anula la gravedad de los hallazgos generados por esta regla. Valores aceptados: `critical`, `high`, `medium`, `low`, `info`. |
+| **Propiedad** | **Tipo** | **Descripción** | **Mínimo `schema-version`** |
+| --- | --- | --- | --- |
+| `only-paths` | Arreglo | Rutas de archivo o patrones glob. La regla se aplica solo a los archivos que coinciden con estos patrones. | `v1.3` |
+| `ignore-paths` | Arreglo | Rutas de archivo o patrones glob para excluir. La regla no se aplica a los archivos que coinciden con estos patrones. | `v1.3` |
+| `arguments` | Objeto | Parámetros específicos de la regla que ajustan el comportamiento de la misma. Los nombres de los argumentos y los tipos de valor admitidos dependen de la regla. | `v1.4` |
+| `severity` | Cadena | Anula la gravedad de los hallazgos generados por esta regla. Valores aceptados: `critical`, `high`, `medium`, `low`, `info`. | `v1.3` |
 
 ### Alcance de ruta por regla {#per-rule-path-scoping}
 
 Excluya una regla de ciertas rutas, o limítela a rutas específicas:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -268,7 +268,7 @@ Los patrones de ruta admiten sintaxis glob (`*`, `**`, `?`). Las rutas son relat
 Cambie la gravedad de los hallazgos generados por una regla específica:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     terraform-aws-s3-bucket-without-encryption:
@@ -284,7 +284,7 @@ Use `arguments` para establecer parámetros para una regla específica. Los nomb
 El siguiente ejemplo configura la regla `cicd-github-unpinned-actions-full-length-commit-sha` y permite la acción `libbpf/ci/run-qemu`:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.4
+schema-version: {{< version key="code_security_schema_version" >}}
 iac:
   rule-configs:
     cicd-github-unpinned-actions-full-length-commit-sha:

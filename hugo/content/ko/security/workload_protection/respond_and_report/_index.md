@@ -23,7 +23,7 @@ further_reading:
   text: Workload Protection으로 호스트 및 컨테이너 침해 탐지하기
 - link: https://www.datadoghq.com/blog/stop-runtime-threats-with-workload-protection-response-actions/
   tag: 블로그
-  text: Workload Protection 대응 액션으로 런타임 위협 차단
+  text: Workload Protection 대응 액션으로 런타임 위협 차단하기
 site_support_id: workload_security_active_protection
 title: 위협 대응
 ---
@@ -110,7 +110,7 @@ Workload Protection에서 [신호][6]를 생성한 후 신호 사이드 패널�
 
 Workload Protection이 활성화된 Agent를 실행하는 호스트나 컨테이너가 있는 각 환경이 다음 요건을 충족하는지 확인합니다.
 
-- 대응 액션을 실행해야 하는 호스트에 Datadog **Agent 7.78** 이상이 설치되어 있어야 합니다.
+- 대응 액션을 실행해야 하는 호스트에 Datadog **Agent 7.78.1** 이상이 설치되어 있어야 합니다.
 - [**Remote Configuration**][3]이 활성화되어 대응 정책이 Agent에 전달될 수 있어야 합니다.
 - [Agent 강제 적용 구성](#configure-agent-enforcement)에 설명된 대로 `system-probe`에서 강제 적용이 기본적으로 활성화됩니다.
 
@@ -136,8 +136,8 @@ eBPF 기반 필터를 사용하여 네트워크 트래픽을 차단합니다(예
 | --- | --- | --- | --- |
 | `performed` | 액션이 성공적으로 완료되었습니다. | {{< X >}} | {{< X >}} |
 | `partially_performed` | 종료 작업은 부분적으로 성공했으나(예: 일부 프로세스 종료) 모든 대상을 종료하지는 못했습니다. | {{< X >}} | |
-| `removed` | 이전에 존재했던 격리 규칙이 현재 규칙 집합에서 **제거되었습니다**. 네트워크 격리를 **되돌릴** 때 사용됩니다. | | {{< X >}} |
-| `error` | 응답 중에 오류가 발생했습니다. 액션이 실패했으며 프로세스 또는 컨테이너가 여전히 실행 중이거나 격리되지 않았습니다. | {{< X >}} | {{< X >}} |
+| `removed` | 이전에 존재했던 격리 규칙이 현재 규칙 세트에서 **제거되었습니다**. 네트워크 격리를 **되돌릴** 때 사용됩니다. | | {{< X >}} |
+| `error` | 응답 중 오류가 발생했습니다. 액션이 실패했으며 프로세스 또는 컨테이너가 여전히 실행 중이거나 격리되지 않았습니다. | {{< X >}} | {{< X >}} |
 | `not_triggered` | Agent가 대상 리소스를 찾지 못했습니다. 대응 액션이 실행되기 전에 컨테이너 또는 프로세스가 종료되었을 수 있습니다. | {{< X >}} | {{< X >}} |
 
 ## 추가 자료 {#further-reading}

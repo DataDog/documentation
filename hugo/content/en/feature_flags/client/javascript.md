@@ -91,6 +91,8 @@ Define who or what the flag evaluation applies to using an evaluation context. T
 
 <div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
 
+Include all targeting attributes available at startup in the evaluation context you pass when you register the provider. The provider uses this context for its first flag configuration request. Use `OpenFeature.setContext()` to [update the evaluation context](#update-the-evaluation-context) when it changes after initialization.
+
 {{< code-block lang="javascript" >}}
 const evaluationContext = {
   targetingKey: 'user-123',
@@ -513,6 +515,36 @@ For setup, configuration formats, and optional tracking, see [Browser Rules-Base
 
 To browse your organization's flags and override them locally while you develop, compose the `DatadogDevtools` wrapper into your provider stack and use the **Feature Flags** tab in the [Datadog Browser SDK developer extension][3].
 
+## Limit the age of flags
+
+Two optional provider settings limit how long the provider uses flags without a new response from Datadog. Both are in milliseconds, and both are off by default. They apply in all response signing modes, including `'off'`, and to flags from the persistent cache and `initialFlagsConfiguration`.
+
+| Setting | After the limit | Provider status | Evaluation reason |
+| --- | --- | --- | --- |
+| `staleAfter` | The provider still serves the flags. | `STALE` | `STALE` |
+| `expireAfter` | The provider returns default values. | `ERROR` | `ERROR`, with error code `GENERAL` |
+
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  staleAfter: 60 * 60 * 1000, // 1 hour: serve with reason STALE
+  expireAfter: 24 * 60 * 60 * 1000, // 24 hours: return default values
+})
+{{< /code-block >}}
+
+- Set `expireAfter` if a network component, such as a proxy, can block flag refreshes. Without a limit, this component can keep old flag values in use for as long as it blocks refreshes. `staleAfter` only tells your application that the flags are old.
+- The age counts from when the provider sent the request for the flags. After a page reload, the provider waits only for the rest of each limit.
+- A negative value is the same as `0`. `staleAfter: 0` marks every served value `STALE`, and `expireAfter: 0` serves no flags. `Infinity` sets no limit.
+- If `staleAfter` is not less than `expireAfter`, the provider logs a warning, and the flags expire without a stale period.
+- When the flags reach `staleAfter`, the provider changes to `STALE` and emits one `PROVIDER_STALE` event. A new response that is younger than `staleAfter` changes the status to `READY`.
+- When the flags reach `expireAfter`, the provider changes to `ERROR` and emits `PROVIDER_ERROR`. Evaluations return default values with the message `The flags are older than expireAfter`. The provider does not use cached flags that are already older than `expireAfter`.
+- The provider fetches flags only at initialization and when the evaluation context changes. To keep flags in use, call `OpenFeature.setContext()` more often than `expireAfter`.
+
+## Verify flag responses with response signing
+
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][10].
+
 ## Testing
 
 You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for OpenFeature's `InMemoryProvider` to control flag values directly in test code. This section shows the in-memory approach, which keeps tests hermetic and offline. `InMemoryProvider` is exported directly from `@openfeature/web-sdk`, so no additional dependency is required.
@@ -571,3 +603,6 @@ The Web SDK flag shape requires `variants`, `defaultVariant`, and `disabled`. Om
 [8]: /feature_flags/guide/proxy_sdk_traffic/
 
 [9]: /feature_flags/concepts/opt_out/
+
+[10]: /feature_flags/guide/prevent_response_tampering/
+

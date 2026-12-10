@@ -33,7 +33,7 @@ For setup instructions, see [Set up Deployment Gates][3].
 
 ## How Deployment Gates work
 
-A Deployment Gate evaluates one or more [rules](#rules) to decide whether a deployment should proceed. It is defined for a given service and environment.
+A Deployment Gate evaluates one or more [rules](#rules) to decide whether a deployment should proceed. It is defined for a given service and, optionally, an environment.
 
 After receiving a gate [evaluation](#evaluations) verdict, your deployment pipeline decides what to do next—for example, halting the deployment or performing a rollback.
 
@@ -104,6 +104,16 @@ The verdict of a gate in dry run mode is recorded on [{{< ui >}}Evaluations{{< /
 Use active mode when you're ready for your workflow to pause when a required check fails.
 
 An active gate returns its true verdict (`pass` or `fail`) to your pipeline. An active rule's verdict counts toward the associated gate's verdict.
+
+## Best practices
+
+### Set the evaluation period based on service traffic
+
+Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. If the period is too short, a rule can pass before it detects a problem. For a low-traffic service, use a longer evaluation period, and test it in [dry run mode](#dry-run-mode) first.
+
+### Update the version tag for each deployment
+
+[Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) compare deployments using the `version` tag from [Unified Service Tagging][13]. Set a new `version` for every deployment, including deployments that change only application configuration.
 
 ## Further reading
 

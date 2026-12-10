@@ -36,3 +36,11 @@ entries:
       - ListAgentHealthIssues
     title: Add pagination to the Agent Health issues API and promote it to 
       general availability
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - GetAgentHealthIssue
+      - ListAgentHealthHostIssues
+      - ListAgentHealthIssues
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
