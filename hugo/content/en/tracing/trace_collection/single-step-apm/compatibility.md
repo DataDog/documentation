@@ -110,7 +110,7 @@ Select your environment to see compatibility requirements and limitations:
 | Platform | Supported runtimes | Architectures | Instrumentation tools |
 | --- | --- | --- | --- |
 | **Amazon ECS Fargate** (Linux tasks) | Java, Node.js, .NET, Python, Ruby, PHP | x86_64, arm64 (.NET on x86_64 only) | Datadog CLI, Terraform (`v1.3+`), AWS CDK (`v5.3+`) |
-| **Google Cloud Run** (container sidecar services) | Java, Node.js, .NET, Python, Ruby, PHP | x86_64 | Datadog CLI, Terraform (`v2.3+`) |
+| **Google Cloud Run** (container services and 2nd gen functions) | Java, Node.js, .NET, Python, Ruby, PHP | x86_64 | Datadog CLI, Terraform (`v2.3+`) |
 | **Azure Container Apps** | Java, Node.js, .NET, Python, Ruby, PHP | x86_64 | Datadog CLI, Terraform (`v1.3+`) |
 | **Azure App Service** (code-based Linux Web Apps) | Java 8-23, Node.js 22/24/26, .NET 8-11, Python 3.10-3.14, PHP 8.2-8.5 | x86_64 | Datadog CLI |
 
@@ -127,7 +127,7 @@ Select your environment to see compatibility requirements and limitations:
 - **Startup latency and memory overhead**: On container platforms, a `datadog-tracer` container copies the SDK at startup, adding cold-start latency (and memory overhead on Cloud Run). For latency-sensitive scale-to-zero workloads, install the SDK in your application image instead.
 - **Multi-language auto-detection**: Available only in the Datadog CLI (when `--language` is omitted) on Amazon ECS Fargate, Cloud Run, and Azure Container Apps. It copies a larger composite tracer image than single-language injection. Terraform and AWS CDK require specifying a language.
 - **Amazon ECS Fargate**: Linux tasks only. .NET injection is not supported on ARM64 tasks.
-- **Google Cloud Run**: Supported for container sidecar services only (not Cloud Run functions or jobs).
+- **Google Cloud Run**: Supported for Cloud Run container services and 2nd gen Cloud Run functions (not 1st gen Cloud Functions or Cloud Run jobs).
 - **Azure App Service**: Supported only for code-based Linux Web Apps with the Datadog CLI. Containerized Linux Web Apps, Windows Web Apps, Function Apps, Terraform, and Ruby are not supported.
 
 [1]: https://github.com/DataDog/datadog-ci

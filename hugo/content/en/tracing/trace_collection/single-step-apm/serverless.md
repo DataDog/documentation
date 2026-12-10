@@ -127,7 +127,7 @@ For full setup, IAM permissions, log collection, and configuration options, see 
 
 {{% tab "Google Cloud Run" %}}
 
-Serverless SSI on Google Cloud Run applies to **container sidecar services** (not Cloud Run functions or jobs).
+Serverless SSI on Google Cloud Run supports **container services** and **2nd gen Cloud Run functions**. 1st gen Cloud Functions and Cloud Run jobs are not supported.
 
 ### Datadog CLI
 
@@ -177,11 +177,12 @@ module "cloud_run_service" {
 
 By default, Cloud Run SSI copies the tracer into an in-memory volume, which adds per-instance memory overhead and cold-start delay. You can opt into a 10 GiB ephemeral disk volume (`--tracer-volume-medium disk` in the CLI, or `volume_medium = "DISK"` in `datadog_apm_instrumentation`). Ephemeral disk volumes require the second-generation execution environment and `BETA` launch stage.
 
-For full setup, prerequisites, and per-language details, see the [Google Cloud Run sidecar instrumentation documentation][203].
+For full setup, prerequisites, and per-language details, see the [Google Cloud Run sidecar instrumentation documentation][203] and [Cloud Run functions documentation][204].
 
 [201]: https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-cloud-run
 [202]: https://registry.terraform.io/modules/DataDog/cloud-run-datadog/google/latest
 [203]: /serverless/google_cloud_run/containers/sidecar/
+[204]: /serverless/google_cloud_run/functions/
 
 {{% /tab %}}
 
