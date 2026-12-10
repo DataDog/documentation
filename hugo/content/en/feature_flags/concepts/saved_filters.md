@@ -98,7 +98,7 @@ When you script an import of many filters, plan for the following:
 
 - **Filter names must be unique.** Creating a filter whose name is already taken returns `409`. If a partial import fails partway through, list the existing filters and skip the ones already created rather than retrying every request.
 - **Use `migration_metadata` to make imports repeatable.** This optional attribute accepts arbitrary JSON and is returned by both the create and list operations. Store the identifier your source system uses for each condition, then match on it to detect what you have already imported.
-- **Saved filters cannot reference other saved filters.** Including a saved filter reference inside another filter's conditions returns `400`. If your source system composes conditions out of other conditions, flatten them into attribute conditions before importing. Only a flag's targeting rules can reference a saved filter.
+- **Saved filters cannot reference other saved filters.** Including a saved filter reference inside another filter's conditions returns `400`. If your source system composes conditions out of other conditions, flatten them into attribute conditions before importing. A saved filter can be referenced from a feature flag's targeting rules and from experiment protocol targeting rules.
 
 ## Reuse a saved filter in a targeting rule
 
