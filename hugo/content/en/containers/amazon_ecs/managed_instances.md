@@ -361,7 +361,7 @@ The Agent maintains socket files at `/var/run/datadog/apm.socket` and `/var/run/
 
 ### Log collection
 
-<div class="alert alert-info">Log collection with the <code>json-file</code> log driver requires Datadog Agent 7.XX.0+.</div>
+<div class="alert alert-info">Log collection with the <code>json-file</code> log driver requires Datadog Agent 7.87.0+.</div>
 
 The Agent daemon collects logs from containers that use the `json-file` log driver. ECS writes the logs of each of these containers to a directory on the instance. A log driver volume gives the Agent container read access to these directories.
 
