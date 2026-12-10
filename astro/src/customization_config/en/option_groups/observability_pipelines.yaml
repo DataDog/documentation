@@ -1,0 +1,17 @@
+# Option groups for the legacy Observability Pipelines guides. Not in Hugo's
+# customization_config/en/option_groups/observability_pipelines.yaml yet. Each
+# group lists option ids, one marked `default: true`. Referenced by a doc's
+# content_filters via option_group_id.
+op_legacy_config_format_options:
+  - id: yaml
+    default: true
+  - id: toml
+  - id: json
+
+op_legacy_worker_platform_options:
+  - id: docker
+    default: true
+  - id: amazon_eks
+  - id: linux_apt
+  - id: linux_rpm
+  - id: terraform_aws

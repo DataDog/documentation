@@ -83,8 +83,20 @@ describe("cdocsPageSource", () => {
 
     expect(
       sections.map(({ title, llmsTxtPath }) => ({ title, llmsTxtPath })),
-    ).toEqual([{ title: "dd_e2e", llmsTxtPath: "/dd_e2e/llms.txt" }]);
-    expect(sections[0].pages).toEqual(await allPages());
+    ).toEqual([
+      { title: "dd_e2e", llmsTxtPath: "/dd_e2e/llms.txt" },
+      {
+        title: "observability_pipelines",
+        llmsTxtPath: "/observability_pipelines/llms.txt",
+      },
+    ]);
+    for (const section of sections) {
+      const topFolder = section.llmsTxtPath.replace(/llms\.txt$/, "");
+      expect(section.pages.length).toBeGreaterThan(0);
+      for (const page of section.pages) {
+        expect(page.urlPath.startsWith(topFolder)).toBe(true);
+      }
+    }
     expect(await cdocsPageSource.listRootPages()).toEqual([]);
   });
 
