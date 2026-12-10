@@ -224,10 +224,12 @@ How to fix:
 
 ### Cost is about double what the provider billed
 
-If two instrumentations record the same LLM call, two LLM spans with the same token counts appear, and Datadog adds the cost of both. For example, since `anthropic` 1.14.0, the Anthropic Python SDK creates its own OpenTelemetry span for every call when a global tracer provider is set. An OpenTelemetry instrumentation library for Anthropic then records each call a second time.
+If two instrumentations record the same LLM call, two LLM spans with the same token counts appear, and Datadog adds the cost of both. For example, since `anthropic` 1.14.0, the Anthropic Python SDK creates its own OpenTelemetry span for every call when a global tracer provider is set. An OpenTelemetry instrumentation library for Anthropic, such as `opentelemetry-instrumentation-anthropic`, then records each call a second time.
 
 How to fix:
-- Turn off the spans of the Anthropic SDK: set `ANTHROPIC_OPEN_TELEMETRY=false`, or pass `open_telemetry=False` to the client.
+- If an instrumentation library also records the call, turn off the spans of the Anthropic SDK: pass `open_telemetry=False` to the client, or set `ANTHROPIC_OPEN_TELEMETRY=false`. The SDK ignores the environment variable when the client sets the `open_telemetry` option.
+- If the Anthropic SDK is your only source of spans, leave its spans on. Without them, Datadog receives no LLM span for the call and shows no cost.
+- If you export both Claude SDK spans and Claude Platform API spans, see [Avoid double-counted tokens][13].
 - For other duplicates, such as an instrumented framework on top of an instrumented provider SDK, turn off one of the two instrumentations. The OpenTelemetry GenAI semantic conventions track this case in [semantic-conventions-genai issue 682][12].
 
 [1]: /llm_observability/instrument/auto_instrumentation
@@ -241,3 +243,4 @@ How to fix:
 [10]: /llm_observability/investigate/insights/#wasted-spend
 [11]: /llm_observability/instrument/multimodal/#automatic-instrumentation
 [12]: https://github.com/open-telemetry/semantic-conventions-genai/issues/682
+[13]: /llm_observability/instrument/otel_instrumentation/#avoid-double-counted-tokens
