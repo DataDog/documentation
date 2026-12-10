@@ -105,34 +105,25 @@ Select your environment to see compatibility requirements and limitations:
 ### Compatibility
 
 - **Status**: Preview
-- **Supported operating systems**: Linux only
-
-| Platform | Supported runtimes | Architectures | Instrumentation tools |
-| --- | --- | --- | --- |
-| **Amazon ECS Fargate** (Linux tasks) | Java, Node.js, .NET, Python, Ruby, PHP | x86_64, arm64 (.NET on x86_64 only) | Datadog CLI, Terraform (`v1.3+`), AWS CDK (`v5.3+`) |
-| **Google Cloud Run** (container services and 2nd gen functions) | Java, Node.js, .NET, Python, Ruby, PHP | x86_64 | Datadog CLI, Terraform (`v2.3+`) |
-| **Azure Container Apps** | Java, Node.js, .NET, Python, Ruby, PHP | x86_64 | Datadog CLI, Terraform (`v1.3+`) |
-| **Azure App Service** (code-based Linux Web Apps) | Java 8-23, Node.js 22/24/26, .NET 8-11, Python 3.10-3.14, PHP 8.2-8.5 | x86_64 | Datadog CLI |
+- **Supported platforms**:
+  - **Amazon ECS Fargate**: Linux tasks (`x86_64`, `arm64`)
+  - **Google Cloud Run**: Container services and 2nd gen functions (`x86_64`)
+  - **Azure Container Apps** (`x86_64`)
+  - **Azure App Service**: Code-based Linux Web Apps (`x86_64`)
 
 ### Requirements
 
-- A supported Datadog instrumentation tool: [Datadog CLI][1], the platform's Datadog Terraform module, or [`datadog-cdk-constructs-v2`][2] (ECS Fargate).
-- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][3] so the Datadog CLI can install the tracer.
-- **Google Cloud Run ephemeral disk volume** (optional): Second-generation execution environment and `BETA` launch stage. In-memory volumes are used by default.
+- A supported Datadog instrumentation tool (Datadog CLI, platform Terraform module, or AWS CDK construct). See [Single Step APM Instrumentation on Serverless][1] for supported tools and minimum versions.
+- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][2].
 
 ### Limitations
 
-- **Go**: Not supported for SSI on serverless platforms. Install `dd-trace-go` in your application image instead.
-- **Runtime and C library constraints**: .NET tracer versions earlier than `3.0` are not supported. Ruby does not support `musl`-based container images (such as Alpine Linux).
-- **Startup latency and memory overhead**: On container platforms, a `datadog-tracer` container copies the SDK at startup, adding cold-start latency (and memory overhead on Cloud Run). For latency-sensitive scale-to-zero workloads, install the SDK in your application image instead.
-- **Multi-language auto-detection**: Available only in the Datadog CLI (when `--language` is omitted) on Amazon ECS Fargate, Cloud Run, and Azure Container Apps. It copies a larger composite tracer image than single-language injection. Terraform and AWS CDK require specifying a language.
-- **Amazon ECS Fargate**: Linux tasks only. .NET injection is not supported on ARM64 tasks.
-- **Google Cloud Run**: Supported for Cloud Run container services and 2nd gen Cloud Run functions (not 1st gen Cloud Functions or Cloud Run jobs).
-- **Azure App Service**: Supported only for code-based Linux Web Apps with the Datadog CLI. Containerized Linux Web Apps, Windows Web Apps, Function Apps, Terraform, and Ruby are not supported.
+- **Unsupported workloads**: Windows tasks or apps, 1st gen Cloud Functions, Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
+- **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
+- **Cold-start overhead**: On container platforms, copying the SDK at startup adds cold-start latency (and memory overhead on Cloud Run).
 
-[1]: https://github.com/DataDog/datadog-ci
-[2]: https://github.com/DataDog/datadog-cdk-constructs
-[3]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
+[1]: /tracing/trace_collection/single-step-apm/serverless/
+[2]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
 
 {{% /tab %}}
 {{< /tabs >}}
