@@ -313,3 +313,21 @@ entries:
       - UpdateAiGatewayRoutingRule
       - UpsertAiGatewayPolicy
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42702
+    operations:
+      - BulkCreateAiGatewayModels
+      - CreateAiGatewayModel
+      - CreateAiGatewayModelGroup
+      - CreateAiGatewayProvider
+      - GetAiGatewayModelGroup
+      - GetAiGatewayProvider
+      - ListAiGatewayModelGroups
+      - ListAiGatewayModels
+      - ListAiGatewayModelsByCanonical
+      - UpdateAIGatewayModelByCanonical
+      - UpdateAiGatewayModel
+      - UpdateAiGatewayModelGroup
+      - UpdateAiGatewayProvider
+    title: Add retirement_date to AI Gateway model metadata
