@@ -520,8 +520,7 @@ SELECT model, COUNT(*) AS llm_calls, SUM(cost) / 1e9 AS cost_usd
 FROM dd.llm_observability(
   columns => ARRAY['@meta.model_name', '@metrics.estimated_total_cost'],
   event_type => 'spans',
-  scope => 'production',
-  filter => '@ml_app:customer-support-bot @meta.span.kind:llm',
+  filter => '@ml_app:customer-support-bot @meta.span.kind:llm @_dd.scope:llmobs',
   from_timestamp => NOW() - INTERVAL '1 day',
   to_timestamp => NOW()
 ) AS (model VARCHAR, cost BIGINT)
@@ -531,7 +530,7 @@ ORDER BY cost_usd DESC
 
 When you write or review these queries:
 
-- Set `scope => 'production'` to exclude offline experiment spans.
+- Add `@_dd.scope:llmobs` to `filter` to exclude offline experiment spans.
 - Use `@status` (`ok` or `error`) for span errors. The `status` column is a log level, not the span's error state.
 - Cost fields are in nanodollars. Divide by `1e9` for USD.
 - Input and output values longer than 25,600 characters are truncated. Use `get_llmobs_span_content` for the full text.
