@@ -25,6 +25,9 @@ further_reading:
     - link: 'https://www.datadoghq.com/blog/monitor-vsphere-tanzu-kubernetes-grid-with-datadog/'
       tag: 'Blog'
       text: 'Monitor Tanzu Kubernetes Grid on vSphere'
+    - link: '/containers/guide/kubernetes-windows-deployments'
+      tag: 'Documentation'
+      text: 'Deploy the Agent on a Kubernetes cluster with Windows nodes'
 ---
 
 ## Overview
