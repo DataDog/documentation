@@ -22,21 +22,21 @@ Un recorrido puede incluir activos de [Product Analytics][2], [Real User Monitor
 | Acción | Acceso requerido |
 |--------|-----------------|
 | Crear o editar un recorrido | Journey Monitoring write |
-| Crear un [conjunto de pruebas Synthetic][5] de un recorrido | Journey Monitoring write y Synthetic Monitoring write |
+| Crear el [conjunto de pruebas Synthetic][5] de un recorrido | Journey Monitoring write y Synthetic Monitoring write |
 | Vincular o editar [Critical Operations][6] | Journey Monitoring write y RUM write |
 
-El acceso de escritura de Journey Monitoring es suficiente para crear un recorrido. Datadog crea su conjunto de pruebas Synthetic solo si también tiene acceso de escritura de Synthetic Monitoring. De lo contrario, Datadog crea el recorrido sin un conjunto de pruebas. Agregue un conjunto de pruebas más tarde con el acceso requerido.
+El acceso Journey Monitoring write es suficiente para crear un recorrido. Datadog crea el conjunto de pruebas Synthetic del recorrido solo si también tiene acceso Synthetic Monitoring write. De lo contrario, Datadog crea el recorrido sin un conjunto de pruebas. Agregue un conjunto de pruebas más tarde con el acceso requerido.
 
 ## Visualizar recorridos y activos vinculados {#view-journeys-and-linked-assets}
 
 | Acción | Acceso requerido |
 |--------|-----------------|
 | Visualizar un recorrido basado en eventos y sus detalles | Journey Monitoring read y RUM read en la aplicación de RUM del recorrido |
-| Visualizar un recorrido que solo usa Synthetics | Journey Monitoring read |
-| Visualizar un conjunto de pruebas, sus pruebas y el [SLO de tiempo de actividad][7] | Synthetic Monitoring read y una política de restricción de lectura en el conjunto de pruebas |
+| Visualizar un recorrido solo de Synthetics | Journey Monitoring read |
+| Visualizar un conjunto de pruebas, sus pruebas y el [SLO de disponibilidad][7] | Synthetic Monitoring read y una política de restricción de lectura para el conjunto de pruebas |
 | Visualizar operaciones vinculadas | Journey Monitoring read y RUM read |
 | Visualizar el SLO de una operación | SLO read |
-| Visualizar las [Session Replays][8] del recorrido | RUM read, sujeto a los controles de acceso a datos de RUM |
+| Visualizar las [Session Replays][8] del recorrido | RUM read, sujeto a los controles de acceso a los datos de RUM |
 
 ## Lecturas adicionales {#further-reading}
 
@@ -47,6 +47,6 @@ El acceso de escritura de Journey Monitoring es suficiente para crear un recorri
 [3]: /es/real_user_monitoring/
 [4]: /es/synthetics/
 [5]: /es/synthetics/test_suites/
-[6]: /es/real_user_monitoring/operations_monitoring/
+[6]: /es/real_user_monitoring/track_critical_operations/
 [7]: /es/synthetics/test_suites/#service-level-objectives
 [8]: /es/session_replay/
