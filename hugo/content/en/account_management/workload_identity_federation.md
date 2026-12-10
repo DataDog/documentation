@@ -503,7 +503,7 @@ After you create the mapping, the dialog shows the audience value to set in HCP 
 
 Create mappings with the `/api/v2/wif/terraform/persona_mapping` endpoint. It takes the `issuer_url` of your HCP Terraform region (`https://app.terraform.io` or `https://app.eu.terraform.io`), a `sub_pattern`, and the `account_identifier` of the target Datadog user or service account.
 
-**Example**: An API call that maps `apply` runs from one HCP Terraform workspace to a Datadog service account, `terraform-service-account@myorg.com`.
+**Example**: An API call that maps `plan` and `apply` runs from one HCP Terraform workspace to a Datadog service account, `terraform-service-account@myorg.com`.
 
 ```bash
 # Example: map an HCP Terraform workspace to a Datadog service account
@@ -516,7 +516,7 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/terraform/p
     "type": "terraform_cloud_auth_config",
     "attributes": {
       "issuer_url": "https://app.terraform.io",
-      "sub_pattern": "organization:my-org:project:my-project:workspace:datadog-prod:run_phase:apply",
+      "sub_pattern": "organization:my-org:project:my-project:workspace:datadog-prod:run_phase:*",
       "account_identifier": "terraform-service-account@myorg.com"
     }
   }
