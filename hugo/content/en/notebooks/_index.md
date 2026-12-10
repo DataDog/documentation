@@ -97,10 +97,6 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 | Text tables   | Insert a table by typing `/table` or choosing it from the widget menu.                                                                   |
 | Callouts      | Insert a callout by typing `/callout` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
 
-### Emoji
-
-To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. A picker displays matching emoji. To select one, use the controls described in the [Smart chips](#smart-chips) section.
-
 ### Smart chips
 
 To insert a smart chip, type one of the following triggers at the start of a line or after a space. Smart chips work in paragraphs, headings, lists, and table cells.
@@ -108,11 +104,15 @@ To insert a smart chip, type one of the following triggers at the start of a lin
 | Feature    | Description                                                                |
 |------------|----------------------------------------------------------------------------|
 | `@Mention` | To mention a user, type `@` followed by their name or email address. For example, type `@alex`. |
-| `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
+| `$TemplateVariable` | Type `$` followed by the name of your existing template variable. For example, type `$env`. |
 | `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. For example, type `+production`. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. You can also type `/today` or `/now`. |
 
 After you type a trigger, a picker displays matching results. Continue typing to filter the results. To insert a result, click it, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. To close the picker, press <kbd>Esc</kbd>. The slash command menu uses the same controls. For more information, see the [Slash commands](#slash-commands) section.
+
+### Emoji
+
+To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. A picker displays matching emoji. To select one, use the controls described in the [Smart chips](#smart-chips) section.
 
 ### Smart links
 
