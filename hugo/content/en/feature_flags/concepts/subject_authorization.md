@@ -57,7 +57,9 @@ Set up subject authorization in this order:
 
 Generate a signing key pair, or select an existing pair that meets the following requirements. Keep private keys on your backend.
 
-Publish your public signing keys at a JSON Web Key Set (JWKS) endpoint, with no more than three PS256-compatible signing keys. Each signing key must use RSA-2048 with exponent 65537 and a unique `kid` of 1 to 128 bytes. If present, `alg` must be `PS256`, `use` must be `sig`, and `key_ops` must be `["verify"]`. Other key types and algorithms are not used.
+Publish your public signing keys at a JSON Web Key Set (JWKS) endpoint, with no more than three compatible signing keys. Each signing key must use RSA-2048 with exponent 65537 and a unique `kid` of 1 to 128 bytes. If present, `use` must be `sig`, and `key_ops` must be `["verify"]`.
+
+Set `alg` to `PS256` or `RS256` on every signing key. All compatible signing keys in a provider's JWKS must declare the same algorithm. A JWKS containing both `PS256` and `RS256` signing keys is rejected. Non-RSA keys and keys with a missing or unsupported `alg` are not used.
 
 The JWKS URL must use a public DNS hostname and HTTPS on port 443, without URL credentials, query strings, or fragments. The endpoint must return the keys directly, without redirects.
 
@@ -105,9 +107,9 @@ Provider settings cannot be edited. Deleting a provider used by an environment w
 
 Retrieve the UUID of your Feature Flags environment with the [List environments API][3]. Use this UUID in the token's `environment_id` claim.
 
-After authenticating a subject, issue a JWT from your backend with a `PS256` signature. The JWT header accepts only these fields:
+After authenticating a subject, issue a JWT from your backend with a `PS256` or `RS256` signature. The JWT header accepts only these fields:
 
-- `alg`: Set to `PS256`.
+- `alg`: Set to `PS256` or `RS256`, matching the `alg` value declared by the provider's signing keys.
 - `kid`: The signing key's identifier, between 1 and 128 bytes.
 - `typ`: Optional. If included, set to `JWT`.
 
@@ -199,7 +201,7 @@ For authorization errors, see [Troubleshoot assignment downloads](#troubleshoot-
 
 Your JWKS can contain up to three compatible signing keys, such as the previous, current, and next signing keys. Datadog uses all published keys to validate tokens.
 
-1. Add the new public key to your JWKS, retaining existing keys. Use a new `kid`.
+1. Add the new public key to your JWKS, retaining existing keys. Use a new `kid` and the same `alg` value as the existing keys.
 2. Allow at least 15 minutes for key changes to propagate.
 3. Verify assignment downloads with a token signed by the new key, then start issuing replacement tokens with it.
 4. Keep old public keys published until tokens signed with them expire. Remove keys after they are no longer needed.
@@ -208,10 +210,12 @@ During rotation, an invalid JWKS update can leave previously published keys in u
 
 Removing a key does not immediately invalidate tokens signed with it everywhere. If Datadog cannot refresh the JWKS, previously published keys can remain usable. Contact your Datadog representative if you need help revoking a compromised key.
 
+Changing signing algorithms requires replacing all signing keys and can interrupt assignment downloads.
+
 ## Troubleshoot assignment downloads
 
-- **`401 ASSIGNMENT_AUTHORIZATION_FAILED`:** The token is missing or invalid. Check its signature, `kid`, issuer, audience, subject, environment UUID, `feature_flags` Boolean, and timestamps.
-- **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** Verification configuration is unavailable. Check the selected provider and supported settings, allow time for keys to propagate, and contact your Datadog representative if failures persist.
+- **`401 ASSIGNMENT_AUTHORIZATION_FAILED`:** The token is missing or invalid. Check its signature, `alg`, `kid`, issuer, audience, subject, environment UUID, `feature_flags` Boolean, and timestamps. The token's `alg` must match the provider's signing keys.
+- **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** Verification configuration is unavailable. Check the selected provider and supported settings. Each signing key must declare `alg` as `PS256` or `RS256`, and all compatible keys must use the same algorithm. Allow time for keys to propagate, and contact your Datadog representative if failures persist.
 - **Environment API errors:** The environment API checks provider registration, not compatibility with subject authorization. Unknown or malformed provider IDs return `400`; an unavailable provider registry returns `503`. Unsupported provider settings can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. For `409`, check the response details: reload and retry authorization-policy conflicts, or resolve duplicate environment names or queries.
 
 ### Authorization failures and recovery
