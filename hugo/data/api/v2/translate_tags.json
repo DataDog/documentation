@@ -285,7 +285,7 @@
   },
   "feature-flags": {
     "name": "Feature Flags",
-    "description": "Manage feature flags and environments."
+    "description": "Manage feature flags, environments, and approval suggestions."
   },
   "fleet-automation": {
     "name": "Fleet Automation",
@@ -422,6 +422,10 @@
   "opsgenie-integration": {
     "name": "Opsgenie Integration",
     "description": "Configure your [Datadog Opsgenie integration](https://docs.datadoghq.com/integrations/opsgenie/)\ndirectly through the Datadog API."
+  },
+  "orchestration": {
+    "name": "Orchestration",
+    "description": "Read periodic instance type recommendations for Kubernetes clusters."
   },
   "org-authorized-clients": {
     "name": "Org Authorized Clients",
