@@ -23,7 +23,7 @@ La clave `sca` se introdujo en `schema-version: v1.1` y admite los siguientes ca
 Ejemplo:
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.7
+schema-version: {{< version key="code_security_schema_version" >}}
 sca:
   ignore-paths:
     - "vendor/"

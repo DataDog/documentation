@@ -28,9 +28,17 @@ After you select the Sumo Logic source in the pipeline UI, enter the identifier 
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
-### Optional settings
+### Decoding
 
-In the {{< ui >}}Decoding{{< /ui >}} dropdown menu, select whether your input format is raw {{< ui >}}Bytes{{< /ui >}}, {{< ui >}}JSON{{< /ui >}}, Graylog Extended Log Format ({{< ui >}}Gelf{{< /ui >}}), or {{< ui >}}Syslog{{< /ui >}}. If no decoding is selected, the decoding defaults to JSON.
+You do not need to configure a decoding format for this source. The Worker decodes each request based on its `Content-Type` header, and treats each line of the request body as a separate log event.
+
+| `Content-Type` header | Decoded as |
+|---|---|
+| `text/plain` | Raw bytes |
+| `application/json`, `application/ld+json`, or `application/x-www-form-urlencoded` | JSON |
+| Not set | JSON |
+
+The Worker rejects requests with any other `Content-Type` value with a `400 Bad Request` response. To send plain-text logs, set the `Content-Type: text/plain` header on your requests.
 
 ## Secret defaults
 

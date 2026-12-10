@@ -183,6 +183,8 @@ Le tableau suivant présente la logique de mappage du type de span. Le tableau r
 
 Dans le tableau ci-dessus, si un span est de type « client » et contient un [`db.system` attribut][9], le mappage suivant s'applique au type de span dans Datadog. La définition d'un attribut `span.type` sur votre span remplace cette logique.
 
+Les conventions sémantiques actuelles d'OpenTelemetry renomment `db.system` en `db.system.name`. Lorsque vous envoyez des traces vers l'ingestion OTLP de Datadog, `db.system.name` est traité de la même manière que `db.system` pour le nommage des opérations et des ressources. Si un span possède les deux attributs, `db.system.name` a la priorité.
+
 | `db.system`                            | Datadog span.type |
 | -------------------------------------- | ----------------- |
 | Type SQL de SGBD (listé ci-dessous) | `sql`             |
@@ -240,10 +242,10 @@ Dans le tableau ci-dessus, si un span est de type « client » et contient un [`
 
 Par défaut, Datadog mappe uniquement les attributs de ressource OpenTelemetry listés dans le tableau des conventions sémantiques ci-dessus vers des tags de métriques Datadog.
 
-Pour associer tous les attributs de ressource de vos charges utiles de métriques OTLP en tant que tags, activez le paramètre `metrics::resource_attributes_as_tags` :
+Pour associer tous les attributs de ressource de vos charges utiles de métriques OTLP en tant que tags, activez le paramètre `metrics::resource_attributes_as_tags` :
 Une fois activé, ce paramètre ajoute toutes les paires `key:value` d'attributs de ressource en tant que tags Datadog, en plus des tags de conventions sémantiques mappés présentés dans le tableau ci-dessus.
 
-**Remarque** : L'activation de cette option peut augmenter considérablement la cardinalité des tags. Pour vérifier quels tags sont ajoutés, inspectez vos métriques dans le [Metrics Explorer][12].
+**Remarque** : L'activation de cette option peut augmenter considérablement la cardinalité des tags. Pour vérifier quels tags sont ajoutés, inspectez vos métriques dans le [Metrics Explorer][12].
 
 {{< tabs >}}
 {{% tab "Exportateur Datadog" %}}

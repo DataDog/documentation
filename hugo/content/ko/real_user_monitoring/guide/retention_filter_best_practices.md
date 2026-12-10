@@ -1,18 +1,18 @@
 ---
 description: 필요한 RUM 데이터를 저장할 수 있도록 보존 필터의 순서를 정하는 모범 사례를 알아보세요.
 further_reading:
-- link: /real_user_monitoring/rum_without_limits/retention_filters
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/
   tag: 설명서
   text: 보존 필터
-- link: /real_user_monitoring/rum_without_limits/
+- link: /real_user_monitoring/retain_and_recover_valuable_sessions/
   tag: 설명서
   text: RUM without Limits
-- link: /real_user_monitoring/rum_without_limits/metrics
+- link: /real_user_monitoring/measure_health_with_metrics/out_of_the_box_metrics/
   tag: 설명서
   text: 메트릭으로 성능 분석
 - link: https://www.datadoghq.com/blog/rum-apm-retention-filters
   tag: 블로그
-  text: 보존 필터로 프론트엔드 및 백엔드 데이터 통합 및 상호 연결
+  text: 보존 필터로 프런트엔드 및 백엔드 데이터 통합 및 상호 연결
 - link: https://learn.datadoghq.com/courses/rum-retention-filters
   tag: 학습 센터
   text: '인터랙티브 실험실: RUM 보존 필터'
@@ -113,7 +113,7 @@ RUM 보존 필터를 사용하면 보존할 사용자 세션을 선택할 수 �
 | 세션 | `@type:session` | 목록의 마지막에 배치되는 기본 보존 필터로, 모든 세션에 적용되어 일정 비율의 세션을 보존하거나 폐기할 수 있습니다. | 변수 |
 | 앱 버전 | `@type:session version:v1.1.0-beta` | 앱 버전(베타, 알파 또는 특정 버전)별로 필터링하면 특정 빌드의 모든 세션이 보존되어 상세 분석 및 문제 해결이 가능합니다. | 100% |
 | 환경 | `@type:session environment:stage` | 다양한 빌드 유형이나 환경에서 세션을 수집할 때는 스테이징 환경의 세션을 최소 100% 캡처하고, 개발/테스트 환경에서는 더 낮은 비율로 수집하세요. | 100% |
-| Feature Flags | `@type:session feature_flags.checkout_type:treatment_v1` | 이미 Feature Flags를 사용 중이라면 특정 Feature Flags 처리가 포함된 세션을 100% 유지하도록 선택할 수 있습니다. | 100% |
+| 기능 플래그 | `@type:session feature_flags.checkout_type:treatment_v1` | 이미 기능 플래그를 사용 중이라면 특정 기능 플래그 처리가 포함된 세션을 100% 유지하도록 선택할 수 있습니다. | 100% |
 | 사용자 지정 속성 | `@type:session @context.cartValue:>=500` | 세션 사용자 지정 속성을 포함하여 거의 모든 쿼리로 필터를 만들고 보존 기준을 지정하세요. 예를 들어, Datadog 데모 앱인 Shopist에서 장바구니 값은 사용자 지정 세션 속성입니다. 이를 통해 장바구니 값이 높은 세션을 보존하여 수익에 영향을 미치는 문제를 효율적으로 해결할 수 있습니다. | 변수 |
 | 사용자 속성이 있는 세션 | `@type:session user.tier:paid` | 세션의 사용자 정보를 사용하여 필터를 만드세요. 예를 들어, 유료 티어 사용자의 모든 세션을 보존할 수 있습니다. | 100% |
 | 특정 사용자가 포함된 세션 | `@type:session user.id:XXXXX` | 이 필터는 프로덕션 테스트 계정이나 정기적으로 애플리케이션을 테스트하는 임원과 같이 특정 사용자의 세션을 대상으로 지정할 수 있습니다. | 100% |
@@ -127,6 +127,6 @@ RUM 보존 필터를 사용하면 보존할 사용자 세션을 선택할 수 �
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ko/real_user_monitoring/guide/understanding-the-rum-event-hierarchy/
-[2]: /ko/real_user_monitoring/rum_without_limits/retention_filters/#how-it-works
-[3]: /ko/real_user_monitoring/rum_without_limits/retention_filters#excluding-events-with-a-filter-query
-[4]: /ko/real_user_monitoring/rum_without_limits/retention_filters#exclusion-filters
+[2]: /ko/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#how-it-works
+[3]: /ko/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#excluding-events-with-a-filter-query
+[4]: /ko/real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#exclusion-filters

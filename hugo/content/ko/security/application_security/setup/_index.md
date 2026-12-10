@@ -15,7 +15,7 @@ title: App and API Protection 활성화하기
 코딩 어시스턴트로 애플리케이션을 설정하려면 [Agentic Onboarding][1]을 참조하세요.
 
 <div class="alert alert-info">
-  <p class="fs-bold m-0">환경이 보이지 않습니까?</p>
+  <p class="fs-bold m-0">환경이 보이지 않나요?</p>
   <span>누락된 환경에 대한 요청을 <a href="https://forms.gle/nMGq2Hhe7Z4sCKdy6">여기</a>로 보내주세요.</span>
 </div>
 
@@ -85,4 +85,4 @@ title: App and API Protection 활성화하기
   {{< appsec-integration name="Azure API Management" avatar="azure-apimanagement" link="./azure/api-management" >}}
 {{< /appsec-integrations >}}
 
-[1]: /ko/security/application_security/agentic_onboarding/
+[1]: /ko/agentic_onboarding/

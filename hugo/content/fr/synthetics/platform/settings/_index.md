@@ -27,7 +27,7 @@ title: Paramètres de test Synthetic et de surveillance
 ---
 ## Présentation {#overview}
 
-Depuis la page [Synthetic Monitoring & Continuous Testing Settings][1], vous pouvez consulter et modifier les paramètres et fonctionnalités ci-dessous :
+Depuis la page [Synthetic Monitoring & Continuous Testing Settings][1], vous pouvez consulter et modifier les paramètres et fonctionnalités ci-dessous :
 
 * [Paramètres par défaut](#default-settings)
 * [Downtimes][25]
@@ -129,13 +129,13 @@ Les variables globales sont des variables accessibles depuis tous vos tests Synt
 
 Pour créer une variable globale, accédez à l'onglet {{< ui >}}Global Variables{{< /ui >}} sur la [page {{< ui >}}Synthetic Monitoring & Continuous Testing{{< /ui >}} > {{< ui >}}Settings{{< /ui >}}][7] et cliquez sur {{< ui >}}\+ New Global Variable{{< /ui >}}.
 
-Choisissez le type de variable que vous souhaitez créer :
+Choisissez le type de variable que vous souhaitez créer :
 
 {{< tabs >}}
 {{% tab "Spécifier la valeur" %}}
 
 1. Saisissez un {{< ui >}}Variable Name{{< /ui >}}. Le nom de votre variable ne peut contenir que des lettres majuscules, des chiffres et des traits de soulignement. Ce nom doit être unique parmi vos variables globales.
-2. Facultativement, saisissez une {{< ui >}}Description{{< /ui >}} et sélectionnez {{< ui >}}Tags{{< /ui >}} à associer à votre variable.
+2. Facultativement, entrez une {{< ui >}}Description{{< /ui >}} et sélectionnez {{< ui >}}Tags{{< /ui >}} à associer à votre variable.
 3. Saisissez la {{< ui >}}Value{{< /ui >}} que vous souhaitez attribuer à votre variable.
 4. Facultativement, utilisez les fonctions intégrées pour attribuer des valeurs à votre variable. Par exemple, cliquez sur la fonction intégrée `{{ alphabetic(n) }} pour remplir le champ {{< ui >}}Value{{< /ui >}} avec un exemple de valeur alphabétique.
 5. Facultativement, activez l'obfuscation de votre variable pour masquer sa valeur dans les résultats de test.
@@ -177,16 +177,16 @@ Vous pouvez créer des variables à partir de vos [tests HTTP][1] existants, en 
 {{< img src="synthetics/settings/global_variable.png" alt="Variables disponibles que vous pouvez extraire d'un test API à plusieurs étapes" style="width:100%;" >}}
 
 1. Saisissez un {{< ui >}}Variable Name{{< /ui >}}. Le nom de votre variable ne peut contenir que des lettres majuscules, des chiffres et des traits de soulignement.
-2. Facultativement, saisissez une {{< ui >}}Description{{< /ui >}} et sélectionnez {{< ui >}}Tags{{< /ui >}} à associer à votre variable.
+2. Facultativement, entrez une {{< ui >}}Description{{< /ui >}} et sélectionnez {{< ui >}}Tags{{< /ui >}} à associer à votre variable.
 3. Activez l'obfuscation de votre variable pour masquer sa valeur dans les résultats de test (facultatif).
 4. Sélectionnez le **test** à partir duquel vous souhaitez extraire une variable.
 5. Si vous utilisez un test API à plusieurs étapes, extrayez votre variable locale du test. Si vous utilisez un test HTTP, choisissez d'extraire votre variable de l'en-tête de réponse ou du corps de la réponse.
 
-    * Extraire la valeur de {{< ui >}}Response Header{{< /ui >}} : Utilisez l'en-tête de réponse complet pour votre variable ou analysez-le avec un [`regex`][3].
-    * Extraire la valeur de {{< ui >}}Response Body{{< /ui >}} : Analysez le corps de la réponse de la requête avec un [`regex`][3], un [`jsonpath`][4], un [`xpath`][5], ou utilisez le corps de la réponse complet.
+    * Extraire la valeur de {{< ui >}}Response Header{{< /ui >}} : Utilisez l'en-tête de réponse complet pour votre variable ou analysez-le avec un [`regex`][3].
+    * Extraire la valeur de {{< ui >}}Response Body{{< /ui >}} : Analysez le corps de la réponse de la requête avec un [`regex`][3], un [`jsonpath`][4], un [`xpath`][5], ou utilisez le corps de la réponse complet.
     * Extraire la valeur du {{< ui >}}Response Status Code{{< /ui >}}.
 
-Il est non seulement possible d'extraire une valeur à partir d'une regex, mais également d'utiliser une [regex][3] afin d'appliquer les logiques de parsing suivantes :
+Il est non seulement possible d'extraire une valeur à partir d'une regex, mais également d'utiliser une [regex][3] afin d'appliquer les logiques de parsing suivantes :
 
   - Faire correspondre non seulement la première instance d'un motif, mais aussi toutes les instances du motif fourni
   - Ignorer la casse du motif de correspondance
@@ -276,7 +276,7 @@ Utilisez le [contrôle d'accès granulaire][22] pour limiter l'accès à votre t
 | Viewer       | {{< X >}}     | {{< X >}}        | {{< X >}}      |                         |
 | Editor       | {{< X >}}     | {{< X >}}        | {{< X >}}      | {{< X >}}               |
 
-**Remarque** : Restreindre une variable empêche les autres utilisateurs de l'ajouter à un test et de l'utiliser ; cela ne masque pas le nom de la variable si elle est déjà utilisée dans un test existant.
+**Remarque** : Restreindre une variable empêche les autres utilisateurs de l'ajouter à un test et de l'utiliser ; cela ne masque pas le nom de la variable si elle est déjà utilisée dans un test existant.
 
 ## Paramètres d'intégration {#integration-settings}
 
@@ -330,6 +330,6 @@ Pour permettre à Datadog de collecter des données RUM à partir de vos exécut
 [20]: https://app.datadoghq.com/synthetics/settings/default
 [21]: https://app.datadoghq.com/monitors/settings/policies
 [22]: /fr/account_management/rbac/granular_access
-[23]: https://docs.datadoghq.com/fr/real_user_monitoring/application_monitoring/ios/setup?tab=swiftpackagemanagerspm
-[24]: https://docs.datadoghq.com/fr/real_user_monitoring/application_monitoring/android/setup?tab=rum
+[23]: https://docs.datadoghq.com/fr/real_user_monitoring/setup/install/?platform=ios
+[24]: https://docs.datadoghq.com/fr/real_user_monitoring/setup/install/?platform=android
 [25]: /fr/synthetics/platform/downtime/

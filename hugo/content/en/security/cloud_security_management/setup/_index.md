@@ -31,7 +31,7 @@ further_reading:
 To get started with Cloud Security, review the following:
 
 - [Enable Agentless Scanning](#enable-agentless-scanning)
-- [Deploy the Agent for additional coverage](#deploy-the-agent-for-additional-coverage)
+- [Deploy the Agent for deeper context](#deploy-the-agent-for-deeper-context)
 - [Enable additional features](#enable-additional-features)
   - [Container Image Scanning in CI/CD](#container-image-scanning-in-cicd)
   - [AWS CloudTrail Logs](#aws-cloudtrail-logs)
@@ -45,9 +45,9 @@ To get started with Cloud Security, review the following:
 <div class="alert alert-danger">Agentless Scanning is not available in the selected site ({{< region-param key="dd_site_name" >}}).</div>
 {{< /site-region >}}
 
-The simplest way to get started with Cloud Security is by [enabling Agentless Scanning][1]. Agentless Scanning provides the broadest coverage across your AWS, Azure, and GCP cloud infrastructure: it scans all hosts, running containers, and other supported workloads without requiring you to install anything on individual resources.
+The simplest way to get started with Cloud Security is by [enabling Agentless Scanning][1]. Agentless Scanning provides the broadest coverage across your AWS, Azure, and Google Cloud infrastructure: it scans all hosts, running containers, and other supported workloads without requiring you to install anything on individual resources.
 
-To learn more about Agentless Scanning, see [Cloud Security Agentless Scanning][2].
+You can run Agentless scanners in your own cloud account (self-hosted) or let Datadog run them for you (Datadog-hosted, in Preview for AWS). To compare the options, see [Choose where scanners run][10]. To learn more about Agentless Scanning, see [Cloud Security Agentless Scanning][2].
 
 ## Deploy the Agent for deeper context
 
@@ -118,7 +118,7 @@ Maximize the benefits of [Cloud Security Identity Risks][6] with AWS CloudTrail 
 
 ### Deploy using cloud integrations
 
-Monitor your compliance security coverage and secure your cloud infrastructure against IAM-based attacks by enabling resource scanning for AWS, Azure, GCP, and OCI resources. For more information, see [Deploying Cloud Security using Cloud Integrations][7].
+Monitor your compliance security coverage and secure your cloud infrastructure against IAM-based attacks by enabling resource scanning for AWS, Azure, Google Cloud, and OCI resources. For more information, see [Deploying Cloud Security using Cloud Integrations][7].
 
 ## Disable Cloud Security
 
@@ -131,10 +131,11 @@ For information on disabling Cloud Security, see the following:
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /security/cloud_security_management/setup/agentless_scanning/enable
-[2]: /security/cloud_security_management/agentless_scanning
+[2]: /security/cloud_security_management/setup/agentless_scanning
 [3]: /security/cloud_security_management/setup/agent
 [4]: /security/cloud_security_management/setup/cloudtrail_logs
 [6]: /security/cloud_security_management/identity_risks
-[7]: /security/cloud_security_management/setup/cloud_accounts
+[7]: /security/cloud_security_management/setup/cloud_integrations
 [8]: /security/cloud_security_management/troubleshooting/vulnerabilities/#disable-cloud-security-vulnerabilities
 [9]: /security/cloud_security_management/setup/ci_cd
+[10]: /security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run
