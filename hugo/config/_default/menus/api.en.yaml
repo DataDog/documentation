@@ -22500,7 +22500,8 @@ menu:
           - v2
         operationids:
           - GetServiceRepositoryInfo
-        unstable: []
+        unstable:
+          - v2
         order: 14
     - name: Restore source maps
       url: /api/latest/rum/restore-source-maps/
@@ -22512,7 +22513,8 @@ menu:
           - v2
         operationids:
           - RestoreSourcemaps
-        unstable: []
+        unstable:
+          - v2
         order: 13
     - name: List source maps
       url: /api/latest/rum/list-source-maps/
@@ -22524,7 +22526,8 @@ menu:
           - v2
         operationids:
           - ListSourcemaps
-        unstable: []
+        unstable:
+          - v2
         order: 12
     - name: Get a JavaScript source map
       url: /api/latest/rum/get-a-javascript-source-map/
@@ -22536,7 +22539,8 @@ menu:
           - v2
         operationids:
           - GetSourcemaps
-        unstable: []
+        unstable:
+          - v2
         order: 10
     - name: Delete source maps
       url: /api/latest/rum/delete-source-maps/
@@ -22548,7 +22552,8 @@ menu:
           - v2
         operationids:
           - DeleteSourcemaps
-        unstable: []
+        unstable:
+          - v2
         order: 11
     - name: Aggregate RUM session timeseries
       url: /api/latest/rum/aggregate-rum-session-timeseries/

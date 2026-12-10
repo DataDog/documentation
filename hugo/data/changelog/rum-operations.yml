@@ -89,3 +89,14 @@ entries:
       - UpdateRUMOperation
       - UpdateRUMOperationStrongLink
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - CreateRUMOperation
+      - CreateRUMOperationStrongLink
+      - GetRUMOperation
+      - GetRUMOperationByName
+      - ListRUMOperations
+      - UpdateRUMOperation
+    title: Type RUM application IDs as UUID

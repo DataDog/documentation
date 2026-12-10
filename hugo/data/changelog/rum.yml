@@ -150,3 +150,15 @@ entries:
       - ListSourcemaps
       - RestoreSourcemaps
     title: Mark RUM source maps endpoints as stable and opt-in into pup
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - AggregateRUMTimeseries
+      - CreateRUMApplication
+      - DeleteRUMApplication
+      - GetRUMApplication
+      - GetRUMApplications
+      - QueryRUMTimeseries
+      - UpdateRUMApplication
+    title: Type RUM application IDs as UUID
