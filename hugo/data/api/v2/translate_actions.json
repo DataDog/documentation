@@ -2736,6 +2736,114 @@
     "description": "Retrieve the compliance score for a single tag rule. The score is computed over the\nrequested time window (or a source-appropriate default) and represents the percentage of\ntelemetry within that window that conforms to the rule. A `null` score indicates that\nno relevant telemetry was found.",
     "summary": "Get a tag rule compliance score"
   },
+  "ListGPUBenchmarks": {
+    "description": "List the GPU inference benchmarks of your organization, most recently updated first.",
+    "summary": "List GPU benchmarks"
+  },
+  "CreateGPUBenchmark": {
+    "description": "Create a GPU inference benchmark. Runs execute from Datadog against a public endpoint, or, with the `cluster` location, in your Kubernetes cluster against any endpoint it can reach. Header values are write-only: responses only include header names.",
+    "summary": "Create a GPU benchmark",
+    "request_description": "",
+    "request_schema_description": "Request to create a GPU benchmark."
+  },
+  "ListGPUBenchmarkDatasets": {
+    "description": "List the organization's benchmark datasets, newest first.",
+    "summary": "List GPU benchmark datasets"
+  },
+  "CreateGPUBenchmarkDataset": {
+    "description": "Create a dataset, for benchmarks that replay the organization's own traffic (Mooncake\nor Weka traces). By default the dataset is uploaded: upload its parts, then complete it.\nWith a `cluster` location, the dataset stays on a volume of that cluster, which only\nbenchmarks that run there can replay: it is ready once created and has no parts.\nAn organization can have at most 20 datasets.",
+    "summary": "Create a GPU benchmark dataset",
+    "request_description": "",
+    "request_schema_description": "Request to create a benchmark dataset."
+  },
+  "DeleteGPUBenchmarkDataset": {
+    "description": "Delete a benchmark dataset and its content. A dataset that a benchmark or a run\nin progress uses cannot be deleted.",
+    "summary": "Delete a GPU benchmark dataset"
+  },
+  "GetGPUBenchmarkDataset": {
+    "description": "Get a benchmark dataset. Its content is never returned.",
+    "summary": "Get a GPU benchmark dataset"
+  },
+  "CompleteGPUBenchmarkDataset": {
+    "description": "Complete a dataset's upload: every part from 1 to `part_count` must be uploaded.\nThe dataset becomes ready and can no longer change. A dataset in a cluster has nothing\nto complete, so the request returns 409 for it.",
+    "summary": "Complete a GPU benchmark dataset upload",
+    "request_description": "",
+    "request_schema_description": "Request to complete a benchmark dataset upload."
+  },
+  "UploadGPUBenchmarkDatasetPart": {
+    "description": "Upload one part of a dataset whose status is `uploading`, as the multipart field `file`.\nThe part holds JSONL records, optionally gzipped, and ends with a newline. It can be at most\n64 MiB as sent and 512 MiB decompressed. Datadog checks every record against the dataset's\nformat. Sending a part again replaces it. A dataset in a cluster has no parts, so the request\nreturns 409 for it.",
+    "summary": "Upload a GPU benchmark dataset part",
+    "request_description": "",
+    "request_schema_description": "The multipart body of a part upload."
+  },
+  "GetGPUBenchmarkRun": {
+    "description": "Get a GPU inference benchmark run, with its results and the deployment's configuration.",
+    "summary": "Get a GPU benchmark run"
+  },
+  "CancelGPUBenchmarkRun": {
+    "description": "Cancel a GPU inference benchmark run. The run stops asynchronously: its status becomes `cancelled` once traffic has stopped.",
+    "summary": "Cancel a GPU benchmark run"
+  },
+  "CompareGPUBenchmarkRun": {
+    "description": "Compare a GPU inference benchmark run with another run: the settings that differ, whether they are comparable, the deltas of the headline numbers with noise markers, and a verdict. Without `with`, the run is compared with its benchmark's baseline run, or the previous completed run of the benchmark with the same definition. The other run may belong to another benchmark of the organization, for example a hosted API: their endpoints then differ by design.",
+    "summary": "Compare a GPU benchmark run"
+  },
+  "DeclareGPUBenchmarkRunEndpointConfig": {
+    "description": "Declare how a hosted endpoint was configured during a run, for endpoints whose configuration Datadog can't capture from the organization's data, such as a model provider's API. It is stored as the run's `start` deployment configuration, each setting with the declared `source`; sending it again replaces it. Runs of a benchmark linked to a deployment are refused: their configuration is captured.",
+    "summary": "Declare a run's endpoint configuration",
+    "request_description": "",
+    "request_schema_description": "Request to declare a run's endpoint configuration."
+  },
+  "GetGPUBenchmarkSweep": {
+    "description": "Get a load sweep with its steps: each step's run, status, results and whether it met the targets.",
+    "summary": "Get a GPU benchmark sweep"
+  },
+  "CancelGPUBenchmarkSweep": {
+    "description": "Cancel a load sweep. The step in progress stops asynchronously; the sweep's status becomes `cancelled` once it has.",
+    "summary": "Cancel a GPU benchmark sweep"
+  },
+  "CompareGPUBenchmarkSweep": {
+    "description": "Compare each completed step of a GPU inference benchmark sweep with the step of another sweep at the same concurrency. Without `with`, each step is compared with its benchmark's baseline (or the baseline sweep's step at the same concurrency) or its previous completed run.",
+    "summary": "Compare a GPU benchmark sweep"
+  },
+  "TestGPUBenchmarkConnection": {
+    "description": "Send one short chat completion to an endpoint, as a benchmark would define it, and report what came back: status, latency, output tokens and whether `/v1/models` lists the model. A failed request is a 200 with `ok` false. The test is sent from Datadog, whatever the location.",
+    "summary": "Test the connection to an endpoint",
+    "request_description": "",
+    "request_schema_description": "Request to test the connection to an endpoint."
+  },
+  "DeleteGPUBenchmark": {
+    "description": "Delete a GPU inference benchmark and its runs. A benchmark with a run in progress cannot be deleted.",
+    "summary": "Delete a GPU benchmark"
+  },
+  "GetGPUBenchmark": {
+    "description": "Get a GPU inference benchmark.",
+    "summary": "Get a GPU benchmark"
+  },
+  "UpdateGPUBenchmark": {
+    "description": "Update a GPU inference benchmark. Omitted fields are left unchanged. Changing the endpoint, the location or the workload increments `definition_version`.",
+    "summary": "Update a GPU benchmark",
+    "request_description": "",
+    "request_schema_description": "Request to update a GPU benchmark."
+  },
+  "ListGPUBenchmarkRuns": {
+    "description": "List the runs of a GPU inference benchmark, newest first.",
+    "summary": "List the runs of a GPU benchmark"
+  },
+  "CreateGPUBenchmarkRun": {
+    "description": "Start a run of a GPU inference benchmark on its current definition. The run executes asynchronously: poll it until its status is final. A benchmark runs one run or sweep at a time.",
+    "summary": "Start a GPU benchmark run"
+  },
+  "ListGPUBenchmarkSweeps": {
+    "description": "List the load sweeps of a GPU inference benchmark, newest first, without their steps.",
+    "summary": "List the sweeps of a GPU benchmark"
+  },
+  "CreateGPUBenchmarkSweep": {
+    "description": "Start a load sweep of a GPU inference benchmark: runs at several concurrency levels, one after another, on the benchmark's current definition and targets. A `search` finds the highest concurrency whose share of requests within the targets reaches `goodput_threshold`, and needs targets; a `curve` runs every level of `concurrency_levels`. A benchmark runs one run or sweep at a time.",
+    "summary": "Start a GPU benchmark sweep",
+    "request_description": "",
+    "request_schema_description": "Request to start a load sweep."
+  },
   "GetHamrOrgConnection": {
     "description": "Retrieve the High Availability Multi-Region (HAMR) organization connection details for the authenticated organization.\nThis endpoint returns information about the HAMR connection configuration, including the target organization,\ndatacenter, status, and whether this is the primary or secondary organization in the HAMR relationship.",
     "summary": "Get HAMR organization connection"
