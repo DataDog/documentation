@@ -234,7 +234,7 @@ For example, a new degradation sends:
 
 ### Delivery and retries
 
-If your endpoint restricts incoming traffic by IP address, add Datadog's webhook IPs to your allowlist. They're listed in the `webhooks` section at `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
+Webhooks are sent from your Datadog site. If a subscriber's endpoint restricts incoming traffic by IP address, they need to allowlist the addresses listed under `webhooks` at `https://ip-ranges.`{{< region-param key="dd_site" code="true" >}}.
 
 Requests have a `Content-Type: application/json` header. A delivery succeeds when the endpoint returns a `2xx` response within 10 seconds. Timeouts and `5xx` responses are retried with backoff. Other responses, such as `4xx`, are not retried.
 
