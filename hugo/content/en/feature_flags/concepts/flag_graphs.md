@@ -45,7 +45,7 @@ Use this count to confirm that targeting rules are working as expected and to se
 
 The **Evaluations** graph shows client and server flag evaluations together, grouped by variant and SDK.
 
-{{< img src="feature_flags/flag_graphs/evaluations.png" alt="Unified client and server evaluations graph with Unique and Total views, a Color by control, and a legend grouped by variant and SDK" style="width:100%;" >}}
+{{< img src="feature_flags/flag_graphs/evaluations-2.png" alt="Unified client and server evaluations graph with Unique and Total views, a Color by control, and a legend grouped by variant and SDK" style="width:100%;" >}}
 
 Select a view for both client and server evaluations:
 
@@ -54,9 +54,9 @@ Select a view for both client and server evaluations:
 
 Use **Color by** to color the series by **Variant** or **SDK**.
 
-**Note**: **Unknown SDK** means that evaluations arrived without SDK identification. Upgrade the SDK that sends these evaluations to a version that reports its SDK name.
+**Note**: **Unknown SDK** applies only to server-side evaluations, and means that evaluations arrived without SDK identification. Upgrade the server SDK that sends these evaluations to a version that reports its SDK name. Client-side evaluations always report SDK identification.
 
-For server-side evaluations, the following minimum SDK versions report SDK identification:
+The following minimum server SDK versions report SDK identification:
 
 | Server SDK | Minimum version |
 | ---------- | --------------- |
@@ -84,7 +84,7 @@ Error rate and latency graphs use sampled Real User Monitoring (RUM) data and ar
 
 {{< img src="feature_flags/flag_graphs/dashboard_export.png" alt="Save a latency graph to a dashboard from its sharing menu" style="width:100%;" >}}
 
-On an **Errors** or **Latency** graph, open the sharing menu and choose **Save to dashboard**. From the dashboard, you can filter and group the data for further insights.
+On an **Errors** or **Latency** graph, open the sharing menu and select **Save to dashboard**. From the dashboard, you can filter and group the data for further insights.
 
 The **Evaluations** graph does not support dashboard export. To graph OTLP evaluation metrics on a dashboard, follow [Set Up Server-Side Flag Evaluation Metrics][1].
 
