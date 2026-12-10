@@ -46,6 +46,6 @@ title: 여정 역할 및 권한
 [3]: /ko/real_user_monitoring/
 [4]: /ko/synthetics/
 [5]: /ko/synthetics/test_suites/
-[6]: /ko/real_user_monitoring/operations_monitoring/
+[6]: /ko/real_user_monitoring/track_critical_operations/
 [7]: /ko/synthetics/test_suites/#service-level-objectives
 [8]: /ko/session_replay/

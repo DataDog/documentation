@@ -12,22 +12,24 @@ further_reading:
   text: 사이트 안정성 엔지니어 학습 경로
 - link: https://dtdg.co/fe
   tag: 기반 활성화
-  text: 대화형 세션에 참여하여 Datadog의 탄탄한 기반을 구축하세요.
+  text: 대화형 세션에 참여하여 Datadog의 탄탄한 기반 구축
 - link: https://www.datadoghq.com/blog/datadog-quick-nav-menu/
   tag: 블로그
   text: Datadog 빠른 이동 메뉴 소개
 title: Datadog에서 시작하기
 ---
 {{< learning-center-callout header="학습 센터에서 Datadog 핵심 기술 체험" btn_title="지금 등록" btn_url="https://learn.datadoghq.com/bundles/core-skills-learning-path">}}
-  실제 클라우드 컴퓨팅 용량과 Datadog 평가판 계정으로 무료로 학습하세요. 태그 지정, 메트릭, 모니터 및 대시보드에 빠르게 익숙해지려면 이 실습을 시작하세요.
+  실제 클라우드 컴퓨팅 용량과 Datadog 평가판 계정을 사용해 무료로 학습하세요. 태그 지정, 메트릭, 모니터 및 대시보드에 빠르게 익숙해지려면 이 실습을 시작하세요.
 {{< /learning-center-callout >}}
 
-## 개요 {#overview}
+## Overview {#overview}
 
 이번 가이드에서는 [Datadog 사이트][1]에서 사용할 수 있는 기능을 대략적으로 소개합니다.
 
+Datadog 웹 앱이 지원하는 브라우저 버전은 [지원되는 브라우저][24]를 참조하세요.
+
 <div class="alert alert-info">
-  Datadog 사이트 탐색은 브라우저 너비에 따라 달라집니다. 최대 세 가지 유형의 탐색을 사용할 수 있습니다. 내비게이션 유형을 변경하려면 브라우저 너비를 조절해주세요.
+  Datadog 사이트 탐색은 브라우저 너비에 따라 달라집니다. 최대 세 가지 유형의 탐색을 사용할 수 있습니다. 내비게이션 유형을 변경하려면 브라우저 너비를 조절해 주세요.
   <br><br>
   <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> 키를 눌러 Datadog 전반에서 대시보드 및 모니터와 같은 페이지와 엔터티를 검색할 수 있습니다.
 </div>
@@ -46,7 +48,7 @@ title: Datadog에서 시작하기
 
 ## 호스트 및 컨테이너 맵 {#host-and-container-maps}
 
-{{< img src="getting_started/application/host_map_2025.png" alt="가용 영역별로 그룹화된 호스트 맵 개요" >}}
+{{< img src="getting_started/application/host_map_2025.png" alt="가용 영역별로 그룹화된 호스트 맵 개요." >}}
 
 [호스트 및 컨테이너 맵][4]은 모든 호스트와 컨테이너에 대한 시각적 개요를 제공하며, CPU 사용량과 같은 주요 메트릭별로 색상을 구분하여 문제를 파악할 수 있도록 합니다.
 
@@ -91,7 +93,7 @@ Datadog [Real User Monitoring][11](RUM)을 사용하면 웹 및 모바일 애플
 - Core Web Vitals 및 Mobile Vitals를 사용하여 웹 브라우저와 모바일 플랫폼(iOS, Android, React Native, Flutter 등) 전반의 성능을 모니터링합니다.
 - 자동 그룹화, 크래시 리포팅 및 의심되는 커밋 식별을 통해 오류를 추적하고 문제를 해결합니다.
 - 레이지 클릭(rage clicks) 및 에러 클릭과 같은 사용자 불만 신호를 감지하여 UX 문제를 식별합니다.
-- Feature Flag 성능 및 도입률을 모니터링합니다.
+- 기능 플래그 성능 및 도입률을 모니터링합니다.
 - 프런트엔드 문제를 백엔드 트레이스, 로그 및 인프라 메트릭과 연관시켜 풀스택 가시성을 확보합니다.
 
 시작하려면 앱에서 [{{< ui >}}RUM explorer{{< /ui >}}][13]로 이동하세요. 자세한 내용은 [RUM 문서][11]를 참조하세요.
@@ -124,7 +126,7 @@ Datadog의 {{< translate key="integration_count" >}} [integrations][16]을 사�
 
 ## Dashboards {#dashboards}
 
-[대시보드][20]에는 실시간 성능 메트릭이 포함된 그래프가 있어 메트릭, 로그, 트레이스 등 전반에 걸친 데이터를 통합적으로 볼 수 있습니다.
+[Dashboards][20]에는 실시간 성능 메트릭이 포함된 그래프가 있어 메트릭, 로그, 트레이스 등 전반에 걸친 데이터를 통합적으로 볼 수 있습니다.
 
 **주요 기능**:
 
@@ -133,7 +135,7 @@ Datadog의 {{< translate key="integration_count" >}} [integrations][16]을 사�
 - 여러 데이터 유형(메트릭, 로그, APM, RUM 포함)을 한곳에 결합하여 실시간으로 데이터를 조회합니다.
 - 팀의 컨텍스트를 위해 댓글이나 이벤트로 그래프에 주석을 추가합니다.
 
-시작하려면 앱에서 [{{< ui >}}Dashboard List{{< /ui >}}][21]로 이동하세요. 자세한 내용은 [대시보드 문서][20]를 참조하세요.
+시작하려면 앱에서 [{{< ui >}}Dashboard List{{< /ui >}}][21]로 이동하세요. 자세한 내용은 [Dashboards 문서][20]를 참조하세요.
 
 ## Monitors {#monitors}
 
@@ -141,8 +143,8 @@ Datadog의 {{< translate key="integration_count" >}} [integrations][16]을 사�
 
 - Datadog에 보고되는 모든 메트릭을 사용하여 모니터를 만듭니다.
 - 여러 트리거 조건을 사용하여 복잡한 경보 로직을 구축합니다.
-- 경보 메시지에 `@`을(를) 추가하여 적절한 담당자에게 알림을 전달하고 Slack, 이메일, PagerDuty 등으로 경보를 보냅니다.
-- 다운타임을 예약하여 시스템 작동 중단, 오프라인 점검 등의 상황에서 알림을 억제합니다.
+- 경보 메시지에 `@`을 추가하여 적절한 담당자에게 알림을 전달하고 Slack, 이메일, PagerDuty 등으로 경보를 보냅니다.
+- 다운타임 일정을 예약하여 시스템 작동 중단, 오프라인 점검 등의 상황에서 알림을 억제합니다.
 
 시작하려면 앱에서 [{{< ui >}}Monitors List{{< /ui >}}][23]으로 이동하세요. 자세한 내용은 [모니터 설명서][22]를 참조하세요.
 
@@ -172,3 +174,4 @@ Datadog의 {{< translate key="integration_count" >}} [integrations][16]을 사�
 [21]: https://app.datadoghq.com/dashboard/lists
 [22]: /ko/monitors/
 [23]: https://app.datadoghq.com/monitors/manage
+[24]: /ko/getting_started/application/supported_browsers/

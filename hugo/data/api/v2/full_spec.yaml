@@ -2178,13 +2178,20 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/SecurityMonitoringSignalsSort"
+    RUMApplicationIDPathParameter:
+      description: RUM application ID.
+      in: path
+      name: app_id
+      required: true
+      schema:
+        format: uuid
+        type: string
     RUMTimeseriesApplicationIdParameter:
       description: Identifier of the RUM application.
       in: query
       name: application_id
       required: true
       schema:
-        example: 134f6c05-7da5-42bf-93d6-5f8f17166b21
         format: uuid
         type: string
     RUMTimeseriesFromParameter:
@@ -2383,6 +2390,7 @@ components:
       name: app_id
       required: true
       schema:
+        format: uuid
         type: string
     RumExclusionFilterApplicationIDParameter:
       description: RUM application ID.
@@ -2390,6 +2398,7 @@ components:
       name: app_id
       required: true
       schema:
+        format: uuid
         type: string
     RumExclusionFilterIDParameter:
       description: Exclusion filter ID.
@@ -2910,8 +2919,7 @@ components:
       name: filter[application_id]
       schema:
         items:
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type: array
     TeamsOwnershipFilterServiceParameter:
       description: Filter mappings by RUM application service name.
@@ -7292,10 +7300,7 @@ components:
       description: Attributes for an aggregated long tasks query.
       properties:
         application_id:
-          description: The RUM application ID to analyze.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallPerformanceCriteria"
         filter:
@@ -7368,10 +7373,7 @@ components:
       description: Attributes of an aggregated long tasks response.
       properties:
         application_id:
-          description: The RUM application ID that was analyzed.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedLongTasksResponseAttributesCriteria"
         from:
@@ -7710,10 +7712,7 @@ components:
       description: Attributes for an aggregated waterfall query.
       properties:
         application_id:
-          description: The RUM application ID to analyze.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallPerformanceCriteria"
         filter:
@@ -7790,10 +7789,7 @@ components:
       description: Attributes of an aggregated waterfall response.
       properties:
         application_id:
-          description: The RUM application ID that was analyzed.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallResponseAttributesCriteria"
         from:
@@ -126082,9 +126078,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RUMApplicationAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationType"
       required:
@@ -126113,9 +126107,7 @@ components:
           minimum: 0
           type: number
         application_id:
-          description: ID of the RUM application.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         client_token:
           description: Client token of the RUM application.
           example: abcd1234efgh5678ijkl90abcd1234efgh0
@@ -126309,15 +126301,24 @@ components:
       type: string
       x-enum-varnames:
         - RUM_APPLICATION_CREATE
+    RUMApplicationID:
+      description: RUM application ID.
+      example: abcd1234-0000-0000-abcd-1234abcd5678
+      format: uuid
+      type: string
+    RUMApplicationIDNullable:
+      description: RUM application ID.
+      example: abcd1234-0000-0000-abcd-1234abcd5678
+      format: uuid
+      nullable: true
+      type: string
     RUMApplicationList:
       description: RUM application list.
       properties:
         attributes:
           $ref: "#/components/schemas/RUMApplicationListAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationListType"
       required:
@@ -126345,9 +126346,7 @@ components:
           minimum: 0
           type: number
         application_id:
-          description: ID of the RUM application.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         created_at:
           description: Timestamp in ms of the creation date.
           example: 1659479836169
@@ -126527,9 +126526,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RUMApplicationUpdateAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationUpdateType"
       required:
@@ -126968,10 +126965,7 @@ components:
       description: Attributes for creating or updating a RUM operation.
       properties:
         application_id:
-          description: The RUM application ID the operation belongs to.
-          example: "abc12345-1234-5678-abcd-ef1234567890"
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         category:
           description: The category of the RUM operation.
           nullable: true
@@ -127019,10 +127013,7 @@ components:
       description: Attributes of a RUM operation response.
       properties:
         application_id:
-          description: The RUM application ID the operation belongs to.
-          format: uuid
-          nullable: true
-          type: string
+          $ref: "#/components/schemas/RUMApplicationIDNullable"
         category:
           description: The category of the RUM operation.
           nullable: true
@@ -127109,9 +127100,7 @@ components:
       description: Attributes for creating a RUM operation link.
       properties:
         application_id:
-          description: The RUM application ID used when creating a stub operation from `operation_name`.
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         description:
           description: A description of the link.
           nullable: true
@@ -132696,9 +132685,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RumArchiveConfigAttributes"
         id:
-          description: Resource identifier.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RumArchiveConfigType"
       required:
@@ -132812,9 +132799,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RumArchiveConfigUpsertAttributes"
         id:
-          description: Resource identifier.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RumArchiveConfigType"
       required:
@@ -132860,10 +132845,7 @@ components:
           nullable: true
           type: string
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         country:
           description: Session country, or null when unavailable.
           example: US
@@ -133792,10 +133774,7 @@ components:
       description: Progress for one targeted session.
       properties:
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         error_message:
           description: Failure details, if present.
           example: example
@@ -134475,10 +134454,7 @@ components:
       description: Archived session to recover.
       properties:
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         session_id:
           description: Session UUID.
           example: 00000000-0000-4000-8000-000000000001
@@ -135115,9 +135091,7 @@ components:
         allowed_tracking_origins:
           $ref: "#/components/schemas/RumSdkConfigAllowedTrackingOriginList"
         application_id:
-          description: The ID of the RUM application this configuration belongs to.
-          example: "f80e917c-3cd0-4048-ade7-1c4c207baa99"
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         context:
           $ref: "#/components/schemas/RumSdkConfigDynamicOptionPairList"
         default_privacy_level:
@@ -139635,6 +139609,45 @@ components:
       type: string
       x-enum-varnames:
         - INVESTIGATION_COUNTS
+    SecurityAgentInvestigationCreateAttributes:
+      description: Attributes of the investigation to start.
+      properties:
+        rerun:
+          default: false
+          description: |-
+            Start a new investigation even if the signal already has one. If the signal's investigation is still
+            running, the response has that investigation instead. A rerun counts toward the monthly investigation
+            limit like any investigation.
+          example: false
+          type: boolean
+        signal_id:
+          description: |-
+            ID of the signal to investigate, in either its V1 form (starting with `AQ`) or its longer V3 form (starting with `Aw`).
+            Investigations use the V1 form, so their `signal_id` can differ from the ID you pass.
+          example: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+          type: string
+      required:
+        - signal_id
+      type: object
+    SecurityAgentInvestigationCreateData:
+      description: The investigation to start.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentInvestigationCreateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentInvestigationType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentInvestigationCreateRequest:
+      description: Request to start an investigation of a signal.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentInvestigationCreateData"
+      required:
+        - data
+      type: object
     SecurityAgentInvestigationData:
       description: |-
         An investigation and its content. `attributes` is absent when `fields[investigations]` is empty or lists
@@ -152939,9 +152952,7 @@ components:
       description: Attributes for creating a heatmap snapshot, including the view, session, event, and device context.
       properties:
         application_id:
-          description: Unique identifier of the RUM application.
-          example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         device_type:
           description: Device type used when capturing the snapshot (e.g., desktop, mobile, tablet).
           example: desktop
@@ -153000,8 +153011,7 @@ components:
       description: Attributes of a heatmap snapshot, including view context, device information, and audit metadata.
       properties:
         application_id:
-          description: Unique identifier of the RUM application.
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         created_at:
           description: Timestamp when the snapshot was created.
           format: date-time
@@ -164427,6 +164437,7 @@ components:
             For browser applications, this is the real application UUID.
             For mobile applications, this is the nil UUID `00000000-0000-0000-0000-000000000000` (wildcard), meaning the ownership applies across all applications.
           example: "11111111-2222-3333-4444-555555555555"
+          format: uuid
           type: string
         created_at:
           description: Timestamp when the mapping was created.
@@ -164519,6 +164530,7 @@ components:
             For browser applications, this is the real application UUID.
             For mobile applications, this is the nil UUID `00000000-0000-0000-0000-000000000000` (wildcard), meaning the ownership applies across all applications.
           example: "11111111-2222-3333-4444-555555555555"
+          format: uuid
           type: string
         match_type:
           $ref: "#/components/schemas/TeamsOwnershipMatchType"
@@ -172925,9 +172937,7 @@ components:
       description: Attributes for recording a session watch event, including the application, event reference, and timestamp.
       properties:
         application_id:
-          description: Unique identifier of the RUM application containing the session.
-          example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         data_source:
           description: Data source type indicating the origin of the session data (e.g., rum or product_analytics).
           type: string
@@ -261628,7 +261638,7 @@ paths:
           in: query
           name: filter[application_id]
           schema:
-            example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
+            format: uuid
             type: string
       responses:
         "200":
@@ -264103,7 +264113,7 @@ paths:
                   value:
                     data:
                       - attributes:
-                          application_id: abc-123
+                          application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                           created_at: 1659479836169
                           created_by_handle: example-handle
                           name: my_rum_application
@@ -264111,7 +264121,7 @@ paths:
                           type: browser
                           updated_at: 1659479836169
                           updated_by_handle: example-handle
-                        id: abc-123
+                        id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationsResponse"
@@ -264162,7 +264172,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -264171,7 +264181,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -264923,7 +264933,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       responses:
         "204":
@@ -264968,7 +264978,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       responses:
         "200":
@@ -264979,7 +264989,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -264988,7 +264998,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -265033,7 +265043,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       requestBody:
         content:
@@ -265061,7 +265071,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -265070,7 +265080,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -265311,7 +265321,7 @@ paths:
                           retention_days: 90
                           updated_at: "2026-09-21T12:00:00Z"
                           updated_by: user@example.com
-                        id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                        id: abcd1234-0000-0000-abcd-1234abcd5678
                         type: rum_archive_config
                     meta:
                       page:
@@ -265362,15 +265372,7 @@ paths:
         Delete the archive configuration for a RUM application. Archived and recovered session data is not deleted.
       operationId: DeleteRUMArchiveConfig
       parameters:
-        - description: RUM application ID.
-          in: path
-          name: app_id
-          required: true
-          schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-            format: uuid
-            type: string
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
       responses:
         "204":
           description: No Content
@@ -265416,15 +265418,7 @@ paths:
         Get the archive configuration for a RUM application.
       operationId: GetRUMArchiveConfig
       parameters:
-        - description: RUM application ID.
-          in: path
-          name: app_id
-          required: true
-          schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-            format: uuid
-            type: string
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
       responses:
         "200":
           content:
@@ -265439,7 +265433,7 @@ paths:
                         retention_days: 90
                         updated_at: "2026-09-21T12:00:00Z"
                         updated_by: user@example.com
-                      id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
                       type: rum_archive_config
               schema:
                 $ref: "#/components/schemas/RumArchiveConfigResponse"
@@ -265491,8 +265485,6 @@ paths:
           name: app_id
           required: true
           schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
             format: uuid
             type: string
       requestBody:
@@ -265505,14 +265497,14 @@ paths:
                     attributes:
                       enabled: true
                       retention_days: 90
-                    id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                    id: abcd1234-0000-0000-abcd-1234abcd5678
                     type: rum_archive_config
               disabled:
                 value:
                   data:
                     attributes:
                       enabled: false
-                    id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                    id: abcd1234-0000-0000-abcd-1234abcd5678
                     type: rum_archive_config
             schema:
               $ref: "#/components/schemas/RumArchiveConfigUpsertRequest"
@@ -265532,7 +265524,7 @@ paths:
                         retention_days: 90
                         updated_at: "2026-09-21T12:00:00Z"
                         updated_by: user@example.com
-                      id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
                       type: rum_archive_config
               schema:
                 $ref: "#/components/schemas/RumArchiveConfigResponse"
@@ -266800,7 +266792,6 @@ paths:
           name: application_id
           required: false
           schema:
-            example: "abc12345-1234-5678-abcd-ef1234567890"
             format: uuid
             type: string
       responses:
@@ -269099,7 +269090,7 @@ paths:
           in: query
           name: filter[application_id]
           schema:
-            example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
+            format: uuid
             type: string
       responses:
         "200":
@@ -284890,6 +284881,137 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Start a Bits Security Analyst investigation of a signal, or get its investigation if it already has one.
+
+        If the signal already has an investigation, in any state, the response has its latest investigation.
+        Otherwise, an investigation starts, and the response has the new investigation in the `investigating` state.
+        Set `rerun` to `true` to start a new investigation of a signal that already has one. If the signal's
+        investigation is still running, the response has that investigation, and no new one starts.
+        While the investigation is `investigating`, the response has a `Retry-After` header.
+        The investigation is available right away from `GET /api/v2/security_monitoring/security_agent/investigations/{investigation_id}`.
+
+        The response doesn't have the investigation's content: `conclusion`, `signal`, `key_entities`, `key_evidence`,
+        `steps`, and `response_suggestions`. To get these attributes, get the investigation by its ID.
+
+        This endpoint is rate limited to 30 requests per minute per organization. Every investigation it starts,
+        including a rerun, counts toward the organization's monthly investigation limit. Starting an investigation
+        returns `429` with the code `monthly_limit_reached` after the organization reaches that limit.
+      operationId: CreateSecurityAgentInvestigation
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      signal_id: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+                    type: investigations
+            schema:
+              $ref: "#/components/schemas/SecurityAgentInvestigationCreateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-10-30T14:02:40Z"
+                        rule_id: abc-def-ghi
+                        signal_id: AQAAAaGNHjq4XzqcIQAAAABBWm8xY0wybUFBQmNYSjl1QUFBQUFBQUE
+                        state: completed
+                        updated_at: "2026-10-30T14:15:02Z"
+                        verdict: benign
+                      id: 7f3c9a2e-5d14-4e8b-9c61-2a0b4f8d1e53
+                      type: investigations
+              schema:
+                $ref: "#/components/schemas/SecurityAgentInvestigationResponse"
+          description: OK
+          headers:
+            Retry-After:
+              description: |-
+                Present while `state` is `investigating`: the number of seconds to wait before getting the
+                investigation.
+              schema:
+                description: Seconds to wait.
+                example: 300
+                format: int64
+                type: integer
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Bad Request
+
+            `signal_id` is missing or empty (`invalid_parameter`, with `source.pointer` set to
+            `/data/attributes/signal_id`), or the body isn't a valid request.
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Forbidden
+
+            - `org_not_activated`: The organization hasn't activated Bits Security Analyst, or is a demo organization,
+              where investigations can't be started.
+            - `preview_not_enabled`: The organization doesn't have access to this API in preview.
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Not Found
+
+            The ID isn't a signal ID, or no signal with this ID exists in the organization (`signal_not_found`).
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Conflict
+
+            The signal already has an investigation that this endpoint can't return, or another investigation of the
+            signal is still starting (`already_investigated`).
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: |-
+            Unprocessable Entity
+
+            Bits Security Analyst doesn't investigate signals from this source (`signal_not_supported`).
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+            - security_monitoring_signals_write
+      summary: Create a Bits Security Analyst investigation
+      tags:
+        - Bits Security Analyst
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: AND
+        permissions:
+          - security_monitoring_signals_read
+          - security_monitoring_signals_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations/count:
     get:
       description: |-
@@ -285160,7 +285282,7 @@ paths:
       summary: Get the user outreach policy
       tags:
         - Bits Security Analyst
-      x-menu-order: 4
+      x-menu-order: 5
       "x-permission":
         operator: OR
         permissions:
@@ -285231,7 +285353,7 @@ paths:
       summary: Update the outreach mode
       tags:
         - Bits Security Analyst
-      x-menu-order: 5
+      x-menu-order: 6
       "x-permission":
         operator: OR
         permissions:
@@ -285316,7 +285438,7 @@ paths:
       summary: Add an allowed outreach domain
       tags:
         - Bits Security Analyst
-      x-menu-order: 7
+      x-menu-order: 8
       "x-permission":
         operator: OR
         permissions:
@@ -285385,7 +285507,7 @@ paths:
       summary: Remove an allowed outreach domain
       tags:
         - Bits Security Analyst
-      x-menu-order: 8
+      x-menu-order: 9
       "x-permission":
         operator: OR
         permissions:
@@ -285475,7 +285597,7 @@ paths:
       summary: Update outreach policy rules
       tags:
         - Bits Security Analyst
-      x-menu-order: 6
+      x-menu-order: 7
       "x-permission":
         operator: OR
         permissions:
@@ -307683,8 +307805,8 @@ tags:
       Use the Bits AI endpoints to retrieve AI-powered investigations.
     name: Bits AI
   - description: |-
-      Use the Bits Security Analyst endpoints to find the investigations of your Cloud SIEM signals, read an
-      investigation's verdict and findings, and count investigations.
+      Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their
+      investigations, read an investigation's verdict and findings, and count investigations.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the
