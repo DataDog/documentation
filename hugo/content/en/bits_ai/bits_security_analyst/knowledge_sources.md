@@ -54,8 +54,6 @@ Skills are in Preview.
 
 A skill tells Bits how your team investigates a type of signal, such as the standard operating procedures (SOPs) and playbooks your analysts already follow. Bits considers relevant skills during an investigation to decide what to check. Each skill can be up to 30,000 characters.
 
-A skill informs the investigation. It isn't a script Bits runs step by step: Bits still reasons over the evidence it finds, and might skip a step that doesn't apply or take a step your skill doesn't mention. To have Bits run actions, see [Respond with Bits Security Analyst][2].
-
 <!-- TK: The UI still says "Guidance". Update the tab, button, and modal names below to the final strings once the rename ships. -->
 
 #### Add a skill
@@ -68,18 +66,11 @@ A skill informs the investigation. It isn't a script Bits runs step by step: Bit
    - Use `*` as the value to match every value of a key.
    - You can add up to 20 tags.
    - With no tags, Bits can consider the skill for any signal.
-1. Click **Add Skill**. The skill is enabled as soon as you save it, so there is no separate step to turn it on.
+1. Click **Add Skill**.
 
 To add a skill from an existing document, click **Import File** instead. <!-- TK: Supported file types and size, and whether import creates one skill or several. -->
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
-
-#### Write effective skills
-
-- **Name what to check, and why.** "Check whether the user has an open IT ticket for a new device, because new-device sign-ins with a ticket are expected" is more useful than "check IT tickets."
-- **Say what changes the verdict.** Spell out the evidence that makes a signal benign, suspicious, or malicious for your team.
-- **Keep one procedure per skill.** Separate skills are easier for Bits to match to the right investigation, and easier for you to maintain.
-- **Use tags to target a skill.** A skill tagged with the right source is only considered for those signals, which keeps unrelated procedures out of the investigation.
 
 ## See which knowledge Bits used
 
@@ -99,4 +90,3 @@ Each applied entry is labeled with its type, such as **Situational Context** or 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/knowledge-sources
-[2]: /bits_ai/bits_security_analyst/respond
