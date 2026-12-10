@@ -179,8 +179,7 @@ Each connection in the group must have a set of unique identifier tags so that a
 
 To create a connection group:
 
-1. Navigate to the [connections list][3].
-1. On the left, click {{< ui >}}Groups{{< /ui >}}.
+1. Navigate to the [connection groups list][17].
 1. Click {{< ui >}}\+ New Group{{< /ui >}}, then select an integration.
 1. Enter a group name, then enter a set of up to three {{< ui >}}Identifier Tags{{< /ui >}} that the connections you want to include in your group all have.
 1. Under {{< ui >}}Confirm Group{{< /ui >}}, use the checkboxes to select the specific members of your group.
@@ -211,6 +210,7 @@ If you have edit access to a connection group, you can update the following attr
 
 To delete a connection group:
 
+1. Navigate to the [connection groups list][17].
 1. Hover over the group you want to delete and click the {{< ui >}}delete (trash can){{< /ui >}} icon.
 1. Click {{< ui >}}Delete{{< /ui >}}.
 
@@ -223,7 +223,7 @@ To delete a connection group:
 <br>Do you have questions or feedback? Join the **#workflows** or **#app-builder** channel on the [Datadog Community Slack][11].
 
 [2]: https://app.datadoghq.com/workflow
-[3]: https://app.datadoghq.com/workflow/connections
+[3]: https://app.datadoghq.com/actions/connections
 [6]: /integrations/
 [8]: /actions/workflows/actions/
 [9]: https://app.datadoghq.com/workflow
@@ -234,3 +234,4 @@ To delete a connection group:
 [14]: https://app.datadoghq.com/app-builder/
 [15]: /actions/app_builder/access_and_auth/#restrict-access-to-a-specific-connection
 [16]: /actions/connections/github_app/
+[17]: https://app.datadoghq.com/actions/connections?sort=-updated_at&tab=groups

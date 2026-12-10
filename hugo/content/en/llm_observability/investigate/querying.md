@@ -91,6 +91,8 @@ You can search spans by the results of [evaluations][4]. For example, if you hav
 
 Use the `@feedback` attribute to find spans or traces by [end-user feedback][8] submissions. For example, if your users are submitting feedback under the label `user_satisfaction` with categorical values `thumbs_up` or `thumbs_down`, you could use the query: `@feedback.user_satisfaction.value:thumbs_down`.
 
+<div class="alert alert-info">Feedback queries are available in the Trace Explorer only. Filtering by feedback is not available through the HTTP API.</div>
+
 | Query | Match |
 | ----- | ----- |
 | `@feedback.user_satisfaction.value:thumbs_down` | Spans or traces that received a thumbs down rating for a feedback label called `user_satisfaction` |
