@@ -176,3 +176,15 @@ entries:
       - UpdateTest
       - UpdateTestPauseStatus
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42595
+    operations:
+      - CreateSyntheticsBrowserTest
+      - CreateTest
+      - GetBrowserTest
+      - GetBrowserTestResult
+      - PatchTest
+      - UpdateBrowserTest
+      - UpdateTest
+    title: Add assertVideoPlaying as a new Synthetics browser step type
