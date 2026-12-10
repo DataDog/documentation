@@ -116,7 +116,7 @@ An AWS identity mapping lets workloads with a matching ARN call the Datadog API 
 5. Select the **Target Identity**: the Datadog user or service account the workload authenticates as.
 6. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/identity-mapping-create-v2.png" alt="Create Identity Mapping dialog with AWS selected as the Identity Provider, and fields for Source Pattern (ARN) and Target Identity" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/identity-mapping-create.png" alt="Create Identity Mapping dialog with AWS selected as the Identity Provider, and fields for Source Pattern (ARN) and Target Identity" style="width:70%;" >}}
 
 #### Using the API
 
@@ -203,7 +203,7 @@ An AWS intake mapping lets Datadog Agents with a matching ARN send telemetry. Un
 4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**, for example `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`. See the [AWS ARN patterns](#aws-arn-patterns) section.
 5. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/intake-mapping-create-v2.png" alt="Create Intake Mapping dialog with AWS selected as the Identity Provider, a Source Pattern (ARN) field, and collapsed Additional settings" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/intake-mapping-create.png" alt="Create Intake Mapping dialog with AWS selected as the Identity Provider, a Source Pattern (ARN) field, and collapsed Additional settings" style="width:70%;" >}}
 
 #### Using the API
 
