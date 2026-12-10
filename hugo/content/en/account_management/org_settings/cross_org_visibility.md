@@ -80,6 +80,20 @@ Deleting a connection disables cross-organization querying from the destination 
 
 To configure connections using the API, see the [cross-organizations connections API][7].
 
+### In Terraform
+
+To create and manage connections with Terraform, use the [`datadog_org_connection`][16] resource, available in version 3.75.0 and later of the Datadog Terraform provider. Configure the provider with credentials for the _source_ organization. The resource requires the following arguments:
+
+- `sink_org_id`: The UUID of the _destination_ organization. Get the UUID from the [Organizations endpoint][9]. Changing this value replaces the connection.
+- `connection_types`: The data types to share with the destination organization. Valid values are `logs`, `metrics`, `audit`, `ci_pipelines`, and `ci_tests`.
+
+{{< code-block lang="hcl" >}}
+resource "datadog_org_connection" "example" {
+  sink_org_id      = "<DESTINATION_ORG_UUID>"
+  connection_types = ["metrics", "logs"]
+}
+{{< /code-block >}}
+
 ## Create a widget with cross-organization data
 
 Cross-organization [Dashboard and Notebook widgets][2] are available for Datadog organizations that exist as a _destination_ organization for at least one [connection](#configure-connections).
@@ -102,7 +116,7 @@ The following screenshot shows an example of a cross-organization formula query.
 ### In the API
 
 <div class="alert alert-info">
-The <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> does not support creation of cross-organization connections. However, you can manage a dashboard containing widgets with cross-org queries through Terraform by exporting the dashboard to JSON.
+You can manage a dashboard containing widgets with cross-org queries through the <a href="https://registry.terraform.io/providers/DataDog/datadog/latest/docs">Datadog Terraform Provider</a> by exporting the dashboard to JSON.
 </div>
 
 You can include cross-organization data in Dashboard and Notebook widget JSON with the `cross_org_uuids` field. The same field is available in the Metrics API formula query endpoints:
@@ -202,3 +216,4 @@ To restore general access to a cross-organization connection with restricted acc
 [13]: /account_management/rbac/data_access/
 [14]: /logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
 [15]: /api/latest/metrics/#query-scalar-data-across-multiple-products
+[16]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/org_connection
