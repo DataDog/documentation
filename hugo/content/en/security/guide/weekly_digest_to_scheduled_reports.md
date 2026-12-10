@@ -16,7 +16,7 @@ further_reading:
 
 ## Overview
 
-The Weekly Security Digest is deprecated. After **January 18, 2027**, you can no longer subscribe to the Weekly Security Digest from {{< ui >}}Security{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > [{{< ui >}}Reports{{< /ui >}}][1].
+The Weekly Security Digest is deprecated. On **January 18, 2027**, existing subscriptions are disabled and Datadog stops sending the digest. After that date, you can no longer subscribe from {{< ui >}}Security{{< /ui >}} > {{< ui >}}Configuration{{< /ui >}} > [{{< ui >}}Reports{{< /ui >}}][1].
 
 To keep receiving a recurring summary of your security activity, schedule a report on the out-of-the-box security dashboards instead. [Scheduled reports][2] send a dashboard as a PDF on a recurring basis, and give you more control than the digest:
 
