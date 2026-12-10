@@ -58,3 +58,64 @@ entries:
       - UpdateCSMThreatsAgentPolicy
       - UpdateCSMThreatsAgentRule
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-23'
+    link: https://github.com/DataDog/documentation/pull/42102
+    operations:
+      - CreateCSMThreatsAgentPolicy
+      - CreateCSMThreatsAgentRule
+      - DeleteCSMThreatsAgentPolicy
+      - DeleteCSMThreatsAgentRule
+      - DownloadCSMThreatsPolicy
+      - GetCSMThreatsAgentPolicy
+      - GetCSMThreatsAgentRule
+      - ListCSMThreatsAgentPolicies
+      - ListCSMThreatsAgentRules
+      - UpdateCSMThreatsAgentPolicy
+      - UpdateCSMThreatsAgentRule
+    title: Document permissions for Workload Protection agent rule and policy 
+      endpoints
+  - change_type: modified
+    date: '2026-11-23'
+    link: https://github.com/DataDog/documentation/pull/42113
+    operations:
+      - CreateCSMThreatsAgentPolicy
+      - CreateCSMThreatsAgentRule
+      - DeleteCSMThreatsAgentPolicy
+      - DeleteCSMThreatsAgentRule
+      - DownloadCSMThreatsPolicy
+      - GetCSMThreatsAgentPolicy
+      - GetCSMThreatsAgentRule
+      - GetCloudWorkloadSecurityAgentRule
+      - ListCSMThreatsAgentPolicies
+      - ListCSMThreatsAgentRules
+      - ListCloudWorkloadSecurityAgentRules
+      - UpdateCSMThreatsAgentPolicy
+      - UpdateCSMThreatsAgentRule
+    title: Deprecate legacy Workload Protection agent rule read endpoints
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateCSMThreatsAgentPolicy
+      - CreateCSMThreatsAgentRule
+      - DeleteCSMThreatsAgentPolicy
+      - DeleteCSMThreatsAgentRule
+      - DownloadCSMThreatsPolicy
+      - GetCSMThreatsAgentPolicy
+      - GetCSMThreatsAgentRule
+      - GetCloudWorkloadSecurityAgentRule
+      - ListCSMThreatsAgentPolicies
+      - ListCSMThreatsAgentRules
+      - ListCloudWorkloadSecurityAgentRules
+      - UpdateCSMThreatsAgentPolicy
+      - UpdateCSMThreatsAgentRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42678
+    operations:
+      - GetCloudWorkloadSecurityAgentRule
+      - ListCloudWorkloadSecurityAgentRules
+    title: Move the sunset of the legacy Workload Protection agent rule read 
+      endpoints to 2026-12-16

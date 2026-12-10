@@ -6,22 +6,22 @@ further_reading:
   tag: 외부 사이트
   text: Terraform으로 Synthetic 전역 변수 생성 및 관리하기
 - link: /synthetics/api_tests/
-  tag: 문서
+  tag: 설명서
   text: API 테스트 설정하기
 - link: /synthetics/multistep/
-  tag: 문서
+  tag: 설명서
   text: 다단계 API 테스트 설정하기
 - link: /synthetics/browser_tests/
-  tag: 문서
+  tag: 설명서
   text: 브라우저 테스트 설정하기
 - link: /mobile_app_testing/
-  tag: 문서
+  tag: 설명서
   text: 모바일 테스트 설정하기
 - link: /synthetics/private_locations/
-  tag: 문서
+  tag: 설명서
   text: 프라이빗 위치 생성하기
 - link: /synthetics/platform/rum/
-  tag: 문서
+  tag: 설명서
   text: RUM을 Synthetic Monitoring에 연결하기
 title: Synthetic Testing 및 Monitoring 설정
 ---
@@ -211,7 +211,7 @@ Datadog이 제공하는 사용 가능한 모든 관리 위치와 계정에서 �
 
 테스트에서 TOTP를 생성하고 이를 사용하려면, 전역 변수를 생성해 보안 키를 입력하거나 인증 제공자로 QR 코드를 업로드합니다. **참고:** 현재 TOTP에는 SHA1 해싱 알고리즘만 지원됩니다.
 
-1. {{< ui >}}Choose variable type{{< /ui >}}에서 {{< ui >}}MFA Token{{< /ui >}}을 선택합니다.
+1. {{< ui >}}Choose variable type{{< /ui >}}에서 {{< ui >}}MFA Token{{< /ui >}}를 선택합니다.
 2. {{< ui >}}Define Variable{{< /ui >}}에서 {{< ui >}}Variable Name{{< /ui >}}을 입력합니다. 변수 이름은 대문자, 숫자, 밑줄만 사용할 수 있습니다.
 3. 필요시 {{< ui >}}Description{{< /ui >}}을 입력하고 변수와 연결할 {{< ui >}}Tags{{< /ui >}}를 선택합니다.
 4. 변수에 {{< ui >}}Secret Key{{< /ui >}}를 입력하거나 QR 코드 이미지를 업로드합니다.
@@ -272,9 +272,9 @@ Synthetic 테스트에서 패스키를 사용하여 사용자 여정을 완료�
 
 | 액세스 수준 | GV 값 보기 | GV 메타데이터 보기 | 테스트에서 GV 사용 | GV 값/메타데이터 편집  |
 | ------------ | --------------| ---------------- | -------------- | ----------------------- |
-| 액세스 권한 없음    |               |                  |                |                         |
+| 액세스 없음    |               |                  |                |                         |
 | Viewer       | {{< X >}}     | {{< X >}}        | {{< X >}}      |                         |
-| Editor       | {{< X >}}     | {{< X >}}        | {{< X >}}      | {{< X >}}               |
+| 편집자       | {{< X >}}     | {{< X >}}        | {{< X >}}      | {{< X >}}               |
 
 **참고**: 변수를 제한하면 다른 사용자가 이를 테스트에 추가하거나 사용할 수 없게 되지만, 이미 기존 테스트에서 사용 중인 경우 변수 이름이 숨겨지지 않습니다.
 
@@ -330,6 +330,6 @@ Datadog이 모바일 애플리케이션 테스트 실행에서 RUM 데이터를 
 [20]: https://app.datadoghq.com/synthetics/settings/default
 [21]: https://app.datadoghq.com/monitors/settings/policies
 [22]: /ko/account_management/rbac/granular_access
-[23]: https://docs.datadoghq.com/ko/real_user_monitoring/application_monitoring/ios/setup?tab=swiftpackagemanagerspm
-[24]: https://docs.datadoghq.com/ko/real_user_monitoring/application_monitoring/android/setup?tab=rum
+[23]: https://docs.datadoghq.com/ko/real_user_monitoring/setup/install/?platform=ios
+[24]: https://docs.datadoghq.com/ko/real_user_monitoring/setup/install/?platform=android
 [25]: /ko/synthetics/platform/downtime/

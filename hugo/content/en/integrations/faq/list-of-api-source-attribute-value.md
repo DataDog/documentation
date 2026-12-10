@@ -201,7 +201,6 @@ Search for events in the event explorer using `source:<SEARCH_TERM>`.
 | Express                         | express                           | express                            |
 | Fabric                          | fabric                            | fabric                             |
 | Fastly                          | fastly                            | fastly                             |
-| Flowdock                        | flowdock                          | flowdock                           |
 | Fluentd                         | fluentd                           | fluentd                            |
 | Git                             | git                               | git                                |
 | GitHub                          | github                            | github                             |
@@ -250,7 +249,6 @@ Search for events in the event explorer using `source:<SEARCH_TERM>`.
 | Gunicorn                        | gunicorn                          | gunicorn                           |
 | Haproxy                         | haproxy                           | haproxy                            |
 | Hdfs                            | hdfs                              | hdfs                               |
-| Hipchat                         | hipchat                           | hipchat                            |
 | Honeybadger                     | honeybadger                       | honeybadger                        |
 | Iis                             | iis                               | iis                                |
 | Immunio                         | immunio                           | immunio                            |

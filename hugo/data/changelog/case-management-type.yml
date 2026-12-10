@@ -17,3 +17,20 @@ entries:
       - GetAllCaseTypes
       - UpdateCaseType
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/42008
+    operations:
+      - CreateCaseType
+      - DeleteCaseType
+      - GetAllCaseTypes
+    title: Fix Work Management API permission metadata
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateCaseType
+      - DeleteCaseType
+      - GetAllCaseTypes
+      - UpdateCaseType
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

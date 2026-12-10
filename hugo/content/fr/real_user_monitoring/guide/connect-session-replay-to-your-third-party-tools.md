@@ -4,8 +4,8 @@ description: Intégrez Session Replay à des outils tiers d'expérience client e
 further_reading:
 - link: /session_replay/
   tag: Documentation
-  text: En savoir plus sur Session Replay
-title: Connectez Session Replay à vos outils tiers.
+  text: En savoir plus sur Session Replay
+title: Connecter Session Replay à vos outils tiers
 ---
 ## Présentation {#overview}
 

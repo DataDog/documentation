@@ -18,16 +18,16 @@ title: Utiliser les tags
 
 Après avoir [attribué des tags][1], commencez à les utiliser pour filtrer et regrouper vos données sur votre plateforme Datadog. Les tags peuvent être utilisés pour inclure ou exclure des données.
 
-Lorsque vous souhaitez inclure ou exclure plusieurs tags :
+Lorsque vous souhaitez inclure ou exclure plusieurs tags :
 
 * Include utilise la logique `AND`
 * Exclude utilise la logique `OR`
 
-## Événements{#events}
+## Événements {#events}
 
 L'[Events Explorer][2] affiche les événements de votre environnement sur une période donnée. Utilisez des tags pour filtrer la liste des événements et vous concentrer sur un sous-ensemble d'événements. Saisissez `tags:` suivi d'un tag pour voir tous les événements provenant d'un host, d'une [intégration][3] ou d'un service avec ce tag. Par exemple, utilisez `tags:(service:coffee-house)` pour rechercher le tag `service:coffee-house`.
 
-Pour rechercher plusieurs tags de manière inclusive, séparez chaque tag par OR : `tags:(service:coffee-house OR host:coffeehouseprod)`. Pour rechercher plusieurs tags qui doivent tous être présents, séparez chaque tag par AND : `tags:(service:coffee-house AND host:coffeehouseprod)`.
+Pour rechercher plusieurs tags de manière inclusive, séparez chaque tag par OR : `tags:(service:coffee-house OR host:coffeehouseprod)`. Pour rechercher plusieurs tags qui doivent tous être présents, séparez chaque tag par AND : `tags:(service:coffee-house AND host:coffeehouseprod)`.
 
 ## Dashboards {#dashboards}
 
@@ -56,7 +56,7 @@ Utilisez `IN`, `NOT IN` pour filtrer rapidement une métrique sur des tags spéc
 
 Pour créer un groupe agrégé à l'aide de tags, saisissez la partie clé du tag dans la zone de texte {{< ui >}}avg by{{< /ui >}}. Par exemple, si vous avez un graphique de séries temporelles affichant une métrique taguée avec la clé `service`, telle que `service:web-store`, saisissez `service` dans la zone de texte {{< ui >}}avg by{{< /ui >}} pour afficher une ligne pour chaque valeur de tag `service`. Chaque ligne représente la valeur moyenne de la métrique pour toutes les sources qui partagent cette valeur de tag `service`.
 
-{{< img src="tagging/using_tags/dashboard_group_by_tags.png" alt="Tags dans le champ « avg by » des dashboards" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboard_group_by_tags.png" alt="Tags dans le champ « avg by » des dashboards" style="width:80%;">}}
 
 Les tags peuvent également être utilisés pour superposer des événements sur le dashboard. Cela fonctionne de la même manière que dans l'[Events Explorer][2].
 Les événements correspondants sont superposés sous forme de barres verticales sur le graphique. L'exemple ci-dessous utilise `service:web-store`.
@@ -97,32 +97,32 @@ Pour filtrer [Host Map][4], [Infrastructure List][5], [Containers][6] et [Proces
 {{< tabs >}}
 {{% tab "Hostmap" %}}
 
-Depuis cette section, utilisez des tags pour filtrer ou regrouper des hosts :
+Depuis cette section, utilisez des tags pour filtrer ou regrouper des hosts :
 
 {{< img src="tagging/using_tags/hostmaptags.png" alt="Tags de Hostmap" style="width:80%;">}}
 
-Ou des conteneurs :
+Ou des conteneurs :
 
 {{< img src="tagging/using_tags/containermaptags.png" alt="Tags de Container Map" style="width:80%;">}}
 {{% /tab %}}
 
 {{% tab "Liste d'infrastructures" %}}
 
-La liste d'infrastructures propose les champs de filtrage et de regroupement suivants :
+La liste d'infrastructures propose les champs de filtrage et de regroupement suivants :
 
 {{< img src="tagging/using_tags/infrastructuretags.png" alt="Tags de Infrastructure List" style="width:80%;">}}
 {{% /tab %}}
 
 {{% tab "Containers" %}}
 
-La page des live containers propose les champs de filtrage et de regroupement suivants :
+La page des live containers propose les champs de filtrage et de regroupement suivants :
 
 {{< img src="tagging/using_tags/livecontainertags.png" alt="Tags de Live Container" style="width:80%;">}}
 {{% /tab %}}
 
 {{% tab "Processus" %}}
 
-La page Live Processes propose les champs de filtrage et de regroupement suivants :
+La page Live Processes propose les champs de filtrage et de regroupement suivants :
 
 {{< img src="tagging/using_tags/liveprocessestags.png" alt="Tags de Live Process" style="width:80%;">}}
 {{% /tab %}}
@@ -306,7 +306,7 @@ Les tags de SLO ne fonctionnent pas de la même façon que les tags appliqués a
 
 {{% tab "SLO basés sur des métriques" %}}
 
-Lorsque vous créez un [SLO basé sur des métriques][1], utilisez les tags de métrique dans les requêtes de calcul du taux de réussite du SLO (toutes les métriques doivent utiliser le même ensemble de tags de métrique) :
+Lorsque vous créez un [SLO basé sur des métriques][1], utilisez les tags de métrique dans les requêtes de calcul du taux de réussite du SLO (toutes les métriques doivent utiliser le même ensemble de tags de métrique) :
 
 * {{< ui >}}from{{< /ui >}} zone de texte pour limiter le périmètre de la métrique à ces tags uniquement.
 * {{< ui >}}sum by{{< /ui >}} zone de texte pour créer un SLO groupé basé sur une métrique qui affiche un pourcentage de statut et un budget d'erreur restant pour l'ensemble du SLO et pour chaque valeur de tag.
@@ -363,7 +363,7 @@ Le [DORA Metrics Explorer][33] affiche vos agrégations DORA Metrics. Pour filtr
 
 Il existe diverses façons d'exploiter les tags avec l'[API][17].
 
-Consultez la liste de liens ci-dessous pour accéder aux rubriques correspondantes :
+Consultez la liste de liens ci-dessous pour accéder aux rubriques correspondantes :
 
 * [Planifier un downtime de monitor][18]
 * [Interroger l'Event Explorer][19]
@@ -398,15 +398,15 @@ Consultez la liste de liens ci-dessous pour accéder aux rubriques correspondant
 [12]: /fr/logs/explorer/patterns/
 [13]: /fr/logs/live_tail/
 [14]: /fr/logs/log_configuration/pipelines
-[15]: /fr/real_user_monitoring/explorer/
-[16]: /fr/real_user_monitoring/explorer/search/
+[15]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
+[16]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [17]: /fr/api/
 [18]: /fr/api/v1/downtimes/#schedule-a-downtime
 [19]: /fr/api/v1/events/#query-the-event-stream
 [20]: /fr/api/v1/hosts/
 [21]: /fr/api/v1/aws-integration/
 [22]: /fr/api/v1/gcp-integration/
-[23]: /fr/api/v1/metrics/#query-timeseries-points
+[23]: /fr/api/latest/metrics/#query-timeseries-points
 [24]: /fr/api/v1/monitors/#get-all-monitor-details
 [25]: /fr/api/v1/monitors/#mute-a-monitor
 [26]: /fr/api/v1/dashboards/#create-a-new-dashboard

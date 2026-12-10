@@ -10,6 +10,9 @@ further_reading:
 - link: https://www.datadoghq.com/blog/detect-http2-abuse-apache-web-server-logs/
   tag: Blog
   text: Cómo detectar abusos de HTTP/2 en los registros del servidor web Apache
+- link: https://www.datadoghq.com/blog/tap-to-parse-logs/
+  tag: Blog
+  text: Encuentre respuestas en sus registros más rápido con Tap to Parse de Datadog
 processor_type: grok-parser
 title: Analizador Grok
 ---
@@ -30,15 +33,26 @@ Después de crear una regla grok, el analizador puede escribir la dirección IP,
 
 Defina el procesador Grok en la [{{< ui >}}Pipelines{{< /ui >}} página][2]. Para configurar las reglas de parseo de Grok:
 
-1. Haga clic en {{< ui >}}Add Grok Parser{{< /ui >}} para abrir una nueva configuración de analizador.
-1. {{< ui >}}Log Samples{{< /ui >}}: Las muestras de registros se extraen automáticamente a la sección de Muestras de registros. También puede agregar más muestras de registros (hasta 10 en total, 5000 caracteres cada una).
-   **Nota**: Los registros de muestra se extraen de los cinco patrones de registro con mayor volumen que coinciden con el filtro de su pipeline.
-1. {{< ui >}}Log Samples{{< /ui >}}: Agregue hasta cinco registros de muestra (hasta 5000 caracteres cada uno) para probar sus reglas de parseo.
-1. {{< ui >}}Define parsing rules{{< /ui >}}: Haga clic en {{< ui >}}Auto parsing{{< /ui >}} para generar reglas que coincidan con sus muestras.
+1. Expanda una canalización y haga clic en {{< ui >}}Add...{{< /ui >}} > {{< ui >}}Grok Parser{{< /ui >}}.
+1. Ingrese un nombre en {{< ui >}}Name the processor{{< /ui >}}.
+1. En {{< ui >}}Define parsing rules{{< /ui >}} > {{< ui >}}Log samples{{< /ui >}}, revise las muestras de registro o haga clic en {{< ui >}}Add a new sample{{< /ui >}} para agregar las suyas (hasta 10 en total, 5000 caracteres cada una).
+
+    **Nota**: Datadog extrae los registros de muestra de los cinco patrones de registros con mayor volumen que coinciden con el filtro de su canalización.
+1. En {{< ui >}}Define parsing rules{{< /ui >}} > {{< ui >}}Parsing rules{{< /ui >}}, haga clic en {{< ui >}}Tap to Parse{{< /ui >}} para generar reglas que coincidan con sus muestras. También puede escribir sus propias reglas. Para la sintaxis Grok, consulte [Parseo][1].
+   <div class="alert alert-info">Tap to Parse no consume <a href="/account_management/billing/ai_credits/">AI Credits</a>.</div>
    {{< site-region region="gov,gov2" >}}
-   <div class="alert alert-info">El parseo automático no está disponible para su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
+   <div class="alert alert-info">Tap to Parse no está disponible para su <a href="/getting_started/site">sitio de Datadog</a> seleccionado ({{< region-param key="dd_site_name" >}}).</div>
    {{< /site-region >}}
-1. {{< ui >}}Test your rules{{< /ui >}}: Haga clic en una muestra para activar su evaluación frente a la regla de parseo y mostrar el resultado a la derecha de la pantalla. Todas las muestras muestran un estado (`match` o `no match`), que resalta si una de las reglas de parseo del analizador grok coincide con la muestra.
+1. (Opcional) Expanda {{< ui >}}Advanced Settings{{< /ui >}} para parsear un atributo específico en lugar del atributo `message` predeterminado, o defina reglas auxiliares. Consulte [Configuración avanzada][4].
+1. Seleccione una muestra para evaluarla con sus reglas de parseo y mostrar el resultado en el panel {{< ui >}}Preview parsing{{< /ui >}}. 
+
+   Cada muestra presenta uno de los siguientes resultados:
+
+   - {{< ui >}}Match{{< /ui >}}: Una regla coincide con la muestra y extrae campos.
+   - {{< ui >}}Match{{< /ui >}} con una advertencia: una regla coincide con la muestra, pero no extrae campos.
+   - {{< ui >}}No Match{{< /ui >}}: Ninguna regla coincide con la muestra. 
+   
+1. Haga clic en {{< ui >}}Create{{< /ui >}}.
 
 
 ## Estado de los registros antes y después {#before-and-after-state-of-logs}
@@ -85,7 +99,7 @@ El analizador grok transforma mensajes de registro no estructurados en atributos
 
 ## API {#api}
 
-Utilice el [punto de conexión de la API de Datadog Log Pipeline][3] con la siguiente carga útil JSON del analizador grok:
+Utilice el [punto de conexión de la Datadog Log Pipeline API][3] con la siguiente carga útil JSON del analizador grok:
 
 ```json
 {
@@ -117,3 +131,4 @@ Utilice el [punto de conexión de la API de Datadog Log Pipeline][3] con la sigu
 [1]: /es/logs/log_configuration/parsing/?tab=matchers
 [2]: https://app.datadoghq.com/logs/pipelines
 [3]: /es/api/v1/logs-pipelines/
+[4]: /es/logs/log_configuration/parsing/#advanced-settings

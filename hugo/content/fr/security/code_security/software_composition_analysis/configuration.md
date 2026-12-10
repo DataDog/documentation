@@ -10,20 +10,20 @@ further_reading:
   text: Référence de la configuration de Code Security
 title: Configuration de Software Composition Analysis (SCA)
 ---
-Datadog Software Composition Analysis (SCA) de Datadog détecte les bibliothèques open source et leurs vulnérabilités dans votre code. Vous pouvez exclure des chemins, des écosystèmes ou des paquets spécifiques de l'analyse SCA statique. Configurez ces paramètres sous la clé `sca` dans la configuration de Code Security, soit dans Datadog, soit dans un fichier `code-security.datadog.yaml`.
+Datadog Software Composition Analysis (SCA) de Datadog détecte les bibliothèques open source et leurs vulnérabilités dans votre code. Vous pouvez exclure des chemins, des écosystèmes ou des paquets spécifiques de l'analyse SCA statique. Configurez ces paramètres sous la clé `sca` dans la configuration Code Security, soit dans Datadog, soit dans un fichier `code-security.datadog.yaml`.
 
 La clé `sca` a été introduite dans `schema-version: v1.1` et prend en charge les champs suivants. Chaque champ a son propre `schema-version` minimum, utilisez donc la version la plus élevée requise par les champs que vous configurez :
 
 | **Propriété** | **Type** | **Description** | **Par défaut** | **Minimum `schema-version`** |
 | --- | --- | --- | --- | --- |
-| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure de l'analyse SCA statique. | Aucun | `v1.1` |
+| `ignore-paths` | Tableau | Chemins de fichiers ou modèles glob à exclure de l'analyse SCA statique. | None | `v1.1` |
 | `ignore-ecosystems` | Tableau | Écosystèmes, tels que `npm`, `Go`, `PyPI`, à exclure de l'analyse SCA statique. | Aucun | `v1.7` |
 | `ignore-packages` | Tableau | Paquets à exclure de l'analyse SCA statique, indépendamment de la version. Chaque entrée utilise le format `<ecosystem>:<name>`, tel que `npm:lodash`. | Aucun | `v1.7` |
 
-Exemple :
+Exemple :
 
 {{< code-block lang="yaml" >}}
-schema-version: v1.7
+schema-version: {{< version key="code_security_schema_version" >}}
 sca:
   ignore-paths:
     - "vendor/"

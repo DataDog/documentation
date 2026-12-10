@@ -5,18 +5,47 @@ aliases:
 ---
 
 Set up integrations to extend Bits Investigation's capabilities:
-- [Integrate with third-party observability and SCM platforms](#integrate-with-third-party-observability-and-scm-platforms) to enrich investigations with external telemetry and code context.
+- [Integrate with third-party observability and SCM platforms](#integrate-with-third-party-observability-and-scm-platforms) to enrich investigations with external telemetry, code context, and ServiceNow records.
 - [Send investigation findings to ITSM and collaboration platforms](#send-investigation-findings-to-itsm-and-collaboration-platforms) to streamline incident response.
 - [Pull context from knowledge bases](#pull-context-from-knowledge-bases) to incorporate runbooks and documentation into investigations.
 
 ## Integrate with third-party observability and SCM platforms
 
-Bits Investigation integrates with GitHub, Grafana, Dynatrace, Splunk, Sentry, and ServiceNow to incorporate observability data and source code into investigations. Source code access is also required for Bits Code to generate a code fix when Bits Investigation identifies an issue that can be resolved in code.
+Bits Investigation integrates with source code, third-party observability, and ITSM platforms to incorporate external data and code context into investigations.
 
-### GitHub
+<div class="alert alert-info">You can connect Bits Investigation to any MCP server to give it access to more data. This feature is in Preview. <a href="https://www.datadoghq.com/product-preview/bits-autonomous-operations-preview-capabilities/">Request access here</a>.</div>
+
+### Source code
+
+Bits Investigation integrates with the following source code platforms:
+- GitHub
+- GitLab
+- Azure DevOps
+- Bitbucket Cloud
+
+Source code access is also required for Bits Code to generate a code fix when Bits Investigation identifies an issue that can be resolved in code.
+
 To configure GitHub:
 1. Install the [GitHub integration][13].
 1. [Tag your APM telemetry with Git information][14] to link running application versions to specific repositories and commits.
+
+### Third-party observability
+
+Bits Investigation integrates with the following observability platforms to query external telemetry during investigations:
+- Dynatrace
+- Elastic
+- Grafana
+- New Relic
+- Sentry
+- Splunk
+
+To connect a platform, go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
+
+### ServiceNow
+
+Bits Investigation integrates with ServiceNow to search incidents, knowledge base articles, change requests, and CMDB configuration item dependencies during investigations.
+
+To connect ServiceNow, go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4].
 
 ## Send investigation findings to ITSM and collaboration platforms
 
@@ -33,13 +62,13 @@ For monitor alert investigations, a summary of the findings is available on the 
 
 <div class="alert alert-info">Each Slack workspace can only be connected to one Datadog organization.</div>
 
-### Microsoft Teams (Preview)
+### Microsoft Teams
+
+Granting Bits access to your Microsoft tenant requires the Integrations Manage (`manage_integrations`) permission.
 
 1. [Connect your Microsoft tenant to Datadog][12].
-1. In your monitor, go to {{< ui >}}Configure notifications and automations{{< /ui >}} and add the `@teams-{handle-name}` handle. This sends monitor notifications to your chosen MS Teams channel. Bits will append its findings to these notifications.
-
-<div class="alert alert-info">
-The Microsoft Teams integration with Bits Investigation is in Preview for all customers.</div>
+1. In your monitor, go to {{< ui >}}Configure notifications and automations{{< /ui >}} and add the `@teams-{handle-name}` handle. This sends monitor notifications to your chosen MS Teams channel.
+1. Go to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Integrations{{< /ui >}}][4]. On the Microsoft Teams integration, click {{< ui >}}Grant Access{{< /ui >}}. In the dialog that opens, select your Microsoft tenant and click {{< ui >}}Grant Access{{< /ui >}}. This allows Bits to post its findings as replies in the thread of each monitor notification in Microsoft Teams.
 
 ### Datadog Work Management
 
@@ -114,7 +143,7 @@ For multi alert monitors, each alerting group triggers its own investigation. Ev
 ### Set a rate limit
 
 To set a rate limit:
-1. Navigate to [{{< ui >}}Bits Investigation{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Rate Limits{{< /ui >}}][10].
+1. Navigate to [{{< ui >}}Bits Settings{{< /ui >}} > {{< ui >}}Advanced{{< /ui >}}][10] and find the {{< ui >}}Investigation rate limits{{< /ui >}} section.
 2. Toggle on the rate limit you want to enable.
 3. Set the maximum number of investigations you want to run within a rolling 24-hour window.
 4. Click {{< ui >}}Save{{< /ui >}}.
@@ -145,13 +174,13 @@ You can trigger and retrieve investigations programmatically [via API][18].
 [1]: https://app.datadoghq.com/bits-ai/investigations
 [2]: /monitors/notify
 [3]: https://docs.datadoghq.com/integrations/slack/?tab=datadogforslack
-[4]: https://app.datadoghq.com/bits-ai/settings/integrations
+[4]: https://app.datadoghq.com/bits/settings/integrations
 [5]: /incident_response/work_management/projects
 [6]: https://app.datadoghq.com/work/settings
 [7]: https://app.datadoghq.com/integrations/confluence
 [8]: /account_management/rbac
 [9]: /bits_ai/bits_investigation/investigate_issues#manually-start-an-investigation
-[10]: https://app.datadoghq.com/bits-ai/settings/rate-limits
+[10]: https://app.datadoghq.com/bits/settings/advanced
 [11]: /account_management/audit_trail/events/#bits-ai-sre
 [12]: /integrations/microsoft-teams/?tab=datadogapprecommended
 [13]: /integrations/github/

@@ -33,3 +33,24 @@ entries:
       - QueryAggregatedLongTasks
       - QueryAggregatedWaterfall
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42573
+    operations:
+      - QueryAggregatedLongTasks
+      - QueryAggregatedWaterfall
+    title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - QueryAggregatedLongTasks
+      - QueryAggregatedWaterfall
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - QueryAggregatedLongTasks
+      - QueryAggregatedWaterfall
+    title: Type RUM application IDs as UUID

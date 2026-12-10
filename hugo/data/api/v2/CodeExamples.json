@@ -455,6 +455,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Create a case returns \"CREATED\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_260248341",
+      "description": "Create a case with insights returns \"CREATED\" response"
     }
   ],
   "UnarchiveCase": [
@@ -525,6 +530,13 @@
       "group": "case_management_type",
       "suffix": "",
       "description": "Create a case type returns \"CREATED\" response"
+    }
+  ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
     }
   ],
   "CreateOIDCCloudAuthPersonaMapping": [
@@ -878,6 +890,16 @@
       "group": "execution_policy",
       "suffix": "_3240435177",
       "description": "Create a Slack execution policy with scope and targets returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_1824268270",
+      "description": "Create an AWS execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3383566602",
+      "description": "Create an Azure execution policy with scope and account target returns \"Created\" response"
     },
     {
       "group": "execution_policy",
@@ -1255,6 +1277,13 @@
       "group": "gcp_integration",
       "suffix": "_4285997499",
       "description": "Update STS Service Account returns \"OK\" response with org folder resource collection enabled"
+    }
+  ],
+  "UpdateGPUBenchmark": [
+    {
+      "group": "gpu_benchmarks",
+      "suffix": "",
+      "description": "Update a GPU benchmark returns \"OK\" response"
     }
   ],
   "CreateOrganizationHandle": [
@@ -1948,6 +1977,11 @@
     },
     {
       "group": "monitors",
+      "suffix": "_1138826270",
+      "description": "Create a monitor notification rule with bundle enabled returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_1181818787",
       "description": "Create a monitor notification rule with conditional recipients returns \"OK\" response"
     },
@@ -1986,6 +2020,11 @@
       "group": "monitors",
       "suffix": "_752032728",
       "description": "Update a monitor notification rule with bundle config returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_1213799469",
+      "description": "Update a monitor notification rule with bundle enabled returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -2097,6 +2136,11 @@
       "group": "observability_pipelines",
       "suffix": "_253109967",
       "description": "Validate an observability pipeline with ClickHouse destination with all fields set returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_989273865",
+      "description": "Validate an observability pipeline with CrowdStrike FDR source returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -2397,6 +2441,55 @@
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
     }
   ],
+  "UpdateRumConfig": [
+    {
+      "group": "rum_config",
+      "suffix": "",
+      "description": "Update the RUM configuration returns \"OK\" response"
+    }
+  ],
+  "QueryAggregatedLongTasks": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated long tasks returns \"Successful response\" response"
+    }
+  ],
+  "QueryAggregatedWaterfall": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "CreateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation link returns \"Created\" response"
+    }
+  ],
+  "CreateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation link returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation returns \"OK\" response"
+    }
+  ],
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
@@ -2474,6 +2567,13 @@
       "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
+  "CreateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Create a RUM exclusion filter returns \"Created\" response"
+    }
+  ],
   "CreateRetentionFilter": [
     {
       "group": "rum_retention_filters",
@@ -2488,11 +2588,39 @@
       "description": "Order RUM retention filters returns \"Ordered\" response"
     }
   ],
+  "UpdateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a RUM exclusion filter returns \"Updated\" response"
+    }
+  ],
   "UpdateRetentionFilter": [
     {
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpdatePermanentRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a permanent RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [
