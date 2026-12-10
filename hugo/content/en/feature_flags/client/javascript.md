@@ -505,7 +505,7 @@ See [Browser Rules-Based Evaluation][4] for configuration and tracking-hook setu
 
 ## Clear cached flag data
 
-`DatadogProvider` stores flag assignments in IndexedDB, in the `dd-flagging` database. The provider keeps one entry for each evaluation context. When you call `OpenFeature.setContext()` for a new user, the entry for the previous user stays in storage. The provider also stores the exposure de-duplication cache in IndexedDB.
+`DatadogProvider` stores flag assignments in IndexedDB, in the `dd-flagging` database. The provider keeps one entry for each evaluation context. When you call `OpenFeature.setContext()` for a new user, the entry for the previous user stays in storage. The provider also stores the exposure deduplication cache in IndexedDB.
 
 <!-- TODO: Add the minimum @datadog/openfeature-browser version for clearCachedData() and clearAllCachedData(). -->
 
@@ -518,7 +518,7 @@ await provider.clearCachedData();
 await OpenFeature.setContext({ targetingKey: '<ANONYMOUS_ID>' });
 ```
 
-`clearCachedData()` deletes the stored flags of all evaluation contexts for the provider's client token. It also clears the exposure de-duplication cache, in memory and in IndexedDB. It removes the flags in memory and stops a context update that is in progress.
+`clearCachedData()` deletes the stored flags of all evaluation contexts for the provider's client token. It also clears the exposure deduplication cache, in memory and in IndexedDB. It removes the flags in memory and stops a context update that is in progress.
 
 After the call, the provider status is `NOT_READY`. Flag evaluations return your default values with the `PROVIDER_NOT_READY` error code. The provider becomes ready again after the next `OpenFeature.setContext()` call completes.
 
@@ -532,7 +532,7 @@ import { DatadogProvider } from '@datadog/openfeature-browser';
 await DatadogProvider.clearAllCachedData();
 ```
 
-Neither method rejects its promise.
+Both methods resolve even if the deletion fails, so you don't need to handle rejections.
 
 ## Advanced: application-managed configuration
 

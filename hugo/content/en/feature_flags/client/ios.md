@@ -525,9 +525,9 @@ These controls do not replace an application consent system. Assignment requests
 
 ## Clear cached flag data
 
-The SDK stores the last flag assignments on disk. This lets the app start offline with known flag values. Each `FlagsClient` keeps one cached entry. The key of this entry is the client name. The evaluation context is not part of the key.
+The SDK stores the last flag assignments on disk so the app can start offline with known flag values. Each `FlagsClient` keeps one cached entry, keyed by client name. The evaluation context is not part of the key.
 
-The SDK keeps the exposure de-duplication cache in memory only. The SDK does not write it to disk.
+The SDK keeps the exposure deduplication cache only in memory.
 
 ### Clear flag data on logout
 
@@ -557,7 +557,7 @@ Datadog.clearAllData()
 try await flagsClient.setEvaluationContext(anonymousContext)
 {{< /code-block >}}
 
-`Datadog.clearAllData()` deletes the Flags cache on disk. The delete runs in the background. The call does not change the assignments in memory. Set a new evaluation context after the call to replace them.
+`Datadog.clearAllData()` deletes the Flags cache on disk. The SDK deletes the cache in the background. The call does not change the assignments in memory. Set a new evaluation context after the call to replace them.
 
 <div class="alert alert-warning"><code>Datadog.clearAllData()</code> deletes all unsent data that the Datadog SDK stores on the device, for all features, such as RUM and Logs. It does not delete data that the SDK already sent to Datadog.</div>
 
