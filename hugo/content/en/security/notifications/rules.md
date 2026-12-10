@@ -55,7 +55,7 @@ To create a notification rule, specify the conditions under which the rule shoul
    - **Aggregate results over**: Select this option, followed by a time frame from the list, to only get one notification for detections that occurred over that time frame.
    - **Trigger immediately for each individual issue meeting the criteria**: Select this option to get one notification for each detection.<br />**Note**: Selecting this option can result in a large number of notifications.
 1. Under **Destination**, select a routing mode:
-    - **Manual routing**: Click {{< ui >}}Add Recipient{{< /ui >}} and specify the recipients you want to notify. You can notify individuals or teams, create Jira issues, and more. See [Notification channels][2] for more information. Workflow targets are only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6. Trial organizations cannot use email address targets.
+    - **Manual routing**: Click {{< ui >}}Add Recipient{{< /ui >}} and specify the recipients you want to notify. You can notify individuals or teams, and more. See [Notification channels][2] for more information. Incident and case targets are not supported. Jira and Linear targets are deprecated: existing rules that use them keep working, but new rules cannot use them; to create tickets automatically, use a [ticket creation rule][5]. Workflow targets are only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6. Trial organizations cannot use email address targets.
     - **Dynamic routing** (Preview): Automatically route notifications to the responsible team based on the `team` tag on findings. Specify a **Fallback Channel** for findings that cannot be dynamically routed. See [Dynamic routing](#dynamic-routing) for requirements.<br />**Note**: Dynamic routing is only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6.
    {{< sec-hipaa-limits >}}
 1. To send test notifications for this rule, click {{< ui >}}Test Notifications{{< /ui >}}.
@@ -122,3 +122,4 @@ The fallback channel is also used for test notifications.
 [2]: /security/notifications/#notification-channels
 [3]: /account_management/teams/
 [4]: /account_management/teams/#send-notifications-to-a-specific-communication-channel
+[5]: /security/automation_pipelines/create_ticket/
