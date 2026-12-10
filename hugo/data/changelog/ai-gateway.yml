@@ -313,3 +313,13 @@ entries:
       - UpdateAiGatewayRoutingRule
       - UpsertAiGatewayPolicy
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42696
+    operations:
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayRoutingRule
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayRoutingRules
+      - UpdateAiGatewayRoutingRule
+    title: Add fallback status codes to AI Gateway routing rules
