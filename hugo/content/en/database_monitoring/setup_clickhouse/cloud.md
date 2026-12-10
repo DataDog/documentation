@@ -208,112 +208,305 @@ With `env:production`, `server: xyz.us-east-2.aws.clickhouse.cloud`, and `port: 
 
 ## Configuration reference
 
-
-
 ### Connection settings
 
-
-| Field      | Type    | Required | Default   | Description                                                                                                                 |
-| ---------- | ------- | -------- | --------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `server`   | string  | Yes      | -         | ClickHouse Cloud service hostname (for example, `xyz.us-east-2.aws.clickhouse.cloud`).                                      |
-| `port`     | integer | No       | `8123`    | HTTP port. Use `8443` for ClickHouse Cloud (HTTPS).                                                                         |
-| `username` | string  | No       | `default` | ClickHouse user account the Agent authenticates as. Datadog recommends a dedicated `datadog` user with limited permissions. |
-| `password` | string  | No       | -         | Password for the specified user.                                                                                            |
-| `db`       | string  | No       | `default` | Database to connect to. Most metrics come from system tables, so `default` is usually appropriate.                          |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 9%;">Required</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>server</code></td>
+      <td>string</td>
+      <td>Yes</td>
+      <td>-</td>
+      <td>ClickHouse Cloud service hostname (for example, <code>xyz.us-east-2.aws.clickhouse.cloud</code>).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>port</code></td>
+      <td>integer</td>
+      <td>No</td>
+      <td><code>8123</code></td>
+      <td>HTTP port. Use <code>8443</code> for ClickHouse Cloud (HTTPS).</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>username</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td><code>default</code></td>
+      <td>ClickHouse user account the Agent authenticates as. Datadog recommends a dedicated <code>datadog</code> user with limited permissions.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>password</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td>-</td>
+      <td>Password for the specified user.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>db</code></td>
+      <td>string</td>
+      <td>No</td>
+      <td><code>default</code></td>
+      <td>Database to connect to. Most metrics come from system tables, so <code>default</code> is usually appropriate.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### TLS settings
 
-
-| Field         | Type    | Default | Description                                                                                                     |
-| ------------- | ------- | ------- | --------------------------------------------------------------------------------------------------------------- |
-| `tls_verify`  | Boolean | `false` | Enable TLS. Required for ClickHouse Cloud.                                                                      |
-| `verify`      | Boolean | `true`  | Validate the server's SSL certificate. Setting `false` in production is a security risk.                        |
-| `tls_ca_cert` | string  | -       | Path to a custom CA certificate file. Not needed for ClickHouse Cloud, which uses certificates from public CAs. |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>tls_verify</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable TLS. Required for ClickHouse Cloud.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>verify</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Validate the server's SSL certificate. Setting <code>false</code> in production is a security risk.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>tls_ca_cert</code></td>
+      <td>string</td>
+      <td>-</td>
+      <td>Path to a custom CA certificate file. Not needed for ClickHouse Cloud, which uses certificates from public CAs.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### DBM settings
 
-
-| Field                  | Type    | Default | Description                                                                                                                                                                                                                                                                                                                               |
-| ---------------------- | ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dbm`                  | Boolean | `false` | Enable Database Monitoring. Required for query metrics, samples, and completions collection.                                                                                                                                                                                                                                              |
-| `single_endpoint_mode` | Boolean | `false` | Required for ClickHouse Cloud. Enables `clusterAllReplicas()` queries to collect data across all nodes behind a single endpoint. Also collects standard system-table metrics per node (tagged with `clickhouse_node`) so cumulative counters report accurate per-node values. Per-node collection requires Agent version 7.83.0 or later. |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>dbm</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable Database Monitoring. Required for query metrics, samples, and completions collection.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>single_endpoint_mode</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Required for ClickHouse Cloud. Enables <code>clusterAllReplicas()</code> queries to collect data across all nodes behind a single endpoint. Also collects standard system-table metrics per node (tagged with <code>clickhouse_node</code>) so cumulative counters report accurate per-node values. Per-node collection requires Agent version 7.83.0 or later.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Database identifier
 
-
-| Field                          | Type   | Default         | Description                                                                                                                                          |
-| ------------------------------ | ------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `database_identifier.template` | string | `$server:$port` | Template for the unique database identifier. Supports variables: `$server`, `$port`, and any custom tag keys (for example, `$env`, `$service_name`). |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>database_identifier.template</code></td>
+      <td>string</td>
+      <td><code>$server:$port</code></td>
+      <td>Template for the unique database identifier. Supports variables: <code>$server</code>, <code>$port</code>, and any custom tag keys (for example, <code>$env</code>, <code>$service_name</code>).</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query metrics
 
 Collects aggregated query statistics from `system.query_log`.
 
-
-| Field                               | Type    | Default | Description                                            |
-| ----------------------------------- | ------- | ------- | ------------------------------------------------------ |
-| `query_metrics.enabled`             | Boolean | `true`  | Enable query metrics collection. Requires `dbm: true`. |
-| `query_metrics.collection_interval` | number  | `10`    | Collection interval in seconds.                        |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_metrics.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query metrics collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_metrics.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query samples
 
 Collects currently running queries from `system.processes`.
 
-
-| Field                               | Type    | Default | Description                                            |
-| ----------------------------------- | ------- | ------- | ------------------------------------------------------ |
-| `query_samples.enabled`             | Boolean | `true`  | Enable query samples collection. Requires `dbm: true`. |
-| `query_samples.collection_interval` | number  | `1`     | Collection interval in seconds.                        |
-| `query_samples.payload_row_limit`   | integer | `1000`  | Maximum number of active queries per snapshot.         |
-
-
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query samples collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.collection_interval</code></td>
+      <td>number</td>
+      <td><code>1</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_samples.payload_row_limit</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of active queries per snapshot.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Query completions
 
 Collects records of individual completed queries from `system.query_log`.
 
-
-| Field                                          | Type    | Default | Description                                                    |
-| ---------------------------------------------- | ------- | ------- | -------------------------------------------------------------- |
-| `query_completions.enabled`                    | Boolean | `true`  | Enable query completions collection. Requires `dbm: true`.     |
-| `query_completions.collection_interval`        | number  | `10`    | Collection interval in seconds.                                |
-| `query_completions.samples_per_hour_per_query` | number  | `15`    | Maximum samples collected per hour per unique query signature. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>true</code></td>
+      <td>Enable query completions collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>query_completions.samples_per_hour_per_query</code></td>
+      <td>number</td>
+      <td><code>15</code></td>
+      <td>Maximum samples collected per hour per unique query signature.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Pending async inserts
 
 Collects snapshots of pending asynchronous insert buffers from `system.asynchronous_inserts`. Requires Agent 7.83 or later.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `collect_pending_async_inserts.enabled` | Boolean | `false` | Enable pending async insert buffer collection. Requires `dbm: true`. |
-| `collect_pending_async_inserts.collection_interval` | number | `10` | Collection interval in seconds. |
-| `collect_pending_async_inserts.max_samples_per_collection` | integer | `1000` | Maximum number of buffers collected per run. |
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable pending async insert buffer collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.collection_interval</code></td>
+      <td>number</td>
+      <td><code>10</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_pending_async_inserts.max_samples_per_collection</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of buffers collected per run.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### Async insert flushes
 
 Collects records of individual asynchronous insert flushes from `system.asynchronous_insert_log`. Requires Agent 7.83 or later.
 
-| Field | Type | Default | Description |
-|-------|------|---------|-------------|
-| `collect_async_inserts.enabled` | Boolean | `false` | Enable async insert flush collection. Requires `dbm: true`. |
-| `collect_async_inserts.collection_interval` | number | `60` | Collection interval in seconds. |
-| `collect_async_inserts.max_samples_per_collection` | integer | `1000` | Maximum number of flush records collected per run. |
-
+<table>
+  <thead>
+    <tr>
+      <th style="width: 34%;">Field</th>
+      <th style="width: 9%;">Type</th>
+      <th style="width: 11%;">Default</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.enabled</code></td>
+      <td>Boolean</td>
+      <td><code>false</code></td>
+      <td>Enable async insert flush collection. Requires <code>dbm: true</code>.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.collection_interval</code></td>
+      <td>number</td>
+      <td><code>60</code></td>
+      <td>Collection interval in seconds.</td>
+    </tr>
+    <tr>
+      <td style="white-space: nowrap;"><code>collect_async_inserts.max_samples_per_collection</code></td>
+      <td>integer</td>
+      <td><code>1000</code></td>
+      <td>Maximum number of flush records collected per run.</td>
+    </tr>
+  </tbody>
+</table>
 
 {{< partial name="whats-next/whats-next.html" >}}
