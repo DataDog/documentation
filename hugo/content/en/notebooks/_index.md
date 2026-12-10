@@ -99,7 +99,7 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 
 ### Emoji
 
-To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. To select an emoji from the results, use the controls described in the [Smart chips](#smart-chips) section.
+To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. A picker displays matching emoji. To select one, use the controls described in the [Smart chips](#smart-chips) section.
 
 ### Smart chips
 
@@ -110,7 +110,7 @@ To insert a smart chip, type one of the following triggers at the start of a lin
 | `@Mention` | To mention a user, type `@` followed by their name or email address. For example, type `@alex`. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
 | `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. For example, type `+production`. |
-| `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
+| `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. You can also type `/today` or `/now`. |
 
 After you type a trigger, a picker displays matching results. Continue typing to filter the results. To insert a result, click it, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. To close the picker, press <kbd>Esc</kbd>. The slash command menu uses the same controls. For more information, see the [Slash commands](#slash-commands) section.
 
@@ -126,7 +126,7 @@ To display the smart link as a card while editing the notebook:
 
 ### Slash commands
 
-Type `/` at the start of a new paragraph for the full command menu. Try `/timeseries` to add a graph or `/date` for a date chip. Graphs and other widgets are available on a blank line, while chips can be inserted inline in most content.
+Use slash commands to add graphs and other content to a notebook. To open the full slash command menu, type `/` at the start of a blank line. For example, type `/timeseries` to add a graph or `/date` to add a date chip. Graphs and other widgets are available only on a blank line, but you can insert chips inline in most content.
 
 {{< img src="/notebooks/notebooks_new/slash_command_menu.png" alt="Slash command menu that appears when you type / into a notebook" style="width:70%;" >}}
 
