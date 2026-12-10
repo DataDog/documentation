@@ -157771,6 +157771,8 @@ components:
     SyntheticsDowntimeTimeSlotRecurrenceResponse:
       description: Recurrence settings returned in a Synthetics downtime time slot response.
       properties:
+        end:
+          $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
         frequency:
           $ref: "#/components/schemas/SyntheticsDowntimeFrequency"
         interval:
@@ -157780,6 +157782,7 @@ components:
           type: integer
         until:
           $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
+          deprecated: true
         weekdayPositions:
           $ref: "#/components/schemas/SyntheticsDowntimeWeekdayPositions"
         weekdays:
