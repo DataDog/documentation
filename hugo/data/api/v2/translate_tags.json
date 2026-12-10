@@ -285,7 +285,7 @@
   },
   "feature-flags": {
     "name": "Feature Flags",
-    "description": "Manage feature flags, environments, and approval suggestions."
+    "description": "Manage feature flags and environments."
   },
   "fleet-automation": {
     "name": "Fleet Automation",
