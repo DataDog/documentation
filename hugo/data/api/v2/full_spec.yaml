@@ -13131,6 +13131,17 @@ components:
           description: Human-readable name of the routing rule. Absent when unset; show the slug instead.
           example: Coding fallback
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Empty keeps the default behavior, where these statuses are returned to the caller. Older versions of the
+            API omit it, which also means none.
+          example:
+            - 400
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          type: array
+          uniqueItems: true
         route_id:
           description: Stable numeric route identifier used by scoped policies and `ai-gateway-route` restriction policies.
           example: 123
@@ -13170,6 +13181,15 @@ components:
           example: Coding fallback
           nullable: true
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Omit it or send an empty array to keep the default behavior, where these statuses are returned to the caller.
+            A request that every target rejects returns the last target's response.
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          type: array
+          uniqueItems: true
         initial_bindings:
           description: |-
             Reserved for initial View and Edit permissions. Supplying this attribute returns HTTP 400 and doesn't
@@ -13213,6 +13233,15 @@ components:
       required:
         - data
       type: object
+    AiGatewayRoutingRuleFallbackStatusCode:
+      description: |-
+        Provider HTTP status that the routing rule falls back on, in addition to the statuses the gateway already
+        retries. Only statuses the gateway otherwise returns to the caller can be listed.
+      enum: [400, 404, 409, 413, 422]
+      example: 400
+      format: int32
+      type: integer
+      x-enum-varnames: [BAD_REQUEST, NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, UNPROCESSABLE_ENTITY]
     AiGatewayRoutingRuleListResponse:
       description: Response containing AI Gateway routing rules.
       properties:
@@ -13246,6 +13275,15 @@ components:
           example: "2026-08-24T12:00:00Z"
           format: date-time
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Omit it or send null to keep the saved list. Send an empty array to restore the default behavior.
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          nullable: true
+          type: array
+          uniqueItems: true
         removed_target_ids:
           description: Parent-local saved occurrence IDs explicitly removed from the submitted tiers. IDs must be distinct, belong to this route, and not also be retained.
           items:
@@ -264187,6 +264225,7 @@ paths:
                               reason: requested
                               rule:
                                 created_at: "2026-08-24T12:00:00Z"
+                                fallback_status_codes: []
                                 route_id: 123
                                 slug: coding
                                 tiers:
@@ -264234,6 +264273,7 @@ paths:
                     data:
                       - attributes:
                           created_at: "2026-08-24T12:00:00Z"
+                          fallback_status_codes: []
                           route_id: 123
                           tiers:
                             - ordering: configured
@@ -264302,6 +264342,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
@@ -264317,6 +264358,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: weighted_affinity
@@ -264380,6 +264422,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
@@ -264434,6 +264477,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
