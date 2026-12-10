@@ -620,8 +620,6 @@ Provider attributes:
 - `org_uuid_source`: `dd_org_uuid` (default) reads the organization UUID from the `dd_org_uuid` claim. `aud` also accepts a `datadog/<YOUR_ORG_UUID>` audience, which must be listed in `audiences`.
 - `required_claims`: Claim matchers that every token from this provider must pass, in addition to its mapping's matchers. Uses the same format as [mapping claim matchers](#match-custom-oidc-claims-safely).
 
-To change a provider's name, audiences, JWKS URL, organization routing, or required claims, send a `PATCH` request to `/api/v2/wif/oidc/provider/<PROVIDER_ID>` with only the attributes to change.
-
 <div class="alert alert-warning">If your issuer is shared by many tenants, such as <code>accounts.google.com</code> or <code>gitlab.com</code>, pin your tenant. A tenant is a separate organization or account that uses the same issuer, such as another GitLab group. Add a <code>required_claims</code> entry with <code>exact</code> mode for a claim that identifies your tenant. Without it, tokens from other tenants of the same issuer could match your mappings.</div>
 
 ### Create a custom OIDC mapping
