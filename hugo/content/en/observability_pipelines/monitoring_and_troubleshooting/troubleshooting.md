@@ -128,7 +128,7 @@ Datadog recommends keeping the Worker StatefulSet's default `podManagementPolicy
 
 ### Disk buffer writer has encountered an unrecoverable error
 
-If the Worker logs `Disk buffer writer has encountered an unrecoverable error` and the pod eventually enters `CrashLoopBackOff`, the volume storing the [disk buffer][24] ran out of space. When the volume is full, partial writes corrupt the buffer, and the Worker repeatedly tries to recover. Recovery requires manually deleting the PVC.
+If the Worker logs `Disk buffer writer has encountered an unrecoverable error` and the pod eventually enters `CrashLoopBackOff`, the volume storing the [disk buffer][24] ran out of space. When the volume is full, partial writes corrupt the buffer, and the Worker repeatedly tries to recover. Recovery requires manually deleting the PVC, which discards all events buffered on it.
 
 To prevent the volume from running out of space, make it at least 20% larger than the buffer size and set up a monitor on the volume's free space. See [Configure Durable Disk Buffers on Kubernetes][33] for more information.
 

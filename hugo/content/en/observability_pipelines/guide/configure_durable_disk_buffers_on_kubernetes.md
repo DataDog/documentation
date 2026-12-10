@@ -29,7 +29,7 @@ This guide covers how to:
 
 - [Size the disk buffer](#size-the-disk-buffer) for the backlog you want to retain
 - [Configure a persistent volume](#configure-persistent-volumes) for each Worker, sized larger than its buffer
-- [Configure the destination buffer](#configure-the-destination-buffer) on your destinations
+- [Configure the disk buffer](#configure-the-destination-buffer) on your destinations
 - [Set the shutdown time limit](#set-the-shutdown-time-limit) so terminating Workers can drain their buffers
 - [Monitor your buffers](#monitor-your-buffers) and [recover events](#recover-events-left-on-a-retained-volume) left on volumes after scaling down
 
@@ -100,7 +100,7 @@ persistence:
 
 ### Size the volume
 
-Make the volume at least 20% larger than the buffer size so the buffer has room for file system overhead. The destination's buffer size uses decimal units (GB), while the volume size uses binary units (GiB). For example, to size the volume for a 100 GB buffer:
+Make the volume at least 20% larger than the buffer size so the buffer has room for file system overhead. The destination's buffer size uses decimal gigabytes (GB), while the volume size uses binary gibibytes (GiB). For example, to size the volume for a 100 GB buffer:
 
 1. Convert the buffer size to GiB. One GB is 10<sup>9</sup> bytes and one GiB is 2<sup>30</sup> bytes, so multiply by about 0.931:
 
@@ -112,7 +112,7 @@ Make the volume at least 20% larger than the buffer size so the buffer has room 
 
 The 120 GiB volume in the earlier example meets this minimum.
 
-### Choose a storage class
+### Choose a StorageClass
 
 Use a StorageClass backed by network storage, such as Amazon Elastic Block Store (EBS), Google Compute Engine Persistent Disk, or Azure Disk. A network-backed persistent volume is not tied to a specific node, so it persists when a node is removed. When Kubernetes reschedules the Worker pod, the volume reattaches to the new pod and the buffered events are retained.
 
@@ -178,7 +178,7 @@ $$\text"drain time (seconds)" = {\text"buffer size (MB)"} / {\text"drain through
 
 $$\text"terminationGracePeriodSeconds" = \text"drain time" × \text"safety factor" + \text"10 seconds"$$
 
-The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time.
+The safety factor, such as 1.2, adds headroom in case draining is slower than you measured. The extra 10 seconds accounts for the gap between `terminationGracePeriodSeconds` and the Worker's drain limit, so the Worker gets the full drain time.
 
 ### Shutdown time limit example
 
@@ -209,7 +209,7 @@ Kubernetes gives each pod in a StatefulSet a fixed [ordinal index][12], which is
 
 If a pod is removed before its disk buffer is fully drained, the remaining events stay on its retained PVC. These events aren't sent until the StatefulSet scales back up to that ordinal. Kubernetes then reattaches the same PVC to the new pod, and the Worker drains the buffer. If the StatefulSet never scales back up to that ordinal, such as after a one-time spike in volume, the events remain on the volume indefinitely.
 
-{{< img src="observability_pipelines/guide/draining_worker_scale_down.png" alt="Flowchart of a Worker draining its buffer on scale down. Events left on the PVC are sent after scaling back up." style="width:75%;" >}}
+{{< img src="observability_pipelines/guide/draining_worker_scale_down.png" alt="Flowchart of a Worker draining its buffer on scale-down. Events left on the PVC are sent after scaling back up." style="width:75%;" >}}
 
 To reduce the chance of events being left behind, set the shutdown time limit long enough for Workers to drain their buffers. See the [Set the shutdown time limit](#set-the-shutdown-time-limit) section.
 
@@ -231,7 +231,7 @@ Use these [pipeline usage metrics][13] to monitor disk buffers:
 
 See [Buffer metrics][14] for more information about the buffer size metrics.
 
-If the volume storing a disk buffer runs out of space, partial writes corrupt the buffer. The Worker repeatedly tries to recover and logs `Disk buffer writer has encountered an unrecoverable error`, and the pod eventually enters `CrashLoopBackOff`. Recovery requires manually deleting the PVC.
+If the volume storing a disk buffer runs out of space, partial writes corrupt the buffer. The Worker repeatedly tries to recover and logs `Disk buffer writer has encountered an unrecoverable error`, and the pod eventually enters `CrashLoopBackOff`. Recovery requires manually deleting the PVC, which discards all events buffered on it.
 
 To prevent the volume from running out of space, make it at least 20% larger than the buffer size, accounting for unit conversion. See [Size the volume](#size-the-volume) for details. Also, [set up a monitor][15] that alerts when `pipelines.data_dir_available_bytes` drops below 20% of `pipelines.data_dir_capacity_bytes`.
 
