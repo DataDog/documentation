@@ -28,7 +28,7 @@ You can also use field-based partitioning, such as `service`, `env`, `status`. E
 ### Limits
 
 - Each pipeline can have up to 1000 buckets. The limit applies to all quota processors in the pipeline combined. An unpartitioned quota uses one bucket, and a partitioned quota uses one bucket for each unique combination of partition values. If you need to increase the bucket limit, [contact support][5].
-    - When the pipeline reaches the bucket limit, logs that would add a bucket are dropped by default. Logs that belong to existing buckets are not affected. To keep these logs or send them to the overflow destination instead, set the `too_many_buckets_action` option using the [Observability Pipelines API][10].
+    - When the pipeline reaches the bucket limit, logs that would add a bucket are dropped. Logs that belong to existing buckets are not affected.
     - When a log is dropped because of the bucket limit, the Worker prints `Event discarded due to too many buckets` warnings. Use the `pipelines.quotas_usage` metric to monitor how close the pipeline is to the bucket limit.
 - The quota processor is synchronized across all Workers running the same pipeline. For the synchronization, there is a default rate limit of 100 Workers per organization (300 for worker versions 2.16+). When there are more than this limit of Workers for an organization:
     - The processor continues to run, but does not sync correctly with the other Workers, which can result in logs being sent after the quota limit has been reached.
@@ -134,7 +134,7 @@ For [component metrics][7] and [processor buffer metrics][8] emitted by all proc
 : **Metric type**: gauge
 
 `pipelines.quotas_usage`
-: **Description**: The number of buckets in the pipeline, as a percentage of the pipeline's bucket limit. The value ranges from `0` to `100`. When the value reaches `100`, logs that would add a bucket are handled by the `too_many_buckets_action` option, which drops them by default.
+: **Description**: The number of buckets in the pipeline, as a percentage of the pipeline's bucket limit. The value ranges from `0` to `100`. When the value reaches `100`, logs that would add a bucket are dropped.
 : **Metric type**: gauge
 
 `pipelines.quota_limit_events`
@@ -164,4 +164,3 @@ The quota processor also reports the following tags on the `pipelines.component_
 [7]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
 [8]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#processor-buffer-metrics
 [9]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
-[10]: /api/latest/observability-pipelines/
