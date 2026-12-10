@@ -188,6 +188,26 @@ provider "datadog" {
 }
 ```
 
+The Python API client can also authenticate with an AWS identity mapping instead of API and application keys. Set an AWS authentication provider and your organization UUID on the client configuration:
+
+```python
+import os
+from datadog_api_client import ApiClient, Configuration
+from datadog_api_client.aws import AWSAuth
+from datadog_api_client.v2.api.teams_api import TeamsApi
+
+configuration = Configuration()
+configuration.delegated_auth_provider = AWSAuth()
+configuration.delegated_auth_org_uuid = os.environ["DD_ORG_UUID"]
+
+with ApiClient(configuration) as api_client:
+    print(TeamsApi(api_client).list_teams())
+```
+
+The Python client reads AWS credentials only from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` environment variables. Set `DD_SITE` to your Datadog site ({{< region-param key="dd_site" code="true" >}}).
+
+For the Go API client, see the [AWS authentication example][13].
+
 ### Create an AWS intake mapping
 
 An AWS intake mapping lets Datadog Agents with a matching ARN send telemetry. Unlike an identity mapping, an intake mapping takes only an ARN pattern, because the Agent sends data instead of acting as a Datadog user. Datadog provisions, configures, and rotates the underlying API key for you.
@@ -480,3 +500,4 @@ provider "datadog" {
 [7]: https://github.com/DataDog/datadog-workload-identity-federation-github-action
 [8]: /api/latest/cloud-authentication/
 [9]: https://docs.github.com/en/actions/reference/security/oidc#oidc-token-claims
+[13]: https://github.com/DataDog/datadog-api-client-go/blob/master/examples/datadog/aws.go
