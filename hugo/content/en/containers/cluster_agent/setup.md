@@ -259,29 +259,9 @@ Kubernetes events are beginning to flow into your Datadog account, and relevant 
 
 ## Windows containers
 
-The Datadog Cluster Agent can only be deployed on Linux nodes.
+The Datadog Cluster Agent can only be deployed on Linux nodes. In a mixed node (Windows + Linux) Kubernetes cluster a single Cluster Agent Deployment handles the Agent pods on both the Windows and Linux nodes. This is managed with either the Datadog Operator and `DatadogAgentProfiles` or two installations of the Helm chart coordinating together.
 
-To monitor Windows containers, use two installations of the Helm chart in a mixed cluster. The first Helm chart deploys the Datadog Cluster Agent and the Agent DaemonSet for Linux nodes (with `targetSystem: linux`). The second Helm chart (with `targetSystem: windows`) deploys the Agent only on Windows nodes and connects to the existing Cluster Agent deployed as part of the first Helm chart.
-
-Use the following `datadog-values.yaml` file to configure communication between Agents deployed on Windows nodes and the Cluster Agent.
-
-```yaml
-targetSystem: windows
-existingClusterAgent:
-  join: true
-  serviceName: "<EXISTING_DCA_SECRET_NAME>" # from the first Datadog Helm chart
-  tokenSecretName: "<EXISTING_DCA_SERVICE_NAME>" # from the first Datadog Helm chart
-
-# Disable datadogMetrics deployment since it should have been already deployed with the first chart.
-datadog-crds:
-  crds:
-    datadogMetrics: false
-# Disable kube-state-metrics deployment
-datadog:
-  kubeStateMetricsEnabled: false
-```
-
-For more information, see [Troubleshooting Windows Container Issues][2].
+For more information, see [Install the Datadog Agent on Kubernetes with Windows nodes][2].
 
 ## Monitoring AWS managed services
 
@@ -309,5 +289,5 @@ clusterAgent:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/agent/configuration/agent-commands/?tab=agentv6v7#agent-information
-[2]: https://docs.datadoghq.com/agent/troubleshooting/windows_containers/#mixed-clusters-linux--windows
+[1]: /agent/configuration/agent-commands/?tab=agentv6v7#agent-information
+[2]: /containers/guide/kubernetes-windows-deployments

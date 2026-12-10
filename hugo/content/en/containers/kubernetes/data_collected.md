@@ -183,5 +183,5 @@ For more information, see the documentation for the [Kubernetes state metrics co
 [4]: /integrations/kube_metrics_server
 [5]: /integrations/kube_scheduler
 [6]: /integrations/kubernetes_state_core/
-[7]: /agent/troubleshooting/windows_containers/#limited-metrics-for-windows-deployments
+[7]: /containers/guide/kubernetes-windows-deployments/#data-collected
 [8]: /containers/faq/cpu-usage-metrics

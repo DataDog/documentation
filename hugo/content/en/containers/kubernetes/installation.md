@@ -21,7 +21,7 @@ further_reading:
 
 This page provides instructions on installing the Datadog Agent in a Kubernetes environment.
 
-For dedicated documentation and examples for major Kubernetes distributions including AWS Elastic Kubernetes Service (EKS), Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE), Red Hat OpenShift, Rancher, and Oracle Container Engine for Kubernetes (OKE), see [Kubernetes distributions][1].
+For dedicated documentation and examples for major Kubernetes distributions including AWS Elastic Kubernetes Service (EKS), Azure Kubernetes Service (AKS), Google Kubernetes Engine (GKE), Red Hat OpenShift, Rancher, and Oracle Container Engine for Kubernetes (OKE), see [Kubernetes distributions][1]. For mixed node (Linux + Windows) Kubernetes clusters see [Install the Datadog Agent on Kubernetes with Windows nodes][27].
 
 For dedicated documentation and examples for monitoring the Kubernetes control plane, see [Kubernetes control plane monitoring][2].
 
@@ -131,10 +131,6 @@ Use the [Installing on Kubernetes][16] page in Datadog to guide you through the 
    ```shell
    helm install datadog-agent -f datadog-values.yaml datadog/datadog
    ```
-
-   <div class="alert alert-info">
-   For Windows, append <code>--set targetSystem=windows</code> to the <code>helm install</code> command.
-   </div>
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 [2]: /getting_started/site
@@ -342,3 +338,4 @@ The [Kubernetes][21] section features an overview of all your Kubernetes resourc
 [24]: /infrastructure/containers/orchestrator_explorer
 [25]: /infrastructure/containers/kubernetes_resource_utilization
 [26]: /data_security/kubernetes/#running-container-as-root-user
+[27]: /containers/guide/kubernetes-windows-deployments
