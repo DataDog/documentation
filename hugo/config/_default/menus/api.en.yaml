@@ -11153,6 +11153,84 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update a situational knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-update-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Get a situational knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-get-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: Delete a situational knowledge entry
+      url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-delete-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 15
+    - name: Count situational knowledge entries
+      url: /api/latest/bits-security-analyst/count-situational-knowledge-entries/
+      identifier: bits-security-analyst-count-situational-knowledge-entries
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledgeCounts
+        unstable:
+          - v2
+        order: 12
+    - name: Create a situational knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-create-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: List situational knowledge entries
+      url: /api/latest/bits-security-analyst/list-situational-knowledge-entries/
+      identifier: bits-security-analyst-list-situational-knowledge-entries
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts

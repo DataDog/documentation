@@ -2672,6 +2672,73 @@ components:
       required: true
       schema:
         type: string
+    SecurityAgentSituationalKnowledgeAuthorUUID:
+      description: Only return entries saved by one of these users. Repeat the parameter for several users, at most 100.
+      example:
+        - 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+      in: query
+      name: author_uuid
+      required: false
+      schema:
+        items:
+          type: string
+        type: array
+    SecurityAgentSituationalKnowledgeExpiresAfter:
+      description: Only return entries that expire at or after this time, and entries that never expire.
+      example: "2026-12-10T00:00:00Z"
+      in: query
+      name: expires_after
+      required: false
+      schema:
+        format: date-time
+        type: string
+    SecurityAgentSituationalKnowledgeExpiresBefore:
+      description: Only return entries that expire strictly before this time. Entries that never expire are left out.
+      example: "2027-01-01T00:00:00Z"
+      in: query
+      name: expires_before
+      required: false
+      schema:
+        format: date-time
+        type: string
+    SecurityAgentSituationalKnowledgeID:
+      description: The ID of the situational knowledge entry.
+      example: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+      in: path
+      name: knowledge_id
+      required: true
+      schema:
+        type: string
+    SecurityAgentSituationalKnowledgeIDFilter:
+      description: |-
+        Only return the entries with these IDs. Repeat the parameter for several entries, at most 100. IDs with no
+        matching entry are left out.
+      example:
+        - 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+      in: query
+      name: knowledge_id
+      required: false
+      schema:
+        items:
+          type: string
+        type: array
+    SecurityAgentSituationalKnowledgeQuery:
+      description: |-
+        Keyword filter on title and content, at most 256 bytes. Matches partial words, reordered words, and small
+        typos.
+      example: backup
+      in: query
+      name: q
+      required: false
+      schema:
+        type: string
+    SecurityAgentSituationalKnowledgeStatusFilter:
+      description: Only return entries with this status. When omitted, returns entries of every status except `deleted`.
+      in: query
+      name: status
+      required: false
+      schema:
+        $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeNonDeletedStatus"
     SecurityFilterID:
       description: The ID of the security filter.
       in: path
@@ -140586,6 +140653,453 @@ components:
       type: string
       x-enum-varnames:
         - OUTREACH_POLICY_RULES_UPDATE
+    SecurityAgentSituationalKnowledge:
+      description: A situational knowledge entry resource.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeAttributes"
+        id:
+          description: The ID of the entry.
+          example: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeAttributes:
+      description: Attributes of a situational knowledge entry response.
+      properties:
+        entry:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeEntry"
+        max_contents_length:
+          description: The maximum length of an entry's `content`, in bytes.
+          example: 1000
+          format: int64
+          type: integer
+        max_title_length:
+          description: The maximum length of an entry's `title`, in bytes.
+          example: 200
+          format: int64
+          type: integer
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - entry
+        - max_contents_length
+        - max_title_length
+      type: object
+    SecurityAgentSituationalKnowledgeCount:
+      description: The number of entries in one group. Only the grouped-by fields are set.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved the entries, when grouping by `author_uuid`.
+          example: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+          type: string
+        count:
+          description: The number of entries in the group.
+          example: 12
+          format: int64
+          type: integer
+        expired:
+          description: Whether the entries are expired, when grouping by `expired`.
+          example: false
+          type: boolean
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeStatus"
+      required:
+        - count
+      type: object
+    SecurityAgentSituationalKnowledgeCounts:
+      description: Situational knowledge entry counts.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCountsAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCountsType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeCountsAttributes:
+      description: Attributes of situational knowledge entry counts.
+      properties:
+        entries:
+          description: One count per group, largest first.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCount"
+          type: array
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - entries
+      type: object
+    SecurityAgentSituationalKnowledgeCountsMeta:
+      description: Metadata of situational knowledge entry counts.
+      properties:
+        group_count:
+          description: The number of groups returned.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - group_count
+      type: object
+    SecurityAgentSituationalKnowledgeCountsResponse:
+      description: Response with situational knowledge entry counts.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCounts"
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCountsMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentSituationalKnowledgeCountsType:
+      default: bits-ai-analyst-situational-knowledge-counts
+      description: Type of the situational knowledge counts resource.
+      enum:
+        - bits-ai-analyst-situational-knowledge-counts
+      example: bits-ai-analyst-situational-knowledge-counts
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_SITUATIONAL_KNOWLEDGE_COUNTS
+    SecurityAgentSituationalKnowledgeEntry:
+      description: A situational knowledge entry.
+      properties:
+        applicable_datasource:
+          description: The data source the entry applies to. `null` when it applies to every data source.
+          example: cloudtrail
+          nullable: true
+          type: string
+        author_uuid:
+          description: The UUID of the user who saved this version.
+          example: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+          type: string
+        content:
+          description: The note Bits Security Analyst reads.
+          example: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+          type: string
+        created_at:
+          description: When this version was saved. Same as `modified_at`.
+          example: "2026-12-01T14:30:00Z"
+          format: date-time
+          type: string
+        expiration_time:
+          description: When the entry expires. `null` when it never expires.
+          example: "2027-01-01T00:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        knowledge_id:
+          description: The ID of the entry.
+          example: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+          type: string
+        knowledge_source_id:
+          description: An identifier of where the entry came from. `null` when not set.
+          example:
+          nullable: true
+          type: string
+        modified_at:
+          description: When this version was saved.
+          example: "2026-12-01T14:30:00Z"
+          format: date-time
+          type: string
+        source:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeSource"
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeStatus"
+        tags:
+          description: The tags of the entry. Empty when the entry has none.
+          example:
+            - service:backup-runner
+          items:
+            type: string
+          type: array
+        title:
+          description: The title of the entry. `null` when the entry has none.
+          example: Nightly backup job
+          nullable: true
+          type: string
+        version:
+          description: The version of the entry, incremented by each change.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - knowledge_id
+        - version
+        - title
+        - content
+        - tags
+        - applicable_datasource
+        - knowledge_source_id
+        - status
+        - author_uuid
+        - expiration_time
+        - created_at
+        - modified_at
+        - source
+      type: object
+    SecurityAgentSituationalKnowledgeGroupBy:
+      description: A field to group entry counts by.
+      enum:
+        - status
+        - expired
+        - author_uuid
+      example: status
+      type: string
+      x-enum-varnames:
+        - STATUS
+        - EXPIRED
+        - AUTHOR_UUID
+    SecurityAgentSituationalKnowledgeList:
+      description: A page of situational knowledge entries.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeListAttributes:
+      description: Attributes of a page of situational knowledge entries.
+      properties:
+        entries:
+          description: The entries of the page.
+          items:
+            $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeEntry"
+          type: array
+        max_contents_length:
+          description: The maximum length of an entry's `content`, in bytes.
+          example: 1000
+          format: int64
+          type: integer
+        max_title_length:
+          description: The maximum length of an entry's `title`, in bytes.
+          example: 200
+          format: int64
+          type: integer
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - entries
+        - max_contents_length
+        - max_title_length
+      type: object
+    SecurityAgentSituationalKnowledgeListMeta:
+      description: Metadata of a page of situational knowledge entries.
+      properties:
+        total_count:
+          description: The number of entries that match the filters, across all pages.
+          example: 1
+          format: int64
+          type: integer
+      required:
+        - total_count
+      type: object
+    SecurityAgentSituationalKnowledgeListResponse:
+      description: Response with a page of situational knowledge entries.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeList"
+        meta:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListMeta"
+      required:
+        - data
+        - meta
+      type: object
+    SecurityAgentSituationalKnowledgeListType:
+      default: bits-ai-analyst-situational-knowledge-list
+      description: Type of the situational knowledge list resource.
+      enum:
+        - bits-ai-analyst-situational-knowledge-list
+      example: bits-ai-analyst-situational-knowledge-list
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_SITUATIONAL_KNOWLEDGE_LIST
+    SecurityAgentSituationalKnowledgeNonDeletedStatus:
+      description: |-
+        A status other than `deleted`. To save: a new entry must be `enabled` or `disabled`, and `pending_approval`
+        is only accepted when updating an entry that is already pending.
+      enum:
+        - pending_approval
+        - enabled
+        - disabled
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - PENDING_APPROVAL
+        - ENABLED
+        - DISABLED
+    SecurityAgentSituationalKnowledgeRequest:
+      description: Request to create or replace a situational knowledge entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeRequestData"
+      required:
+        - data
+      type: object
+    SecurityAgentSituationalKnowledgeRequestAttributes:
+      description: The fields of a situational knowledge entry to save.
+      properties:
+        applicable_datasource:
+          description: The data source the entry applies to, at most 100 bytes. Omit it for every data source.
+          example: cloudtrail
+          maxLength: 100
+          type: string
+        approve:
+          description: Approve a `pending_approval` entry. Requires `status` `enabled` and `expected_version`.
+          example: false
+          type: boolean
+        content:
+          description: The note Bits Security Analyst reads, at most 1000 bytes. Must not be empty.
+          example: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+          maxLength: 1000
+          minLength: 1
+          type: string
+        expected_version:
+          description: |-
+            The version of the entry the caller reviewed. When set, the request fails with `409` if the entry changed
+            since. Required to edit or approve a `pending_approval` entry.
+          example: 2
+          format: int64
+          minimum: 1
+          type: integer
+        expiration_time:
+          description: |-
+            When the entry expires, in UTC. A new entry's expiration must be in the future. Omit it for an entry that
+            never expires.
+          example: "2027-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        knowledge_source_id:
+          description: An identifier of where the entry came from, at most 100 bytes.
+          example: run-42
+          maxLength: 100
+          type: string
+        status:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeNonDeletedStatus"
+        tags:
+          description: The tags of the entry, at most 20 of at most 60 bytes each.
+          example:
+            - service:backup-runner
+          items:
+            maxLength: 60
+            type: string
+          maxItems: 20
+          type: array
+        title:
+          description: The title of the entry, at most 200 bytes. A blank title is saved as none.
+          example: Nightly backup job
+          type: string
+      required:
+        - content
+        - status
+      type: object
+    SecurityAgentSituationalKnowledgeRequestData:
+      description: Data of a situational knowledge entry request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeRequestAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentSituationalKnowledgeResponse:
+      description: Response with one situational knowledge entry.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentSituationalKnowledge"
+      required:
+        - data
+      type: object
+    SecurityAgentSituationalKnowledgeSource:
+      description: |-
+        Read-only. Where an entry Bits Security Analyst learned came from. `null` for entries saved by users and when
+        the source cannot be resolved.
+      nullable: true
+      properties:
+        label:
+          description: The name of the source item.
+          example: Suspicious login from new country
+          nullable: true
+          type: string
+        observed_at:
+          description: When the source item was closed.
+          example: "2026-12-01T14:30:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        platform_type:
+          description: The platform the entry was learned from. New values can appear without notice.
+          example: datadog-case-management
+          type: string
+        url:
+          description: A relative link to the source item in Datadog.
+          example: /cases/SIEM-123
+          nullable: true
+          type: string
+      required:
+        - platform_type
+        - label
+        - url
+        - observed_at
+      type: object
+    SecurityAgentSituationalKnowledgeStatus:
+      description: |-
+        The status of an entry. Bits Security Analyst reads `enabled` entries only. `pending_approval` marks an entry
+        Bits Security Analyst suggested, which waits for review. `deleted` is only returned by the delete endpoint.
+      enum:
+        - pending_approval
+        - enabled
+        - disabled
+        - deleted
+      example: enabled
+      type: string
+      x-enum-varnames:
+        - PENDING_APPROVAL
+        - ENABLED
+        - DISABLED
+        - DELETED
+    SecurityAgentSituationalKnowledgeType:
+      default: bits-ai-analyst-situational-knowledge
+      description: Type of the situational knowledge entry resource.
+      enum:
+        - bits-ai-analyst-situational-knowledge
+      example: bits-ai-analyst-situational-knowledge
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_SITUATIONAL_KNOWLEDGE
     SecurityAutomationRulesLinks:
       description: Pagination links for the list of automation rules.
       properties:
@@ -279515,6 +280029,554 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is a private preview.
         If you are interested in accessing this API, [fill out this form](https://forms.gle/kMYC1sDr6WDUBDsx9).
+  /api/v2/security_monitoring/analyst_situational_knowledge:
+    get:
+      description: |-
+        List the organization's situational knowledge: short notes that Bits Security Analyst reads in the
+        investigations they apply to. Entries are filtered, sorted, and paginated; `meta.total_count` is the size of
+        the filtered set. Deleted entries are never returned.
+      operationId: ListSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeQuery"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeStatusFilter"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeAuthorUUID"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeIDFilter"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeExpiresBefore"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeExpiresAfter"
+        - description: |-
+            Comma-separated sort keys; prefix a key with `-` for descending order, like `status,-modified_at`. Allowed
+            keys: `modified_at`, `created_at`, `expiration_time`, `status`, `author_uuid`, `description`. Defaults to
+            `-modified_at`.
+          in: query
+          name: sort
+          required: false
+          schema:
+            example: -modified_at
+            type: string
+        - description: The 1-indexed page to return. Defaults to 1.
+          in: query
+          name: page[number]
+          required: false
+          schema:
+            example: 1
+            format: int64
+            minimum: 1
+            type: integer
+        - description: The maximum number of entries per page. Defaults to 10; values above 50 are capped at 50.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            example: 10
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A page of situational knowledge entries
+                  value:
+                    data:
+                      attributes:
+                        entries:
+                          - applicable_datasource: cloudtrail
+                            author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                            content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                            created_at: "2026-12-01T14:30:00Z"
+                            expiration_time:
+                            knowledge_id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                            knowledge_source_id:
+                            modified_at: "2026-12-01T14:30:00Z"
+                            source:
+                            status: enabled
+                            tags:
+                              - service:backup-runner
+                            title: Nightly backup job
+                            version: 2
+                        max_contents_length: 1000
+                        max_title_length: 200
+                        org_id: 1234567
+                      id: "1234567"
+                      type: bits-ai-analyst-situational-knowledge-list
+                    meta:
+                      total_count: 1
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: List situational knowledge entries
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Create a situational knowledge entry. The server assigns its `knowledge_id`. A new entry's `status` must be
+        `enabled` or `disabled`.
+      operationId: CreateSecurityAgentSituationalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      applicable_datasource: cloudtrail
+                      content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                      status: enabled
+                      tags:
+                        - service:backup-runner
+                      title: Nightly backup job
+                    type: bits-ai-analyst-situational-knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeRequest"
+        description: The entry to create.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          applicable_datasource: cloudtrail
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                          created_at: "2026-12-10T10:00:00Z"
+                          expiration_time:
+                          knowledge_id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                          knowledge_source_id:
+                          modified_at: "2026-12-10T10:00:00Z"
+                          source:
+                          status: enabled
+                          tags:
+                            - service:backup-runner
+                          title: Nightly backup job
+                          version: 1
+                        max_contents_length: 1000
+                        max_title_length: 200
+                        org_id: 1234567
+                      id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                      type: bits-ai-analyst-situational-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Create a situational knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/analyst_situational_knowledge/counts:
+    get:
+      description: |-
+        Count the organization's situational knowledge entries that match the filters, grouped by the `group_by`
+        fields. Returns one bucket per combination of the grouped values, at most 50 buckets, largest first.
+      operationId: GetSecurityAgentSituationalKnowledgeCounts
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeQuery"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeStatusFilter"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeAuthorUUID"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeIDFilter"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeExpiresBefore"
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeExpiresAfter"
+        - description: The fields to group by. Repeat the parameter to group by several fields.
+          example:
+            - status
+          in: query
+          name: group_by
+          required: true
+          schema:
+            items:
+              $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeGroupBy"
+            minItems: 1
+            type: array
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: Entry counts grouped by status
+                  value:
+                    data:
+                      attributes:
+                        entries:
+                          - count: 12
+                            status: enabled
+                          - count: 3
+                            status: disabled
+                        org_id: 1234567
+                      id: "1234567"
+                      type: bits-ai-analyst-situational-knowledge-counts
+                    meta:
+                      group_count: 2
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeCountsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Count situational knowledge entries
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 12
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+  /api/v2/security_monitoring/analyst_situational_knowledge/{knowledge_id}:
+    delete:
+      description: |-
+        Delete a situational knowledge entry and return it with status `deleted`. Deleting a deleted entry changes
+        nothing.
+      operationId: DeleteSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+        - description: |-
+            The version of the entry the caller reviewed. When set, the request fails with `409` if the entry changed
+            since.
+          in: query
+          name: expected_version
+          required: false
+          schema:
+            example: 2
+            format: int64
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          applicable_datasource: cloudtrail
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                          created_at: "2026-12-10T12:00:00Z"
+                          expiration_time:
+                          knowledge_id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                          knowledge_source_id:
+                          modified_at: "2026-12-10T12:00:00Z"
+                          source:
+                          status: deleted
+                          tags:
+                            - service:backup-runner
+                          title: Nightly backup job
+                          version: 3
+                        max_contents_length: 1000
+                        max_title_length: 200
+                        org_id: 1234567
+                      id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                      type: bits-ai-analyst-situational-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Delete a situational knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 15
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    get:
+      description: |-
+        Get one situational knowledge entry. Returns `404` for an entry the list does not return, such as a deleted
+        entry.
+      operationId: GetSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          applicable_datasource: cloudtrail
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                          created_at: "2026-12-10T10:00:00Z"
+                          expiration_time:
+                          knowledge_id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                          knowledge_source_id:
+                          modified_at: "2026-12-10T10:00:00Z"
+                          source:
+                          status: enabled
+                          tags:
+                            - service:backup-runner
+                          title: Nightly backup job
+                          version: 1
+                        max_contents_length: 1000
+                        max_title_length: 200
+                        org_id: 1234567
+                      id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                      type: bits-ai-analyst-situational-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get a situational knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 13
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace a situational knowledge entry with the given fields. Each change increments `version`; sending the
+        current fields again changes nothing.
+
+        To approve an entry Bits Security Analyst suggested (status `pending_approval`), send the reviewed fields
+        with `approve: true`, `status: enabled`, and the reviewed `expected_version`. Editing a pending entry also
+        requires `expected_version`.
+      operationId: UpdateSecurityAgentSituationalKnowledge
+      parameters:
+        - $ref: "#/components/parameters/SecurityAgentSituationalKnowledgeID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      applicable_datasource: cloudtrail
+                      content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                      status: disabled
+                      tags:
+                        - service:backup-runner
+                      title: Nightly backup job
+                    type: bits-ai-analyst-situational-knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeRequest"
+        description: The new fields of the entry.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        entry:
+                          applicable_datasource: cloudtrail
+                          author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                          content: The backup-runner service account logs in from 10.0.0.0/8 every night at 02:00 UTC.
+                          created_at: "2026-12-10T11:00:00Z"
+                          expiration_time:
+                          knowledge_id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                          knowledge_source_id:
+                          modified_at: "2026-12-10T11:00:00Z"
+                          source:
+                          status: disabled
+                          tags:
+                            - service:backup-runner
+                          title: Nightly backup job
+                          version: 2
+                        max_contents_length: 1000
+                        max_title_length: 200
+                        org_id: 1234567
+                      id: 3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b
+                      type: bits-ai-analyst-situational-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentSituationalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update a situational knowledge entry
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 14
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/batch-migrations:
     get:
       description: |-

@@ -7381,6 +7381,34 @@
     "description": "Get a list of vulnerable assets.\n\n### Pagination\n\nPlease review the [Pagination section for the \"List Vulnerabilities\"](#pagination) endpoint.\n\n### Filtering\n\nPlease review the [Filtering section for the \"List Vulnerabilities\"](#filtering) endpoint.\n\n### Metadata\n\nPlease review the [Metadata section for the \"List Vulnerabilities\"](#metadata) endpoint.",
     "summary": "List vulnerable assets"
   },
+  "ListSecurityAgentSituationalKnowledge": {
+    "description": "List the organization's situational knowledge: short notes that Bits Security Analyst reads in the\ninvestigations they apply to. Entries are filtered, sorted, and paginated; `meta.total_count` is the size of\nthe filtered set. Deleted entries are never returned.",
+    "summary": "List situational knowledge entries"
+  },
+  "CreateSecurityAgentSituationalKnowledge": {
+    "description": "Create a situational knowledge entry. The server assigns its `knowledge_id`. A new entry's `status` must be\n`enabled` or `disabled`.",
+    "summary": "Create a situational knowledge entry",
+    "request_description": "The entry to create.",
+    "request_schema_description": "Request to create or replace a situational knowledge entry."
+  },
+  "GetSecurityAgentSituationalKnowledgeCounts": {
+    "description": "Count the organization's situational knowledge entries that match the filters, grouped by the `group_by`\nfields. Returns one bucket per combination of the grouped values, at most 50 buckets, largest first.",
+    "summary": "Count situational knowledge entries"
+  },
+  "DeleteSecurityAgentSituationalKnowledge": {
+    "description": "Delete a situational knowledge entry and return it with status `deleted`. Deleting a deleted entry changes\nnothing.",
+    "summary": "Delete a situational knowledge entry"
+  },
+  "GetSecurityAgentSituationalKnowledge": {
+    "description": "Get one situational knowledge entry. Returns `404` for an entry the list does not return, such as a deleted\nentry.",
+    "summary": "Get a situational knowledge entry"
+  },
+  "UpdateSecurityAgentSituationalKnowledge": {
+    "description": "Replace a situational knowledge entry with the given fields. Each change increments `version`; sending the\ncurrent fields again changes nothing.\n\nTo approve an entry Bits Security Analyst suggested (status `pending_approval`), send the reviewed fields\nwith `approve: true`, `status: enabled`, and the reviewed `expected_version`. Editing a pending entry also\nrequires `expected_version`.",
+    "summary": "Update a situational knowledge entry",
+    "request_description": "The new fields of the entry.",
+    "request_schema_description": "Request to create or replace a situational knowledge entry."
+  },
   "ListSecurityMonitoringBatchMigrations": {
     "description": "List the batch migrations of your organization. A batch migration groups detection\nrules from another SIEM that the Datadog Detection Agent translates into Cloud SIEM\ndetection rules. To retrieve a single batch migration, filter by its ID with\n`filter[query]=id:<batch_id>`. Poll this endpoint to follow the progress of a batch\nmigration through its `status` and `resourceStatusCounts`.",
     "summary": "List batch migrations"
