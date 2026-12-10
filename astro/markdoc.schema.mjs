@@ -1,12 +1,3 @@
-import fs from "node:fs";
-import { parse as parseYaml } from "yaml";
-
-// Read with `fs` rather than `@config/regions`, because the Markdoc language
-// server loads this file as plain ESM, outside Vite.
-const REGION_KEYS = parseYaml(
-  fs.readFileSync(new URL("../shared/regions.yaml", import.meta.url), "utf8"),
-).regions.map((region) => region.key);
-
 export default {
   nodes: {
     fence: {
@@ -51,30 +42,11 @@ export default {
         ];
       },
     },
-    "site-region": {
+    // Stands in for a tag Astro doesn't support yet, such as `site-region`.
+    placeholder: {
+      selfClosing: true,
       attributes: {
-        // A comma-separated list of region keys, such as `us,us3,eu`.
-        region: { type: String, required: true },
-      },
-      validate(node) {
-        const region = node.attributes.region;
-        if (typeof region !== "string") return [];
-        const keys = region
-          .split(",")
-          .map((key) => key.trim())
-          .filter((key) => key !== "");
-        const unknownKeys = keys.filter((key) => !REGION_KEYS.includes(key));
-        if (keys.length > 0 && unknownKeys.length === 0) return [];
-        return [
-          {
-            id: "site-region-unknown-region",
-            level: "error",
-            message:
-              keys.length === 0
-                ? "A `site-region` needs at least one region key in `region`."
-                : `Unknown region key in \`site-region\`: ${unknownKeys.join(", ")}. Use keys from \`shared/regions.yaml\`: ${REGION_KEYS.join(", ")}.`,
-          },
-        ];
+        name: { type: String, required: true },
       },
     },
     tabs: {

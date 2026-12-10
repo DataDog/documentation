@@ -36,10 +36,8 @@ describe("BaseLayout region visibility", () => {
   it("emits one visibility selector per region", async () => {
     const html = await render();
     for (const region of getAllowedRegions()) {
-      // `~=` matches the key as one word of a space-separated list, so a
-      // `site-region` block for several sites shows on each of them.
       expect(html, `no visibility rule for region "${region.key}"`).toContain(
-        `html[data-active-region='${region.key}'] [data-region~='${region.key}']`,
+        `html[data-active-region='${region.key}'] [data-region='${region.key}']`,
       );
     }
   });

@@ -35,19 +35,6 @@ describe("renderMdocWithTwins", () => {
     expect(out).toContain("{% /callout %}");
   });
 
-  it("keeps a site-region block and its region list", () => {
-    const source = [
-      '{% site-region region="us,us3" %}',
-      "Content for the US1 and US3 sites.",
-      "{% /site-region %}",
-    ].join("\n");
-    const out = renderMdocWithTwins(source);
-
-    expect(out).toContain('{% site-region region="us,us3" %}');
-    expect(out).toContain("Content for the US1 and US3 sites.");
-    expect(out).toContain("{% /site-region %}");
-  });
-
   it("renders a card grid as a flat link list", () => {
     const source = [
       "{% card-grid %}",

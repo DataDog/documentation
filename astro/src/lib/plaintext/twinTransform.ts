@@ -28,7 +28,6 @@ import { alertNode, type AlertLevel } from "@components/Alert/plaintext/Alert";
 import { agentOnlyNode } from "@components/AgentOnly/plaintext/AgentOnly";
 import { checkmarkNode } from "@components/Checkmark/plaintext/Checkmark";
 import { calloutNode } from "@components/Callout/plaintext/Callout";
-import { siteRegionNode } from "@components/SiteRegion/plaintext/SiteRegion";
 import {
   stepperNodes,
   type StepInput,
@@ -147,12 +146,6 @@ function buildTwinAdapters(
           header: attr(node, "header") as string | undefined,
           btnHidden: attr(node, "btn_hidden") as boolean | undefined,
         },
-        descend(node.children),
-      ),
-
-    "site-region": (node) =>
-      siteRegionNode(
-        String(attr(node, "region") ?? ""),
         descend(node.children),
       ),
 

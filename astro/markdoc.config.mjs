@@ -93,9 +93,9 @@ export default defineMarkdocConfig({
       render: component("./src/components/Callout/Callout.astro"),
       ...schema.tags.callout,
     },
-    "site-region": {
-      render: component("./src/components/SiteRegion/SiteRegion.astro"),
-      ...schema.tags["site-region"],
+    placeholder: {
+      render: component("./src/components/Placeholder/Placeholder.astro"),
+      ...schema.tags.placeholder,
     },
     tabs: {
       render: component("./src/components/Tabs/Tabs.astro"),
