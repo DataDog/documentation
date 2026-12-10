@@ -55,7 +55,7 @@ Workload Identity Federation is available on commercial Datadog sites only.
 | [AWS](#aws) | Yes | Yes | Datadog Terraform provider, Datadog Go and Python API clients, Datadog Agent | Available |
 | [GitHub Actions](#github-actions) | Yes | Yes | Datadog Workload Identity Federation GitHub Action | Preview |
 | [HCP Terraform](#hcp-terraform) | Yes | No | Datadog Terraform provider | Preview |
-| [Custom OIDC providers](#custom-oidc-providers) | Yes | Yes | None: call the token exchange endpoints directly | Preview, by request |
+| [Custom OIDC providers](#custom-oidc-providers) | Yes | Yes | Call the token exchange endpoints directly | Preview |
 
 ## Before you begin
 
@@ -557,9 +557,9 @@ For other options, including untagged tokens and custom token tags, see the prov
 
 ## Custom OIDC providers
 
-{{< callout url="/help/" header="Request access to custom OIDC providers" >}}
-Workload Identity Federation for custom OIDC providers is in Preview. To request access, contact Datadog Support and include the issuer URL of your OIDC provider.
-{{< /callout >}}
+<div class="alert alert-info">Workload Identity Federation for custom OIDC providers is in Preview.</div>
+
+<div class="alert alert-warning">Datadog must allowlist each issuer's hostname before it can verify tokens from that issuer. Before you register a provider, <a href="/help/">contact Datadog Support</a> with your issuer URL. Until the issuer is allowlisted, token exchanges fail with an HTTP 401 <code>authentication failed</code> error.</div>
 
 Any workload that can obtain a signed OIDC token from an identity provider you control can exchange that token for a short-lived Datadog credential. Examples include a CI system, a Kubernetes cluster, or a corporate identity provider. Custom OIDC providers support both identity mappings and intake mappings.
 
@@ -567,13 +567,13 @@ Use a custom OIDC provider when your workload's identity provider is not AWS, Gi
 
 ### Custom OIDC requirements
 
-- Access to custom OIDC providers is enabled for your Datadog organization.
-- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JWKS URL. It signs tokens with an RS, ES, or PS algorithm.
+- Your identity provider publishes its signing keys over HTTPS, through an OIDC discovery document or a JWKS URL.
+- Datadog has allowlisted your issuer's hostname.
 - The workload's tokens carry your Datadog organization UUID, either in a `dd_org_uuid` claim or as an audience of the form `datadog/<YOUR_ORG_UUID>`.
 
 ### Register the OIDC provider in Datadog
 
-A provider tells Datadog how to validate tokens from your identity provider. The token's `iss` claim must exactly match the provider's issuer URL. Providers cannot be edited. To change a provider, delete it and create a new one. A provider cannot be deleted while a mapping references it.
+A provider tells Datadog how to validate tokens from your identity provider. The token's `iss` claim must exactly match the provider's issuer URL. You cannot change a provider's issuer URL or key discovery type after you create it. To change them, delete the provider and create a new one. A provider cannot be deleted while a mapping references it.
 
 #### Using the UI
 
@@ -610,17 +610,19 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/oidc/provid
 }'
 ```
 
-| Attribute | Description |
-|---|---|
-| `provider_name` | Required. A name for the provider, unique in your organization. |
-| `issuer_url` | Required. The HTTPS issuer URL, unique in your organization. Must use a DNS hostname and cannot contain credentials or a query string. |
-| `discovery_type` | Required. `oidc_discovery` or `direct_jwks`. |
-| `jwks_url` | Required when `discovery_type` is `direct_jwks`. |
-| `audiences` | Required. At least one audience that tokens must carry. |
-| `org_uuid_source` | `dd_org_uuid` (default) reads the organization UUID from the `dd_org_uuid` claim. `aud` also accepts a `datadog/<YOUR_ORG_UUID>` audience, which must be listed in `audiences`. |
-| `required_claims` | Claim matchers that every token from this provider must pass, in addition to its mapping's matchers. Uses the same format as [mapping claim matchers](#match-custom-oidc-claims-safely). |
+Provider attributes:
 
-<div class="alert alert-warning">If your issuer is shared by many tenants, such as <code>accounts.google.com</code> or <code>gitlab.com</code>, pin your tenant. Add a <code>required_claims</code> entry with <code>exact</code> mode for a claim that identifies your tenant. Without it, tokens from other tenants of the same issuer could match your mappings.</div>
+- `provider_name` (required): A name for the provider, unique in your organization.
+- `issuer_url` (required): The HTTPS issuer URL, unique in your organization. Must use a DNS hostname and cannot contain credentials or a query string.
+- `discovery_type` (required): `oidc_discovery` or `direct_jwks`.
+- `jwks_url`: Required when `discovery_type` is `direct_jwks`.
+- `audiences` (required): At least one audience that tokens must carry.
+- `org_uuid_source`: `dd_org_uuid` (default) reads the organization UUID from the `dd_org_uuid` claim. `aud` also accepts a `datadog/<YOUR_ORG_UUID>` audience, which must be listed in `audiences`.
+- `required_claims`: Claim matchers that every token from this provider must pass, in addition to its mapping's matchers. Uses the same format as [mapping claim matchers](#match-custom-oidc-claims-safely).
+
+To change a provider's name, audiences, JWKS URL, organization routing, or required claims, send a `PATCH` request to `/api/v2/wif/oidc/provider/<PROVIDER_ID>` with only the attributes to change.
+
+<div class="alert alert-warning">If your issuer is shared by many tenants, such as <code>accounts.google.com</code> or <code>gitlab.com</code>, pin your tenant. A tenant is a separate organization or account that uses the same issuer, such as another GitLab group. Add a <code>required_claims</code> entry with <code>exact</code> mode for a claim that identifies your tenant. Without it, tokens from other tenants of the same issuer could match your mappings.</div>
 
 ### Create a custom OIDC mapping
 
@@ -676,7 +678,7 @@ Every mapping must include at least one `exact` matcher, or a `glob` matcher wit
 
 ### Exchange the workload's token for a Datadog credential
 
-No Datadog client library or integration exchanges custom OIDC tokens for you. Your workload calls the exchange endpoint directly, sending its OIDC token with the `oidc-` prefix in the `Authorization` header.
+To exchange a token, call the exchange endpoint and send the OIDC token in the `Authorization` header. Add the `oidc-` prefix to the token, as in the examples below.
 
 **Identity mapping**: request a Datadog access token, then use it as a bearer token.
 
