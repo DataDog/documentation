@@ -78,3 +78,10 @@ entries:
     operations:
       - GetSecurityAgentInvestigation
     title: Add new attributes to Bits Security Analyst investigations
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42698
+    operations:
+      - GetSecurityAgentGlobalKnowledge
+      - UpdateSecurityAgentGlobalKnowledge
+    title: Add Bits Security Analyst global knowledge endpoints

@@ -11153,6 +11153,32 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update the global knowledge
+      url: /api/latest/bits-security-analyst/update-the-global-knowledge/
+      identifier: bits-security-analyst-update-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: Get the global knowledge
+      url: /api/latest/bits-security-analyst/get-the-global-knowledge/
+      identifier: bits-security-analyst-get-the-global-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentGlobalKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: CI Visibility GitHub Accounts
       url: /api/latest/ci-visibility-github-accounts/
       identifier: ci-visibility-github-accounts

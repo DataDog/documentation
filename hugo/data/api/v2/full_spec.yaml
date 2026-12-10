@@ -139458,6 +139458,125 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentGlobalKnowledge:
+      description: The organization's global knowledge.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeAttributes:
+      description: Attributes of the organization's global knowledge.
+      properties:
+        author_uuid:
+          description: UUID of the user who saved this version. `null` when the organization never saved it.
+          example: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+          nullable: true
+          type: string
+        content:
+          description: The document, in Markdown. Empty when the organization never saved it or cleared it.
+          example: Production runs in AWS us-east-1. The security team is on call in the sec-oncall Slack channel.
+          type: string
+        created_at:
+          description: When this version was saved. Same as `modified_at`. `null` when the organization never saved it.
+          example: "2026-12-01T14:30:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        knowledge_id:
+          description: ID of the document. `null` when the organization never saved it.
+          example: 7d3f2a1e-4b5c-4d6e-8f90-a1b2c3d4e5f6
+          nullable: true
+          type: string
+        max_contents_length:
+          description: The maximum length of `content`, in bytes.
+          example: 10000
+          format: int64
+          type: integer
+        modified_at:
+          description: When this version was saved. `null` when the organization never saved it.
+          example: "2026-12-01T14:30:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        org_id:
+          description: The organization ID.
+          example: 1234567
+          format: int64
+          type: integer
+        version:
+          description: Version of the document, incremented by each change. `0` when the organization never saved it.
+          example: 3
+          format: int64
+          type: integer
+      required:
+        - org_id
+        - knowledge_id
+        - version
+        - content
+        - author_uuid
+        - created_at
+        - modified_at
+        - max_contents_length
+      type: object
+    SecurityAgentGlobalKnowledgeResponse:
+      description: Response with the organization's global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledge"
+      required:
+        - data
+      type: object
+    SecurityAgentGlobalKnowledgeType:
+      default: bits-ai-analyst-global-knowledge
+      description: Type of the global knowledge resource.
+      enum:
+        - bits-ai-analyst-global-knowledge
+      example: bits-ai-analyst-global-knowledge
+      type: string
+      x-enum-varnames:
+        - BITS_AI_ANALYST_GLOBAL_KNOWLEDGE
+    SecurityAgentGlobalKnowledgeUpdateAttributes:
+      description: Attributes of a global knowledge update request.
+      properties:
+        content:
+          description: |-
+            The new document, in Markdown, at most `max_contents_length` (10000) bytes, so multi-byte characters reach
+            the limit sooner. An empty string clears the document.
+          example: Production runs in AWS us-east-1. The security team is on call in the sec-oncall Slack channel.
+          maxLength: 10000
+          type: string
+      required:
+        - content
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateData:
+      description: Data of a global knowledge update request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateRequest:
+      description: Request to replace the organization's global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
     SecurityAgentInvestigationAttributes:
       description: |-
         Attributes of an investigation. When `fields[investigations]` is set, only listed attributes are returned.
@@ -279515,6 +279634,157 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is a private preview.
         If you are interested in accessing this API, [fill out this form](https://forms.gle/kMYC1sDr6WDUBDsx9).
+  /api/v2/security_monitoring/analyst_global_knowledge:
+    get:
+      description: |-
+        Get the organization's global knowledge: one free-text document that Bits Security Analyst reads in every
+        investigation. An organization that never saved it gets an empty document with `version` 0 and a null
+        `knowledge_id`.
+      operationId: GetSecurityAgentGlobalKnowledge
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                        content: |-
+                          Production runs in AWS us-east-1. The security team is on call in the sec-oncall Slack channel.
+                        created_at: "2026-12-01T14:30:00Z"
+                        knowledge_id: 7d3f2a1e-4b5c-4d6e-8f90-a1b2c3d4e5f6
+                        max_contents_length: 10000
+                        modified_at: "2026-12-01T14:30:00Z"
+                        org_id: 1234567
+                        version: 3
+                      id: "1234567"
+                      type: bits-ai-analyst-global-knowledge
+                never_saved:
+                  summary: An organization that never saved its global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid:
+                        content: ""
+                        created_at:
+                        knowledge_id:
+                        max_contents_length: 10000
+                        modified_at:
+                        org_id: 1234567
+                        version: 0
+                      id: "1234567"
+                      type: bits-ai-analyst-global-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    post:
+      description: |-
+        Replace the organization's global knowledge with the given content and return the saved document. Each
+        change increments `version`; sending the current content again changes nothing. An empty `content` clears the
+        document.
+      operationId: UpdateSecurityAgentGlobalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: |-
+                        Production runs in AWS us-east-1. The security team is on call in the sec-oncall Slack channel.
+                    type: bits-ai-analyst-global-knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateRequest"
+        description: The new content of the global knowledge.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The saved global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 8b1e3c2d-5f4a-4e6b-9c7d-0a1b2c3d4e5f
+                        content: |-
+                          Production runs in AWS us-east-1. The security team is on call in the sec-oncall Slack channel.
+                        created_at: "2026-12-10T10:00:00Z"
+                        knowledge_id: 7d3f2a1e-4b5c-4d6e-8f90-a1b2c3d4e5f6
+                        max_contents_length: 10000
+                        modified_at: "2026-12-10T10:00:00Z"
+                        org_id: 1234567
+                        version: 4
+                      id: "1234567"
+                      type: bits-ai-analyst-global-knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/batch-migrations:
     get:
       description: |-
@@ -307839,7 +308109,8 @@ tags:
     name: Bits AI
   - description: |-
       Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their
-      investigations, read an investigation's verdict and findings, and count investigations.
+      investigations, read an investigation's verdict and findings, and count investigations. You can also
+      manage the organization knowledge that Bits Security Analyst reads during investigations.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the

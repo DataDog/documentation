@@ -7381,6 +7381,16 @@
     "description": "Get a list of vulnerable assets.\n\n### Pagination\n\nPlease review the [Pagination section for the \"List Vulnerabilities\"](#pagination) endpoint.\n\n### Filtering\n\nPlease review the [Filtering section for the \"List Vulnerabilities\"](#filtering) endpoint.\n\n### Metadata\n\nPlease review the [Metadata section for the \"List Vulnerabilities\"](#metadata) endpoint.",
     "summary": "List vulnerable assets"
   },
+  "GetSecurityAgentGlobalKnowledge": {
+    "description": "Get the organization's global knowledge: one free-text document that Bits Security Analyst reads in every\ninvestigation. An organization that never saved it gets an empty document with `version` 0 and a null\n`knowledge_id`.",
+    "summary": "Get the global knowledge"
+  },
+  "UpdateSecurityAgentGlobalKnowledge": {
+    "description": "Replace the organization's global knowledge with the given content and return the saved document. Each\nchange increments `version`; sending the current content again changes nothing. An empty `content` clears the\ndocument.",
+    "summary": "Update the global knowledge",
+    "request_description": "The new content of the global knowledge.",
+    "request_schema_description": "Request to replace the organization's global knowledge."
+  },
   "ListSecurityMonitoringBatchMigrations": {
     "description": "List the batch migrations of your organization. A batch migration groups detection\nrules from another SIEM that the Datadog Detection Agent translates into Cloud SIEM\ndetection rules. To retrieve a single batch migration, filter by its ID with\n`filter[query]=id:<batch_id>`. Poll this endpoint to follow the progress of a batch\nmigration through its `status` and `resourceStatusCounts`.",
     "summary": "List batch migrations"
