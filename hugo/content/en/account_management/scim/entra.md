@@ -147,8 +147,10 @@ To use Workload Identity Federation for other workloads, such as Terraform or th
 
 ### User attributes
 
-1. Expand the {{< ui >}}Mappings{{< /ui >}} section
-2. Click {{< ui >}}Provision Azure Active Directory Users{{< /ui >}}. The Attribute Mapping page appears.
+1. Open the attribute mappings:
+    - In the default provisioning experience, select {{< ui >}}Attribute mapping{{< /ui >}} in the left panel of the provisioning {{< ui >}}Overview{{< /ui >}} page.
+    - In the legacy experience, expand the {{< ui >}}Mappings{{< /ui >}} section.
+2. Click {{< ui >}}Provision Microsoft Entra ID Users{{< /ui >}}. The Attribute Mapping page appears.
 3. Set {{< ui >}}Enabled{{< /ui >}} to {{< ui >}}Yes{{< /ui >}}
 4. Click the {{< ui >}}Save{{< /ui >}} icon
 5. Under {{< ui >}}Target Object actions{{< /ui >}}, ensure Create, Update, and Delete actions are selected
