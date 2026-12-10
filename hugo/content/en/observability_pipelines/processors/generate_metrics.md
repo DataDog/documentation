@@ -123,22 +123,27 @@ To convert a string timestamp to timestamp format:
 
 ## Late logs and metric accuracy
 
-When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, count and gauge metrics can be lower than expected if logs arrive more than 10 seconds after their timestamp.
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points when the log's timestamp is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops points whose timestamp is more than 10 seconds in the future, for example because of clock skew.
+
+Aggregation is enabled by default for Worker versions 2.24 and later. If you upgrade from an earlier version, aggregation can turn on for existing Generate Metrics processors without a configuration change.
 
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
-Logs can arrive late when:
+The Worker measures lateness by comparing the log's `timestamp`, as set by the time the log reaches the processor, with the Worker's clock. Logs can be late because they are already old when they enter the pipeline, or because they are delayed inside the pipeline.
+
+Logs are already old when they enter the pipeline when:
+- An upstream system writes logs in batches, or the Worker reads logs from files or object storage. For example, AWS load balancer and CloudTrail logs are written to Amazon S3 every few minutes.
+- The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker received the log. See [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format).
+- The clock on the system that sets the log's timestamp differs from the clock on the Worker host.
+
+Logs are delayed inside the pipeline when:
 - The pipeline has backpressure, such as when a destination is slow or unavailable.
 - The source buffers or batches logs before sending them to the Worker.
 - The Worker restarts and replays logs from a disk buffer.
 
-Distribution metrics are not affected. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
-
 To limit the impact of late logs:
-- Don't turn off {{< ui >}}Aggregate generated metrics{{< /ui >}} to avoid dropped points. Without aggregation, points from different Workers for the same series and timestamp overwrite each other, which causes more undercounting.
 - If accurate totals matter more than cost, generate a distribution metric instead of a count metric, and query the distribution's `count` aggregation. Distributions are billed differently from counts. See [Custom Metrics Billing][2] for more information.
 - Monitor the [processor buffer metrics][11] to detect backpressure.
-- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric. Filter by `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor. See [Find the component ID][13] for instructions.
 
 ## Health metrics
 
@@ -165,4 +170,3 @@ For [component metrics][10] and [processor buffer metrics][11] emitted by all pr
 [10]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
 [11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=processors#component-metrics
 [12]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
-[13]: /observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#find-the-component-id
