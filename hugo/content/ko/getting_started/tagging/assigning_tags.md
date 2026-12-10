@@ -146,7 +146,7 @@ hostname: mymachine.mydomain
 
 태그를 할당하는 가장 효율적인 방법은 통합 상속을 활용하는 것입니다. AWS 인스턴스, Chef 레시피 및 기타 통합에 할당한 태그는 Datadog으로 전송되는 호스트와 메트릭에 자동으로 상속됩니다.
 
-컨테이너화된 환경에서는 [unified service tagging][2] 설명서에 따라 모든 Datadog 텔레메트리의 구성 단일 지점에서 관리하시길 권장합니다.
+컨테이너화된 환경에서는 [unified service tagging][2] 설명서에 따라 모든 Datadog 텔레메트리를 단일 구성 지점에서 관리하시길 권장합니다.
 
 ##### 클라우드 통합 {#cloud-integrations}
 
@@ -166,13 +166,13 @@ Datadog은 [Docker, Kubernetes, ECS, Swarm, Mesos, Nomad 및 Rancher][6]에서 �
 
 | 환경 변수               | 설명                                                                                             |
 |------------------------------------|---------------------------------------------------------------------------------------------------------|
-| `DD_CONTAINER_LABELS_AS_TAGS`      | 컨테이너 레이블을 추출합니다. 이 환경 변수는 기존의 `DD_DOCKER_LABELS_AS_TAGS` 환경 변수와 동일한 기능을 수행합니다.             |
-| `DD_CONTAINER_ENV_AS_TAGS`         | 컨테이너 환경 변수를 추출합니다. 이 환경 변수는 기존의 `DD_DOCKER_ENV_AS_TAGS` 환경 변수와 동일한 기능을 수행합니다. |
+| `DD_CONTAINER_LABELS_AS_TAGS`      | 컨테이너 레이블을 추출하세요. 이 환경 변수는 기존의 `DD_DOCKER_LABELS_AS_TAGS` 환경 변수와 동일한 기능을 수행합니다.             |
+| `DD_CONTAINER_ENV_AS_TAGS`         | 컨테이너 환경 변수를 추출하세요. 이 환경 변수는 기존의 `DD_DOCKER_ENV_AS_TAGS` 환경 변수와 동일한 기능을 수행합니다. |
 | `DD_KUBERNETES_POD_LABELS_AS_TAGS` | 포드 레이블을 추출합니다.                                                                                     |
 | `DD_CHECKS_TAG_CARDINALITY`        | 검사 메트릭에 태그를 추가합니다(low, orchestrator, high).                                                    |
 | `DD_DOGSTATSD_TAG_CARDINALITY`     | 사용자 지정 메트릭에 태그를 추가합니다(low, orchestrator, high).                                                   |
 
-**예시:**
+**예:**
 
 ```bash
 DD_KUBERNETES_POD_LABELS_AS_TAGS='{"app":"kube_app","release":"helm_release"}'
@@ -257,7 +257,7 @@ services:
 
 Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통해 구성할 수 있습니다. 각 SDK의 태그 지정 옵션 및 구성에 대한 정보는 [Datadog 트레이싱 구성][9] 설명서를 참조하세요. 또한 [unified service tagging][2] 설명서를 참고하여 SDK를 unified service tagging용으로 구성할 수 있습니다.
 
-사용하는 SDK와 관계없이 스팬 메타데이터는 유형이 지정된 트리 구조를 따라야 합니다. 트리의 각 노드는 `.`로 구분되며 하나의 유형만 가질 수 있습니다..
+사용하는 SDK와 관계없이 스팬 메타데이터는 유형이 지정된 트리 구조를 따라야 합니다. 트리의 각 노드는 `.`로 구분되며 하나의 유형만 가질 수 있습니다.
 
 예를 들어 하나의 노드는 객체(하위 노드 포함)이면서 동시에 문자열일 수 없습니다.
 
@@ -275,7 +275,7 @@ Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통�
 {{< tabs >}}
 {{% tab "호스트 맵" %}}
 
-[Host Map 페이지][1]를 사용하여 UI에서 호스트 태그를 할당할 수 있습니다. 페이지에서 육각형(호스트)을 클릭하면 화면 하단에 호스트 오버레이가 표시됩니다. 그런 다음 *User* 섹션에서 **Add Tags** 버튼을 클릭합니다. 태그를 쉼표로 구분하여 입력한 후 **Save Tags**를 클릭합니다. UI에서 변경한 호스트 태그는 적용되기까지 최대 5분이 걸릴 수 있습니다.
+[Host Map 페이지][1]를 사용하여 UI에서 호스트 태그를 할당할 수 있습니다. 페이지에서 육각형(호스트)을 클릭하면 화면 하단에 호스트 오버레이가 표시됩니다. 그런 다음 {{< ui >}}User{{< /ui >}} 섹션에서 {{< ui >}}Add Tags{{< /ui >}} 버튼을 클릭하세요. 태그를 쉼표로 구분하여 입력한 후 {{< ui >}}Save Tags{{< /ui >}}를 클릭하세요. UI에서 변경한 호스트 태그는 적용되기까지 최대 5분이 걸릴 수 있습니다.
 
 {{< img src="tagging/assigning_tags/host_add_tags.png" alt="Add Tags 버튼이 강조 표시된 호스트 상세 정보가 열린 호스트 맵 화면" style="width:80%;">}}
 
@@ -284,7 +284,7 @@ Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통�
 {{% /tab %}}
 {{% tab "인프라 목록" %}}
 
-[Infrastructure List 페이지][1]를 사용하여 UI에서 호스트 태그를 할당할 수 있습니다. 호스트를 클릭하면 페이지 오른쪽에 호스트 오버레이가 표시됩니다. 그런 다음 *User* 섹션에서 **Add Tags** 버튼을 클릭합니다. 태그를 쉼표로 구분하여 입력한 후 **Save Tags**를 클릭합니다. UI에서 변경한 호스트 태그는 적용되기까지 최대 5분이 걸릴 수 있습니다. 태그를 추가한 후에는 추가 태그를 입력하기 전에 해당 태그가 UI에 표시되는지 확인하세요.
+[Infrastructure List 페이지][1]를 사용하여 UI에서 호스트 태그를 할당할 수 있습니다. 호스트를 클릭하면 페이지 오른쪽에 호스트 오버레이가 표시됩니다. 그런 다음 {{< ui >}}User{{< /ui >}} 섹션에서 {{< ui >}}Add Tags{{< /ui >}} 버튼을 클릭하세요. 태그를 쉼표로 구분하여 입력한 후 {{< ui >}}Save Tags{{< /ui >}}를 클릭하세요. UI에서 변경한 호스트 태그는 적용되기까지 최대 5분이 걸릴 수 있습니다. 태그를 추가한 후에는 추가 태그를 입력하기 전에 해당 태그가 UI에 표시되는지 확인하세요.
 
 {{< img src="tagging/assigning_tags/infrastructure_add_tags.png" alt="Add Tags 버튼이 강조 표시된 Infrastructure 상세 패널이 열린 Infrastructure List 화면" style="width:80%;">}}
 
@@ -293,11 +293,11 @@ Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통�
 {{% /tab %}}
 {{% tab "모니터" %}}
 
-[모니터 관리][1] 페이지에서 태그를 추가할 모니터 옆의 체크박스를 선택합니다(하나 또는 여러 개 선택 가능). **Edit Tags** 버튼을 클릭합니다. 태그를 입력하거나 이전에 사용한 태그를 선택합니다. 그런 다음 **Add Tag`tag:name`** 또는 **Apply Changes**를 클릭합니다. 이미 태그가 추가되어 있는 경우 태그 체크박스를 사용하여 여러 태그를 한 번에 할당할 수 있습니다. 자세한 내용은 [모니터 관리 설명서][2]를 참조하세요.
+[Manage Monitors][1] 페이지에서 태그를 추가할 모니터 옆의 체크박스를 선택합니다(하나 또는 여러 개 선택 가능). {{< ui >}}Edit Tags{{< /ui >}} 버튼을 클릭하세요. 태그를 입력하거나 이전에 사용한 태그를 선택합니다. 그런 다음 {{< ui >}}Add Tag `tag:name`{{< /ui >}} 또는 {{< ui >}}Apply Changes{{< /ui >}}를 클릭하세요. 이미 태그가 추가되어 있는 경우 태그 체크박스를 사용하여 여러 태그를 한 번에 할당할 수 있습니다. 자세한 내용은 [모니터 관리 설명서][2]를 참조하세요.
 
-모니터를 생성할 때는 4단계 *Say what's happening* 또는 *Notify your Team* 아래에서 모니터 태그를 지정합니다.
+모니터를 생성할 때 4단계 {{< ui >}}Say what's happening{{< /ui >}} 또는 {{< ui >}}Notify your Team{{< /ui >}}에서 모니터 태그를 지정하세요.
 
-{{< img src="monitors/notifications/notifications_add_required_tags.png" alt="정책 태그 구성 화면. '정책 태그' 아래의 '값 선택' 드롭다운 옆에 cost_center, product_id, env의 세 가지 태그 예시가 있습니다." style="width:80%;" >}}
+{{< img src="monitors/notifications/notifications_add_required_tags.png" alt="정책 태그 구성 화면. 'Policy tags' 아래의 'Select value' 드롭다운 옆에 cost_center, product_id, env의 세 가지 태그 예시가 있습니다." style="width:80%;" >}}
 
 [1]: https://app.datadoghq.com/monitors/manage
 [2]: /ko/monitors/manage/
@@ -313,7 +313,7 @@ Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통�
 [1]: /ko/metrics/distributions/
 [2]: /ko/metrics/custom_metrics/
 {{% /tab %}}
-{{% tab "통합" %}}
+{{% tab "Integrations" %}}
 
 [AWS][1] 통합 타일을 사용하면 계정 수준의 모든 메트릭과 [자동 구독 트리거][2]를 통해 전송되는 로그에 추가 태그를 할당할 수 있습니다. `<KEY>:<VALUE>` 형식의 태그를 쉼표로 구분하여 사용하세요.
 
@@ -324,7 +324,7 @@ Datadog SDK는 환경 변수, 시스템 속성 또는 코드 내 구성을 통�
 {{% /tab %}}
 {{% tab "Service Level Objectives" %}}
 
-SLO를 생성할 때 3단계 **Add name and tags**에서 태그를 할당합니다.
+SLO를 생성할 때 3단계 {{< ui >}}Add name and tags{{< /ui >}}에서 태그를 지정하세요.
 
 {{< img src="tagging/assigning_tags/slo_individual_tags.png" alt="SLO 태그 생성" style="width:80%;">}}
 
@@ -350,7 +350,7 @@ SLO를 생성할 때 3단계 **Add name and tags**에서 태그를 할당합니�
 [1]: /ko/api/v1/service-checks/#submit-a-service-check
 [2]: /ko/api/v1/events/#post-an-event
 [3]: /ko/api/v1/aws-integration/
-[4]: /ko/api/v1/metrics/#submit-metrics
+[4]: /ko/api/latest/metrics/#submit-metrics
 [5]: /ko/api/v1/monitors/#create-a-monitor
 [6]: /ko/api/v1/monitors/#edit-a-monitor
 [7]: /ko/api/v1/tags/#add-tags-to-a-host

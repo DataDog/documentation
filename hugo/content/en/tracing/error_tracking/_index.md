@@ -14,6 +14,9 @@ further_reading:
 - link: "/monitors/types/error_tracking/"
   tag: "Documentation"
   text: "Create an Error Tracking monitor"
+- link: "https://learn.datadoghq.com/courses/apm-error-tracking-bits-code"
+  tag: "Learning Center"
+  text: "APM Error Tracking with Bits Code"
 algolia:
   tags: ['error tracking']
 ---

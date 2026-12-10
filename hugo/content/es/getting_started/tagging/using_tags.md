@@ -398,8 +398,8 @@ Consulte esta lista para obtener enlaces a las secciones respectivas:
 [12]: /es/logs/explorer/patterns/
 [13]: /es/logs/live_tail/
 [14]: /es/logs/log_configuration/pipelines
-[15]: /es/real_user_monitoring/explorer/
-[16]: /es/real_user_monitoring/explorer/search/
+[15]: /es/real_user_monitoring/investigate_problems/explore_retained_data/
+[16]: /es/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [17]: /es/api/
 [18]: /es/api/v1/downtimes/#schedule-a-downtime
 [19]: /es/api/v1/events/#query-the-event-stream

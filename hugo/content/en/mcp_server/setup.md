@@ -32,31 +32,42 @@ Learn how to set up and configure the Datadog MCP Server, which lets you retriev
 {{< tabs >}}
 {{% tab "Antigravity" %}}
 
-Install the Datadog plugin from the Antigravity marketplace. The plugin packages the Datadog MCP Server with bundled skills. For more details, see the [plugin repository][1].
+Install the Datadog plugin from the Antigravity marketplace. The plugin packages the Datadog MCP Server with bundled skills. For more details, see the [plugin repository][1]. For a full walkthrough with troubleshooting steps, see the [plugin installation guide][3].
 
-**Note**: If you previously installed the Datadog MCP Server manually (for example, a `datadog` entry in your `mcp_config.json` file), remove or disable it to avoid conflicts.
+**Note**: If you previously installed the Datadog MCP Server manually (for example, a `datadog` entry in your `mcp_config.json` file), remove or disable it. Otherwise, the agent might call that server instead of the plugin's `datadog-antigravity` server.
 
 [1]: https://github.com/datadog-labs/antigravity-plugin
+[3]: https://github.com/datadog-labs/antigravity-plugin/blob/main/docs/plugin-installation.md
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-1. Install the Datadog plugin from the Antigravity marketplace, using either the CLI or the app:
+1. Install the Datadog plugin from the Antigravity marketplace:
+   - **App or IDE**: In the sidebar, click {{< ui >}}Customizations{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and restart the Datadog MCP Server in the following steps.
    - **CLI**: Run the following command:
-     <pre><code>agy plugin install datadog</code></pre>
+     <pre><code>agy plugin install datadog@antigravity-plugins-partners</code></pre>
 
-     If you're prompted to choose a marketplace, specify it directly with `agy plugin install datadog@antigravity-plugins-partners`. Run `agy plugin list` to confirm that the plugin is installed and enabled. Plugins installed with the CLI are also available in the Antigravity app and IDE.
-   - **App or IDE**: In the left sidebar, select {{< ui >}}Skills & Customizations{{< /ui >}} (or go to {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Customizations{{< /ui >}}). Open the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, and click {{< ui >}}Install{{< /ui >}}. If prompted, restart Antigravity to load the plugin's MCP server and skills. You can also open the plugin controls by typing `/plugin` in the chat input.
+     Run `agy plugin list` to confirm that the plugin is installed and enabled. Plugins installed with the CLI are also available in the Antigravity app and IDE.
 
-1. Run `/ddsetup` in Antigravity to connect the plugin to your Datadog account. During setup, select your [Datadog site][2].
+1. Run `/ddsetup` in the Antigravity chat and select your [Datadog site][2].
 
-1. Follow the agent's instructions to refresh the MCP servers, then complete the OAuth login flow in your browser.
+1. Restart the Datadog MCP Server so that it uses the selected site:
+   1. In {{< ui >}}Customizations{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
+   1. On the plugin's {{< ui >}}MCP{{< /ui >}} tab, click the **More Options** menu (**⋮**) next to `datadog-antigravity` and select {{< ui >}}Restart{{< /ui >}}.
+
+1. Sign in to Datadog. When the {{< ui >}}Sign in required{{< /ui >}} banner appears, click {{< ui >}}Go to Accounts{{< /ui >}}, then click {{< ui >}}Sign in{{< /ui >}}. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
 
 1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
 
-1. After making any configuration change, refresh the MCP servers for the new setting to take effect. If the plugin stops working after a plugin update, run `/ddsetup` again to reconnect.
-
 1. Verify that you have the required [permissions](#required-permissions) for the Datadog resources you want to access.
 
-<div class="alert alert-info">See the <a href="https://github.com/datadog-labs/antigravity-plugin">plugin repository</a> for all available slash commands and configuration options.</div>
+<div class="alert alert-info">
+<ul>
+  <li>After any configuration change, restart the Datadog MCP Server from the plugin's {{< ui >}}MCP{{< /ui >}} tab for the change to take effect.</li>
+  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> again, restart the Datadog MCP Server, and sign in again.</li>
+  <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, restart the Datadog MCP Server and sign in again.</li>
+  <li>To switch to another organization on the same site, click {{< ui >}}Sign out{{< /ui >}} on the plugin's {{< ui >}}Accounts{{< /ui >}} tab, then click {{< ui >}}Sign in{{< /ui >}} and choose the organization in your browser.</li>
+  <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin">plugin repository</a> for all available slash commands and configuration options.</li>
+</ul>
+</div>
 
 [2]: /getting_started/site/
 {{< /site-region >}}
@@ -797,7 +808,7 @@ Provide tool names as a comma-separated list. When both parameters are present, 
 
 These toolsets are generally available. See [Datadog MCP Server Tools][49] for a complete reference of available tools organized by toolset, with example prompts.
 
-- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, and code execution.
+- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, and documentation.
 - `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching SLOs.
 - `apm`: Tools for [APM][34], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration. Some tools in this toolset are in Preview and are available only when you request `apm` by name and have Preview access ([sign up][45]). See [Datadog MCP Server Tools][49] for details.
 - `audit-trail`: Tools for [Audit Trail][70], including searching and retrieving Audit Trail events and forming Audit Trail search queries.
@@ -808,14 +819,16 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `cost`: Tools for [Cloud Cost Management][63], including listing cost-saving recommendations ranked by estimated potential daily savings.
 - `dashboards`: Tools for retrieving, creating, updating, and deleting [dashboards][46], plus widget schema reference and validation.
 - `data-observability`: Tools for [Data Observability][69], including data catalog search, lineage analysis, data quality monitoring, and cost and performance recommendations for data warehouses and Spark jobs.
+- `data-streams`: Tools for [Data Streams Monitoring][102], including inspecting Kafka topic, broker, and client configurations; browsing Schema Registry schemas; reading messages; and creating, updating, and deleting topics.
 - `dbm`: Tools for interacting with [Database Monitoring][33].
 - `ddsql`: Tools for querying Datadog data using [DDSQL][44], a SQL dialect with support for infrastructure resources, logs, metrics, RUM, spans, and other Datadog data sources.
 - `derived-metrics`: Tools for creating, updating, and deleting [derived metrics][85] from formulas and named metric queries.
-- `documentation`: Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
+- `documentation`: Tools for searching and reading published Datadog documentation, with source URLs your agent can cite. These tools are also included in the default `core` toolset.
 - `ecs`: Tools for searching and describing [Amazon ECS][98] resources and retrieving task definitions that Datadog monitors, across all AWS accounts and regions.
 - `error-tracking`: Tools for interacting with Datadog [Error Tracking][32].
 - `feature-flags`: Tools for managing [feature flags][35], including creating, listing, and updating flags and their environments.
 - `governance`: Tools for [Governance Console][78], including governance insights, controls, detections, mitigations, limits, best practices, and tag rules.
+- `idp`: Tools for [Internal Developer Portal][103], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
 - `investigator`: Tools for triggering, searching, and steering [Bits Investigation][74] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][99] scopes that triage and investigate alerts automatically.
 - `kubernetes`: Tools for searching and describing [Kubernetes][51] resources and retrieving manifests across all clusters.
 - `kubernetes-ops-center`: Tools for inspecting [Kubernetes][51] API server load and affecting principal.
@@ -829,7 +842,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `product-analytics`: Tools for interacting with [Product Analytics][41] queries.
 - `profiling`: Tools for discovering, exploring, and analyzing [Continuous Profiler][58] data.
 - `reference-tables`: Tools for managing [Reference Tables][48], including listing tables, reading rows, appending rows, and creating tables from cloud storage.
-- `remote-actions`: Tools for on-host diagnostics, including reading files, listing directories, and running safe read-only shell commands directly on instrumented hosts through the Agent.
+- `remote-actions`: Tools for on-host diagnostics and remediation through the Agent's Private Action Runner, including read-only and remediation shell commands; Agent status, configuration, diagnostics, and DogStatsD context dumps; and Kubernetes resource and event reads through the Cluster Agent. Some tools in this toolset are in Preview and are available only when you request `remote-actions` by name. See [Datadog MCP Server Tools][49] for details.
 - `rum`: Tools for [Real User Monitoring][57], including resolving applications, summarizing performance, surfacing aggregated insights, monitoring and managing operations, exploring metrics, managing retention filters, and managing custom RUM metrics.
 - `security`: Tools for code security scanning and searching [security signals][39] and [security findings][40].
 - `sheets`: Tools for creating, reading, updating, and deleting [Datadog spreadsheets][75].
@@ -1123,3 +1136,5 @@ After you change any of these settings, refresh the tool list in your AI client.
 [99]: /bits_ai/bits_detection/
 [100]: /agent/fleet_automation/
 [101]: https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/
+[102]: /data_streams/
+[103]: /internal_developer_portal/

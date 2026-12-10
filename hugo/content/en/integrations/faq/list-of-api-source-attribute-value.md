@@ -201,7 +201,6 @@ Search for events in the event explorer using `source:<SEARCH_TERM>`.
 | Express                         | express                           | express                            |
 | Fabric                          | fabric                            | fabric                             |
 | Fastly                          | fastly                            | fastly                             |
-| Flowdock                        | flowdock                          | flowdock                           |
 | Fluentd                         | fluentd                           | fluentd                            |
 | Git                             | git                               | git                                |
 | GitHub                          | github                            | github                             |

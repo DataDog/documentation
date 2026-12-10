@@ -164,7 +164,7 @@ En {{< ui >}}Error on Status{{< /ui >}}, ingrese una lista separada por comas de
 Las Private Actions están en vista previa. Utilice este formulario para solicitar acceso hoy mismo.
 {{< /callout >}}
 
-Puede utilizar una acción HTTP privada para interactuar con servicios alojados en su red privada sin exponer sus servicios a la internet pública. Las Private Actions utilizan un ejecutor de acciones privadas que usted instala en un servidor de su red mediante Docker y lo vincula con una conexión de Datadog. Para obtener más información, consulte [Private Actions][5].
+Puede utilizar una acción HTTP privada para interactuar con servicios alojados en su red privada sin exponer sus servicios a la internet pública. Implemente un ejecutor de acciones privadas en el Datadog Agent o como un contenedor independiente. Para obtener más información, consulte [Private Actions][5].
 
 Para configurar una solicitud HTTP privada:
 1. Agregue una acción HTTP a su aplicación.
@@ -172,8 +172,8 @@ Para configurar una solicitud HTTP privada:
 1. Seleccione {{< ui >}}HTTP{{< /ui >}}.
 1. Ingrese un {{< ui >}}Connection Name{{< /ui >}}.
 1. Ingrese el {{< ui >}}Base URL{{< /ui >}} para el servidor en su red privada.
-1. Para {{< ui >}}Type{{< /ui >}}, asegúrese de que {{< ui >}}Private Action Runner{{< /ui >}} esté seleccionado.
-1. En el menú desplegable {{< ui >}}Private Action Runner{{< /ui >}}, seleccione su [ejecutor de acciones privadas][5].
+1. Para {{< ui >}}Execution{{< /ui >}}, asegúrese de que {{< ui >}}Use a Private Action Runner{{< /ui >}} esté seleccionado.
+1. Opcionalmente, en el menú desplegable {{< ui >}}Private Action Runner{{< /ui >}}, seleccione su [ejecutor de acciones privadas][5].
 1. En el menú desplegable {{< ui >}}Authentication Type{{< /ui >}}, seleccione un tipo de Autenticación y complete los campos obligatorios. Las solicitudes HTTP privadas admiten los siguientes tipos de autenticación:
    - Sin autenticación
    - [Autenticación básica](#create-an-http-basic-authentication-connection)
@@ -194,3 +194,4 @@ Para configurar una solicitud HTTP privada:
 [4]: https://chat.datadoghq.com/
 [5]: /es/actions/private_actions
 [6]: /es/actions/connections/private_action_credentials/?tab=httpsaction#credential-files
+[7]: /es/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

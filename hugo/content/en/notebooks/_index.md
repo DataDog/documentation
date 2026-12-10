@@ -95,7 +95,7 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 | Codeblocks    | Insert a codeblock by typing <code>```</code> and pressing <kbd>Enter</kbd>, or by using the slash command menu.           |
 | Quotes        | Insert a quote block by typing `>`, or by using the slash command menu.                                                    |
 | Text tables   | Insert a table by typing `/table` or choosing it from the widget menu.                                                                   |
-| Callouts      | Insert a callout by typing `/table` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
+| Callouts      | Insert a callout by typing `/callout` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
 
 ### Smart chips
 
@@ -103,7 +103,18 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 |------------|----------------------------------------------------------------------------|
 | `@Mention` | To mention another user, type `@` followed by their name or email address. |
 | `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
+| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. |
 | `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
+
+### Smart links
+
+Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text.
+
+To display the smart link as a card while editing the notebook:
+
+1. Hover over the smart link to open its preview.
+1. Click the {{< ui >}}Link settings{{< /ui >}} cog in the preview.
+1. Select {{< ui >}}Card{{< /ui >}}.
 
 ### Slash commands
 
@@ -222,7 +233,7 @@ You can switch between modes from within the notebook by selecting the dropdown 
 
 ### Version history
 
-From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. For more information, see the [Version History guide][6].
+From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. To view changes to an individual widget, open its kebab menu and select {{< ui >}}Widget history{{< /ui >}}. For more information, see the [Version History guide][6].
 
 ### Graph snapshots
 
@@ -322,6 +333,14 @@ You can sort notebooks by selecting the ⭐, details, or modified headers to sor
 Use the [Notebooks v2 API][10] to create and maintain notebooks as Markdown documents, make exact text edits, or update tasks and widgets by ID. The v2 API is in Preview and is subject to change.
 
 For content syntax, widget blocks, metadata, and round-trip behavior, see [Notebooks Flavored Markdown][11].
+
+## Send feedback
+
+To share feedback, suggest a feature, or report an issue with Notebooks:
+
+1. Open the three-dot ellipsis menu in the upper right of the notebook and select {{< ui >}}Give feedback{{< /ui >}}.
+1. Enter your feedback in the {{< ui >}}Give feedback{{< /ui >}} dialog.
+1. Click {{< ui >}}Send Feedback{{< /ui >}}.
 
 ## Further reading
 

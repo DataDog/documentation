@@ -7,6 +7,13 @@ aliases:
 - /bits_ai/bits_ai_sre/take_action/
 - /bits_ai/bits_investigation/take_action/
 site_support_id: bits_remediation
+further_reading:
+- link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+  tag: "Blog"
+  text: "Find and fix production issues autonomously with Bits AI"
+- link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+  tag: "Blog"
+  text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 ---
 
 ## Overview of Bits Remediation
@@ -112,8 +119,12 @@ If you verify right after an action runs, the status might show **Not resolved y
 [2]: /bits_ai/bits_code/
 [3]: /bits_ai/bits_code/setup/
 [4]: /bits_ai/bits_code/setup/#enable-auto-push
-[5]: https://app.datadoghq.com/bits-ai/settings/source-code-integration
+[5]: https://app.datadoghq.com/bits/settings/integrations
 [6]: /actions/actions_catalog/
 [7]: /bits_ai/bits_remediation/infrastructure_actions/
-[8]: https://app.datadoghq.com/bits-ai/settings/action-history
+[8]: https://app.datadoghq.com/bits/settings/action-history
 [9]: /bits_ai/bits_remediation/guardrails/
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}

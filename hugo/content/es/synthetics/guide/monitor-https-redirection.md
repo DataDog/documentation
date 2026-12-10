@@ -2,34 +2,33 @@
 further_reading:
 - link: /synthetics/api_tests/http_tests
   tag: Documentación
-  text: Crear un test de HTTP
-title: Monitorizar tus solicitudes HTTP se redirigen a HTTPS
+  text: Cree una prueba HTTP
+title: Monitoree que sus solicitudes HTTP sean redirigidas a HTTPS
 ---
+## Descripción general {#overview}
 
-## Información general
+Monitorear que su tráfico HTTP sea redirigido a HTTPS es fundamental para garantizar que las conexiones de sus usuarios con los endpoints de su API y con su aplicación estén cifradas.
 
-Verificar que el tráfico se redirige de HTTP a HTTPS es vital para que las conexiones de los usuarios queden cifradas en los endpoints de API y en tu aplicación.
+### Monitoree su redirección HTTPS {#monitor-your-https-redirection}
 
-### Verificar el redireccionamiento a HTTPS
+Dependiendo de su configuración, puede identificar la redirección a HTTPS en la pestaña {{< ui >}}Response Preview{{< /ui >}} generada bajo Headers como `location` o en el {{< ui >}}Body{{< /ui >}} como `"https:"===window.location.protocol`.
 
-Aunque depende de la instalación, generalmente se puede ver el redireccionamiento a HTTPS en la pestaña **Response Preview** (Vista previa de la respuesta) que se genera; se muestra en el campo `location` de **Headers** (Encabezados) o como `"https:"===window.location.protocol` en **Body** (Cuerpo).
+Para monitorear la redirección de su tráfico HTTP a HTTPS:
 
-Para verificar que el tráfico se redirecciona de HTTP a HTTPS, sigue estos pasos:
+1. Cree una prueba HTTP y [defina la solicitud][1].
+2. Haga clic en {{< ui >}}Test URL{{< /ui >}}. La vista previa de la respuesta genera un {{< ui >}}Request Preview{{< /ui >}} y {{< ui >}}Response Preview{{< /ui >}}.
+3. Agregue una aserción sobre la redirección a HTTPS.
+    - Defina una aserción en el encabezado `location` haciendo clic en el encabezado `location` en la vista previa de la respuesta. Por ejemplo, en {{< ui >}}Headers{{< /ui >}}, el encabezado `location` para `http://datadoghq.com` es `https://datadoghq.com`.
+    
+    {{< img src="synthetics/guide/monitor-https-redirections/location-header-https.png" alt="Encabezado Location en la vista previa de la respuesta" style="width:100%;" >}}
+    - Alternatively, define an assertion on the response body by clicking {{< ui >}}\+ New Assertion{{< /ui >}}. Select {{< ui >}}body{{< /ui >}} {{< ui >}}contains{{< /ui >}} and paste `"https:"===window.location.protocol` in the text field. 
+    {{< img src="synthetics/guide/monitor-https-redirections/https-assertion.png" alt="Defina su aserción" style="width:100%;" >}}
 
-1. Crea un test de HTTP y [configura la solicitud][1].
-2. Haz clic en **Test URL** (Probar URL). Para que puedas hacerte una idea de cómo es la respuesta, se generan las pestañas **Request Preview** (Vista previa de la solicitud) y **Response Preview** (Vista previa de la respuesta).
-3. Añade una aserción sobre el redireccionamiento a HTTPS.
-    - Haz clic en el encabezado `location` de la vista previa de la respuesta para definir la aserción del encabezado `location`. Por ejemplo, en **Headers** (Encabezados), el encabezado `location` de `http://datadoghq.com` es `https://datadoghq.com`.
+Complete el resto del flujo de trabajo de creación de pruebas y guarde su prueba HTTP. 
 
-    {{< img src="synthetics/guide/monitor-https-redirections/location-header-https.png" alt="Encabezado 'location' en la vista previa de la respuesta" style="width:100%;" >}}
-    - También puedes definir una aserción en el cuerpo de la respuesta. Para ello, haz clic en **+ New Assertion** (Nueva aserción), selecciona `body` y `contains`, y pega `"https:"===window.location.protocol` en el campo de texto. 
-    {{< img src="synthetics/guide/monitor-https-redirections/https-assertion.png" alt="Define la aserción" style="width:100%;" >}}
+Después de definir la notificación, Datadog puede alertarle cuando su tráfico HTTP no se redirija correctamente a HTTPS.
 
-Termina de crear el test de HTTP y guárdalo.
-
-Una vez definida la notificación correspondiente, Datadog te podrá avisar cada vez que el tráfico no se redirija de HTTP a HTTPS correctamente.
-
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

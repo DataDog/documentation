@@ -1,7 +1,6 @@
 ---
 title: BYOC APM
 description: Store and query APM spans in your own AWS account while you use the Datadog APM UI.
-private: true
 further_reading:
 - link: "/byoc-logs/"
   tag: "Documentation"

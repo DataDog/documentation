@@ -12,11 +12,14 @@ further_reading:
 - link: "/account_management/billing/ai_credits/"
   tag: "Documentation"
   text: "Learn about AI Credits"
+- link: "https://learn.datadoghq.com/courses/getting-started-product-analytics"
+  tag: "Learning Center"
+  text: "Getting Started with Product Analytics"
+- link: "https://learn.datadoghq.com/courses/define-user-behavior-with-labeled-actions-in-product-analytics"
+  tag: "Learning Center"
+  text: "Define User Behavior with Labeled Actions in Product Analytics"
 ---
 
-{% callout url="https://www.datadoghq.com/product-preview/agentic-tracking-plans/" header="Join the Preview!" %}
-Agentic Tracking Plans is in Preview. Complete the form to request access.
-{% /callout %}
 
 ## Overview
 

@@ -23,7 +23,7 @@ Un parcours peut inclure des ressources provenant de [Product Analytics][2], de 
 |--------|-----------------|
 | Créer ou modifier un parcours | Journey Monitoring write |
 | Créer une [collection de tests Synthetic][5] pour un parcours | Journey Monitoring write et Synthetic Monitoring write |
-| Lier ou modifier des [RUM operations][6] | Journey Monitoring write et RUM write |
+| Lier ou modifier des [Critical Operations][6] | Journey Monitoring write et RUM write |
 
 L'accès Journey Monitoring write suffit pour créer un parcours. Datadog ne crée sa collection de tests Synthetic que si vous disposez également de l'accès Synthetic Monitoring write. Sinon, Datadog crée le parcours sans collection de tests. Ajoutez une collection de tests ultérieurement, une fois les autorisations nécessaires obtenues.
 
@@ -34,7 +34,7 @@ L'accès Journey Monitoring write suffit pour créer un parcours. Datadog ne cr�
 | Afficher un parcours basé sur des événements et ses détails | Journey Monitoring read et RUM read sur l'application RUM du parcours |
 | Afficher un parcours reposant uniquement sur Synthetics | Journey Monitoring read |
 | Afficher une collection de tests, ses tests et son [SLO de disponibilité][7] | Synthetic Monitoring read et une politique de restriction de lecture sur la collection |
-| Afficher les opérations RUM liées | Journey Monitoring read et RUM read |
+| Afficher les opérations liées | Journey Monitoring read et RUM read |
 | Afficher le SLO d'une opération | SLO read |
 | Afficher les [Session Replays][8] du parcours | RUM read, sous réserve des contrôles d'accès aux données RUM |
 
@@ -47,6 +47,6 @@ L'accès Journey Monitoring write suffit pour créer un parcours. Datadog ne cr�
 [3]: /fr/real_user_monitoring/
 [4]: /fr/synthetics/
 [5]: /fr/synthetics/test_suites/
-[6]: /fr/real_user_monitoring/operations_monitoring/
+[6]: /fr/real_user_monitoring/track_critical_operations/
 [7]: /fr/synthetics/test_suites/#service-level-objectives
 [8]: /fr/session_replay/

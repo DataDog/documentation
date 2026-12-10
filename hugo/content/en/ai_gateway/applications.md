@@ -276,7 +276,7 @@ With [Workload Identity Federation][applications-22] (WIF), an application runni
 4. Go to **Organization Settings > Workload Identity Federation > Identity Mappings** and click **New Mapping**. Select **AWS**, enter `arn:aws:sts::<ACCOUNT_ID>:assumed-role/<ROLE_NAME>/*` as the source pattern, and select the service account as the target identity. The `*` matches any session name, which Amazon ECS and Amazon EKS generate.
 5. Copy your organization UUID from the **Workload Identity Federation** page.
 
-Creating mappings requires the `workload_identity_federation_config_write` permission. For the full setup, see [Workload Identity Federation][applications-22].
+Creating mappings requires the `workload_identity_federation_write` permission. For the full setup, see [Workload Identity Federation][applications-22].
 
 ### Get a token in your application
 

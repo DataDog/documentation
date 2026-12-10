@@ -15,7 +15,7 @@ products:
 Use Observability Pipelines' Splunk HTTP Event Collector (HEC) source to receive logs from your Splunk HEC. You can choose to store the HEC token as event metadata and:
 
 - Send logs from Observability Pipelines to Splunk HEC with the original token sent with the event.
-- Use the Enrichment Table processor to append a log field from your lookup file based on the token in the metadata, and then process and route your logs based on the value of that field.
+- Use the Enrichment Table processor to append a log field from your lookup file based on the token in the metadata, and then process and route your logs based on the value of that field. See [Route logs based on HEC tokens](#route-logs-based-on-hec-tokens) for more information.
 
 **Notes**:
 - The Worker forwards the stored HEC token that is received onto the next component.
@@ -37,7 +37,7 @@ After you select the Splunk HEC source in the pipeline UI:
 1. Enter the identifier for your Splunk HEC address. If you leave it blank, the [default](#secret-defaults) is used.
 1. Only enable {{< ui >}}Store HEC token{{< /ui >}} if you want to do one of the following:
     - Use a Splunk HEC destination with the {{< ui >}}From Source{{< /ui >}} token strategy.
-    - Use an Enrichment Table processor to map Splunk HEC tokens from a local file.
+    - Use an [Enrichment Table processor][10] to map Splunk HEC tokens from a local file.
 
 {{% observability_pipelines/secrets_env_var_note %}}
 
@@ -58,6 +58,16 @@ To configure authentication tokens, enable the {{< ui >}}Configure authenticatio
 1. Click {{< ui >}}Manage Tokens{{< /ui >}} and then {{< ui >}}Add Token{{< /ui >}}.
 1. Enter the identifier for your token key.<br>**Note**: If you are using environment variables, the environment variable for this token is the identifier you entered prepended with `DD_OP_`.
 1. (Optional) Enter a field and value if you want to add additional information to logs successfully authenticated with this specific token.
+
+## Route logs based on HEC tokens
+
+To filter and route logs based on the Splunk HEC token they were sent with:
+
+1. Enable {{< ui >}}Store HEC token{{< /ui >}} on the Splunk HEC source.
+1. Add an [Enrichment Table processor][10] that uses a local lookup file. Enable {{< ui >}}Use Secret as source attribute{{< /ui >}} and select {{< ui >}}Splunk HEC token{{< /ui >}}.
+1. Filter or route logs based on the attribute the processor adds.
+
+See the [Splunk HEC example][11] for a sample lookup file and the enriched log output.
 
 ## Secret defaults
 
@@ -115,3 +125,5 @@ To send logs from the Splunk Distribution of the OpenTelemetry Collector:
 [7]: /api/latest/observability-pipelines/
 [8]: https://registry.terraform.io/providers/datadog/datadog/latest/docs/resources/observability_pipeline
 [9]: /observability_pipelines/configuration/live_capture/
+[10]: /observability_pipelines/processors/enrichment_table/
+[11]: /observability_pipelines/processors/enrichment_table/#splunk-hec-example
