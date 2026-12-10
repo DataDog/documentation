@@ -320,6 +320,18 @@ function getDisplaySummary(op: RawOperation): string | undefined {
   );
 }
 
+/**
+ * The operation's `x-unstable` value, or `undefined` when it has none or is
+ * deprecated. The API team treats an operation with both flags as
+ * deprecated, so it shows only the deprecation status, not Preview.
+ */
+function getUnstableValue(
+  operation: ApiOperationObject,
+): boolean | string | undefined {
+  if (operation.deprecated === true) return undefined;
+  return operation["x-unstable"];
+}
+
 /** Compare versions newest-first: `v2 < v1` returns -1. */
 function compareVersionsNewestFirst(a: ApiVersion, b: ApiVersion): number {
   return versionOrdinal(b) - versionOrdinal(a);
@@ -517,7 +529,7 @@ function buildOperationStub(
     versions: group.map((op) => op.version),
     method: latest.method.toUpperCase(),
     deprecated: latest.operation.deprecated === true,
-    unstable: !!latest.operation["x-unstable"],
+    unstable: !!getUnstableValue(latest.operation),
     regionUrls: buildRegionUrlsForOperation(spec, latest),
   };
 }
@@ -552,11 +564,10 @@ function buildEndpoint(op: RawOperation, lang: Locale): EndpointData {
   const description: string =
     action.description ?? op.operation.description ?? "";
   const deprecated: boolean = op.operation.deprecated === true;
-  const unstable: boolean = !!op.operation["x-unstable"];
+  const unstableValue = getUnstableValue(op.operation);
+  const unstable: boolean = !!unstableValue;
   const unstableMessage: string | undefined =
-    typeof op.operation["x-unstable"] === "string"
-      ? op.operation["x-unstable"]
-      : undefined;
+    typeof unstableValue === "string" ? unstableValue : undefined;
 
   const permissions = extractPermissions(op.operation);
   const permissionsMatch = extractPermissionsMatch(op.operation);

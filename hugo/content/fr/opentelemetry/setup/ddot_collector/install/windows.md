@@ -4,36 +4,36 @@ code_lang_weight: 5
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentation
-  text: Utiliser des composants OpenTelemetry personnalisés avec le Datadog Agent
-title: Installer le Collector DDOT sur Windows
+  text: Ajouter des composants au Collector de l'Agent
+title: Configurer le Collector de l'Agent sur Windows
 type: multi-code-lang
 ---
 ## Présentation {#overview}
 
-Suivez ce guide pour installer la distribution Datadog du Collector OpenTelemetry (DDOT) sur des hosts bare-metal et des machines virtuelles basés sur Windows.
+Configurez le Collector de l'Agent sur des hosts physiques et des machines virtuelles sous Windows. Le Collector de l'Agent est l'OpenTelemetry Collector qui s'exécute parallèlement au Datadog Agent en tant que processus distinct.
 
 ## Prérequis {#requirements}
 
-Pour compléter ce guide, vous avez besoin des éléments suivants :
+Pour compléter ce guide, vous avez besoin des éléments suivants :
 
-**Compte Datadog** :
+**Compte Datadog** :
 1. [Créez un compte Datadog][1] si vous n'en avez pas.
-1. Trouvez ou créez votre [clé d'API Datadog][2].
+1. Trouvez ou créez votre [clé Datadog API][2].
 
-**Logiciel** :
+**Logiciel** :
 - Une version Windows prise en charge (Windows Server 2016+ ou Windows 10+). Consultez les [plateformes prises en charge][14] pour plus de détails.
 
-**Réseau** :
+**Réseau** :
 
 {{% otel-network-requirements %}}
 
 ## Installer le Datadog Agent avec le Collector OpenTelemetry {#install-the-datadog-agent-with-opentelemetry-collector}
 
-<div class="alert alert-info">Cette installation est requise pour les configurations Datadog SDK + DDOT et OpenTelemetry SDK + DDOT. Bien que le SDK Datadog implémente l'API OpenTelemetry, il nécessite toujours le Collector DDOT pour traiter et transférer les métriques et logs OTLP.</div>
+<div class="alert alert-info">Cette installation est requise pour les configurations Datadog SDK + Collector de l'Agent et SDK OpenTelemetry en amont + Collector de l'Agent. Dans ce parcours, le Collector de l'Agent reçoit et transfère les métriques et logs OTLP.</div>
 
 ### Installation {#installation}
 
-Pour installer le Collector DDOT sur un host Windows, utilisez la commande MSI suivante :
+Pour installer le Collector de l'Agent sur un host Windows, utilisez la commande MSI suivante :
 
 ```powershell
 $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<DATADOG_API_KEY>" SITE="{{< region-param key="dd_site" >}}" DD_OTELCOLLECTOR_ENABLED=true'
@@ -42,9 +42,9 @@ if ($p.ExitCode -ne 0) {
 }
 ```
 
-Cette commande installe à la fois le package principal du Datadog Agent et le Collector DDOT qui s'exécute parallèlement.
+Cette commande installe à la fois le package principal du Datadog Agent et le Collector de l'Agent qui s'exécute parallèlement.
 
-**Remarque** : Pour l'Agent v7.78+, si le Datadog Agent est déjà installé sur le host, vous pouvez installer le Collector DDOT séparément. Exécutez depuis une **session PowerShell élevée** :
+**Remarque** : pour l'Agent v7.78+, si le Datadog Agent est déjà installé sur le host, vous pouvez installer le Collector de l'Agent séparément. Exécutez depuis une **session PowerShell élevée** :
 
 ```powershell
 & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel install
@@ -58,7 +58,7 @@ Exécutez la [commande de statut][3] de l'Agent pour vérifier l'installation.
 & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" status
 ```
 
-Si aucune erreur n'a été rencontrée lors de l'installation, un rapport sur le statut de l'Agent est renvoyé. Les premières lignes ressemblent alors à ce qui suit :
+Si aucune erreur n'a été rencontrée lors de l'installation, un rapport sur le statut de l'Agent est renvoyé. Les premières lignes ressemblent alors à ce qui suit :
 
 ```text
 ====================
@@ -99,10 +99,10 @@ OTel Agent
     Log Records Sent: 0
 ```
 
-## Configurez le Datadog Agent {#configure-the-datadog-agent}
+## Configurez Datadog Agent{#configure-the-datadog-agent}
 
-### Activez le DDOT Collector {#enable-the-ddot-collector}
-Le fichier de configuration du Datadog Agent est automatiquement installé à `C:\ProgramData\Datadog\datadog.yaml`. L'installateur ajoute les paramètres de configuration suivants à `C:\ProgramData\Datadog\datadog.yaml` pour activer le DDOT Collector :
+### Activer le Collector de l'Agent {#enable-the-ddot-collector}
+Le fichier de configuration du Datadog Agent est automatiquement installé à `C:\ProgramData\Datadog\datadog.yaml`. L'installateur ajoute les paramètres de configuration suivants à `C:\ProgramData\Datadog\datadog.yaml` pour activer le Collector de l'Agent :
 
 {{< code-block lang="yaml" filename="datadog.yaml" collapsible="true" >}}
 otelcollector:
@@ -112,19 +112,21 @@ agent_ipc:
   config_refresh_interval: 60
 {{< /code-block >}}
 
-DDOT lie automatiquement l'OpenTelemetry Collector aux ports 4317 (grpc) et 4318 (http) par défaut.
+Le Collector de l'Agent écoute par défaut sur les ports 4317 (grpc) et 4318 (http).
 
 ### (Facultatif) Activez des fonctionnalités Datadog supplémentaires {#optional-enable-additional-datadog-features}
 
-<div class="alert alert-warning">L'activation de ces fonctionnalités peut entraîner des frais supplémentaires. Consultez la <a href="https://www.datadoghq.com/pricing/">page de tarification</a> et parlez à votre responsable de la réussite client avant de continuer.</div>
+<div class="alert alert-warning">L'activation de ces fonctionnalités peut entraîner des frais supplémentaires. Consultez la <a href="https://www.datadoghq.com/pricing/">page de tarification</a> et parlez à votre Customer Success Manager avant de continuer.</div>
 
-Pour obtenir une liste complète des options disponibles, consultez le fichier de référence entièrement commenté sur `C:\ProgramData\Datadog\datadog.yaml.example`. Sinon, consultez le [fichier de configuration de l'Agent pour Windows][12] sur GitHub.
+Pour une liste complète des options disponibles, consultez le fichier de référence entièrement commenté à `C:\ProgramData\Datadog\datadog.yaml.example`. Sinon, consultez le [fichier de configuration de l'Agent pour Windows][12] sur GitHub.
 
 Lors de l'activation de fonctionnalités Datadog supplémentaires, utilisez toujours les fichiers de configuration du Collector Datadog ou du Collector OpenTelemetry au lieu de vous fier aux variables d'environnement Datadog.
 
-## Configurez l'OpenTelemetry Collector {#configure-the-opentelemetry-collector}
+## Configurez le collecteur OpenTelemetry {#configure-the-opentelemetry-collector}
 
 L'installateur fournit un exemple de configuration de l'OpenTelemetry Collector sur `C:\ProgramData\Datadog\otel-config.yaml` que vous pouvez utiliser comme point de départ.
+
+Après avoir modifié `datadog.yaml` ou `otel-config.yaml`, [redémarrez l'Agent][15] pour appliquer les modifications.
 
 {{% collapse-content title="Exemple de fichier otel-config.yaml issu de l'installation" level="p" %}}
 L'exemple `otel-config.yaml` issu de l'installation ressemblera à ceci :
@@ -211,7 +213,7 @@ exporters:
         flush_timeout: 10s
 {{< /code-block >}}
 
-**Remarque** : Si `key` n'est pas spécifié ou défini sur un secret, ou si `site` n'est pas spécifié, le système utilise les valeurs de la configuration principale de l'Agent. Par défaut, l'Agent principal définit le site sur `datadoghq.com` (US1).
+**Remarque** : Si `key` n'est pas spécifié ou défini sur un secret, ou si `site` n'est pas spécifié, le système utilise les valeurs de la configuration principale de l'Agent. Par défaut, l'Agent principal définit le site sur `datadoghq.com` (US1).
 
 ##### Prometheus receiver {#prometheus-receiver}
 
@@ -230,9 +232,9 @@ receivers:
 
 Pour plus d'informations, consultez la documentation sur les [Métriques de santé de Collector][11].
 
-## Envoyez votre télémétrie vers Datadog {#send-your-telemetry-to-datadog}
+## Envoyez votre télémétrie à Datadog {#send-your-telemetry-to-datadog}
 
-Pour envoyer vos données de télémétrie vers Datadog :
+Pour envoyer vos données de télémétrie à Datadog :
 
 1. [Instrumentez votre application](#instrument-the-application)
 2. [Configurez l'application](#configure-the-application)
@@ -257,7 +259,7 @@ public String getDate() {
 
 ### Configurez l'application {#configure-the-application}
 
-Votre application doit envoyer des données au DDOT Collector sur le même host. Assurez-vous que la variable d'environnement `OTEL_EXPORTER_OTLP_ENDPOINT` est définie sur votre application.
+Votre application doit envoyer des données au Collector de l'Agent sur le même host. Assurez-vous que la variable d'environnement `OTEL_EXPORTER_OTLP_ENDPOINT` est définie sur votre application.
 
 Si vous utilisez l'application exemple, [`run-otel-local.sh`][13] configure les variables d'environnement requises et exécute l'application :
 {{< code-block lang="bash" filename="run-otel-local.sh" disable_copy="true" collapsible="true" >}}
@@ -268,11 +270,11 @@ export OTEL_EXPORTER_OTLP_PROTOCOL="grpc"
 {{< /code-block >}}
 
 **Remarque** : vous pouvez exécuter ce script dans Git Bash, qui est inclus avec Git pour Windows.
-### Corréler les données d'observabilité {#correlate-observability-data}
+### Corrélez les données d'observabilité{#correlate-observability-data}
 
 [Unified service tagging][10] relie les données d'observabilité dans Datadog afin que vous puissiez naviguer entre les métriques, les traces et les logs avec des tags cohérents.
 
-Dans les environnements bare-metal, `env`, `service` et `version` sont définis via les variables d'environnement des attributs de ressource OpenTelemetry. Le DDOT Collector détecte cette configuration de marquage et l'applique aux données qu'il collecte depuis les applications.
+Dans les environnements bare-metal, `env`, `service` et `version` sont définis via les variables d'environnement des attributs de ressource OpenTelemetry. Le Collector de l'Agent détecte cette configuration de marquage et l'applique aux données qu'il collecte depuis les applications.
 
 Dans l'application exemple, cela est effectué dans `run-otel-local.sh` :
 {{< code-block lang="bash" filename="run-otel-local.sh" disable_copy="true" collapsible="true" >}}
@@ -283,13 +285,13 @@ export OTEL_RESOURCE_ATTRIBUTES="service.name=my-calendar-service,service.versio
 
 Redéployez votre application pour appliquer les modifications apportées à vos variables d'environnement. Une fois la configuration mise à jour active, unified service tagging est entièrement activé pour vos métriques, traces et logs.
 
-## Explorer les données d'observabilité dans Datadog {#explore-observability-data-in-datadog}
+## Explorez les données d'observabilité dans Datadog{#explore-observability-data-in-datadog}
 
 Utilisez Datadog pour explorer les données d'observabilité de votre application.
 
 ### Automatisation du parc {#fleet-automation}
 
-Explorez vos configurations du Datadog Agent, du DDOT Collector et de l'OpenTelemetry Collector en amont.
+Explorez vos configurations du Datadog Agent, du Collector de l'Agent et de l'OpenTelemetry Collector en amont.
 
 {{< img src="/opentelemetry/embedded_collector/fleet_automation.png" alt="Examinez la configuration de votre Agent et du Collector depuis la page Fleet Automation." style="width:100%;" >}}
 
@@ -297,7 +299,7 @@ Explorez vos configurations du Datadog Agent, du DDOT Collector et de l'OpenTele
 
 Affichez les métriques d'exécution et d'infrastructure pour visualiser, surveiller et mesurer les performances de vos hosts.
 
-{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="Affichez les métriques d'exécution et d'infrastructure depuis la liste des hosts." style="width:100%;" >}}
+{{< img src="/opentelemetry/embedded_collector/infrastructure.png" alt="Affichez les métriques d'exécution et d'infrastructure depuis la Host List." style="width:100%;" >}}
 
 ### Logs {#logs}
 
@@ -307,19 +309,19 @@ Consultez les logs pour surveiller et diagnostiquer les opérations de l'applica
 
 ### Traces {#traces}
 
-Affichez les traces et les spans pour observer le statut et les performances des requêtes traitées par votre application, avec des métriques d'infrastructure corrélées dans la même trace.
+Affichez les traces et les spans pour observer l'état et les performances des requêtes traitées par votre application, avec des métriques d'infrastructure corrélées dans la même trace.
 
 {{< img src="/opentelemetry/embedded_collector/traces.png" alt="Affichez les traces depuis le Trace Explorer." style="width:100%;" >}}
 
-### Métriques d'exécution {#runtime-metrics}
+### Métriques runtime {#runtime-metrics}
 
-Surveillez les métriques d'exécution (JVM) de vos applications.
+Surveillez les métriques runtime (JVM) pour vos applications.
 
 {{< img src="/opentelemetry/embedded_collector/metrics.png" alt="Affichez les métriques JVM depuis le dashboard des métriques JVM." style="width:100%;" >}}
 
 ### Métriques de santé du Collector {#collector-health-metrics}
 
-Affichez les métriques du DDOT Collector pour surveiller la santé du Collector.
+Affichez les métriques du Collector de l'Agent pour surveiller son état de fonctionnement.
 
 {{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="Affichez les métriques de santé du Collector depuis le dashboard OTel." style="width:100%;" >}}
 
@@ -333,7 +335,7 @@ Affichez les métriques du DDOT Collector pour surveiller la santé du Collector
 [4]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/datadogconnector
 [5]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/datadogexporter
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver
-[7]: /fr/opentelemetry/instrument/api_support
+[7]: /fr/opentelemetry/instrument/ddot_sdks/api_support/
 [8]: https://github.com/DataDog/opentelemetry-examples/tree/main/apps/rest-services/java/calendar
 [9]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/src/main/java/com/otel/service/CalendarService.java#L27-L48
 [10]: /fr/opentelemetry/correlate/
@@ -341,3 +343,4 @@ Affichez les métriques du DDOT Collector pour surveiller la santé du Collector
 [12]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example
 [13]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/run-otel-local.sh
 [14]: /fr/agent/supported_platforms/windows/
+[15]: /fr/agent/configuration/agent-commands/#restart-the-agent

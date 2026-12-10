@@ -17,7 +17,7 @@ Para visualizar información sobre los Observability Pipelines Workers que se ej
 1. Seleccione su canalización.
 1. Haga clic en la pestaña {{< ui >}}Workers{{< /ui >}} para ver la utilización de memoria y CPU de los Workers, las estadísticas de tráfico y cualquier error.
 1. Para visualizar los estados y las versiones de los Workers, haga clic en la pestaña {{< ui >}}Latest Deployment & Setup{{< /ui >}}.
-1. Para visualizar los registros de los Workers, haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}View OPW Logs{{< /ui >}}. Consulte [Sintaxis de búsqueda de registros][3] para obtener detalles sobre cómo filtrar sus registros. Para visualizar los registros de un Worker específico, agregue `@op_worker.id:<worker_id>` a la consulta de búsqueda.<br>**Nota**: Si no visualiza los registros del Observability Pipelines Worker, asegúrese de estar [indexando los registros del Worker][10] en Log Management.
+1. Para visualizar los registros de los Workers, haga clic en el engranaje en la parte superior derecha de la página y luego seleccione {{< ui >}}View OPW Logs{{< /ui >}}. Consulte [Logs Search Syntax][3] para obtener detalles sobre cómo filtrar sus registros. Para visualizar los registros de un Worker específico, agregue `@op_worker.id:<worker_id>` a la consulta de búsqueda.<br>**Nota**: Si no visualiza los registros del Observability Pipelines Worker, asegúrese de estar [indexando los registros del Worker][10] en Log Management.
 
 ## Inspeccione los eventos enviados a través de su canalización para identificar problemas de configuración {#inspect-events-sent-through-your-pipeline-to-identify-setup-issues}
 
@@ -29,15 +29,39 @@ Si puede acceder a sus Observability Pipelines Workers localmente, use el comand
 
  **Nota**: Consulte [Habilitar sondeos de actividad y preparación][15] para obtener instrucciones sobre cómo exponer el punto de conexión `/health`. Después de exponer el punto de conexión, configure los balanceadores de carga para usar el punto de conexión `/health` de la API para verificar que el Worker esté en funcionamiento.
 
-### Utilice `top` para encontrar el ID del componente {#use-top-to-find-the-component-id}
+### Encuentre el ID del componente {#find-the-component-id}
 
-Necesita el ID del componente de la fuente o del procesador para `tap` en él. Utilice el comando `top` para encontrar el ID del componente al que desea `tap`:
+Necesita el ID del componente de la fuente, el procesador o el destino para [`tap`](#use-tap-to-see-your-data) en él o para ver las [métricas del componente][30] con la etiqueta `component_id`.
+
+{{< tabs >}}
+{{% tab "Línea de comandos" %}}
+
+Utilice el comando `top` para encontrar el ID del componente:
 
 ```
 observability-pipelines-worker top
 ```
 
-Consulte [Comandos del Worker][13] para obtener una lista de comandos y opciones.
+Consulte [Comandos de la CLI del Worker][1] para obtener una lista de comandos y opciones.
+
+[1]: /es/observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
+
+{{% /tab %}}
+{{% tab "IU" %}}
+
+Para copiar el ID del componente en la interfaz de usuario:
+
+1. Navegue a [Observability Pipelines][1].
+1. Seleccione su canalización.
+1. Abra el panel lateral del componente:
+    - Para una fuente o un destino, haga clic en el componente.
+    - Para un procesador, pase el cursor sobre el componente y haga clic en el icono de gráfico.
+1. Haga clic en el icono de copiar junto al nombre del componente en la parte superior del panel lateral.
+
+[1]: https://app.datadoghq.com/observability-pipelines
+
+{{% /tab %}}
+{{< /tabs >}}
 
 ### Utilice `tap` para visualizar sus datos {#use-tap-to-see-your-data}
 
@@ -51,7 +75,7 @@ Si está utilizando un entorno de contenedor, utilice el comando `docker exec` o
 
 Consulte [Comandos del Worker][13] para obtener una lista de comandos y opciones.
 
-## Habilitar registros de depuración {#enable-debug-logs}
+## Habilite registros de depuración {#enable-debug-logs}
 
 Para ver los registros de depuración, reinicie el Worker con la variable de entorno `VECTOR_LOG` establecida en `debug`. Por ejemplo, si está ejecutando el Worker en Docker, agregue `-e VECTOR_LOG=debug` al comando `docker run`:
 
@@ -74,7 +98,7 @@ Si no visualiza los registros del Worker en [Log Explorer][12], asegúrese de qu
 
 ### Registros duplicados de Observability Pipelines {#duplicate-observability-pipelines-logs}
 
-Si visualiza registros duplicados de Observability Pipelines en [Log Explorer][7] y su Agent se está ejecutando en un contenedor de Docker, debe excluir los registros de Observability Pipelines usando la variable de entorno `DD_CONTAINER_EXCLUDE_LOGS`. Para Helm, utilice `datadog.containerExcludeLogs`. Esto evita registros duplicados, ya que el Worker también envía sus propios registros directamente a Datadog. Consulte [Colección de registros de Docker][8] o [Configuración de variables de entorno para Helm][9] para obtener más información.
+Si visualiza registros duplicados de Observability Pipelines en [Log Explorer][7] y su Agent se está ejecutando en un contenedor de Docker, debe excluir los registros de Observability Pipelines usando la variable de entorno `DD_CONTAINER_EXCLUDE_LOGS`. Para Helm, utilice `datadog.containerExcludeLogs`. Esto evita registros duplicados, ya que el Worker también envía sus propios registros directamente a Datadog. Consulte [Log Collection de Docker][8] o [Configuración de variables de entorno para Helm][9] para obtener más información.
 
 ## Problemas y errores del Worker {#worker-issues-and-errors}
 
@@ -107,9 +131,56 @@ Datadog recomienda mantener la configuración predeterminada `podManagementPolic
 
 Si visualiza un error con `certificate verify failed` y `self-signed certificate in certificate chain`, consulte [Certificados TLS][16]. Observability Pipelines no acepta certificados autofirmados porque no son seguros.
 
-### Asegúrese de que su organización tenga habilitada la RC {#ensure-your-organization-is-enabled-for-rc}
+### Errores de carga de Remote Configuration {#remote-configuration-loading-errors}
 
-Si visualiza el error `Please ensure you organization is enabled for RC`, asegúrese de que su clave de API de Worker tenga [Remote Configuration habilitada][17]. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
+El Worker utiliza [Remote Configuration][17] para cargar las canalizaciones que implementa en la interfaz de usuario de Observability Pipelines. Si el Worker no puede acceder a Remote Configuration, continúa ejecutando su canalización actual y sigue intentando conectarse. Si el Worker recibe una nueva canalización que no se carga, detiene la canalización anterior. No fluyen datos a través de ese Worker hasta que una canalización se carga correctamente.
+
+El Worker busca cambios de configuración cada 5 segundos, por lo que un Worker que no puede comunicarse con Datadog escribe alrededor de 12 registros de error por minuto. Esa frecuencia es normal en un ciclo de reintentos y no significa que el problema esté empeorando. Para determinar si necesita tomar medidas, verifique qué error está registrando el Worker y cuánto tiempo persiste el error.
+
+**Nota**: Utilice [métricas de canalización][30] y [monitores][31] para detectar problemas en la canalización, y utilice los registros de error y advertencia del Worker para investigar la causa.
+
+#### Errores de Remote Configuration que requieren acción {#remote-configuration-errors-that-require-action}
+
+Realice la acción indicada para cada uno de los siguientes errores:
+
+`Fatal error, worker will now exit.`
+: **Descripción**: Se produjo un error irrecuperable al recargar la configuración. Este mensaje suele aparecer en el campo `errors` de un registro `Failed to reload remote configuration.`.
+: **Impacto**: El Worker se detiene.
+: **Acción**: Investigue de inmediato. Revise el campo `errors` en el registro y si el Worker se está reiniciando.
+
+`Please ensure that the API key you are using is scoped for RC...` o `Please ensure your organisation is enabled for RC...`
+: **Descripción**: La clave de API no tiene el contexto de Remote Configuration, o Remote Configuration no está habilitada para su organización.
+: **Impacto**: El Worker se cierra y no vuelve a intentarlo.
+: **Acción**: Asegúrese de que Remote Configuration esté [habilitada para su organización y su clave de API del Worker][17]; luego, reinicie el Worker. Consulte [Security considerations][19] para obtener información sobre las salvaguardas implementadas para Remote Configuration.
+
+`Configuration is invalid.`
+: **Descripción**: La canalización implementada no superó la validación.
+: **Impacto**: La canalización anterior se detiene y no se envían datos a través de ella. El Worker informa `status:errored`.
+: **Acción**: Consulte el campo `errors` en el registro para obtener detalles; luego, corrija y vuelva a implementar la canalización en la interfaz de usuario de Observability Pipelines. El Worker no reintenta la versión no válida, pero carga la siguiente versión válida que recibe. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
+
+`Failed to reload remote configuration.`
+: **Descripción**: La nueva canalización se creó, pero no pudo iniciarse. Por ejemplo, un puerto ya está en uso o una configuración de destino no es válida.
+: **Impacto**: La canalización anterior se detiene y no fluye ningún dato a través de ese Worker. El Worker informa `status:errored`.
+: **Acción**: Consulte el campo `errors` en el registro para obtener detalles. El Worker reintenta la misma canalización cada 5 segundos. Un problema temporal, como un puerto ocupado por poco tiempo, se resuelve por sí solo. De lo contrario, corrija y vuelva a implementar la canalización. Si el problema persiste, comuníquese con el [soporte de Datadog][1].
+
+`RC client wasn't initialized, will retry.`
+: **Descripción**: El Worker no puede comunicarse con Remote Configuration al iniciarse. El Worker vuelve a intentarlo cada 30 segundos.
+: **Impacto**: No se ejecuta ninguna canalización en ese Worker.
+: **Acción**: Si el error persiste durante más de 5 minutos, verifique su red, proxy, DNS y la configuración de `DD_SITE`. Consulte [Agregar dominios a la lista de permitidos del firewall][21] para obtener más información.
+
+`Received config is not valid JSON.`, `Received config version is invalid.` o `Unexpected config type`
+: **Descripción**: El Worker recibió una carga útil con formato incorrecto de Remote Configuration.
+: **Impacto**: El cambio de configuración no se aplica.
+: **Acción**: Comuníquese con el [soporte de Datadog][1].
+
+#### Errores transitorios de Remote Configuration {#transient-remote-configuration-errors}
+
+Investigue los siguientes errores solo si persisten:
+
+`Failed to update remote configuration.` o `Failed to fetch remote configuration target.`
+: **Descripción**: Una solicitud a Remote Configuration falló debido a un problema de red, un tiempo de espera agotado o un error del servidor.
+: **Impacto**: Ninguno. La canalización actual continúa ejecutándose.
+: **Cuándo investigar**: Cuando el error persiste durante más de 15 minutos o ocurre en todos los Workers al mismo tiempo. En ese caso, los Workers no reciben los cambios de canalización que realiza en la interfaz de usuario. Verifique que la configuración de su firewall y proxy permita el tráfico saliente desde los Workers hacia su [sitio de Datadog][32]. Consulte [Agregar dominios a la lista de permitidos del firewall][21] para obtener la lista de dominios que debe permitir.
 
 ### El Worker no está recibiendo registros de la fuente {#the-worker-is-not-receiving-logs-from-the-source}
 
@@ -223,7 +294,7 @@ Si las marcas de tiempo de sus registros están en formato de cadena y su tabla 
 [10]: /es/observability_pipelines/configuration/install_the_worker/#index-your-worker-logs
 [11]: /es/observability_pipelines/install_the_worker#uninstall-the-worker
 [12]: https://app.datadoghq.com/logs
-[13]: /es/observability_pipelines/configuration/install_the_worker/worker_commands/
+[13]: /es/observability_pipelines/monitoring_and_troubleshooting/worker_cli_commands/
 [14]: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/7/html/security_guide/sec-port_forwarding#sec-Adding_a_Port_to_Redirect
 [15]: /es/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes
 [16]: /es/observability_pipelines/sources/#tls-certificates
@@ -240,3 +311,6 @@ Si las marcas de tiempo de sus registros están en formato de cadena y su tabla 
 [27]: /es/observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/
 [28]: /es/observability_pipelines/processors/sensitive_data_scanner/?tab=libraryrules#best-practices-to-optimize-performance
 [29]: https://app.datadoghq.com/dash/integration/32326/observability-pipelines-overview
+[30]: /es/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=sources#component-metrics
+[31]: /es/observability_pipelines/monitoring_and_troubleshooting/monitoring_pipelines/
+[32]: /es/getting_started/site/
