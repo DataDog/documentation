@@ -44,7 +44,7 @@ Every identity provider follows the same pattern:
 | **Identity mapping** | A short-lived access token that acts as a specific Datadog user or service account | Call Datadog API endpoints, for example with the Datadog Terraform provider |
 | **Intake mapping** | A Datadog API key that Datadog manages and rotates automatically | Send telemetry such as logs, metrics, and traces, for example with the Datadog Agent |
 
-<div class="alert alert-info">Map workloads to a Datadog service account instead of a user when you can. A service account keeps the workload's access separate from any one person.</div>
+<div class="alert alert-info">Map each workload to the kind of Datadog identity that matches it. Map a service or automated job to a service account, and a person acting through the workload to that person's user.</div>
 
 ## Supported identity providers
 
@@ -58,12 +58,16 @@ Workload Identity Federation is available on commercial Datadog sites only.
 ## Before you begin
 
 - **Permissions**: You need the `workload_identity_federation_write` permission to create and delete mappings, and the `workload_identity_federation_read` permission to view them.
-- **Organization UUID**: Most clients need your Datadog organization UUID. Find it on the [**Organization Settings** > **Workload Identity Federation**][6] page, or in the response from [{{< region-param key=dd_api >}}/api/v2/current_user][2].
+- **Organization UUID**: Every setup on this page uses your Datadog organization UUID. Find it at the top of the [**Organization Settings** > **Workload Identity Federation**][6] page.
 - **Where to manage mappings**: Create mappings on the [**Organization Settings** > **Workload Identity Federation**][6] page, or with the API. For the full request and response schemas, see the [Workload Identity Federation API reference][8].
+
+<a id="set-up-workload-identity-federation-for-aws"></a>
 
 ## AWS
 
 Workloads that run with AWS credentials can authenticate with Datadog using their AWS identity. Examples include an EC2 instance role, an ECS task role, or an EKS pod role. AWS supports both identity mappings and intake mappings.
+
+<a id="how-it-works-aws-authentication-process"></a>
 
 ### How AWS verification works
 
@@ -237,6 +241,8 @@ curl -X DELETE "{{< region-param key=dd_api code="true" >}}/api/v2/cloud_auth/aw
 -H "DD-APPLICATION-KEY: ${DD_APP_KEY}"
 ```
 
+<a id="set-up-workload-identity-federation-for-the-datadog-agent"></a>
+
 ### Configure the Datadog Agent
 
 The Agent exchanges its AWS identity for a managed API key that Datadog rotates automatically. The Agent supports only AWS credentials.
@@ -325,6 +331,8 @@ api_key: <YOUR_API_KEY>
 delegated_auth:
   org_uuid: <YOUR_ORG_UUID>
 ```
+
+<a id="set-up-workload-identity-federation-for-github-actions"></a>
 
 ## GitHub Actions
 
@@ -465,7 +473,6 @@ provider "datadog" {
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html
-[2]: https://app.datadoghq.com/api/v2/current_user
 [3]: /integrations/amazon-web-services/
 [4]: https://app.datadoghq.com/integrations/amazon-web-services
 [5]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create.html
