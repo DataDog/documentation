@@ -40,7 +40,7 @@ First, [set up the Azure Integration](/integrations/azure/) to collect metrics a
 
 Then, choose one of two paths to instrument your application with the `serverless-init` Agent:
 
-- **[Set up with agentic onboarding](#set-up-with-agentic-onboarding)**: An AI assistant instruments your service for you, using the Pup CLI or the Datadog MCP Server.
+- **[Set up with agentic onboarding](#set-up-with-agentic-onboarding)**: An AI assistant instruments your service for you, using the Pup CLI, an agent skill, or the Datadog MCP Server.
 - **[Set up with manual instrumentation][3]**: Instrument your service yourself, with per-runtime steps for the in-container and sidecar approaches. 
 
 To send traces through Azure's managed OpenTelemetry agent instead of `serverless-init`, see [Send Azure Container Apps Traces with the Managed OpenTelemetry Agent][4].

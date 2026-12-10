@@ -35,7 +35,7 @@ Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Co
 Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
 {{< /code-block >}}
 
-The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar and the Datadog SDK to your app. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds the `serverless-init` sidecar and the Datadog SDK to your app. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources. Because the skill installs the SDK, skip [Set up APM tracing](#set-up-apm-tracing).
 
 {{% /tab %}}
 {{% tab "Datadog CLI" %}}
@@ -370,7 +370,7 @@ Path to the instrumentation library loaded by the .NET runtime.<br>
 
 ### Set up APM tracing
 
-**Note**: Skip this section if you enabled Single Step Instrumentation.
+**Note**: Skip this section if you enabled Single Step Instrumentation or set up with the agent skill.
 
 Install the Datadog SDK for your language:
 
