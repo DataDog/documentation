@@ -65,8 +65,23 @@ Workload Protection에는 다음과 같은 일반적인 런타임 시나리오�
 
 <div class="alert alert-info">Signal JSON은 프로그래밍 방식으로 신호를 쿼리하려는 고급 사용자에게 가장 유용합니다. 대부분의 조사에서는 조사 그래프, Timeline 및 Context 탭에서 필요한 정보를 확인할 수 있습니다.</div>
 
+## 상관관계가 있는 신호에 따른 심각도 상향 {#severity-escalation-from-correlated-signals}
+
+Datadog은 Workload Protection 신호를 App and API Protection 및 Cloud SIEM과 같은 다른 Datadog Security 제품의 신호와 자동으로 상관시킵니다. 별도의 설정은 필요하지 않습니다. 이는 단일 신호 내에서 동일한 실행 체인의 런타임 이벤트를 그룹화하는 [상관관계가 있는 이벤트](#correlated-events)와는 다릅니다. 신호는 다음과 같은 방식으로 상관관계를 맺습니다.
+
+- **인과관계**: 한 신호의 활동이 다른 신호의 활동을 직접적으로 유발합니다. 예를 들어, App and API Protection에서 감지된 HTTP 요청이 워크로드에서 새 프로세스를 생성합니다.
+- **신원**: 신호가 동일한 신원과 관련되어 있습니다. 예를 들어, 워크로드가 나중에 Cloud SIEM에서 감지된 활동에 사용되는 클라우드 ID에 액세스합니다.
+- **공유 런타임 실행 컨텍스트**: 신호는 동일한 런타임 [실행 컨텍스트](#correlated-events)에서 발생하며, 동일한 `kubectl` 세션이 그 예입니다.
+
+상관관계가 있는 신호가 동일한 공격의 증거인 경우, Datadog은 Workload Protection 신호의 심각도를 높입니다. 동일한 공격의 증거가 아닌 상관관계가 있는 신호는 조사할 수 있도록 계속 표시되지만 Workload Protection 신호의 심각도는 변경하지 않습니다.
+
+신호의 심각도가 조정되었는지 확인하려면 [Signals Explorer][1]에서 심각도 옆에 있는 화살표를 찾으세요. 화살표 위로 마우스를 가져가면 상관관계가 있는 신호나 [Dynamic Severity][6] 규칙과 같은 조정 이유를 확인할 수 있습니다. 신호 사이드 패널에서 심각도 상향은 [이벤트 타임라인](#events-timeline)에 별도의 항목으로 나타납니다.
+
+영향을 받는 자산의 중요도에 따라 신호 심각도를 조정하려면 [Dynamic Severity][6]를 참조하세요.
+
 [1]: https://app.datadoghq.com/security/workload-protection/signals
 [2]: /ko/security/workload_protection/detect_and_monitor/agent_rules/variables_and_actions
 [3]: /ko/dashboards/
 [4]: /ko/api/latest/security-monitoring/
 [5]: /ko/security/workload_protection/detect_and_monitor/threat_intelligence
+[6]: /ko/security/cloud_siem/detect_and_monitor/dynamic_severity/

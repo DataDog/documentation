@@ -19,11 +19,11 @@ title: Datadog OTLP 트레이스 수집 엔드포인트
 
 Datadog의 OpenTelemetry 프로토콜(OTLP) 트레이스 수집 API 엔드포인트를 사용하면 애플리케이션, 관리형 플랫폼 및 OpenTelemetry 컬렉터가 OTLP HTTP를 통해 Datadog으로 트레이스를 보낼 수 있습니다.
 
-[Datadog Agent][2] 또는 OpenTelemetry 컬렉터 없이 트레이스를 보내야 할 때는 이 페이지의 직접 구성을 사용하세요. 프로덕션 컬렉터 배포의 경우 [OpenTelemetry 컬렉터 설정][1]을 사용하세요.
+[Datadog Agent][2] 또는 OpenTelemetry 컬렉터 없이 트레이스를 보내야 할 때는 이 페이지의 직접 구성을 사용하세요. 프로덕션 컬렉터 배포의 경우 [OpenTelemetry Collector 설정][1]을 사용하세요.
 
 서버리스 워크로드의 경우 [서버리스를 위한 OTLP 수집][8]을 참조하세요. Cloudflare, Vercel, Heroku와 같은 관리형 플랫폼의 경우 [관리형 플랫폼을 위한 OTLP 수집][9]을 참조하세요.
 
-<div class="alert alert-info">OTLP 트레이스 수집 엔드포인트는 다음을 지원합니다. <code>http/protobuf</code> 및 <code>http/json</code> 인코딩. <code>grpc</code> 은(는) 지원되지 않습니다.</div>
+<div class="alert alert-info">OTLP 트레이스 수집 엔드포인트는 다음을 지원합니다. <code>http/protobuf</code> 및 <code>http/json</code> 인코딩. <code>grpc</code> 지원되지 않습니다.</div>
 
 ## 구성 {#configuration}
 
@@ -32,7 +32,7 @@ Datadog OTLP 트레이스 수집 엔드포인트로 OTLP 데이터를 내보내�
 1. [OTLP HTTP Protobuf 익스포터를 구성합니다](#configure-the-exporter).
    - Datadog OTLP 트레이스 수집 엔드포인트를 설정합니다.
    - 필수 HTTP 헤더를 구성합니다.
-1. (선택 사항) [스팬을 매핑하거나 필터링하려면 `dd-otel-span-mapping` HTTP 헤더](#optional-map-or-filter-span-names)를 설정합니다.
+1. (선택 사항) [스팬을 매핑하거나 필터링하려면 `dd-otlp-span-mapping` HTTP 헤더](#optional-map-or-filter-span-names)를 설정합니다.
 
 ### 익스포터 구성 {#configure-the-exporter}
 
@@ -54,7 +54,7 @@ export OTEL_EXPORTER_OTLP_TRACES_HEADERS="dd-api-key=${DD_API_KEY},compute_stats
 
 OpenTelemetry SDK와 함께 수동 계측을 사용하는 경우, OTLP HTTP Protobuf 익스포터를 프로그래밍 방식으로 구성하세요.
 
-<div class="alert alert-info">사용 중인 <a href="/getting_started/site/">Datadog 사이트</a>에 따라 {{< region-param key=dd_datacenter code="true" >}}, 다음을 <code>${YOUR_ENDPOINT}</code> 아래와 같이 교체합니다 {{< region-param key="otlp_trace_endpoint" code="true" >}}.</div>
+<div class="alert alert-info">사용 중인 <a href="/getting_started/site/">Datadog 사이트</a>가 {{< region-param key=dd_datacenter code="true" >}}, 다음을 <code>${YOUR_ENDPOINT}</code> 아래와 같이 교체합니다 {{< region-param key="otlp_trace_endpoint" code="true" >}}.</div>
 
 {{< tabs >}}
 {{% tab "JavaScript" %}}
@@ -68,7 +68,6 @@ const exporter = new OTLPTraceExporter({
   url: '${YOUR_ENDPOINT}', // Replace this with the correct endpoint
   headers: {
     'dd-api-key': process.env.DD_API_KEY,
-    'dd-otel-span-mapping': '{span_name_as_resource_name: true}',
     'compute_stats': 'true',
   },
 });
@@ -87,7 +86,6 @@ import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
     .setEndpoint("${YOUR_ENDPOINT}") // Replace this with the correct endpoint
     .addHeader("dd-api-key", System.getenv("DD_API_KEY"))
-    .addHeader("dd-otel-span-mapping", "{span_name_as_resource_name: true}")
     .addHeader("compute_stats", "true")
     .build();
 ```
@@ -109,7 +107,6 @@ traceExporter, err := otlptracehttp.New(
 	otlptracehttp.WithHeaders(
 		map[string]string{
 			"dd-api-key": os.Getenv("DD_API_KEY"),
-			"dd-otel-span-mapping": "{span_name_as_resource_name: true}",
 			"compute_stats": "true",
 		}),
 )
@@ -129,7 +126,6 @@ exporter = OTLPSpanExporter(
     endpoint="${YOUR_ENDPOINT}", # Replace this with the correct endpoint
     headers={
         "dd-api-key": os.environ.get("DD_API_KEY"),
-        "dd-otel-span-mapping": "{span_name_as_resource_name: true}",
         "compute_stats": "true",
     },
 )
@@ -142,17 +138,15 @@ exporter = OTLPSpanExporter(
 
 ### (선택 사항) 스팬 이름 매핑 또는 필터링 {#optional-map-or-filter-span-names}
 
-`dd-otel-span-mapping` 헤더를 사용하여 스팬 매핑 및 필터링을 구성하세요. JSON 헤더에는 다음 필드가 포함되어 있습니다.
+`dd-otlp-span-mapping` 헤더를 사용하여 스팬 매핑 및 필터링을 구성하세요. JSON 헤더에는 다음 필드가 포함되어 있습니다.
 
 - `ignore_resources`: 리소스 이름을 기반으로 트레이스를 비활성화하기 위한 정규식 목록입니다.
 - `span_name_remappings`: Datadog 스팬 이름과 선호하는 이름의 매핑입니다.
-- `span_name_as_resource_name`: OpenTelemetry 스팬 이름을 Datadog 스팬의 작업 이름으로 사용할지 여부를 지정합니다(기본값: true). false인 경우, 작업 이름은 계측 범위 이름과 스팬 종류의 조합에서 파생됩니다.
 
-예:
+예를 들면 다음과 같습니다.
 
 ```json
 {
-  "span_name_as_resource_name":false,
   "span_name_remappings":{
     "io.opentelemetry.javaagent.spring.client":"spring.client"
   },
@@ -161,7 +155,7 @@ exporter = OTLPSpanExporter(
   ]
 }
 ```
-## OpenTelemetry 컬렉터 {#opentelemetry-collector}
+## OpenTelemetry Collector {#opentelemetry-collector}
 
 [권장 OpenTelemetry 컬렉터 설정][10]을 구성하여 이 엔드포인트로 트레이스를 내보내고 샘플링 전에 APM 트레이스 메트릭을 생성하세요.
 
@@ -169,7 +163,7 @@ exporter = OTLPSpanExporter(
 
 ### 오류: 403 Forbidden {#error-403-forbidden}
 
-Datadog OTLP 트레이스 수집 엔드포인트로 트레이스를 보낼 때 `403 Forbidden` 오류가 발생하면, 엔드포인트가 Datadog 사이트와 일치하는지 확인하세요. 현재 사이트는 {{< region-param key=dd_datacenter code="true" >}}, 따라서 다음 {{< region-param key="otlp_trace_endpoint" code="true" >}} 엔드포인트를 사용하세요.
+Datadog OTLP 트레이스 수집 엔드포인트로 트레이스를 보낼 때 `403 Forbidden` 오류가 발생하면, 엔드포인트가 Datadog 사이트와 일치하는지 확인하세요. 현재 사이트는 {{< region-param key=dd_datacenter code="true" >}}, 따라서 다음 {{< region-param key="otlp_trace_endpoint" code="true" >}} 엔드포인트를 사용해야 합니다.
 
 ### 오류: 413 Request Entity Too Large {#error-413-request-entity-too-large}
 
@@ -198,30 +192,6 @@ OpenTelemetry Go OTLP HTTP 익스포터는 내보내기가 성공하더라도 20
 OpenTelemetry 커뮤니티에서는 다른 `2xx` 상태 코드를 성공으로 처리해야 할지 여부를 여전히 논의 중입니다([Issue 3203][6]).
 
 **해결 방법**: Datadog OTLP 트레이스 수집 엔드포인트를 OpenTelemetry Go SDK와 함께 사용하는 경우, 이 경고 메시지는 무시해도 안전합니다. 경고에도 불구하고 트레이스가 성공적으로 내보내지고 있습니다.
-
-### 문제: 예상치 못한 스팬 작업 이름 {#issue-unexpected-span-operation-names}
-
-Datadog OTLP 트레이스 수집 엔드포인트를 사용할 때 스팬 작업 이름이 Datadog Agent나 OpenTelemetry 컬렉터를 사용할 때 생성되는 이름과 다를 수 있습니다.
-
-Datadog OTLP 트레이스 수집 엔드포인트는 기본적으로 `span_name_as_resource_name` 옵션이 `true`로 설정되어 있습니다. 즉, Datadog은 OpenTelemetry 스팬의 이름을 작업 이름으로 사용합니다. 반면, Datadog Agent와 OpenTelemetry 컬렉터는 이 옵션이 기본적으로 `false`로 설정되어 있습니다.
-
-`span_name_as_resource_name`이 `false`로 설정되면 작업 이름은 계측 범위 이름과 스팬 종류의 조합에서 파생됩니다. 예를 들어, 작업 이름이 `opentelemetry.client`로 나타날 수 있습니다.
-
-**해결 방법**: Datadog OTLP 트레이스 수집 엔드포인트에서 `span_name_as_resource_name` 옵션을 비활성화하여 Datadog Agent 또는 OpenTelemetry 컬렉터의 동작과 일치시키려면 다음 단계를 따르세요.
-
-1. 이 문서의 [스팬 이름 매핑 또는 필터링](#optional-map-or-filter-span-names)을 참조합니다.
-1. `dd-otel-span-mapping` 헤더에서 `span_name_as_resource_name` 옵션을 `false`로 설정합니다.
-
-예:
-
-```json
-jsonCopy{
-  "span_name_as_resource_name": false,
-  ...
-}
-```
-
-이렇게 하면 Datadog OTLP 트레이스 수집 엔드포인트, Datadog Agent 및 OpenTelemetry 컬렉터 전체에서 스팬 작업 이름이 일관되게 유지됩니다.
 
 ## 추가 자료 {#further-reading}
 

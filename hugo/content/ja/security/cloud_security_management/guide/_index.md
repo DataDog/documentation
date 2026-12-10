@@ -3,23 +3,17 @@ aliases:
 - /ja/security_platform/cloud_workload_security/guide/
 - /ja/security_platform/cloud_security_management/guide/
 disable_toc: true
-title: Cloud Security Management ガイド
+title: Cloud Security ガイド
 ---
-
-
-{{< whatsnext desc="Cloud Security Management (CSM) ガイド" >}}
-{{< nextlink href="/getting_started/cloud_security_management" >}}Cloud Security Management のファーストステップ{{< /nextlink >}}
-{{< nextlink href="/security/cloud_security_management/guide/agent_variables" >}}Cloud Security Management エージェント変数{{< /nextlink >}}
+{{< whatsnext desc="Cloud Security ガイド" >}}
+    {{< nextlink href="/getting_started/security/cloud_security_management" >}}Cloud Security のファーストステップ{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/agent_variables" >}}Cloud Security Agent 変数{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/frontier_group" >}}Cloud Security フロンティアグループ{{< /nextlink >}}
 {{< /whatsnext >}}
 
-{{< whatsnext desc="CSM Threats ガイド" >}}
-{{< nextlink href="/security/cloud_security_management/guide/active-protection" >}}Active Protection で暗号通貨マイニングの脅威を積極的にブロックする{{< /nextlink >}}
-{{< nextlink href="/security/cloud_security_management/guide/tuning-rules" >}}CSM Threats セキュリティシグナルの微調整のベストプラクティス{{< /nextlink >}}
-{{< nextlink href="/security/cloud_security_management/guide/custom-rules-guidelines" >}}カスタムルール作成のガイドライン{{< /nextlink >}}
-{{< /whatsnext >}}
-
-{{< whatsnext desc="CSM Misconfigurations ガイド" >}}
-{{< nextlink href="/security/cloud_security_management/guide/writing_rego_rules" >}}Rego を使用してカスタム CSM Misconfigurations ルールを作成する{{< /nextlink >}}
-{{< nextlink href="/security/cloud_security_management/guide/public-accessibility-logic" >}}Datadog がリソースが公開されているかどうかを判断する方法{{< /nextlink >}}
-{{< nextlink href="/security/cloud_security_management/guide/resource_evaluation_filters" >}}フィルターを使用して評価からリソースを除外する{{< /nextlink >}}
+{{< whatsnext desc="Cloud Security の誤設定関連の各種ガイド" >}}
+    {{< nextlink href="/security/cloud_security_management/guide/writing_rego_rules" >}}Rego によるカスタム Cloud Security Misconfigurations ルールの作成{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/public-accessibility-logic" >}}Datadog がリソースの公開状況を判断する方法{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/resource_evaluation_filters" >}}フィルターを使用して評価からリソースを除外する{{< /nextlink >}}
+    {{< nextlink href="/security/cloud_security_management/guide/related-logs" >}}誤構成に関連するログを表示する{{< /nextlink >}}
 {{< /whatsnext >}}

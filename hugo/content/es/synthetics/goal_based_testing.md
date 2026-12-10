@@ -18,9 +18,9 @@ further_reading:
 private: true
 title: Pruebas basadas en objetivos
 ---
-{{< beta-callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
+{{< callout url="https://www.datadoghq.com/product-preview/bits-testing/" >}}
 Las pruebas basadas en objetivos están en versión preliminar. Solicite acceso para unirse a la lista de espera.
-{{< /beta-callout >}}
+{{< /callout >}}
 
 ## Descripción general {#overview}
 
@@ -32,27 +32,28 @@ A diferencia de una prueba de navegador, una prueba basada en objetivos no sigue
 
 Puede crear una prueba basada en objetivos de dos maneras:
 
-- Permita que [Bits Testing][1] genere uno automáticamente como parte del conjunto de pruebas del recorrido.
+- Genere uno automáticamente con [Bits Testing][1] como parte del conjunto de pruebas del recorrido.
 - Cree una manualmente haciendo clic en {{< ui >}}New Test{{< /ui >}} y seleccionando prueba basada en objetivos.
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_type_selection.png" alt="El cuadro de diálogo Nueva prueba Synthetic con Prueba basada en objetivos seleccionada" style="width:50%;" >}}
+{{< img src="synthetics/goal_based_testing/goal_based_test.png" alt="El cuadro de diálogo Nueva prueba Synthetic con Prueba basada en objetivos seleccionada" style="width:60%;" >}}
 
-Al crear una prueba basada en objetivos manualmente, proporcione:
+### Creación manual de pruebas {#manual-test-creation}
 
-- Una **URL de inicio** para la aplicación bajo prueba.
-- Un **objetivo**, escrito como un prompt en lenguaje sencillo (por ejemplo, "Pídale al chatbot de soporte una recomendación de producto").
-- Una **ubicación** desde la cual ejecutar la prueba. Consulte las [ubicaciones admitidas](#supported-locations).
-- Opcionalmente, un [Perfil de Agent][2] para reutilizar variables como las credenciales de inicio de sesión.
+Para crear una prueba basada en objetivos manualmente:
 
-{{< img src="synthetics/goal_based_testing/goal_based_test_creation.png" alt="El panel de Nueva prueba basada en objetivos con los campos de URL inicial y objetivo" style="width:60%;" >}}
+- Ingrese una **URL de inicio** para la aplicación bajo prueba.
+- Escriba un **objetivo** como un prompt en lenguaje sencillo (por ejemplo, "Pídale al chatbot de soporte una recomendación de producto").
+- Seleccione una **ubicación** desde la cual ejecutar la prueba. Consulte las [ubicaciones admitidas](#supported-locations).
+- Opcionalmente, seleccione un [perfil][2] para reutilizar variables como las credenciales de inicio de sesión.
+- Haga clic en {{< ui >}}Run Now{{< /ui >}}.
+
+{{< img src="synthetics/goal_based_testing/new_goal_based_test.png" alt="El panel de Nueva prueba basada en objetivos con los campos de URL inicial y objetivo" style="width:80%;" >}}
 
 ### Ubicaciones admitidas {#supported-locations}
 
-Las pruebas basadas en objetivos se ejecutan solo desde las ubicaciones administradas por Datadog enumeradas en [Ejecutar Bits Testing][4].
+Las pruebas basadas en objetivos se ejecutan desde las mismas ubicaciones que Bits Testing, incluidas las ubicaciones privadas que utilizan ejecución remota. Consulte [Activar un trabajo de Bits Testing][4].
 
-Para conocer los precios, consulte [Facturación de Bits Testing][3].
-
-## Cómo evalúa una ejecución de prueba basada en objetivos{#how-goal-based-testing-evaluates-a-run}
+## Evaluar una ejecución de prueba {#evaluate-a-test-run}
 
 Después de iniciar una prueba basada en objetivos, el Agent explora su aplicación desde la URL inicial, ramificándose a través de las diferentes rutas que un usuario podría tomar hacia el objetivo.
 
@@ -70,15 +71,20 @@ Después de que se complete la primera ejecución, haga clic en el icono {{< ui 
 - Programar la prueba para que se ejecute de forma recurrente.
 - Editar el nombre de la prueba.
 - Agregar etiquetas.
-- Cambie el Perfil de Agent seleccionado.
+- Cambie el perfil seleccionado.
+- Haga clic en {{< ui >}}Save Test{{< /ui >}}.
 
 {{< img src="synthetics/goal_based_testing/goal_based_test_schedule.png" alt="El paso de Programación del asistente de creación de pruebas basadas en objetivos, con opciones de intervalo de recurrencia" style="width:80%;" >}}
+
+## Facturación {#billing}
+
+Para conocer los precios, consulte [Precios de Synthetic Monitoring][3].
 
 ## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /es/synthetics/bits_testing/
-[2]: /es/synthetics/bits_testing/#agent-profiles
-[3]: /es/synthetics/bits_testing/#billing
-[4]: /es/synthetics/bits_testing/#run-bits-testing
+[2]: /es/synthetics/bits_testing/#profiles
+[3]: https://www.datadoghq.com/pricing/?product=synthetic-monitoring#products
+[4]: /es/synthetics/bits_testing/#trigger-a-bits-testing-job

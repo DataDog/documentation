@@ -53,3 +53,49 @@ entries:
       - ListDeploymentGates
       - UpdateDeploymentGate
     title: Document all-environment deployment gate API contract
+  - change_type: modified
+    date: '2026-11-24'
+    link: https://github.com/DataDog/documentation/pull/42147
+    operations:
+      - CreateDeploymentGate
+      - CreateDeploymentRule
+      - DeleteDeploymentGate
+      - DeleteDeploymentRule
+      - GetDeploymentGate
+      - GetDeploymentGateRules
+      - GetDeploymentGatesEvaluationResult
+      - GetDeploymentRule
+      - ListDeploymentGateEvaluations
+      - ListDeploymentGates
+      - ListDeploymentRuleEvaluations
+      - TriggerDeploymentGatesEvaluation
+      - UpdateDeploymentGate
+      - UpdateDeploymentRule
+    title: Mark Deployment Gates API endpoints as stable
+  - change_type: modified
+    date: '2026-12-02'
+    link: https://github.com/DataDog/documentation/pull/42371
+    operations:
+      - GetDeploymentGatesEvaluationResult
+      - ListDeploymentRuleEvaluations
+    title: Document Deployment Gates rule evidence fields and ignore internal 
+      request fields
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDeploymentGate
+      - CreateDeploymentRule
+      - DeleteDeploymentGate
+      - DeleteDeploymentRule
+      - GetDeploymentGate
+      - GetDeploymentGateRules
+      - GetDeploymentGatesEvaluationResult
+      - GetDeploymentRule
+      - ListDeploymentGateEvaluations
+      - ListDeploymentGates
+      - ListDeploymentRuleEvaluations
+      - TriggerDeploymentGatesEvaluation
+      - UpdateDeploymentGate
+      - UpdateDeploymentRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
