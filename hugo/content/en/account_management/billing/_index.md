@@ -121,7 +121,7 @@ If the total Datadog reported for a month is higher than that month's final cost
 - **When refunds are issued**: Datadog calculates refunds after the month's costs are finalized. Refunds for a given month are typically issued by the middle of the following month.
 - **Where refunds appear**: Refunds appear on your marketplace invoice.
 
-For questions about a marketplace refund or a difference between your marketplace invoice and Bill Overview, contact your [Customer Success][15] Manager.
+For questions about a marketplace refund or a difference between your marketplace invoice and Bill Overview, contact your [Customer Success Manager][15].
 
 ## Contact
 
