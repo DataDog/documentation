@@ -31,7 +31,7 @@ Use one instrumentation for each library. With both the DDOT SDK's instrumentati
 ## Prerequisites
 
 - A DDOT SDK, set up as its [language page][35] describes. `DD_TRACE_OTEL_ENABLED=true`, which turns on the OpenTelemetry API, is one of the variables that activate DDOT SDKs.
-- An OpenTelemetry Collector that the application can reach. Datadog recommends the [DDOT Collector][36], which is in Public Preview.
+- An OpenTelemetry Collector that the application can reach. Datadog recommends the [DDOT Collector][36], which is in Preview.
 
 ## Configuration
 

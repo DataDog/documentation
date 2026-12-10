@@ -836,10 +836,6 @@ Here is the minimum version required for each instrument type:
 {% /if %}
 <!-- End metrics support check -->
 
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}
-
 [200]: /extend/dogstatsd/
 [201]: /tracing/metrics/runtime_metrics/
 [202]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-framework/#install-the-sdk

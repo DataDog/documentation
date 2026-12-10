@@ -33,7 +33,7 @@ Add the OpenTelemetry API to your application's dependencies, then get a tracer 
 
 {{< programming-lang lang="java" >}}
 
-Add the OpenTelemetry API, `io.opentelemetry:opentelemetry-api`, to your dependencies. Don't add the OpenTelemetry SDK: the Java agent provides it.
+Add the OpenTelemetry API, `io.opentelemetry:opentelemetry-api`, to your dependencies. Don't add the OpenTelemetry SDK: the DDOT SDK Java agent or the upstream OpenTelemetry SDK Java agent provides it.
 
 ```java
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -183,7 +183,7 @@ func processOrderWithSpan(ctx context.Context, orderID string) error {
   otel.SetTracerProvider(provider)
   ```
 
-- **Upstream OpenTelemetry SDK**: `otelc` sets up the upstream OpenTelemetry SDK at build time; see the [OpenTelemetry Go compile-time instrumentation][4].
+- **Upstream OpenTelemetry SDK**: `otelc` sets up the upstream OpenTelemetry SDK at build time; see the [OpenTelemetry Go compile-time instrumentation](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation).
 
 {{< /programming-lang >}}
 
@@ -206,7 +206,6 @@ With DDOT SDKs and the Datadog Agent for the DDOT SDK add-ons, [Dynamic Instrume
 [1]: /opentelemetry/instrument/
 [2]: /tracing/trace_collection/dynamic_instrumentation/
 [3]: /opentelemetry/instrument/manually_managed_sdks/
-[4]: https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation
 [5]: https://opentelemetry.io/docs/specs/semconv/
 [6]: /opentelemetry/instrument/code_based_instrumentation/traces/
 [7]: https://opentelemetry.io/docs/languages/

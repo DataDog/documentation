@@ -35,7 +35,7 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 - The DDOT SDK for .NET:
   - **Minimum version**: v3.55.0. The example below uses v3.59.0.
   - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
 
 Set the environment variables, download and install the DDOT SDK for .NET, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The example installs the Linux x64 package; for other architectures and distributions, see the releases page linked below.
@@ -85,7 +85,7 @@ export DD_DOTNET_TRACER_HOME=/opt/datadog
 dotnet MyApp.dll
 ```
 
-Keep the four variables that activate DDOT SDKs. The DDOT SDK packages for other distributions (`.deb`, `.rpm`, musl, arm64) are on the [releases page][4]. On musl-based distributions such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl-x64` directory.
+Keep the four variables that activate DDOT SDKs. The DDOT SDK packages for other distributions (`.deb`, `.rpm`, musl, arm64) are on the [releases page](https://github.com/DataDog/dd-trace-dotnet/releases). On musl-based distributions such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl-x64` directory.
 
 With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes, so logs collected from files or standard output correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
 
@@ -101,7 +101,7 @@ The Datadog Agent is only used for the Datadog-specific capabilities: it proxies
 **Prerequisites**
 
 - A .NET runtime that the [upstream OpenTelemetry .NET automatic instrumentation supports][33].
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 Set the environment variables, download and install the upstream OpenTelemetry .NET automatic instrumentation with its installer script, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `MyApp.dll` with your values.
 
@@ -129,7 +129,7 @@ chmod +x "$HOME/.otel-dotnet-auto/instrument.sh"
 dotnet MyApp.dll
 ```
 
-The OpenTelemetry documentation describes how to [verify the installer][5] before running it.
+The OpenTelemetry documentation describes how to [verify the installer](https://opentelemetry.io/docs/zero-code/dotnet/) before running it.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -189,8 +189,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[4]: https://github.com/DataDog/dd-trace-dotnet/releases
-[5]: https://opentelemetry.io/docs/zero-code/dotnet/
 [6]: https://opentelemetry.io/docs/zero-code/dotnet/
 [7]: /tracing/trace_collection/dd_libraries/dotnet-core/#install-the-sdk
 [8]: /opentelemetry/instrument/configuration/

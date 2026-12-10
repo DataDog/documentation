@@ -33,15 +33,15 @@ Install the [OpenTelemetry Operator][3] and cert-manager, which its admission we
 Datadog recommends running the OpenTelemetry Collector as a DaemonSet, so that each node's OpenTelemetry Collector receives the telemetry of its pods, and enriches it with their Kubernetes and host metadata, such as the pod, the workload, and the host name, with the `k8s_attributes` processor. Note the endpoint that the pods use to reach it: it's the `<OTEL_COLLECTOR_HOST>` of the `Instrumentation` resource.
 
 {{< tabs >}}
-{{% tab "DDOT Collector (recommended)" %}}
+{{% tab "DDOT" %}}
 
-Deploy the [DDOT Collector][11], which is in Public Preview, as a DaemonSet with the OpenTelemetry Operator. See [Install the DDOT Collector on Kubernetes][12].
+Deploy the [DDOT Collector][11], which is in Preview, as a DaemonSet with the OpenTelemetry Operator. See [Install the DDOT Collector on Kubernetes][12].
 
 [11]: /opentelemetry/setup/ddot_collector/
 [12]: /opentelemetry/setup/ddot_collector/kubernetes/
 
 {{% /tab %}}
-{{% tab "Upstream OpenTelemetry Collector" %}}
+{{% tab "Upstream OpenTelemetry" %}}
 
 Deploy the upstream OpenTelemetry Collector as a DaemonSet, with the Datadog components of the OpenTelemetry Collector Contrib. See [Deploy the OpenTelemetry Collector][13].
 
@@ -59,7 +59,7 @@ This section applies to DDOT SDKs. Datadog recommends a Datadog Agent deployed a
 Create the `Instrumentation` resource in the namespace of your workloads. Choose the tab of your OpenTelemetry SDK. Replace `<OTEL_COLLECTOR_HOST>` and the deployment environment with your values. With DDOT SDKs, also replace `<DATADOG_AGENT_HOST>` for the add-ons that need the Datadog Agent.
 
 {{< tabs >}}
-{{% tab "DDOT SDKs" %}}
+{{% tab "DDOT" %}}
 
 ```shell
 kubectl apply -n my-namespace -f - <<'EOF'
@@ -141,7 +141,7 @@ The Datadog Agent is only used for the Datadog-specific capabilities: it proxies
 [10]: /opentelemetry/instrument/manually_managed_sdks/
 
 {{% /tab %}}
-{{% tab "Upstream OpenTelemetry SDKs" %}}
+{{% tab "Upstream OpenTelemetry" %}}
 
 ```shell
 kubectl apply -n my-namespace -f - <<'EOF'

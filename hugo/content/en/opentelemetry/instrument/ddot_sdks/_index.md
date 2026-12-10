@@ -53,7 +53,7 @@ See [Feature Compatibility][7] for each capability, its minimum versions, and it
 
 <span id="enable-continuous-profiler"></span>
 
-The Continuous Profiler sends its profiles in the Datadog profile format, through the Datadog Agent for the add-ons, until the [OpenTelemetry profiles format][25] is stable. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP. For host-wide CPU profiling of every process on a Kubernetes node, with no code change, see the [DDOT Full Host Profiler][26], in Limited Availability (LA), which exports its profiles over OTLP.
+The Continuous Profiler sends its profiles in the Datadog profile format, through the Datadog Agent for the add-ons, until the [OpenTelemetry profiles format][25] is stable. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP. For host-wide CPU profiling of every process on a Kubernetes node, with no code change, see the [Full-Host Profiler][26], in Limited Availability, which exports its profiles over OTLP.
 
 ### The Datadog Agent for the add-ons
 

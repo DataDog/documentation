@@ -33,7 +33,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - The DDOT SDK for Java:
   - **Minimum version**: v1.68.0. The download below gets the latest version.
   - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Public Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
 
 Set the environment variables, download the DDOT SDK Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app.jar` with your values.
@@ -88,7 +88,7 @@ The Datadog Agent handles Remote Configuration and data for features such as Liv
 **Prerequisites**
 
 - A Java runtime that the [upstream OpenTelemetry SDK Java agent supports][33].
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Public Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
 Set the environment variables, download the upstream OpenTelemetry SDK Java agent, and start the application with `-javaagent`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `my-app.jar` with your values.
 
@@ -129,8 +129,6 @@ The DDOT SDK and the upstream OpenTelemetry SDK for Java read the standard OpenT
 The DDOT SDK for Java exports the JVM runtime metrics over OTLP, in the same export as the application metrics, with OpenTelemetry Semantic Conventions names such as `jvm.memory.used` and `jvm.gc.duration`. They're on by default (`DD_RUNTIME_METRICS_ENABLED`). See [OpenTelemetry runtime metrics][41].
 
 The JMXFetch integration metrics, such as the Tomcat or Kafka JMX metrics, still go through DogStatsD to the Datadog Agent: keep UDP port 8125 of the Datadog Agent reachable from the workload.
-
-<!-- Internal: APMAPI-2870 tracks the remaining DogStatsD metric paths of the SDKs, JMXFetch included. Update this paragraph when JMXFetch metrics go over OTLP. -->
 
 ## Enable Datadog-specific capabilities
 

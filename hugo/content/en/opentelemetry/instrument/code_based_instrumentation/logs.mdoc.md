@@ -923,10 +923,6 @@ If you are using Datadog's traditional log injection (where `DD_LOGS_INJECTION=t
 {% /if %}
 <!-- End logs support check -->
 
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}
-
 [202]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-framework/#install-the-sdk
 [203]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/dotnet-core#install-the-sdk
 [204]: /opentelemetry/instrument/configuration

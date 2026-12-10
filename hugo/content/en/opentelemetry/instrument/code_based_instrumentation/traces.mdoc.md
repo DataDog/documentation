@@ -69,10 +69,6 @@ Use the OpenTelemetry Traces API with DDOT SDKs to create custom spans, add attr
 {% partial file="opentelemetry/traces/rust.mdoc.md" /%}
 {% /if %}
 
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}
-
 [100]: /tracing/setup/java/
 [101]: /tracing/trace_collection/automatic_instrumentation/dd_libraries/java/?tab=wget#compatibility
 [102]: /tracing/glossary/#trace

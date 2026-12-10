@@ -28,7 +28,7 @@ For each workload, the OpenTelemetry Operator injects either:
 - **Only the OpenTelemetry SDK configuration**, for workloads that already include their OpenTelemetry SDK: applications with a [manually managed OpenTelemetry SDK][15], including all Go applications, which are built with their OpenTelemetry SDK (see the [Go page][2]). Use the `instrumentation.opentelemetry.io/inject-sdk` annotation. These workloads get the same configuration from the `Instrumentation` resource as the injected ones, so you manage the configuration of every workload in one place.
 
 {{< tabs >}}
-{{% tab "DDOT (recommended)" %}}
+{{% tab "DDOT" %}}
 
 {{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.svg" alt="The OpenTelemetry Operator injects the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, or only its configuration, into your applications. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog." style="width:100%;" >}}
 
@@ -71,7 +71,7 @@ To set it up from the Datadog UI, [install OpenTelemetry on Kubernetes][24]: Dat
 To run the installer yourself, set your Datadog API key, your Datadog site, and your Kubernetes platform, then run the script:
 
 {{< tabs >}}
-{{% tab "DDOT SDKs" %}}
+{{% tab "DDOT" %}}
 
 The `ddot` flow installs the OpenTelemetry Operator, DDOT SDKs, DDOT Collectors, and, with the Datadog Operator, a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
 
@@ -91,7 +91,7 @@ export K8S_CLUSTER_TYPE=eks
 ```
 
 {{% /tab %}}
-{{% tab "Upstream OpenTelemetry SDKs" %}}
+{{% tab "Upstream OpenTelemetry" %}}
 
 The `upstream` flow installs the OpenTelemetry Operator, upstream OpenTelemetry SDKs, and upstream OpenTelemetry Collectors.
 

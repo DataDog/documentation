@@ -25,10 +25,10 @@ For a new setup, see [Instrument Your Applications][1].
 
 ## Migration principles
 
-- **Migrate incrementally.** Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context (see [Mixed OpenTelemetry and Datadog-native instrumentation][13]). Roll back a workload by removing its OpenTelemetry configuration.
-- **Run one SDK per workload.** A workload runs either a DDOT SDK, with OpenTelemetry semantics over OTLP, or a Datadog SDK, with Datadog semantics over Datadog protocols. Never instrument a workload twice, for example with the Datadog Admission Controller and the OpenTelemetry Operator.
-- **Keep the service identity.** Keep the service name, environment, and version that the workload has in Datadog today, so that its APM service, monitors, and history continue.
-- **Check what changes before you switch.** List the monitors, SLOs, and dashboards of the workload, and update the ones that the migration affects (see [What changes](#what-changes)).
+- **Migrate incrementally**: Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context (see [Mixed OpenTelemetry and Datadog-native instrumentation][13]). Roll back a workload by removing its OpenTelemetry configuration.
+- **Run one SDK per workload**: A workload runs either a DDOT SDK, with OpenTelemetry semantics over OTLP, or a Datadog SDK, with Datadog semantics over Datadog protocols. Never instrument a workload twice, for example with the Datadog Admission Controller and the OpenTelemetry Operator.
+- **Keep the service identity**: Keep the service name, environment, and version that the workload has in Datadog today, so that its APM service, monitors, and history continue.
+- **Check what changes before you switch**: List the monitors, SLOs, and dashboards of the workload, and update the ones that the migration affects (see [What changes](#what-changes)).
 
 ## Migrate to DDOT with your coding agent (recommended)
 
@@ -116,8 +116,8 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
    ```
 
    The OpenTelemetry Operator also sets the service identity from the `resource.opentelemetry.io/*` annotations when it injects the OpenTelemetry SDK. Setting `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` in the container makes the identity explicit, and keeps it when the workload is configured without the OpenTelemetry Operator.
-4. **Point the workload at an OpenTelemetry Collector.** Datadog recommends the [DDOT Collector][5], which is in Public Preview, as a DaemonSet.
-5. **Remove duplicate collection after verification.** Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
+4. **Point the workload at an OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][5], which is in Preview, as a DaemonSet.
+5. **Remove duplicate collection after verification**: Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
 
 Custom instrumentation with the OpenTelemetry API keeps working. Spans created with the Datadog API, such as `@Trace` in Java, still go through the DDOT SDK.
 
@@ -143,7 +143,7 @@ Change the DDOT SDK image or package back to the upstream OpenTelemetry SDK, or,
 
 | | From Datadog SDKs to DDOT SDKs | From upstream OpenTelemetry SDKs to DDOT SDKs |
 |---|---|---|
-| **Datadog APM operation names and trace metrics** (`trace.<operation>.hits`) | Java keeps them, for example `servlet.request`. In Python, Node.js, .NET, and Go, some spans take OpenTelemetry operation names, for example `http.server.request` instead of `flask.request` or `aspnet_core.request` | Some names change: DDOT SDKs can use integration-specific names, such as `servlet.request` in Java, where the upstream OpenTelemetry SDKs get names such as `http.server.request` |
+| **Datadog APM operation names and trace metrics** (`trace.<operation>.hits`) | Java keeps them, for example `servlet.request`. In Python, Node.js, .NET, and Go, some spans take different Datadog APM operation names, for example `http.server.request` instead of `flask.request` or `aspnet_core.request` | Some names change: DDOT SDKs can use integration-specific names, such as `servlet.request` in Java, where the upstream OpenTelemetry SDKs get names such as `http.server.request` |
 | **Datadog APM resource names and HTTP tags** | Follow the OpenTelemetry Semantic Conventions: HTTP client spans, and HTTP server spans without a framework route, get the method as resource name, for example `GET` | Unchanged |
 | **Runtime metrics** | Replaced by the OpenTelemetry runtime metrics, such as `jvm.memory.used` | Unchanged |
 | **Logs** | Keep `DD_LOGS_INJECTION=true` for trace-log correlation. `DD_LOGS_OTEL_ENABLED` depends on the language: see each [language page][3] | Logs that only reached Datadog over OTLP through an upstream logging library instrumentation, such as Log4j 2 in Java, are no longer exported: collect them from the standard output |
