@@ -2178,13 +2178,20 @@ components:
       required: false
       schema:
         $ref: "#/components/schemas/SecurityMonitoringSignalsSort"
+    RUMApplicationIDPathParameter:
+      description: RUM application ID.
+      in: path
+      name: app_id
+      required: true
+      schema:
+        format: uuid
+        type: string
     RUMTimeseriesApplicationIdParameter:
       description: Identifier of the RUM application.
       in: query
       name: application_id
       required: true
       schema:
-        example: 134f6c05-7da5-42bf-93d6-5f8f17166b21
         format: uuid
         type: string
     RUMTimeseriesFromParameter:
@@ -2383,6 +2390,7 @@ components:
       name: app_id
       required: true
       schema:
+        format: uuid
         type: string
     RumExclusionFilterApplicationIDParameter:
       description: RUM application ID.
@@ -2390,6 +2398,7 @@ components:
       name: app_id
       required: true
       schema:
+        format: uuid
         type: string
     RumExclusionFilterIDParameter:
       description: Exclusion filter ID.
@@ -2910,8 +2919,7 @@ components:
       name: filter[application_id]
       schema:
         items:
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type: array
     TeamsOwnershipFilterServiceParameter:
       description: Filter mappings by RUM application service name.
@@ -5005,8 +5013,11 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
+          deprecated: true
+          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
           example: true
           readOnly: true
           type: boolean
@@ -5019,8 +5030,11 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
           minLength: 1
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5075,6 +5089,43 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
+    AWSCloudAuthIntakeMappingUpdateAttributes:
+      additionalProperties: false
+      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
+      minProperties: 1
+      properties:
+        arn_pattern:
+          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
+          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
+          minLength: 1
+          type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
+      type: object
+    AWSCloudAuthIntakeMappingUpdateData:
+      description: AWS intake mapping update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
+        id:
+          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
+          example: c5c758c6-18c2-4484-ae3f-46b84128404a
+          type: string
+        type:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    AWSCloudAuthIntakeMappingUpdateRequest:
+      description: Request to update an AWS cloud authentication intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
+      required:
+        - data
+      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -7292,10 +7343,7 @@ components:
       description: Attributes for an aggregated long tasks query.
       properties:
         application_id:
-          description: The RUM application ID to analyze.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallPerformanceCriteria"
         filter:
@@ -7368,10 +7416,7 @@ components:
       description: Attributes of an aggregated long tasks response.
       properties:
         application_id:
-          description: The RUM application ID that was analyzed.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedLongTasksResponseAttributesCriteria"
         from:
@@ -7710,10 +7755,7 @@ components:
       description: Attributes for an aggregated waterfall query.
       properties:
         application_id:
-          description: The RUM application ID to analyze.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallPerformanceCriteria"
         filter:
@@ -7790,10 +7832,7 @@ components:
       description: Attributes of an aggregated waterfall response.
       properties:
         application_id:
-          description: The RUM application ID that was analyzed.
-          example: ccbc53b1-74f2-496b-bdd7-9a8fa7b7376b
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         criteria:
           $ref: "#/components/schemas/AggregatedWaterfallResponseAttributesCriteria"
         from:
@@ -13135,6 +13174,17 @@ components:
           description: Human-readable name of the routing rule. Absent when unset; show the slug instead.
           example: Coding fallback
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Empty keeps the default behavior, where these statuses are returned to the caller. Older versions of the
+            API omit it, which also means none.
+          example:
+            - 400
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          type: array
+          uniqueItems: true
         route_id:
           description: Stable numeric route identifier used by scoped policies and `ai-gateway-route` restriction policies.
           example: 123
@@ -13174,6 +13224,15 @@ components:
           example: Coding fallback
           nullable: true
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Omit it or send an empty array to keep the default behavior, where these statuses are returned to the caller.
+            A request that every target rejects returns the last target's response.
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          type: array
+          uniqueItems: true
         initial_bindings:
           description: |-
             Reserved for initial View and Edit permissions. Supplying this attribute returns HTTP 400 and doesn't
@@ -13217,6 +13276,15 @@ components:
       required:
         - data
       type: object
+    AiGatewayRoutingRuleFallbackStatusCode:
+      description: |-
+        Provider HTTP status that the routing rule falls back on, in addition to the statuses the gateway already
+        retries. Only statuses the gateway otherwise returns to the caller can be listed.
+      enum: [400, 404, 409, 413, 422]
+      example: 400
+      format: int32
+      type: integer
+      x-enum-varnames: [BAD_REQUEST, NOT_FOUND, CONFLICT, PAYLOAD_TOO_LARGE, UNPROCESSABLE_ENTITY]
     AiGatewayRoutingRuleListResponse:
       description: Response containing AI Gateway routing rules.
       properties:
@@ -13250,6 +13318,15 @@ components:
           example: "2026-08-24T12:00:00Z"
           format: date-time
           type: string
+        fallback_status_codes:
+          description: |-
+            Provider statuses on which a request moves on to the rule's next target, as it does for 429 and 5xx.
+            Omit it or send null to keep the saved list. Send an empty array to restore the default behavior.
+          items:
+            $ref: "#/components/schemas/AiGatewayRoutingRuleFallbackStatusCode"
+          nullable: true
+          type: array
+          uniqueItems: true
         removed_target_ids:
           description: Parent-local saved occurrence IDs explicitly removed from the submitted tiers. IDs must be distinct, belong to this route, and not also be retained.
           items:
@@ -19211,8 +19288,7 @@ components:
         - in_production
       type: object
     AssetType:
-      description: >-
-        The asset type. `ServerlessFunction` is deprecated and no longer returned or accepted by the API; use `ServerlessFunctionCode` instead.
+      description: The asset type
       enum:
         - Repository
         - Service
@@ -19220,7 +19296,6 @@ components:
         - HostImage
         - Image
         - ServerlessFunction
-        - ServerlessFunctionCode
       example: Repository
       type: string
       x-enum-varnames:
@@ -19230,7 +19305,6 @@ components:
         - HOSTIMAGE
         - IMAGE
         - SERVERLESSFUNCTION
-        - SERVERLESSFUNCTIONCODE
     AssetVersion:
       description: Asset version.
       properties:
@@ -35252,6 +35326,52 @@ components:
       x-enum-varnames:
         - ACTIVE
         - PERMANENT
+    CreateFindingNotificationRuleAttributes:
+      description: The attributes of the notification rule create request.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/FindingNotificationRuleAggregation"
+        enabled:
+          default: false
+          description: >-
+            Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications. If omitted, the rule is saved as disabled.
+          example: true
+          type: boolean
+        name:
+          description: The name of the notification rule.
+          example: Rule 1
+          maxLength: 500
+          minLength: 1
+          type: string
+        routing:
+          $ref: "#/components/schemas/FindingNotificationRuleRouting"
+        rule:
+          $ref: "#/components/schemas/FindingNotificationRuleScope"
+      required:
+        - aggregation
+        - name
+        - routing
+        - rule
+      type: object
+    CreateFindingNotificationRuleData:
+      description: The data of the notification rule create request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateFindingNotificationRuleAttributes"
+        type:
+          $ref: "#/components/schemas/FindingNotificationRuleType"
+      required:
+        - attributes
+        - type
+      type: object
+    CreateFindingNotificationRuleRequest:
+      description: The body of the notification rule create request.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateFindingNotificationRuleData"
+      required:
+        - data
+      type: object
     CreateFlagSuggestionAttributes:
       description: Attributes for creating a feature flag change suggestion.
       properties:
@@ -43915,7 +44035,7 @@ components:
         action:
           $ref: "#/components/schemas/InboxRuleAction"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule definition was created. The definition is authored by Datadog.
+          description: The Unix timestamp in milliseconds (UTC) when the rule definition was created. The definition is authored by Datadog.
           example: 1722439510282
           format: int64
           type: integer
@@ -43926,7 +44046,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -48554,7 +48674,7 @@ components:
         action:
           $ref: "#/components/schemas/DueDateRuleAction"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule was created.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was created.
           example: 1722439510282
           format: int64
           type: integer
@@ -48565,7 +48685,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -64934,6 +65054,367 @@ components:
       example: ACCEPTED_RISK
       type: string
       x-enum-varnames: ["PENDING_FIX", "FALSE_POSITIVE", "ACCEPTED_RISK", "NO_PENDING_FIX", "HUMAN_ERROR", "NO_LONGER_ACCEPTED_RISK", "OTHER"]
+    FindingNotificationPreviewResponse:
+      description: The response of the notification preview request.
+      properties:
+        data:
+          $ref: "#/components/schemas/FindingNotificationPreviewResponseData"
+      required:
+        - data
+      type: object
+    FindingNotificationPreviewResponseAttributes:
+      description: The attributes of the notification preview response.
+      properties:
+        preview_results:
+          $ref: "#/components/schemas/FindingNotificationPreviewResults"
+      required:
+        - preview_results
+      type: object
+    FindingNotificationPreviewResponseData:
+      description: The data of the notification preview response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FindingNotificationPreviewResponseAttributes"
+        id:
+          description: >-
+            An identifier for this response. The preview saves no rule, so this ID doesn't match any stored notification rule.
+          example: aaa-bbb-ccc
+          type: string
+        type:
+          $ref: "#/components/schemas/FindingNotificationPreviewResponseType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    FindingNotificationPreviewResponseType:
+      description: The type of the notification preview response.
+      enum:
+        - notification_preview_response
+      example: notification_preview_response
+      type: string
+      x-enum-varnames:
+        - NOTIFICATION_PREVIEW_RESPONSE
+    FindingNotificationPreviewResult:
+      description: The preview result for a single finding type.
+      properties:
+        finding_type:
+          $ref: "#/components/schemas/FindingNotificationRuleFindingType"
+        notification_status:
+          $ref: "#/components/schemas/FindingNotificationPreviewStatus"
+      required:
+        - finding_type
+        - notification_status
+      type: object
+    FindingNotificationPreviewResults:
+      description: The preview results, one per finding type in the rule.
+      example:
+        - finding_type: misconfiguration
+          notification_status: default
+      items:
+        $ref: "#/components/schemas/FindingNotificationPreviewResult"
+      type: array
+    FindingNotificationPreviewStatus:
+      description: >-
+        The notification status for the given finding type. `success` means a matching finding was found and the test notification was queued. `default` means no matching finding was found and a placeholder test notification was queued instead. `error` means the test notification couldn't be built or queued. A queued notification can still fail to reach its target later; the response doesn't report it.
+      enum:
+        - success
+        - default
+        - error
+      example: success
+      type: string
+      x-enum-varnames:
+        - SUCCESS
+        - DEFAULT
+        - ERROR
+    FindingNotificationRule:
+      description: >-
+        Notification rules control the notifications sent for Datadog security findings: which findings trigger a notification, and where it is sent.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FindingNotificationRuleAttributes"
+        id:
+          description: The ID of the notification rule.
+          example: aaa-bbb-ccc
+          type: string
+        type:
+          $ref: "#/components/schemas/FindingNotificationRuleType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    FindingNotificationRuleAggregation:
+      description: >-
+        How the rule groups notifications. When the window is not `0`, all new findings within the window are sent as one notification.
+      properties:
+        window:
+          description: >-
+            The time window in milliseconds during which new findings are grouped into one notification. `0` sends one notification per new finding. Any other value must be between `1800000` (30 minutes) and `1209600000` (14 days), both bounds included; values between `1` and `1799999` are not supported. Must be `0` when the routing mode is `dynamic`.
+          example: 86400000
+          format: int64
+          maximum: 1209600000
+          minimum: 0
+          type: integer
+      required:
+        - window
+      type: object
+    FindingNotificationRuleAttributes:
+      description: The attributes of the notification rule.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/FindingNotificationRuleAggregation"
+        created_at:
+          description: The Unix timestamp in milliseconds (UTC) when the notification rule was created.
+          example: 1722439510282
+          format: int64
+          type: integer
+        created_by:
+          $ref: "#/components/schemas/FindingNotificationRuleUser"
+        enabled:
+          description: >-
+            Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications.
+          example: true
+          type: boolean
+        modified_at:
+          description: The Unix timestamp in milliseconds (UTC) when the notification rule was last modified.
+          example: 1722439510282
+          format: int64
+          type: integer
+        modified_by:
+          $ref: "#/components/schemas/FindingNotificationRuleUser"
+        name:
+          description: The name of the notification rule.
+          example: Rule 1
+          maxLength: 500
+          minLength: 1
+          type: string
+        routing:
+          $ref: "#/components/schemas/FindingNotificationRuleRouting"
+        rule:
+          $ref: "#/components/schemas/FindingNotificationRuleScope"
+      required:
+        - aggregation
+        - created_at
+        - created_by
+        - enabled
+        - modified_at
+        - modified_by
+        - name
+        - routing
+        - rule
+      type: object
+    FindingNotificationRuleDynamicRouting:
+      additionalProperties: false
+      description: >-
+        Dynamic routing: notifications are sent to the Slack or Microsoft Teams channel of the team attached to the finding through its `team` tag; the team's other targets are not used. When the finding has no single `team` tag, or the team has no such channel, the fallback target is notified instead. See [Dynamic routing](https://docs.datadoghq.com/security/notifications/rules/#dynamic-routing) for how teams configure their channels. The aggregation window must be `0` with dynamic routing.
+      properties:
+        fallback:
+          description: >-
+            The target notified when the finding cannot be routed to a team. It accepts the same target types as `targets`. Case, incident, Jira, and Linear targets are not supported. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request.
+          example: "@slack-fallback"
+          maxLength: 500
+          minLength: 1
+          type: string
+        mode:
+          $ref: "#/components/schemas/FindingNotificationRuleRoutingMode"
+      required:
+        - mode
+        - fallback
+      type: object
+    FindingNotificationRuleFindingType:
+      description: >-
+        The type of security finding that the notification rule applies to.
+      enum:
+        - api_security
+        - attack_path
+        - host_and_container_vulnerability
+        - iac_misconfiguration
+        - identity_risk
+        - library_vulnerability
+        - misconfiguration
+        - runtime_code_vulnerability
+        - secret
+        - sensitive_data
+        - static_code_vulnerability
+        - workload_activity
+      example: misconfiguration
+      type: string
+      x-enum-varnames:
+        - API_SECURITY
+        - ATTACK_PATH
+        - HOST_AND_CONTAINER_VULNERABILITY
+        - IAC_MISCONFIGURATION
+        - IDENTITY_RISK
+        - LIBRARY_VULNERABILITY
+        - MISCONFIGURATION
+        - RUNTIME_CODE_VULNERABILITY
+        - SECRET
+        - SENSITIVE_DATA
+        - STATIC_CODE_VULNERABILITY
+        - WORKLOAD_ACTIVITY
+    FindingNotificationRuleFindingTypes:
+      description: >-
+        The finding types that the notification rule applies to. The rule matches any finding whose type is in the list. At least one is required, and each type may appear only once. Allowed values: `api_security`, `attack_path`, `host_and_container_vulnerability`, `iac_misconfiguration`, `identity_risk`, `library_vulnerability`, `misconfiguration`, `runtime_code_vulnerability`, `secret`, `sensitive_data`, `static_code_vulnerability`, and `workload_activity`.
+      example:
+        - misconfiguration
+      items:
+        $ref: "#/components/schemas/FindingNotificationRuleFindingType"
+      minItems: 1
+      type: array
+      uniqueItems: true
+    FindingNotificationRuleListData:
+      description: The list of notification rules.
+      items:
+        $ref: "#/components/schemas/FindingNotificationRule"
+      type: array
+    FindingNotificationRuleListLinks:
+      description: Pagination links for the list of notification rules.
+      properties:
+        first:
+          description: Link to the first page of results.
+          example: "/api/v2/security/findings/notification_rules?page[size]=10&page[number]=0"
+          type: string
+        last:
+          description: Link to the last page of results.
+          example: "/api/v2/security/findings/notification_rules?page[size]=10&page[number]=5"
+          type: string
+        next:
+          description: Link to the next page of results.
+          example: "/api/v2/security/findings/notification_rules?page[size]=10&page[number]=2"
+          type: string
+        prev:
+          description: Link to the previous page of results.
+          example: "/api/v2/security/findings/notification_rules?page[size]=10&page[number]=0"
+          type: string
+      required:
+        - first
+        - last
+      type: object
+    FindingNotificationRuleListMeta:
+      description: Metadata for the list of notification rules.
+      properties:
+        page:
+          $ref: "#/components/schemas/FindingNotificationRuleListPageInfo"
+      required:
+        - page
+      type: object
+    FindingNotificationRuleListPageInfo:
+      description: Pagination information for the list of notification rules.
+      properties:
+        total_filtered_count:
+          description: The total number of findings notification rules.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - total_filtered_count
+      type: object
+    FindingNotificationRuleListResponse:
+      description: The list of notification rules, with pagination metadata.
+      properties:
+        data:
+          $ref: "#/components/schemas/FindingNotificationRuleListData"
+        links:
+          $ref: "#/components/schemas/FindingNotificationRuleListLinks"
+        meta:
+          $ref: "#/components/schemas/FindingNotificationRuleListMeta"
+      required:
+        - data
+        - links
+        - meta
+      type: object
+    FindingNotificationRuleManualRouting:
+      additionalProperties: false
+      description: "Manual routing: notifications are sent to the configured targets."
+      properties:
+        mode:
+          $ref: "#/components/schemas/FindingNotificationRuleRoutingMode"
+        targets:
+          $ref: "#/components/schemas/FindingNotificationRuleTargets"
+      required:
+        - mode
+        - targets
+      type: object
+    FindingNotificationRuleQuery:
+      description: >-
+        The search query following the findings search syntax. Severity can be filtered directly in the query, for example `@severity:critical`. When empty, the rule matches all findings of the selected finding types. The `@workflow.*` and `@_dd.*` namespaces and the `@compliance.evaluation` and `@status` fields are not permitted. For a reference of available fields, see the [Security Findings schema documentation](https://docs.datadoghq.com/security/guide/findings-schema/).
+      example: "@severity:critical env:prod"
+      maxLength: 6000
+      type: string
+    FindingNotificationRuleResponse:
+      description: Response containing a single notification rule.
+      properties:
+        data:
+          $ref: "#/components/schemas/FindingNotificationRule"
+      required:
+        - data
+      type: object
+    FindingNotificationRuleRouting:
+      description: >-
+        The routing configuration for the notification rule: either manual routing with the targets to notify, or dynamic routing with a fallback target.
+      oneOf:
+        - $ref: "#/components/schemas/FindingNotificationRuleManualRouting"
+        - $ref: "#/components/schemas/FindingNotificationRuleDynamicRouting"
+    FindingNotificationRuleRoutingMode:
+      description: >-
+        The routing mode for the notification rule: `manual` sends notifications to the configured targets, `dynamic` sends them to the team attached to the finding.
+      enum:
+        - manual
+        - dynamic
+      example: manual
+      type: string
+      x-enum-varnames:
+        - MANUAL
+        - DYNAMIC
+    FindingNotificationRuleScope:
+      description: The findings the rule sends notifications for, by finding types and an optional search query.
+      properties:
+        finding_types:
+          $ref: "#/components/schemas/FindingNotificationRuleFindingTypes"
+        query:
+          $ref: "#/components/schemas/FindingNotificationRuleQuery"
+      required:
+        - finding_types
+      type: object
+    FindingNotificationRuleTargets:
+      description: >-
+        The targets to notify when the routing mode is `manual`. Target types include email addresses, Slack channels, and PagerDuty services. Targets that rely on an integration only receive notifications when it is set up. Case, incident, Jira, and Linear targets are not supported; to create tickets automatically, use `CreateSecurityFindingsAutomationTicketCreationRule`. Workflow targets are not allowed when the aggregation window is not `0`. Webhook targets are not available to organizations with HIPAA security restrictions enabled: the request returns 403. Datadog can lift the restriction on request. Required when the mode is `manual`, not allowed when the mode is `dynamic`.
+      example:
+        - "@slack-test"
+      items:
+        description: A notification handle, starting with `@`, such as `@slack-<CHANNEL>` or `@<EMAIL>`.
+        example: "@slack-test"
+        maxLength: 500
+        type: string
+      maxItems: 20
+      minItems: 1
+      type: array
+    FindingNotificationRuleType:
+      description: >-
+        The JSON:API type for notification rules. It is shared with the notification rules endpoints at `/api/v2/security/vulnerabilities/notification_rules`, which read and write the same notification rules as this API.
+      enum:
+        - notification_rules
+      example: notification_rules
+      type: string
+      x-enum-varnames:
+        - NOTIFICATION_RULES
+    FindingNotificationRuleUser:
+      description: The user who created or last modified the notification rule.
+      properties:
+        id:
+          description: The user's identifier.
+          example: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+          format: uuid
+          type: string
+        name:
+          description: The user's name.
+          example: Jane Doe
+          type: string
+      required:
+        - id
+        - name
+      type: object
     FindingResource:
       description: The resource name of this finding.
       example: my_resource_name
@@ -77060,7 +77541,7 @@ components:
         action:
           $ref: "#/components/schemas/InboxRuleAction"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule was created.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was created.
           example: 1722439510282
           format: int64
           type: integer
@@ -77071,7 +77552,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -102604,7 +103085,7 @@ components:
       description: The action to take when the mute rule matches a finding.
       properties:
         expire_at:
-          description: The Unix timestamp in milliseconds at which the mute expires. It must be in the future. If the timestamp is omitted, the mute does not expire.
+          description: The Unix timestamp in milliseconds (UTC) at which the mute expires. It must be in the future. If the timestamp is omitted, the mute does not expire.
           example: 4070908800000
           format: int64
           type: integer
@@ -102646,7 +103127,7 @@ components:
         action:
           $ref: "#/components/schemas/MuteRuleAction"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule was created.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was created.
           example: 1722439510282
           format: int64
           type: integer
@@ -102657,7 +103138,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -106573,6 +107054,8 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -106613,6 +107096,8 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -121697,6 +122182,45 @@ components:
       required:
         - type
       type: object
+    PreviewFindingNotificationRuleAttributes:
+      description: The attributes of the notification rule preview request.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/FindingNotificationRuleAggregation"
+        name:
+          description: >-
+            The name used for the test notification. When omitted or blank, a name is generated.
+          example: Rule 1
+          maxLength: 500
+          type: string
+        routing:
+          $ref: "#/components/schemas/FindingNotificationRuleRouting"
+        rule:
+          $ref: "#/components/schemas/FindingNotificationRuleScope"
+      required:
+        - aggregation
+        - routing
+        - rule
+      type: object
+    PreviewFindingNotificationRuleData:
+      description: The data of the notification rule preview request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/PreviewFindingNotificationRuleAttributes"
+        type:
+          $ref: "#/components/schemas/FindingNotificationRuleType"
+      required:
+        - attributes
+        - type
+      type: object
+    PreviewFindingNotificationRuleRequest:
+      description: The body of the notification rule preview request.
+      properties:
+        data:
+          $ref: "#/components/schemas/PreviewFindingNotificationRuleData"
+      required:
+        - data
+      type: object
     PrintReportRequest:
       description: Request body for initiating a print-only report.
       properties:
@@ -126085,9 +126609,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RUMApplicationAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationType"
       required:
@@ -126116,9 +126638,7 @@ components:
           minimum: 0
           type: number
         application_id:
-          description: ID of the RUM application.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         client_token:
           description: Client token of the RUM application.
           example: abcd1234efgh5678ijkl90abcd1234efgh0
@@ -126312,15 +126832,24 @@ components:
       type: string
       x-enum-varnames:
         - RUM_APPLICATION_CREATE
+    RUMApplicationID:
+      description: RUM application ID.
+      example: abcd1234-0000-0000-abcd-1234abcd5678
+      format: uuid
+      type: string
+    RUMApplicationIDNullable:
+      description: RUM application ID.
+      example: abcd1234-0000-0000-abcd-1234abcd5678
+      format: uuid
+      nullable: true
+      type: string
     RUMApplicationList:
       description: RUM application list.
       properties:
         attributes:
           $ref: "#/components/schemas/RUMApplicationListAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationListType"
       required:
@@ -126348,9 +126877,7 @@ components:
           minimum: 0
           type: number
         application_id:
-          description: ID of the RUM application.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         created_at:
           description: Timestamp in ms of the creation date.
           example: 1659479836169
@@ -126530,9 +127057,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RUMApplicationUpdateAttributes"
         id:
-          description: RUM application ID.
-          example: abcd1234-0000-0000-abcd-1234abcd5678
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RUMApplicationUpdateType"
       required:
@@ -126971,10 +127496,7 @@ components:
       description: Attributes for creating or updating a RUM operation.
       properties:
         application_id:
-          description: The RUM application ID the operation belongs to.
-          example: "abc12345-1234-5678-abcd-ef1234567890"
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         category:
           description: The category of the RUM operation.
           nullable: true
@@ -127022,10 +127544,7 @@ components:
       description: Attributes of a RUM operation response.
       properties:
         application_id:
-          description: The RUM application ID the operation belongs to.
-          format: uuid
-          nullable: true
-          type: string
+          $ref: "#/components/schemas/RUMApplicationIDNullable"
         category:
           description: The category of the RUM operation.
           nullable: true
@@ -127112,9 +127631,7 @@ components:
       description: Attributes for creating a RUM operation link.
       properties:
         application_id:
-          description: The RUM application ID used when creating a stub operation from `operation_name`.
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         description:
           description: A description of the link.
           nullable: true
@@ -132699,9 +133216,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RumArchiveConfigAttributes"
         id:
-          description: Resource identifier.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RumArchiveConfigType"
       required:
@@ -132815,9 +133330,7 @@ components:
         attributes:
           $ref: "#/components/schemas/RumArchiveConfigUpsertAttributes"
         id:
-          description: Resource identifier.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         type:
           $ref: "#/components/schemas/RumArchiveConfigType"
       required:
@@ -132863,10 +133376,7 @@ components:
           nullable: true
           type: string
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         country:
           description: Session country, or null when unavailable.
           example: US
@@ -133795,10 +134305,7 @@ components:
       description: Progress for one targeted session.
       properties:
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         error_message:
           description: Failure details, if present.
           example: example
@@ -134478,10 +134985,7 @@ components:
       description: Archived session to recover.
       properties:
         application_id:
-          description: Application UUID.
-          example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-          format: uuid
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         session_id:
           description: Session UUID.
           example: 00000000-0000-4000-8000-000000000001
@@ -135118,9 +135622,7 @@ components:
         allowed_tracking_origins:
           $ref: "#/components/schemas/RumSdkConfigAllowedTrackingOriginList"
         application_id:
-          description: The ID of the RUM application this configuration belongs to.
-          example: "f80e917c-3cd0-4048-ade7-1c4c207baa99"
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         context:
           $ref: "#/components/schemas/RumSdkConfigDynamicOptionPairList"
         default_privacy_level:
@@ -135823,10 +136325,6 @@ components:
     SBOMMetadataComponent:
       description: The component that the BOM describes.
       properties:
-        bom-ref:
-          description: An identifier that can be used to reference the component elsewhere in the BOM. It is built as `<asset_type>|<asset_name>`.
-          example: "Repository|github.com/datadog/datadog-agent"
-          type: string
         name:
           description: The name of the component. This will often be a shortened, single name of the component.
           example: "github.com/datadog/datadog-agent"
@@ -141280,6 +141778,7 @@ components:
         $ref: "#/components/schemas/SecurityFindingType"
       minItems: 1
       type: array
+      uniqueItems: true
     SecurityFindingsAttributes:
       description: The JSON object containing all attributes of the security finding.
       properties:
@@ -151447,7 +151946,7 @@ components:
         action:
           $ref: "#/components/schemas/SeverityModifierRuleAction"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule was created.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was created.
           example: 1722439510282
           format: int64
           type: integer
@@ -151458,7 +151957,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -151603,7 +152102,7 @@ components:
       x-enum-varnames:
         - SET
     SeverityModifierRuleShiftAction:
-      description: Shifts matched findings up or down by one severity rank. Shifting down stops at the lowest severity available for the finding type, for example `low` for `iac_misconfiguration`, `runtime_code_vulnerability`, `secret`, and `static_code_vulnerability` findings. A rule that wouldn't change a finding's severity doesn't match it, so Datadog checks the next rule.
+      description: Shifts matched findings up or down by one severity rank. Shifting down stops at the lowest severity available for the finding type, for example `low` for `iac_misconfiguration`, `runtime_code_vulnerability`, `secret`, and `static_code_vulnerability` findings. A rule that wouldn't change the severity of the matched finding doesn't match it, so Datadog checks the next rule.
       properties:
         description:
           description: An optional free-form explanation for the severity change.
@@ -152985,9 +153484,7 @@ components:
       description: Attributes for creating a heatmap snapshot, including the view, session, event, and device context.
       properties:
         application_id:
-          description: Unique identifier of the RUM application.
-          example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         device_type:
           description: Device type used when capturing the snapshot (e.g., desktop, mobile, tablet).
           example: desktop
@@ -153046,8 +153543,7 @@ components:
       description: Attributes of a heatmap snapshot, including view context, device information, and audit metadata.
       properties:
         application_id:
-          description: Unique identifier of the RUM application.
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         created_at:
           description: Timestamp when the snapshot was created.
           format: date-time
@@ -164473,6 +164969,7 @@ components:
             For browser applications, this is the real application UUID.
             For mobile applications, this is the nil UUID `00000000-0000-0000-0000-000000000000` (wildcard), meaning the ownership applies across all applications.
           example: "11111111-2222-3333-4444-555555555555"
+          format: uuid
           type: string
         created_at:
           description: Timestamp when the mapping was created.
@@ -164565,6 +165062,7 @@ components:
             For browser applications, this is the real application UUID.
             For mobile applications, this is the nil UUID `00000000-0000-0000-0000-000000000000` (wildcard), meaning the ownership applies across all applications.
           example: "11111111-2222-3333-4444-555555555555"
+          format: uuid
           type: string
         match_type:
           $ref: "#/components/schemas/TeamsOwnershipMatchType"
@@ -166379,7 +166877,7 @@ components:
         action:
           $ref: "#/components/schemas/TicketCreationRuleActionResponse"
         created_at:
-          description: The Unix timestamp in milliseconds when the rule was created.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was created.
           example: 1722439510282
           format: int64
           type: integer
@@ -166390,7 +166888,7 @@ components:
           example: true
           type: boolean
         modified_at:
-          description: The Unix timestamp in milliseconds when the rule was last modified.
+          description: The Unix timestamp in milliseconds (UTC) when the rule was last modified.
           example: 1722439510282
           format: int64
           type: integer
@@ -169439,6 +169937,59 @@ components:
       x-enum-varnames:
         - ACTIVE
         - PERMANENT
+    UpdateFindingNotificationRuleAttributes:
+      description: >-
+        The attributes of the notification rule update request. The update replaces all the attributes of the rule, so all of them are required.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/FindingNotificationRuleAggregation"
+        enabled:
+          description: >-
+            Whether the notification rule is enabled. When `false`, the rule doesn't generate notifications.
+          example: true
+          type: boolean
+        name:
+          description: The name of the notification rule.
+          example: Rule 1
+          maxLength: 500
+          minLength: 1
+          type: string
+        routing:
+          $ref: "#/components/schemas/FindingNotificationRuleRouting"
+        rule:
+          $ref: "#/components/schemas/FindingNotificationRuleScope"
+      required:
+        - aggregation
+        - enabled
+        - name
+        - routing
+        - rule
+      type: object
+    UpdateFindingNotificationRuleData:
+      description: >-
+        The data of the notification rule update request. The `id` must match the `notification_rule_id` path parameter.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/UpdateFindingNotificationRuleAttributes"
+        id:
+          description: The ID of the notification rule.
+          example: aaa-bbb-ccc
+          type: string
+        type:
+          $ref: "#/components/schemas/FindingNotificationRuleType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    UpdateFindingNotificationRuleRequest:
+      description: The body of the notification rule update request.
+      properties:
+        data:
+          $ref: "#/components/schemas/UpdateFindingNotificationRuleData"
+      required:
+        - data
+      type: object
     UpdateFlakyTestsRequest:
       description: Request to update the state of multiple flaky tests.
       properties:
@@ -172971,9 +173522,7 @@ components:
       description: Attributes for recording a session watch event, including the application, event reference, and timestamp.
       properties:
         application_id:
-          description: Unique identifier of the RUM application containing the session.
-          example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
-          type: string
+          $ref: "#/components/schemas/RUMApplicationID"
         data_source:
           description: Data source type indicating the origin of the session data (e.g., rum or product_analytics).
           type: string
@@ -174060,6 +174609,17 @@ components:
           description: The id of the instance.
           type: string
       type: object
+    WorkloadIdentityFederationCapabilities:
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      example:
+        - par_enrollment
+      items:
+        maxLength: 64
+        minLength: 1
+        pattern: "^[a-z0-9_]+$"
+        type: string
+      type: array
+      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -242093,18 +242653,6 @@ paths:
               schema:
                 format: int64
                 type: integer
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Internal Server Error. A backend read failed; the response never omits fields instead.
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Service Unavailable. The check of which requested metrics belong to your organization couldn't run. Retry the request.
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -261686,7 +262234,7 @@ paths:
           in: query
           name: filter[application_id]
           schema:
-            example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
+            format: uuid
             type: string
       responses:
         "200":
@@ -263735,6 +264283,7 @@ paths:
                               reason: requested
                               rule:
                                 created_at: "2026-08-24T12:00:00Z"
+                                fallback_status_codes: []
                                 route_id: 123
                                 slug: coding
                                 tiers:
@@ -263782,6 +264331,7 @@ paths:
                     data:
                       - attributes:
                           created_at: "2026-08-24T12:00:00Z"
+                          fallback_status_codes: []
                           route_id: 123
                           tiers:
                             - ordering: configured
@@ -263850,6 +264400,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
@@ -263865,6 +264416,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: weighted_affinity
@@ -263928,6 +264480,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
@@ -263982,6 +264535,7 @@ paths:
                     data:
                       attributes:
                         created_at: "2026-08-24T12:00:00Z"
+                        fallback_status_codes: []
                         route_id: 123
                         tiers:
                           - ordering: configured
@@ -264161,7 +264715,7 @@ paths:
                   value:
                     data:
                       - attributes:
-                          application_id: abc-123
+                          application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                           created_at: 1659479836169
                           created_by_handle: example-handle
                           name: my_rum_application
@@ -264169,7 +264723,7 @@ paths:
                           type: browser
                           updated_at: 1659479836169
                           updated_by_handle: example-handle
-                        id: abc-123
+                        id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationsResponse"
@@ -264220,7 +264774,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -264229,7 +264783,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -264981,7 +265535,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       responses:
         "204":
@@ -265026,7 +265580,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       responses:
         "200":
@@ -265037,7 +265591,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -265046,7 +265600,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -265091,7 +265645,7 @@ paths:
           name: id
           required: true
           schema:
-            pattern: "^[a-zA-Z0-9:-]+$"
+            format: uuid
             type: string
       requestBody:
         content:
@@ -265119,7 +265673,7 @@ paths:
                   value:
                     data:
                       attributes:
-                        application_id: abc-123
+                        application_id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                         client_token: abc-123-token
                         created_at: 1659479836169
                         created_by_handle: example-handle
@@ -265128,7 +265682,7 @@ paths:
                         type: browser
                         updated_at: 1659479836169
                         updated_by_handle: example-handle
-                      id: abc-123
+                      id: 1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6
                       type: rum_application
               schema:
                 $ref: "#/components/schemas/RUMApplicationResponse"
@@ -265369,7 +265923,7 @@ paths:
                           retention_days: 90
                           updated_at: "2026-09-21T12:00:00Z"
                           updated_by: user@example.com
-                        id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                        id: abcd1234-0000-0000-abcd-1234abcd5678
                         type: rum_archive_config
                     meta:
                       page:
@@ -265420,15 +265974,7 @@ paths:
         Delete the archive configuration for a RUM application. Archived and recovered session data is not deleted.
       operationId: DeleteRUMArchiveConfig
       parameters:
-        - description: RUM application ID.
-          in: path
-          name: app_id
-          required: true
-          schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-            format: uuid
-            type: string
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
       responses:
         "204":
           description: No Content
@@ -265474,15 +266020,7 @@ paths:
         Get the archive configuration for a RUM application.
       operationId: GetRUMArchiveConfig
       parameters:
-        - description: RUM application ID.
-          in: path
-          name: app_id
-          required: true
-          schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
-            format: uuid
-            type: string
+        - $ref: "#/components/parameters/RUMApplicationIDPathParameter"
       responses:
         "200":
           content:
@@ -265497,7 +266035,7 @@ paths:
                         retention_days: 90
                         updated_at: "2026-09-21T12:00:00Z"
                         updated_by: user@example.com
-                      id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
                       type: rum_archive_config
               schema:
                 $ref: "#/components/schemas/RumArchiveConfigResponse"
@@ -265549,8 +266087,6 @@ paths:
           name: app_id
           required: true
           schema:
-            description: Application UUID.
-            example: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
             format: uuid
             type: string
       requestBody:
@@ -265563,14 +266099,14 @@ paths:
                     attributes:
                       enabled: true
                       retention_days: 90
-                    id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                    id: abcd1234-0000-0000-abcd-1234abcd5678
                     type: rum_archive_config
               disabled:
                 value:
                   data:
                     attributes:
                       enabled: false
-                    id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                    id: abcd1234-0000-0000-abcd-1234abcd5678
                     type: rum_archive_config
             schema:
               $ref: "#/components/schemas/RumArchiveConfigUpsertRequest"
@@ -265590,7 +266126,7 @@ paths:
                         retention_days: 90
                         updated_at: "2026-09-21T12:00:00Z"
                         updated_by: user@example.com
-                      id: a33671aa-24fd-4dcd-ba4b-5bbdbafe7690
+                      id: abcd1234-0000-0000-abcd-1234abcd5678
                       type: rum_archive_config
               schema:
                 $ref: "#/components/schemas/RumArchiveConfigResponse"
@@ -266858,7 +267394,6 @@ paths:
           name: application_id
           required: false
           schema:
-            example: "abc12345-1234-5678-abcd-ef1234567890"
             format: uuid
             type: string
       responses:
@@ -269157,7 +269692,7 @@ paths:
           in: query
           name: filter[application_id]
           schema:
-            example: aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb
+            format: uuid
             type: string
       responses:
         "200":
@@ -274746,7 +275281,8 @@ paths:
         mute, due date, inbox, and ticket creation rules, so those rules see the modified severity.
         To override the severity of specific findings by ID, use `UpdateFindingsSeverity` instead.
         The response lists rules in evaluation order: Datadog checks each finding against the severity modifier
-        rules in this order and applies the first one that would change the finding's severity. To change the order, use
+        rules in this order and applies the first one that would change the severity of the finding.
+        To change the order, use
         `ReorderSecurityFindingsAutomationSeverityModifierRules`.
       operationId: ListSecurityFindingsAutomationSeverityModifierRules
       parameters:
@@ -274937,7 +275473,8 @@ paths:
     post:
       description: |-
         Set the order in which severity modifier rules are evaluated for the current organization.
-        Datadog checks each finding against the severity modifier rules in this order and applies only the first rule that would change the finding's severity.
+        Datadog checks each finding against the severity modifier rules in this order and applies only
+        the first rule that would change the severity of the finding.
         The first item in `data` is evaluated first.
         `data` must list every severity modifier rule exactly once, using the IDs that
         `ListSecurityFindingsAutomationSeverityModifierRules` returns. If a rule is missing, unknown, or listed twice, the
@@ -276264,6 +276801,516 @@ paths:
         permissions:
           - security_monitoring_findings_write
           - appsec_vm_write
+  /api/v2/security/findings/notification_rules:
+    get:
+      description: >-
+        Returns the list of notification rules for security findings. Invalid `page[number]` or `page[size]` values return a 400.
+      operationId: ListSecurityFindingsNotificationRules
+      parameters:
+        - description: The number of notification rules per page. Maximum is 1000.
+          in: query
+          name: page[size]
+          required: false
+          schema:
+            default: 1000
+            example: 10
+            format: int64
+            maximum: 1000
+            minimum: 1
+            type: integer
+        - description: The page number to return, starting at 0.
+          in: query
+          name: page[number]
+          required: false
+          schema:
+            default: 0
+            example: 0
+            format: int64
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          aggregation:
+                            window: 86400000
+                          created_at: 1722439510282
+                          created_by:
+                            id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                            name: Jane Doe
+                          enabled: true
+                          modified_at: 1722439510282
+                          modified_by:
+                            id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                            name: Jane Doe
+                          name: Rule 1
+                          routing:
+                            mode: manual
+                            targets:
+                              - "@slack-test"
+                          rule:
+                            finding_types:
+                              - misconfiguration
+                            query: "@severity:critical env:prod"
+                        id: aaa-bbb-ccc
+                        type: notification_rules
+                      - attributes:
+                          aggregation:
+                            window: 0
+                          created_at: 1722439510282
+                          created_by:
+                            id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                            name: Jane Doe
+                          enabled: true
+                          modified_at: 1722439510282
+                          modified_by:
+                            id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                            name: Jane Doe
+                          name: Rule 2
+                          routing:
+                            fallback: "@slack-fallback"
+                            mode: dynamic
+                          rule:
+                            finding_types:
+                              - static_code_vulnerability
+                            query: "@risk.has_exploit_available:true @severity:critical"
+                        id: bbb-ccc-ddd
+                        type: notification_rules
+                    links:
+                      first: "/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0"
+                      last: "/api/v2/security/findings/notification_rules?page[size]=1000&page[number]=0"
+                    meta:
+                      page:
+                        total_filtered_count: 2
+              schema:
+                $ref: "#/components/schemas/FindingNotificationRuleListResponse"
+          description: Successfully retrieved the list of notification rules
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get all findings notification rules
+      tags:
+        - Security Monitoring
+      x-menu-order: 192
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: >-
+        Create a notification rule for security findings and return the created rule. An organization can have at most 1,000 findings notification rules; past that, the request returns 429. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.
+      operationId: CreateSecurityFindingsNotificationRule
+      requestBody:
+        content:
+          "application/json":
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      aggregation:
+                        window: 86400000
+                      enabled: true
+                      name: Rule <UUID>
+                      routing:
+                        mode: manual
+                        targets:
+                          - "@slack-test"
+                      rule:
+                        finding_types:
+                          - misconfiguration
+                        query: "@severity:critical env:prod"
+                    type: notification_rules
+            schema:
+              $ref: "#/components/schemas/CreateFindingNotificationRuleRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        aggregation:
+                          window: 86400000
+                        created_at: 1722439510282
+                        created_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        enabled: true
+                        modified_at: 1722439510282
+                        modified_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        name: Rule 1
+                        routing:
+                          mode: manual
+                          targets:
+                            - "@slack-test"
+                        rule:
+                          finding_types:
+                            - misconfiguration
+                          query: "@severity:critical env:prod"
+                      id: aaa-bbb-ccc
+                      type: notification_rules
+              schema:
+                $ref: "#/components/schemas/FindingNotificationRuleResponse"
+          description: Successfully created the notification rule
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "409":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create a findings notification rule
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 193
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/findings/notification_rules/preview:
+    post:
+      description: >-
+        Send a test notification for an unsaved notification rule, to check that its targets are configured correctly. No rule is saved. Trial organizations can't use email address targets: the request returns 400. For dynamic routing, the test notification is sent to the fallback target. The response has one preview result per finding type in the rule. `success` means a matching finding was found and the test notification was queued. `default` means no matching finding was found and a placeholder test notification was queued instead. `error` means the test notification couldn't be built or queued. A queued notification can still fail to reach its target later, for example when the target's integration isn't configured, and the response doesn't report it.
+      operationId: SendSecurityFindingsNotificationPreview
+      requestBody:
+        content:
+          "application/json":
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      aggregation:
+                        window: 86400000
+                      name: Rule 1
+                      routing:
+                        mode: manual
+                        targets:
+                          - "@slack-test"
+                      rule:
+                        finding_types:
+                          - misconfiguration
+                        query: "@severity:critical env:prod"
+                    type: notification_rules
+            schema:
+              $ref: "#/components/schemas/PreviewFindingNotificationRuleRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        preview_results:
+                          - finding_type: misconfiguration
+                            notification_status: default
+                      id: aaa-bbb-ccc
+                      type: notification_preview_response
+              schema:
+                $ref: "#/components/schemas/FindingNotificationPreviewResponse"
+          description: Successfully sent the notification preview
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "422":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Send a findings notification preview
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 197
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/findings/notification_rules/{notification_rule_id}:
+    delete:
+      description: Delete a notification rule for security findings.
+      operationId: DeleteSecurityFindingsNotificationRule
+      parameters:
+        - description: The ID of the notification rule, as returned in `data[].id` by `ListSecurityFindingsNotificationRules` or `CreateSecurityFindingsNotificationRule`.
+          in: path
+          name: notification_rule_id
+          required: true
+          schema:
+            example: aaa-bbb-ccc
+            type: string
+      responses:
+        "204":
+          description: Successfully deleted the notification rule
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete a findings notification rule
+      tags:
+        - Security Monitoring
+      x-menu-order: 196
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get the details of a notification rule for security findings.
+      operationId: GetSecurityFindingsNotificationRule
+      parameters:
+        - description: The ID of the notification rule, as returned in `data[].id` by `ListSecurityFindingsNotificationRules` or `CreateSecurityFindingsNotificationRule`.
+          in: path
+          name: notification_rule_id
+          required: true
+          schema:
+            example: aaa-bbb-ccc
+            type: string
+      responses:
+        "200":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        aggregation:
+                          window: 86400000
+                        created_at: 1722439510282
+                        created_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        enabled: true
+                        modified_at: 1722439510282
+                        modified_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        name: Rule 1
+                        routing:
+                          mode: manual
+                          targets:
+                            - "@slack-test"
+                        rule:
+                          finding_types:
+                            - misconfiguration
+                          query: "@severity:critical env:prod"
+                      id: aaa-bbb-ccc
+                      type: notification_rules
+              schema:
+                $ref: "#/components/schemas/FindingNotificationRuleResponse"
+          description: Successfully retrieved the notification rule
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get a findings notification rule
+      tags:
+        - Security Monitoring
+      x-menu-order: 194
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: >-
+        Update a notification rule for security findings by replacing all of its attributes. Rule names must be unique in the organization (case-insensitive); a duplicate name returns 409. Trial organizations can't use email address targets: the request returns 400.
+      operationId: UpdateSecurityFindingsNotificationRule
+      parameters:
+        - description: The ID of the notification rule, as returned in `data[].id` by `ListSecurityFindingsNotificationRules` or `CreateSecurityFindingsNotificationRule`.
+          in: path
+          name: notification_rule_id
+          required: true
+          schema:
+            example: aaa-bbb-ccc
+            type: string
+      requestBody:
+        content:
+          "application/json":
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      aggregation:
+                        window: 86400000
+                      enabled: true
+                      name: Rule 1
+                      routing:
+                        mode: manual
+                        targets:
+                          - "@slack-test"
+                      rule:
+                        finding_types:
+                          - misconfiguration
+                        query: "@severity:critical env:prod"
+                    id: aaa-bbb-ccc
+                    type: notification_rules
+            schema:
+              $ref: "#/components/schemas/UpdateFindingNotificationRuleRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            "application/json":
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        aggregation:
+                          window: 86400000
+                        created_at: 1722439510282
+                        created_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        enabled: true
+                        modified_at: 1722439510282
+                        modified_by:
+                          id: 3b9c1d2e-9b9f-4a8e-8a05-6f3f9a2b7c1d
+                          name: Jane Doe
+                        name: Rule 1
+                        routing:
+                          mode: manual
+                          targets:
+                            - "@slack-test"
+                        rule:
+                          finding_types:
+                            - misconfiguration
+                          query: "@severity:critical env:prod"
+                      id: aaa-bbb-ccc
+                      type: notification_rules
+              schema:
+                $ref: "#/components/schemas/FindingNotificationRuleResponse"
+          description: Successfully updated the notification rule
+        "400":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Update a findings notification rule
+      tags:
+        - Security Monitoring
+      x-codegen-request-body-name: body
+      x-menu-order: 195
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_notification_profiles_write
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/findings/search:
     post:
       description: |-
@@ -277369,7 +278416,7 @@ paths:
 
         The `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).
         Subsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required
-        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)
+        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)
         with code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.
 
         ### Pagination
@@ -277402,7 +278449,7 @@ paths:
             minimum: 1
             type: integer
         - description: >-
-            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
+            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunction`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
           example: Repository
           in: query
           name: filter[asset_type]
@@ -290279,7 +291326,7 @@ paths:
     post:
       description: |-
         The API endpoint to aggregate spans into buckets and compute metrics and timeseries.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         A request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups
         including time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry
@@ -290372,7 +291419,7 @@ paths:
         Use this endpoint to see your latest spans.
         Omit `page[cursor]` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpansGet
@@ -290483,7 +291530,7 @@ paths:
         Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).
         Omit `page.cursor` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpans
@@ -305537,6 +306584,83 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
+      operationId: UpdateAWSCloudAuthIntakeMapping
+      parameters:
+        - $ref: "#/components/parameters/IntakeMappingID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      capabilities:
+                        - par_enrollment
+                    type: aws_cloud_auth_intake_mapping
+            schema:
+              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+                        capabilities:
+                          - par_enrollment
+                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
+                      type: aws_cloud_auth_intake_mapping
+              schema:
+                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Update an AWS cloud authentication intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -306139,7 +307263,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -306220,7 +307344,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 31
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -306271,7 +307395,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 32
+      x-menu-order: 33
       x-permission:
         operator: OR
         permissions:
@@ -306338,7 +307462,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -306393,7 +307517,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -306473,7 +307597,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -306524,7 +307648,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 24
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -306592,7 +307716,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -306646,7 +307770,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -306724,7 +307848,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -306781,7 +307905,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -306848,7 +307972,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -306901,7 +308025,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -306978,7 +308102,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 27
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -307023,7 +308147,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 28
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -307083,7 +308207,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:
@@ -308336,10 +309460,6 @@ tags:
   - description: |-
       Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)
       pages directly through the Datadog API.
-
-      **Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.
-
-      The host only determines which Datadog site receives the request. Your access token determines which organization the request applies to.
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
