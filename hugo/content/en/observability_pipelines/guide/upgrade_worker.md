@@ -26,6 +26,7 @@ To upgrade to Worker version 2.27.0:
 <div class="alert alert-warning"><strong>Breaking changes:</strong> Worker 2.27.0 includes the following breaking changes:<ul>
 <li><strong>Log Anomaly Detection turned on with the <code>DD_OP_ANOMALY_DETECTION_ENABLED</code> environment variable</strong>: The Worker no longer reads this environment variable. Log signature collection for <a href="/observability_pipelines/log_anomaly_detection/">Log Anomaly Detection</a> is controlled only by the pipeline's anomaly detection setting. If you used the environment variable to turn on collection, enable anomaly detection in the pipeline instead.</li>
 <li><strong>Custom Processor scripts in metrics pipelines that read a metric type field or the whole event</strong>: The Custom Processor now exposes a metric's value under a field named after its type, such as <code>.gauge</code> or <code>.distribution</code>. For example, <code>.gauge</code> on a gauge returns an object with <code>.gauge.value</code> instead of <code>null</code>, so <code>exists(.gauge)</code> returns <code>true</code>. Functions that read the whole event, such as <code>encode_json(.)</code> and <code>keys(.)</code>, include the value field, and <code>unnest</code> copies the value into each row.<br><br>To keep the previous <code>encode_json(.)</code> output, encode a copy of the event without the value field: <code>event = .</code>, <code>del(event.gauge)</code>, then <code>.tags.json = encode_json(event)</code>. To unnest tags, unnest a copy of the tags instead of the event: <code>tag_view = {"tags": .tags}</code>, then <code>rows = unnest!(tag_view.tags.region)</code>.</li>
+<li><strong>Secret references in fields that aren't secret settings</strong>: The Worker now rejects pipelines that contain a secret reference (<code>SECRET[&lt;backend&gt;.&lt;key&gt;]</code>) in a field that isn't a secret setting, such as a Custom Processor script, an Edit Fields value, a header, or a template. The error names the component and field. Previously, on a Worker with a secret backend in its bootstrap file, such a reference was resolved into event data. If a pipeline relies on such a reference, move the secret to the component's secret settings. Secrets referenced through secret settings are unaffected.</li>
 </ul></div>
 
 Worker version 2.27.0 gives you access to the following:
@@ -33,7 +34,6 @@ Worker version 2.27.0 gives you access to the following:
 #### Security
 
 - Pipeline load errors now show the environment variable name instead of its value.
-- The Worker now rejects pipelines that contain a secret reference (`SECRET[<backend>.<key>]`) in a field that isn't a secret setting, such as a Custom Processor script, an Edit Fields value, a header, or a template. The error names the component and field. If a pipeline relies on such a reference, move the secret to the component's secret settings. Secrets referenced through secret settings are unaffected.
 - The Throttle processor now requires a threshold and a time window greater than `0`, and reports a configuration error otherwise. Existing valid configurations need no changes.
 
 #### New features
@@ -53,7 +53,7 @@ Worker version 2.27.0 gives you access to the following:
 - The Sawmill processor now includes the Oracle Fusion Logs integration pipeline.
 - The Sensitive Data Scanner processor's library rules have been updated:
     - Adds 69 rules, including API key and token detection for vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
-    - Narrows or corrects the pattern of 9 rules: Aikido CI scanning token, Azure shared access signature, Brazil CNPJ, China resident identity card, Germany identity card, Greece social security number, Notion integration token, Poland PESEL, and Stripe restricted API key. The Azure Entra ID token scanner validates matches differently.
+    - Narrows or corrects the pattern of 9 rules, such as the Azure shared access signature, Brazil CNPJ, and Stripe restricted API key rules. The Azure Entra ID token scanner validates matches differently.
     - Updates the default keywords of 11 rules, including the AWS secret access key, Brazil CPF, France social security number, IBAN, US driver's license, and US Social Security number scanners.
 - Search queries now evaluate some attribute and tag wildcard patterns faster, including `*foo` and `*foo*`. Match results don't change.
 - The Worker now:
@@ -88,7 +88,7 @@ Worker version 2.27.0 gives you access to the following:
     - Keeps receiving pipeline updates without a restart when Datadog moves your organization to a different data center behind the same configuration endpoint.
     - Releases the memory of expired internal metrics, which keeps memory usage stable when components report many unique tag values.
     - Releases a destination's disk buffer as soon as a configuration update removes or changes the destination, so later updates that reopen the same disk buffer succeed.
-    - Reports the byte limit of memory buffers as `pipelines.buffer_max_size_bytes`.
+    - Reports the byte limit of memory buffers as `pipelines.buffer_max_size_bytes`, instead of as `pipelines.buffer_max_size_events`.
 
 ## Worker version 2.26.2
 
