@@ -33,6 +33,8 @@ products:
 
 Notification rules are predefined sets of conditions that automate the process of informing your team about security issues. By using notification rules, you no longer need to manually set up notifications for each individual detection rule. Notification rules can be configured to cover a wide range of scenarios by specifying parameters such as severities, rule types, rule tags, signal attributes, and signal tags.
 
+An organization can have at most 1,000 notification rules on findings, and 1,000 on signals.
+
 {{< img src="security/notification-rules-overview-1.png" alt="Notification Rules overview page" style="width:100%;" >}}
 
 ## Create notification rules
@@ -42,7 +44,7 @@ To create a notification rule, specify the conditions under which the rule shoul
 <div class="alert alert-info">As you configure the rule, a preview of issues matching the notification rule conditions appears on the <strong>Preview of Matching Results</strong> panel. This preview helps you determine if your notification rule is too specific or too broad, allowing you to adjust the criteria accordingly for optimal coverage.</div>
 
 1. On the [**Notification Rules**][1] page, click {{< ui >}}New Notification Rule{{< /ui >}}.
-1. Enter a **Name** for the notification rule.
+1. Enter a **Name** for the notification rule. Rule names must be unique in the organization (case-insensitive).
 1. Select the source type for the notification rule:
     - **Finding**: A potential security flaw in your infrastructure.
     - **Signal**: Suspicious activity that poses an active threat against your infrastructure.
@@ -53,11 +55,13 @@ To create a notification rule, specify the conditions under which the rule shoul
    - **Aggregate results over**: Select this option, followed by a time frame from the list, to only get one notification for detections that occurred over that time frame.
    - **Trigger immediately for each individual issue meeting the criteria**: Select this option to get one notification for each detection.<br />**Note**: Selecting this option can result in a large number of notifications.
 1. Under **Destination**, select a routing mode:
-    - **Manual routing**: Click {{< ui >}}Add Recipient{{< /ui >}} and specify the recipients you want to notify. You can notify individuals or teams, create Jira issues, and more. See [Notification channels][2] for more information.
+    - **Manual routing**: Click {{< ui >}}Add Recipient{{< /ui >}} and specify the recipients you want to notify. You can notify individuals or teams, create Jira issues, and more. See [Notification channels][2] for more information. Workflow targets are only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6. Trial organizations cannot use email address targets.
     - **Dynamic routing** (Preview): Automatically route notifications to the responsible team based on the `team` tag on findings. Specify a **Fallback Channel** for findings that cannot be dynamically routed. See [Dynamic routing](#dynamic-routing) for requirements.<br />**Note**: Dynamic routing is only available when **Trigger immediately for each individual issue meeting the criteria** is selected in step 6.
+   {{< sec-hipaa-limits >}}
 1. To send test notifications for this rule, click {{< ui >}}Test Notifications{{< /ui >}}.
   1. In the modal, select the security products you want to test.
   1. Click {{< ui >}}Run Test{{< /ui >}}.
+  1. For rules with dynamic routing, the test notification is sent to the fallback channel.
 1. Click {{< ui >}}Save{{< /ui >}}.
 
 ## Manage notification rules
