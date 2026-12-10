@@ -191,3 +191,10 @@ entries:
       - ValidatePipeline
     title: Update documentation for Observability Pipelines CrowdStrike FDR 
       visibility timeout setting
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42706
+    operations:
+      - CreatePipeline
+      - ValidatePipeline
+    title: Fix duplicated word in ObservabilityPipelineSpecData description
