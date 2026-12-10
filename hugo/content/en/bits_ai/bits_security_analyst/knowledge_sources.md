@@ -48,10 +48,6 @@ Situational context is investigation-specific facts that Bits applies in specifi
 
 ### Skills
 
-{{< callout url="#" btn_hidden="true" header="false" >}}
-Skills are in Preview.
-{{< /callout >}}
-
 A skill tells Bits how your team investigates a type of signal, such as the standard operating procedures (SOPs) and playbooks your analysts already follow. Bits considers relevant skills during an investigation to decide what to check. Each skill can be up to 30,000 characters.
 
 <!-- TK: The UI still says "Guidance". Update the tab, button, and modal names below to the final strings once the rename ships. -->
