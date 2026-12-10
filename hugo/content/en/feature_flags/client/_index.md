@@ -61,7 +61,9 @@ Rules-based evaluation requires the **Allow local rule evaluation in client SDKs
 
 ## Client SDK caching
 
-Client SDKs keep assignments for the current evaluation context, so evaluations continue to work without network access after the SDK receives assignments. Because client SDKs do not poll, evaluations are not affected when Datadog is unreachable until the SDK requests new assignments.
+By default, client SDKs keep assignments for the current evaluation context, so evaluations continue to work without network access after the SDK receives assignments. Because client SDKs do not poll, evaluations are not affected when Datadog is unreachable until the SDK requests new assignments.
+
+In `@datadog/openfeature-browser` 2.5.0 or later, the optional `expireAfter` provider setting limits how long assignments stay usable. Assignments expire based on their age, even if the SDK makes no other request. After they expire, evaluations return the default value passed in your code until the SDK receives new assignments. This limit is disabled by default.
 
 Some client SDKs also store assignments across application restarts:
 
@@ -76,7 +78,7 @@ Some client SDKs also store assignments across application restarts:
 If a request for assignments fails, the result depends on what the SDK has:
 
 - **No assignments are available**: Evaluations return the default value passed in your code. For example, this happens on first launch without network access.
-- **Assignments are available**: The SDK continues to use them and reports a stale or error state. SDKs differ in whether they keep using assignments from the previous evaluation context after a failed context change.
+- **Assignments are available**: The SDK can continue to use them and report a stale or error state. Some settings, such as [strict context switching][8] in Dart and Flutter, instead return defaults after a failed refresh. SDKs also differ in whether they keep using assignments from the previous evaluation context after a failed context change.
 
 To handle these states in your application, see the provider state or event section of your platform's setup guide.
 
@@ -186,3 +188,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [5]: /feature_flags/#how-feature-flags-sdks-work
 [6]: /feature_flags/client/flutter/
 [7]: /feature_flags/client/flutter/#last-known-assignment-storage
+[8]: /feature_flags/client/flutter/#strict-context-switching

@@ -49,14 +49,14 @@ If your flags are managed by LaunchDarkly, Split, ConfigCat, or another provider
 
 ## How Feature Flags SDKs work
 
-Use a client SDK when the flag is evaluated in a browser, mobile app, or game client. Use a server SDK when the flag is evaluated in a backend service. Both implement OpenFeature and evaluate flags inside your application, so an individual flag evaluation does not make a network request. They differ in what configuration they download, when they request it, and what they keep when Datadog is unreachable.
+Use a client SDK when the flag is evaluated in a browser, mobile app, or game client. Use a server SDK when the flag is evaluated in a backend service. Both evaluate flags inside your application, so an individual flag evaluation does not make a network request. They differ in what configuration they download, when they request it, and what they keep when Datadog is unreachable.
 
 | | Client SDKs | Server SDKs |
 |---|---|---|
 | Runs in | Browsers, mobile apps, and game clients | Backend services |
 | Configuration received | Assignments that Datadog precomputes for one evaluation context, or targeting rules for browser rules-based evaluation | Targeting rules for the flags in the environment |
-| Evaluation | Reads the stored assignments | Evaluates targeting rules against the evaluation context passed to each evaluation |
-| Configuration requests | When the application sets the first evaluation context and each time the context changes | Periodic polling, or delivery through the Datadog Agent |
+| Evaluation | Reads stored assignments by default; evaluates targeting rules locally with browser rules-based evaluation | Evaluates targeting rules against the evaluation context passed to each evaluation |
+| Configuration requests | On initialization and context changes for precomputed assignments; controlled by the application for browser rules-based evaluation | Periodic polling, or delivery through the Datadog Agent |
 | Used when Datadog is unreachable | Stored assignments, which some SDKs keep across application restarts | The last configuration in memory, which is not kept across process restarts |
 | Details | [How client SDKs receive assignments][1] and [Client SDK caching][2] | [How server SDKs receive configuration][3] and [Server SDK caching][4] |
 | Setup | [Client-Side Feature Flags][5] | [Server-Side Feature Flags][6] |
