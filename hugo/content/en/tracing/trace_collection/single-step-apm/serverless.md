@@ -19,7 +19,7 @@ further_reading:
 
 <div class="alert alert-info">Single Step Instrumentation for serverless platforms is in Preview.</div>
 
-On supported serverless platforms, Single Step Instrumentation (SSI) adds the Datadog Agent sidecar and installs the Datadog SDK automatically. You do not need to change application code or rebuild container images.
+On supported serverless platforms, Single Step Instrumentation (SSI) adds the Datadog Agent sidecar and installs the Datadog SDK automatically through Datadog's instrumentation tooling. You do not need to change application code or rebuild container images.
 
 {{< skill-callout
     title="Set up APM with an agent"
@@ -27,15 +27,6 @@ On supported serverless platforms, Single Step Instrumentation (SSI) adds the Da
     action_name="copy_dd_apm_skill_install_cmd" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
 {{< /skill-callout >}}
-
-Serverless SSI is configured through Datadog's first-party instrumentation tooling rather than a host Agent:
-
-| Platform | Datadog CLI | Terraform | AWS CDK | Multi-language auto-detection |
-| --- | --- | --- | --- | --- |
-| **Amazon ECS Fargate** | `--tracing inject` | `dd_apm_instrumentation` | `apmInstrumentation` | Datadog CLI only |
-| **Google Cloud Run** | `--tracing inject` | `datadog_apm_instrumentation` | Not supported | Datadog CLI only |
-| **Azure Container Apps** | `--tracing inject` | `datadog_apm_instrumentation` | Not supported | Datadog CLI only |
-| **Azure App Service (Linux Code)** | `--apm-enabled` | Not supported | Not supported | Runtime detected from app configuration |
 
 ## Enable APM on your applications
 
@@ -48,7 +39,7 @@ Select your serverless platform for quickstart setup:
 
 ### Datadog CLI
 
-Store your [Datadog API key][101] in AWS Secrets Manager, then run the [Datadog CLI][102] from a shell with AWS credentials:
+Store your [Datadog API key][101] in AWS Secrets Manager, then run the [Datadog CLI][102] from [AWS CloudShell][106] or a local shell with AWS credentials:
 
 ```shell
 export DD_SITE=<DATADOG_SITE>
@@ -122,6 +113,7 @@ For full setup, IAM permissions, log collection, and configuration options, see 
 [103]: https://registry.terraform.io/modules/DataDog/ecs-datadog/aws/latest/submodules/ecs_fargate
 [104]: https://github.com/DataDog/datadog-cdk-constructs/tree/main/src/ecs/fargate
 [105]: /integrations/ecs_fargate/
+[106]: https://console.aws.amazon.com/cloudshell/home
 
 {{% /tab %}}
 
@@ -131,7 +123,7 @@ Serverless SSI on Google Cloud Run supports **container services** and **2nd gen
 
 ### Datadog CLI
 
-Run the [Datadog CLI][201] after your normal Cloud Run deployment from a shell with GCP credentials:
+Run the [Datadog CLI][201] after your normal Cloud Run deployment from [Google Cloud Shell][205] or a local shell with GCP credentials:
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -183,6 +175,7 @@ For full setup, prerequisites, and per-language details, see the [Google Cloud R
 [202]: https://registry.terraform.io/modules/DataDog/cloud-run-datadog/google/latest
 [203]: /serverless/google_cloud_run/containers/sidecar/
 [204]: /serverless/google_cloud_run/functions/
+[205]: https://shell.cloud.google.com/
 
 {{% /tab %}}
 
@@ -190,7 +183,7 @@ For full setup, prerequisites, and per-language details, see the [Google Cloud R
 
 ### Datadog CLI
 
-Run the [Datadog CLI][301] from a shell authenticated with Azure (for example, after `az login`):
+Run the [Datadog CLI][301] from [Azure Cloud Shell][304] or a local shell authenticated with Azure (for example, after `az login`):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -241,6 +234,7 @@ Automatic instrumentation can increase cold-start delays when your Container App
 [301]: https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-container-app
 [302]: https://registry.terraform.io/modules/DataDog/container-app-datadog/azurerm/latest
 [303]: /serverless/azure_container_apps/
+[304]: https://portal.azure.com/#cloudshell/
 
 {{% /tab %}}
 
@@ -248,7 +242,7 @@ Automatic instrumentation can increase cold-start delays when your Container App
 
 Serverless SSI on Azure App Service is supported for **code-based Linux Web Apps** through the Datadog CLI only.
 
-Run the [Datadog CLI][401] from a shell authenticated with Azure (such as Azure Cloud Shell or after `az login`):
+Run the [Datadog CLI][401] from [Azure Cloud Shell][403] or a local shell authenticated with Azure (for example, after `az login`):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
@@ -266,6 +260,7 @@ For full setup, prerequisites, and manual instrumentation instructions, see the 
 
 [401]: https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-aas
 [402]: /serverless/azure_app_service/linux_code/
+[403]: https://portal.azure.com/#cloudshell/
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -276,11 +271,6 @@ On container platforms (Amazon ECS Fargate, Cloud Run, and Azure Container Apps)
 
 - **Single-language injection (recommended)**: Specify the language with `--language` in the Datadog CLI, `language` in Terraform, or `TracerLanguage` in AWS CDK. This copies one language tracer image for lower startup latency and memory overhead. It also lets you pin the tracer version (`--tracer-version`, `tracer_version`, or `tracerVersion`) or select `musl` for Alpine-based images (`--tracer-libc`, `tracer_libc`, or `tracerLibc`).
 - **Multi-language auto-detection (Datadog CLI only)**: Omit `--language` with `--tracing inject` to copy a composite tracer image that detects the runtime at startup. This avoids specifying a language per service, at the cost of a larger image, higher memory overhead, and slower cold starts.
-
-Language values differ slightly by tool:
-- **Datadog CLI**: `java`, `nodejs`, `csharp` (or `dotnet`), `python`, `ruby`, `php`
-- **Terraform**: `java`, `js`, `dotnet`, `python`, `ruby`, `php`
-- **AWS CDK**: `TracerLanguage.JAVA`, `NODEJS`, `DOTNET`, `PYTHON`, `RUBY`, `PHP`
 
 Go is not supported for SSI on serverless platforms. Install `dd-trace-go` in your application image instead.
 
