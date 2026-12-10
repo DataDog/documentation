@@ -16,6 +16,9 @@ further_reading:
 - link: "/account_management/service-access-tokens/"
   tag: "Documentation"
   text: "Service Access Tokens"
+- link: "/account_management/org_settings/mobile_third_party_access/"
+  tag: "Documentation"
+  text: "Mobile and Third-Party Access"
 - link: "/account_management/audit_trail/"
   tag: "Documentation"
   text: "Audit Trail"
@@ -31,7 +34,7 @@ Custom OAuth Clients is in Preview for selected organizations. To request access
 
 ## Overview
 
-Custom OAuth Clients let you create private OAuth 2.0 clients in your Datadog organization. Use them to connect your own apps, internal tools, and AI agents to the Datadog API and the [Datadog MCP server][1].
+Custom OAuth Clients lets you create private OAuth 2.0 clients in your Datadog organization. Use them to connect your own apps, internal tools, and AI agents to the Datadog API and the [Datadog MCP server][1].
 
 Custom clients are different from the apps in the Datadog Marketplace. A custom client belongs to the organization that created it. It isn't shared with other organizations, and only users in that organization can authorize it. Partners who build apps for other Datadog customers should keep using the [Datadog Marketplace][6].
 
@@ -44,7 +47,7 @@ Each user signs in with their own Datadog account and approves the access the cl
 
 ### Supported flow
 
-Custom OAuth Clients in Preview support:
+Custom OAuth Clients in Preview supports:
 
 - The [Authorization Code grant][2], with PKCE using the `S256` method. PKCE is required.
 - Refresh tokens.
@@ -125,7 +128,7 @@ Your app uses the client ID and secret to run the standard Authorization Code fl
      --data-urlencode "refresh_token=<REFRESH_TOKEN>"
    ```
 
-   Refresh tokens last 90 days. After a refresh token expires, the user must authorize the client again.
+   Access tokens last 1 hour. Refresh tokens last 90 days. After a refresh token expires, the user must authorize the client again.
 
 For the full list of request parameters and responses, see [OAuth2 authorization endpoints][4].
 
@@ -140,35 +143,35 @@ If the token endpoint rejects a request, check the `error` value:
 
 The **Custom Clients** tab lists your organization's custom clients. For each client, it shows the status, client ID, number of scopes, creator, creation date, and the last time a user authorized it. Use the **Status** filter to show active or disabled clients.
 
-{{< img src="account_management/custom_oauth_clients/custom-clients-list.png" alt="The Custom Clients tab in Organization Settings, showing one active custom client with its client ID, scopes, creator, creation date, and last authorization" style="width:100%;" >}}
+{{< img src="account_management/custom_oauth_clients/custom-clients-list.png" alt="The Custom Clients tab in Organization Settings, showing one active custom client with its client ID, scopes, creator, creation date, and last authorization." style="width:100%;" >}}
 
 Click a client to open its details. From there you can:
 
-- **Change scopes.** Add or remove the scopes the client can request. A client must keep at least one scope. Removing a scope revokes the user authorizations that include it, so those users must authorize the client again. Users must also authorize the client again to grant a scope you add.
-- **Disable the client.**
+- **Change scopes**: Add or remove the scopes the client can request. A client must keep at least one scope. Removing a scope revokes the user authorizations that include it, so those users must authorize the client again. Users must also authorize the client again to grant a scope you add.
+- **Disable the client**: See the [Disable a client](#disable-a-client) section.
 
 ### Disable a client
 
 Disabling a client is permanent. After you disable it:
 
 - Users can't authorize it.
-- It can't get new tokens or refresh existing ones. Access tokens that Datadog already issued can keep working until they expire.
+- It can't get new tokens or refresh existing ones. Access tokens that Datadog already issued stop working when they expire, or sooner.
 - It can't be enabled again.
 
 The disabled client stays in the list, so you keep its history. To restore access, create another client.
 
 ## Permissions
 
-| Permission | Description |
-|------------|-------------|
-| `org_custom_oauth_clients_manage` | Create custom clients, change their scopes, and disable them |
-| `org_custom_oauth_clients_read` | View custom clients |
+| Display name | Permission name | Description |
+|--------------|-----------------|-------------|
+| Custom OAuth Clients Manage | `org_custom_oauth_clients_manage` | Create custom clients, change their scopes, and disable them |
+| Custom OAuth Clients Read | `org_custom_oauth_clients_read` | View custom clients |
 
 The Datadog Admin Role has both permissions by default. The Datadog Standard Role and Datadog Read Only Role have neither. You can add them to a [custom role][3].
 
 ## Audit your clients
 
-Datadog records an event in [Audit Trail][5] when an admin creates a custom client, changes its scopes, or disables it. It also records an event when a user authorizes a client. API calls made with a custom client's token are attributed to the user who authorized it.
+Datadog records an event in [Audit Trail][5] when an admin creates a custom client, changes its scopes, or disables it. It also records an event when a user authorizes a client. API calls made with a custom client's access token are attributed to the user who authorized the client.
 
 ## Further reading
 
