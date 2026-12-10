@@ -21,54 +21,6 @@
     ],
     "data": [
       {
-        "component": "connector/routing",
-        "field": "`default_pipelines[]`",
-        "restriction": "Must be a pipeline ID, such as `traces` or `traces/custom`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/routing",
-        "field": "`logic_operation`",
-        "restriction": "Accepts `and` or `or`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/routing",
-        "field": "`table[].action`",
-        "restriction": "Accepts `copy` or `move`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/routing",
-        "field": "`table[].context`",
-        "restriction": "Accepts `request`, `resource`, `log`, `span`, `metric`, or `datapoint`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/routing",
-        "field": "`table[].pipelines[]`",
-        "restriction": "Must be a pipeline ID, such as `traces` or `traces/custom`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/spanmetrics",
-        "field": "`aggregation_temporality`",
-        "restriction": "Accepts `AGGREGATION_TEMPORALITY_DELTA` or `AGGREGATION_TEMPORALITY_CUMULATIVE`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/spanmetrics",
-        "field": "`histogram.unit`",
-        "restriction": "Accepts `s` or `ms`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "connector/spanmetrics",
-        "field": "`metrics_flush_interval`",
-        "restriction": "A duration greater than zero, such as `10s`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
         "component": "exporter/debug",
         "field": "`sampling_initial`",
         "restriction": "Maximum: 10,000.",
@@ -93,22 +45,10 @@
         "reason": "Changes where the Collector sends or fetches data."
       },
       {
-        "component": "exporter/otlphttp",
-        "field": "`encoding`",
-        "restriction": "Accepts `proto` or `json`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
         "component": "exporter/serializer",
         "field": "`metrics.apm_stats_receiver_addr`",
         "restriction": "Not configurable remotely.",
         "reason": "Changes where the Collector sends or fetches data."
-      },
-      {
-        "component": "extension/ddprofiling",
-        "field": "`profiler_options.profile_types[]`",
-        "restriction": "Accepts `blockprofile`, `mutexprofile`, or `goroutineprofile`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "extension/dogtel",
@@ -141,18 +81,6 @@
         "reason": "Opens a network listener on the host."
       },
       {
-        "component": "extension/healthcheck",
-        "field": "`http.config.path`",
-        "restriction": "Must start with `/`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "extension/healthcheck",
-        "field": "`http.status.path`",
-        "restriction": "Must start with `/`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
         "component": "extension/pprof",
         "field": "`block_profile_fraction`",
         "restriction": "Maximum: 100.",
@@ -178,18 +106,6 @@
       },
       {
         "component": "processor/attributes",
-        "field": "`actions[].action`",
-        "restriction": "Accepts `insert`, `update`, `upsert`, `delete`, `hash`, `extract`, or `convert`. Not case-sensitive.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/attributes",
-        "field": "`actions[].converted_type`",
-        "restriction": "Accepts `string`, `int`, or `double`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/attributes",
         "field": "`actions[].from_context`",
         "restriction": "Not configurable remotely.",
         "reason": "Can expose credentials, environment variables, or host details."
@@ -202,63 +118,9 @@
       },
       {
         "component": "processor/attributes",
-        "field": "`exclude.log_severity_number.min`",
-        "restriction": "Maximum: 24.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/attributes",
         "field": "`include.expressions`",
         "restriction": "Not configurable remotely.",
         "reason": "Uses a deprecated expression syntax."
-      },
-      {
-        "component": "processor/attributes",
-        "field": "`include.log_severity_number.min`",
-        "restriction": "Maximum: 24.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/attributes",
-        "field": "`log_record_flags`",
-        "restriction": "Maximum: 255.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/cumulativetodelta",
-        "field": "`include.metric_types[]`",
-        "restriction": "Accepts `sum`, `histogram`, or `exponentialhistogram`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/cumulativetodelta",
-        "field": "`initial_value`",
-        "restriction": "Accepts `auto`, `keep`, or `drop`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`log_conditions[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`log_record_flags`",
-        "restriction": "Maximum: 255.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`logic_operation`",
-        "restriction": "Accepts `and` or `or`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`metric_conditions[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/filter",
@@ -271,36 +133,6 @@
         "field": "`metrics.include.expressions`",
         "restriction": "Not configurable remotely.",
         "reason": "Uses a deprecated expression syntax."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`profile_conditions[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`spans.exclude.log_severity_number.min`",
-        "restriction": "Maximum: 24.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`spans.include.log_severity_number.min`",
-        "restriction": "Maximum: 24.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/filter",
-        "field": "`trace_conditions[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/infraattributes",
-        "field": "`cardinality`",
-        "restriction": "Accepts `0`, `1`, or `2`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/k8sattributes",
@@ -316,21 +148,9 @@
       },
       {
         "component": "processor/k8sattributes",
-        "field": "`extract.annotations[].from`",
-        "restriction": "Accepts `pod`, `namespace`, `node`, `deployment`, `statefulset`, `daemonset`, or `job`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/k8sattributes",
         "field": "`extract.annotations[].key_regex`",
         "restriction": "Not configurable remotely.",
         "reason": "Can expose credentials, environment variables, or host details."
-      },
-      {
-        "component": "processor/k8sattributes",
-        "field": "`extract.labels[].from`",
-        "restriction": "Accepts `pod`, `namespace`, `node`, `deployment`, `statefulset`, `daemonset`, or `job`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/k8sattributes",
@@ -352,18 +172,6 @@
       },
       {
         "component": "processor/k8sattributes",
-        "field": "`filter.fields[]`",
-        "restriction": "`op` accepts `equals` or `not-equals`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/k8sattributes",
-        "field": "`filter.labels[].op`",
-        "restriction": "Accepts `equals`, `not-equals`, `exists`, or `does-not-exist`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/k8sattributes",
         "field": "`kube_api_burst`",
         "restriction": "Maximum: 1,000.",
         "reason": "Limits CPU, memory, or API load."
@@ -379,48 +187,6 @@
         "field": "`pod_association[].sources`",
         "restriction": "Up to 4 items.",
         "reason": "Limits CPU, memory, or API load."
-      },
-      {
-        "component": "processor/k8sattributes",
-        "field": "`pod_association[].sources[].from`",
-        "restriction": "Accepts `connection` or `resource_attribute`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/probabilisticsampler",
-        "field": "`attribute_source`",
-        "restriction": "Accepts `traceID` or `record`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/probabilisticsampler",
-        "field": "`mode`",
-        "restriction": "Accepts `hash_seed`, `equalizing`, or `proportional`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/probabilisticsampler",
-        "field": "`sampling_percentage`",
-        "restriction": "Must be from 0 to 100.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/probabilisticsampler",
-        "field": "`sampling_precision`",
-        "restriction": "Must be from 1 to 14.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/resource",
-        "field": "`attributes[].action`",
-        "restriction": "Accepts `insert`, `update`, `upsert`, `delete`, `hash`, `extract`, or `convert`. Not case-sensitive.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/resource",
-        "field": "`attributes[].converted_type`",
-        "restriction": "Accepts `string`, `int`, or `double`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/resource",
@@ -439,12 +205,6 @@
         "field": "`consul.token_file`",
         "restriction": "Not configurable remotely.",
         "reason": "Gives access to files on the host."
-      },
-      {
-        "component": "processor/resourcedetection",
-        "field": "`detectors[]`",
-        "restriction": "Accepts `akamai`, `alibaba_ecs`, `ec2`, `ecs`, `eks`, `elastic_beanstalk`, `lambda`, `aks`, `azure`, `consul`, `digitalocean`, `docker`, `dynatrace`, `env`, `gcp`, `heroku`, `hetzner`, `ibmcloud_classic`, `ibmcloud_vpc`, `k8s_api`, `k8snode`, `kubeadm`, `openshift`, `nova`, `oraclecloud`, `scaleway`, `system`, `tencent_cvm`, `upcloud`, or `vultr`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/resourcedetection",
@@ -531,12 +291,6 @@
         "reason": "Changes where the Collector sends or fetches data."
       },
       {
-        "component": "processor/resourcedetection",
-        "field": "`system.hostname_sources[]`",
-        "restriction": "Accepts `os`, `dns`, `cname`, or `lookup`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
         "component": "processor/tailsampling",
         "field": "`decision_cache.non_sampled_cache_size`",
         "restriction": "Maximum: 100,000.",
@@ -568,12 +322,6 @@
       },
       {
         "component": "processor/tailsampling",
-        "field": "`logic_operation`",
-        "restriction": "Accepts `and` or `or`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/tailsampling",
         "field": "`maximum_trace_size_bytes`",
         "restriction": "Minimum: 1.",
         "reason": "Limits CPU, memory, or API load."
@@ -583,12 +331,6 @@
         "field": "`num_traces`",
         "restriction": "Minimum: 1.",
         "reason": "Limits CPU, memory, or API load."
-      },
-      {
-        "component": "processor/tailsampling",
-        "field": "`policies[]`",
-        "restriction": "Each item requires `name` and `type`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "processor/tailsampling",
@@ -610,81 +352,15 @@
       },
       {
         "component": "processor/tailsampling",
-        "field": "`policies[].probabilistic.sampling_percentage`",
-        "restriction": "Must be from 0 to 100.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/tailsampling",
-        "field": "`policies[].status_code.status_codes[]`",
-        "restriction": "Accepts `OK`, `ERROR`, or `UNSET`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/tailsampling",
-        "field": "`policies[].type`",
-        "restriction": "Accepts `always_sample`, `latency`, `numeric_attribute`, `probabilistic`, `status_code`, `string_attribute`, `rate_limiting`, `and`, `span_count`, `trace_state`, `boolean_attribute`, `ottl_condition`, `bytes_limiting`, or `trace_flags`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/tailsampling",
-        "field": "`sampling_strategy`",
-        "restriction": "Accepts `trace-complete` or `span-ingest`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/tailsampling",
         "field": "`tail_storage`",
         "restriction": "Not configurable remotely.",
         "reason": "Changes where the processor stores spans."
-      },
-      {
-        "component": "processor/transform",
-        "field": "`log_statements[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/transform",
-        "field": "`logic_operation`",
-        "restriction": "Accepts `and` or `or`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/transform",
-        "field": "`metric_statements[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/transform",
-        "field": "`profile_statements[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "processor/transform",
-        "field": "`trace_statements[].context`",
-        "restriction": "Accepts `resource`, `scope`, `span`, `spanevent`, `metric`, `datapoint`, `log`, or `profile`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/datadog",
-        "field": "`intake.behavior`",
-        "restriction": "Accepts `disable` or `proxy`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "receiver/filelog",
         "field": "`attributes.*`",
         "restriction": "Can't contain an `EXPR()` expression.",
         "reason": "Can expose credentials, environment variables, or host details."
-      },
-      {
-        "component": "receiver/filelog",
-        "field": "`compression`",
-        "restriction": "Accepts `gzip` or an empty string.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "receiver/filelog",
@@ -703,18 +379,6 @@
         "field": "`include`",
         "restriction": "Not configurable remotely.",
         "reason": "Gives access to files on the host."
-      },
-      {
-        "component": "receiver/filelog",
-        "field": "`max_log_size_behavior`",
-        "restriction": "Accepts `nop` or `truncate`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/filelog",
-        "field": "`on_truncate`",
-        "restriction": "Accepts `copy` or `skip`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "receiver/filelog",
@@ -778,18 +442,6 @@
       },
       {
         "component": "receiver/filelog",
-        "field": "`operators[].on_error`",
-        "restriction": "Accepts `drop`, `drop_quiet`, `send`, or `send_quiet`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/filelog",
-        "field": "`operators[].protocol`",
-        "restriction": "Accepts `rfc3164` or `rfc5424`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/filelog",
         "field": "`operators[].router`",
         "restriction": "Not configurable remotely.",
         "reason": "Can drop or hide telemetry without notice."
@@ -843,12 +495,6 @@
         "reason": "Can expose credentials, environment variables, or host details."
       },
       {
-        "component": "receiver/filelog",
-        "field": "`start_at`",
-        "restriction": "Accepts `beginning` or `end`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
         "component": "receiver/hostmetrics",
         "field": "`collection_interval`",
         "restriction": "A duration of `1s` or more, such as `30s`.",
@@ -886,12 +532,6 @@
       },
       {
         "component": "receiver/k8sobjects",
-        "field": "`k8s_leader_elector`",
-        "restriction": "A component ID, such as `file_storage` or `file_storage/name`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/k8sobjects",
         "field": "`kube_api_burst`",
         "restriction": "Maximum: 1,000.",
         "reason": "Limits CPU, memory, or API load."
@@ -904,33 +544,15 @@
       },
       {
         "component": "receiver/k8sobjects",
-        "field": "`objects[].exclude_watch_type[]`",
-        "restriction": "Accepts `ADDED`, `MODIFIED`, `DELETED`, `BOOKMARK`, or `ERROR`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/k8sobjects",
         "field": "`objects[].interval`",
         "restriction": "A duration of `1s` or more, such as `30s`.",
         "reason": "Limits CPU, memory, or API load."
       },
       {
         "component": "receiver/k8sobjects",
-        "field": "`objects[].mode`",
-        "restriction": "Accepts `pull` or `watch`.",
-        "reason": "Accepts only values the component supports."
-      },
-      {
-        "component": "receiver/k8sobjects",
         "field": "`objects[].name`",
         "restriction": "Accepts `pods`, `events`, `nodes`, `jobs`, `cronjobs`, `deployments`, `services`, `statefulsets`, `replicasets`, `daemonsets`, or `namespaces`. Doesn't accept `secrets` or `configmaps`.",
         "reason": "Can expose credentials, environment variables, or host details."
-      },
-      {
-        "component": "receiver/k8sobjects",
-        "field": "`storage`",
-        "restriction": "A component ID, such as `file_storage` or `file_storage/name`.",
-        "reason": "Accepts only values the component supports."
       },
       {
         "component": "receiver/prometheus",
