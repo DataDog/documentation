@@ -29,7 +29,7 @@ To set up the processor:
 1. Define a {{< ui >}}filter query{{< /ui >}}. See [Logs Search Syntax][1] for more information.
    - Only logs matching the filter are processed.
    - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
-1. Optionally, paste a sample Datadog tags array in the {{< ui >}}Configure tags{{< /ui >}} section, such as `["env:prod", "service:web", "team"]`. The processor extracts the tag keys from the array (`env`, `service`, and `team` in this example) and lists them so you can select them in the next step. The tag values in the array are not used, and the array does not filter tags by specific `key:value` pairs.
+1. Optionally, paste a sample Datadog tags array in the {{< ui >}}Input Datadog Tags array{{< /ui >}} field, such as `["env:prod", "service:web", "team"]`. The processor extracts the tag keys from the array (`env`, `service`, and `team` in this example) and lists them so you can select them in the next step. The tag values in the array are not used, and the array does not filter tags by specific `key:value` pairs.
 1. In the {{< ui >}}Configure tags{{< /ui >}} section, choose whether to {{< ui >}}Exclude tags{{< /ui >}} or {{< ui >}}Include tags{{< /ui >}}. Then, select the tag keys you want to configure from the list, or add tag keys manually. **Note**: You can select up to 100 tag keys.
 
 [1]: /observability_pipelines/search_syntax/logs/
