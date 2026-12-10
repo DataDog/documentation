@@ -752,3 +752,9 @@ entries:
       - UpdateSecurityFindingsAutomationSeverityModifierRule
       - UpdateSecurityFindingsAutomationTicketCreationRule
     title: New endpoints for finding notification rules
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42731
+    operations:
+      - GetFinding
+    title: Fix duplicated word in a findings schema description
