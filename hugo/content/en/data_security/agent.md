@@ -190,6 +190,9 @@ agent diagnose show-metadata agent-telemetry
 | transactions.requeued                       | Transaction requeue count                                                                                              |
 | transactions.retries                        | Transaction retry count                                                                                                |
 | transactions.http_errors                    | Count of transaction HTTP errors per HTTP code                                                                         |
+| transactions.dropped_on_stop                | Count of transactions dropped while the Agent was stopping, tagged by endpoint and reason. Reported once at the next Agent start |
+| transactions.stop_duration_seconds          | Time the forwarder took to stop, in seconds, tagged by whether the stop timed out. Reported once at the next Agent start |
+| transactions.stop_timeout_pending           | Transactions still queued or in flight when the forwarder stop timed out. Reported once at the next Agent start        |
 | **Database**                                |                                                                                                                        |
 | oracle.activity_samples_count               | Number of rows fetched in measuring query activity (Number of activity samples collected)                              |
 | oracle.activity_latency                     | Time to retrieve query activity in milliseconds                                                                        |
