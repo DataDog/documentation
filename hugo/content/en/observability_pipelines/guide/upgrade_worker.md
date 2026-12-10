@@ -50,18 +50,17 @@ Worker version 2.27.0 gives you access to the following:
     - Includes the uncompressed size in the Zstandard frame header when its `encode_zstd` function compresses inputs smaller than 128 KiB. The compressed bytes and their hashes change, and existing Zstandard decoders can still read them.
     - Has improved performance, including faster field insertion, path formatting, timestamp formatting, and `match_datadog_query` wildcard matching.
 - The HTTP/S Server source now reloads its TLS certificate, key, and CA files without a Worker restart.
-- The Sawmill processor now:
-    - Includes the Oracle Fusion Logs integration pipeline.
-    - Parses user agents faster, using a cache of parsed user agents that can use up to 128 MiB of memory.
+- The Sawmill processor now includes the Oracle Fusion Logs integration pipeline.
 - The Sensitive Data Scanner processor's library rules have been updated:
-    - Adds 69 rules, most of them for API keys and tokens from vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
+    - Adds 69 rules, including API key and token detection for vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
     - Narrows or corrects the pattern of 9 rules: Aikido CI scanning token, Azure shared access signature, Brazil CNPJ, China resident identity card, Germany identity card, Greece social security number, Notion integration token, Poland PESEL, and Stripe restricted API key. The Azure Entra ID token scanner validates matches differently.
     - Updates the default keywords of 11 rules, including the AWS secret access key, Brazil CPF, France social security number, IBAN, US driver's license, and US Social Security number scanners.
 - Search queries now evaluate some attribute and tag wildcard patterns faster, including `*foo` and `*foo*`. Match results don't change.
 - The Worker now:
     - Logs why configuration updates from Datadog fail, when it retries them, and when it recovers. It also logs when no Worker or pipeline configuration changes are needed.
     - Applies configuration updates faster for pipelines with many or large Custom Processors.
-    - Uses less memory for TLS connections, because destinations share one copy of the system CA certificates. Changes to the system CA certificate bundle apply after a Worker restart, not after a configuration update.
+    - Uses less memory for TLS connections, because destinations share one copy of the system CA certificates.
+    - Applies changes to the system CA certificate bundle after a Worker restart, instead of after a configuration update.
     - Has improved processing performance for processors that run in parallel and for processors that read every field of an event, such as the Reduce processor.
 
 #### Fixes
