@@ -283,7 +283,7 @@ For a detailed configuration guide on proxy setup, see [Agent Proxy Configuratio
 
 ## Post-quantum TLS key exchange
 
-Agent 7.88.0 changes the default key exchange that the Agent uses for TLS connections to Datadog. In 7.88.0 and later, non-FIPS Agent flavors use hybrid post-quantum key exchange by default. It is based on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM). The FIPS flavors keep using classical key exchange.
+Agent 7.88.0 changes the default key exchange that the Agent uses for TLS connections to Datadog. In 7.88.0 and later, non-FIPS Agent flavors use hybrid post-quantum key exchange by default. It is based on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM).
 
 Hybrid key exchange protects the data that the Agent sends against later decryption by a quantum computer. For background, see the [NIST guidance on the transition to post-quantum cryptography][38].
 
