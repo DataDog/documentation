@@ -1,11 +1,11 @@
 ---
 title: Workload Identity Federation
-description: Authenticate to Datadog from the Datadog Agent, GitHub Actions, the Datadog Terraform provider, and your own programs without static API or application keys.
+description: Authenticate to Datadog from the Agent, GitHub Actions, HCP Terraform, the Terraform provider, and your own programs without static API or application keys.
 aliases:
     - /account_management/cloud_authentication/
     - /account_management/cloud_provider_authentication/
 algolia:
-  tags: ['workload identity federation', 'cloud authentication', 'aws authentication', 'terraform provider', 'agent authentication', 'github actions', 'delegated auth']
+  tags: ['workload identity federation', 'cloud authentication', 'aws authentication', 'terraform provider', 'agent authentication', 'github actions', 'hcp terraform', 'terraform cloud', 'dynamic provider credentials', 'delegated auth']
 further_reading:
 - link: "/getting_started/integrations/terraform/"
   tag: "Documentation"
@@ -54,6 +54,7 @@ Workload Identity Federation is available on commercial Datadog sites only.
 |---|---|---|---|---|
 | [AWS](#aws) | Yes | Yes | Datadog Terraform provider, Datadog Go and Python API clients, Datadog Agent | Available |
 | [GitHub Actions](#github-actions) | Yes | Yes | Datadog Workload Identity Federation GitHub Action | Preview |
+| [HCP Terraform](#hcp-terraform) | Yes | No | Datadog Terraform provider | Preview |
 
 ## Before you begin
 
@@ -468,6 +469,91 @@ provider "datadog" {
 }
 ```
 
+## HCP Terraform
+
+<div class="alert alert-info">Workload Identity Federation for HCP Terraform is in Preview.</div>
+
+An [HCP Terraform][10] (formerly Terraform Cloud) run can exchange its workload identity token for a short-lived Datadog credential, using HCP Terraform [dynamic provider credentials][11]. You do not need to store Datadog keys as workspace variables. HCP Terraform supports only identity mappings, not intake mappings.
+
+Workload Identity Federation accepts HCP Terraform tokens from the `app.terraform.io` and `app.eu.terraform.io` issuers. Self-hosted Terraform Enterprise is not supported. Runs that execute locally, such as runs in workspaces that use local execution mode, do not receive a workload identity token.
+
+### HCP Terraform requirements
+
+- Datadog Terraform provider version 4.26.0 or later.
+- If your workspace uses self-hosted HCP Terraform agents, agent version 1.12.0 or later.
+
+### Create an HCP Terraform mapping
+
+HCP Terraform mappings match the `sub` claim of the run's workload identity token. The claim has the format `organization:<ORG>:project:<PROJECT>:workspace:<WORKSPACE>:run_phase:<PHASE>`, where `<PHASE>` is `plan` or `apply`.
+
+#### Using the UI
+
+1. Navigate to [**Organization Settings** > **Workload Identity Federation**][6] and click the **Identity Mappings** tab.
+2. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
+3. Select **HCP Terraform** as the **Identity Provider**.
+4. Choose the HCP Terraform region that matches your HCP Terraform organization URL: **Global (app.terraform.io)** or **Europe (app.eu.terraform.io)**.
+5. Enter your **HCP Terraform organization**, and choose the project, workspace, and run phase to match. You can match all projects, all workspaces, or both plan and apply runs.
+6. Choose the **Target Identity**: an existing user or service account, or a new service account.
+7. Click {{< ui >}}Create Mapping{{< /ui >}}.
+
+After you create the mapping, the dialog shows the audience value to set in HCP Terraform.
+
+#### Using the API
+
+Create mappings with the `/api/v2/wif/terraform/persona_mapping` endpoint. It takes the `issuer_url` of your HCP Terraform region (`https://app.terraform.io` or `https://app.eu.terraform.io`), a `sub_pattern`, and the `account_identifier` of the target Datadog user or service account.
+
+**Example**: An API call that maps `apply` runs from one HCP Terraform workspace to a Datadog service account, `terraform-service-account@myorg.com`.
+
+```bash
+# Example: map an HCP Terraform workspace to a Datadog service account
+curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/terraform/persona_mapping" \
+-H "Content-Type: application/json" \
+-H "DD-API-KEY: ${DD_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
+-d '{
+  "data": {
+    "type": "terraform_cloud_auth_config",
+    "attributes": {
+      "issuer_url": "https://app.terraform.io",
+      "sub_pattern": "organization:my-org:project:my-project:workspace:datadog-prod:run_phase:apply",
+      "account_identifier": "terraform-service-account@myorg.com"
+    }
+  }
+}'
+```
+
+The response includes an `audience` attribute with the value `datadog/<YOUR_ORG_UUID>`. Use this value in the next step.
+
+**Sub pattern rules**:
+- Use `*` to match any value for an entire segment, for example `workspace:*`. A `*` inside a segment, such as `workspace:prod-*`, is matched literally.
+- The organization segment cannot be `*`.
+- Within an HCP Terraform region, a pattern is rejected if it duplicates an existing mapping. It is also rejected if it can match the same token as a mapping to a different Datadog identity.
+
+### Set the audience variable in HCP Terraform
+
+In HCP Terraform, add an environment variable to the workspace, or to a variable set applied to it:
+
+| Key | Value | Category |
+|---|---|---|
+| `TFC_WORKLOAD_IDENTITY_AUDIENCE_DATADOG` | `datadog/<YOUR_ORG_UUID>` | Environment variable |
+
+HCP Terraform then injects a workload identity token for that audience into each run as `TFC_WORKLOAD_IDENTITY_TOKEN_DATADOG`. Do not set that variable yourself.
+
+### Configure the Datadog Terraform provider for HCP Terraform
+
+The provider detects the HCP Terraform workload identity token and exchanges it for a Datadog credential. Leave `api_key`, `app_key`, `bearer_token`, and `cloud_provider_type` unset in the provider block, including through Terraform variables. Credentials set in the provider block take precedence over the workload identity token.
+
+```hcl
+provider "datadog" {
+  # Set api_url to your Datadog site. The HCP Terraform region does not select it.
+  api_url = "{{< region-param key=dd_api code="true" >}}/"
+}
+```
+
+To test the mapping, start a plan-only run in the workspace. If the run fails to authenticate, check that the run's `sub` claim matches the mapping's sub pattern and run phase. Also check that the audience variable matches the value from the mapping.
+
+For other options, including untagged tokens and custom token tags, see the provider's [dynamic provider credentials guide][12].
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -480,3 +566,6 @@ provider "datadog" {
 [7]: https://github.com/DataDog/datadog-workload-identity-federation-github-action
 [8]: /api/latest/cloud-authentication/
 [9]: https://docs.github.com/en/actions/reference/security/oidc#oidc-token-claims
+[10]: https://developer.hashicorp.com/terraform/cloud-docs
+[11]: https://developer.hashicorp.com/terraform/cloud-docs/dynamic-provider-credentials
+[12]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/guides/dynamic_provider_credentials
