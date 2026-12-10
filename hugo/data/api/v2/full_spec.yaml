@@ -5705,110 +5705,6 @@ components:
       type: string
       x-enum-varnames:
         - LOGS_SERVICES
-    AWSManagedPolicyValidationRequest:
-      description: AWS managed policy validation request body.
-      properties:
-        data:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationRequestData"
-      required:
-        - data
-      type: object
-    AWSManagedPolicyValidationRequestAttributes:
-      description: Attributes for an AWS managed policy validation request.
-      properties:
-        account_id:
-          description: Your AWS Account ID without dashes.
-          example: "123456789012"
-          pattern: '^\d{12}$'
-          type: string
-        managed_policy_name:
-          description: |-
-            Name of the AWS managed IAM policy to check, without the ARN prefix. Include the policy's
-            path if it has one, for example `job-function/ViewOnlyAccess`.
-          example: "SecurityAudit"
-          type: string
-      required:
-        - account_id
-        - managed_policy_name
-      type: object
-    AWSManagedPolicyValidationRequestData:
-      description: AWS managed policy validation request data.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationRequestAttributes"
-        type:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationType"
-      required:
-        - attributes
-        - type
-      type: object
-    AWSManagedPolicyValidationResponse:
-      description: AWS managed policy validation response body.
-      properties:
-        data:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationResponseData"
-      required:
-        - data
-      type: object
-    AWSManagedPolicyValidationResponseAttributes:
-      description: Attributes for an AWS managed policy validation response.
-      properties:
-        iam_identity_name:
-          description: Name of the IAM role or IAM user that was checked. Omitted when Datadog could not determine it.
-          example: "DatadogIntegrationRole"
-          type: string
-        status:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationStatus"
-      required:
-        - status
-      type: object
-    AWSManagedPolicyValidationResponseData:
-      description: AWS managed policy validation response data.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationResponseAttributes"
-        id:
-          description: AWS managed policy validation resource identifier.
-          example: "managed_policy_validation"
-          type: string
-        type:
-          $ref: "#/components/schemas/AWSManagedPolicyValidationType"
-      required:
-        - attributes
-        - id
-        - type
-      type: object
-    AWSManagedPolicyValidationStatus:
-      description: |-
-        Result of the managed policy check. `VALIDATION_STATUS_OK` means the policy is attached and
-        `VALIDATION_STATUS_MISSING_POLICY` means it is not. `VALIDATION_STATUS_CREDENTIAL_ERROR` and
-        `VALIDATION_STATUS_PERMISSION_ERROR` mean Datadog could not complete the check because it could
-        not assume the integration's credentials or was not allowed to list its attached policies.
-        `VALIDATION_STATUS_UNSPECIFIED` is the default value and is not returned for a completed check;
-        treat it as an unknown result.
-      enum:
-        - VALIDATION_STATUS_UNSPECIFIED
-        - VALIDATION_STATUS_OK
-        - VALIDATION_STATUS_MISSING_POLICY
-        - VALIDATION_STATUS_CREDENTIAL_ERROR
-        - VALIDATION_STATUS_PERMISSION_ERROR
-      example: "VALIDATION_STATUS_OK"
-      type: string
-      x-enum-varnames:
-        - VALIDATION_STATUS_UNSPECIFIED
-        - VALIDATION_STATUS_OK
-        - VALIDATION_STATUS_MISSING_POLICY
-        - VALIDATION_STATUS_CREDENTIAL_ERROR
-        - VALIDATION_STATUS_PERMISSION_ERROR
-    AWSManagedPolicyValidationType:
-      default: managed_policy_validation
-      description: AWS managed policy validation resource type.
-      enum:
-        - managed_policy_validation
-      example: managed_policy_validation
-      type: string
-      x-enum-varnames:
-        - MANAGED_POLICY_VALIDATION
     AWSMetricNameFilterPreviewDDName:
       description: A Datadog metric name and whether it is filtered.
       properties:
@@ -174878,8 +174774,6 @@ components:
             repo_info_read: View data from Git repositories.
             rum_apps_read: View RUM Applications data.
             security_comments_read: Read comments of vulnerabilities.
-            security_monitoring_critical_assets_read: Read Critical Assets.
-            security_monitoring_critical_assets_write: Write Critical Assets.
             security_monitoring_filters_read: Read Security Filters.
             security_monitoring_filters_write: Create, edit, and delete Security Filters.
             security_monitoring_findings_read: >-
@@ -228378,75 +228272,6 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and may be subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/integration/aws/validate_managed_policy:
-    post:
-      description: |-
-        Check whether an AWS managed IAM policy, such as `SecurityAudit`, is attached to the IAM role
-        or IAM user that Datadog uses for an AWS account integration. The check runs live against AWS
-        and does not change the integration.
-
-        A `status` of `VALIDATION_STATUS_CREDENTIAL_ERROR` or `VALIDATION_STATUS_PERMISSION_ERROR` means
-        Datadog could not complete the check, not that the policy is missing.
-      operationId: ValidateAWSManagedPolicy
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      account_id: "123456789012"
-                      managed_policy_name: SecurityAudit
-                    type: managed_policy_validation
-            schema:
-              $ref: "#/components/schemas/AWSManagedPolicyValidationRequest"
-        description: The AWS account and the managed policy to check.
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        iam_identity_name: DatadogIntegrationRole
-                        status: VALIDATION_STATUS_MISSING_POLICY
-                      id: managed_policy_validation
-                      type: managed_policy_validation
-              schema:
-                $ref: "#/components/schemas/AWSManagedPolicyValidationResponse"
-          description: AWS managed policy validation result
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: The validation did not finish within the request timeout. Retry the request.
-      summary: Validate AWS managed policy
-      tags:
-        - AWS Integration
-      x-codegen-request-body-name: body
-      x-menu-order: 21
-      "x-permission":
-        operator: OR
-        permissions:
-          - aws_configuration_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and may be subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/integration/gcp/accounts:
     get:
       description: List all GCP STS-enabled service accounts configured in your Datadog account.
@@ -267787,7 +267612,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/strong_links/{rum_operation_id}/{feature_id}:
     delete:
@@ -267824,7 +267648,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
     put:
       description: Update the status of a link between a RUM operation and a journey.
@@ -267898,7 +267721,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/{rum_operation_id}:
     delete:
@@ -281681,7 +281503,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get all critical assets
       tags:
         - Security Monitoring
@@ -281689,7 +281511,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
     post:
       description: Create a new dynamic severity rule (previously called critical assets).
       operationId: CreateSecurityMonitoringCriticalAsset
@@ -281744,7 +281566,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Create a critical asset
       tags:
         - Security Monitoring
@@ -281753,7 +281575,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/configuration/critical_assets/rules/{rule_id}:
     get:
       description: Get the list of dynamic severity rules (previously called critical assets) that affect a specific existing rule by the rule's ID.
@@ -281789,7 +281611,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get critical assets affecting a specific rule
       tags:
         - Security Monitoring
@@ -281797,7 +281619,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
   /api/v2/security_monitoring/configuration/critical_assets/{critical_asset_id}:
     delete:
       description: Delete a specific dynamic severity rule (previously called critical assets).
@@ -281817,7 +281639,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Delete a critical asset
       tags:
         - Security Monitoring
@@ -281825,7 +281647,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
     get:
       description: Get the details of a specific dynamic severity rule (previously called critical assets).
       operationId: GetSecurityMonitoringCriticalAsset
@@ -281860,7 +281682,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get a critical asset
       tags:
         - Security Monitoring
@@ -281868,7 +281690,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
     patch:
       description: Update a specific dynamic severity rule (previously called critical assets).
       operationId: UpdateSecurityMonitoringCriticalAsset
@@ -281928,7 +281750,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Update a critical asset
       tags:
         - Security Monitoring
@@ -281936,7 +281758,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/configuration/integration_config:
     get:
       description: |-

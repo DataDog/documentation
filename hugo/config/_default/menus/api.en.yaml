@@ -26,19 +26,6 @@ menu:
       url: /api/latest/aws-integration/
       identifier: aws-integration
       generated: true
-    - name: Validate AWS managed policy
-      url: /api/latest/aws-integration/validate-aws-managed-policy/
-      identifier: aws-integration-validate-aws-managed-policy
-      parent: aws-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ValidateAWSManagedPolicy
-        unstable:
-          - v2
-        order: 21
     - name: Validate AWS CCM config
       url: /api/latest/aws-integration/validate-aws-ccm-config/
       identifier: aws-integration-validate-aws-ccm-config

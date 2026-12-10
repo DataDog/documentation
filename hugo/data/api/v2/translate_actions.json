@@ -3724,12 +3724,6 @@
     "request_description": "Validate a Cloud Cost Management config for an AWS account integration config.",
     "request_schema_description": "AWS CCM config validation request body."
   },
-  "ValidateAWSManagedPolicy": {
-    "description": "Check whether an AWS managed IAM policy, such as `SecurityAudit`, is attached to the IAM role\nor IAM user that Datadog uses for an AWS account integration. The check runs live against AWS\nand does not change the integration.\n\nA `status` of `VALIDATION_STATUS_CREDENTIAL_ERROR` or `VALIDATION_STATUS_PERMISSION_ERROR` means\nDatadog could not complete the check, not that the policy is missing.",
-    "summary": "Validate AWS managed policy",
-    "request_description": "The AWS account and the managed policy to check.",
-    "request_schema_description": "AWS managed policy validation request body."
-  },
   "ListGCPSTSAccounts": {
     "description": "List all GCP STS-enabled service accounts configured in your Datadog account.",
     "summary": "List all GCP STS-enabled service accounts"

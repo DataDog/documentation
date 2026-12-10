@@ -762,3 +762,14 @@ entries:
       - ListVulnerableAssets
     title: Fix arm-api spec drift for ServerlessFunctionCode asset type and SBOM
       metadata bom-ref
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42703
+    operations:
+      - CreateSecurityMonitoringCriticalAsset
+      - DeleteSecurityMonitoringCriticalAsset
+      - GetCriticalAssetsAffectingRule
+      - GetSecurityMonitoringCriticalAsset
+      - ListSecurityMonitoringCriticalAssets
+      - UpdateSecurityMonitoringCriticalAsset
+    title: Fix x-permission on critical asset operations
