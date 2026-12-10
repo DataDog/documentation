@@ -8,6 +8,9 @@ further_reading:
 - link: "/agent/guide/upgrade/"
   tag: "Guide"
   text: "Upgrade your Datadog Agent"
+- link: "/cloud_cost_management/setup/agent_cloud_cost_only_mode/"
+  tag: "Documentation"
+  text: "Collect Container and Host Data with the Agent in Cloud Cost Only Mode"
 - link: "https://www.datadoghq.com/blog/infrastructure-monitoring-basic/"
   tag: "Blog"
   text: "Match monitoring depth to workload needs with Infrastructure Basic"
@@ -17,23 +20,24 @@ algolia:
 
 ## Overview
 
-Infrastructure modes determine which infrastructure monitoring capabilities the Datadog Agent enables on a host. Use these modes to match the Agent's behavior to the host's role: full infrastructure monitoring, basic system resource metrics, no infrastructure monitoring, or End User Device monitoring.
+Infrastructure modes determine which infrastructure monitoring capabilities the Datadog Agent enables on a host. Use these modes to match the Agent's behavior to the host's role: full infrastructure monitoring, basic system resource metrics, End User Device monitoring, Cloud Cost Management only, or no infrastructure monitoring.
 
 Selecting an infrastructure mode controls Agent behavior; it does not enroll your organization in a product or change your subscription. For End User Device Monitoring capabilities and access requirements, see [End User Device Monitoring][32].
 
 ## Available modes
 
-The Agent supports four infrastructure modes. A checkmark ({{< X >}}) indicates the capability is available in that mode.
+The Agent supports five infrastructure modes. A checkmark ({{< X >}}) indicates the capability is available in that mode.
 
-| Capability | [Full](#full) (default) | [Basic](#basic) | [End User Device](#end-user-device) | [None](#none) |
-|------------|-------------------------|-----------------|-------------------------------------|---------------|
-| System resource metrics | {{< X >}} | {{< X >}} | {{< X >}} | |
-| Infrastructure integrations | {{< X >}} (all) | {{< X >}} ([limited set](#basic)) | {{< X >}} | |
-| Container Monitoring | {{< X >}} | | | |
-| Live Processes | {{< X >}} | | {{< X >}} | |
-| Custom checks and logs-only integrations | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Custom metrics | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
-| Visible in infrastructure dashboards | {{< X >}} | {{< X >}} | | |
+| Capability | [Full](#full) (default) | [Basic](#basic) | [End User Device](#end-user-device) | [Cloud Cost Only](#cloud-cost-only) | [None](#none) |
+|------------|-------------------------|-----------------|-------------------------------------|-------------------------------------|---------------|
+| System resource metrics | {{< X >}} | {{< X >}} | {{< X >}} | Cloud Cost Management only | |
+| Infrastructure integrations | {{< X >}} (all) | {{< X >}} ([limited set](#basic)) | {{< X >}} | Cloud Cost Management only | |
+| Container Monitoring | {{< X >}} | | | | |
+| Live Processes | {{< X >}} | | {{< X >}} | | |
+| Custom checks and logs-only integrations | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Custom metrics | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} | {{< X >}} |
+| Container and persistent volume cost allocation | {{< X >}} | | | {{< X >}} | |
+| Visible in infrastructure dashboards | {{< X >}} | {{< X >}} | | | |
 
 ### Full
 
@@ -88,6 +92,15 @@ To monitor hosts through vSphere, Proxmox, or Nutanix in Basic mode, see [Config
 
 : For full descriptions, see [Key capabilities][18]. For device-specific requirements and installation instructions, see [Set up End User Device Monitoring][33].
 
+### Cloud Cost Only
+
+`cloud_cost_only`
+: **Minimum Agent version**: 7.82.0 (7.86.0 or later recommended for Kubernetes)<br>
+**Recommended for**: Hosts and Kubernetes clusters where you use [Cloud Cost Management][34] without Infrastructure or Container Monitoring<br>
+: The Agent sends the data that Cloud Cost Management needs for container cost allocation, persistent volume cost allocation, and compute rightsizing recommendations. This data is available only in Cloud Cost Management. It doesn't appear in Metrics Explorer, dashboards, monitors, or infrastructure views, and hosts and containers in this mode are not billed for Infrastructure or Container Monitoring.
+: Custom metrics and [custom checks][15] prefixed with `custom_` work the same way as in Full mode and are billed as custom metrics.
+: In Kubernetes, set the mode on the node Agent, the Cluster Agent, and any Cluster Check Runners. For requirements, Kubernetes configuration, and billing considerations, see [Collect Container and Host Data with the Agent in Cloud Cost Only Mode][35].
+
 ### None
 
 `none`
@@ -106,7 +119,7 @@ To configure the infrastructure mode when installing the Agent for the first tim
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-In the following command, replace `<API_KEY>` with your organization's [Datadog API key](https://app.datadoghq.com/organization-settings/api-keys), `<DD_SITE>` with **{{< region-param key="dd_site" >}}**, and `<MODE>` with `full`, `basic`, `end_user_device`, or `none`:
+In the following command, replace `<API_KEY>` with your organization's [Datadog API key](https://app.datadoghq.com/organization-settings/api-keys), `<DD_SITE>` with **{{< region-param key="dd_site" >}}**, and `<MODE>` with `full`, `basic`, `end_user_device`, `cloud_cost_only`, or `none`:
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -116,7 +129,7 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-In the following command, replace `<API_KEY>` with your organization's [Datadog API key](https://app.datadoghq.com/organization-settings/api-keys), `<DD_SITE>` with **{{< region-param key="dd_site" >}}**, and `<MODE>` with `full`, `basic`, `end_user_device`, or `none`:
+In the following command, replace `<API_KEY>` with your organization's [Datadog API key](https://app.datadoghq.com/organization-settings/api-keys), `<DD_SITE>` with **{{< region-param key="dd_site" >}}**, and `<MODE>` with `full`, `basic`, `end_user_device`, `cloud_cost_only`, or `none`:
 ```powershell
 $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
 if ($p.ExitCode -ne 0) {
@@ -130,7 +143,7 @@ if ($p.ExitCode -ne 0) {
 
 To set the infrastructure mode for an existing host:
 
-1. Open the [Agent configuration file][23] and add `infrastructure_mode` at the root level. Replace `<MODE>` with `full`, `basic`, `end_user_device`, or `none`.
+1. Open the [Agent configuration file][23] and add `infrastructure_mode` at the root level. Replace `<MODE>` with `full`, `basic`, `end_user_device`, `cloud_cost_only`, or `none`.
 
     {{< code-block lang="yaml" filename="datadog.yaml" disable_copy="true"
       collapsible="true" >}}
@@ -234,3 +247,5 @@ To verify the infrastructure mode set on your hosts:
 [31]: /integrations/nutanix/#setup
 [32]: /infrastructure/end_user_device_monitoring/
 [33]: /infrastructure/end_user_device_monitoring/setup/
+[34]: /cloud_cost_management/
+[35]: /cloud_cost_management/setup/agent_cloud_cost_only_mode/
