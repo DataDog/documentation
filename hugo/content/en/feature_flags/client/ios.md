@@ -544,7 +544,13 @@ let anonymousContext = FlagsEvaluationContext(
 try await flagsClient.setEvaluationContext(anonymousContext)
 {{< /code-block >}}
 
-If you use OpenFeature, call `OpenFeatureAPI.shared.setEvaluationContextAndWait(evaluationContext:)` with the logged-out context.
+If you [use OpenFeature](#use-with-openfeature), set the logged-out context through `OpenFeatureAPI.shared`:
+
+{{< code-block lang="swift" >}}
+await OpenFeatureAPI.shared.setEvaluationContextAndWait(
+    evaluationContext: MutableContext(targetingKey: "<ANONYMOUS_ID>")
+)
+{{< /code-block >}}
 
 ### Clear flag data on account deletion
 
