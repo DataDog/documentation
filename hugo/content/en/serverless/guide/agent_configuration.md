@@ -119,4 +119,4 @@ Send custom metrics with [the StatsD protocol][5]:
 
 [9]: /tracing/trace_collection/library_config/
 
-[10]: /account_management/workload_identity_federation/#configure-the-datadog-agent
+[10]: /account_management/workload_identity_federation/#set-up-workload-identity-federation-for-the-datadog-agent
