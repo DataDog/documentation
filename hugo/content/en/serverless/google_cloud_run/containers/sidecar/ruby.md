@@ -26,11 +26,11 @@ further_reading:
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci language="ruby" %}}
+   {{% gcr-install-sidecar-datadog-ci-ssi language="ruby" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform language="ruby" %}}
+   {{% gcr-install-sidecar-terraform-ssi language="ruby" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -39,13 +39,15 @@ further_reading:
 
    {{% tab "Other" %}}
    {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
    {{% /tab %}}
 
    {{< /tabs >}}
 
 ### Set up APM tracing
 
-   **Note**: Skip this section if you enabled Single Step Instrumentation.
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the Datadog CLI or Terraform tab, skip this section.
 
    Add the `datadog` gem to your Gemfile:
 

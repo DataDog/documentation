@@ -26,11 +26,11 @@ further_reading:
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci language="java" %}}
+   {{% gcr-install-sidecar-datadog-ci-ssi language="java" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform language="java" %}}
+   {{% gcr-install-sidecar-terraform-ssi language="java" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -39,13 +39,15 @@ further_reading:
 
    {{% tab "Other" %}}
    {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
    {{% /tab %}}
 
    {{< /tabs >}}
 
 ### Set up APM tracing
 
-   **Note**: Skip this section if you enabled Single Step Instrumentation.
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the Datadog CLI or Terraform tab, skip this section.
 
    1. Add the Datadog Java SDK to your Dockerfile:
 

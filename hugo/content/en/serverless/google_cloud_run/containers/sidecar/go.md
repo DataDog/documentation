@@ -23,11 +23,11 @@ further_reading:
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci language="go" %}}
+   {{% gcr-install-sidecar-datadog-ci %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform language="go" %}}
+   {{% gcr-install-sidecar-terraform %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -36,6 +36,8 @@ further_reading:
 
    {{% tab "Other" %}}
    {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
    {{% /tab %}}
 
    {{< /tabs >}}

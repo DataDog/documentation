@@ -26,11 +26,11 @@ further_reading:
    {{< tabs >}}
 
    {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci language="python" %}}
+   {{% gcr-install-sidecar-datadog-ci-ssi language="python" %}}
    {{% /tab %}}
 
    {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform language="python" %}}
+   {{% gcr-install-sidecar-terraform-ssi language="python" %}}
    {{% /tab %}}
 
    {{% tab "YAML Deploy" %}}
@@ -39,13 +39,15 @@ further_reading:
 
    {{% tab "Other" %}}
    {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
    {{% /tab %}}
 
    {{< /tabs >}}
 
 ### Set up APM tracing
 
-   **Note**: Skip this section if you enabled Single Step Instrumentation.
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the Datadog CLI or Terraform tab, skip this section.
 
    Add `ddtrace` to your `requirements.txt` or `pyproject.toml`. You can find the latest version on [PyPI][1]:
 
@@ -101,10 +103,6 @@ logger.info('Hello world!')
 {{< /code-block >}}
 
    For more information, see [Correlating Python Logs and Traces][3].
-
-### Cloud Run service label
-
-{{% gcr-service-label heading="false" %}}
 
 ### Send custom metrics
 
