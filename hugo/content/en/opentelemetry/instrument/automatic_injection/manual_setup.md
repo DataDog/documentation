@@ -1,6 +1,6 @@
 ---
 title: Set Up the OpenTelemetry Operator Yourself
-description: On Kubernetes, set up automatic injection with an OpenTelemetry Operator and OpenTelemetry Collectors that you install and manage yourself, instead of with the OpenTelemetry Kube Stack installer.
+description: Set up automatic injection on Kubernetes with an OpenTelemetry Operator and OpenTelemetry Collectors that you install and manage yourself, instead of with the OpenTelemetry Kube Stack installer.
 further_reading:
     - link: '/opentelemetry/instrument/automatic_injection/'
       text: 'Automatic Injection with the OpenTelemetry Operator'
@@ -15,22 +15,22 @@ further_reading:
 
 ## Overview
 
-Use this page when you already run an OpenTelemetry Operator and OpenTelemetry Collectors in your cluster, or when you install them yourself instead of with the [OpenTelemetry Kube Stack installer][1]. You set up:
+Use this page if you already run an OpenTelemetry Operator and OpenTelemetry Collectors in your cluster, or if you install them yourself instead of with the [OpenTelemetry Kube Stack installer][1]. You set up:
 
 1. The OpenTelemetry Operator.
 2. An OpenTelemetry Collector running as a DaemonSet.
 3. With DDOT SDKs, a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
 4. The `Instrumentation` resource, which gives the OpenTelemetry SDK images and their configuration.
 
-Then [annotate your workloads][2]. Skip the steps whose components are already installed.
+Skip the steps for components that are already installed. Then [annotate your workloads][2].
 
 ## Install the OpenTelemetry Operator
 
-Install the [OpenTelemetry Operator][3] and cert-manager, which its admission webhook needs. See [Install the OpenTelemetry Operator][4] for the commands.
+Install the [OpenTelemetry Operator][3] and cert-manager. The OpenTelemetry Operator's admission webhook needs cert-manager. For the commands, see [Install the OpenTelemetry Operator][4].
 
 ## Deploy the OpenTelemetry Collector as a DaemonSet
 
-Datadog recommends running the OpenTelemetry Collector as a DaemonSet, so that each node's OpenTelemetry Collector receives the telemetry of its pods, and enriches it with their Kubernetes and host metadata, such as the pod, the workload, and the host name, with the `k8s_attributes` processor. Note the endpoint that the pods use to reach it: it's the `<OTEL_COLLECTOR_HOST>` of the `Instrumentation` resource.
+Datadog recommends running the OpenTelemetry Collector as a DaemonSet. Each node's OpenTelemetry Collector then receives the telemetry of the pods on that node. Its `k8s_attributes` processor enriches the telemetry with the Kubernetes and host metadata of the pods, such as the pod, the workload, and the host name.
 
 {{< tabs >}}
 {{% tab "DDOT" %}}
@@ -50,13 +50,20 @@ Deploy the upstream OpenTelemetry Collector as a DaemonSet, with the Datadog com
 {{% /tab %}}
 {{< /tabs >}}
 
+Note the endpoint that the pods use to reach the OpenTelemetry Collector. You use it as `<OTEL_COLLECTOR_HOST>` in the `Instrumentation` resource.
+
 ## Deploy the Datadog Agent for the DDOT SDK add-ons
 
-This section applies to DDOT SDKs. Datadog recommends a [Datadog Agent for the DDOT SDK add-ons][6], such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. Note its host: it's the `<DATADOG_AGENT_HOST>` of the `Instrumentation` resource. See [Add the Datadog Agent][5].
+This section applies to DDOT SDKs. Datadog recommends a [Datadog Agent for the DDOT SDK add-ons][6], such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler.
+
+1. Deploy the Datadog Agent. See [Add the Datadog Agent][5].
+2. Note the host of the Datadog Agent. You use it as `<DATADOG_AGENT_HOST>` in the `Instrumentation` resource.
 
 ## Create the Instrumentation resource
 
-Create the `Instrumentation` resource in the namespace of your workloads. Choose the tab of your OpenTelemetry SDK. Replace `<OTEL_COLLECTOR_HOST>` and the deployment environment with your values. With DDOT SDKs, also replace `<DATADOG_AGENT_HOST>` for the add-ons that need the Datadog Agent.
+1. Choose the tab for your OpenTelemetry SDK.
+2. Replace `<OTEL_COLLECTOR_HOST>` and the deployment environment with your values. With DDOT SDKs, also replace `<DATADOG_AGENT_HOST>` for the add-ons that need the Datadog Agent.
+3. Run the command to create the `Instrumentation` resource in the namespace of your workloads.
 
 {{< tabs >}}
 {{% tab "DDOT" %}}
@@ -132,11 +139,18 @@ spec:
 EOF
 ```
 
-Keep the four variables that activate DDOT SDKs. `DD_LOGS_OTEL_ENABLED` depends on the language, for the reasons on each [language page][10]: `true` in the shared `env` list for Java, and for Go workloads annotated with `inject-sdk`, and `false` in the `dotnet`, `nodejs`, and `python` sections, whose `env` takes precedence. The logs of .NET, Node.js, and Python are collected from the standard output, with the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
+Keep the four variables that activate DDOT SDKs.
 
-For .NET applications on musl-based images such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl` directory instead.
+The value of `DD_LOGS_OTEL_ENABLED` depends on the language. Each [language page][10] gives the reasons:
 
-The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+- **`true`**: in the shared `env` list, for Java and for Go workloads annotated with `inject-sdk`.
+- **`false`**: in the `dotnet`, `nodejs`, and `python` sections, whose `env` takes precedence.
+
+The logs of .NET, Node.js, and Python are collected from the standard output. They include the trace and span IDs that `DD_LOGS_INJECTION=true` adds.
+
+For .NET applications on musl-based images such as Alpine, point `CORECLR_PROFILER_PATH` to the `linux-musl` directory instead.
+
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector with or without it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 [10]: /opentelemetry/instrument/manually_managed_sdks/
 
@@ -174,7 +188,8 @@ To switch between the two, change the images and the DDOT SDK variables. The cor
 
 ## Next steps
 
-[Annotate your workloads][2], then [verify the setup][7]. In the annotations, use the namespace and name of your `Instrumentation` resource, for example `my-namespace/ddot-instrumentation` or `my-namespace/upstream-otel-instrumentation`, or `"true"` when it's the only `Instrumentation` resource in the namespace of the workload.
+1. [Annotate your workloads][2]. In the annotations, use the namespace and name of your `Instrumentation` resource, for example `my-namespace/ddot-instrumentation` or `my-namespace/upstream-otel-instrumentation`. You can also use `"true"` when it's the only `Instrumentation` resource in the namespace of the workload.
+2. [Verify the setup][7].
 
 ## Further reading
 

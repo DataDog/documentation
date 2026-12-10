@@ -15,32 +15,32 @@ further_reading:
 
 ## Overview
 
-This page covers the problems of application instrumentation, with both setup methods: [automatic injection with the OpenTelemetry Operator][1] and [manually managed OpenTelemetry SDKs][2]. For the problems of the OpenTelemetry Collector, hostnames, and tags, see [OpenTelemetry troubleshooting][3].
+Use this page to fix application instrumentation problems with either setup method: [automatic injection with the OpenTelemetry Operator][1] or [manually managed OpenTelemetry SDKs][2]. For OpenTelemetry Collector, hostname, and tag problems, see [OpenTelemetry troubleshooting][3].
 
-Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP endpoint, protocol, and enabled signals. With DDOT SDKs, use the [startup logs][4]. A configuration log doesn't confirm that telemetry is delivered.
+Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP endpoint, protocol, and enabled signals. With DDOT SDKs, check the [startup logs][4]. A configuration log doesn't confirm that telemetry is delivered.
 
 ## The OpenTelemetry Operator doesn't inject the OpenTelemetry SDK
 
-**Symptom**: The pods start without the OpenTelemetry SDK: they have no `opentelemetry-auto-instrumentation-*` init container, and no `OTEL_*` environment variables.
+**Symptom**: The pods start without the OpenTelemetry SDK. They have no `opentelemetry-auto-instrumentation-*` init container and no `OTEL_*` environment variables.
 
 **Resolution**:
 
-- Put the `instrumentation.opentelemetry.io/inject-<language>` annotation on the **pod template** (`spec.template.metadata.annotations`), not on the Deployment's own metadata.
-- Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The OpenTelemetry Operator only injects pods when they're created.
-- Create the `Instrumentation` resource in the namespace of the workload, or name it in the annotation as `<namespace>/<instrumentation-name>`. When a namespace has several `Instrumentation` resources, the annotation must name one.
-- Check that the OpenTelemetry Operator and its admission webhook are running, and read the logs of the OpenTelemetry Operator for injection errors. The webhook needs a certificate, typically from cert-manager.
+- **Annotation location**: Put the `instrumentation.opentelemetry.io/inject-<language>` annotation on the **pod template** (`spec.template.metadata.annotations`), not on the Deployment's own metadata.
+- **Pod restart**: Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The OpenTelemetry Operator injects pods only when they're created.
+- **`Instrumentation` resource**: Create the `Instrumentation` resource in the namespace of the workload, or name it in the annotation as `<namespace>/<instrumentation-name>`. When a namespace has several `Instrumentation` resources, the annotation must name one.
+- **OpenTelemetry Operator health**: Check that the OpenTelemetry Operator and its admission webhook are running. Read the logs of the OpenTelemetry Operator for injection errors. The webhook needs a certificate, typically from cert-manager.
 
 ## Spans are duplicated
 
 **Symptom**: Each request produces two traces or two spans for the same operation, or two services with the same name.
 
-**Cause**: Two OpenTelemetry SDKs or instrumentations run for the same code. Run one OpenTelemetry SDK per application process.
+**Cause**: Two OpenTelemetry SDKs or instrumentations run for the same code.
 
-**Resolution**:
+**Resolution**: Run one OpenTelemetry SDK per application process. Find the case that matches your setup:
 
-- **Datadog Admission Controller and OpenTelemetry Operator:** both inject an SDK into the same pod. Add the `admission.datadoghq.com/enabled: "false"` label to the pod template, so that the Datadog Admission Controller (Datadog Operator, Single Step Instrumentation) doesn't inject a Datadog SDK. It must be a label, not an annotation.
-- **Injected and bundled OpenTelemetry SDKs:** the application already includes an OpenTelemetry SDK, for example the OpenTelemetry Spring Boot starter, and the OpenTelemetry Operator injects another one. Use `instrumentation.opentelemetry.io/inject-sdk` instead of `inject-<language>` for these workloads, or remove the bundled SDK.
-- **Instrumentation libraries:** the application registers an upstream OpenTelemetry instrumentation library for a library that the DDOT SDK also instruments. See [Using upstream OpenTelemetry instrumentation libraries][5].
+- **Datadog Admission Controller and OpenTelemetry Operator**: Both inject an SDK into the same pod. Add the `admission.datadoghq.com/enabled: "false"` label to the pod template, so that the Datadog Admission Controller (Datadog Operator, Single Step Instrumentation) doesn't inject a Datadog SDK. It must be a label, not an annotation.
+- **Injected and bundled OpenTelemetry SDKs**: The application already includes an OpenTelemetry SDK, for example the OpenTelemetry Spring Boot starter, and the OpenTelemetry Operator injects another one. For these workloads, use `instrumentation.opentelemetry.io/inject-sdk` instead of `inject-<language>`, or remove the bundled SDK.
+- **Instrumentation libraries**: The application registers an upstream OpenTelemetry instrumentation library for a library that the DDOT SDK also instruments. See [Using upstream OpenTelemetry instrumentation libraries][5].
 
 ## No telemetry reaches the OpenTelemetry Collector
 
@@ -48,9 +48,9 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- **Endpoint and protocol:** port `4318` is OTLP over HTTP, and port `4317` is OTLP over gRPC. Match `OTEL_EXPORTER_OTLP_PROTOCOL` with the port. The upstream OpenTelemetry SDK for Python uses `grpc` by default, and the DDOT SDK for Node.js only supports `http/json`. See the supported protocols on each [language page][2].
-- **DDOT SDK variables:** without `OTEL_TRACES_EXPORTER=otlp` and the other variables that activate DDOT SDKs, a DDOT SDK sends its traces to the Datadog Agent instead of the OpenTelemetry Collector.
-- **Reachability:** on Kubernetes, point the OpenTelemetry SDK at the Service of the `daemon` OpenTelemetry Collector, which runs on every node. Check that no network policy blocks the traffic.
+- **Endpoint and protocol**: Match `OTEL_EXPORTER_OTLP_PROTOCOL` with the port. Port `4318` is OTLP over HTTP, and port `4317` is OTLP over gRPC. The upstream OpenTelemetry SDK for Python uses `grpc` by default. The DDOT SDK for Node.js only supports `http/json`. See the supported protocols on each [language page][2].
+- **DDOT SDK variables**: Set `OTEL_TRACES_EXPORTER=otlp` and the other variables that activate DDOT SDKs. Without them, a DDOT SDK sends its traces to the Datadog Agent instead of the OpenTelemetry Collector.
+- **Reachability**: On Kubernetes, point the OpenTelemetry SDK at the Service of the `daemon` OpenTelemetry Collector, which runs on every node. Check that no network policy blocks the traffic.
 
 ## Services or trace metrics are missing in APM
 
@@ -58,8 +58,8 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false` with DDOT SDKs, so that the OpenTelemetry Collector computes the trace metrics of every service, once.
-- Check the OpenTelemetry Collector's pipeline: the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter. See [Services or trace metrics are missing in APM][6].
+- **Trace metrics with DDOT SDKs**: Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false` with DDOT SDKs, so that the OpenTelemetry Collector computes the trace metrics of every service, once.
+- **OpenTelemetry Collector pipeline**: Check that the pipeline has the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter. See [Services or trace metrics are missing in APM][6] in OpenTelemetry troubleshooting.
 
 ## The service name, version, or environment is wrong
 
@@ -67,15 +67,15 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- **`service.name`:** set it with the `OTEL_SERVICE_NAME` environment variable, or on Kubernetes with the `resource.opentelemetry.io/service.name` pod annotation.
-- **`service.version`:** on Kubernetes, let it come from the container image tag, following the OpenTelemetry [Kubernetes resource attributes conventions][7]. Otherwise, set it in `OTEL_RESOURCE_ATTRIBUTES`.
-- **`deployment.environment.name`:** set it in `OTEL_RESOURCE_ATTRIBUTES`, or in the `resource.resourceAttributes` of the `Instrumentation` resource.
+- **`service.name`**: Set it with the `OTEL_SERVICE_NAME` environment variable, or on Kubernetes with the `resource.opentelemetry.io/service.name` pod annotation.
+- **`service.version`**: On Kubernetes, let it come from the container image tag, following the OpenTelemetry [Kubernetes resource attributes conventions][7]. Otherwise, set it in `OTEL_RESOURCE_ATTRIBUTES`.
+- **`deployment.environment.name`**: Set it in `OTEL_RESOURCE_ATTRIBUTES`, or in the `resource.resourceAttributes` of the `Instrumentation` resource.
 
 ## Traces use Datadog semantics
 
 **Symptom**: The spans of a DDOT SDK carry Datadog attributes, such as `http.status_code`, instead of the OpenTelemetry ones, such as `http.response.status_code`.
 
-**Resolution**: Set `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`, with the other variables that activate DDOT SDKs, and use at least the minimum version of each [language page][2].
+**Resolution**: Set `DD_TRACE_OTEL_SEMANTICS_ENABLED=true` with the other variables that activate DDOT SDKs. Use at least the minimum version listed on your [language page][2].
 
 ## Logs are duplicated, not correlated with traces, or not parsed
 
@@ -83,9 +83,9 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- **Duplicated logs:** with `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDKs for .NET and Python also export the `ILogger` and `logging` logs over OTLP, which duplicates the logs collected from the standard output. Set `DD_LOGS_OTEL_ENABLED=false` for these languages.
-- **No trace ID with DDOT SDKs:** set `DD_LOGS_INJECTION=true`. In Node.js, also set `DD_LOGS_OTEL_ENABLED=false`, which otherwise turns off log injection. Logging in JSON lets Datadog read the trace and span IDs without parsing rules.
-- **Not parsed:** set the `datadog.log.source` resource attribute, for example `java`, to activate the Datadog [log integration pipeline][8]. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation.
+- **Duplicated logs**: With `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDKs for .NET and Python also export the `ILogger` and `logging` logs over OTLP. This duplicates the logs collected from the standard output. Set `DD_LOGS_OTEL_ENABLED=false` for these languages.
+- **No trace ID with DDOT SDKs**: Set `DD_LOGS_INJECTION=true`. In Node.js, also set `DD_LOGS_OTEL_ENABLED=false`, because `DD_LOGS_OTEL_ENABLED=true` turns off log injection. Log in JSON so that Datadog reads the trace and span IDs without parsing rules.
+- **Not parsed**: Set the `datadog.log.source` resource attribute, for example `java`, to activate the Datadog [log integration pipeline][8]. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation.
 
 ## Datadog-specific capabilities don't work
 
@@ -93,9 +93,9 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- These capabilities need a DDOT SDK, not an upstream OpenTelemetry SDK.
-- Set `DD_AGENT_HOST` to a Datadog Agent that the application can reach, on port `8126`. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities.
-- Turn on each capability with its variable, for example `DD_PROFILING_ENABLED=true`. See [Feature Compatibility][9] for the requirements of each capability.
+- **OpenTelemetry SDK**: These capabilities need a DDOT SDK, not an upstream OpenTelemetry SDK.
+- **Datadog Agent**: Set `DD_AGENT_HOST` to a Datadog Agent that the application can reach on port `8126`. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities.
+- **Capability variables**: Turn on each capability with its variable, for example `DD_PROFILING_ENABLED=true`. For the requirements of each capability, see [Feature Compatibility][9].
 
 ## Further reading
 

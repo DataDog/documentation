@@ -23,17 +23,17 @@ further_reading:
 
 Zero-code instrumentation covers the supported frameworks and libraries. To add visibility into your own code, such as business operations or custom attributes, create spans with the OpenTelemetry API.
 
-Your instrumentation depends on the OpenTelemetry API. The OpenTelemetry SDK in the application implements that API and exports the spans. Install a DDOT SDK or an upstream OpenTelemetry SDK with [automatic injection or manual setup][1]. The examples below use the same API with either OpenTelemetry SDK, so you can switch OpenTelemetry SDKs without changing your instrumentation; initialization specific to an OpenTelemetry SDK is shown separately.
+Your instrumentation depends on the OpenTelemetry API. The OpenTelemetry SDK in the application implements that API and exports the spans. Install a DDOT SDK or an upstream OpenTelemetry SDK with [automatic injection or manual setup][1]. The examples on this page use the same API with either OpenTelemetry SDK, so you can switch OpenTelemetry SDKs without changing your instrumentation. Any initialization specific to one OpenTelemetry SDK is listed after each example.
 
 ## Create a span
 
-Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the OpenTelemetry SDK of your [language page][3].
+Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the OpenTelemetry SDK on your [language page][3].
 
 {{< programming-lang-wrapper langs="java,.net,nodejs,python,go" >}}
 
 {{< programming-lang lang="java" >}}
 
-Add the OpenTelemetry API, `io.opentelemetry:opentelemetry-api`, to your dependencies. Don't add the OpenTelemetry SDK: the DDOT SDK Java agent or the upstream OpenTelemetry SDK Java agent provides it.
+Add the OpenTelemetry API (`io.opentelemetry:opentelemetry-api`) to your dependencies. Don't add the OpenTelemetry SDK. The DDOT SDK Java agent or the upstream OpenTelemetry SDK Java agent provides it.
 
 ```java
 import io.opentelemetry.api.GlobalOpenTelemetry;
@@ -57,14 +57,14 @@ try (Scope scope = span.makeCurrent()) {
 }
 ```
 
-- **DDOT SDK**: no additional setup.
-- **Upstream OpenTelemetry SDK**: no additional setup.
+- **DDOT SDK**: No additional setup.
+- **Upstream OpenTelemetry SDK**: No additional setup.
 
 {{< /programming-lang >}}
 
 {{< programming-lang lang=".net" >}}
 
-In .NET, the OpenTelemetry tracing API is `System.Diagnostics.ActivitySource`, part of the .NET runtime.
+In .NET, the OpenTelemetry tracing API is `System.Diagnostics.ActivitySource`, which is part of the .NET runtime.
 
 ```csharp
 using System.Diagnostics;
@@ -81,14 +81,14 @@ using (Activity? activity = Telemetry.Source.StartActivity("process-order"))
 }
 ```
 
-- **DDOT SDK**: no additional setup.
-- **Upstream OpenTelemetry SDK**: register the name of your `ActivitySource` with `OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES`, for example `OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES=MyCompany.MyApp`.
+- **DDOT SDK**: No additional setup.
+- **Upstream OpenTelemetry SDK**: Register the name of your `ActivitySource` with `OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES`, for example `OTEL_DOTNET_AUTO_TRACES_ADDITIONAL_SOURCES=MyCompany.MyApp`.
 
 {{< /programming-lang >}}
 
 {{< programming-lang lang="nodejs" >}}
 
-Add the OpenTelemetry API, `@opentelemetry/api`, to your dependencies.
+Add the OpenTelemetry API (`@opentelemetry/api`) to your dependencies.
 
 ```javascript
 const { trace, SpanStatusCode } = require('@opentelemetry/api')
@@ -109,20 +109,20 @@ otelTracer.startActiveSpan('process-order', (span) => {
 })
 ```
 
-- **DDOT SDK**: register the DDOT SDK's `TracerProvider` once, at the start of the application, before the code that creates spans:
+- **DDOT SDK**: Register the DDOT SDK's `TracerProvider` once at the start of the application, before the code that creates spans:
 
   ```javascript
   const tracer = require('dd-trace')
   new tracer.TracerProvider().register()
   ```
 
-- **Upstream OpenTelemetry SDK**: no additional setup.
+- **Upstream OpenTelemetry SDK**: No additional setup.
 
 {{< /programming-lang >}}
 
 {{< programming-lang lang="python" >}}
 
-The OpenTelemetry API, `opentelemetry-api`, comes with the DDOT SDK and the upstream OpenTelemetry SDK.
+The DDOT SDK and the upstream OpenTelemetry SDK both include the OpenTelemetry API (`opentelemetry-api`).
 
 ```python
 from opentelemetry import trace
@@ -140,14 +140,14 @@ with tracer.start_as_current_span("process-order") as span:
         raise
 ```
 
-- **DDOT SDK**: no additional setup.
-- **Upstream OpenTelemetry SDK**: no additional setup.
+- **DDOT SDK**: No additional setup.
+- **Upstream OpenTelemetry SDK**: No additional setup.
 
 {{< /programming-lang >}}
 
 {{< programming-lang lang="go" >}}
 
-Add the OpenTelemetry API, `go.opentelemetry.io/otel`, to your module.
+Add the OpenTelemetry API (`go.opentelemetry.io/otel`) to your module.
 
 ```go
 import (
@@ -173,7 +173,7 @@ func processOrderWithSpan(ctx context.Context, orderID string) error {
 }
 ```
 
-- **DDOT SDK**: set the DDOT SDK's `TracerProvider` as the global one, at the start of `main`:
+- **DDOT SDK**: At the start of `main`, set the DDOT SDK's `TracerProvider` as the global tracer provider:
 
   ```go
   import ddotel "github.com/DataDog/dd-trace-go/v2/ddtrace/opentelemetry"
@@ -183,21 +183,25 @@ func processOrderWithSpan(ctx context.Context, orderID string) error {
   otel.SetTracerProvider(provider)
   ```
 
-- **Upstream OpenTelemetry SDK**: `otelc` sets up the upstream OpenTelemetry SDK at build time; see the [OpenTelemetry Go compile-time instrumentation](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation).
+- **Upstream OpenTelemetry SDK**: `otelc` sets up the upstream OpenTelemetry SDK at build time. See [OpenTelemetry Go compile-time instrumentation](https://github.com/open-telemetry/opentelemetry-go-compile-instrumentation).
 
 {{< /programming-lang >}}
 
 {{< /programming-lang-wrapper >}}
 
-Pass the context to the functions you call, so their spans join the same trace. Follow the [OpenTelemetry Semantic Conventions][5] for attribute names, for example `http.request.method` or `db.system.name`.
+Pass the context to the functions you call so that their spans join the same trace. For attribute names, follow the [OpenTelemetry Semantic Conventions][5], for example `http.request.method` or `db.system.name`.
 
-## Metrics and logs
+## Add custom metrics and logs
 
-For custom metrics and logs with DDOT SDKs, see the [OpenTelemetry Metrics API][8], [OpenTelemetry Logs API][9], and [OpenTelemetry Traces API][6] references. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
+<span id="metrics-and-logs"></span>
 
-## Datadog-specific span customization
+To add custom metrics and logs with DDOT SDKs, see the [OpenTelemetry Metrics API][8], [OpenTelemetry Logs API][9], and [OpenTelemetry Traces API][6] references. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
 
-With DDOT SDKs and the Datadog Agent for the DDOT SDK add-ons, [Dynamic Instrumentation][2] lets you add spans from Datadog without changing or redeploying application code.
+## Add spans without code changes
+
+<span id="datadog-specific-span-customization"></span>
+
+To add spans from Datadog without changing or redeploying application code, use [Dynamic Instrumentation][2]. Dynamic Instrumentation works with DDOT SDKs and the Datadog Agent for the DDOT SDK add-ons.
 
 ## Further reading
 
