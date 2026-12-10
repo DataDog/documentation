@@ -18,6 +18,8 @@ For logs coming from the Datadog Agent, use this processor to exclude or include
 
 The processor matches tags by key only. When you exclude or include a tag key, all tags with that key are dropped or kept, regardless of their values. For example, excluding the `env` tag key drops `env:prod`, `env:staging`, and `env` from the `ddtags` array.
 
+Tag key matching is exact and case-sensitive. For example, the tag key `env` does not match `Env:prod`. If a tag contains multiple colons, the tag key is everything before the first colon. For example, the tag key for `a:b:c` is `a`.
+
 **Note**: This processor only keeps or drops tags that already exist in the `ddtags` array. It does not add new tags or attributes to a log. To add a new attribute to a log, use the [Edit Fields][2] processor.
 
 ## Setup
