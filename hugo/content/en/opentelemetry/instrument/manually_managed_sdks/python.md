@@ -34,7 +34,7 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
   - **Minimum version**: v4.17.0. `pip install` gets the latest version.
   - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as in the example below: with the current `ddtrace` releases, the default is `http/protobuf` for traces, but `grpc` for metrics and logs, whose export to an HTTP endpoint, such as port 4318, fails without an error. The fix that makes `http/protobuf` the default for every signal is coming in a future release ([dd-trace-py#21593][91]).
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+- Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 Set the environment variables, install the DDOT SDK for Python, and start the application with its launcher, `ddtrace-run`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
 
@@ -85,7 +85,7 @@ Before running this example, [configure collection from files or standard output
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **OTLP metrics**: the DDOT SDK for Python sets them up when the application first imports the OpenTelemetry API. If your application doesn't use the OpenTelemetry API, import it at startup:
 

@@ -36,7 +36,7 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
   - **Minimum version**: v3.55.0. The example below uses v3.59.0.
   - **Supported protocols**: `http/protobuf` (default from v3.58.0), `http/json` (default in v3.55.0 to v3.57.x)
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+- Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 Set the environment variables, download and install the DDOT SDK for .NET, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The example installs the Linux x64 package; for other architectures and distributions, see the releases page linked below.
 
@@ -93,7 +93,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}

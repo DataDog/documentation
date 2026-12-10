@@ -34,7 +34,7 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
   - **Minimum version**: v6.0.0, or v5.110.0 on the v5 release line. `npm install dd-trace` gets the latest v6 version; on Node.js 18 or 20, use `npm install dd-trace@5`.
   - **Supported protocols**: `http/json`
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+- Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 Set the environment variables, install the DDOT SDK for Node.js, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
 
@@ -81,7 +81,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [2]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **Spans created with the OpenTelemetry API**: if your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans. The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. See [Use the OpenTelemetry API with DDOT SDKs][1] for complete examples.
 

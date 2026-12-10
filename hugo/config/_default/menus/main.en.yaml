@@ -742,11 +742,6 @@ menu:
       identifier: otel_compatibility
       parent: opentelemetry_top_level
       weight: 2
-    - name: Architecture
-      url: /opentelemetry/architecture/
-      identifier: otel_architecture
-      parent: opentelemetry_top_level
-      weight: 3
     - name: Instrument Your Applications
       url: /opentelemetry/instrument/
       identifier: otel-instrumentation

@@ -52,7 +52,7 @@ Deploy the upstream OpenTelemetry Collector as a DaemonSet, with the Datadog com
 
 ## Deploy the Datadog Agent for the DDOT SDK add-ons
 
-This section applies to DDOT SDKs. Datadog recommends a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. It proxies Remote Configuration and transports the data of the add-ons. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Note its host: it's the `<DATADOG_AGENT_HOST>` of the `Instrumentation` resource. See [Add the Datadog Agent][5], and [The Datadog Agent for the DDOT SDK add-ons][6].
+This section applies to DDOT SDKs. Datadog recommends a [Datadog Agent for the DDOT SDK add-ons][6], such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. Note its host: it's the `<DATADOG_AGENT_HOST>` of the `Instrumentation` resource. See [Add the Datadog Agent][5].
 
 ## Create the Instrumentation resource
 
@@ -136,7 +136,7 @@ Keep the four variables that activate DDOT SDKs. `DD_LOGS_OTEL_ENABLED` depends 
 
 For .NET applications on musl-based images such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl` directory instead.
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 [10]: /opentelemetry/instrument/manually_managed_sdks/
 
@@ -185,5 +185,5 @@ To switch between the two, change the images and the DDOT SDK variables. The cor
 [3]: https://opentelemetry.io/docs/platforms/kubernetes/operator/
 [4]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-opentelemetry-operator
 [5]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
-[6]: /opentelemetry/architecture/#the-datadog-agent-for-the-ddot-sdk-add-ons
+[6]: /opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons
 [7]: /opentelemetry/instrument/automatic_injection/#verify

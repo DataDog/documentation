@@ -34,7 +34,7 @@ Go applications include the OpenTelemetry SDK and its instrumentation at build t
   - **Minimum version**: v2.12.0. `orchestrion pin` adds the latest version to your `go.mod`.
   - **Supported protocols**: `http/protobuf`
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works: you choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
-- Recommended, for the Datadog-specific capabilities: a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It collects no core OpenTelemetry telemetry.
+- Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 Set the environment variables, install Orchestrion, build the application with it, and start the binary. Run the commands in your Go module's directory. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `my-app` with your values.
 
@@ -81,7 +81,7 @@ To correlate the logs collected from files or standard output with traces, add t
 [4]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 [5]: /tracing/other_telemetry/connect_logs_and_traces/go/
 
-The Datadog Agent is only used for the Datadog-specific capabilities: it proxies Remote Configuration and transports the data of these capabilities, such as Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the OpenTelemetry Collector. Without it, those capabilities are off, and your traces, metrics, and logs are unchanged.
+The Datadog Agent serves only these capabilities: your traces, metrics, and logs go to the OpenTelemetry Collector either way. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **Without Orchestrion: manual instrumentation.** You can also set up the DDOT SDK for Go in your code, and add the integration packages of the libraries you use, for example `net/http`. Keep the environment variables above. Add the DDOT SDK and the integration packages to your module, start the tracer at the start of `main`, then build and run the application as usual:
 

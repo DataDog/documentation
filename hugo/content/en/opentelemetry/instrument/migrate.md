@@ -21,8 +21,6 @@ This page covers the move of existing instrumentation to OpenTelemetry, from the
 
 For a new setup, see [Instrument Your Applications][1].
 
-<div class="alert alert-info"><strong>Datadog strongly recommends migrating to DDOT with your coding agent</strong> and the <a href="#migrate-to-ddot-with-your-coding-agent-recommended">DDOT adapt-existing-configuration guide</a>. A migration touches the SDKs, the OpenTelemetry Collectors, the OpenTelemetry Operator, the Datadog Agent, and the monitors and dashboards, and the right changes depend on your environment. The steps on this page summarize the main changes; the guide covers the options for each setup.</div>
-
 ## Migration principles
 
 - **Migrate incrementally**: Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context (see [Mixed OpenTelemetry and Datadog-native instrumentation][13]). Roll back a workload by removing its OpenTelemetry configuration.
@@ -30,18 +28,15 @@ For a new setup, see [Instrument Your Applications][1].
 - **Keep the service identity**: Keep the service name, environment, and version that the workload has in Datadog today, so that its APM service, monitors, and history continue.
 - **Check what changes before you switch**: List the monitors, SLOs, and dashboards of the workload, and update the ones that the migration affects (see [What changes](#what-changes)).
 
-## Migrate to DDOT with your coding agent (recommended)
+## Migrate to DDOT with a coding agent (recommended)
 
-Datadog strongly recommends this approach for every migration to DDOT components. The work is complex, and the right changes depend on your environment, for example:
+<span id="migrate-to-ddot-with-your-coding-agent-recommended"></span>
 
-- how the SDKs get into the applications: Single Step Instrumentation, the OpenTelemetry Operator, the container image, or the startup command;
-- whether OpenTelemetry Collectors, the OpenTelemetry Operator, or a Datadog Agent are already installed, how, and who owns them;
-- the existing configuration to keep: pipelines and exporters, sampling, service names, log collection, and the Datadog-specific capabilities in use;
-- the monitors, SLOs, and dashboards that depend on what changes.
+Datadog recommends a coding agent for migrations to DDOT components. The right changes depend on how the SDKs get into your applications, which components are already installed, the configuration to keep, and the monitors and dashboards that depend on it. A coding agent inspects your repositories, and your clusters if it has access, and applies the rules that match what it finds.
 
-A coding agent inspects your repositories and, if it has access, your clusters, and applies the rules that match what it finds.
+Datadog's [adapt-existing-configuration guide][2] gives the coding agent these rules for every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
 
-Datadog's [adapt-existing-configuration guide][2] is specific to DDOT: it gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below. Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
+Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
 
 ```text
 Adapt this repository's applications and telemetry configuration to DDOT, following

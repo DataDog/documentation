@@ -27,7 +27,7 @@ DDOT SDKs are in Preview.
 
 ## Overview
 
-DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities on top of the capabilities of the upstream OpenTelemetry SDKs. As Datadog's version of the OpenTelemetry SDKs, they keep OpenTelemetry's freedom from vendor lock-in:
+DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities to the capabilities of the upstream OpenTelemetry SDKs, and follow the OpenTelemetry standards:
 
 - They produce traces, metrics, and logs that follow the OpenTelemetry Semantic Conventions, over standard OTLP.
 - They use the standard OpenTelemetry configuration: the `OTEL_*` environment variables and the OpenTelemetry API.
@@ -57,7 +57,7 @@ The Continuous Profiler sends its profiles in the Datadog profile format, throug
 
 ### The Datadog Agent for the add-ons
 
-Datadog recommends a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It proxies Remote Configuration, and transports the data of the add-ons, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Point DDOT SDKs at it with `DD_AGENT_HOST`. Without it, the core telemetry works, and the add-ons are off. See [OpenTelemetry Architecture][32].
+Datadog recommends a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It proxies Remote Configuration, and transports the data of the add-ons, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Point DDOT SDKs at it with `DD_AGENT_HOST`. On Kubernetes, the Datadog Operator deploys it. Without it, the core telemetry works, and the add-ons are off.
 
 ## Languages {#language-support}
 
@@ -84,7 +84,7 @@ The setup steps are the same as for the upstream OpenTelemetry SDKs, with the va
 - **Everywhere else:** the [manually managed SDK page of your language][14].
 - **From Datadog SDKs or upstream OpenTelemetry SDKs:** [Migrate an existing setup][1].
 
-For each variable, including the sampling settings, see [Configuration][15]. For how DDOT SDKs, the OpenTelemetry Collector, and the Datadog Agent for the add-ons fit together, see [OpenTelemetry Architecture][32].
+For each variable, including the sampling settings, see [Configuration][15]. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog](/opentelemetry/setup/).
 
 ## Further reading
 
@@ -112,4 +112,3 @@ For each variable, including the sampling settings, see [Configuration][15]. For
 [29]: /security/code_security/
 [30]: /feature_flags/
 [31]: /tracing/guide/resource_based_sampling/
-[32]: /opentelemetry/architecture/
