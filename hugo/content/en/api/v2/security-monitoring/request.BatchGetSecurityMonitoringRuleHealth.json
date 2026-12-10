@@ -1,0 +1,10 @@
+{
+  "data": {
+    "attributes": {
+      "ruleIds": [
+        "abc-def-ghi"
+      ]
+    },
+    "type": "batch_get_rule_health_request"
+  }
+}
