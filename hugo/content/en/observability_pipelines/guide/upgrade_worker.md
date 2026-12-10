@@ -32,40 +32,31 @@ Worker version 2.27.0 gives you access to the following:
 
 #### Security
 
-- Pipeline load errors in the Worker's logs and in the Observability Pipelines UI now show the variable name instead of the value of any `DD_OP_*` environment variable with 8 or more characters. Operator-provided secrets, such as bearer tokens or passwords, don't appear in these errors.
+- Pipeline load errors now show the environment variable name instead of its value.
 - The Worker now rejects pipelines that contain a secret reference (`SECRET[<backend>.<key>]`) in a field that isn't a secret setting, such as a Custom Processor script, an Edit Fields value, a header, or a template. The error names the component and field. If a pipeline relies on such a reference, move the secret to the component's secret settings. Secrets referenced through secret settings are unaffected.
-- The Throttle processor now requires a threshold and a time window greater than zero, and reports a configuration error otherwise. Existing valid configurations need no changes.
+- The Throttle processor now requires a threshold and a time window greater than `0`, and reports a configuration error otherwise. Existing valid configurations need no changes.
 
 #### New features
 
 - The Custom Processor now includes a `parse_ddtags` function that parses Datadog tag strings, such as `env:prod,team:web`, into objects. Its `multivalue` parameter controls how duplicate keys are handled.
-- The MySQL source now runs up to 1,000 queries in parallel, each on its own schedule:
-    - Query names must be unique within a source. Each query keeps its own incremental checkpoint.
-    - Queries share one connection pool. An optional maximum connections setting (1 to 50) sets its size, and defaults to the number of queries, up to 10.
-    - When queries outnumber connections, a query waits for a free connection for up to its timeout. The default timeout is 5 minutes.
+- The MySQL source now supports multiple queries and saves each incremental query's checkpoint.
 
 #### Enhancements
 
 - The Custom Processor now:
     - Reads metric values in metrics pipelines, such as `.counter.value`, `.gauge.value`, `.set.values`, `.distribution.samples`, `.aggregated_histogram.buckets`, `.aggregated_summary.quantiles`, and `.sketch.count`.
-    - Sets the value of a counter or gauge when you assign an integer or a float to `.counter.value` or `.gauge.value`, for example `.gauge.value = 100`. The path must match the metric's type. Other metric value fields are read-only.
+    - Sets the value of a counter or gauge when you assign an integer or a float to `.counter.value` or `.gauge.value`, such as `.gauge.value = 100`. The path must match the metric's type. Other metric value fields are read-only.
     - Accepts an array of formats in the `parse_timestamp` function's `format` parameter, and returns the result of the first format that matches.
     - Includes the uncompressed size in the Zstandard frame header when its `encode_zstd` function compresses inputs smaller than 128 KiB. The compressed bytes and their hashes change, and existing Zstandard decoders can still read them.
     - Has improved performance, including faster field insertion, path formatting, timestamp formatting, and `match_datadog_query` wildcard matching.
-- The HTTP/S Server source now reloads its TLS certificate, key, and CA files without a Worker restart. The Worker checks the files every 5 minutes, and new connections use the new certificate. Existing connections move to it when they reach the maximum connection age of 300 seconds, so a rotated certificate can take up to about 10 minutes to reach every client.
-- The MySQL source now:
-    - Saves each incremental query's checkpoint in the Worker's data directory (`DD_OP_DATA_DIR`, default `/var/lib/observability-pipelines-worker`), and resumes from it after a restart or pipeline update. Renaming a query, or changing its incremental column or start value, starts it over.
-    - Updates the checkpoint as the query progresses, instead of only after a full run.
-    - Reports the `pipelines.database_checkpoint_value` and `pipelines.database_checkpoint_last_updated_timestamp_seconds` metrics.
-    - Keeps checkpoints when Kubernetes reschedules a pod if the data directory is persisted. In the Helm chart, set `persistence.enabled: true`.
+- The HTTP/S Server source now reloads its TLS certificate, key, and CA files without a Worker restart.
 - The Sawmill processor now:
     - Includes the Oracle Fusion Logs integration pipeline.
     - Parses user agents faster, using a cache of parsed user agents that can use up to 128 MiB of memory.
-- The Sensitive Data Scanner processor's library rules are updated:
-    - Adds 69 library rules, most of them for API keys and tokens, such as Tailscale, PostHog, Neon, Pinecone, Resend, and Databricks OAuth. They also include Heroku Postgres connection URL, Snowflake connection string, and Slack workflow trigger URL scanners.
+- The Sensitive Data Scanner processor's library rules have been updated:
+    - Adds 69 rules, most of them for API keys and tokens from vendors such as Databricks, Neon, Pinecone, PostHog, Resend, and Tailscale. New rules also cover Heroku Postgres connection URLs, Snowflake connection strings, and Slack workflow trigger URLs.
     - Narrows or corrects the pattern of 9 rules: Aikido CI scanning token, Azure shared access signature, Brazil CNPJ, China resident identity card, Germany identity card, Greece social security number, Notion integration token, Poland PESEL, and Stripe restricted API key. The Azure Entra ID token scanner validates matches differently.
     - Updates the default keywords of 11 rules, including the AWS secret access key, Brazil CPF, France social security number, IBAN, US driver's license, and US Social Security number scanners.
-    - Removes no library rules. No pipeline changes are needed.
 - Search queries now evaluate some attribute and tag wildcard patterns faster, including `*foo` and `*foo*`. Match results don't change.
 - The Worker now:
     - Logs why configuration updates from Datadog fail, when it retries them, and when it recovers. It also logs when no Worker or pipeline configuration changes are needed.
@@ -76,26 +67,26 @@ Worker version 2.27.0 gives you access to the following:
 #### Fixes
 
 - The Custom Processor now:
-    - Handles a metric edit that the metric rejects, such as assigning a string to `.gauge.value`, like any other runtime error. By default, the original event is forwarded.
+    - Raises a runtime error for invalid metric edits, such as assigning a string to `.gauge.value`. By default, it forwards the original event.
     - Drops an event and logs an error when it can't forward the original event after a runtime error, and keeps processing later events.
-- Pipelines with disabled processors or processor groups now load when a destination reads only from them:
+- A pipeline now loads even when a destination is configured to receive events only from disabled processors or disabled processor groups:
     - A Datadog Logs destination that routes to multiple organizations is removed, along with its routes, when all of its inputs come from disabled processors or processor groups.
     - Disabling a processor group omits destinations that read from a secondary output of a processor in the group, such as the metrics output of a Generate Metrics processor or the overflow output of a Quota or Spike Protection processor. This matches the behavior when you disable the processor itself.
-- The Enrichment Table processor now reloads a file when its modification time changes in either direction, such as after the system clock is set back.
+- The Enrichment Table processor now reloads a file when its modification time changes, such as after the system clock is set back.
 - The Parse JSON, Grok Parser, and Parse XML processors now name the field that failed to parse in their `Failed to parse.` warnings: `Value not found at <field>.`, `Value at <field> is not a string type.`, and `Value at <field> is not valid XML data: <error>.`
 - The Reduce processor now merges a field with a quoted path, such as `"a-b"`, only once, with its configured merge strategy.
-- The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` AWS config setting.
+- The Amazon S3 source now respects the `AWS_RESPONSE_CHECKSUM_VALIDATION` environment variable and the `response_checksum_validation` setting in the AWS config file.
 - The OpenTelemetry, Splunk HEC, and Splunk TCP sources now pick up a TLS certificate rotation that happens while the source is starting or being rebuilt.
-- TLS-enabled sources, such as the OpenTelemetry source, now support TLS 1.3. TLS protocol and cipher settings are unchanged, and no configuration changes are needed.
+- TLS-enabled sources, such as the OpenTelemetry source, now support TLS 1.3. Your configured TLS protocol and cipher settings still apply, and no configuration changes are needed.
 - TCP-based sources now include the remote `peer_addr` in shutdown warnings and framing error logs. The Socket source in UDP mode reports the sender as `peer_addr` in truncation warnings and decoding logs.
 - HTTP-based destinations, such as the HTTP Client destination, now:
     - Limit connection setup, including the TCP connection, the TLS handshake, and a proxy `CONNECT` tunnel, to 65 seconds.
-    - Enable TCP keepalive on outbound connections, with probes after 60 seconds idle, every 60 seconds, up to 9 probes.
+    - Enable TCP keepalive on outbound connections. The first probe is sent after 60 seconds of inactivity, then every 60 seconds, for up to 9 probes.
 - Destinations that batch events by partition, such as the Amazon S3 and Datadog Archives destinations, now send each batch when its timeout expires, even while another partition receives a high volume of events.
 - Destinations with disk buffers, such as the Amazon S3 destination, now send partial batches when the Worker shuts down, instead of waiting for the batch timeout.
 - The Worker now:
-    - Shuts down promptly on `SIGTERM` or `SIGINT` when it can't initialize configuration updates from Datadog, for example when a proxy or network issue blocks them.
-    - Keeps receiving pipeline updates without a restart when Datadog moves the organization to a different data center behind the same configuration endpoint.
+    - Shuts down promptly on `SIGTERM` or `SIGINT` when it can't initialize configuration updates from Datadog, such as when a proxy or network issue blocks them.
+    - Keeps receiving pipeline updates without a restart when Datadog moves your organization to a different data center behind the same configuration endpoint.
     - Releases the memory of expired internal metrics, which keeps memory usage stable when components report many unique tag values.
     - Releases a destination's disk buffer as soon as a configuration update removes or changes the destination, so later updates that reopen the same disk buffer succeed.
     - Reports the byte limit of memory buffers as `pipelines.buffer_max_size_bytes`.
