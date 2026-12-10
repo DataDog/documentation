@@ -29,7 +29,7 @@ further_reading:
 
 Workload Identity Federation lets external systems authenticate to Datadog with an identity they already have, instead of static API and application keys. For example, the Datadog Agent can use its AWS role, and a GitHub Actions workflow can use its GitHub OIDC token.
 
-Static keys must be created, stored, rotated, and revoked, and they can leak. With Workload Identity Federation, there is no long-lived Datadog secret to manage: each workload proves its identity and receives a short-lived credential.
+Static keys must be created, stored, rotated, and revoked, and they can leak. With Workload Identity Federation, there is no long-lived Datadog secret to manage: Each workload proves its identity and receives a short-lived credential.
 
 ## How it works
 
@@ -44,7 +44,7 @@ Every identity provider follows the same pattern:
 | **Identity mapping** | A short-lived access token that acts as a specific Datadog user or service account | Call Datadog API endpoints, for example with the Datadog Terraform provider |
 | **Intake mapping** | A Datadog API key that Datadog manages and rotates automatically | Send telemetry such as logs, metrics, and traces, for example with the Datadog Agent |
 
-<div class="alert alert-info">Map each workload to the kind of Datadog identity that matches it. Map a service or automated job to a service account, and a person acting through the workload to that person's user.</div>
+<div class="alert alert-info">Map workloads to a Datadog service account where possible, so authentication isn't tied to a specific person. Map to a user only when a person acts through the workload.</div>
 
 ## Supported identity providers
 
@@ -113,17 +113,17 @@ An AWS identity mapping lets workloads with a matching ARN call the Datadog API 
 1. Navigate to [**Organization Settings** > **Workload Identity Federation**][6] and click the **Identity Mappings** tab.
 2. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
 3. Select **AWS** as the **Identity Provider**.
-4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**. See [AWS ARN patterns](#aws-arn-patterns).
+4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**. See the [AWS ARN patterns](#aws-arn-patterns) section.
 5. Select the **Target Identity**: the Datadog user or service account the workload authenticates as.
 6. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/identity-mapping-create.png" alt="Create Identity Mapping dialog with fields for Cloud Provider, Source Pattern ARN, and Target Identity, with a helper text describing wildcard pattern support" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/identity-mapping-create-v2.png" alt="Create Identity Mapping dialog with AWS selected as the Identity Provider, and fields for Source Pattern (ARN) and Target Identity" style="width:70%;" >}}
 
 #### Using the API
 
 Create mappings with the `/api/v2/cloud_auth/aws/persona_mapping` endpoint. It takes an `arn_pattern` and the `account_identifier` of the target Datadog user or service account:
 - For a **user**, use the email shown in the user's Datadog profile.
-- For a **service account**, use its email address or its UUID. To find the UUID, go to {{< ui >}}Organization settings{{< /ui >}} > {{< ui >}}Service accounts{{< /ui >}}, click the service account, and copy the `service_account_id` from the URL.
+- For a **service account**, use its email address or its UUID. To find the UUID, go to {{< ui >}}Organization Settings{{< /ui >}} > {{< ui >}}Service accounts{{< /ui >}}, click the service account, and copy the `service_account_id` from the URL.
 
 **Example**: An API call that maps an AWS role to a Datadog service account, `terraform-service-account@myorg.com`.
 
@@ -168,7 +168,7 @@ provider "datadog" {
 }
 ```
 
-With your organization UUID and the AWS provider type:
+Replace them with your organization UUID and the AWS provider type:
 
 ```hcl
 # New configuration using AWS authentication
@@ -201,10 +201,10 @@ An AWS intake mapping lets Datadog Agents with a matching ARN send telemetry. Un
 1. Navigate to [**Organization Settings** > **Workload Identity Federation**][6] and click the **Intake Mappings** tab.
 2. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
 3. Select **AWS** as the **Identity Provider**.
-4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**, for example `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`. See [AWS ARN patterns](#aws-arn-patterns).
+4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**, for example `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`. See the [AWS ARN patterns](#aws-arn-patterns) section.
 5. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/intake-mapping-create.png" alt="Create Intake Mapping dialog with fields for Cloud Provider and Source Pattern ARN, with helper text describing wildcard pattern support" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/intake-mapping-create-v2.png" alt="Create Intake Mapping dialog with AWS selected as the Identity Provider, a Source Pattern (ARN) field, and collapsed Additional settings" style="width:70%;" >}}
 
 #### Using the API
 
@@ -266,7 +266,7 @@ Support depends on the Agent version, the Agent type, and how the Agent obtains 
 
 The OpenTelemetry Collector (`otel-agent`) does not support Workload Identity Federation.
 
-<div class="alert alert-info">For an unsupported Agent type, cloud provider, or way of supplying credentials, <a href="/help/">open a feature request with Datadog Support</a>.</div>
+<div class="alert alert-info">For an unsupported Agent type, identity provider, or way of supplying credentials, <a href="/help/">open a feature request with Datadog Support</a>.</div>
 
 #### Global configuration
 
@@ -323,7 +323,7 @@ logs_config:
 
 #### Fallback behavior
 
-If delegated authentication fails for any reason, the Agent falls back to the API key configured in your `datadog.yaml` file. This fallback limits the risk to your existing configuration during onboarding, and protects against authentication service disruptions.
+If delegated authentication fails for any reason, the Agent falls back to the API key configured in your `datadog.yaml` file. This fallback limits the risk to your existing configuration during onboarding and protects against authentication service disruptions.
 
 To keep the fallback, leave your existing `api_key` alongside the new `delegated_auth` configuration:
 
@@ -350,14 +350,14 @@ Workload Identity Federation accepts OIDC tokens from GitHub Actions on `github.
 
 ### Create a GitHub Actions mapping
 
-GitHub Actions mappings match claims in the workflow's OIDC token. See [Match GitHub claims safely](#match-github-claims-safely).
+GitHub Actions mappings match claims in the workflow's OIDC token. See the [Match GitHub claims safely](#match-github-claims-safely) section.
 
 #### Using the UI
 
 1. Navigate to [**Organization Settings** > **Workload Identity Federation**][6] and click the **Identity Mappings** tab (for API access) or the **Intake Mappings** tab (for telemetry).
 2. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
 3. Select **GitHub** as the **Identity Provider**.
-4. Under **Claim Matchers**, enter the `sub` pattern, then click {{< ui >}}Add claim{{< /ui >}} for each other claim the token must match.
+4. Under **Claim Matchers**, enter the `sub` pattern, then click {{< ui >}}Add claim{{< /ui >}} for each additional claim the token must match.
 5. For an identity mapping, select the **Target Identity**: the Datadog user or service account the workflow authenticates as.
 6. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
@@ -448,7 +448,7 @@ jobs:
 
 The example calls `/api/v2/current_user` because it is read-only and shows which Datadog identity the token maps to. Use the access token to call other Datadog API endpoints in the same way.
 
-For an intake mapping, use the `intake` entry point. It takes the same inputs and outputs an `api_key` for sending telemetry.
+For an intake mapping, use the `intake` entry point. It returns an `api_key` for sending telemetry.
 
 ### Run the Datadog Terraform provider from GitHub Actions
 
