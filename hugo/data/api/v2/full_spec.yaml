@@ -19245,7 +19245,8 @@ components:
         - in_production
       type: object
     AssetType:
-      description: The asset type
+      description: >-
+        The asset type. `ServerlessFunction` is deprecated and no longer returned or accepted by the API; use `ServerlessFunctionCode` instead.
       enum:
         - Repository
         - Service
@@ -19253,6 +19254,7 @@ components:
         - HostImage
         - Image
         - ServerlessFunction
+        - ServerlessFunctionCode
       example: Repository
       type: string
       x-enum-varnames:
@@ -19262,6 +19264,7 @@ components:
         - HOSTIMAGE
         - IMAGE
         - SERVERLESSFUNCTION
+        - SERVERLESSFUNCTIONCODE
     AssetVersion:
       description: Asset version.
       properties:
@@ -136278,6 +136281,10 @@ components:
     SBOMMetadataComponent:
       description: The component that the BOM describes.
       properties:
+        bom-ref:
+          description: An identifier that can be used to reference the component elsewhere in the BOM. It is built as `<asset_type>|<asset_name>`.
+          example: "Repository|github.com/datadog/datadog-agent"
+          type: string
         name:
           description: The name of the component. This will often be a shortened, single name of the component.
           example: "github.com/datadog/datadog-agent"
@@ -278358,7 +278365,7 @@ paths:
 
         The `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).
         Subsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required
-        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)
+        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)
         with code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.
 
         ### Pagination
@@ -278391,7 +278398,7 @@ paths:
             minimum: 1
             type: integer
         - description: >-
-            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunction`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
+            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
           example: Repository
           in: query
           name: filter[asset_type]
@@ -290466,9 +290473,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: |-
         Retrieves the content of a specific JavaScript source map file. Provide either
@@ -290591,9 +290595,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/list:
     get:
       description: |-
@@ -290965,9 +290966,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/restore:
     patch:
       description: |-
@@ -291207,9 +291205,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/service_repository_info:
     post:
       description: |-
@@ -291276,9 +291271,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/spans/analytics/aggregate:
     post:
       description: |-
