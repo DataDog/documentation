@@ -242093,6 +242093,18 @@ paths:
               schema:
                 format: int64
                 type: integer
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Internal Server Error. A backend read failed; the response never omits fields instead.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Service Unavailable. The check of which requested metrics belong to your organization couldn't run. Retry the request.
       security:
         - apiKeyAuth: []
           appKeyAuth: []
