@@ -63647,6 +63647,168 @@ components:
       x-enum-varnames:
         - ENABLED
         - DISABLED
+    FeatureFlagSuggestion:
+      description: A proposed feature flag change and its approval lifecycle.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/FeatureFlagSuggestionAttributes"
+        id:
+          description: The unique identifier of the suggestion.
+          example: "550e8400-e29b-41d4-a716-446655440020"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/FeatureFlagSuggestionDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    FeatureFlagSuggestionAttributes:
+      description: Attributes of a feature flag change suggestion.
+      properties:
+        action:
+          description: The action proposed by the suggestion.
+          example: updated
+          type: string
+        base_flag_history_id:
+          description: The ID of the flag history entry on which the suggestion is based.
+          example: "550e8400-e29b-41d4-a716-446655440021"
+          format: uuid
+          type: string
+        comment:
+          description: The comment supplied by the suggestion's creator.
+          example: Restrict this flag to server applications.
+          type: string
+        created_at:
+          description: The timestamp when the suggestion was created.
+          example: "2024-01-01T00:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: The ID of the user who created the suggestion.
+          example: "550e8400-e29b-41d4-a716-446655440010"
+          format: uuid
+          type: string
+        current_status:
+          $ref: "#/components/schemas/FeatureFlagChangeEventSuggestionStatus"
+        current_value:
+          description: The value before the proposed change, serialized as a string.
+          example: ALL
+          type: string
+        deleted_at:
+          description: The timestamp when the suggestion was deleted.
+          example: "2024-01-02T00:00:00Z"
+          format: date-time
+          type: string
+        deleted_by:
+          description: The ID of the user who deleted the suggestion.
+          example: "550e8400-e29b-41d4-a716-446655440011"
+          format: uuid
+          type: string
+        environment_id:
+          description: The ID of the environment targeted by the change, if the change is environment-specific.
+          example: "550e8400-e29b-41d4-a716-446655440001"
+          format: uuid
+          type: string
+        feature_flag_id:
+          description: The ID of the feature flag that the suggestion changes.
+          example: "550e8400-e29b-41d4-a716-446655440000"
+          format: uuid
+          type: string
+        lifecycle_status:
+          $ref: "#/components/schemas/FeatureFlagChangeEventSuggestionLifecycleStatus"
+        message:
+          description: A message explaining why a suggestion was created.
+          example: This flag requires approval for this change. A suggestion has been created and is pending review.
+          type: string
+        property:
+          description: The feature flag property to update.
+          example: DISTRIBUTION_CHANNEL
+          type: string
+        suggestion:
+          description: |-
+            The proposed value, serialized as a string. Structured values, such as variants and allocations,
+            are JSON-encoded strings.
+          example: SERVER
+          type: string
+        suggestion_metadata:
+          $ref: "#/components/schemas/FeatureFlagSuggestionMetadata"
+        updated_at:
+          description: The timestamp when the suggestion was last updated.
+          example: "2024-01-02T00:00:00Z"
+          format: date-time
+          type: string
+        updated_by:
+          description: The ID of the user who last updated the suggestion.
+          example: "550e8400-e29b-41d4-a716-446655440011"
+          format: uuid
+          type: string
+      required:
+        - created_at
+        - created_by
+        - feature_flag_id
+        - base_flag_history_id
+        - current_status
+        - lifecycle_status
+        - action
+        - property
+        - suggestion
+        - current_value
+      type: object
+    FeatureFlagSuggestionDataType:
+      description: The resource type for feature flag suggestions.
+      enum:
+        - flag-suggestions
+      example: flag-suggestions
+      type: string
+      x-enum-varnames:
+        - FLAG_SUGGESTIONS
+    FeatureFlagSuggestionExperimentAction:
+      description: Server-generated reference to an experiment action requiring approval.
+      properties:
+        action:
+          description: The proposed experiment action.
+          example: start
+          type: string
+        experiment_id:
+          description: The ID of the experiment.
+          example: "550e8400-e29b-41d4-a716-446655440030"
+          format: uuid
+          type: string
+        version:
+          description: The version of the experiment action reference.
+          example: 1
+          format: int64
+          type: integer
+      required: [experiment_id, action, version]
+      type: object
+    FeatureFlagSuggestionMetadata:
+      description: Metadata associated with a suggestion. Fields other than `variant_id` are set by the server.
+      properties:
+        allow_draft_reorder:
+          description: Whether the server allows this allocation suggestion to reorder persisted drafts.
+          example: false
+          type: boolean
+        experiment_action:
+          $ref: "#/components/schemas/FeatureFlagSuggestionExperimentAction"
+        experiment_action_request_fingerprint:
+          description: Server-generated fingerprint of the experiment action request.
+          type: string
+        variant_id:
+          description: The ID of the variant targeted by the suggestion.
+          example: "550e8400-e29b-41d4-a716-446655440002"
+          format: uuid
+          type: string
+      type: object
+    FeatureFlagSuggestionResponse:
+      description: Response containing a feature flag change suggestion.
+      properties:
+        data:
+          $ref: "#/components/schemas/FeatureFlagSuggestion"
+      required:
+        - data
+      type: object
     FeatureFlagsPaginationLinks:
       description: >-
         Pagination links. Follow `next` with the same authentication to retrieve the next page. Links use `page[limit]` and `page[offset]` and preserve the filters. Navigation links are omitted when not applicable.
@@ -206720,6 +206882,32 @@ paths:
               schema:
                 $ref: "#/components/schemas/FeatureFlagResponse"
           description: OK
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        action: updated
+                        base_flag_history_id: "550e8400-e29b-41d4-a716-446655440021"
+                        created_at: "2024-01-01T00:00:00Z"
+                        created_by: "550e8400-e29b-41d4-a716-446655440010"
+                        current_status: pending
+                        current_value: ALL
+                        feature_flag_id: "550e8400-e29b-41d4-a716-446655440000"
+                        lifecycle_status: pending
+                        message: >-
+                          This flag requires approval for this change. A suggestion has been created and is pending review.
+                        property: DISTRIBUTION_CHANNEL
+                        suggestion: SERVER
+                      id: "550e8400-e29b-41d4-a716-446655440020"
+                      type: flag-suggestions
+              schema:
+                $ref: "#/components/schemas/FeatureFlagSuggestionResponse"
+          description: |-
+            Created - A distribution channel suggestion was created because approval is required. No flag fields were updated.
         "400":
           content:
             application/json:
