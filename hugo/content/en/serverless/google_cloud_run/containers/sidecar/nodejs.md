@@ -47,7 +47,7 @@ further_reading:
 
 ### Set up APM tracing
 
-   **Note**: If you enabled Single Step Instrumentation (Preview) in the Datadog CLI or Terraform tab, skip this section.
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation), skip this section.
 
    1. In your main application, install the `dd-trace` package.
 
@@ -66,7 +66,7 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 
    In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
 
    {{< code-block lang="javascript" disable_copy="false" >}}
 const { createLogger, format, transports } = require('winston');

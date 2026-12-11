@@ -1,7 +1,7 @@
 {{- /* Keep in sync with gcr-install-sidecar-datadog-ci.md */ -}}
-Use the latest [Datadog CLI][1001] from a shell authenticated with Google Cloud (such as [Cloud Shell][1002] or locally after running `gcloud auth application-default login` with the [gcloud CLI][1003]).
+Run the following command from a shell that's authenticated with Google Cloud, such as [Cloud Shell][1002], or locally after you run `gcloud auth application-default login` with the [gcloud CLI][1003]. The command uses `npx` to run the latest [Datadog CLI][1001], so you don't need to install it first.
 
-Run the following command *after* your normal deployment to configure the sidecar container and install the Datadog SDK with Single Step Instrumentation (Preview). You can specify multiple Cloud Run services to instrument by passing multiple `--service` flags.
+Run the command *after* your normal deployment to configure the sidecar container and install the Datadog SDK with Single Step Instrumentation (Preview). To instrument multiple services, pass multiple `--service` flags.
 
 ```shell
 export DD_API_KEY="<DD_API_KEY>"
@@ -19,9 +19,9 @@ You can pin to a specific image with the `--sidecar-image` flag. See the [latest
 
 Additional parameters can be found in the [CLI documentation][1005].
 
-**Single Step Instrumentation (Preview)**: `--tracing inject` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][1006] for supported runtimes. Setting `--language {{ .Get "language" }}` is the recommended default. Omitting the `--language` flag enables multi-language auto-detection.
+**Single Step Instrumentation (Preview)**: `--tracing inject` installs the Datadog SDK automatically, so you can skip [Set up APM tracing](#set-up-apm-tracing). For supported runtimes, see [Single Step Instrumentation compatibility][1006]. Datadog recommends setting `--language`. If you omit it, the CLI detects the language automatically.
 
-To avoid cold-start latency on scale-to-zero services or memory overhead, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject` (or re-run `instrument` with `--tracing manual` to stop automatic tracing), then install the SDK manually in the [Set up APM tracing](#set-up-apm-tracing) section.
+Single Step Instrumentation can add cold-start latency on scale-to-zero services and increase memory overhead. To avoid this, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject`, then follow [Set up APM tracing](#set-up-apm-tracing). To turn off SSI on a service that already uses it, run `instrument` again with `--tracing manual`.
 
 To stop sending data and remove all Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest cloud-run uninstrument` with the same `--project`, `--service`, and `--region` flags.
 

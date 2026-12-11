@@ -3,7 +3,7 @@ The [Datadog Terraform module for Google Cloud Run][1001] wraps the [`google_clo
 
 If you don't already have Terraform set up, [install Terraform][1003], create a new directory, and make a file called `main.tf`.
 
-Then, add the following to your Terraform configuration, updating it as necessary based on your needs:
+Then, add the following to your Terraform configuration and adjust it as necessary
 
 ```tf
 variable "datadog_api_key" {

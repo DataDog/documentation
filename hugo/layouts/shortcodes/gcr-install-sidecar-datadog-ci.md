@@ -1,7 +1,7 @@
 {{- /* Keep in sync with gcr-install-sidecar-datadog-ci-ssi.md */ -}}
-Use the latest [Datadog CLI][1001] from a shell authenticated with Google Cloud (such as [Cloud Shell][1002] or locally after running `gcloud auth application-default login` with the [gcloud CLI][1003]).
+Run the following command from a shell that's authenticated with Google Cloud, such as [Cloud Shell][1002], or locally after you run `gcloud auth application-default login` with the [gcloud CLI][1003]. The command uses `npx` to run the latest [Datadog CLI][1001], so you don't need to install it first.
 
-Run the following command *after* your normal deployment to configure the sidecar container. You can specify multiple Cloud Run services to instrument by passing multiple `--service` flags.
+Run the command *after* your normal deployment to configure the sidecar container. To instrument multiple services, pass multiple `--service` flags.
 
 ```shell
 export DD_API_KEY="<DD_API_KEY>"

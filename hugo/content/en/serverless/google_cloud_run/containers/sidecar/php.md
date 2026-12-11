@@ -47,7 +47,7 @@ further_reading:
 
 ### Set up APM tracing
 
-   **Note**: If you enabled Single Step Instrumentation (Preview) in the Datadog CLI or Terraform tab, skip this section.
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation), skip this section.
 
    Install the Datadog PHP SDK in your Dockerfile:
 
@@ -56,7 +56,7 @@ RUN curl -LO https://github.com/DataDog/dd-trace-php/releases/latest/download/da
   && php datadog-setup.php --php-bin=all
 {{< /code-block >}}
 
-   When running the `datadog-setup.php` script, you can also enable Application Security and Profiling by using the `--enable-appsec` and `--enable-profiling` flags, respectively.
+   When running the `datadog-setup.php` script, you can also enable App and API Protection with the `--enable-appsec` flag, and Profiling with the `--enable-profiling` flag.
 
    If you are using Alpine Linux, you need to install `libgcc_s` prior to running the installer:
 
