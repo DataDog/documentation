@@ -4894,7 +4894,7 @@
     "summary": "List tag indexing rule exemptions"
   },
   "ListMetricMetadata": {
-    "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.\nThe request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`\nvalues with the names you requested.",
+    "description": "Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and\nhistorical metrics settings, how the metric is ingested, and the product that reports it.\nResults are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,\nand no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you\nrequested. If the service can't check which of the requested metrics belong to your organization, the whole\nrequest fails with a server error instead of leaving metrics out; retry the request.",
     "summary": "List metadata for multiple metrics"
   },
   "ListTagIndexingRules": {
