@@ -39,13 +39,13 @@ You need an OTLP receiver that the application can reach. Datadog recommends the
 
 ## Choose your language
 
-{{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/java/" >}}Java{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/dotnet/" >}}.NET{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/nodejs/" >}}Node.js{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/python/" >}}Python{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/instrument/manually_managed_sdks/go/" >}}Go{{< /nextlink >}}
-{{< /whatsnext >}}
+{{< card-grid card_width="170px" image_width="150" >}}
+  {{< image-card href="/opentelemetry/instrument/manually_managed_sdks/java/" src="integrations_logos/java.png" alt="Java" >}}
+  {{< image-card href="/opentelemetry/instrument/manually_managed_sdks/dotnet/" src="integrations_logos/dotnet_text.png" alt=".NET" >}}
+  {{< image-card href="/opentelemetry/instrument/manually_managed_sdks/nodejs/" src="integrations_logos/nodejs.png" alt="Node.js" >}}
+  {{< image-card href="/opentelemetry/instrument/manually_managed_sdks/python/" src="integrations_logos/python.png" alt="Python" >}}
+  {{< image-card href="/opentelemetry/instrument/manually_managed_sdks/go/" src="integrations_logos/go-metro.png" alt="Go" >}}
+{{< /card-grid >}}
 
 For the other languages, see [Upstream OpenTelemetry SDKs][4].
 

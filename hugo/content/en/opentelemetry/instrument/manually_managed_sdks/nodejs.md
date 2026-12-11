@@ -36,42 +36,49 @@ Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js 
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
-Set the environment variables, install the DDOT SDK for Node.js, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
 
 [30]: /tracing/trace_collection/compatibility/nodejs/
 [31]: /opentelemetry/setup/ddot_collector/
 [32]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.js` with your values.
 
-# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-export OTEL_TRACES_EXPORTER=otlp
-export DD_TRACE_OTEL_ENABLED=true
-export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-export DD_METRICS_OTEL_ENABLED=true
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
-# Let the OpenTelemetry Collector compute the RED metrics
-export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+   # Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
+   export OTEL_TRACES_EXPORTER=otlp
+   export DD_TRACE_OTEL_ENABLED=true
+   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+   export DD_METRICS_OTEL_ENABLED=true
 
-# Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
-# OTLP logs export stays off: it would turn off the log injection.
-export DD_LOGS_INJECTION=true
-export DD_LOGS_OTEL_ENABLED=false
+   # Let the OpenTelemetry Collector compute the RED metrics
+   export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
-# Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
-export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   # Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
+   # OTLP logs export stays off: it would turn off the log injection.
+   export DD_LOGS_INJECTION=true
+   export DD_LOGS_OTEL_ENABLED=false
 
-# Install the DDOT SDK for Node.js
-npm install dd-trace
+   # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
+   export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   ```
 
-# Start the application with the DDOT SDK
-node --require dd-trace/init app.js
-```
+2. Install the DDOT SDK for Node.js:
+
+   ```shell
+   npm install dd-trace
+   ```
+
+3. Start the application with the DDOT SDK:
+
+   ```shell
+   node --require dd-trace/init app.js
+   ```
 
 Keep the four variables that activate DDOT SDKs.
 
@@ -100,30 +107,37 @@ new tracer.TracerProvider().register()
 - A Node.js runtime that the [upstream OpenTelemetry SDK for JavaScript supports][33].
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
-Set the environment variables, install the upstream OpenTelemetry SDK for JavaScript and its automatic instrumentation, and start the application with `--require`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.js` with your values.
 
 [33]: https://github.com/open-telemetry/opentelemetry-js#supported-runtimes
 [34]: /opentelemetry/setup/ddot_collector/
 [35]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.js` with your values.
 
-# Export traces, metrics, and logs over OTLP
-export OTEL_TRACES_EXPORTER=otlp
-export OTEL_METRICS_EXPORTER=otlp
-export OTEL_LOGS_EXPORTER=otlp
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=nodejs
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
-# Install the upstream OpenTelemetry SDK for Node.js
-npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+   # Export traces, metrics, and logs over OTLP
+   export OTEL_TRACES_EXPORTER=otlp
+   export OTEL_METRICS_EXPORTER=otlp
+   export OTEL_LOGS_EXPORTER=otlp
+   ```
 
-# Start the application with the upstream OpenTelemetry SDK
-node --require @opentelemetry/auto-instrumentations-node/register app.js
-```
+2. Install the upstream OpenTelemetry SDK for Node.js:
+
+   ```shell
+   npm install @opentelemetry/api @opentelemetry/auto-instrumentations-node
+   ```
+
+3. Start the application with the upstream OpenTelemetry SDK:
+
+   ```shell
+   node --require @opentelemetry/auto-instrumentations-node/register app.js
+   ```
 
 {{% /tab %}}
 {{< /tabs >}}

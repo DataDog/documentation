@@ -38,52 +38,64 @@ This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
-Set the environment variables, download and install the DDOT SDK for .NET, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values. The example installs the Linux x64 package.
+The example installs the Linux x64 package.
+
 
 [30]: /tracing/trace_collection/compatibility/dotnet-core/
 [31]: /opentelemetry/setup/ddot_collector/
 [32]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `MyApp.dll` with your values.
 
-# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-export OTEL_TRACES_EXPORTER=otlp
-export DD_TRACE_OTEL_ENABLED=true
-export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-export DD_METRICS_OTEL_ENABLED=true
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
-# Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
-export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+   # Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
+   export OTEL_TRACES_EXPORTER=otlp
+   export DD_TRACE_OTEL_ENABLED=true
+   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+   export DD_METRICS_OTEL_ENABLED=true
 
-# Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
-# OTLP logs export stays off: it would also export the `ILogger` logs, which would duplicate the standard output.
-export DD_LOGS_INJECTION=true
-export DD_LOGS_OTEL_ENABLED=false
+   # Let the OpenTelemetry Collector compute the RED metrics (the DDOT SDK computes them too by default)
+   export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
-# Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
-export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   # Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
+   # OTLP logs export stays off: it would also export the `ILogger` logs, which would duplicate the standard output.
+   export DD_LOGS_INJECTION=true
+   export DD_LOGS_OTEL_ENABLED=false
 
-# Download and install the DDOT SDK for .NET
-DDOT_SDK_VERSION=3.59.0
-curl -Lo datadog-dotnet-apm.tar.gz "https://github.com/DataDog/dd-trace-dotnet/releases/download/v${DDOT_SDK_VERSION}/datadog-dotnet-apm-${DDOT_SDK_VERSION}.tar.gz"
-sudo mkdir -p /opt/datadog
-sudo tar -C /opt/datadog -xzf datadog-dotnet-apm.tar.gz
-sudo /opt/datadog/createLogPath.sh
+   # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
+   export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   ```
 
-# Load the DDOT SDK into the .NET runtime
-export CORECLR_ENABLE_PROFILING=1
-export CORECLR_PROFILER={846F5F1C-F9AE-4B07-969E-05C26BC060D8}
-export CORECLR_PROFILER_PATH=/opt/datadog/Datadog.Trace.ClrProfiler.Native.so
-export DD_DOTNET_TRACER_HOME=/opt/datadog
+2. Download and install the DDOT SDK for .NET:
 
-# Start the application
-dotnet MyApp.dll
-```
+   ```shell
+   DDOT_SDK_VERSION=3.59.0
+   curl -Lo datadog-dotnet-apm.tar.gz "https://github.com/DataDog/dd-trace-dotnet/releases/download/v${DDOT_SDK_VERSION}/datadog-dotnet-apm-${DDOT_SDK_VERSION}.tar.gz"
+   sudo mkdir -p /opt/datadog
+   sudo tar -C /opt/datadog -xzf datadog-dotnet-apm.tar.gz
+   sudo /opt/datadog/createLogPath.sh
+   ```
+
+3. Load the DDOT SDK into the .NET runtime:
+
+   ```shell
+   export CORECLR_ENABLE_PROFILING=1
+   export CORECLR_PROFILER={846F5F1C-F9AE-4B07-969E-05C26BC060D8}
+   export CORECLR_PROFILER_PATH=/opt/datadog/Datadog.Trace.ClrProfiler.Native.so
+   export DD_DOTNET_TRACER_HOME=/opt/datadog
+   ```
+
+4. Start the application:
+
+   ```shell
+   dotnet MyApp.dll
+   ```
 
 Keep the four variables that activate DDOT SDKs. For other architectures and distributions (`.deb`, `.rpm`, musl, arm64), get the DDOT SDK package from the [releases page](https://github.com/DataDog/dd-trace-dotnet/releases). On musl-based distributions such as Alpine, `CORECLR_PROFILER_PATH` points to the `linux-musl-x64` directory.
 
@@ -103,31 +115,41 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 - A .NET runtime that the [upstream OpenTelemetry .NET automatic instrumentation supports][33].
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
-Set the environment variables, download and install the upstream OpenTelemetry .NET automatic instrumentation with its installer script, load it into the .NET runtime, and start the application. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `MyApp.dll` with your values.
 
 [33]: https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/blob/main/docs/README.md#compatibility
 [34]: /opentelemetry/setup/ddot_collector/
 [35]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `MyApp.dll` with your values.
 
-# Download and install the upstream OpenTelemetry SDK for .NET (automatic instrumentation)
-OTEL_DOTNET_AUTO_VERSION=v1.20.0
-curl -sSfL "https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/${OTEL_DOTNET_AUTO_VERSION}/otel-dotnet-auto-install.sh" -o otel-dotnet-auto-install.sh
-VERSION="${OTEL_DOTNET_AUTO_VERSION}" sh ./otel-dotnet-auto-install.sh
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=csharp
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+   ```
 
-# Load the upstream OpenTelemetry SDK into the .NET runtime
-chmod +x "$HOME/.otel-dotnet-auto/instrument.sh"
-. "$HOME/.otel-dotnet-auto/instrument.sh"
+2. Download and install the upstream OpenTelemetry SDK for .NET (automatic instrumentation):
 
-# Start the application
-dotnet MyApp.dll
-```
+   ```shell
+   OTEL_DOTNET_AUTO_VERSION=v1.20.0
+   curl -sSfL "https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/download/${OTEL_DOTNET_AUTO_VERSION}/otel-dotnet-auto-install.sh" -o otel-dotnet-auto-install.sh
+   VERSION="${OTEL_DOTNET_AUTO_VERSION}" sh ./otel-dotnet-auto-install.sh
+   ```
+
+3. Load the upstream OpenTelemetry SDK into the .NET runtime:
+
+   ```shell
+   chmod +x "$HOME/.otel-dotnet-auto/instrument.sh"
+   . "$HOME/.otel-dotnet-auto/instrument.sh"
+   ```
+
+4. Start the application:
+
+   ```shell
+   dotnet MyApp.dll
+   ```
 
 To verify the installer before you run it, see the [OpenTelemetry documentation](https://opentelemetry.io/docs/zero-code/dotnet/).
 

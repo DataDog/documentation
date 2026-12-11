@@ -32,48 +32,55 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
 - A [supported Python runtime][30].
 - The DDOT SDK for Python:
   - **Minimum version**: v4.17.0. `pip install` gets the latest version.
-  - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as the example does. The `ddtrace` default is `http/protobuf` for traces but `grpc` for metrics and logs. Metrics and logs export over `grpc` to an HTTP endpoint, such as port 4318, fails without an error. A fix that makes `http/protobuf` the default for every signal is planned for a future release ([dd-trace-py#21593][91]).
+  - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as the example does. The `ddtrace` default is `http/protobuf` for traces but `grpc` for metrics and logs. Metrics and logs export over `grpc` to an HTTP endpoint, such as port 4318, fails without an error.
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
-Set the environment variables, install the DDOT SDK for Python, and start the application with its launcher, `ddtrace-run`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
 
 [30]: /tracing/trace_collection/compatibility/python/
 [31]: /opentelemetry/setup/ddot_collector/
 [32]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=python
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-# Required with the current ddtrace releases, which export metrics and logs over grpc by default
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
 
-# Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
-export OTEL_TRACES_EXPORTER=otlp
-export DD_TRACE_OTEL_ENABLED=true
-export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
-export DD_METRICS_OTEL_ENABLED=true
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=python
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   # Required: ddtrace exports metrics and logs over grpc by default
+   export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
-# Let the OpenTelemetry Collector compute the RED metrics
-export OTEL_TRACES_SPAN_METRICS_ENABLED=false
+   # Activate DDOT SDKs: OTLP export, OpenTelemetry APIs, and OpenTelemetry semantics
+   export OTEL_TRACES_EXPORTER=otlp
+   export DD_TRACE_OTEL_ENABLED=true
+   export DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+   export DD_METRICS_OTEL_ENABLED=true
 
-# Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
-# OTLP logs export stays off: it would also export the `logging` module's logs, which would duplicate the standard output.
-export DD_LOGS_INJECTION=true
-export DD_LOGS_OTEL_ENABLED=false
+   # Let the OpenTelemetry Collector compute the RED metrics
+   export OTEL_TRACES_SPAN_METRICS_ENABLED=false
 
-# Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
-export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   # Logs: collect them from the standard output, with the trace and span IDs added for trace-log correlation.
+   # OTLP logs export stays off: it would also export the `logging` module's logs, which would duplicate the standard output.
+   export DD_LOGS_INJECTION=true
+   export DD_LOGS_OTEL_ENABLED=false
 
-# Install the DDOT SDK for Python, with the OpenTelemetry packages for OTLP metrics
-pip install "ddtrace[opentelemetry]"
+   # Recommended: the Datadog Agent deployed alongside the OpenTelemetry setup, for the Datadog-specific capabilities
+   export DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+   ```
 
-# Start the application with the DDOT SDK
-ddtrace-run python app.py
-```
+2. Install the DDOT SDK for Python, with the OpenTelemetry packages for OTLP metrics:
+
+   ```shell
+   pip install "ddtrace[opentelemetry]"
+   ```
+
+3. Start the application with the DDOT SDK:
+
+   ```shell
+   ddtrace-run python app.py
+   ```
 
 Keep the four variables that activate DDOT SDKs. The `opentelemetry` extra installs the OpenTelemetry SDK and OTLP exporter packages that the DDOT SDK for Python uses for metrics.
 
@@ -93,7 +100,6 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 import opentelemetry.metrics  # noqa: F401
 ```
 
-[91]: https://github.com/DataDog/dd-trace-py/pull/21593
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
@@ -103,30 +109,37 @@ import opentelemetry.metrics  # noqa: F401
 - A Python runtime that the [upstream OpenTelemetry SDK for Python supports][33].
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][34], which is in Preview. The [upstream OpenTelemetry Collector][35] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
-Set the environment variables, install the upstream OpenTelemetry SDK for Python and its instrumentation, and start the application with its launcher, `opentelemetry-instrument`. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.py` with your values.
 
 [33]: https://github.com/open-telemetry/opentelemetry-python#python-version-support
 [34]: /opentelemetry/setup/ddot_collector/
 [35]: /opentelemetry/setup/collector_exporter/
 
-```shell
-# Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
-export OTEL_SERVICE_NAME=my-service
-export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=python
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
-export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
-export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` placeholder, and `app.py` with your values.
 
-# Export the logs of the Python logging module over OTLP
-export OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+   ```shell
+   # Core configuration: service identity, log source, and OTLP export to the OpenTelemetry Collector
+   export OTEL_SERVICE_NAME=my-service
+   export OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=production,service.version=1.0.0,datadog.log.source=python
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://<OTEL_COLLECTOR_HOST>:4318
+   export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+   export OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
 
-# Install the upstream OpenTelemetry SDK for Python and the instrumentation libraries of your dependencies
-pip install opentelemetry-distro opentelemetry-exporter-otlp
-opentelemetry-bootstrap -a install
+   # Export the logs of the Python logging module over OTLP
+   export OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+   ```
 
-# Start the application with the upstream OpenTelemetry SDK
-opentelemetry-instrument python app.py
-```
+2. Install the upstream OpenTelemetry SDK for Python and the instrumentation libraries of your dependencies:
+
+   ```shell
+   pip install opentelemetry-distro opentelemetry-exporter-otlp
+   opentelemetry-bootstrap -a install
+   ```
+
+3. Start the application with the upstream OpenTelemetry SDK:
+
+   ```shell
+   opentelemetry-instrument python app.py
+   ```
 
 The upstream OpenTelemetry SDK for Python uses `grpc` by default. The example sets `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` to match the OTLP HTTP port, 4318.
 
@@ -145,7 +158,7 @@ The DDOT SDK and the upstream OpenTelemetry SDK for Python both read the standar
 
 ### Runtime metrics
 
-The DDOT SDK for Python sends its runtime metrics (`DD_RUNTIME_METRICS_ENABLED=true`) through DogStatsD to the Datadog Agent, on UDP port 8125, not over OTLP. Export over OTLP, with OpenTelemetry Semantic Conventions names, is planned for a future `ddtrace` release ([dd-trace-py#21928][93]). See [OpenTelemetry runtime metrics][92].
+The DDOT SDK for Python sends its runtime metrics (`DD_RUNTIME_METRICS_ENABLED=true`) through DogStatsD to the Datadog Agent, on UDP port 8125, not over OTLP. See [OpenTelemetry runtime metrics][92].
 
 ## Enable Datadog-specific capabilities
 
@@ -196,4 +209,3 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [14]: /logs/explorer/
 [15]: /opentelemetry/instrument/troubleshooting/
 [92]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
-[93]: https://github.com/DataDog/dd-trace-py/pull/21928
