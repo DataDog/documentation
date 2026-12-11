@@ -184,13 +184,48 @@ module "my_container_app" {
 
 {% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
 To install the Datadog SDK with Single Step Instrumentation (Preview), add `datadog_apm_instrumentation` to the module:
+{% if equals($prog_lang, "python") %}
 ```tf
   datadog_apm_instrumentation = {
-    language = "{% if equals($prog_lang, "python") %}python{% /if %}{% if equals($prog_lang, "node_js") %}js{% /if %}{% if equals($prog_lang, "java") %}java{% /if %}{% if equals($prog_lang, "dot_net") %}dotnet{% /if %}{% if equals($prog_lang, "ruby") %}ruby{% /if %}{% if equals($prog_lang, "php") %}php{% /if %}"
+    language = "python"
   }
 ```
 {% /if %}
-{% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
+{% if equals($prog_lang, "node_js") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "js"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "java") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "java"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "dot_net") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "dotnet"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "ruby") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "ruby"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "php") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "php"
+  }
+```
+{% /if %}
 
 **Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
 
