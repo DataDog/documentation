@@ -635,6 +635,11 @@ menu:
       url: agent/fleet_automation/otel_collectors
       parent: agent_fleet_automation
       weight: 811
+    - name: Agent Health
+      identifier: fleet_agent_health
+      url: agent/fleet_automation/agent_health
+      parent: agent_fleet_automation
+      weight: 812
     - name: Troubleshooting
       url: agent/troubleshooting/
       parent: agent
