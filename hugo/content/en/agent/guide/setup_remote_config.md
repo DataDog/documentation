@@ -115,10 +115,7 @@ remote_configuration:
 [101]: /agent/configuration/agent-configuration-files/?tab=agentv6v7#main-configuration-file
 {{% /tab %}}
 {{% tab "Environment variable" %}}
-Set the following environment variable in the environment used by the Agent, then [restart the Agent][102]:
-```shell
-DD_REMOTE_CONFIGURATION_ENABLED=false
-```
+Set the `DD_REMOTE_CONFIGURATION_ENABLED` environment variable to `false` in the environment used by the Agent, then [restart the Agent][102].
 
 For example, to set the variable for a containerized Agent:
 
