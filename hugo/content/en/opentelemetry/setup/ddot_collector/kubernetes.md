@@ -15,7 +15,7 @@ The DDOT Collector is in Preview.
 
 ## Overview
 
-Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with the OpenTelemetry Operator or the OpenTelemetry Collector Helm chart. When you finish, a Collector runs on each node, receives OTLP from your applications, and sends your telemetry to Datadog. Datadog recommends that you also [add the Datadog Agent](#install-the-core-datadog-agent-alongside-ddot).
+Deploy the Datadog OpenTelemetry (DDOT) Collector on Kubernetes with the OpenTelemetry Operator, which Datadog recommends but doesn't require, or with the OpenTelemetry Collector Helm chart. When you finish, a Collector runs on each node, receives OTLP from your applications, and sends your telemetry to Datadog. Datadog recommends that you also [add the Datadog Agent](#install-the-core-datadog-agent-alongside-ddot).
 
 To install the Collector and instrument an application with Datadog's installer script, see the [Kubernetes quickstart][73].
 
@@ -49,8 +49,8 @@ The commands in this guide use your current namespace. Create the Collector and 
 
 Choose one of these installation methods:
 
-- [OpenTelemetry Operator][55]: Manages the Collector as a Kubernetes resource and keeps it running as you declared it. The Operator can also inject SDKs into your pods.
-- [Helm chart][4]: Installs the Collector from a values file, without the Operator.
+- [OpenTelemetry Operator][55] (recommended): Manages the OpenTelemetry Collector as a Kubernetes resource and keeps it running as you declared it. The OpenTelemetry Operator can also inject OpenTelemetry SDKs into your pods.
+- [Helm chart][4]: Installs the OpenTelemetry Collector from a values file, without the OpenTelemetry Operator. Use it if you don't run the OpenTelemetry Operator.
 
 {{< tabs >}}
 {{% tab "Operator" %}}
@@ -994,7 +994,7 @@ If you also installed the Datadog Agent, remove the `DatadogAgent` resource and 
 [60]: https://app.datadoghq.com/infrastructure
 [61]: https://app.datadoghq.com/metric/explorer
 [62]: https://app.datadoghq.com/logs
-[66]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
+[66]: /opentelemetry/instrument/configuration/#ddot-sdk-configuration
 [67]: /opentelemetry/config/hostname_tagging/
 [68]: /opentelemetry/compatibility/
 [70]: https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline

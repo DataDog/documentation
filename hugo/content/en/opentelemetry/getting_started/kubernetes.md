@@ -19,6 +19,15 @@ Monitor your Kubernetes applications and infrastructure in Datadog with OpenTele
 
 <div class="alert alert-info">For guided setup in Datadog, use <a href="https://app.datadoghq.com/signup/setup/plan/opentelemetry">OpenTelemetry onboarding</a> in the app.</div>
 
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
+<div class="alert alert-info">The <code>dd-apm</code> skill sets up DDOT components only, such as DDOT SDKs and the DDOT Collector. It doesn't set up upstream OpenTelemetry SDKs or the upstream OpenTelemetry Collector yet. For an upstream setup, follow the steps on this page.</div>
+
 Use DDOT components, which Datadog recommends and which are in Preview, or upstream OpenTelemetry components. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
 
 This quickstart runs on Kubernetes, and so does the DDOT Collector. On other platforms, use an upstream OpenTelemetry Collector or the Datadog Agent. See [Send OpenTelemetry Data to Datadog][17].
@@ -96,7 +105,7 @@ Replace the placeholders:
 
 ## 3. Instrument your application
 
-On the DDOT path, if your application already includes an SDK, see [Adapt an existing deployment][28] before you add the annotation.
+On the DDOT path, if your application already includes an SDK, see [Migrate an existing setup][28] before you add the annotation.
 
 1. Add the language annotation to your Deployment's pod template. Replace `<DEPLOYMENT_NAME>` and `<NAMESPACE>` with your Deployment's name and namespace, and `<LANGUAGE>` with `java`, `python`, `nodejs`, or `dotnet`:
 
@@ -192,4 +201,4 @@ The installer applies your file on top of its own values files. For what you can
 [20]: /opentelemetry/setup/collector_exporter/?tab=kubernetes
 [24]: https://github.com/DataDog/opentelemetry-examples/tree/v0.1.0/guides/kubernetes/configuration/opentelemetry-kube-stack#readme
 [25]: /opentelemetry/#choose-a-setup
-[28]: https://github.com/DataDog/opentelemetry-examples/blob/v0.1.0/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
+[28]: /opentelemetry/instrument/migrate/

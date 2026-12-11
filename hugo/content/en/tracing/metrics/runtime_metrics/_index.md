@@ -328,5 +328,5 @@ Each supported language collects a set of runtime metrics that provide insights 
 [8]: /agent/configuration/agent-configuration-files/#main-configuration-file
 [9]: https://learn.microsoft.com/dotnet/api/system.diagnostics.metrics
 [10]: /opentelemetry/integrations/runtime_metrics/
-[11]: /opentelemetry/config/environment_variable_support/#export-runtime-metrics-over-otlp
+[11]: /opentelemetry/instrument/configuration/#export-runtime-metrics-over-otlp
 [12]: #export-runtime-metrics-over-otlp

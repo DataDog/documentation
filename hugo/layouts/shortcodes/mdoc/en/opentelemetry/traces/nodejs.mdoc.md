@@ -129,5 +129,5 @@ Additionally, you can exclude traces based on their resource name to prevent the
 [104]: https://opentelemetry.io/docs/specs/otel/trace/api/#record-exception
 [106]: /tracing/security
 [107]: /tracing/guide/ignoring_apm_resources/
-[120]: /tracing/trace_collection/dd_libraries/nodejs#integration-instrumentation
+[120]: /tracing/trace_collection/compatibility/nodejs/#supported-integrations
 [121]: https://opentelemetry.io/docs/instrumentation/js/automatic/
