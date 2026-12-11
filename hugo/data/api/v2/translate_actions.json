@@ -6138,7 +6138,7 @@
     "summary": "List all WAF custom rules"
   },
   "CreateApplicationSecurityWafCustomRule": {
-    "description": "Create a new WAF custom rule with the given parameters.",
+    "description": "Create a new WAF custom rule with the given parameters.\nThe server generates the rule ID; any `id` sent in the request is ignored.\nIf another rule has the same name, the new rule is renamed to `<name> - N`.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Create a WAF custom rule",
     "request_description": "The definition of the new WAF Custom Rule.",
     "request_schema_description": "Request object that includes the custom rule to create."
@@ -6152,7 +6152,7 @@
     "summary": "Get a WAF custom rule"
   },
   "UpdateApplicationSecurityWafCustomRule": {
-    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.",
+    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Update a WAF Custom Rule",
     "request_description": "New definition of the WAF Custom Rule.",
     "request_schema_description": "Request object that includes the Custom Rule to update."
@@ -6162,7 +6162,7 @@
     "summary": "List all WAF exclusion filters"
   },
   "CreateApplicationSecurityWafExclusionFilter": {
-    "description": "Create a new WAF exclusion filter with the given parameters.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
+    "description": "Create a new WAF exclusion filter with the given parameters.\nThe server generates the exclusion filter ID; any `id` sent in the request is ignored.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
     "summary": "Create a WAF exclusion filter",
     "request_description": "The definition of the new WAF exclusion filter.",
     "request_schema_description": "Request object for creating a single WAF exclusion filter."
@@ -6186,7 +6186,7 @@
     "summary": "List all WAF policies"
   },
   "CreateApplicationSecurityWafPolicy": {
-    "description": "Create a new WAF policy.",
+    "description": "Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.\nSet `basedOn` to clone an existing policy.",
     "summary": "Create a WAF Policy",
     "request_description": "The new WAF policy.",
     "request_schema_description": "Request object that includes the policy to create."
@@ -8847,6 +8847,24 @@
     "summary": "Create team connections",
     "request_description": "",
     "request_schema_description": "Request for creating team connections."
+  },
+  "ListExternalTeamPermissionSettingDefaults": {
+    "description": "List the organization-level permission defaults for externally synced teams. Each default maps a\n(source, action) pair to the Datadog permission required to perform that action on teams managed by that\nsource. For example, a default can set which permission level can add or remove subteams on SCIM-managed\nteams. Returns configured defaults for all sources.",
+    "summary": "List external team permission defaults"
+  },
+  "ListExternalTeamPermissionSettingDefaultsBySource": {
+    "description": "List the organization-level permission defaults for a specific external team integration source. Each default\nmaps a permission action to the Datadog permission required to perform it on teams synced from that source.",
+    "summary": "List a source's external team permission defaults"
+  },
+  "DeleteExternalTeamPermissionSettingDefault": {
+    "description": "Delete the organization-level permission default for a specific (source, action) pair, reverting that action to\nits built-in default for all synced teams. The operation is idempotent. Deleting an absent default returns 204. On\nsuccess, triggers a sync of all existing synced teams so they re-derive their permissions without the override.",
+    "summary": "Delete an external team permission default"
+  },
+  "UpdateExternalTeamPermissionSettingDefault": {
+    "description": "Create or update the organization-level permission default for a specific (source, action) pair. This controls\nwhich Datadog permission is required to perform that action on teams synced from that source. For example, a\ndefault can require `user_access_manage` to add or remove SCIM-managed subteams. On success, triggers a sync\nof all existing synced teams so they re-derive the updated permission. Returns 400 if the (source, action,\nvalue) combination is not supported.",
+    "summary": "Update an external team permission default",
+    "request_description": "",
+    "request_schema_description": "Request body for upserting an external team permission setting default."
   },
   "GetTeamSync": {
     "description": "Get all team synchronization configurations.\nReturns a list of configurations used for linking or provisioning teams with external sources like GitHub or ServiceNow.",
