@@ -108700,6 +108700,13 @@ components:
           items:
             $ref: "#/components/schemas/ObservabilityPipelineConfigSourceItem"
           type: array
+        ui_metadata:
+          description: |-
+            Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually.
+            Preserve the exact value returned by the API when updating a pipeline. Omit it to remove the UI rendering hints.
+            The decoded JSON object must not exceed 10,240 bytes. Invalid metadata is discarded without rejecting an otherwise valid pipeline.
+          example: eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoiZ3JvdXAtMSIsInByZXByb2Nlc3Nvckdyb3VwSWRzIjpbXX0=
+          type: string
         use_legacy_search_syntax:
           description: |-
             Set to `true` to continue using the legacy search syntax while migrating filter queries. After migrating all queries to the new syntax, set to `false`.
