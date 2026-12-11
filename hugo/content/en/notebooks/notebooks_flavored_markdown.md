@@ -256,6 +256,41 @@ Status: [Investigating][dropdown-1]
 
 Include the reference definition when copying a fragment, or use the inline form. Either form still needs the dropdown template. Reference labels such as `dropdown-1` aren't stable identifiers; the destination carries identity.
 
+### Dropdown templates
+
+A dropdown chip lets you select a predefined value inline, such as a status or priority in a tracking table.
+
+Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
+
+Each template `id` must be unique within the notebook. Each option `id` must be unique within its template.
+
+For `color`, use `gray`, `red`, `amber`, `yellow`, `green`, `blue`, `indigo`, `purple`, or `pink`. Add `-soft` to any of these names for a softer shade, such as `blue-soft`. Markdown file import uses `gray-soft` if the color is missing or unrecognized.
+
+This example defines a `status` template and selects `investigating` in a table cell on import.
+
+```markdown
+---
+dropdown_templates:
+    - id: status
+      name: Status
+      options:
+          - id: investigating
+            label: Investigating
+            color: blue
+          - id: resolved
+            label: Resolved
+            color: green
+---
+
+# Checkout investigation
+
+| Service  | Status                                          |
+| -------- | ----------------------------------------------- |
+| checkout | [Investigating](#dropdown:status/investigating) |
+```
+
+Import the file in Notebooks or submit it as `text/markdown` in a [full-document API write][1]. Both replace the body of an existing notebook, so include the content and templates you want to keep. To insert a dropdown in an append or section edit, reference a template already on the notebook.
+
 ## Comments and incident content
 
 Comment anchors are opt-in on both export and import, in workflows that support comment inclusion:
