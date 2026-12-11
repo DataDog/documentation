@@ -45,6 +45,10 @@ Project handles can be used in monitors to automatically create work items. In t
 ### Third party integrations
 To configure third party integrations, navigate to [Create notifications and tickets ][3].
 
+### GitHub
+
+Link GitHub pull requests to work items automatically, and sync work item statuses with the state of linked pull requests. For setup and behavior details, see [GitHub pull requests][5].
+
 ## Custom work types and attributes
 
 Add custom work types and attributes to projects so that you can tailor your work items to fit your organizational needs. For more information, see [Work Management Customization][4].
@@ -58,3 +62,4 @@ Add custom work types and attributes to projects so that you can tailor your wor
 [2]: https://app.datadoghq.com/work/settings
 [3]: /incident_response/work_management/notifications_integrations
 [4]: /incident_response/work_management/customization
+[5]: /incident_response/work_management/notifications_integrations/#github-pull-requests
