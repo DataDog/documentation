@@ -1629,6 +1629,46 @@ menu:
       identifier: bits_ai_autonomous_operations
       parent: bits_ai
       weight: 2
+    - name: Use Bits Chat
+      url: bits_ai/bits_chat/usage
+      identifier: bits_ai_bits_chat_usage
+      parent: bits_ai_bits_chat
+      weight: 201
+    - name: Bits Code
+      url: bits_ai/bits_code
+      parent: bits_ai
+      identifier: bits_ai_dev_agent
+      weight: 3
+    - name: Setup
+      url: bits_ai/bits_code/setup
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_setup
+      weight: 301
+    - name: Automations
+      url: bits_ai/bits_code/automations
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_automations
+      weight: 302
+    - name: Code Channels in Slack
+      url: bits_ai/bits_code/slack_code_channels
+      parent: bits_ai_dev_agent
+      identifier: bits_ai_dev_agent_slack_code_channels
+      weight: 303
+    - name: Bits Code Review
+      url: bits_code_review/
+      identifier: bits_code_review
+      parent: bits_ai
+      weight: 3
+    - name: Bits Data Analysis
+      url: bits_ai/bits_data_analysis
+      identifier: bits_data_analysis
+      parent: bits_ai
+      weight: 4
+    - name: Bits Database Optimization
+      url: database_monitoring/bits_database_optimization
+      identifier: bits_ai_database_optimization
+      parent: bits_ai
+      weight: 5
     - name: Bits Detection
       url: bits_ai/bits_detection
       identifier: bits_detection
