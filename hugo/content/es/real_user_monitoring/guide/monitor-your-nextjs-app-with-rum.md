@@ -1,237 +1,311 @@
 ---
-description: Guía para la monitorización de aplicaciones Next.js con RUM.
+description: Guía para monitorear aplicaciones Next.js con RUM.
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: Documentación
-  text: Más información sobre monitores RUM
-title: Monitorizar tu aplicación Next.js con RUM
+  text: Obtenga información sobre los monitores RUM
+title: Monitoree su aplicación Next.js con RUM
 ---
+## Descripción general {#overview}
 
-## Información general
+[Next.js][1] es un framework de JavaScript creado por [Vercel][7] para crear aplicaciones web de React y API de Node.js. Esta guía le muestra cómo agregar Datadog RUM a su aplicación Next.js para monitorear el rendimiento del frontend y el comportamiento del usuario.
 
-[Next.js][1] es un marco de JavaScript creado por [Vercel][8] que se utiliza para crear páginas web React.js y APIs Node.js. Puedes integrar Next.js con RUM para monitorizar tus aplicaciones frontend y backend para las métricas relacionadas con el navegador que te dan una visión del rendimiento y el comportamiento del usuario.
+## Requisitos previos {#prerequisites}
 
-## Configuración
+Cree una aplicación RUM en Datadog para obtener sus credenciales:
 
-Sigue los pasos que se indican a continuación para configurar la monitorización de navegador de Datadog RUM.
+1. Vaya a [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Performance Summary{{< /ui >}}][2].
+2. Haga clic en {{< ui >}}New Application{{< /ui >}}.
+3. Seleccione {{< ui >}}JS{{< /ui >}}, ingrese un nombre de aplicación y haga clic en {{< ui >}}Create Application{{< /ui >}}.
+4. Copie los valores de `applicationId` y `clientToken`.
 
-### Crear una aplicación
+<div class="alert alert-info">Si los almacena en <code>.env.local</code>, antepóngales el prefijo <code>NEXT_PUBLIC_</code> para exponerlos al navegador. Consulte <a href="https://nextjs.org/docs/pages/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser" target="_blank">variables de entorno de Next.js</a>.</div>
 
-1. Ve a **[Digital Experience > Performance Summary][2]**. (Experiencia digital > Resumen de rendimiento).
-2. Haz clic en el botón **New Application** (Nueva aplicación).
-3. Asegúrate de que JS está seleccionado, introduce un nombre para tu aplicación y haz clic en **Create New RUM Application** (Crear nueva aplicación RUM). `clientToken` y `applicationId` se generan automáticamente para tu aplicación.
+## Instale el SDK de RUM {#install-the-rum-sdk}
 
-<div class="alert alert-info">Cuando se utiliza `.env.local`, solo las variables prefijadas con `NEXT_PUBLIC_` se incluyen en el paquete del cliente. Consulta <a href="https://nextjs.org/docs/pages/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser" target="_blank">Agrupación de variables de entorno para el navegador</a> en la documentación de Next.js.</div>
+Para obtener instrucciones sobre la configuración de enrutamiento, consulte la sección que coincida con su configuración de Next.js: [App Router](#app-router) o [Pages Router](#pages-router).
 
-### Instrumentar la solicitud
+### App Router {#app-router}
 
-1. Elige tu tipo de instrumentación y, a continuación, copia y pega el fragmento de código de la interfaz de usuario de Datadog RUM en el archivo correspondiente en función del tipo de instrumentación.
+**Nota:** El [App Router][8] está disponible en Next.js v13+.
 
-   {{< tabs >}}
-   {{% tab "npm" %}}
+El App Router utiliza React Server Components de forma predeterminada. Dado que RUM debe ejecutarse en el navegador, inicialícelo en un [Client Component][9].
 
-   Si utilizas npm, deberás realizar unos pequeños cambios en el fragmento de código de la interfaz de usuario de Datadog RUM antes de pegarlo en el archivo raíz `layout.tsx` o en el archivo personalizado `_app.tsx` (Datadog admite ambos):
+{{< tabs >}}
+{{% tab "npm" %}}
 
-   - Si tu aplicación depende del **nuevo** [enrutador de aplicación][1] de Next.js (versiones 13+), Datadog recomienda usar la instrumentación de CDN RUM para asegurar que la inicialización de RUM ocurre en el cliente. Si deseas utilizar el paquete npm, el código de inicialización debe ejecutarse en un [componente de cliente][5] para que RUM pueda recopilar telemetría del cliente. Puedes lograr esto sin hacer que tu archivo [`layout.tsx`][2] sea en sí mismo un componente de cliente, siguiendo este ejemplo para crear un componente `<DatadogInit />` vacío con el código de inicialización de RUM, y luego renderizando ese componente `<DatadogInit />` en tu `layout.tsx`.
-   - Si tu aplicación Next.js depende del [enrutador de página][3] de Next.js **más antiguo**, puedes pegar el fragmento de inicialización en el archivo personalizado [`_app.tsx`][4] sin la directiva `"use client"` y sin un componente `<DatadogInit />` independiente.
+1. Instale el SDK de RUM:
 
-   {{< code-block lang="javascript" filename="datadog-init.tsx" disable_copy="false" collapsible="true" >}}
-   // Obligatorio si se utiliza App Router para asegurar que este archivo se ejecuta en el cliente
+   ```bash
+   npm install @datadog/browser-rum
+   ```
+
+2. Cree un componente de cliente para la inicialización de RUM:
+
+   {{< code-block lang="tsx" filename="components/datadog-init.tsx" disable_copy="false" >}}
    "use client";
 
-    import { datadogRum } from "@datadog/browser-rum";
+   import { datadogRum } from "@datadog/browser-rum";
 
-    datadogRum.init({
-      applicationId: "<YOUR_APPLICATION_ID>",
-      clientToken: "<CLIENT_TOKEN>",
-      site: "datadoghq.com",
-      service: "<SERVICE_NAME>",
-      env: "<ENV_NAME>",
-      // Especifica un número de versión para identificar la versión desplegada de tu aplicación en Datadog
-      // version: '1.0.0',
-      sessionSampleRate: 100,
-      sessionReplaySampleRate: 20,
-      trackUserInteractions: true,
-      trackResources: true,
-      trackLongTasks: true,
-      defaultPrivacyLevel: "mask-user-input",
-      // Especificar URL para propagar cabeceras de trazas (traces) para la conexión entre RUM y traza de backend
-      allowedTracingUrls: [
-        { match: "https://example.com/api/", propagatorTypes: ["tracecontext"] },
-      ],
-    });
+   datadogRum.init({
+     applicationId: "<YOUR_APPLICATION_ID>",
+     clientToken: "<CLIENT_TOKEN>",
+     site: "datadoghq.com",
+     service: "<SERVICE_NAME>",
+     env: "<ENV_NAME>",
+     sessionSampleRate: 100,
+     sessionReplaySampleRate: 20,
+     trackUserInteractions: true,
+     trackResources: true,
+     trackLongTasks: true,
+   });
 
-    export default function DatadogInit() {
-      // No renderizar nada; este componente solo se incluye para que el código init
-      // anterior se ejecute en el lado del cliente
-      return null;
-    }
-   {{< /code-block >}}
-
-   {{< code-block lang="javascript" filename="layout.tsx or _app.tsx" disable_copy="false" collapsible="true" >}}
-    import DatadogInit from "@/components/datadog-init";
-
-    export default function RootLayout({
-      children,
-    }: {
-      children: React.ReactNode;
-    }) {
-      return (
-        <html lang="en">
-          <body>
-            <DatadogInit />
-            {children}
-          </body>
-        </html>
-      );
-    }
-
-   {{< /code-block >}}
-
-   [1]: https://nextjs.org/docs/app
-   [2]: https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts#root-layout-required
-   [3]: https://nextjs.org/docs/pages
-   [4]: https://nextjs.org/docs/pages/building-your-application/routing/custom-app#usage
-   [5]: https://nextjs.org/docs/app/building-your-application/rendering/client-components#using-client-components-in-nextjs
-
-   {{% /tab %}}
-   {{% tab "CDN asíncrona" %}}
-
-Si utilizas CDN asíncrona, deberás realizar unos pequeños cambios en el fragmento de código de la interfaz de usuario de Datadog RUM antes de pegarlo en el archivo raíz `layout.tsx` o en el archivo personalizado `_app.tsx` (Datadog admite ambos):
-
-   - Si tu aplicación depende del [enrutador de aplicación][1] **nuevo** de Next.js (versiones 13+), pega el fragmento en el archivo raíz [`layout.tsx`][2].
-   - Si tu aplicación de Next.js depende del [enrutador de página][3] **más antiguo** de Next.js, pega el fragmento en el archivo personalizado [`_app.tsx`][4].
-   - Los scripts externos de Next.js necesitan ser cargados como en [esta página][5].
-
-   **Nota**: Los scripts de Next.js incluyen líneas de importación y exportación, e incluyen llaves y puntos suspensivos entre `Script id`, donde todas las instancias de `Script` están en mayúsculas.
-
-   {{< code-block lang="javascript" filename="layout.tsx or _app.tsx" disable_copy="false" collapsible="true" >}}
-
-   import Script from "next/script";
-
-   export default function RootLayout({
-     children,
-   }: {
-     children: React.ReactNode;
-   }) {
-     return (
-       <html lang="en">
-         <Script id="datadog-rum">
-           {`
-             (function(h,o,u,n,d) {
-               h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
-               d=o.createElement(u);d.async=1;d.src=n
-               n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
-             })(window,document,'script','https://www.datadoghq-browser-agent.com/us1/v6/datadog-rum.js','DD_RUM')
-             window.DD_RUM.onReady(function() {
-               window.DD_RUM.init({
-                 clientToken: '<CLIENT_TOKEN>',
-                 applicationId: '<YOUR_APPLICATION_ID>',
-                 site: 'datadoghq.com',
-                 service: 'next-app-router-rum',
-                 env: '<ENV_NAME>',
-                 // Especificar un número de versión para identificar la versión desplegada de tu aplicación en Datadog
-                 // versión: '1.0.0',
-                 sessionSampleRate: 100,
-                 sessionReplaySampleRate: 100,
-               });
-             })
-           `}
-         </Script>
-         <body>{children}</body>
-       </html>
-     );
+   export default function DatadogInit() {
+     return null;
    }
-
    {{< /code-block >}}
 
-   [1]: https://nextjs.org/docs/app
-   [2]: https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts#root-layout-required
-   [3]: https://nextjs.org/docs/pages
-   [4]: https://nextjs.org/docs/pages/building-your-application/routing/custom-app#usage
-   [5]: https://nextjs.org/docs/messages/next-script-for-ga#using-analyticsjs-legacy
+3. Agregue el componente a su [diseño raíz][1]:
 
-   {{% /tab %}}
-   {{% tab "CDN síncrono" %}}
+   {{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" >}}
+   import DatadogInit from "@/components/datadog-init";
 
-Si utilizas CDN síncrona, deberás realizar unos pequeños cambios en el fragmento de código de la interfaz de usuario de Datadog RUM antes de pegarlo en el archivo raíz `layout.tsx` o en el archivo personalizado `_app.tsx` (Datadog admite ambos):
-
-   - Si tu aplicación depende del [enrutador de aplicación][1] **nuevo** de Next.js (versiones 13+), pega el fragmento en el archivo raíz [`layout.tsx`][2].
-   - Si tu aplicación de Next.js depende del [enrutador de página][3] **más antiguo** de Next.js, pega el fragmento en el archivo personalizado [`_app.tsx`][4].
-   - Los scripts externos de Next.js necesitan ser cargados como en [esta página][5].
-
-   **Nota**: Los scripts de Next.js incluyen líneas de importación y exportación, e incluyen llaves y puntos suspensivos entre `Script id`, donde todas las instancias de `Script` están en mayúsculas.
-
-   {{< code-block lang="javascript" filename="layout.tsx or _app.tsx" disable_copy="false" collapsible="true" >}}
-
-   import Script from "next/script";
-
-   export default function RootLayout({
-     children,
-   }: {
-     children: React.ReactNode;
-   }) {
+   export default function RootLayout({ children }: { children: React.ReactNode }) {
      return (
        <html lang="en">
          <body>
-           <Script
-             id="dd-rum-sync"
-             src="https://www.datadoghq-browser-agent.com/us1/v6/datadog-rum.js"
-             type="text/javascript"
-             strategy="beforeInteractive"
-           />
-           <Script id="datadog-rum">
-             {`
-               window.DD_RUM && window.DD_RUM.init({
-                 clientToken: '<CLIENT_TOKEN>',
-                 applicationId: '<YOUR_APPLICATION_ID>',
-                 site: 'datadoghq.com',
-                 service: 'rum-cdn-async',
-                 env: '<ENV_NAME>',
-                 // Especificar un número de versión para identificar la versión desplegada de tu aplicación en Datadog
-                 // versión: '1.0.0',
-                 sessionSampleRate: 100,
-                 sessionReplaySampleRate: 100,
-               });
-             `}
-           </Script>
+           <DatadogInit />
            {children}
          </body>
        </html>
      );
    }
-
    {{< /code-block >}}
 
-   [1]: https://nextjs.org/docs/app
-   [2]: https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts#root-layout-required
-   [3]: https://nextjs.org/docs/pages
-   [4]: https://nextjs.org/docs/pages/building-your-application/routing/custom-app#usage
-   [5]: https://nextjs.org/docs/messages/next-script-for-ga#using-analyticsjs-legacy
+[1]: https://nextjs.org/docs/app/building-your-application/routing/layouts-and-templates
 
-   {{% /tab %}}
-   {{< /tabs >}}
+{{% /tab %}}
+{{% tab "CDN asíncrono" %}}
 
-3. Sigue los pasos dentro de la aplicación para verificar la instalación.
-4. Despliega los cambios en tu aplicación. Una vez activado el despliegue, Datadog recopilará eventos de los navegadores de tus usuarios.
-5. Puedes visualizar los [datos recopilados][3] en tu aplicación Next.js utilizando [dashboards][4].
+Use el componente `Script` de Next.js para cargar RUM de forma asíncrona:
 
-## Monitorización de backend
+{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" >}}
+import Script from "next/script";
 
-Para iniciar la monitorización del backend de tus aplicaciones Next.js:
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <Script id="datadog-rum">
+        {`
+          (function(h,o,u,n,d) {
+            h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
+            d=o.createElement(u);d.async=1;d.src=n;d.crossOrigin=''
+            n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
+          })(window,document,'script','https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js','DD_RUM')
+          window.DD_RUM.onReady(function() {
+            window.DD_RUM.init({
+              clientToken: '<CLIENT_TOKEN>',
+              applicationId: '<YOUR_APPLICATION_ID>',
+              site: 'datadoghq.com',
+              service: '<SERVICE_NAME>',
+              env: '<ENV_NAME>',
+              sessionSampleRate: 100,
+              sessionReplaySampleRate: 20,
+            });
+          })
+        `}
+      </Script>
+      <body>{children}</body>
+    </html>
+  );
+}
+{{< /code-block >}}
 
-1. Sigue los pasos de configuración del navegador para [conectar RUM y trazas][6].
-2. Sigue los pasos de configuración del navegador para [soporte de OpenTelemetry][7] para conectarse con APM.
+{{% /tab %}}
+{{% tab "CDN síncrono" %}}
 
-## Referencias adicionales
+Use `strategy="beforeInteractive"` para cargar RUM de forma síncrona antes de que la página se vuelva interactiva:
+
+{{< code-block lang="tsx" filename="app/layout.tsx" disable_copy="false" >}}
+import Script from "next/script";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Script
+          id="dd-rum-sync"
+          src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"
+          crossOrigin=""
+          type="text/javascript"
+          strategy="beforeInteractive"
+        />
+        <Script id="datadog-rum">
+          {`
+            window.DD_RUM && window.DD_RUM.init({
+              clientToken: '<CLIENT_TOKEN>',
+              applicationId: '<YOUR_APPLICATION_ID>',
+              site: 'datadoghq.com',
+              service: '<SERVICE_NAME>',
+              env: '<ENV_NAME>',
+              sessionSampleRate: 100,
+              sessionReplaySampleRate: 20,
+            });
+          `}
+        </Script>
+        {children}
+      </body>
+    </html>
+  );
+}
+{{< /code-block >}}
+
+{{% /tab %}}
+{{< /tabs >}}
+
+### Pages Router {#pages-router}
+
+El [Pages Router][10] se ejecuta en el cliente, por lo que puede inicializar RUM directamente en [`_app.tsx`][11].
+
+{{< tabs >}}
+{{% tab "npm" %}}
+
+1. Instale el SDK de RUM:
+
+   ```bash
+   npm install @datadog/browser-rum
+   ```
+
+2. Inicialice RUM en su componente App personalizado:
+
+   {{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+   import type { AppProps } from "next/app";
+   import { datadogRum } from "@datadog/browser-rum";
+
+   datadogRum.init({
+     applicationId: "<YOUR_APPLICATION_ID>",
+     clientToken: "<CLIENT_TOKEN>",
+     site: "datadoghq.com",
+     service: "<SERVICE_NAME>",
+     env: "<ENV_NAME>",
+     sessionSampleRate: 100,
+     sessionReplaySampleRate: 20,
+     trackUserInteractions: true,
+     trackResources: true,
+     trackLongTasks: true,
+   });
+
+   export default function App({ Component, pageProps }: AppProps) {
+     return <Component {...pageProps} />;
+   }
+   {{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "CDN asíncrono" %}}
+
+Use el componente `Script` de Next.js para cargar RUM de forma asíncrona:
+
+{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+import type { AppProps } from "next/app";
+import Script from "next/script";
+
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    <>
+      <Script id="datadog-rum">
+        {`
+          (function(h,o,u,n,d) {
+            h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
+            d=o.createElement(u);d.async=1;d.src=n;d.crossOrigin=''
+            n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
+          })(window,document,'script','https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js','DD_RUM')
+          window.DD_RUM.onReady(function() {
+            window.DD_RUM.init({
+              clientToken: '<CLIENT_TOKEN>',
+              applicationId: '<YOUR_APPLICATION_ID>',
+              site: 'datadoghq.com',
+              service: '<SERVICE_NAME>',
+              env: '<ENV_NAME>',
+              sessionSampleRate: 100,
+              sessionReplaySampleRate: 20,
+            });
+          })
+        `}
+      </Script>
+      <Component {...pageProps} />
+    </>
+  );
+}
+{{< /code-block >}}
+
+{{% /tab %}}
+{{% tab "CDN síncrono" %}}
+
+Use `strategy="beforeInteractive"` para cargar RUM de forma síncrona antes de que la página se vuelva interactiva:
+
+{{< code-block lang="tsx" filename="pages/_app.tsx" disable_copy="false" >}}
+import type { AppProps } from "next/app";
+import Script from "next/script";
+
+export default function App({ Component, pageProps }: AppProps) {
+  return (
+    <>
+      <Script
+        id="dd-rum-sync"
+        src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"
+        crossOrigin=""
+        type="text/javascript"
+        strategy="beforeInteractive"
+      />
+      <Script id="datadog-rum">
+        {`
+          window.DD_RUM && window.DD_RUM.init({
+            clientToken: '<CLIENT_TOKEN>',
+            applicationId: '<YOUR_APPLICATION_ID>',
+            site: 'datadoghq.com',
+            service: '<SERVICE_NAME>',
+            env: '<ENV_NAME>',
+            sessionSampleRate: 100,
+            sessionReplaySampleRate: 20,
+          });
+        `}
+      </Script>
+      <Component {...pageProps} />
+    </>
+  );
+}
+{{< /code-block >}}
+
+{{% /tab %}}
+{{< /tabs >}}
+
+## Verifique y despliegue {#verify-and-deploy}
+
+1. Ejecute su aplicación localmente y visualice los [datos recopilados][12] en [paneles][13] o cree una consulta de búsqueda en [RUM Explorer][14].
+2. Despliegue sus cambios. Mientras lo hace, no olvide cambiar su entorno y versión para que pueda encontrar sus sesiones de producción más adelante.
+
+## Monitoreo de backend {#backend-monitoring}
+
+Para conectar RUM con sus trazas de backend:
+
+1. Configure [RUM and Traces][5] para correlacionar los datos de frontend y backend.
+2. Configure el [soporte de OpenTelemetry][6] si usa APM.
+
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://nextjs.org/
-[2]: https://app.datadoghq.com/rum/performance-monitoring?_gl=1*il22i*_gcl_aw*R0NMLjE2OTAzMDM5MzcuQ2owS0NRanc1ZjJsQmhDa0FSSXNBSGVUdmxqb3ZQX1YyMFRsV1o1UlJLVHNUNHNITll2ZEJ0bTZONnlxdVM1X3lzY2NOejE4QzVON1ktOGFBcHpYRUFMd193Y0I.*_gcl_au*MjMxOTI4ODMzLjE2OTAyMjI1NTA.*_ga*MTIwMTk2NTA5Ny4xNjY2NzEzMjY2*_ga_KN80RDFSQK*MTY5MTc5ODE4OS4xMzYuMS4xNjkxNzk4NTQyLjAuMC4w*_fplc*RnA3SEVTb1BoTG9ndDI0OFQ5TERxRWRtMjNwTWVrTWZ3VGNGeWRaYm9HRkpJSXBxVHdVdFNTcURCWW1rZENHUldmU2EyTzhtZ3NXVzRUR0JUTzRnSGdPeGRkVVpWYVA5V0x4JTJGeTFRNWo5djNqYmNwQnJpckdHUU93M08xU3clM0QlM0Q
-[3]: /es/real_user_monitoring/browser/data_collected/
-[4]: /es/real_user_monitoring/platform/dashboards/
-[5]: https://nextjs.org/docs/messages/next-script-for-ga#using-analyticsjs-legacy
-[6]: /es/real_user_monitoring/correlate_with_other_telemetry/apm/?tab=browserrum#setup-rum
-[7]: /es/real_user_monitoring/correlate_with_other_telemetry/apm/?tab=browserrum#opentelemetry-support
-[8]: https://vercel.com
+[2]: https://app.datadoghq.com/rum/performance-monitoring
+[3]: /es/real_user_monitoring/setup/data_collected/?platform=browser
+[4]: /es/real_user_monitoring/administer_and_extend_rum/dashboards/
+[5]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#setup
+[6]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/?platform=browser#opentelemetry-support
+[7]: https://vercel.com
+[8]: https://nextjs.org/docs/app
+[9]: https://nextjs.org/docs/app/building-your-application/rendering/client-components
+[10]: https://nextjs.org/docs/pages
+[11]: https://nextjs.org/docs/pages/building-your-application/routing/custom-app
+[12]: /es/real_user_monitoring/setup/data_collected/?platform=browser
+[13]: /es/real_user_monitoring/administer_and_extend_rum/dashboards/
+[14]: https://app.datadoghq.com/rum/sessions

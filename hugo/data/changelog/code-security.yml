@@ -12,3 +12,16 @@ entries:
       - UpdateSecurityIaCCustomRule
       - ValidateSecurityIaCCustomRule
     title: Add Code Security IaC custom rules Public API
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateSecurityIaCCustomRule
+      - DeleteSecurityIaCCustomRule
+      - GetSecurityIaCCustomRule
+      - ListSecurityIaCCustomRuleRevisions
+      - ListSecurityIaCCustomRules
+      - PublishSecurityIaCCustomRule
+      - UpdateSecurityIaCCustomRule
+      - ValidateSecurityIaCCustomRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

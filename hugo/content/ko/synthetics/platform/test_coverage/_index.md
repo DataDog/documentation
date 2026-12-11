@@ -10,7 +10,7 @@ further_reading:
 - link: /synthetics/browser_tests
   tag: 설명서
   text: Synthetic 브라우저 테스트 알아보기
-- link: /real_user_monitoring/application_monitoring/browser/tracking_user_actions
+- link: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser
   tag: 설명서
   text: RUM 액션에 대해 알아보기
 - link: /real_user_monitoring/session_replay
@@ -24,7 +24,7 @@ title: 테스트 적용 범위
 
 [{{< ui >}}Test Coverage{{< /ui >}} 페이지][1]는 [RUM 애플리케이션][2]의 전반적인 테스트 적용 범위에 대한 실행 가능한 인사이트를 제공합니다. [Browser RUM SDK에서 수집된 데이터][3]와 [Synthetic 브라우저 테스트 결과][4]를 사용합니다.
 
-{{< img src="synthetics/test_coverage/browser_actions.png" alt="개요 섹션, 테스트되지 않은 액션 섹션, 테스트된 액션 섹션이 있는 테스트 적용 범위 페이지" style="width:100%" >}}
+{{< img src="synthetics/test_coverage/browser_actions.png" alt="Overview, Untested Actions 및 Tested Actions 섹션이 표시된 Test Coverage 페이지" style="width:100%" >}}
 
 테스트 적용 범위 페이지에는 다음 정보가 표시됩니다.
 
@@ -80,7 +80,7 @@ title: 테스트 적용 범위
 
 [1]: https://app.datadoghq.com/synthetics/test-coverage/browser
 [2]: /ko/synthetics/guide/explore-rum-through-synthetics/
-[3]: /ko/real_user_monitoring/application_monitoring/browser/data_collected/
+[3]: /ko/real_user_monitoring/setup/data_collected/?platform=browser
 [4]: /ko/synthetics/browser_tests/
 [5]: /ko/real_user_monitoring/guide/send-rum-custom-actions/
 [6]: /ko/synthetics/metrics/

@@ -48,13 +48,50 @@ The OpenTelemetry Operator only sets up the workloads. The upstream OpenTelemetr
 
 <span id="prerequisites"></span>
 <span id="install-the-components"></span>
+
 Install the OpenTelemetry Operator and the OpenTelemetry Collectors in one of three ways.
 
-### With the OpenTelemetry Kube Stack installer (recommended)
+### With a coding agent (recommended)
 
+<span id="install-or-adapt-with-your-coding-agent-recommended"></span>
+<span id="install-or-adapt-with-a-coding-agent"></span>
+<span id="adapt-an-existing-setup"></span>
+<span id="adapt-to-ddot-with-a-coding-agent"></span>
+
+Datadog recommends installing with a coding agent, such as Claude Code, Codex, or Cursor, and the `dd-apm` skill, for both new setups and migrations. It's the same skill that guides the Datadog APM setup with Single Step Instrumentation. The coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT. The existing applications can have no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix.
+
+- **On a cluster with no OpenTelemetry setup**: The skill runs the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer).
+- **On a cluster with an existing setup**: The skill adapts the setup with the rules in Datadog's [coding agent guide][7] for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. It keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate existing instrumentation][19].
+
+Then the skill verifies the setup and troubleshoots failures.
+
+Install the skill in your coding agent:
+
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
+Point `kubectl` at the target cluster. Start with a non-production cluster. Then start your coding agent from the root of the repository that owns the applications and their deployment configuration, and give it this prompt:
+
+{{< skill-callout
+    title="Prompt your coding agent"
+    text="Copy this prompt into your AI coding agent after you install the `dd-apm` skill."
+    action_name="copy_dd_apm_otel_setup_prompt"
+    lang="text" >}}
+Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applications in this repository
+{{< /skill-callout >}}
+
+The same prompt works for a new setup and for a migration. The skill inspects the repository and the cluster first, and asks you to approve each change.
+
+### With the OpenTelemetry Kube Stack installer
+
+<span id="install-with-the-opentelemetry-kube-stack-installer"></span>
 <span id="install-with-the-opentelemetry-kube-stack-installer-recommended"></span>
 
-Datadog recommends its OpenTelemetry Kube Stack installer, which is built on the [OpenTelemetry Kube Stack Helm chart][16]. The installer supports DDOT and upstream components. One installation sets up two things:
+To install the components yourself, use Datadog's OpenTelemetry Kube Stack installer, which is built on the [OpenTelemetry Kube Stack Helm chart][16]. The installer supports DDOT and upstream components. One installation sets up two things:
 
 - **Automatic instrumentation of your workloads**: The installer deploys the OpenTelemetry Operator with an `Instrumentation` resource, and a `daemon` OpenTelemetry Collector. This DaemonSet receives the telemetry of the pods and enriches it with their Kubernetes and host metadata.
 - **OpenTelemetry-based Kubernetes monitoring**: The `daemon` OpenTelemetry Collector also collects the host and kubelet metrics and the container logs of each node. A `cluster` OpenTelemetry Collector collects the cluster-level metrics and the Kubernetes events.
@@ -69,26 +106,6 @@ To use the installer:
 2. [Annotate your workloads](#annotate-your-workloads).
 
 For the installer's options, verification steps, and uninstallation, see the [installer's README][6].
-
-### With a coding agent
-
-<span id="install-or-adapt-with-a-coding-agent"></span>
-
-<span id="adapt-an-existing-setup"></span>
-<span id="adapt-to-ddot-with-a-coding-agent"></span>
-
-A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT. The existing applications can have no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix. The [coding agent guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. The guide keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate existing instrumentation][19].
-
-Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
-
-```text
-Install or adapt DDOT for this repository's applications and telemetry configuration, following
-https://raw.githubusercontent.com/DataDog/opentelemetry-examples/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
-Inspect existing instrumentation first. Prefer OpenTelemetry APIs and standard configuration.
-Preserve intentional disables and exporters, and report conflicts before changing them.
-Verify each enabled signal through the OpenTelemetry Collector and in Datadog.
-Report blocked or untested checks explicitly.
-```
 
 ### With your own OpenTelemetry Operator
 

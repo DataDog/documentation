@@ -4,7 +4,7 @@ further_reading:
 - link: /session_replay/
   tag: Documentation
   text: En savoir plus sur Session Replay
-title: Enrichissez les rediffusions de vos sessions avec les composants du Shadow DOM
+title: Enrichir les rediffusions de vos sessions avec les composants du Shadow DOM
 ---
 <div class="alert alert-danger">
 Datadog prend uniquement en charge le Shadow DOM ouvert.

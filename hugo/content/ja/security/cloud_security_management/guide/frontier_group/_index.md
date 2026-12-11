@@ -2,17 +2,17 @@
 further_reading:
 - link: /security/cloud_security_management/misconfigurations/
   tag: ドキュメント
-  text: Cloud Security Misconfigurations で誤構成の追跡を開始
+  text: Cloud Security Misconfigurations で設定ミスの追跡を開始する
 - link: /security/cloud_security_management/identity_risks/
   tag: ドキュメント
-  text: Cloud Security Identity Risks でアイデンティティの状況を理解する
+  text: Cloud Security Identity Risks でアイデンティティの全体像を把握する
 - link: /security/cloud_security_management/vulnerabilities/
   tag: ドキュメント
-  text: Cloud Security Vulnerabilities について
+  text: Cloud Security Vulnerabilities の詳細を確認する
 title: フロンティアグループ
 ---
 {{< callout url="#" btn_hidden="true" header="フロンティアグループに参加する" >}}
-フロンティアグループは、Datadog が開発している最新の AI 機能にアクセスできるオプトインプログラムです。弊社は、自社の内部セキュリティチームに対して安心して利用できるもののみを有効にします。
+フロンティアグループは、Datadog が開発中の最新の AI 機能にアクセスできるオプトインプログラムです。当社は、自社のセキュリティチームに対して有効にしても問題ないと判断したもののみを有効にします。
 {{< /callout >}}
 
 ## 含まれるもの {#whats-included}
@@ -20,35 +20,35 @@ title: フロンティアグループ
 ### オーナーシップエージェント {#ownership-agent}
 
 ***ステータス:*** *一般提供*<br>
-特定のリソースを所有しているユーザーと、そのリソースの修正に責任を持つべきユーザーを自動的に推論します。データソース、サポートされているリソースタイプ、修正ワークフローの概要についてはオーナーシップエージェント[1]を参照し、独自のデータでオーナーシップルールをカスタマイズするには[オーナーシップ設定のセットアップ][2]を参照してください。
+特定のリソースの所有者と、その修正を担当すべき人を自動的に推定します。データソース、サポートされているリソースタイプ、修正ワークフローの概要については[Ownership Agent][1]を、独自のデータで所有権ルールをカスタマイズする方法については[Set Up Ownership Preferences][2]を参照してください。
 
 [1]: /ja/security/cloud_security_management/review_remediate/ownership_agent/
 [2]: /ja/security/cloud_security_management/review_remediate/ownership_preferences/
 
-### 1クリックで Misconfigurations を修正 {#1-click-misconfigurations-remediation}
+### 1 クリックでの設定ミス修正 {#1-click-misconfigurations-remediation}
 
-***ステータス:*** *フロンティアパートナーで利用可能*<br>
-実行中のクラウドリソースおよびそれらの IaC 定義における自動修正 (ヒューマンインザループを除く)。
+***ステータス:*** *フロンティアパートナー向けに提供*<br>
+人間が介在する部分を除き、稼働中のクラウドリソースとそれらの IaC 定義を自動的に修正します。
 
 ### 統合エクスプローラー {#unified-explorer}
 
-***ステータス:*** *フロンティアパートナーで利用可能*<br>
-誤構成、アイデンティティリスク、および 1 つのエクスプローラーに統合された攻撃経路。
+***ステータス:*** *フロンティアパートナー向けに提供*<br>
+設定ミス、アイデンティティリスク、攻撃パスを単一のエクスプローラーに統合します。
 
 ### CLI の脆弱性 {#cli-vulnerabilities}
 
-***ステータス:*** *フロンティアパートナーで利用可能*<br>
-CI/CD の脆弱性スキャン、エージェントフィードバックのコマンドラインインテグレーション。
+***ステータス:*** *フロンティアパートナー向けに提供*<br>
+CI/CD の脆弱性スキャンと、エージェントによるフィードバックのためのコマンドライン統合。
 
-### コンテナのパブリックアクセシビリティ {#container-public-accessibility}
+### コンテナのパブリックアクセス可能性 {#container-public-accessibility}
 
-***ステータス:*** *近日リリース予定*<br>
-EKS とランタイムデータを通じたコンテナのより正確なパブリックアクセス評価。
+***ステータス:*** *近日公開*<br>
+EKS とランタイムデータを使用した、コンテナのパブリックアクセスに関するより正確な評価。
 
-### 重要なアセット {#critical-assets}
+### 重要な資産 {#critical-assets}
 
 ***ステータス:*** *一般提供*<br>
-observability データに基づく重要な資産の自動推定。推定されたリストは、resource を追加または削除して調整できます。検出シグナルの概要と、リストを使用して検出結果に優先順位を付ける方法については、[Crown Jewels][3] を参照してください。
+可観測性データに基づく重要な資産の自動推定。リソースを追加または削除して、推定されたリストを調整できます。検出シグナルの概要と、リストを使用して調査結果の優先順位を付ける方法については、[Crown Jewels][3] を参照します。
 
 [3]: /ja/security/cloud_security_management/crown_jewels/
 

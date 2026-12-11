@@ -150,6 +150,7 @@ point the frontmatter at them, and update each row.
 -
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
   {% if and(equals($otel_sdk, "upstream_otel_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %} {% tooltip contents="Doesn't include SQL query-level monitoring, which needs a DDOT SDK." %}Partial{% /tooltip %}{% /if %}
+  {% if and(equals($otel_sdk, "upstream_otel_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the DDOT Collector. Doesn't include SQL query-level monitoring, which needs a DDOT SDK." %}With Agent{% /tooltip %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "ddot_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your databases. The Datadog Agent can run on your database hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), equals($otel_destination, "upstream_otel_collector")) %}{% tooltip contents="Needs the Datadog Agent to monitor your databases. The Datadog Agent can run on your database hosts instead of your application hosts." %}With Agent{% /tooltip %}{% /if %}
 ---
@@ -346,7 +347,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [23]: /profiler/
 [24]: /data_jobs/
 [25]: /data_streams/
-[26]: /opentelemetry/correlate/rum_and_traces/?tab=browserrum#opentelemetry-support
+[26]: /opentelemetry/correlate/rum_and_traces/?platform=browser#opentelemetry-support
 [27]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
 [28]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=dot_net
 [29]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=python
@@ -356,7 +357,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [33]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=ruby
 [34]: /opentelemetry/instrument/code_based_instrumentation/traces/?prog_lang=php
 [35]: /opentelemetry/integrations/runtime_metrics/
-[36]: /real_user_monitoring/correlate_with_other_telemetry/apm/
+[36]: /opentelemetry/correlate/rum_and_traces/
 [37]: /network_monitoring/cloud_network_monitoring/setup/
 [38]: /integrations/guide/source-code-integration/?tab=go#configure-telemetry-tagging
 [39]: /opentelemetry/setup/collector_exporter/datadog_exporter/

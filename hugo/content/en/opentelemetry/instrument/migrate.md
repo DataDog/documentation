@@ -41,20 +41,28 @@ Datadog recommends a coding agent for migrations to DDOT components. The right c
 
 A coding agent inspects your repositories, and your clusters if it has access. It then applies the rules that match what it finds.
 
-Datadog's [adapt-existing-configuration guide][2] gives the coding agent these rules for every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
+Datadog's [adapt-existing-configuration guide][2] is specific to DDOT. It gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the OpenTelemetry Operator's `Instrumentation` resource, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
 
-Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
+Use the `dd-apm` skill, the same skill that guides the Datadog APM setup with Single Step Instrumentation. It applies the guide's rules. On Kubernetes, it also verifies the setup and troubleshoots failures. Install the skill in your coding agent:
 
-```text
-Adapt this repository's applications and telemetry configuration to DDOT, following
-https://raw.githubusercontent.com/DataDog/opentelemetry-examples/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
-Inspect existing instrumentation first. Prefer OpenTelemetry APIs and standard configuration.
-Preserve intentional disables and exporters, and report conflicts before changing them.
-Verify each enabled signal through the OpenTelemetry Collector and in Datadog.
-Report blocked or untested checks explicitly.
-```
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
 
-The coding agent reports the conflicts and the checks it couldn't run. Review its changes before you deploy them.
+Point `kubectl` at the target cluster. Start with a non-production cluster. Then start your coding agent from the root of the repository that owns the applications and their deployment configuration, and give it this prompt:
+
+{{< skill-callout
+    title="Prompt your coding agent"
+    text="Copy this prompt into your AI coding agent after you install the `dd-apm` skill."
+    action_name="copy_dd_apm_otel_setup_prompt"
+    lang="text" >}}
+Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applications in this repository
+{{< /skill-callout >}}
+
+The same prompt works for a new setup and for a migration. The skill inspects the repository and the cluster first, and asks you to approve each change. The coding agent reports the conflicts and the checks it couldn't run. Review its changes before you deploy them.
 
 ## From Datadog SDKs
 

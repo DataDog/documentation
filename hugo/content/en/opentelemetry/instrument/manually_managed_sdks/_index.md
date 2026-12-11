@@ -16,6 +16,15 @@ With manually managed OpenTelemetry SDKs, you add the OpenTelemetry SDK to the a
 
 Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: set the core configuration (service identity and OTLP export to the OpenTelemetry Collector), install the OpenTelemetry SDK, and start the application. For a DDOT SDK, you also set a few environment variables that activate it. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 
+Datadog recommends setting up OpenTelemetry with a coding agent and the `dd-apm` skill. The skill adapts your applications, including their build and deployment configuration, with the rules in Datadog's [coding agent guide][5]. See [Set up with your coding agent][6].
+
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
 {{< tabs >}}
 {{% tab "DDOT (recommended)" %}}
 
@@ -57,3 +66,5 @@ For the other languages, see [Upstream OpenTelemetry SDKs][4].
 [2]: /opentelemetry/setup/ddot_collector/
 [3]: /opentelemetry/setup/collector_exporter/
 [4]: /opentelemetry/instrument/upstream_otel_sdks/
+[5]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
+[6]: /opentelemetry/instrument/#set-up-with-your-coding-agent-recommended
