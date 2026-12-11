@@ -14,7 +14,7 @@ further_reading:
 ---
 
 <div class="alert alert-info">
-This feature is in preview and requires Datadog Agent v7.84 or later. If you set up Database Monitoring for ClickHouse with an Agent version earlier than 7.84, see <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Upgrading the ClickHouse integration</a> to grant the additional permissions before you upgrade. Customers who participate in the Datadog Database Monitoring for ClickHouse preview <strong>will not be charged</strong> for usage incurred during the preview period. No additional enablement is required; follow the setup instructions below to get started.
+Database Monitoring for ClickHouse requires Datadog Agent v7.84 or later. If you set up Database Monitoring for ClickHouse with an earlier Agent version, grant the additional permissions before you upgrade. See <a href="/database_monitoring/guide/clickhouse_agent_upgrade/">Upgrading the ClickHouse integration</a>.
 </div>
 
 ### ClickHouse versions supported
