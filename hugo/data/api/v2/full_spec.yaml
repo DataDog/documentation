@@ -158414,6 +158414,8 @@ components:
     SyntheticsDowntimeTimeSlotRecurrenceResponse:
       description: Recurrence settings returned in a Synthetics downtime time slot response.
       properties:
+        end:
+          $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
         frequency:
           $ref: "#/components/schemas/SyntheticsDowntimeFrequency"
         interval:
@@ -158423,6 +158425,7 @@ components:
           type: integer
         until:
           $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
+          deprecated: true
         weekdayPositions:
           $ref: "#/components/schemas/SyntheticsDowntimeWeekdayPositions"
         weekdays:
@@ -262620,6 +262623,12 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
