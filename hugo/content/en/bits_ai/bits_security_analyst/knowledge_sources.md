@@ -37,14 +37,14 @@ General org context is organization-level instructions that Bits applies to all 
 
 ### Situational context
 
-Situational context is investigation-specific facts that Bits applies in specific situations. Each entry can be up to 1,000 characters. You can search and filter the table of context entries, and choose to view expired entries, to get an overview of existing context.
+Situational context is investigation-specific facts that Bits applies in specific situations. Each entry can be up to 1,000 characters.
 
 1. On the [**Knowledge Sources**][1] page, go to the **Context** tab and click **Create Context Entry**. In the window that opens, enter:
    - **Title**: A short title for your entry.
    - **Context description**: The information you want Bits to take into account.
    - **Status**: Choose to enable this piece of context, or to save it without enabling it.
    - **Expiration date** (optional): A date for Bits to stop taking this piece of context into account.
-1. Click **Create Entry**. The window closes and your context appears in the table.
+1. Click **Create Entry**.
 
 ### Skills
 
