@@ -33,6 +33,8 @@ further_reading:
 
 Select your language in the **Language** filter. The Datadog SDKs for Ruby, PHP, and Rust also support this API, but they aren't DDOT SDKs.
 
+For the other signals, see the [Metrics API](/opentelemetry/instrument/code_based_instrumentation/metrics/) and [Logs API](/opentelemetry/instrument/code_based_instrumentation/logs/).
+
 ## Overview
 
 Use the OpenTelemetry Traces API with DDOT SDKs to create custom spans, add attributes, record events, and more. The spans follow the OpenTelemetry Semantic Conventions, and the DDOT SDK exports them over OTLP with its other spans.

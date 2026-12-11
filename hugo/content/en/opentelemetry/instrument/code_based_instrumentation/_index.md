@@ -25,6 +25,17 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 
 Your instrumentation depends on the OpenTelemetry API. The OpenTelemetry SDK in your application implements that API and exports the spans. Install a DDOT SDK or an upstream OpenTelemetry SDK with [automatic injection or manual setup][1]. The examples on this page use the same API with either SDK, so you can switch SDKs without changing your instrumentation. Each example lists any SDK-specific initialization after the code.
 
+## Choose an API
+
+<span id="add-custom-metrics-and-logs"></span>
+<span id="metrics-and-logs"></span>
+
+- **[Traces API][6]**: Create spans, add attributes, and record events. The examples on this page cover spans.
+- **[Metrics API][8]**: Send custom application metrics, as an alternative to DogStatsD.
+- **[Logs API][9]**: Send custom application logs, as an alternative to Datadog log injection.
+
+Each reference covers DDOT SDKs and Datadog SDKs, with a language filter. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
+
 ## Create a span
 
 Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the SDK on your [language page][3].
@@ -190,12 +201,6 @@ func processOrderWithSpan(ctx context.Context, orderID string) error {
 {{< /programming-lang-wrapper >}}
 
 Pass the context to the functions you call so that their spans join the same trace. For attribute names, follow the [OpenTelemetry Semantic Conventions][5], for example `http.request.method` or `db.system.name`.
-
-## Add custom metrics and logs
-
-<span id="metrics-and-logs"></span>
-
-To add custom metrics and logs with DDOT SDKs, see the [OpenTelemetry Metrics API][8], [OpenTelemetry Logs API][9], and [OpenTelemetry Traces API][6] references. With upstream OpenTelemetry SDKs, see the [OpenTelemetry documentation for your language][7].
 
 ## Add spans without code changes
 

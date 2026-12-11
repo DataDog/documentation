@@ -25,6 +25,8 @@ further_reading:
 
 Select your language in the **Language** filter. The Datadog SDKs for Ruby, PHP, and Rust also support this API, but they aren't DDOT SDKs.
 
+For the other signals, see the [Traces API](/opentelemetry/instrument/code_based_instrumentation/traces/) and [Logs API](/opentelemetry/instrument/code_based_instrumentation/logs/).
+
 <!-- Show content only for languages that support metrics -->
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "ruby", "go", "php", "rust", "java"]) %}
 
