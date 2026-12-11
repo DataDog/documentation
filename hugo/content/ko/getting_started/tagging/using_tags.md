@@ -398,8 +398,8 @@ SLO 태그는 SLO의 기초 메트릭이나 모니터에 사용된 메트릭 또
 [12]: /ko/logs/explorer/patterns/
 [13]: /ko/logs/live_tail/
 [14]: /ko/logs/log_configuration/pipelines
-[15]: /ko/real_user_monitoring/explorer/
-[16]: /ko/real_user_monitoring/explorer/search/
+[15]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/
+[16]: /ko/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [17]: /ko/api/
 [18]: /ko/api/v1/downtimes/#schedule-a-downtime
 [19]: /ko/api/v1/events/#query-the-event-stream

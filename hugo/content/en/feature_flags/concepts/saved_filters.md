@@ -58,7 +58,7 @@ You can also create and manage saved filters through the API. This is useful whe
 | Archive a saved filter | `POST /api/v2/feature-flags/saved-filters/{saved_filter_id}/archive` |
 | Unarchive a saved filter | `POST /api/v2/feature-flags/saved-filters/{saved_filter_id}/unarchive` |
 
-All requests authenticate with an API key and an application key. Write operations require feature flag write access. Request and response bodies use the JSON:API document format, with the filter's fields under `data.attributes`. For the full schemas, see the [Feature Flags API reference][3].
+All requests authenticate with an API key and an application key. Write operations require feature flag write access. Request and response bodies use the JSON:API document format, with the filter's fields under `data.attributes`. For the full schemas, see the [Feature Flags API reference][4].
 
 To create a saved rule:
 
@@ -129,7 +129,7 @@ A single edit can change targeting behavior across many flags at once.
 
 Editing saved filters requires feature flag write access. Governance settings on the flags that use a filter can block some changes:
 
-- **Permission restrictions on downstream flags**: If a saved filter is used by a flag with granular permission restrictions, you must be among the users or teams allowed to modify that flag. If you are not, you cannot edit the saved filter.
+- **Permission restrictions on downstream flags and environments**: To edit a saved filter's conditions, you need Editor access to every flag that uses the filter, including archived flags. You also need Editor access to every environment where those flags use it. For more information, see [Environment permissions][3].
 - **Change approvals on downstream flags**: If a saved filter is used by flags that require approval for changes, edits to the filter are blocked until those requirements are satisfied. This helps prevent an upstream filter change from bypassing approval on the flags that depend on it.
 
 ## Archive a saved filter
@@ -148,4 +148,5 @@ Flags that already use the filter continue to work. You can unarchive a filter a
 
 [1]: /feature_flags/concepts/targeting_rules/#filters-and-evaluation-context
 [2]: /feature_flags/concepts/targeting_rules/
-[3]: /api/latest/feature-flags/
+[3]: /feature_flags/concepts/permissions/#environment-permissions
+[4]: /api/latest/feature-flags/

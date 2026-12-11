@@ -25,7 +25,7 @@ Les sections suivantes décrivent les unités de tarification les plus courantes
   * Sur un plan de haut niveau (HWMP), le nombre de hosts facturables est calculé à la fin du mois en utilisant le nombre maximum (haut niveau) des 99 % inférieurs de l'utilisation pour ces heures. Datadog exclut le 1 % supérieur pour réduire l'impact des pics d'utilisation sur votre facture.
   * Sur un plan hybride mensuel/horaire (MHP), Datadog facture votre engagement mensuel minimum, et pour toute heure de host au-delà de cet engagement, Datadog facture un tarif horaire.
 * Un **conteneur** est un environnement d'exploitation autonome qui inclut des logiciels d'application ainsi que des bibliothèques et des paramètres de système d'exploitation limités. Toutes les cinq minutes, Datadog enregistre le nombre de conteneurs uniques que vous surveillez dans le service Datadog Infrastructure. Datadog facture mensuellement en fonction des heures fractionnaires des conteneurs surveillés.
-* Une [**métrique personnalisée**][2] est une combinaison unique d'un nom de métrique, d'un host ID et de ses tags. Dans le cadre de la tarification par cardinalité, Datadog facture en fonction de la moyenne mensuelle, par heure, des métriques personnalisées uniques soumises au service Datadog Infrastructure. Datadog propose également une [tarification par nom de métrique][12], qui facture plutôt en fonction des noms de métriques et du volume de points de données.
+* Une [**métrique personnalisée**][2] est une combinaison unique d'un nom de métrique, d'un host ID et de ses tags. Dans le cadre de la tarification par cardinalité, Datadog facture en fonction de la moyenne mensuelle, par heure, des métriques personnalisées uniques soumises au service Datadog Infrastructure. Datadog propose également une [tarification par Metric Name][12], qui facture plutôt en fonction des noms de métriques et du volume de points de données.
 * Un **appareil** est un capteur physique comprenant un ou plusieurs ordinateurs à carte unique dans un châssis. Datadog enregistre et facture le nombre d'appareils et de hosts que vous surveillez simultanément dans le service Datadog Infrastructure.
 * Une **tâche AWS Fargate** est une collection de conteneurs configurés via la plateforme d'orchestration de conteneurs ECS d'AWS. Datadog enregistre le nombre d'instances de tâches que vous surveillez dans le service Datadog Infrastructure (ou APM) à des intervalles de cinq minutes. Datadog agrège les mesures basées sur les intervalles à la fin du mois et vous facture en fonction du nombre total d'heures pendant lesquelles vos applications ont été exécutées et surveillées.
 
@@ -81,39 +81,39 @@ Vous pouvez mettre en place des contrôles pour les volumes de spans indexés et
 * Datadog enregistre le nombre de hosts Continuous Profiler uniques que vous surveillez simultanément avec le service Datadog Continuous Profiler une fois par heure.
   * Le nombre de hosts facturables est calculé à la fin du mois en utilisant le nombre maximal (haut niveau) des 99 % inférieurs de l'utilisation pour ces heures. Datadog exclut le 1 % supérieur pour réduire l'impact des pics d'utilisation sur votre facture.
   * Chaque host peut profiler gratuitement jusqu'à quatre conteneurs. Les conteneurs au-delà de ce nombre sont facturés 2 $ par conteneur.
-    **Remarque** : ce quota est agrégé sur l'ensemble des hosts. Ainsi, si vous avez quatre conteneurs en moyenne sur l'ensemble de vos hosts, vous n'êtes pas facturé comme si, pour chaque host, vous en aviez davantage.
+    **Remarque** : ce quota est agrégé sur l'ensemble des hosts. Ainsi, si vous avez quatre conteneurs en moyenne sur l'ensemble de vos hosts, vous n'êtes pas facturé comme si, pour chaque host, vous en aviez davantage.
 * Datadog mesure le nombre total de conteneurs en cours de profilage. Un conteneur est un environnement d'exploitation autonome qui inclut des logiciels d'application ainsi que des bibliothèques et des paramètres de système d'exploitation limités. Toutes les cinq minutes, Datadog enregistre le nombre de conteneurs uniques que vous surveillez dans le service Datadog Continuous Profiler. Datadog facture mensuellement en fonction des heures fractionnaires des conteneurs surveillés. Pour Continuous Profiler, Datadog ne comptabilise dans le nombre total de conteneurs surveillés que les conteneurs exécutant le service Continuous Profiler.
 
 ## Incident Management {#incident-management}
 
 * Pour les organisations disposant d'un forfait basé sur le nombre de sièges, Datadog facture en fonction de l'engagement de sièges de votre organisation. 
 * Pour les organisations disposant de l'ancien forfait basé sur l'utilisation, Datadog suit le nombre d'utilisateurs actifs mensuels d'Incident Management.
-  * Datadog considère un utilisateur comme un **utilisateur actif** s'il a utilisé les fonctionnalités de Datadog pour contribuer de manière substantielle à la réponse aux incidents. Par exemple, vous devenez un utilisateur actif pour le mois lorsque vous :
+  * Datadog considère un utilisateur comme un **utilisateur actif** s'il a utilisé les fonctionnalités de Datadog pour contribuer de manière substantielle à la réponse aux incidents. Par exemple, vous devenez un utilisateur actif pour le mois lorsque vous :
     * Mettez à jour l'état, la gravité ou d'autres champs d'un incident
     * Commentez la chronologie de l'incident
     * Envoyez des notifications d'incident
     * Ajoutez des intervenants ou attribuez des rôles d'intervenant
     * Créez, modifiez ou attribuez des suivis d'incident
     * Générez un post-mortem
-  * Vous _ne_ devenez pas un utilisateur actif lorsque vous :
+  * Vous _ne_ devenez pas un utilisateur actif lorsque vous :
     * Déclarez, consultez ou recherchez des incidents
     * Rejoignez des canaux, des réunions ou des appels tiers connectés à l'incident
     * Publiez des messages dans le canal Slack ou Microsoft Teams de l'incident (même si le message est automatiquement synchronisé avec la chronologie de l'incident)
 
 ## CI Visibility {#ci-visibility}
 
-* Datadog suit le nombre de contributeurs Git uniques qui envoient des données de pipeline au service CI Visibility.
+* Datadog suit le nombre de contributeurs Git distincts qui envoient des données de pipeline au service CI Visibility.
 * Un **contributeur git** désigne un contributeur git actif, identifié par son adresse e-mail d'auteur git. Un contributeur est comptabilisé dans la facturation s'il effectue au moins trois commits au cours d'un mois donné.
   * Dans le cas où un pipeline n'est pas associé à un dépôt git, ou si les métadonnées git ne sont pas disponibles, le nom d'utilisateur de la personne déclenchant l'exécution du pipeline est utilisé comme contributeur facturable.
 * Chaque pipeline, phase de pipeline et job de pipeline compte comme un **span de pipeline**.
 
 ## Test Optimization {#test-optimization}
 
-* Datadog suit le nombre de contributeurs Git uniques qui envoient des données de test à Test Optimization.
+* Datadog suit le nombre de contributeurs Git distincts qui envoient des données de test à Test Optimization.
 * Un **contributeur Git** désigne un contributeur Git actif, identifié par son adresse e-mail d'auteur Git. Un contributeur Git est comptabilisé dans la facturation s'il effectue au moins trois commits au cours d'un mois donné.
 * Chaque exécution de test individuelle compte comme un **span de test**. Les spans de test générés par les fonctionnalités de Test Optimization, tels que les nouvelles tentatives ajoutées par Auto Test Retries, ne sont pas facturés. Les tests ignorés par Test Impact Analysis ne sont pas non plus facturés.
 
-Pour plus d'informations, consultez [Facturation de CI/CD Optimization][13].
+Pour plus d'informations, consultez [CI/CD Optimization Billing][13].
 
 ## Dépannage {#troubleshooting}
 
@@ -130,7 +130,7 @@ Contactez le [service commercial][8] ou votre [chargé de compte][9] pour toute 
 [7]: /fr/help/
 [8]: mailto:sales@datadoghq.com
 [9]: mailto:success@datadoghq.com
-[10]: /fr/real_user_monitoring/rum_without_limits/
+[10]: /fr/real_user_monitoring/retain_and_recover_valuable_sessions/
 [11]: https://www.datadoghq.com/pricing/?product=real-user-monitoring#products
 [12]: /fr/account_management/billing/metric_name_pricing/
 [13]: /fr/account_management/billing/ci_visibility/#counting-test-spans
