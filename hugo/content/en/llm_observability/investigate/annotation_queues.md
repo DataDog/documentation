@@ -213,7 +213,7 @@ The workspace remembers the last view that loaded successfully for your user and
 To create a custom view, you need:
 
 - Access to {{< ui >}}Create a custom view{{< /ui >}} in the view menu.
-- A local coding agent and Node.js version 20.12.0 or later. See the [Datadog Apps prerequisites][19].
+- A local coding agent and Node.js 20.19 or later (Node.js 20) or 22.13 or later (Node.js 22 and later). See the [Datadog Apps prerequisites][19].
 - Permission to create and publish Datadog Apps in the organization where you review annotations. See [App permissions][20].
 
 Open an interaction in an annotation queue. In the view menu, select {{< ui >}}Create a custom view{{< /ui >}}.
