@@ -43,13 +43,23 @@ A coding agent inspects your repositories and, if it has access, your clusters, 
 
 Datadog's [adapt-existing-configuration guide][2] is specific to DDOT: it gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
 
-Datadog recommends the `dd-apm` skill, the same skill that guides the Datadog APM setup with Single Step Instrumentation. It applies the rules of the guide. On Kubernetes, it also verifies the setup and troubleshoots failures. Install it in your coding agent, then run your coding agent from the repository that owns the applications and their deployment configuration, and ask it to adapt them to DDOT:
+Datadog recommends the `dd-apm` skill, the same skill that guides the Datadog APM setup with Single Step Instrumentation. It applies the rules of the guide. On Kubernetes, it also verifies the setup and troubleshoots failures. Install it in your coding agent:
 
 {{< skill-callout
     title="Set up OpenTelemetry with your coding agent (recommended)"
     text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
     action_name="copy_dd_apm_skill_install_cmd" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
+Then point `kubectl` at the target cluster, a non-production one first, start your coding agent from the root of the repository that owns the applications and their deployment configuration, and give it this prompt. The same prompt installs a new setup or migrates an existing one: the skill inspects the repository and the cluster first, and asks you to approve each change.
+
+{{< skill-callout
+    title="Prompt your coding agent"
+    text="Copy this prompt into your AI coding agent after you install the `dd-apm` skill."
+    action_name="copy_dd_apm_otel_setup_prompt"
+    lang="text" >}}
+Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applications in this repository
 {{< /skill-callout >}}
 
 The coding agent reports the conflicts and the checks it couldn't run. Review its changes before you deploy them.

@@ -74,6 +74,16 @@ Datadog recommends this path, for new setups and migrations. The `dd-apm` skill 
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
 {{< /skill-callout >}}
 
+Then point `kubectl` at the target cluster, a non-production one first, start your coding agent from the root of the repository that owns the applications and their deployment configuration, and give it this prompt. The same prompt installs a new setup or migrates an existing one: the skill inspects the repository and the cluster first, and asks you to approve each change.
+
+{{< skill-callout
+    title="Prompt your coding agent"
+    text="Copy this prompt into your AI coding agent after you install the `dd-apm` skill."
+    action_name="copy_dd_apm_otel_setup_prompt"
+    lang="text" >}}
+Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applications in this repository
+{{< /skill-callout >}}
+
 ## Install with the OpenTelemetry Kube Stack installer
 
 <span id="install-with-the-opentelemetry-kube-stack-installer-recommended"></span>
