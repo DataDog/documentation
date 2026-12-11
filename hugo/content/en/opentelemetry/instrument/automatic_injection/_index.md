@@ -15,12 +15,12 @@ further_reading:
 
 ## Overview
 
-On Kubernetes, the [OpenTelemetry Operator][1] injects an OpenTelemetry SDK into the pods of annotated workloads when they start. An `Instrumentation` custom resource sets the SDK image for each language and the SDK configuration, as environment variables. You don't change your applications or their images, and you configure every workload in one place.
+On Kubernetes, the [OpenTelemetry Operator][1] instruments your applications without changes to their code or images. You annotate your workloads, and the OpenTelemetry Operator injects the OpenTelemetry SDK when their pods start. You manage the configuration in one place: the `Instrumentation` resource.
 
-The OpenTelemetry Operator can inject two kinds of OpenTelemetry SDKs. You choose one with the images and configuration in the `Instrumentation` resource. Both kinds follow the OpenTelemetry Semantic Conventions, send their telemetry over standard OTLP, and use the standard OpenTelemetry configuration:
+The `Instrumentation` resource also sets which OpenTelemetry SDK the OpenTelemetry Operator injects: a DDOT SDK or an upstream OpenTelemetry SDK. Both follow the OpenTelemetry Semantic Conventions, send their telemetry over OTLP, and use the standard OpenTelemetry configuration:
 
-- **DDOT SDKs** (Preview, recommended): Set the DDOT SDK images in the `Instrumentation` resource, with the environment variables that activate DDOT SDKs. DDOT SDKs add Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
-- **Upstream OpenTelemetry SDKs**: The OpenTelemetry Operator uses the images of the OpenTelemetry project by default.
+- **DDOT SDKs** (Preview, recommended): Set the DDOT SDK images and the environment variables that activate DDOT SDKs. DDOT SDKs add Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **Upstream OpenTelemetry SDKs**: Keep the default images from the OpenTelemetry project.
 
 For each workload, the OpenTelemetry Operator injects one of the following:
 
@@ -53,7 +53,7 @@ The OpenTelemetry Operator only sets up the workloads. The upstream OpenTelemetr
 
 ## Install the components
 
-Install the OpenTelemetry Operator and OpenTelemetry Collectors in one of three ways.
+Install the OpenTelemetry Operator, the OpenTelemetry Collectors, and, with DDOT SDKs, a Datadog Agent for the DDOT SDK add-ons, in one of three ways. If some of them are already installed in your cluster, Datadog recommends that the coding agent adapts them. To adapt them yourself, see [With your own OpenTelemetry Operator](#with-your-own-opentelemetry-operator).
 
 ### With a coding agent (recommended)
 
@@ -62,12 +62,14 @@ Install the OpenTelemetry Operator and OpenTelemetry Collectors in one of three 
 <span id="adapt-an-existing-setup"></span>
 <span id="adapt-to-ddot-with-a-coding-agent"></span>
 
-Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill. It's the same skill that guides the Datadog APM setup with Single Step Instrumentation. Your applications can have no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix.
+Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill. Your applications can have no instrumentation, OpenTelemetry SDKs, Datadog SDKs, or a mix. The skill keeps the OpenTelemetry instrumentation already in place. See also [Migrate existing instrumentation][19].
 
-- **On a cluster with no OpenTelemetry setup**: The skill installs DDOT with the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer).
-- **On a cluster with an existing setup**: The skill adapts the setup to DDOT with the rules in Datadog's [coding agent guide][7] for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. It keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate existing instrumentation][19].
+- **On a cluster with no OpenTelemetry setup**: The skill runs the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer), which installs the OpenTelemetry SDKs, through the OpenTelemetry Operator, and the OpenTelemetry Collectors.
+- **On a cluster with an existing setup**: The skill adapts the OpenTelemetry Collectors, the `Instrumentation` resource, and the OpenTelemetry SDK configuration.
 
 Then the skill verifies the setup and troubleshoots failures.
+
+<div class="alert alert-info">The <code>dd-apm</code> skill sets up only DDOT components, such as DDOT SDKs and the DDOT Collector. For an upstream setup, use the <a href="#install-with-the-opentelemetry-kube-stack-installer">OpenTelemetry Kube Stack installer</a> with the upstream components.</div>
 
 {{< skill-callout
     title="Set up OpenTelemetry with a coding agent"
@@ -215,7 +217,6 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [1]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
 [2]: /opentelemetry/instrument/manually_managed_sdks/go/
 [6]: https://github.com/DataDog/opentelemetry-examples/tree/main/guides/kubernetes/configuration/opentelemetry-kube-stack#readme
-[7]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
 [8]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 [9]: /opentelemetry/compatibility/?otel_sdk=ddot_sdk#ddot-sdk-setups
 [10]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
