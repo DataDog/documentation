@@ -61,7 +61,7 @@ The rate limit visibility metrics use the `datadog.apis.rate_limit.usage.*` name
 * Organization
 * `datadog.apis.rate_limit.usage.per_org_count`
 * `datadog.apis.rate_limit.usage.per_org_blocked_count`
-* `datadog.apis.rate_limit.usage.per_org_pct`
+* `datadog.apis.rate_limit.usage.per_org_pct`, `datadog.apis.rate_limit.usage.per_org_total_pct`
 ---
 * User
 * `datadog.apis.rate_limit.usage.per_user_count`
@@ -149,7 +149,7 @@ These tags aren't backfilled. Points emitted before the tags were available don'
 
 Graph the sum of the three `*_count` metrics by `limit_name`. For example:
 ```
-default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_count{*} by {limit_name})
+default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_count{*} by {limit_name}.as_count())
 ```
 
 ###### Blocked requests by rate limit name
@@ -157,7 +157,15 @@ default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name})
 Graph the sum of the three `*_blocked_count` metrics by `limit_name`. For example: 
 
 ```
-default_zero(sum:datadog.apis.rate_limit.usage.per_org_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_blocked_count{*} by {limit_name})
+default_zero(sum:datadog.apis.rate_limit.usage.per_org_blocked_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_blocked_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_blocked_count{*} by {limit_name}.as_count())
+```
+
+###### Organization-wide utilization by rate limit name
+
+Graph the maximum `per_org_total_pct` by `limit_name`. For example:
+
+```
+max:datadog.apis.rate_limit.usage.per_org_total_pct{org_scope:current_org} by {limit_name}
 ```
 
 ###### Configured requests per rate limit window
