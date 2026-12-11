@@ -752,7 +752,7 @@ menu:
       identifier: otel_automatic_injection
       parent: otel-instrumentation
       weight: 299
-    - name: Use Your Own Operator
+    - name: Use Your Own OpenTelemetry Operator
       url: /opentelemetry/instrument/automatic_injection/manual_setup/
       identifier: otel_automatic_injection_manual_setup
       parent: otel_automatic_injection

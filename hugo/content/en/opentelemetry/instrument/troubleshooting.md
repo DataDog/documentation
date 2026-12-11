@@ -26,9 +26,9 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 **Resolution**:
 
 - **Annotation location**: Put the `instrumentation.opentelemetry.io/inject-<language>` annotation on the **pod template** (`spec.template.metadata.annotations`), not on the Deployment's own metadata.
-- **Pod restart**: Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The Operator injects pods only when they're created.
+- **Pod restart**: Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The OpenTelemetry Operator injects pods only when they're created.
 - **`Instrumentation` resource**: Create the `Instrumentation` resource in the namespace of the workload, or name it in the annotation as `<namespace>/<instrumentation-name>`. When a namespace has several `Instrumentation` resources, the annotation must name one.
-- **OpenTelemetry Operator health**: Check that the Operator and its admission webhook are running. Read the Operator logs for injection errors. The webhook needs a certificate, typically from cert-manager.
+- **OpenTelemetry Operator health**: Check that the OpenTelemetry Operator and its admission webhook are running. Read the OpenTelemetry Operator logs for injection errors. The webhook needs a certificate, typically from cert-manager.
 
 ## Spans are duplicated
 

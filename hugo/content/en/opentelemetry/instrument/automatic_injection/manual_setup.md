@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-Use this page if you already run an OpenTelemetry Operator and Collectors in your cluster, or if you install them yourself instead of with the [OpenTelemetry Kube Stack installer][1]. You set up:
+Use this page if you already run an OpenTelemetry Operator and OpenTelemetry Collectors in your cluster, or if you install them yourself instead of with the [OpenTelemetry Kube Stack installer][1]. You set up:
 
 1. The OpenTelemetry Operator.
 2. An OpenTelemetry Collector running as a DaemonSet.
@@ -26,11 +26,11 @@ Skip the steps for components that are already installed. Then [annotate your wo
 
 ## Install the OpenTelemetry Operator
 
-Install the [OpenTelemetry Operator][3] and cert-manager. The Operator's admission webhook needs cert-manager. For the commands, see [Install the OpenTelemetry Operator][4].
+Install the [OpenTelemetry Operator][3] and cert-manager. The OpenTelemetry Operator's admission webhook needs cert-manager. For the commands, see [Install the OpenTelemetry Operator][4].
 
 ## Deploy the OpenTelemetry Collector as a DaemonSet
 
-Datadog recommends running the OpenTelemetry Collector as a DaemonSet. Each node's Collector then receives the telemetry of the pods on that node. Its `k8s_attributes` processor enriches the telemetry with the Kubernetes and host metadata of the pods, such as the pod, the workload, and the host name.
+Datadog recommends running the OpenTelemetry Collector as a DaemonSet. Each node's OpenTelemetry Collector then receives the telemetry of the pods on that node. Its `k8s_attributes` processor enriches the telemetry with the Kubernetes and host metadata of the pods, such as the pod, the workload, and the host name.
 
 {{< tabs >}}
 {{% tab "DDOT Collector (recommended)" %}}
@@ -50,7 +50,7 @@ Deploy the upstream OpenTelemetry Collector as a DaemonSet, with the Datadog com
 {{% /tab %}}
 {{< /tabs >}}
 
-Note the endpoint that the pods use to reach the Collector. You use it as `<OTEL_COLLECTOR_HOST>` in the `Instrumentation` resource.
+Note the endpoint that the pods use to reach the OpenTelemetry Collector. You use it as `<OTEL_COLLECTOR_HOST>` in the `Instrumentation` resource.
 
 ## Deploy the Datadog Agent for the DDOT SDK add-ons
 
@@ -179,7 +179,7 @@ spec:
 EOF
 ```
 
-The Operator uses the upstream OpenTelemetry SDK images of its release by default. To pin them, set `image` in the `java`, `dotnet`, `nodejs`, and `python` sections.
+The OpenTelemetry Operator uses the upstream OpenTelemetry SDK images of its release by default. To pin them, set `image` in the `java`, `dotnet`, `nodejs`, and `python` sections.
 
 {{% /tab %}}
 {{< /tabs >}}

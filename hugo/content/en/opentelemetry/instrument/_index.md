@@ -17,9 +17,9 @@ further_reading:
 
 To instrument an application, add an OpenTelemetry SDK to its process. When the SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries. The SDK sends them over OTLP to an OpenTelemetry Collector, which sends them to Datadog. Run one SDK per application process to avoid duplicate instrumentation.
 
-Datadog recommends the [DDOT Collector][1], which is in Preview. The [upstream OpenTelemetry Collector][2] also works. For the Collector options, see [Send OpenTelemetry Data to Datadog][3].
+Datadog recommends the [DDOT Collector][1], which is in Preview. The [upstream OpenTelemetry Collector][2] also works. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog][3].
 
-If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12]. If you run upstream OpenTelemetry SDKs and the upstream Collector, you don't need to migrate to DDOT. Datadog supports their telemetry with some changes to the SDK configuration, such as delta temporality for metrics, and to the Collector configuration. Adopt DDOT components when you want their Datadog-specific capabilities.
+If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12]. If you run upstream OpenTelemetry SDKs and the upstream Collector, you don't need to migrate to DDOT. Datadog supports their telemetry with some changes to the SDK configuration, such as delta temporality for metrics, and to the OpenTelemetry Collector configuration. Adopt DDOT components when you want their Datadog-specific capabilities.
 
 ## Set up with your coding agent (recommended)
 
@@ -57,9 +57,9 @@ To set up OpenTelemetry yourself, choose a setup method and an OpenTelemetry SDK
 | **Code or image changes** | No | Yes, in the build or deployment |
 | **Platforms** | Kubernetes | Kubernetes, other containers, hosts, and serverless |
 | **Configuration** | Centralized in the `Instrumentation` resource, with per-workload annotations | Per application, with environment variables |
-| **Best for** | Instrumenting many Kubernetes services the same way. Datadog recommends it on Kubernetes. | Workloads where the Operator isn't an option, for example outside Kubernetes |
+| **Best for** | Instrumenting many Kubernetes services the same way. Datadog recommends it on Kubernetes. | Workloads where the OpenTelemetry Operator isn't an option, for example outside Kubernetes |
 
-On Kubernetes, Datadog recommends that you also use the Operator to inject the configuration of manually managed SDKs, including all Go applications. See [Annotate your workloads][15].
+On Kubernetes, Datadog recommends that you also use the OpenTelemetry Operator to inject the configuration of manually managed SDKs, including all Go applications. See [Annotate your workloads][15].
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/instrument/automatic_injection/" >}}Inject OpenTelemetry SDKs with the OpenTelemetry Operator{{< /nextlink >}}
