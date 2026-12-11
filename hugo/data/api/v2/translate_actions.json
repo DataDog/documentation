@@ -4856,7 +4856,7 @@
     "summary": "List all metrics with volumes and query activity"
   },
   "CreateDerivedMetric": {
-    "description": "Create a derived metric for the org. The metric name is supplied as the resource `id`,\nand the `definition` sets the formula and the queries the formula is computed from.\nRequires the `Manage Tags for Metrics` permission.",
+    "description": "Create a derived metric for the organization. The metric name is supplied as the resource `id`,\nand the `definition` sets the formula and the queries the formula is computed from.\nRequires the `Manage Tags for Metrics` permission.",
     "summary": "Create a derived metric",
     "request_description": "",
     "request_schema_description": "Request body for creating or updating a derived metric."
