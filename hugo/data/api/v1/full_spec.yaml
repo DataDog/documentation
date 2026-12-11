@@ -40610,6 +40610,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get all APM service dependencies
       tags:
         - Service Dependencies
@@ -40691,6 +40696,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get one APM service's dependencies
       tags:
         - Service Dependencies
