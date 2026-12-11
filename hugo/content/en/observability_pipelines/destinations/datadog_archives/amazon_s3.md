@@ -14,6 +14,7 @@ products:
 ---
 
 {{< product-availability >}}
+
 ## Overview
 
 Use the Datadog Archives destination to send logs to Amazon S3 for [archiving][1] in Datadog-rehydratable format. To query these logs with [Archive Search][16], enable it on the destination. See the [Archive Search](#archive-search) section. Use Archive Search's {{< ui >}}Search & Rehydration{{< /ui >}} mode when you need to re-index results for full platform access.
