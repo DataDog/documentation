@@ -63,6 +63,8 @@ Your private locations test results display identically to your managed location
     
     This command starts a Docker container and prepares your private location to run tests. Datadog recommends running the container in detached mode with proper restart policy.
 
+    <div class="alert alert-info">To run the Private Location worker on Docker without root privileges or <code>sudo</code>, see the <a href="/synthetics/private_locations/?tab=docker#non-root-multi-container">non-root Docker installation instructions</a>.</div>
+
     <div class="alert alert-info">You can use another container runtime such as Podman. For more information, see the <a href="https://docs.datadoghq.com/synthetics/private_locations/?tab=podman#install-your-private-location">Private Locations documentation</a>.</div>
     
     If you are using Windows, [run the Synthetics Private Location Installer with a GUI][12] or run the `msiexec` command on the command line inside the directory where you downloaded the installer:
