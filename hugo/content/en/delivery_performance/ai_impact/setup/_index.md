@@ -128,7 +128,9 @@ Co-author detection can undercount AI activity, as not all coding assistants add
 
 ## Set up review agents
 
-Review agents review pull requests rather than writing the code in them. Datadog detects review agents from pull request comments and GitHub reactions, and attributes a review agent to a pull request when a mapping rule matches a review author to a named agent.
+Review agents review pull requests rather than writing the code in them. Datadog detects review agents from pull request comments and GitHub reactions. A review agent is attributed to a pull request when a mapping rule matches a review author to a named agent.
+
+On GitHub, a thumbs-up reaction or a review comment from the agent marks a PR as reviewed. On other supported source control management systems, the agent must leave a review comment. For the metrics this enables, see [Review Agents][13].
 
 To track a review agent with a mapping rule:
 
@@ -170,3 +172,4 @@ To detect automation bot-authored commits and PRs, enable automatic bot detectio
 [10]: /ai_agents_console/setup/#option-3-forward-data-through-the-datadog-agent
 [11]: /api/latest/delivery-performance/send-ai-tool-user-activity/
 [12]: https://app.datadoghq.com/ci/settings/dora
+[13]: /delivery_performance/ai_impact/#review-agents
