@@ -53,7 +53,8 @@ Datadog's AI Gateway lets you govern how your organization uses large language m
 | Apply guardrails and control recorded prompt and response content | [Security and Data Capture](/ai_gateway/security/) |
 | Review usage and inspect requests | [Observe AI Gateway Activity](/ai_gateway/observability/) |
 | Plan and operate your gateway | [Best practices](/ai_gateway/best_practices/) |
-| Diagnose failed or missing requests | [Troubleshooting](/ai_gateway/troubleshooting/) |
+| Give agents and coding assistants governed access to your organization's MCP servers | [MCP Gateway](/ai_gateway/mcp_gateway/) |
+| Diagnose failed or missing model requests and MCP tool calls | [Troubleshooting](/ai_gateway/troubleshooting/) |
 
 ## Further reading
 
