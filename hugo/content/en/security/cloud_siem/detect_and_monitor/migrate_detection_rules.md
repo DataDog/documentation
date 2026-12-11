@@ -8,6 +8,9 @@ further_reading:
 - link: "/mcp_server/tools/#security"
   tag: "Documentation"
   text: "Datadog MCP Server security tools"
+- link: "/security/cloud_siem/guide/migrate-from-splunk-to-cloud-siem/"
+  tag: "Documentation"
+  text: "Migrate from Splunk to Cloud SIEM"
 ---
 
 {{< site-region region="gov,gov2" >}}
