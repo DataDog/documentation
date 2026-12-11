@@ -123,7 +123,7 @@ To convert a string timestamp to timestamp format:
 
 ## Late logs and metric accuracy
 
-When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points generated from late logs. A log is late if its `timestamp` is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops points whose timestamp is more than 10 seconds in the future, which can occur because of clock skew.
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points generated from late logs. A log is late if its `timestamp` is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops count, gauge, and distribution points whose timestamp is more than 10 seconds in the future, which can occur because of clock skew.
 
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
@@ -131,7 +131,7 @@ When a log reaches the processor, the Worker compares the log's timestamp value 
 
 Logs can be old before they enter the pipeline when:
 - An upstream system writes logs in batches, or the Worker reads logs from files or object storage. For example, Elastic Load Balancing and AWS CloudTrail logs are written to Amazon S3 every few minutes.
-- The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker receives the log. See the [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format) section.
+- The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker receives the log. Converting the timestamp gives metrics that use the event time, but if these logs are more than 10 seconds old when the processor handles them, the Worker drops their count and gauge points. For these sources, use a distribution metric instead. See the [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format) section.
 - The clock on the system that sets the log's timestamp differs from the clock on the Worker host.
 
 Logs can be delayed inside the pipeline when:
@@ -139,7 +139,7 @@ Logs can be delayed inside the pipeline when:
 - The source buffers or batches logs before sending them to the Worker.
 - The Worker restarts and replays logs from a disk buffer.
 
-Distribution metrics are not affected. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
+Distribution metrics are not affected by late logs. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
 
 To limit the impact of late logs:
 - Don't turn off {{< ui >}}Aggregate generated metrics{{< /ui >}} to avoid dropped points. Without aggregation, points from different Workers for the same series and timestamp overwrite each other, which causes more undercounting.
