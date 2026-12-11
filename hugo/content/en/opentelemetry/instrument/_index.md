@@ -15,23 +15,24 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-info"><strong>Already have OpenTelemetry or Datadog instrumentation?</strong> See <a href="/opentelemetry/instrument/migrate/">Migrate an existing setup</a>. With upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector already in place, you don't need to migrate to DDOT: Datadog supports their telemetry, with some adjustments to the configuration of the OpenTelemetry SDKs, such as delta temporality for metrics, and of the OpenTelemetry Collector. Adopt DDOT components when you want their Datadog-specific capabilities.</div>
+<div class="alert alert-info"><strong>Already have OpenTelemetry or Datadog instrumentation?</strong> See <a href="/opentelemetry/instrument/migrate/">Migrate an existing setup</a> to migrate it to OpenTelemetry, or to adjust an existing OpenTelemetry setup for Datadog.</div>
 
-Instrumenting an application with OpenTelemetry involves:
+Instrumenting an application with OpenTelemetry for Datadog involves:
 
 1. **OpenTelemetry SDK setup**: adding an OpenTelemetry SDK to the application process. As soon as the OpenTelemetry SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries.
-2. **Custom instrumentation** (optional): adding your own spans, metrics, logs, and attributes for your business logic.
+2. **OpenTelemetry Collector setup** (recommended): running an OpenTelemetry Collector that receives the telemetry of your applications over OTLP, enriches and processes it, and sends it to Datadog. Datadog recommends it on Kubernetes, hosts, and VMs. Where you can't run a Collector, such as in serverless functions and managed platforms, your applications can send OTLP directly to Datadog.
+3. **Custom instrumentation** (optional): adding your own spans, metrics, logs, and attributes for your business logic.
 
-The OpenTelemetry SDK sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector, which sends them to Datadog. Datadog recommends the DDOT components, for their Datadog-specific capabilities: [DDOT SDKs][6], Datadog's version of the OpenTelemetry SDKs, in Preview, and the [DDOT Collector][1], in Public Preview. Upstream OpenTelemetry SDKs and the [upstream OpenTelemetry Collector][2] also work. See [OpenTelemetry Architecture][14] for how the components fit together, and [Send OpenTelemetry Data to Datadog][3] for the options.
-
-Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
+Datadog recommends the DDOT components, for their Datadog-specific capabilities: [DDOT SDKs][6], Datadog's version of the OpenTelemetry SDKs, in Preview, and the [DDOT Collector][1], in Public Preview. Upstream OpenTelemetry SDKs and the [upstream OpenTelemetry Collector][2] also work. See [OpenTelemetry Architecture][14] for how the components fit together. You can also send OpenTelemetry data through the Datadog Agent. See [Send OpenTelemetry Data to Datadog][3].
 
 ## Set up with your coding agent (recommended)
 
-Datadog recommends setting up OpenTelemetry with your coding agent, such as Claude Code, Codex, or Cursor, and the `dd-apm` skill: the same agentic onboarding as Datadog APM with Single Step Instrumentation. It covers new setups and existing ones, with no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix:
+Datadog recommends setting up OpenTelemetry with your coding agent, such as Claude Code, Codex, or Cursor, and the `dd-apm` skill. It covers new setups and existing ones, with no instrumentation, OpenTelemetry SDKs, Datadog SDKs, or a mix:
 
-- **On Kubernetes**, the skill installs DDOT with the OpenTelemetry Operator, or adapts your existing setup and keeps the OpenTelemetry instrumentation already in place. Then it verifies each signal in Datadog and troubleshoots failures.
-- **On hosts and VMs**, the skill adapts your applications by following Datadog's [coding agent guide][15].
+- **On Kubernetes**, the skill installs the OpenTelemetry SDKs, through the OpenTelemetry Operator, and the OpenTelemetry Collectors, or adapts your existing setup and keeps the OpenTelemetry instrumentation already in place. Then it verifies each signal in Datadog and troubleshoots failures.
+- **On hosts and VMs**, the skill adapts your applications and their build and deployment configuration. It doesn't install an OpenTelemetry Collector: set one up first. See [Send OpenTelemetry Data to Datadog][3].
+
+<div class="alert alert-info">The <code>dd-apm</code> skill sets up DDOT components only, such as DDOT SDKs and the DDOT Collector. It doesn't set up upstream OpenTelemetry SDKs or the upstream OpenTelemetry Collector yet. For an upstream setup, choose a setup method and an OpenTelemetry SDK below.</div>
 
 Install the skill in your coding agent:
 
@@ -140,4 +141,3 @@ For missing telemetry, duplicated spans, injection problems, and other instrumen
 [12]: /opentelemetry/instrument/migrate/
 [13]: /opentelemetry/instrument/mixed_instrumentation/
 [14]: /opentelemetry/architecture/
-[15]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md

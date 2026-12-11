@@ -2,9 +2,6 @@
 title: Migrate an Existing Setup
 description: Move existing instrumentation to OpenTelemetry with DDOT SDKs or upstream OpenTelemetry SDKs, from Datadog SDKs, from upstream OpenTelemetry SDKs, or from an existing OpenTelemetry Operator or OpenTelemetry Collector setup, one workload at a time.
 further_reading:
-    - link: 'https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md'
-      text: 'Adapt an existing configuration for DDOT'
-      tag: 'Source Code'
     - link: '/opentelemetry/instrument/troubleshooting/'
       text: 'Troubleshoot application instrumentation'
       tag: 'Documentation'
@@ -21,29 +18,25 @@ This page covers the move of existing instrumentation to OpenTelemetry, from the
 
 For a new setup, see [Instrument Your Applications][1].
 
-<div class="alert alert-info"><strong>Datadog strongly recommends migrating to DDOT with your coding agent</strong> and the <a href="#migrate-to-ddot-with-your-coding-agent-recommended"><code>dd-apm</code> skill</a>, which applies the DDOT adapt-existing-configuration guide. A migration touches the SDKs, the OpenTelemetry Collectors, the OpenTelemetry Operator, the Datadog Agent, and the monitors and dashboards, and the right changes depend on your environment. The steps on this page summarize the main changes; the guide covers the options for each setup.</div>
+<div class="alert alert-info"><strong>Datadog strongly recommends migrating with your coding agent</strong> and the <a href="#migrate-with-your-coding-agent-recommended"><code>dd-apm</code> skill</a>. A migration touches the SDKs, the OpenTelemetry Collectors, the OpenTelemetry Operator, the Datadog Agent, and the monitors and dashboards, and the right changes depend on your environment. The steps on this page summarize the main changes; the skill covers the options for each setup.</div>
 
 ## Migration principles
 
+- **Inventory your setup first.** The right changes depend on your environment: how the SDKs get into the applications (Single Step Instrumentation, the OpenTelemetry Operator, the container image, or the startup command); whether OpenTelemetry Collectors, the OpenTelemetry Operator, or a Datadog Agent are already installed, how, and who owns them; and the configuration to keep, such as pipelines and exporters, sampling, service names, log collection, and the Datadog-specific capabilities in use. The `dd-apm` skill takes this inventory for you.
 - **Migrate incrementally.** Move one workload at a time, or a few at once, in a non-production environment first. Migrated and not-yet-migrated services stay connected in the same traces through W3C Trace Context (see [Mixed OpenTelemetry and Datadog-native instrumentation][13]). Roll back a workload by removing its OpenTelemetry configuration.
 - **Run one SDK per workload.** A workload runs either a DDOT SDK, with OpenTelemetry semantics over OTLP, or a Datadog SDK, with Datadog semantics over Datadog protocols. Never instrument a workload twice, for example with the Datadog Admission Controller and the OpenTelemetry Operator.
 - **Keep the service identity.** Keep the service name, environment, and version that the workload has in Datadog today, so that its APM service, monitors, and history continue.
 - **Check what changes before you switch.** List the monitors, SLOs, and dashboards of the workload, and update the ones that the migration affects (see [What changes](#what-changes)).
 
-## Migrate to DDOT with your coding agent (recommended)
+## Migrate with your coding agent (recommended)
 
-Datadog strongly recommends this approach for every migration to DDOT components. The work is complex, and the right changes depend on your environment, for example:
+<span id="migrate-to-ddot-with-your-coding-agent-recommended"></span>
 
-- how the SDKs get into the applications: Single Step Instrumentation, the OpenTelemetry Operator, the container image, or the startup command;
-- whether OpenTelemetry Collectors, the OpenTelemetry Operator, or a Datadog Agent are already installed, how, and who owns them;
-- the existing configuration to keep: pipelines and exporters, sampling, service names, log collection, and the Datadog-specific capabilities in use;
-- the monitors, SLOs, and dashboards that depend on what changes.
+The `dd-apm` skill, for coding agents such as Claude Code, Codex, or Cursor, inspects your repositories and, if it has access, your clusters, then adapts the OpenTelemetry SDK configuration, the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, and the Datadog Agent to what it finds. On Kubernetes, it also verifies the setup and troubleshoots failures.
 
-A coding agent inspects your repositories and, if it has access, your clusters, and applies the rules that match what it finds.
+<div class="alert alert-info">The <code>dd-apm</code> skill sets up DDOT components only, such as DDOT SDKs and the DDOT Collector. It doesn't set up upstream OpenTelemetry SDKs or the upstream OpenTelemetry Collector yet. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.</div>
 
-Datadog's [adapt-existing-configuration guide][2] is specific to DDOT: it gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
-
-Datadog recommends the `dd-apm` skill, the same skill that guides the Datadog APM setup with Single Step Instrumentation. It applies the rules of the guide. On Kubernetes, it also verifies the setup and troubleshoots failures. Install it in your coding agent:
+Install the skill in your coding agent:
 
 {{< skill-callout
     title="Set up OpenTelemetry with your coding agent (recommended)"
@@ -127,13 +120,15 @@ A DDOT SDK is the same SDK binary as the Datadog SDK, with a different configura
 
    The OpenTelemetry Operator also sets the service identity from the `resource.opentelemetry.io/*` annotations when it injects the OpenTelemetry SDK. Setting `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES` in the container makes the identity explicit, and keeps it when the workload is configured without the OpenTelemetry Operator.
 4. **Point the workload at an OpenTelemetry Collector.** Datadog recommends the [DDOT Collector][5], which is in Public Preview, as a DaemonSet.
-5. **Remove duplicate collection after verification.** Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK. See the [Datadog Agent rules of the adapt-existing-configuration guide][6].
+5. **Remove duplicate collection after verification.** Disable Datadog Agent collection features, such as log collection, only after confirming that the OpenTelemetry Collectors collect the same telemetry. Keep the Datadog Agent's APM listener on port `8126` enabled for features such as Live Debugger and Continuous Profiler. You can disable Single Step Instrumentation once no services depend on it to install their SDK.
 
 Custom instrumentation with the OpenTelemetry API keeps working. Spans created with the Datadog API, such as `@Trace` in Java, still go through the DDOT SDK.
 
 ## From upstream OpenTelemetry SDKs
 
-The DDOT SDKs use the same OpenTelemetry API and standard configuration as the upstream OpenTelemetry SDKs:
+<div class="alert alert-info">Upstream OpenTelemetry SDKs work with Datadog: you don't need to migrate to DDOT SDKs to send their traces, metrics, and logs to Datadog. Datadog recommends adopting DDOT SDKs for their Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler. See <a href="/opentelemetry/instrument/ddot_sdks/">DDOT SDKs</a> and <a href="/opentelemetry/compatibility/">Feature Compatibility</a>.</div>
+
+To move to DDOT SDKs, which use the same OpenTelemetry API and standard configuration as the upstream OpenTelemetry SDKs:
 
 1. **Replace the upstream OpenTelemetry SDK** with the DDOT SDK: the auto-instrumentation image of the `Instrumentation` resource, the SDK package, or, for Go, the build tool. See [Automatic injection with the OpenTelemetry Operator][4] and the [language pages][3].
 2. **Keep your OpenTelemetry API instrumentation and the standard OpenTelemetry environment variables,** and add the variables that activate DDOT SDKs.
@@ -143,7 +138,7 @@ The DDOT SDKs use the same OpenTelemetry API and standard configuration as the u
 ## Existing OpenTelemetry Operator and OpenTelemetry Collector setups
 
 - **OpenTelemetry Operator:** change the images of the `Instrumentation` resource to the DDOT SDK images, and add the variables that activate DDOT SDKs. See [Automatic injection with the OpenTelemetry Operator][4].
-- **OpenTelemetry Collector:** keep the existing pipelines and exporters, and add the export to Datadog. Pair each connector with its exporter: the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter. See the [OpenTelemetry Collector rules of the adapt-existing-configuration guide][8].
+- **OpenTelemetry Collector:** keep the existing pipelines and exporters, and add the export to Datadog. Pair each connector with its exporter: the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter.
 
 ## From DDOT SDKs to upstream OpenTelemetry SDKs
 
@@ -158,7 +153,7 @@ Change the DDOT SDK image or package back to the upstream OpenTelemetry SDK, or,
 | **Runtime metrics** | Replaced by the OpenTelemetry runtime metrics, such as `jvm.memory.used` | Unchanged |
 | **Logs** | Keep `DD_LOGS_INJECTION=true` for trace-log correlation. `DD_LOGS_OTEL_ENABLED` depends on the language: see each [language page][3] | Logs that only reached Datadog over OTLP through an upstream logging library instrumentation, such as Log4j 2 in Java, are no longer exported: collect them from the standard output |
 
-Before you switch a workload, update the monitors, SLOs, and dashboards that query its trace metrics, filter on `operation_name` or `resource_name`, or use its runtime metrics. For HTTP client spans, `DD_TRACE_HTTP_CLIENT_PATH_RESOURCE_NAME_MAPPING` maps request paths to resource names, for example `/users/*:/users/?` gives `GET /users/?`. The [adapt-existing-configuration guide][9] lists the changes per language.
+Before you switch a workload, update the monitors, SLOs, and dashboards that query its trace metrics, filter on `operation_name` or `resource_name`, or use its runtime metrics. For HTTP client spans, `DD_TRACE_HTTP_CLIENT_PATH_RESOURCE_NAME_MAPPING` maps request paths to resource names, for example `/users/*:/users/?` gives `GET /users/?`.
 
 ## Verify
 
@@ -175,14 +170,10 @@ For problems, see [Troubleshoot application instrumentation][12].
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /opentelemetry/instrument/
-[2]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
 [3]: /opentelemetry/instrument/manually_managed_sdks/
 [4]: /opentelemetry/instrument/automatic_injection/
 [5]: /opentelemetry/setup/ddot_collector/
-[6]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md#datadog-agent-and-datadog-operator-rules
 [7]: /opentelemetry/instrument/instrumentation_libraries/
-[8]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md#opentelemetry-collector-rules
-[9]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md#s-13-migrate-workloads-from-the-datadog-sdks
 [10]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
 [11]: /tracing/trace_explorer/
 [12]: /opentelemetry/instrument/troubleshooting/
