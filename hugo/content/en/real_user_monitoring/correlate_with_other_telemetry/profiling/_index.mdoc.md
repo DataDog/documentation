@@ -140,33 +140,31 @@ A script is eligible for attribution in the JS Self-Profiling API only when both
 
 ### Step 3 - Collect profiles during page load (optional)
 
-By default, the Browser SDK starts the profiler when the SDK is started (when `datadogRum.init()` is called). Everything between the page load and that point is not captured.
+By default, the Browser SDK starts the profiler when you call `datadogRum.init()`. Everything between the page load and that point is not captured.
 
 To profile the entire page load, add the early collection script to your page. It is a very small script (about 250 bytes gzipped) that starts the profiler before anything else runs. When the SDK starts, it takes over the running profiler, so the first profile covers the time from the start of the page.
 
 {% alert %}
-Early collection requires Browser SDK version 7.20.0 or later, and the setup described in [Step 1](#step-1---set-up-rum) and [Step 2](#step-2---configure-the-profiling-sampling-rate). It is supported in browsers that implement the [JS Self-Profiling API][3] (Chromium-based browsers such as Chrome and Edge).
+Early collection requires Browser SDK version 7.20.0 or later and the setup described in [Step 1](#step-1---set-up-rum) and [Step 2](#step-2---configure-the-profiling-sampling-rate), including the `Document-Policy: js-profiling` HTTP response header. It is supported in browsers that implement the [JS Self-Profiling API][3] (Chromium-based browsers such as Chrome and Edge).
 {% /alert %}
 
-1. Make sure your web servers serve HTML pages with the `Document-Policy: js-profiling` HTTP response header, as described in Step 2. Without this header, early collection does nothing.
+Add the early collection script as the first script of your page, before any application script and before the RUM SDK bundle:
 
-2. Add the early collection script as the first script of your page, before any application script and before the RUM SDK bundle:
+```html
+<head>
+  <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-early-collection.js"></script>
 
-    ```html
-    <head>
-      <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-early-collection.js"></script>
+  <!-- Your RUM SDK bundle and other scripts come after -->
+  <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"></script>
+  <script>
+    window.DD_RUM.init({ /* ... */ profilingSampleRate: 25 })
+  </script>
+</head>
+```
 
-      <!-- Your RUM SDK bundle and other scripts come after -->
-      <script src="https://www.datadoghq-browser-agent.com/us1/v7/datadog-rum.js"></script>
-      <script>
-        window.DD_RUM.init({ /* ... */ profilingSampleRate: 25 })
-      </script>
-    </head>
-    ```
+Do not add the `async` or `defer` attributes: the script must run synchronously, before your other scripts. The script is served from the Datadog CDN, with the same datacenter path and major version as the RUM SDK bundle (`us1/v7` in this example), and receives updates automatically within that major version. The browser caches it, so it is downloaded only once and later page loads use the cached copy.
 
-    Do not add the `async` or `defer` attributes: the script must run synchronously, before your other scripts. The script is served from the Datadog CDN, with the same datacenter path and major version as the RUM SDK bundle (`us1/v7` in this example), and receives updates automatically within that major version. The browser caches it, so it is downloaded only once and later page loads use the cached copy.
-
-    Do not modify the script. It has no configuration option.
+Do not modify the script. It has no configuration option.
 
 {% collapse-content title="Inline the early collection script" id="early-collection-inline" %}
 
@@ -185,10 +183,10 @@ Instead of loading the script from the CDN, you can copy the content of `https:/
 
 #### What to expect
 
-- **No data is sent by the script**: It does not make any network request itself. The collected profile is sent by the SDK, according to your `profilingSampleRate`, like any other profile.
-- **Silent fallback**: If the `Document-Policy: js-profiling` header is missing or the browser does not support the JS Self-Profiling API, the script does nothing and does not log any error. The SDK then starts profiling when it starts, as it does without early collection.
-- **Safe to include more than once**: If your page evaluates the script more than once (for example, from both a shared layout and a tag manager), only the earliest profiler is used.
-- **Identify early profiles**: View events whose profile was collected by the early profiler have the `@profiling.collection_type` attribute set to `early`. This attribute is absent for profiles started by the SDK.
+- **The script does not send any data**: It only starts the profiler. The collected profile is sent by the SDK, like any other profile.
+- **Silent fallback**: If the `Document-Policy: js-profiling` header is missing or the browser does not support the JS Self-Profiling API, the script does nothing and does not log any error. The SDK then starts profiling when you call `init()`, as it does without early collection.
+- **Safe to include more than once**: If the script is evaluated more than once (for example, from both a shared layout and a page template), the first evaluation is used and the others do nothing.
+- **Identify early profiles**: View events that occur while the first profile is being collected have the `@profiling.collection_type` attribute set to `early`. Use it to filter views in the Sessions Explorer. This attribute is absent for profiles started by the SDK.
 
 ## Explore profiling
 
