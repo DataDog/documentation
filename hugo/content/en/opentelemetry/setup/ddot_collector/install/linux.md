@@ -106,9 +106,12 @@ The configuration file for the Datadog Agent is automatically installed at `/etc
 otelcollector:
   enabled: true
 agent_ipc:
-  port: 5009
+  use_socket: true
+  socket_path: /opt/datadog-packages/run/agent_ipc.socket
   config_refresh_interval: 60
 {{< /code-block >}}
+
+**Note**: Starting with Agent v7.87, the Agent and the Agent's Collector communicate over a UNIX socket. Earlier versions use a TCP port instead and set `agent_ipc.port: 5009` rather than `use_socket` and `socket_path`.
 
 The Agent's Collector binds to ports 4317 (grpc) and 4318 (http) by default.
 
