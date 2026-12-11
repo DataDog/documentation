@@ -318,6 +318,11 @@ When `true`, log collection is automatically configured for the additional file 
 : **Value**: An optional file descriptor used for more precise log tailing.<br>
 Recommended for scenarios with frequent log rotation. For example, setting `_default_docker` configures the log tailer to ignore rotated files and focus only on Azure's active log file.<br>
 
+`DD_LOGS_CONFIG_UNRELIABLE_MOUNT_ENABLED`
+: **Value**: `true` by default on Azure App Service, starting with serverless-init X.Y.Z.<br>
+The `/home` share can report a log file as smaller than the sidecar has already read. With this setting, the sidecar identifies each log file by its first line and does not read the same lines again. Set it to `false` to turn this off.<br>
+If your application starts each new log file with the same lines, such as a header, set `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_COUNT_TO_SKIP` to the number of those lines. Otherwise, the sidecar misses the rotation and skips the new file. Do not set `DD_LOGS_CONFIG_FINGERPRINT_CONFIG_FINGERPRINT_STRATEGY` to `disabled`, because the setting then does not prevent the repeated reads.<br>
+
 <div class="alert alert-info">If your application has multiple instances, make sure your application's log filename includes the <code>$COMPUTERNAME</code> variable. This ensures that log tailing does not create duplicate logs from multiple instances that are reading the same file. Enabling this feature variable also prevents <code>DD_SERVERLESS_LOG_PATH</code> from being set. This is to prevent ingesting duplicate logs.</div>
 
 
