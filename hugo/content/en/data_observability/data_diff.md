@@ -32,19 +32,23 @@ Data Diff compares two datasets row by row. Each diff has a source dataset and a
 
 Use Data Diff to confirm that a migration or replication job copied a table correctly. You can also compare a table with an earlier version of itself.
 
-To alert on a schedule when a metric such as row count differs between two assets, use a [source to target monitor][1]. Data Diff finds the individual rows that differ.
+Data Diff finds the individual rows that differ. To alert on a schedule when a metric such as row count differs between two assets, use a [source to target monitor][1].
 
-## Prerequisites
-
-- Preview access for your organization. To request access, contact your Datadog representative.
-- The source and target databases connected to Data Observability. Data Diff supports the following platforms:
+Data Diff supports the following platforms:
   - Snowflake. See [Snowflake][2].
   - MySQL, monitored through the Datadog Agent.
 
-  Support for Databricks Unity Catalog tables is available to some organizations. To request access, contact your Datadog representative.
-- `SELECT` access for the Datadog user or role on the source and target tables, and on every table that a SQL dataset reads. In Snowflake, the `grant_database_access` procedure in the [Snowflake setup][3] grants this access for each database you list.
-- Data Diff turned on for your organization. See [Turn on Data Diff](#turn-on-data-diff).
-- The Data Diff permissions for the actions you take. See [Permissions](#permissions).
+Contact your Datadog representative if you want to use Data Diff with Databricks Unity Catalog.
+
+## Prerequisites
+
+To use Data Diff, you must meet the following requirements:
+
+- The source and target databases are connected to Data Observability.
+- The Datadog user or role has `SELECT` access on the source and target tables and every table that a SQL dataset reads.
+    - In Snowflake, the `grant_database_access` procedure in the [Snowflake setup][3] grants this access for each database you list.
+- Data Diff is turned on for your organization. See [Turn on Data Diff](#turn-on-data-diff).
+- Have the Data Diff permissions for the actions you take. See [Permissions](#permissions).
 
 The source and target datasets can be in the same account, in different accounts, or on different platforms. Diff queries run through the Data Observability connection of each account and use compute in your databases. In Snowflake, they run on the default warehouse of the Datadog user and use Snowflake credits.
 
@@ -66,7 +70,7 @@ Under {{< ui >}}Storage{{< /ui >}} on the Data Diff settings page, choose where 
 - {{< ui >}}Store in Datadog{{< /ui >}}: Datadog stores the results. This is the default.
 - {{< ui >}}Store in a data warehouse{{< /ui >}}: Datadog writes the results to a database and schema in a connected Snowflake account. Select the {{< ui >}}Account{{< /ui >}}, enter the {{< ui >}}Database{{< /ui >}} and {{< ui >}}Schema{{< /ui >}}, and click {{< ui >}}Save changes{{< /ui >}}.
 
-Datadog quotes the database and schema names, so enter them with the case that Snowflake stores. Snowflake stores names created without double quotes in uppercase, for example `ANALYTICS`.
+Database and schema names are case-sensitive. Enter them in the case that Snowflake stores them. Snowflake stores names created without double quotes in uppercase, such as `ANALYTICS`.
 
 With warehouse storage, Datadog creates a table named `DIFF_RESULTS` in that schema if the table doesn't exist. Datadog then inserts, reads, and deletes result rows in that table through its connection to the Snowflake account. The table holds the column values of the differing rows that each run finds, so anyone with `SELECT` on `DIFF_RESULTS` in Snowflake can read those values.
 
@@ -78,7 +82,7 @@ GRANT USAGE ON SCHEMA <RESULTS_DATABASE>.<RESULTS_SCHEMA> TO ROLE DATADOG_ROLE;
 GRANT CREATE TABLE ON SCHEMA <RESULTS_DATABASE>.<RESULTS_SCHEMA> TO ROLE DATADOG_ROLE;
 ```
 
-The Datadog role creates `DIFF_RESULTS` and owns it, so it needs no other grants on the table. Some schemas have a future grant that gives ownership of new tables to another role. In that case, grant the Datadog role `SELECT`, `INSERT`, and `DELETE` on `DIFF_RESULTS` after Datadog creates it.
+The Datadog role creates `DIFF_RESULTS` and owns it, so it does not need additional grants on the table. If the schema has a future grant that gives ownership of new tables to another role, grant the Datadog role `SELECT`, `INSERT`, and `DELETE` on `DIFF_RESULTS` after Datadog creates it.
 
 Viewing the storage settings requires the Data Observability Data Diff Config Read permission. Changing them requires the Data Observability Data Diff Config Write permission.
 
@@ -96,7 +100,7 @@ Data Diff has its own permissions. The default roles column lists which of the D
 
 With only the Data Observability Data Diff Read permission, a user sees how many rows each run found, but not the rows. These counts are labeled {{< ui >}}Left only{{< /ui >}} for removed rows, {{< ui >}}Right only{{< /ui >}} for added rows, and {{< ui >}}Modified{{< /ui >}}. To see the rows, a user also needs the Data Observability Data Diff Row-Level Data Read permission.
 
-To give these permissions to other users, add them to a custom role. See [Role Based Access Control][6].
+To give users these permissions, add the permissions to a custom role and assign the role to those users. See [Role Based Access Control][6].
 
 ## Create a diff
 
@@ -109,7 +113,7 @@ Start a diff from any of these places:
 Then configure the diff:
 
 1. Optionally, enter a {{< ui >}}Name{{< /ui >}} and a {{< ui >}}Description{{< /ui >}}. If you leave the name blank, Datadog names the diff after its source and target tables.
-2. Select a {{< ui >}}Schedule{{< /ui >}}. {{< ui >}}On Demand{{< /ui >}} runs the diff only when you start it. Recurring schedules use UTC and can run at most every 15 minutes.
+2. Select a {{< ui >}}Schedule{{< /ui >}}. {{< ui >}}On Demand{{< /ui >}} runs the diff only when you start it. Recurring schedules use UTC and can run at most once every 15 minutes.
 3. Under {{< ui >}}Source Dataset{{< /ui >}}, select the {{< ui >}}ACCOUNT{{< /ui >}}, then choose {{< ui >}}Table{{< /ui >}} or {{< ui >}}SQL{{< /ui >}}:
    - {{< ui >}}Table{{< /ui >}}: In {{< ui >}}FROM{{< /ui >}}, enter the table path, or select a suggested table. Enter the path as `DATABASE.SCHEMA.TABLE`, or as `DATABASE.TABLE` for MySQL. You can enter a table that isn't in the catalog. Datadog marks it as {{< ui >}}Unsynced table{{< /ui >}}.
    - {{< ui >}}SQL{{< /ui >}}: Available for Snowflake accounts only. In {{< ui >}}Query{{< /ui >}}, enter a single `SELECT` or `WITH ... SELECT` query. Use fully qualified table names, such as `ANALYTICS.PUBLIC.ORDERS`. Each output column needs a unique name, and the column mapping uses these output names.
@@ -123,7 +127,7 @@ Then configure the diff:
 
 ### Map columns
 
-The column mapping tells Datadog how the two datasets line up: which columns identify the same row on both sides, and which source column to compare with which target column. After you select both datasets, Datadog suggests a column mapping and a primary key. Review the primary key before you create the diff.
+The column mapping tells Datadog how the two datasets line up. It defines which columns identify the same row on both sides, and which source column to compare with each target column. After you select both datasets, Datadog suggests a column mapping and a primary key. Review the primary key before you create the diff.
 
 The mapping has three groups:
 
@@ -137,7 +141,7 @@ To compare columns that have different names, select the matching column on the 
 
 ### Create and run diffs with an AI agent
 
-The `data-observability` toolset of the [Datadog MCP Server][9] includes tools for Data Diff. With them, any AI agent connected to the MCP Server, or [Bits Chat][10], can create and run diffs, list diffs, and read their results:
+The `data-observability` toolset of the [Datadog MCP Server][9] includes tools for Data Diff. Any AI agent connected to the MCP Server, or [Bits Chat][10], can use the following tools to create, run, and list diffs, and to read their results:
 
 - `create_data_observability_diff`
 - `run_data_observability_diff`
@@ -158,11 +162,11 @@ Each run queries your databases through their Data Observability connections. Da
 To keep runs fast and limit compute cost, Datadog avoids reading rows that match:
 
 - If the source and target are in the same account, Datadog joins them in that database and reads back only the rows that differ.
-- If the source and target are in different accounts or on different platforms, Datadog uses a checksum-based algorithm. It breaks both datasets into chunks by primary key and compares a row count and checksum for each chunk. Datadog reads rows only from the chunks that don't match, and skips identical segments.
+- If the source and target are in different accounts or on different platforms, Datadog uses a checksum-based algorithm. It breaks both datasets into chunks by primary key and compares a row count and checksum for each chunk. Datadog reads rows only from the chunks that don't match.
 
 Only one run of a diff executes at a time. If a scheduled run starts while another run of the same diff is in progress, Datadog skips it. If you start a run while another run of the same diff is in progress, Datadog cancels the new run. The canceled run's message says that another run of the diff was in progress.
 
-After you change a diff's schedule, the new schedule can take up to five minutes to take effect.
+After you change a diff's schedule, the new schedule can take up to 5 minutes to take effect.
 
 ### Cancel a run
 
@@ -171,7 +175,7 @@ To cancel a pending or running run, open the diff and click {{< ui >}}Cancel dif
 ### Run limits
 
 - Each warehouse query that a run issues times out after 15 minutes.
-- A run that doesn't finish within two hours fails.
+- A run that doesn't finish within 2 hours fails.
 - A run collects at most the configured differing row limit. The default is 10,000 rows.
 
 ## Comparison rules
@@ -180,7 +184,7 @@ To cancel a pending or running run, open the diff and click {{< ui >}}Cancel dif
 - Two NULL values match. A NULL value and an empty string don't match.
 - String values are compared exactly, so differences in case count.
 - Timestamps are compared to the microsecond. In Snowflake, `TIMESTAMP_LTZ` and `TIMESTAMP_TZ` values are compared in UTC, and `TIMESTAMP_NTZ` values are compared as stored.
-- Snowflake `VARIANT`, `OBJECT`, and `ARRAY` values are compared as JSON. Differences in key order or number formatting don't count.
+- Snowflake `VARIANT`, `OBJECT`, and `ARRAY` values are compared as JSON. Differences in key order or number formatting aren't reported.
 - Datadog compares decimal and floating-point values to six decimal places. Differences past the sixth decimal place aren't reported. Integer values are compared exactly.
 - During a run, Datadog can execute a SQL dataset's query more than once. Use queries that return stable, deterministic results. Volatile functions, or changes to the underlying data between reads, can make the result inconsistent.
 - {{< ui >}}AT{{< /ui >}} reads historical data with the table's current schema. The time you choose must be within the table's Time Travel retention period, or the run fails.
@@ -194,7 +198,7 @@ In the Data Catalog, the {{< ui >}}Data Diff{{< /ui >}} tab appears on the pages
 The diff page shows:
 
 - {{< ui >}}Source{{< /ui >}} and {{< ui >}}Target{{< /ui >}} cards with each dataset's account, table or query, row count, {{< ui >}}WHERE{{< /ui >}} filter, and primary key columns.
-- {{< ui >}}Run history{{< /ui >}}: A timeline of the diff's runs that shows the removed, modified, and added rows in each run, and the next scheduled run for a scheduled diff. Runs that hit the differing row limit or found no differences are marked. Select a run to view its results.
+- {{< ui >}}Run history{{< /ui >}}: A timeline of the diff's runs that shows the removed, modified, and added rows in each run, and the next scheduled run for a scheduled diff. Runs that reach the differing row limit or found no differences are marked. Select a run to view its results.
 - The results of the selected run:
   - Toggle {{< ui >}}Removed{{< /ui >}}, {{< ui >}}Modified{{< /ui >}}, and {{< ui >}}Added{{< /ui >}} to choose which rows to show. Each toggle shows its row count.
   - To include columns whose values match, turn on the {{< ui >}}Show unchanged columns{{< /ui >}} toggle. The label includes the number of unchanged columns, for example {{< ui >}}Show 3 unchanged columns{{< /ui >}}.
@@ -221,7 +225,7 @@ In a truncated result, the {{< ui >}}Left only{{< /ui >}}, {{< ui >}}Right only{
 Open the diff and click the actions menu:
 
 - {{< ui >}}Edit diff{{< /ui >}}: Change the name, description, schedule, filters, column mapping, and differing row limit. You can't change the source or target account, table, or query after you create the diff. Click {{< ui >}}Save{{< /ui >}}, or click {{< ui >}}Save and Run{{< /ui >}} to save and start a run.
-- {{< ui >}}Delete diff{{< /ui >}}: Delete the diff and all of its run history. This can't be undone.
+- {{< ui >}}Delete diff{{< /ui >}}: Delete the diff and all of its run history. Deleting a diff can't be undone.
 
 ## Further reading
 
