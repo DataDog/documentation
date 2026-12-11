@@ -120,9 +120,9 @@ In the CCM Terraform setup UI, follow the instructions in the **Apply Terraform 
 
 ### Manage the CUD metadata export with Terraform
 
-The CUD metadata export requires the [`datadog` provider][23] v4.33.0 or later. When you fill in the CUD metadata fields, the generated HCL grants the service account `roles/bigquery.dataViewer` on the CUD metadata dataset and `roles/bigquery.readSessionUser` on the CUD metadata project, and adds `cud_metadata_config` to the `datadog_gcp_uc_config` resource. `table_id` is always `cud_subscriptions_export`, the table name Google Cloud uses for the export.
+The CUD metadata export requires v4.33.0 or later of the Datadog Terraform provider. When you fill in the CUD metadata fields, the generated HCL grants the service account two roles: `roles/bigquery.dataViewer` on the CUD metadata dataset and `roles/bigquery.readSessionUser` on the CUD metadata project. It also adds `cud_metadata_config` to the [`datadog_gcp_uc_config`][23] resource. `table_id` is always `cud_subscriptions_export`, the table name Google Cloud uses for the export.
 
-To add the export to an account you already manage with Terraform, add the same resources to your configuration and run `terraform apply`. Terraform updates the account in place.
+To add the export to an account you already manage with Terraform, add the resources in the following example to your configuration and run `terraform apply`. Terraform updates the account in place.
 
 {{< code-block lang="hcl" >}}
 resource "google_bigquery_dataset_iam_member" "cud_reader" {
@@ -155,10 +155,12 @@ resource "datadog_gcp_uc_config" "gcp_uc_config" {
 }
 {{< /code-block >}}
 
+When you manage the CUD metadata export with Terraform, note the following:
+
 - If `terraform apply` fails with a CUD metadata permission or dataset error right after it creates the role bindings, run `terraform apply` again.
 - To turn off the CUD metadata export, remove `cud_metadata_config` from the resource and run `terraform apply`.
 - If you [import][24] an existing account with a hand-written `datadog_gcp_uc_config` block, declare `cud_metadata_config` with the account's current values. Otherwise, the next `terraform apply` turns off the export. Configuration generated with `terraform plan -generate-config-out` already includes it.
-- If Terraform replaces the `datadog_gcp_uc_config` resource, a CUD metadata export configured in Datadog is removed unless the resource declares `cud_metadata_config`.
+- If Terraform replaces the `datadog_gcp_uc_config` resource and the resource doesn't declare `cud_metadata_config`, the replacement removes any CUD metadata export configured in Datadog.
 - When the resource declares `cud_metadata_config`, the next `terraform apply` reverts changes made to the CUD metadata export in Datadog.
 
 [23]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/gcp_uc_config
