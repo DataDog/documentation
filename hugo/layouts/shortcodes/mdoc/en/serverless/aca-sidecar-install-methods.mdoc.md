@@ -104,15 +104,10 @@ Set `DD_SITE` to {% region-param key="dd_site" code=true /%} (defaults to `datad
 {% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
 **Single Step Instrumentation (Preview)**: `--tracing inject` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
 
-{% if equals($prog_lang, "ruby") %}
-- Single Step Instrumentation is not supported for Ruby apps on musl images. In this case, either use a glibc-based image or manually install the SDK in the **Set up APM tracing** step.
-{% else /%}
-- If your application image uses musl (for example, Alpine), add `--tracer-libc musl`.
-{% /if %}
 - If your container app has more than one application container, add `--container-name <CONTAINER-NAME>` to select the container to instrument.
 - Include `--tracing inject` every time you run `instrument`. Without it, the CLI removes the injected SDK.
 
-To avoid extra cold-start latency on scale to zero container apps, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject`, then install the SDK in the **Set up APM tracing** step.
+To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject`, then install the SDK in the **Set up APM tracing** step.
 {% /if %}
 
 To stop sending data and remove all Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest container-app uninstrument` with the same `-s`, `-g`, and `-n` flags.
@@ -229,14 +224,9 @@ To install the Datadog SDK with Single Step Instrumentation (Preview), add `data
 
 **Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
 
-{% if equals($prog_lang, "ruby") %}
-- Single Step Instrumentation is not supported for Ruby apps on musl images. In this case, either use a glibc-based image or manually install the SDK in the **Set up APM tracing** step.
-{% else /%}
-- If your application image uses musl (for example, Alpine), set `tracer_libc = "musl"` in `datadog_apm_instrumentation`.
-{% /if %}
 - If the template has more than one application container, set `container_name` in `datadog_apm_instrumentation` to the container to instrument.
 
-To avoid extra cold-start latency on scale to zero container apps, or to manage the SDK yourself, omit (or remove) `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK in the **Set up APM tracing** step.
+To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, omit (or remove) `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK in the **Set up APM tracing** step.
 {% /if %}
 
 The [Datadog Container App module](https://registry.terraform.io/modules/DataDog/container-app-datadog/azurerm/latest) only deploys the Container App resource, so you need to build and push your container separately.

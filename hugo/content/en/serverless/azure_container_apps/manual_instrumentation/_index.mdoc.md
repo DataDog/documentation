@@ -767,7 +767,7 @@ Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Python -->
 
@@ -838,7 +838,7 @@ Datadog's Continuous Profiler is available in preview for Azure Container Apps.
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Node.js -->
 
@@ -906,7 +906,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=go
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Go -->
 
@@ -986,7 +986,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ja
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Java -->
 
@@ -1059,7 +1059,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=do
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > .NET -->
 
@@ -1111,7 +1111,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ru
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > Ruby -->
 
@@ -1172,7 +1172,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ph
 
 #### Redeploy your application
 
-If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app.
+If you changed your application code or Dockerfile in the previous steps, rebuild your container image and redeploy your container app. If you instrumented with the Datadog CLI and your deployment replaces the Container App configuration, run the `datadog-ci container-app instrument` command again after redeploying.
 {% /if %}
 <!-- end Sidecar > PHP -->
 
