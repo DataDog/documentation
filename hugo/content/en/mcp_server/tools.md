@@ -256,6 +256,15 @@ Aggregates RUM events to compute counts, sums, averages, min, max, cardinality, 
 - Show me the p95 loading time grouped by country for my main RUM application.
 - How many sessions had a Core Web Vitals failure this week?
 
+### `aggregate_events`
+*Toolset: **core***\
+*Permissions Required: `Events Read`*\
+Computes counts, sums, averages, minimums, maximums, unique counts and percentiles over Datadog events. Results can be grouped by event fields or time intervals. Use `search_datadog_events` to read individual events, their titles and messages.
+
+- Count the events from each source over the last 24 hours.
+- How has the number of deployment events changed by hour over the past week?
+- Show the number of unique hosts that sent alert events today, grouped by service tag.
+
 ### `create_datadog_notebook`
 *Toolset: **core***\
 *Permissions Required: `Notebooks Read` and `Notebooks Write`*\
@@ -414,7 +423,7 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
 
-### `validate_datadog_monitor`
+### `validate_monitor_definition`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Validates a monitor definition for correctness before creating or updating it.
@@ -422,7 +431,7 @@ Validates a monitor definition for correctness before creating or updating it.
 - Validate this monitor definition before I create it.
 - Check if my monitor query syntax is correct.
 
-### `get_datadog_monitor_templates`
+### `get_monitor_templates`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Retrieves available monitor templates to help you create monitors.
@@ -430,7 +439,7 @@ Retrieves available monitor templates to help you create monitors.
 - Show me the available monitor templates.
 - What templates can I use to create a new monitor?
 
-### `search_datadog_monitor_groups`
+### `monitor_groups_search`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Searches monitor groups by name or criteria.
@@ -450,11 +459,29 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Write`*\
-Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_datadog_monitor` to check the definition before creating and `get_datadog_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
+Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_monitor_definition` to check the definition before creating and `get_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
 
 - Create a metric alert monitor for high CPU usage on the web service.
 - Set up a log alert monitor for error spikes in the payments service.
 - Create a monitor to track p95 latency for the checkout endpoint.
+
+### `generate_monitor_message`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Drafts a notification message for a metric or query alert monitor from its query. The message has sections for what is happening, the impact, and related links. Anomaly, forecast, outlier, and change monitors are not supported.
+
+- Generate a notification message for a metric alert monitor on high CPU usage.
+- Draft a monitor message with impact and links sections for a query alert on checkout errors.
+- Improve the existing message for a metric alert monitor that tracks disk usage.
+
+### `recommend_monitor_threshold`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Recommends a threshold for a metric monitor query using statistics from comparable peer groups. Returns the suggested threshold, its source, a confidence score, and whether the value falls within expected bounds.
+
+- Recommend an alert threshold for a metric monitor on average CPU usage across web hosts.
+- What threshold fits a metric monitor on disk usage for database hosts?
+- How confident is the recommended threshold for a memory usage monitor query?
 
 ### `get_monitor_coverage`
 *Toolset: **alerting***\
@@ -541,6 +568,15 @@ Analyzes the trace dependencies of a service resource to find downstream service
 - Why is `POST /api/checkout` on the checkout service throwing errors in prod since 2 PM?
 - Which downstream dependency is driving the error spike on the payments service's `GET /charge` endpoint between 10 AM and 10:30 AM?
 - Find the root cause of elevated errors on the `GET /orders` resource of the orders service in staging over the last hour.
+
+### `apm_get_instrumentation_errors`
+*Toolset: **apm***\
+*Permissions Required: `APM Read`*\
+Retrieves Single Step Instrumentation injection attempts for a host or across your organization. Each record shows the host, language, targeted process, and outcome, including successful, skipped, and failed injections, with a reason for each result.
+
+- Which hosts had failed Single Step Instrumentation injections in the last day?
+- Show the injection attempts for the payments-api host over the past week.
+- List the skipped injection attempts across the organization from the last 24 hours.
 
 ### `apm_latency_bottleneck_summary`
 *Toolset: **apm***\
@@ -979,6 +1015,24 @@ Lists an organization's Cloud Cost Management cost-saving recommendations, ranke
 - How much could I save per day, and how many open recommendations do I have?
 - Which of our Kubernetes cluster optimizations does the team already have underway?
 
+### `aggregate_cost_recommendations`
+*Toolset: **cost***\
+*Permissions Required: `Cloud Cost Management Read`*\
+Computes totals, counts, and breakdowns of Cloud Cost Management cost-saving recommendations, such as potential monthly savings by provider or recommendation type. Returns daily trends over a time range. Use `search_cost_recommendations` to list individual recommendations.
+
+- How much could the organization save per month from open cost recommendations?
+- Which cloud provider has the largest potential savings from cost recommendations?
+- Show the daily trend of potential savings from cost recommendations over the last two weeks.
+
+### `search_cost_recommendations`
+*Toolset: **cost***\
+*Permissions Required: `Cloud Cost Management Read`*\
+Searches Cloud Cost Management cost-saving recommendations and returns one row per recommendation with its resource, type, status, risk, effort, and potential savings. Returns open recommendations from the latest daily snapshot by default. Use `aggregate_cost_recommendations` for totals and breakdowns.
+
+- Show the open cost-saving recommendations with the highest potential savings.
+- Which AWS resources have open rightsizing recommendations?
+- List the cost recommendations from last week's snapshot.
+
 ## Cloud Resources
 
 Tools for looking up cloud resources and their relationships, and for diagramming cloud infrastructure with [Cloudcraft][142]. Resource lookup uses the [Resource Catalog][86] and covers AWS, Azure, Google Cloud, and OCI. Diagrams cover AWS, Azure, Google Cloud, OCI, vSphere, Nutanix, and network devices.
@@ -1230,6 +1284,14 @@ Retrieves data quality metric timeseries for a given monitor ID, including anoma
 - Show me the metric history for monitor `12345`.
 - What are the anomaly bounds for this freshness monitor?
 
+### `delete_data_observability_monitor_annotations`
+*Toolset: **data-observability***\
+*Permissions Required: `APM Read` and `Monitors Write`*\
+Permanently deletes annotations from a Data Quality monitor, selected by annotation ID. It can preview the annotations a deletion would remove before anything is deleted.
+
+- Delete the annotations with IDs 101 and 102 from Data Quality monitor 4567.
+- Preview the annotations that would be removed from Data Quality monitor 4567, then delete them.
+
 ### `get_data_observability_monitor_errors`
 *Toolset: **data-observability***\
 *Permissions Required: `Monitors Read` and `APM Read`*\
@@ -1306,6 +1368,14 @@ Lists cost and performance optimization recommendations for data jobs and querie
 Retrieves full details of a specific Data Observability recommendation by ID, including its structured body describing the problem, evidence, and proposed change.
 
 - Get the details of recommendation `abc123`.
+
+### `update_data_observability_recommendation_status`
+*Toolset: **data-observability***\
+*Permissions Required: `Data Observability Catalog Write`*\
+Updates the status of a Data Observability recommendation, marking it as resolved after the change is applied or as ignored when it is dismissed. Use `list_data_observability_recommendations` to find recommendation IDs.
+
+- Mark the Data Observability recommendation with ID 4821 as resolved.
+- Dismiss Data Observability recommendation 4821 by setting its status to ignored.
 
 ## Data Streams Monitoring
 
@@ -1502,6 +1572,15 @@ Searches [Database Monitoring][26] query samples, which represent individual que
 - Find slow queries on `host:db-prod-1` filtered by `@db.user:app_user`.
 - Get recent query samples for `@db.query_signature:abc123def` and analyze performance patterns.
 
+### `list_datadog_database_optimizations`
+*Toolset: **dbm***\
+*Permissions Required: `Database Monitoring Read`*\
+Lists benchmark-validated query optimizations for a database, such as query rewrites and missing indexes, each with its measured improvement. Use `optimize_datadog_database_query` to analyze a single query on demand.
+
+- What are the most impactful query optimizations for the orders database?
+- List the missing index suggestions for the payments table.
+- Show the newest query rewrite optimizations for the checkout database instance.
+
 ## DDSQL
 
 Tools for querying Datadog data using [DDSQL][41], a SQL dialect with support for infrastructure resources, logs, metrics, RUM, spans, and other Datadog data sources.
@@ -1545,6 +1624,14 @@ Runs a DDSQL query and returns results. Supports using SQL syntax to query infra
 - Show me the top 10 services by error log count in the last hour.
 - Query average CPU usage grouped by host for the past 24 hours.
 
+### `ddsql_validate_query`
+*Toolset: **ddsql***\
+Validates a DDSQL query without returning rows. Reports syntax problems, workspace dependencies, output columns, errors, and warnings. Use `ddsql_run_query` to see sample data or confirm that the data is available.
+
+- Check whether this DDSQL query has any syntax errors.
+- Validate this DDSQL query and list the output columns it returns.
+- Does this DDSQL query produce any errors or warnings?
+
 ### `ddsql_create_link`
 *Toolset: **ddsql***\
 Generates a Datadog UI link to the [DDSQL Editor][41] with a given query pre-populated.
@@ -1574,6 +1661,27 @@ Creates or updates a saved DDSQL query. To create a query, provide a name and SQ
 - Save this query as "CPU usage by host".
 - Rename this saved query to "Production hosts".
 - Update the SQL in this saved query to include only production hosts.
+
+### `create_datadog_published_analysis`
+*Toolset: **ddsql***\
+Creates a published analysis, also called a published dataset, from a notebook cell. The analysis is a snapshot of the cell that other users can query as a dataset.
+
+- Publish the revenue summary cell from the weekly billing notebook as a dataset.
+- Create a published analysis titled Daily Signups from the first cell of the growth notebook.
+
+### `delete_datadog_published_analysis`
+*Toolset: **ddsql***\
+Unpublishes a published DDSQL analysis using its ID. The analysis dataset is removed and can't be queried afterward.
+
+- Unpublish the published analysis with this ID.
+- Delete the published DDSQL analysis with this ID so its dataset can't be queried.
+
+### `update_datadog_published_analysis`
+*Toolset: **ddsql***\
+Updates a published analysis, also called a published dataset, so it matches the latest cell definitions in its notebook. A published analysis is a queryable snapshot of a notebook's cells.
+
+- Re-sync the published analysis for the revenue notebook with its latest cells.
+- Update the published dataset so it reflects the changes to the notebook cells.
 
 ## Derived Metrics
 
@@ -1697,7 +1805,7 @@ Retrieves daily Error Tracking Issue counts broken down by state and category, f
 
 Tools for managing and analyzing [Experiments][62], including creating and concluding experiments, running diagnostics, and investigating metric movements.
 
-### `list_experiments`
+### `list-experiments`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`*\
 Lists experiments for the organization, with optional name search, limit, and offset for pagination.
@@ -1705,7 +1813,7 @@ Lists experiments for the organization, with optional name search, limit, and of
 - Show me all running experiments.
 - Find experiments with "checkout" in the name.
 
-### `get_experiment`
+### `get-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`*\
 Gets a single experiment by ID, including status, linked feature flag, subject type, primary metric, assignment dates, and decision.
@@ -1713,50 +1821,50 @@ Gets a single experiment by ID, including status, linked feature flag, subject t
 - Get the details for experiment `abc123`.
 - What is the current status and linked flag for experiment `abc123`?
 
-### `create_experiment`
+### `create-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Write`*\
 Creates a new experiment with a name, hypothesis, subject type, and primary metric.
 
 - Create an experiment called "New Checkout Flow" to test whether the redesign improves conversion rate.
 
-### `link_feature_flag_to_experiment`
+### `link-feature-flag-to-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Write`*\
 Links a feature flag to an experiment.
 
 - Link feature flag `new-checkout-flow` to experiment `abc123`.
 
-### `start_experiment`
+### `start-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read` and `Product Analytics Experiments Write`*\
 Starts a standard experiment from its saved configuration using Datadog feature flags or warehouse-native assignment. The tool checks readiness before starting. If setup is incomplete, it returns every detected blocker with an action to resolve it and does not change the experiment. For warehouse-native experiments, configure variants and run dates before using this tool because it accepts only the experiment ID.
 
 - Start experiment `abc123`.
 
-### `conclude_experiment`
+### `conclude-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Write`*\
 Concludes a running experiment with a permanent winning variant decision.
 
 - Conclude experiment `abc123` with the treatment variant as the winner.
 
-### `cancel_experiment`
+### `cancel-experiment`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Write`*\
 Cancels a running experiment with a required reason.
 
 - Cancel experiment `abc123` because an SRM issue was detected.
 
-### `get_experiment_diagnostics`
+### `get-experiment-diagnostics`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`*\
-Returns a health summary for an experiment before interpreting results: sample ratio mismatch (SRM) status, total subjects, per-variant exposure counts and fractions, and per-metric health including unreliable and zero-data metrics. Call this before `get_experiment_results` — if `srm.has_warning` is true, variant-level comparisons are not safe to interpret.
+Returns a health summary for an experiment before interpreting results: sample ratio mismatch (SRM) status, total subjects, per-variant exposure counts and fractions, and per-metric health including unreliable and zero-data metrics. Call this before `get-experiment-results` — if `srm.has_warning` is true, variant-level comparisons are not safe to interpret.
 
 - Run diagnostics on experiment `abc123` before I look at the results.
 - Is there a sample ratio mismatch in experiment `abc123`?
 
-### `get_experiment_results`
+### `get-experiment-results`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`*\
 Returns computed per-variant, per-metric results. The `verdict` field (`better`, `worse`, `inconclusive`, or `unreliable`) is authoritative — do not recalculate significance from raw p-values or confidence intervals.
@@ -1764,29 +1872,29 @@ Returns computed per-variant, per-metric results. The `verdict` field (`better`,
 - Show me the results for experiment `abc123`.
 - What is the verdict on the primary metric for experiment `abc123`?
 
-### `explore_experiment_results`
+### `explore-experiment-results`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`, `Product Analytics Metrics Read`*\
-Segments results by an assignment property (device type, country, plan tier, and so on) or over time. Use after `get_experiment_results` for deeper analysis.
+Segments results by an assignment property (device type, country, plan tier, and so on) or over time. Use after `get-experiment-results` for deeper analysis.
 
 - Break down the results for experiment `abc123` by device type.
 - How did the lift for experiment `abc123` trend over the last two weeks?
 
-### `list_experiment_segmentation_properties`
+### `list-experiment-segmentation-properties`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`, `Product Analytics Metrics Read`*\
-Lists the assignment properties an experiment can be split by. Call this before `explore_experiment_results` to get valid property IDs — do not guess them.
+Lists the assignment properties an experiment can be split by. Call this before `explore-experiment-results` to get valid property IDs — do not guess them.
 
 - What segmentation properties can I use to break down experiment `abc123`?
 
-### `get_experiment_segmentation_property_values`
+### `get-experiment-segmentation-property-values`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`, `Product Analytics Metrics Read`*\
-Returns the concrete values for a segmentation property (for example, `["mobile", "desktop", "tablet"]` for device type). Use this before filtering in `explore_experiment_results` to avoid invalid filter strings.
+Returns the concrete values for a segmentation property (for example, `["mobile", "desktop", "tablet"]` for device type). Use this before filtering in `explore-experiment-results` to avoid invalid filter strings.
 
 - What values are available for the device type property in experiment `abc123`?
 
-### `get_metric_definition`
+### `get-metric-definition`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Metrics Read`*\
 Returns the definition of an experiment metric — the underlying event query, data source, and the recommended Datadog MCP tool for investigating why the metric moved. For `datadog`-sourced metrics, the response includes a `recommended_tool_call` field with the structured parameters needed to query the raw event data. Not for Datadog infrastructure or APM metrics; use `get_datadog_metric` for those.
@@ -1794,10 +1902,10 @@ Returns the definition of an experiment metric — the underlying event query, d
 - What is the event query behind the primary metric for experiment `abc123`?
 - Which MCP tool should I use to investigate why this metric moved?
 
-### `diagnose_experiment_run_failure`
+### `diagnose-experiment-run-failure`
 *Toolset: **experiments***\
 *Permissions Required: `Product Analytics Experiments Read`*\
-Diagnoses why the latest (or a specific) analysis pipeline run for an experiment failed. Returns the root-cause task, a categorized failure explanation, and actionable next steps. Use `get_experiment_diagnostics` for result quality and SRM issues instead.
+Diagnoses why the latest (or a specific) analysis pipeline run for an experiment failed. Returns the root-cause task, a categorized failure explanation, and actionable next steps. Use `get-experiment-diagnostics` for result quality and SRM issues instead.
 
 - Why did the latest analysis run for experiment `abc123` fail?
 - Diagnose the pipeline failure for experiment `abc123`.
@@ -1806,7 +1914,7 @@ Diagnoses why the latest (or a specific) analysis pipeline run for an experiment
 
 Tools for managing [feature flags][51], including creating, listing, and updating flags and their environments.
 
-### `list_datadog_feature_flags`
+### `list-feature-flags`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Lists feature flags with pagination support.
@@ -1814,7 +1922,24 @@ Lists feature flags with pagination support.
 - Show me all feature flags in my organization.
 - List feature flags for the checkout service.
 
-### `get_datadog_feature_flag`
+### `list-onboarding-flags`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Lists existing onboarding feature flags that can be reused for a Datadog environment. A flag qualifies when it is enabled in a non-production environment and already targets the given environment. Use `create-onboarding-flag` to add a new flag.
+
+- Are there any reusable onboarding flags for the staging environment?
+- List the onboarding flags that already cover the dev environment.
+
+### `list-stale-feature-flags`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
+Lists stale feature flags in the organization. Each flag includes the reason it is considered stale and suggested next steps for cleaning it up.
+
+- List the stale feature flags in this organization.
+- Which feature flags are stale, and why?
+- Show the first 10 stale feature flags with their cleanup suggestions.
+
+### `get-feature-flag`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Retrieves details about a specific feature flag.
@@ -1822,7 +1947,7 @@ Retrieves details about a specific feature flag.
 - Get details for the `dark-mode-enabled` feature flag.
 - What are the current settings for flag `new-checkout-flow`?
 
-### `create_datadog_feature_flag`
+### `create-feature-flag`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Write`*\
 Creates a new feature flag.
@@ -1830,7 +1955,51 @@ Creates a new feature flag.
 - Create a feature flag called `enable-new-dashboard` for gradual rollout.
 - Set up a new boolean feature flag for the beta feature.
 
-### `list_datadog_feature_flag_environments`
+### `archive-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Archives a single feature flag, identified by its ID or key. Use `list-stale-feature-flags` to find flags that are good candidates for archiving.
+
+- Archive the checkout redesign feature flag.
+- Archive the feature flag with the key new-onboarding-flow.
+
+### `clean-up-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Cleans up a stale feature flag by key. Archives the flag when no code references are known. Otherwise, it returns the repositories and files that reference the flag, and archiving stays blocked until they are removed.
+
+- Clean up the stale new checkout feature flag.
+- Archive the old search ranking feature flag if no code references it.
+- Clean up the legacy billing page feature flag and show any files that block archiving.
+
+### `create-experiment-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write` and `Product Analytics Experiments Write` and `Teams Read`*\
+Creates a feature flag with an allocation linked to a standard experiment. The variant weights for that allocation are percentages that total 100. Use `create-feature-flag` for flags that are not linked to an experiment.
+
+- Create a true or false feature flag for the new checkout page, linked to the checkout pricing experiment in production.
+- Create a feature flag with control and treatment variants split evenly for the search ranking experiment in staging.
+- Create a feature flag for the onboarding experiment in production that gives the treatment variant a weight of 20.
+
+### `create-onboarding-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Creates an onboarding feature flag with true and false values that serves true in a selected non-production environment. Production environments and environments that require approval are refused. Returns a preview of the change until the write is confirmed.
+
+- Create the onboarding proof feature flag in the staging environment.
+- Create an onboarding feature flag with the key checkout-onboarding-test in the dev environment.
+- Preview the onboarding flag write for the staging environment, then create the flag.
+
+### `unarchive-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Restores an archived feature flag so it appears in the main feature flag list again. Identifies the flag by its ID or key.
+
+- Unarchive the checkout redesign feature flag.
+- Restore the archived feature flag for the new onboarding flow.
+- Unarchive the dark mode feature flag so it shows in the main list again.
+
+### `list-environments`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read`*\
 Lists environments configured for feature flags.
@@ -1838,14 +2007,14 @@ Lists environments configured for feature flags.
 - Show me the available feature flag environments.
 - What environments can I target with feature flags?
 
-### `list_datadog_feature_flag_allocations`
+### `list-allocations-for-feature-flag`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Lists allocations for a feature flag in a specific environment.
 
 - Show me the allocation rules for flag `new-checkout-flow` in production.
 
-### `update_datadog_feature_flag_environment`
+### `update-feature-flag-environment`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Write`*\
 Updates a feature flag configuration in a specific environment.
@@ -1853,19 +2022,103 @@ Updates a feature flag configuration in a specific environment.
 - Enable the `dark-mode` flag in the staging environment.
 - Roll out flag `new-checkout-flow` to 50% of users in production.
 
-### `check_datadog_flag_implementation`
+### `check-flag-implementation`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Checks if a feature flag is implemented in code.
 
 - Verify that the `enable-new-dashboard` flag is implemented in my codebase.
 
-### `sync_datadog_feature_flag_allocations`
+### `sync-allocations-for-feature-flag-environment`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Write`*\
 Syncs feature flag allocations for a specific environment. This replaces all existing allocations for the flag in that environment. Confirm the change before applying.
 
 - Sync the allocations for flag `new-checkout-flow` in production.
+
+### `archive-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Archives a saved feature flag filter. Archiving is reversible: use `unarchive-saved-filter` to restore the filter.
+
+- Archive the saved filter for checkout feature flags.
+- Archive the saved feature flag filter that the team no longer uses.
+
+### `create-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Creates a saved filter, a named and reusable set of targeting rules. Feature flags can reference the saved filter instead of repeating the same rules.
+
+- Create a saved filter named beta testers that targets users in the beta program.
+- Create a saved filter that targets users in Europe for the checkout flags.
+
+### `get-canary-results`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Product Analytics Experiments Read`*\
+Retrieves results from active or completed canary experiments for a feature flag. Returns how each variant performed, including metric measurements, statistical significance, traffic distribution and guardrail metrics.
+
+- Show the canary results for the checkout-redesign feature flag.
+- Did the canary for the new-search flag meet its success criteria in production?
+- Compare variant metrics in the canary test for the pricing-page flag.
+
+### `get-guardrail-metric`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Product Analytics Metrics Read`*\
+Retrieves the details of a single guardrail metric by its ID. Returns the metric's description and, optionally, its aggregation configuration.
+
+- Show the details of the guardrail metric with ID 12345.
+- What aggregation configuration does guardrail metric 12345 use?
+
+### `get-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read`*\
+Retrieves a saved feature flag filter by its ID. Returns the filter's details, including its targeting rules.
+
+- Show the targeting rules for the saved filter with ID 12345.
+- What targeting rules does saved filter 67890 include?
+
+### `list-guardrail-metrics`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Product Analytics Metrics Read`*\
+Lists the guardrail metrics available in your organization, with their metric IDs. Use these metrics to set guardrails on feature flag allocations.
+
+- List the guardrail metrics available for feature flag allocations.
+- Which guardrail metrics mention checkout latency?
+- Show all guardrail metrics with their descriptions.
+
+### `list-saved-filters`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read`*\
+Lists the saved feature flag filters for the organization. Results can include archived filters and the rules each filter applies.
+
+- List the saved feature flag filters for the organization.
+- Show the saved filters, including archived ones and their rules.
+- Which saved filters match the name checkout?
+
+### `sync-experiment-allocations-for-feature-flag-environment`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write` and `Product Analytics Experiments Write`*\
+Replaces all allocations for a feature flag in an environment when the allocations include a feature gate linked to a standard experiment. Use `list-allocations-for-feature-flag` to review existing allocations. Environments that require approval return a pending suggestion instead.
+
+- Sync the experiment allocations for the checkout redesign flag in the staging environment.
+- Set the checkout redesign experiment gate to an even split between control and treatment in production.
+
+### `unarchive-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Restores an archived saved filter for feature flags so it is available again.
+
+- Unarchive the saved filter for checkout feature flags.
+- Restore the archived saved filter for mobile release flags.
+
+### `update-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Feature Flag Write`*\
+Updates the name, description, or targeting rules of a saved filter. Changes to targeting rules apply to every feature flag that uses the filter.
+
+- Rename the beta testers saved filter to early access users.
+- Update the targeting rules of the internal employees saved filter to include contractors.
+- Change the description of the European customers saved filter to mention all European Union countries.
 
 ## Fleet Automation
 
@@ -2987,6 +3240,33 @@ Guides you through onboarding serverless applications to Datadog, including AWS 
 - Help me monitor my GCP Cloud Run services with Datadog.
 - Help me monitor my GCP Cloud Run functions with Datadog.
 
+### `aap_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through enabling App and API Protection (AAP) in a code project. Returns project-specific setup instructions for applications and supported proxies such as Envoy, without performing the installation.
+
+- Set up App and API Protection for this Python Flask service.
+- Enable App and API Protection for the checkout service running on Kubernetes.
+- Configure App and API Protection for the Envoy proxy in this repository.
+
+### `code_coverage_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through setting up Datadog Code Coverage for a repository, including uploading coverage reports from your CI pipeline.
+
+- Set up Datadog Code Coverage for this repository with Jenkins.
+- Add Datadog Code Coverage uploads to the CI pipeline for this Python project.
+- Enable Datadog Code Coverage uploads for this Java project using Cobertura reports.
+
+### `studio_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through adding Datadog Studio to a project. Returns setup steps tailored to the project's framework and whether the project is a monorepo.
+
+- Add Datadog Studio to this React project.
+- Set up Datadog Studio in this monorepo.
+- Walk through adding Datadog Studio to this Vue app.
+
 ### `source_map_uploads`
 *Toolset: **onboarding***\
 Guides you through uploading source maps for RUM error mapping.
@@ -3137,6 +3417,15 @@ Returns a timeline of lane groups (threads, garbage collection, and so on) with 
 - Show me the thread timeline for `service:checkout-api` over the last 15 minutes.
 - Find the critical path for trace `abc123` in my Go service.
 - Explore garbage collection and CPU activity around the latency spike.
+
+### `explore_profiling_rum_flamegraph`
+*Toolset: **profiling***\
+*Permissions Required: `Continuous Profiler Read` and `RUM Apps Read`*\
+Returns a flame graph of the functions behind a RUM metric, such as INP, LCP, or app launch time. Works with browser and mobile applications and averages values per RUM event. Use `search_rum_applications` to find the application.
+
+- Which functions are responsible for slow INP on the checkout page of the web storefront?
+- Show a flame graph of the code behind long tasks in the browser app over the last day.
+- What code slows down app launch time in the Android shopping app?
 
 ### `get_profiling_timeseries`
 *Toolset: **profiling***\
@@ -4129,7 +4418,7 @@ Retrieves the Flaky Tests Management policies configured for a repository, inclu
 - Show me the flaky test management policies for `github.com/my-org/my-repo`.
 - What auto-quarantine rules are configured for the checkout service repository?
 
-### `search_dora_deployments`
+### `search_dora_events`
 *Toolset: **software-delivery***\
 *Permissions Required: `DORA Metrics Read`*\
 Searches DORA deployment events with filters, or fetches full details for a single deployment by ID.
@@ -4138,7 +4427,16 @@ Searches DORA deployment events with filters, or fetches full details for a sing
 - Get details for DORA deployment `abc123`.
 - Find failed deployments in the production environment this month.
 
-### `aggregate_dora_deployments`
+### `get_dora_fields`
+*Toolset: **software-delivery***\
+*Permissions Required: `DORA Metrics Read`*\
+Lists the measures, facets, aggregations, and distinct-count fields available for each DORA index: deployments, commits, pull requests, and failures. Use `aggregate_dora_events` to compute DORA metrics with these fields.
+
+- List the fields available for the DORA failure index.
+- Which facets can group DORA deployment metrics?
+- What aggregations are available for DORA pull request events?
+
+### `aggregate_dora_events`
 *Toolset: **software-delivery***\
 *Permissions Required: `Timeseries`*\
 Returns DORA metrics (deployment frequency, change lead time, change failure rate, recovery time) for a service, team, or repo, as scalar values or timeseries. Use for questions about software delivery performance over a time window.
