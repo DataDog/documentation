@@ -123,7 +123,7 @@ To convert a string timestamp to timestamp format:
 
 ## Late logs and metric accuracy
 
-When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points when the log's timestamp is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops points whose timestamp is more than 10 seconds in the future, for example because of clock skew.
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker drops count and gauge points generated from late logs. A log is late if its `timestamp` is more than 10 seconds older than the Worker's current time when the processor handles the log. The Worker also drops points whose timestamp is more than 10 seconds in the future, which can occur because of clock skew.
 
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
