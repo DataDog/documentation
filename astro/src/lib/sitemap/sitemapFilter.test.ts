@@ -50,6 +50,15 @@ describe("isSitemapPage", () => {
     ).toBe(false);
   });
 
+  it("excludes the product docs nav data file", () => {
+    expect(
+      isSitemapPage("https://docs.datadoghq.com/product-docs-nav.json"),
+    ).toBe(false);
+    expect(
+      isSitemapPage("https://docs.datadoghq.com/ja/product-docs-nav.json"),
+    ).toBe(false);
+  });
+
   it("keeps the changelog landing page in every locale", () => {
     expect(isSitemapPage("https://docs.datadoghq.com/api/changelog/")).toBe(
       true,

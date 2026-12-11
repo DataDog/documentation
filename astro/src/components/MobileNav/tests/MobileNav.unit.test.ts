@@ -143,6 +143,53 @@ describe("MobileNav.astro", () => {
     expect(sectionByLabel(doc, "Infrastructure")).toBeDefined();
   });
 
+  describe("lazy loading in the docs accordion", () => {
+    it("renders only the sections and the current page's trail", async () => {
+      const doc = await renderMobileNav("/getting_started/");
+      // Essentials owns the page, so its links are in the HTML.
+      const essentials = sectionByLabel(doc, "Essentials");
+      expect(essentials?.querySelector(":scope > ul[data-node-id]")).toBeNull();
+      expect(essentials?.querySelector("a")).not.toBeNull();
+      // Infrastructure doesn't, so its list is empty until expanded.
+      const infrastructure = sectionByLabel(doc, "Infrastructure");
+      const lazyList = infrastructure?.querySelector(
+        ":scope > ul[data-node-id]",
+      );
+      expect(lazyList).not.toBeNull();
+      expect(lazyList?.children.length).toBe(0);
+    });
+
+    it("keeps the HTML to a small fraction of the menu's links", async () => {
+      const doc = await renderMobileNav("/getting_started/");
+      const linkCount = doc.querySelectorAll(".mobile-nav__list a").length;
+      expect(linkCount).toBeGreaterThan(0);
+      expect(linkCount).toBeLessThan(150);
+    });
+
+    it("renders no section links on a page no section owns", async () => {
+      const doc = await renderMobileNav();
+      expect(doc.querySelectorAll(".mobile-nav__sublist a").length).toBe(0);
+    });
+
+    it("mounts the lazy-loading island on the docs list, pointed at the localized JSON", async () => {
+      const doc = await renderMobileNav("/getting_started/");
+      const docsList = doc.querySelector(
+        ".mobile-nav__list:not(.mobile-nav__list--api)",
+      );
+      expect(docsList?.id).toBeTruthy();
+      const islands = [...doc.querySelectorAll("astro-island")].filter(
+        (island) =>
+          island
+            .getAttribute("component-url")
+            ?.includes("MobileNavDocsListLoader"),
+      );
+      expect(islands).toHaveLength(1);
+      const props = islands[0].getAttribute("props") ?? "";
+      expect(props).toContain("/product-docs-nav.json");
+      expect(props).toContain(docsList!.id);
+    });
+  });
+
   it("renders all sections collapsed when no page owns a section", async () => {
     const doc = await renderMobileNav();
     expect(sectionByLabel(doc, "Essentials")?.hasAttribute("open")).toBe(false);
@@ -246,8 +293,8 @@ describe("MobileNav.astro", () => {
     expect(doc.querySelector(".mobile-nav__link--active")).toBeNull();
   });
 
-  it("renders nested child links pointing to Hugo at build time (SEO)", async () => {
-    const doc = await renderMobileNav();
+  it("renders the current page's trail links pointing to Hugo at build time", async () => {
+    const doc = await renderMobileNav("/getting_started/");
     // "Getting Started" is a Hugo docs page, so its link is absolute with HUGO_ORIGIN.
     const gettingStarted = doc.querySelector(
       `a[href="${HUGO_ORIGIN}/getting_started/"]`,
@@ -257,7 +304,8 @@ describe("MobileNav.astro", () => {
   });
 
   it("keeps API links relative (Astro) and makes non-API links absolute (Hugo)", async () => {
-    const doc = await renderMobileNav();
+    // Essentials is on this page's trail, so its links are rendered.
+    const doc = await renderMobileNav("/getting_started/");
     // The "API" child of Essentials has url /api/latest/..., so it stays relative.
     const apiLink = doc.querySelector('a[href^="/api/"]');
     expect(apiLink).not.toBeNull();
@@ -528,7 +576,11 @@ describe("MobileNav.astro", () => {
       (child) => child.children.length > 0,
     )!;
 
-    const doc = await renderMobileNav();
+    // Render a page inside that section, so its children are on the trail.
+    const pageInSection = sectionWithGrandchildren!.children.find(
+      (child) => child.href,
+    )!.href!;
+    const doc = await renderMobileNav(pageInSection);
     const subsectionDetails = [...doc.querySelectorAll("details")].find((el) =>
       el
         .querySelector("summary")

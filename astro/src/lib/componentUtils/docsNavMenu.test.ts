@@ -134,7 +134,7 @@ describe("getDocsNavTree hrefs stay prefix-free under a preview branch", () => {
   beforeEach(resetEnv);
   afterEach(resetEnv);
 
-  // Regression test for Finding 7: MobileNavSection concatenates these hrefs
+  // Regression test for Finding 7: resolveDocsNavHref concatenates these hrefs
   // onto HUGO_ORIGIN, which already carries the branch prefix. If hrefs from
   // this module ever picked up the branch prefix themselves, that
   // concatenation would double it.

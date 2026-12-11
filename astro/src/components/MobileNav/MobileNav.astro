@@ -1,19 +1,23 @@
 ---
 /**
  * Mobile navigation overlay:
- * a quick-links row (Home / Docs / API with icons), a search box, and the full
- * documentation menu rendered as a `<details>` accordion, all sections collapsed
- * by default.
+ * a quick-links row (Home / Docs / API with icons), a search box, and the
+ * documentation menu rendered as a `<details>` accordion, with the section that
+ * owns the current page expanded.
  *
- * The menu tree is large, so it is rendered here at build time and never
- * serialized into a Preact island. Only the small `MobileNavToggle` island
+ * The menu tree is large (over 2,000 links), so the docs accordion renders only
+ * the sections and the current page's trail. Every other section ships an empty
+ * list that `MobileNavDocsListLoader` fills on expand from
+ * `/product-docs-nav.json`. The API tree works the same way (see
+ * `MobileNavApiList`). Only the small `MobileNavToggle` island
  * (hamburger + open/close) is hydrated; it lives in the header's mobile row
  * (see Header.astro) and manipulates this already-rendered overlay via element
  * references, so this component renders only the backdrop and panel.
  */
 import styles from "./MobileNav.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
-import MobileNavSection from "./MobileNavSection.astro";
+import { MobileNavDocsItem } from "./MobileNavDocsItems";
+import MobileNavDocsListLoader from "./MobileNavDocsListLoader";
 import MobileNavApiList from "./MobileNavApiList.astro";
 import SearchBar, {
   type SearchBarLabels,
@@ -22,7 +26,15 @@ import {
   getDocsNavTree,
   findActiveSectionIdentifier,
   findActivePageIdentifier,
+  resolveDocsNavHref,
 } from "@lib/componentUtils/docsNavMenu";
+import { getAstroPagePaths } from "@lib/componentUtils/astroPagePaths";
+import {
+  findTrailIdentifiers,
+  productDocsNavDataUrl,
+  toProductDocsNavItems,
+} from "@lib/componentUtils/productDocsNavData";
+import caretDownSvg from "../../assets/images/svg-icons/caret-down.svg?raw";
 import {
   getCategoryStubsView,
   getCategoryViewBySlug,
@@ -117,6 +129,30 @@ const activePageId = isApiContext
   ? undefined
   : (findActivePageIdentifier(tree, Astro.url.pathname) ?? undefined);
 
+// Only the current page's trail is rendered now; other sections load on
+// expand. `getDocsNavTree` localizes each URL; `resolveDocsNavHref` picks the
+// origin.
+const expandedIds = new Set(
+  activePageId ? findTrailIdentifiers(tree, activePageId) : [],
+);
+const astroPagePaths = isApiContext
+  ? new Set<string>()
+  : await getAstroPagePaths();
+const docsNavItems = toProductDocsNavItems(tree, (href) =>
+  resolveDocsNavHref(href, {
+    astroPagePaths,
+    site: Astro.site,
+    hugoOrigin: HUGO_ORIGIN,
+  }),
+);
+const docsListId = "mobile-nav-docs-list";
+// MISSING_TRANSLATION_LABEL: replace with i18n keys once Hugo has them.
+const docsLoaderLabels = {
+  Loading: "Loading",
+  "View section page": "View section page",
+  "Couldn't load this section": "Couldn't load this section",
+};
+
 // MISSING_TRANSLATION_LABEL: replace hardcoded English fallbacks with i18n() keys once authoritative
 // translations exist in the Hugo i18n bundle.
 const translate = useTranslations(pageLang);
@@ -190,18 +226,30 @@ const searchLabels: SearchBarLabels = {
           isChangelogSection={isChangelogSection}
         />
       ) : (
-        <ul class={cl("mobile-nav__list")}>
-          {tree.map((node) => (
-            <li>
-              <MobileNavSection
-                node={node}
+        <>
+          <ul id={docsListId} class={cl("mobile-nav__list")}>
+            {docsNavItems.map((item) => (
+              <MobileNavDocsItem
+                item={item}
                 level={0}
-                open={node.identifier === activeSectionId}
+                caretSvg={caretDownSvg}
+                expandedIds={expandedIds}
                 activePageId={activePageId}
+                open={item.id === activeSectionId}
               />
-            </li>
-          ))}
-        </ul>
+            ))}
+          </ul>
+          <MobileNavDocsListLoader
+            client:idle
+            dataUrl={productDocsNavDataUrl(pageLang)}
+            labels={docsLoaderLabels}
+            svgs={{ caret: caretDownSvg }}
+            externalContext={{
+              scope: docsListId,
+              entries: { list: docsListId },
+            }}
+          />
+        </>
       )
     }
   </div>
