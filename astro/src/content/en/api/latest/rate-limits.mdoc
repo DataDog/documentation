@@ -61,7 +61,7 @@ The rate limit visibility metrics use the `datadog.apis.rate_limit.usage.*` name
 * Organization
 * `datadog.apis.rate_limit.usage.per_org_count`
 * `datadog.apis.rate_limit.usage.per_org_blocked_count`
-* `datadog.apis.rate_limit.usage.per_org_pct`
+* `datadog.apis.rate_limit.usage.per_org_pct`, `datadog.apis.rate_limit.usage.per_org_total_pct`
 ---
 * User
 * `datadog.apis.rate_limit.usage.per_user_count`
@@ -76,6 +76,8 @@ The rate limit visibility metrics use the `datadog.apis.rate_limit.usage.*` name
 {% /table %}
 
 The allowed-request metrics count requests that the API allowed. The blocked-request metrics count requests that the API rejected because they exceeded a rate limit. The `*_pct` metrics report total attempted requests (allowed plus blocked) as a percentage of the configured limit, where `100` represents full utilization. Values above `100` indicate that requests were blocked because the limit was exceeded.
+
+The `datadog.apis.rate_limit.usage.per_org_total_pct` metric reports the utilization of each organization-wide rate limit across all users and application keys.
 
 For dashboard widgets, use a minute-level `sum(60s)` rollup for the allowed-request and blocked-request metrics to show requests per minute. Use the maximum `*_pct` value for the interval to show peak utilization. Wrap each term in `default_zero()` when combining metrics with `+`, as shown in the query examples below.
 
@@ -105,7 +107,7 @@ The following gauges report the configured request limit for each rate limit nam
 ---
 * `app_key_id`
 * Application key ID associated with the request. The tag is present with an empty value when the request does not use an application key.
-* Count, blocked count, and utilization metrics
+* Count, blocked count, and utilization metrics, except `per_org_total_pct`
 ---
 * `child_org_name`
 * Display name of the child organization represented by a copied metric.
@@ -129,7 +131,7 @@ The following gauges report the configured request limit for each rate limit nam
 ---
 * `user_uuid`
 * UUID of the user associated with the request.
-* Count, blocked count, and utilization metrics
+* Count, blocked count, and utilization metrics, except `per_org_total_pct`
 ---
 {% /table %}
 
@@ -147,7 +149,7 @@ These tags aren't backfilled. Points emitted before the tags were available don'
 
 Graph the sum of the three `*_count` metrics by `limit_name`. For example:
 ```
-default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_count{*} by {limit_name})
+default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_count{*} by {limit_name}.as_count())
 ```
 
 ###### Blocked requests by rate limit name
@@ -155,7 +157,15 @@ default_zero(sum:datadog.apis.rate_limit.usage.per_org_count{*} by {limit_name})
 Graph the sum of the three `*_blocked_count` metrics by `limit_name`. For example: 
 
 ```
-default_zero(sum:datadog.apis.rate_limit.usage.per_org_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_blocked_count{*} by {limit_name}) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_blocked_count{*} by {limit_name})
+default_zero(sum:datadog.apis.rate_limit.usage.per_org_blocked_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_user_blocked_count{*} by {limit_name}.as_count()) + default_zero(sum:datadog.apis.rate_limit.usage.per_api_key_blocked_count{*} by {limit_name}.as_count())
+```
+
+###### Organization-wide utilization by rate limit name
+
+Graph the maximum `per_org_total_pct` by `limit_name`. For example:
+
+```
+max:datadog.apis.rate_limit.usage.per_org_total_pct{org_scope:current_org} by {limit_name}
 ```
 
 ###### Configured requests per rate limit window
