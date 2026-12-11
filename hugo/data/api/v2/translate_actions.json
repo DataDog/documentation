@@ -2053,7 +2053,7 @@
     "request_schema_description": "Payload for creating an event."
   },
   "SearchEvents": {
-    "description": "List endpoint returns events that match an events search query.\n[Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).\n\nUse this endpoint to build complex events filtering and search.",
+    "description": "List endpoint returns events that match an events search query.\n[Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).\n\nUse this endpoint to build complex events filtering and search.\n\nTo find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range\nwith `filter.from` and `filter.to`. A value of `renotify` in\n`data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.\nWhen present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for\nthe event. Confirm delivery separately.",
     "summary": "Search events",
     "request_description": "",
     "request_schema_description": "The object sent with the request to retrieve a list of events from your organization."
