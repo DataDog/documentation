@@ -21,7 +21,7 @@ Pass these parameters to `init` in the main process.
 | `version` | `string` | No | | Application version. |
 | `sessionSampleRate` | `number` | No | `100` | Percentage of sessions to collect, from `0` to `100`. `0` collects no sessions, and `100` collects all sessions. |
 | `trackingConsent` | `'granted' \| 'pending' \| 'not-granted'` | No | `'granted'` | Initial tracking consent of the end user. See [Tracking consent][ac-init-2]. |
-| `logsSampleRate` | `number` | No | `100` | Percentage of renderer logs to forward, from `0` to `100`, sampled independently for each log. See [Electron log collection][ac-init-3]. |
+| `logsSampleRate` | `number` | No | `100` | Percentage of main-process and bridged renderer logs to keep, from `0` to `100`, sampled independently for each log. See [Electron log collection][ac-init-3]. |
 | `traceSampleRate` | `number` | No | `100` | Percentage of main process traces to keep when no `traceSamplingRules` rule matches, from `0` to `100`. |
 | `traceSamplingRules` | `TraceSamplingRule[]` | No | `[]` | Ordered sampling rules for main process traces. See [Trace sampling rules][ac-init-4]. |
 | `sessionReplaySampleRate` | `number` | No | `0` | Percentage of sampled sessions that record Session Replay, from `0` to `100`. `0` disables Session Replay. See [Session Replay][ac-init-5]. |
@@ -30,6 +30,7 @@ Pass these parameters to `init` in the main process.
 | `batchSize` | `'SMALL' \| 'MEDIUM' \| 'LARGE'` | No | `'MEDIUM'` | Size threshold that closes a batch file early: `SMALL` is 16 KiB, `MEDIUM` is 512 KiB, and `LARGE` is 4 MiB. |
 | `uploadFrequency` | `'RARE' \| 'NORMAL' \| 'FREQUENT'` | No | `'NORMAL'` | How often the SDK uploads pending batches, and the window over which events accumulate: `RARE` is 30 seconds, `NORMAL` is 10 seconds, and `FREQUENT` is 5 seconds. |
 | `beforeSendRum` | `RumBeforeSend` | No | | Modify or drop RUM events before they are sent. See [Modify or drop RUM events][ac-init-8]. |
+| `beforeSendLog` | `LogBeforeSend` | No | | Modify or drop main-process and renderer logs before they are sent. See [Filter and scrub logs][ac-init-9]. |
 
 {% alert level="info" %}
 `sessionReplaySampleRate` and `profilingSampleRate` apply to sampled sessions only. With `sessionSampleRate: 0`, no session records Session Replay or is profiled.
@@ -43,6 +44,7 @@ Pass these parameters to `init` in the main process.
 [ac-init-6]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/?platform=electron
 [ac-init-7]: /session_replay/privacy_options/?platform=electron
 [ac-init-8]: /real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=electron
+[ac-init-9]: /logs/log_collection/electron/#filter-and-scrub-logs
 
 ## Allowed renderer hosts
 
