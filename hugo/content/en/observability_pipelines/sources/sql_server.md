@@ -170,7 +170,21 @@ After you select the SQL Server source in the pipeline UI:
 
 The Worker supports the following fields for the ADO.NET connection string:
 
-- TKTK
+| Field | Synonyms | Notes |
+|---|---|---|
+| `Data Source` | `Server`, `Address`, `Addr`, `Network Address` | Required. Use `host`, `host,port`, or `tcp:host,port`. The port defaults to `1433`. |
+| `Initial Catalog` | `Database` | |
+| `User ID` | `UID`, `User` | Required for SQL Server authentication. Must not be set for Microsoft Entra ID. |
+| `Password` | `PWD` | Required for SQL Server authentication. Must not be set for Microsoft Entra ID. |
+| `Encrypt` | | `true`, `yes`, or `mandatory` (default); `false`, `no`, or `optional`; or `strict` (TDS 8.0). |
+| `Trust Server Certificate` | `TrustServerCertificate` | Defaults to `false`. Ignored when `Encrypt` is `strict`. |
+| `Host Name In Certificate` | `HostNameInCertificate` | |
+| `Server Certificate` | `ServerCertificate` | Path to the server's certificate file. |
+| `Application Name` | `App` | Defaults to `Datadog Observability Pipelines Worker`. |
+| `Application Intent` | `ApplicationIntent` | `ReadWrite` (default) or `ReadOnly`. |
+| `Multi Subnet Failover` | `MultiSubnetFailover` | Defaults to `false`. |
+| `Workstation ID` | `WSID` | |
+| `Packet Size` | | In bytes. |
 
 If you use a field that is not supported, the Worker logs a warning.
 
