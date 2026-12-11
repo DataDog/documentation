@@ -272,3 +272,13 @@ entries:
       - UpdateStatus
       - WatchCase
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42767
+    operations:
+      - CreateCase
+      - CreateProject
+      - GetProject
+      - GetProjects
+      - UpdateProject
+    title: Add default_work_type_id to Work Management project schemas
