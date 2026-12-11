@@ -816,6 +816,11 @@ menu:
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
+      weight: 297
+    - name: Upstream OpenTelemetry SDKs
+      url: /opentelemetry/instrument/upstream_otel_sdks/
+      identifier: otel_sdks
+      parent: otel-instrumentation
       weight: 298
     - name: Troubleshoot Instrumentation
       url: /opentelemetry/instrument/troubleshooting/
