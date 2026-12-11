@@ -26,7 +26,7 @@ When Bits Security Analyst reaches a verdict, it suggests how to respond in the 
 
 When a detection rule repeatedly produces benign investigations, Bits recommends a suppression for that rule. Each recommendation shows the pattern it matched, the reasoning behind it, and how many past signals the suppression would have covered.
 
-{{< img src="bits_ai/bits_security_analyst_example_tuning_suggestions.png" alt="The Suggested Next Steps section of the side panel, which includes two rule tuning recommendations to reduce noise associated with the detection" style="width:100%;" >}}
+{{< img src="bits_ai/bits_security_analyst_example_tuning_suggestions_01.png" alt="The Rule Tuning Recommendations section of an investigation, which includes two suggested suppressions with what to change and why, each with a Create Suppression button" style="width:100%;" >}}
 
 ### Apply a rule tuning recommendation
 

@@ -39,9 +39,9 @@ Click a row with a Bits investigation to open the **Bits AI Investigation** side
 - **Conclusion**: The verdict, and the key evidence Bits used to reach it.
   {{< img src="bits_ai/bits_security_analyst_example_conclusion.png" alt="Bits Security Analyst example detection, titled 'AWS IAM AdministratorAccess policy was applied to a user', which is assessed as benign." style="width:100%;" >}}
 - **Suggested next steps**: Recommendations to respond to the signal, such as rule tuning or mitigation actions. For details, see [Respond with Bits Security Analyst][5].
-  {{< img src="bits_ai/bits_security_analyst_example_tuning_suggestions.png" alt="The Suggested Next Steps section of the side panel, which includes two rule tuning recommendations to reduce noise associated with the detection" style="width:100%;" >}}
+  {{< img src="bits_ai/bits_security_analyst_example_tuning_suggestions_01.png" alt="The Rule Tuning Recommendations section of an investigation, which includes two suggested suppressions with what to change and why, each with a Create Suppression button" style="width:100%;" >}}
 - **Investigative steps**: Each data query Bits ran, with embedded results, links to the full queries, and the analysis of each step. If Bits applied any situational context or skills, an **Organization context** section at the top lists them. For details, see [View when Bits uses knowledge in an investigation][7].
-  {{< img src="bits_ai/bits_security_analyst_example_investigative_steps.png" alt="The Investigative Steps section of the side panel, which includes six steps Bits AI used in its investigation" style="width:100%;" >}}
+  {{< img src="bits_ai/bits_security_analyst_example_investigative_steps_01.png" alt="The Investigative Steps section of an investigation, showing the questions Bits answered about a user's GitHub clone activity, with a summary of each finding and the queries behind it" style="width:100%;" >}}
 
 ### Take action from the side panel
 
