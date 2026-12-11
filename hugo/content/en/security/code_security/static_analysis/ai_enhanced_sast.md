@@ -100,6 +100,7 @@ AI-native SAST detects these vulnerability types:
 - [CWE-73: Zip Slip](https://cwe.mitre.org/data/definitions/73.html)
 - [CWE-74: Improper Output Handling](https://cwe.mitre.org/data/definitions/74.html)
 - [CWE-502: Insecure Deserialization](https://cwe.mitre.org/data/definitions/502.html)
+- [CWE-326: Inadequate Encryption Strength](https://cwe.mitre.org/data/definitions/326.html)
 - [CWE-327: Broken Cryptography](https://cwe.mitre.org/data/definitions/327.html)
 - [CWE-328: Weak Hashing](https://cwe.mitre.org/data/definitions/328.html)
 - [CWE-330: Weak Randomness](https://cwe.mitre.org/data/definitions/330.html)

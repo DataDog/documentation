@@ -2,9 +2,18 @@
 title: BYOC Logs
 description: Learn how to deploy and manage Datadog BYOC Logs, a self-hosted log management solution for cost-effective log ingestion, processing, indexing, and search capabilities
 further_reading:
+- link: "/byoc-apm/"
+  tag: "Documentation"
+  text: "BYOC APM (Preview)"
 - link: "https://www.datadoghq.com/blog/introducing-datadog-byoc-logs/"
   tag: "Blog"
   text: "Store and search logs at petabyte scale in your own infrastructure with Datadog BYOC Logs"
+- link: "https://www.datadoghq.com/blog/datadog-byoc-minio-aistor/"
+  tag: "Blog"
+  text: "Bring Datadog BYOC to your on-premises data with MinIO AIStor"
+- link: "https://www.datadoghq.com/blog/log-search-engine-benchmark/"
+  tag: "Blog"
+  text: "Is Parquet good enough for your logs? Benchmarking cold search on S3"
 aliases:
   - /cloudprem/
 ---

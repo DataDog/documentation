@@ -45,14 +45,22 @@ export function apiEndpointNodes(
   ];
 }
 
+// viewsBuilder clears `unstable` on deprecated endpoints, so at most one
+// of these alerts shows.
 function statusNotice(ep: EndpointData): MarkdocNode[] {
+  const alerts: MarkdocNode[] = [];
+  if (ep.deprecated) {
+    alerts.push(
+      alertNode("warning", nodesFromMd("This endpoint is deprecated.")),
+    );
+  }
   if (ep.unstable) {
     const msg =
       ep.unstableMessage ??
       "This endpoint is unstable and may change without notice.";
-    return [alertNode("warning", nodesFromMd(msg))];
+    alerts.push(alertNode("warning", nodesFromMd(msg)));
   }
-  return NO_CONTENT;
+  return alerts;
 }
 
 /**

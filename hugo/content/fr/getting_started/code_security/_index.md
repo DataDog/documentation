@@ -44,7 +44,7 @@ Datadog peut agir comme un réviseur de code automatique pour signaler les vuln�
 
 ### Installez les intégrations IDE {#install-ide-integrations}
 
-Installez les [plugins IDE Datadog][5] pour identifier les problèmes de sécurité du code directement dans votre éditeur de code. Selon votre IDE, les plugins prennent en charge les fonctionnalités suivantes :
+Installez les [plugins IDE Datadog][5] pour identifier les problèmes de Code Security directement dans votre éditeur de code. Selon votre IDE, les plugins prennent en charge les fonctionnalités suivantes :
 
 - Static Code Analysis (SAST)
 - Software Composition Analysis (SCA)
@@ -53,7 +53,7 @@ Installez les [plugins IDE Datadog][5] pour identifier les problèmes de sécuri
 - Infrastructure as Code (IaC) Scanning
 
 {{< whatsnext desc="Pour les instructions de configuration et les détails sur les fonctionnalités prises en charge, consultez la documentation de votre éditeur de code préféré :">}}
-    {{< nextlink href="ide_plugins/idea/code_security/" >}}<u>IDE JetBrains</u> : IntelliJ IDEA, GoLand, PyCharm, RubyMine, WebStorm et PhpStorm{{< /nextlink >}}
+    {{< nextlink href="ide_plugins/idea/code_security/" >}}<u>IDE JetBrains</u> : IntelliJ IDEA, GoLand, PyCharm, RubyMine, WebStorm et PhpStorm{{< /nextlink >}}
     {{< nextlink href="ide_plugins/vscode/code_security/" >}}<u>Visual Studio Code & Cursor</u>{{< /nextlink >}}
 {{< /whatsnext >}}
 
@@ -70,11 +70,13 @@ Code Security offre des **vues centrées sur les vulnérabilités** de toutes le
 
 ### Explorez les vulnérabilités {#explore-vulnerabilities}
 
-Pour les vulnérabilités de bibliothèque, chaque ligne du tableau représente une vulnérabilité spécifique affectant une version de bibliothèque. Selon que vous avez activé la détection statique ou au moment de l'exécution, la colonne {{< ui >}}Detected In{{< /ui >}} affiche les dépôts et/ou services spécifiques affectés par cette vulnérabilité.
+Pour les vulnérabilités de bibliothèque, chaque ligne du tableau représente une vulnérabilité spécifique affectant une version de bibliothèque. La colonne {{< ui >}}Detected In{{< /ui >}} indique dans combien de dépôts Static SCA a détecté la vulnérabilité, et dans combien de services Runtime SCA l'a détectée.
+
+Pour vous concentrer sur les vulnérabilités présentant le plus de risques, filtrez par facettes dans le groupe {{< ui >}}Risks{{< /ui >}}, telles que {{< ui >}}Reachable{{< /ui >}}, {{< ui >}}Public Exploit Availability{{< /ui >}} et {{< ui >}}Service in Production{{< /ui >}}. Pour savoir comment fonctionnent les risques d'exécution, consultez [Prioritize Findings with Runtime Context][12].
 
 Dans le panneau latéral pour une vulnérabilité de bibliothèque unique dans SCA, en plus des détails sur la vulnérabilité, Datadog affiche :
 
-- Un {{< ui >}}Severity breakdown{{< /ui >}} de l'instance de plus haute gravité de cette vulnérabilité observée dans vos dépôts et vos services. Pour chaque emplacement détecté de la vulnérabilité dans vos dépôts et/ou services, Datadog ajuste le score de gravité de base de la vulnérabilité en fonction de facteurs environnementaux. Pour en savoir plus, consultez [Score de gravité Datadog][8].
+- Un {{< ui >}}Severity Breakdown{{< /ui >}} de l'instance de plus haute gravité de cette vulnérabilité observée dans vos dépôts et vos services. Pour chaque emplacement détecté de la vulnérabilité dans vos dépôts ou services, Datadog ajuste le score de gravité de base de la vulnérabilité en fonction de facteurs environnementaux. Pour savoir comment le score est calculé, consultez [Datadog severity score][8].
 - Un {{< ui >}}Repositories{{< /ui >}} tableau de toutes les instances où la vulnérabilité a été détectée dans vos dépôts. Pour chaque instance, Datadog indique si la dépendance est classée comme directe ou transitive, le statut de remédiation de la vulnérabilité, ainsi que les étapes de remédiation spécifiques.
 - Un {{< ui >}}Impacted Services{{< /ui >}} tableau de tous les services en cours d'exécution affectés par cette vulnérabilité de bibliothèque. Un service est affecté par une vulnérabilité de bibliothèque si la bibliothèque a été chargée au moment de l'exécution et détectée par les SDK d'application de Datadog.
 
@@ -96,19 +98,7 @@ Cliquez sur un dépôt sur la page {{< ui >}}Repositories{{< /ui >}} pour accéd
 {{< tabs >}}
 {{% tab "Static Code Analysis (SAST)" %}}
 
-Vous pouvez utiliser les facettes prêtes à l'emploi suivantes pour créer une requête de recherche afin d'identifier et de résoudre les mauvaises pratiques de codage dans l'onglet {{< ui >}}Code Quality{{< /ui >}} ou les risques de sécurité dans l'onglet {{< ui >}}Code Vulnerabilities{{< /ui >}}.
-
-| Nom de la facette                        | Description                                                             |
-|-----------------------------------|-------------------------------------------------------------------------|
-| État du résultat                     | Filtre les résultats en fonction de l'état d'achèvement de l'analyse.         |
-| ID de la règle                           | Règles spécifiques ayant déclenché les résultats.                             |
-| Nom de l'outil                         | Détermine quels outils ont contribué à l'analyse.                     |
-| CWE (Common Weakness Enumeration) | Filtre les résultats par catégories de vulnérabilités reconnues.                |
-| Correctifs disponibles                         | Filtre les problèmes pour lesquels des correctifs suggérés sont disponibles.                 |
-| Message de résultat                    | Contient des descriptions ou des messages concis associés aux résultats. |
-| Description de la règle                  | Contient la justification de chaque règle.                                |
-| Fichier source                       | Contient les fichiers où des problèmes ont été détectés.                          |
-| Version de l'outil                      | Filtre les résultats par la version des outils utilisés.                       |
+Utilisez l'onglet {{< ui >}}Code Vulnerabilities{{< /ui >}} pour identifier et résoudre les risques de sécurité dans votre code, et l'onglet {{< ui >}}Code Quality{{< /ui >}} pour résoudre les mauvaises pratiques de codage. Filtrez les résultats à l'aide des facettes correspondant aux règles, aux catégories Common Weakness Enumeration, aux fichiers sources et aux correctifs disponibles.
 
 Vous pouvez accéder aux correctifs suggérés directement depuis les résultats pour remédier aux vulnérabilités de sécurité ou améliorer les pratiques de qualité du code.
 
@@ -117,16 +107,9 @@ Vous pouvez accéder aux correctifs suggérés directement depuis les résultats
 {{% /tab %}}
 {{% tab "Software Composition Analysis" %}}
 
-Vous pouvez utiliser les facettes prêtes à l'emploi suivantes pour créer une requête de recherche afin d'identifier et de traiter les risques de sécurité dans les bibliothèques tierces dans l'onglet {{< ui >}}Library Vulnerabilities{{< /ui >}} ou pour examiner votre inventaire de bibliothèques dans l'onglet {{< ui >}}Library Catalog{{< /ui >}}.
+Utilisez l'onglet {{< ui >}}Vulnerable Libraries{{< /ui >}} pour identifier et traiter les risques de sécurité dans les bibliothèques tierces, et l'onglet {{< ui >}}Library Catalog{{< /ui >}} pour examiner votre inventaire de bibliothèques. Filtrez les bibliothèques par facettes telles que {{< ui >}}Library Name{{< /ui >}}, {{< ui >}}Service{{< /ui >}}, {{< ui >}}Team{{< /ui >}} et {{< ui >}}Datadog Severity{{< /ui >}}.
 
-| Nom de la facette         | Description                                                    |
-|--------------------|----------------------------------------------------------------|
-| Nom de la dépendance    | Identifie les bibliothèques par leur nom.                              |
-| Version de la dépendance | Filtre par versions spécifiques de bibliothèques.                     |
-| Langage           | Trie les bibliothèques par langage de programmation.                   |
-| Score              | Trie le score de risque ou de qualité des dépendances.           |
-| Gravité           | Filtre les vulnérabilités en fonction de leur niveau de gravité.        |
-| Plateforme           | Distingue les bibliothèques selon la plateforme à laquelle elles sont destinées. |
+Par défaut, l'onglet {{< ui >}}Vulnerable Libraries{{< /ui >}} affiche uniquement les bibliothèques utilisées dans le code de production. Pour inclure les bibliothèques de développement, modifiez le filtre {{< ui >}}Library scope{{< /ui >}}.
 
 Vous pouvez accéder aux rapports de vulnérabilité et localiser les fichiers sources où la vulnérabilité a été découverte dans vos projets, ainsi que des informations sur les propriétaires du code du fichier.
 
@@ -142,7 +125,7 @@ Code Security vous aide à configurer des workflows pour suivre et gérer la cor
 - Configurez des [règles de notification][9] pour informer votre ou vos équipes des nouveaux résultats via Slack, Jira, e‑mail, et plus encore
 - Suivez les vulnérabilités par service et par équipe sur la page {{< ui >}}Code Security Summary{{< /ui >}}.
 
-## Liez les résultats aux services et équipes Datadog {#link-findings-to-datadog-services-and-teams}
+## Liez les résultats aux services et Datadog Teams {#link-findings-to-datadog-services-and-teams}
 
 {{% security-products/link-findings-to-datadog-services-and-teams %}}
 
@@ -161,3 +144,4 @@ Code Security vous aide à configurer des workflows pour suivre et gérer la cor
 [9]: https://app.datadoghq.com/security/configuration/notification-rules
 [10]: /fr/account_management/teams/
 [11]: /fr/security/code_security/static_analysis/setup/#customize-your-configuration
+[12]: /fr/security/code_security/runtime_context/

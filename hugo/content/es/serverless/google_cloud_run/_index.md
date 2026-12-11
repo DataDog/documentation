@@ -31,7 +31,7 @@ Para la instrumentación, seleccione su carga de trabajo a continuación para ob
 
 {{< card-grid card_width="350px" >}}
   {{< image-card href="/serverless/google_cloud_run/containers" title="Containers" >}}
-  {{< image-card href="/serverless/google_cloud_run/jobs" title="Trabajos" subtitle="(Vista previa)" >}}
+  {{< image-card href="/serverless/google_cloud_run/jobs" title="Trabajos" >}}
   {{< image-card href="/serverless/google_cloud_run/functions" title="Funciones" >}}
   {{< image-card href="/serverless/google_cloud_run/functions_1st_gen" title="Funciones" subtitle="(1.ª generación)" >}}
 {{< /card-grid >}}

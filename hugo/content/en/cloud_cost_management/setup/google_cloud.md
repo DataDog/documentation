@@ -69,6 +69,10 @@ The following permissions allow Datadog to access and transfer the billing expor
 
 ### (Optional) Enable committed use discounts metadata export
 
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-warning">The committed use discounts metadata export is not available on the {{< region-param key="dd_site_name" >}} site.</div>
+{{< /site-region >}}
+
 Enable the [committed use discounts (CUD) metadata export][20] to see start and end dates, committed amounts, and other properties of your [spend-based committed use discounts][21] in the [Commitments Inventory][22]. The export includes CUDs purchased in projects linked to the billing account, including expired commitments.
 
 To enable CUD metadata export:
@@ -77,7 +81,7 @@ To enable CUD metadata export:
 2. Enable the [Committed Use Discounts Export][2]. Select a project and enter a new linked dataset name. Google Cloud creates the linked dataset.
 3. Select the {{< ui >}}Location Type{{< /ui >}} and the region or multi-region that matches your detailed usage cost export dataset. You cannot change the location after creating the dataset.
 4. Click {{< ui >}}Save{{< /ui >}}.
-5. Record the export {{< ui >}}Project ID{{< /ui >}} and {{< ui >}}Linked Dataset Name{{< /ui >}}. Enter these as the {{< ui >}}CUD Metadata Project ID{{< /ui >}} and {{< ui >}}CUD Metadata Dataset ID{{< /ui >}} when you [configure Cloud Cost](#configure-cloud-cost).
+5. Record the export {{< ui >}}Project ID{{< /ui >}} and {{< ui >}}Linked Dataset Name{{< /ui >}}. Enter these as the {{< ui >}}CUD Metadata Project ID{{< /ui >}} and {{< ui >}}CUD Metadata Dataset ID{{< /ui >}} when you [configure Cloud Cost](#configure-cloud-cost). Both the Terraform and Manual setup forms accept these fields.
 
 {{< img src="cloud_cost/commitments/cud_metadata_export.png" alt="Google Cloud CUD export configuration with project, linked dataset, location type, and multi-region fields highlighted." >}}
 
@@ -102,14 +106,65 @@ Enter the following details for your configuration:
 * **Billing account ID**: The ID of the billing account that your usage cost export reports costs for.
 * **Export project name and ID**: The name and ID of your export project.
 * **Export dataset name and ID**: The name and ID of your export dataset.
+* **CUD Metadata Project ID** and **CUD Metadata Dataset ID** (optional): The project ID and linked dataset name of your [CUD metadata export](#optional-enable-committed-use-discounts-metadata-export). Fill in both fields, or leave both empty to skip the CUD metadata export.
 
 ### Create cost export and enable Google Service APIs
 
 Complete the [Enable detailed usage cost export](#enable-detailed-usage-cost-export) and [Enable Google Service APIs](#enable-google-service-apis) steps above, then return to CCM.
 
+If you entered CUD metadata fields, also complete the [CUD metadata export](#optional-enable-committed-use-discounts-metadata-export) steps.
+
 ### Copy generated Terraform HCL and apply changes
 
 In the CCM Terraform setup UI, follow the instructions in the **Apply Terraform Configuration** step. Resolve any issues that appear while running `terraform plan` or `terraform apply` before returning to CCM to confirm account creation.
+
+### Manage the CUD metadata export with Terraform
+
+The CUD metadata export requires v4.33.0 or later of the Datadog Terraform provider. When you fill in the CUD metadata fields, the generated HCL grants the service account two roles: `roles/bigquery.dataViewer` on the CUD metadata dataset and `roles/bigquery.readSessionUser` on the CUD metadata project. It also adds `cud_metadata_config` to the [`datadog_gcp_uc_config`][23] resource. `table_id` is always `cud_subscriptions_export`, the table name Google Cloud uses for the export.
+
+To add the export to an account you already manage with Terraform, add the resources in the following example to your configuration and run `terraform apply`. Terraform updates the account in place.
+
+{{< code-block lang="hcl" >}}
+resource "google_bigquery_dataset_iam_member" "cud_reader" {
+  project    = "<CUD_METADATA_PROJECT_ID>"
+  dataset_id = "<CUD_METADATA_DATASET_ID>"
+  role       = "roles/bigquery.dataViewer"
+  member     = "serviceAccount:<SERVICE_ACCOUNT_EMAIL>"
+}
+
+resource "google_project_iam_member" "cud_read_session" {
+  project = "<CUD_METADATA_PROJECT_ID>"
+  role    = "roles/bigquery.readSessionUser"
+  member  = "serviceAccount:<SERVICE_ACCOUNT_EMAIL>"
+}
+
+resource "datadog_gcp_uc_config" "gcp_uc_config" {
+  # ... billing export and bucket attributes ...
+
+  cud_metadata_config = {
+    project_id = "<CUD_METADATA_PROJECT_ID>"
+    dataset_id = "<CUD_METADATA_DATASET_ID>"
+    table_id   = "cud_subscriptions_export"
+  }
+
+  depends_on = [
+    # ... billing export and bucket role bindings ...
+    google_bigquery_dataset_iam_member.cud_reader,
+    google_project_iam_member.cud_read_session,
+  ]
+}
+{{< /code-block >}}
+
+When you manage the CUD metadata export with Terraform, note the following:
+
+- If `terraform apply` fails with a CUD metadata permission or dataset error right after it creates the role bindings, run `terraform apply` again.
+- To turn off the CUD metadata export, remove `cud_metadata_config` from the resource and run `terraform apply`.
+- If you [import][24] an existing account with a hand-written `datadog_gcp_uc_config` block, declare `cud_metadata_config` with the account's current values. Otherwise, the next `terraform apply` turns off the export. Configuration generated with `terraform plan -generate-config-out` already includes it.
+- If Terraform replaces the `datadog_gcp_uc_config` resource and the resource doesn't declare `cud_metadata_config`, the replacement removes any CUD metadata export configured in Datadog.
+- When the resource declares `cud_metadata_config`, the next `terraform apply` reverts changes made to the CUD metadata export in Datadog.
+
+[23]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/gcp_uc_config
+[24]: https://developer.hashicorp.com/terraform/language/import/generating-configuration
 
 {{% /tab %}}
 

@@ -107,8 +107,8 @@ For direct billing customers, month-end cost attribution reports are generated a
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: https://docs.datadoghq.com/api/v1/usage-metering/#get-monthly-usage-attribution
-[2]: https://docs.datadoghq.com/api/v1/usage-metering/#get-hourly-usage-attribution
+[1]: https://docs.datadoghq.com/api/latest/usage-metering/#get-monthly-usage-attribution
+[2]: https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-attribution
 [3]: https://docs.datadoghq.com/getting_started/tagging/#define-tags
 [4]: https://docs.datadoghq.com/api/latest/usage-metering/#get-monthly-cost-attribution
 [5]: /account_management/billing/ci_visibility/#billing-enrichment

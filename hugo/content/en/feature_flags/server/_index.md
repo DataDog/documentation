@@ -133,8 +133,10 @@ See your language's SDK page (select from the top of this page) for a concrete t
 ## Context attribute requirements
 
 <div class="alert alert-warning">
-Evaluation context attributes must be flat primitive values (strings, numbers, booleans). Nested objects and arrays are <strong>not supported</strong> and will cause exposure events to be silently dropped.
+Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong> and cause exposure events to be silently dropped.
 </div>
+
+Datadog also limits the number of attributes, string value length, and event size. See [Attribute limits][20].
 
 Use flat attributes in your evaluation context:
 
@@ -192,3 +194,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [17]: /feature_flags/implementation_patterns/opentelemetry/#option-b-run-the-datadog-sdk-alongside-opentelemetry
 [18]: /feature_flags/concepts/opt_out/
 [19]: /feature_flags/guide/server_evaluation_events/
+[20]: /feature_flags/concepts/evaluation_context/#attribute-limits

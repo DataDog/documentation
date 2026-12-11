@@ -7,16 +7,16 @@ code_lang_weight: 1
 further_reading:
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: Documentación
-  text: Utilice componentes personalizados de OpenTelemetry con el Datadog Agent
-title: Instale el DDOT Collector como un DaemonSet de Kubernetes
+  text: Agregar componentes al Collector del Agent
+title: Configurar el Collector del Agent como un DaemonSet de Kubernetes
 type: multi-code-lang
 ---
 ## Descripción general {#overview}
 
-Siga esta guía para implementar el Datadog Distribution of OpenTelemetry (DDOT) Collector como un DaemonSet de Kubernetes utilizando Helm o el Datadog Operator.
+Implemente el Collector del Agent como un DaemonSet de Kubernetes con Helm o el Datadog Operator. El Collector del Agent es el OpenTelemetry Collector que se ejecuta junto al Datadog Agent como un proceso separado. Para ejecutar el DDOT Collector sin el Agent, consulte [Instalar el DDOT Collector en Kubernetes][59].
 
 <div class="alert alert-info">
-  <strong>¿Necesita componentes adicionales de OpenTelemetry?</strong> Si necesita componentes más allá de los incluidos en el paquete predeterminado, siga <a href="/opentelemetry/setup/ddot_collector/custom_components">Use Custom OpenTelemetry Components</a> para extender las capacidades del Datadog Agent. Para obtener una lista de los componentes incluidos de forma predeterminada, consulte <a href="/opentelemetry/agent/#opentelemetry-collector-components">Componentes del Collector de OpenTelemetry</a>.
+  <strong>¿Necesita componentes adicionales de OpenTelemetry?</strong> Si necesita componentes más allá de los incluidos en el paquete predeterminado, siga <a href="/opentelemetry/setup/ddot_collector/custom_components">Agregar componentes al Collector del Agent</a> para extender las capacidades del Datadog Agent. Para obtener una lista de los componentes incluidos de forma predeterminada, consulte <a href="/opentelemetry/agent/#opentelemetry-collector-components">Componentes del Collector de OpenTelemetry</a>.
 </div>
 
 ## Requisitos {#requirements}
@@ -25,7 +25,7 @@ Para completar esta guía, necesita lo siguiente:
 
 **Una cuenta de Datadog**:
 1. [Cree una cuenta de Datadog][1] si no tiene una.
-1. Busque o cree su [clave de Datadog API][2].
+1. Busque o cree su [clave de API de Datadog][2].
 
 **Software**:
 Instale y configure lo siguiente en su máquina:
@@ -37,8 +37,6 @@ Instale y configure lo siguiente en su máquina:
 **Red**: {{% otel-network-requirements %}}
 
 ## Instale el Datadog Agent con el OpenTelemetry Collector {#install-the-datadog-agent-with-opentelemetry-collector}
-
-<div class="alert alert-info">Esta instalación es necesaria tanto para las configuraciones de Datadog SDK + DDOT como de OpenTelemetry SDK + DDOT. Aunque el Datadog SDK implementa la API de OpenTelemetry, todavía requiere el DDOT Collector para procesar y reenviar métricas y registros de OTLP.</div>
 
 ### Seleccione el método de instalación {#select-installation-method}
 
@@ -74,7 +72,7 @@ helm repo update
 {{% /tab %}}
 {{< /tabs >}}
 
-### Configure la clave de Datadog API {#set-up-datadog-api-key}
+### Configure la clave de API de Datadog {#set-up-datadog-api-key}
 
 1. Obtenga la [clave de API][2] de Datadog.
 1. Almacene la clave de API como un secreto de Kubernetes:
@@ -82,7 +80,7 @@ helm repo update
    kubectl create secret generic datadog-secret \
      --from-literal api-key=<DD_API_KEY>
    ```
-   Reemplace `<DD_API_KEY>` con su clave de Datadog API real.
+   Reemplace `<DD_API_KEY>` con su clave de API de Datadog real.
 
 ### Configure el Datadog Agent {#configure-the-datadog-agent}
 
@@ -149,9 +147,9 @@ El Datadog Operator vincula automáticamente el OpenTelemetry Collector a los pu
 
 Al habilitar funciones adicionales de Datadog, utilice siempre los archivos de configuración del Agente de Datadog o del OpenTelemetry Collector en lugar de depender de las variables de entorno de Datadog.
 
-**Nota**: A partir del operador `v1.22.0`, el contenedor DDOT usa la imagen `ddot-collector` en lugar de la imagen de Agent `-full`.
+**Nota**: A partir del operador `v1.22.0`, el contenedor del Collector del Agent usa la imagen `ddot-collector` en lugar de la imagen del Agent `-full`.
 - Al anular la etiqueta de la imagen de Agent de nodo, use una etiqueta >= `7.67.0` para que el contenedor OTel esté programado (la imagen `ddot-collector` solo es compatible en >= `7.67.0`).
-- La imagen `ddot-collector` no tiene una variante `-full`. Si necesita una imagen `-full`, establezca `spec.override.nodeAgent.image.name` en una imagen de Agent completa (por ejemplo, `registry.datadoghq.com/agent:7.72.1-full`).
+- La imagen `ddot-collector` no tiene una variante `-full`. Si necesita una imagen `-full`, establezca `spec.override.nodeAgent.image.name` en una imagen completa del Agent (por ejemplo, `registry.datadoghq.com/agent:{{% version key="agent_version" %}}-full`).
 
 [1]: /es/getting_started/site
 [2]: /es/containers/guide/changing_container_registry/
@@ -167,7 +165,7 @@ touch datadog-values.yaml
 
 <div class="alert alert-info">Los parámetros no especificados usan los valores predeterminados de <a href="https://github.com/DataDog/helm-charts/blob/main/charts/datadog/values.yaml">values.yaml</a>.</div>
 
-2. Configure el secreto de la clave de Datadog API:
+2. Configure el secreto de la clave de API de Datadog:
 
 {{< code-block lang="yaml" filename="datadog-values.yaml" collapsible="true" >}}
 datadog:
@@ -281,7 +279,7 @@ datadog:
 
 ### Configure el OpenTelemetry Collector {#configure-the-opentelemetry-collector}
 
-Debido a que el DDOT Collector se ejecuta dentro del Datadog Agent, los atributos del nombre de host en la telemetría entrante pueden resolverse con un nombre diferente al del Agent. El procesador `infraattributes` puede aplicar el nombre de host del Agent en su lugar. Consulte [Hostname and Tagging][58] para obtener la configuración recomendada.
+Como el Collector del Agent se ejecuta como un proceso separado del Datadog Agent, los atributos de nombre de servidor de la telemetría entrante pueden resolverse en un nombre distinto del que usa el Agent. El procesador `infraattributes` puede aplicar el nombre de host del Agent en su lugar. Consulte [Hostname and Tagging][58] para obtener la configuración recomendada.
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
@@ -359,7 +357,7 @@ En el fragmento a continuación, la configuración del Collector se coloca direc
 
 {{% otel-infraattributes-prereq %}}
 
-Cuando aplica el archivo `datadog-agent.yaml` que contiene este recurso `DatadogAgent`, el Operator monta automáticamente la configuración del Collector en el DaemonSet del Agent.
+Cuando aplica el archivo `datadog-agent.yaml` que contiene este recurso `DatadogAgent`, el Operator monta automáticamente la configuración del Collector en el Agent DaemonSet.
 
 {{% collapse-content title="Archivo datadog-agent.yaml completado con la configuración del Collector en línea" level="p" %}}
 El `datadog-agent.yaml` completado con la configuración del Collector en línea debería verse más o menos así:
@@ -755,7 +753,7 @@ Implemente el Datadog Agent con el archivo de configuración:
 kubectl apply -f datadog-agent.yaml
 ```
 
-Esto implementa el Datadog Agent como un DaemonSet con el OpenTelemetry Collector de DDOT. El Collector se ejecuta en el mismo servidor que su aplicación, siguiendo el [patrón de implementación del Agent][1]. Para el [patrón de implementación de Gateway][2], siga la [guía de instalación de DDOT Kubernetes Gateway][3].
+Esto implementa el Datadog Agent como un DaemonSet con el Collector del Agent. El Collector se ejecuta en el mismo servidor que su aplicación, siguiendo el [patrón de implementación del Agent][1]. Para el [patrón de implementación de Gateway][2], siga la [guía de instalación de la puerta de enlace de Kubernetes][3].
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
@@ -781,7 +779,7 @@ Reemplace `<RELEASE_NAME>` con el nombre de la versión de Helm que esté utiliz
 
 <div class="alert alert-info">Es posible que vea advertencias durante el proceso de implementación. Estas advertencias pueden ignorarse.</div>
 
-Este Helm chart implementa el Datadog Agent con OpenTelemetry Collector como un DaemonSet. El Collector se implementa en el mismo servidor que su aplicación, siguiendo el [patrón de implementación del Agent][1]. Para el [patrón de implementación de Gateway][2], siga la [guía de instalación de DDOT Kubernetes Gateway][3].
+Este Helm chart implementa el Datadog Agent con OpenTelemetry Collector como un DaemonSet. El Collector se implementa en el mismo servidor que su aplicación, siguiendo el [patrón de implementación del Agent][1]. Para el [patrón de implementación de Gateway][2], siga la [guía de instalación de la puerta de enlace de Kubernetes][3].
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
@@ -820,7 +818,7 @@ public String getDate() {
 
 ### Configure la aplicación {#configure-the-application}
 
-El contenedor de su aplicación debe enviar datos al Collector de DDOT en el mismo servidor. Dado que el Collector se ejecuta como un DaemonSet, debe especificar el servidor local como el punto de conexión de OTLP.
+El contenedor de su aplicación debe enviar datos al Collector del Agent en el mismo servidor. Dado que el Collector se ejecuta como un DaemonSet, debe especificar el servidor local como el punto de conexión de OTLP.
 
 Si la variable de entorno `OTEL_EXPORTER_OTLP_ENDPOINT` aún no está configurada, agréguela al archivo de manifiesto de implementación de su aplicación:
    {{< code-block lang="yaml" filename="deployment.yaml" disable_copy="true" collapsible="true" >}}
@@ -842,7 +840,7 @@ env:
 
 [Unified service tagging][14] vincula los datos de observabilidad en Datadog para que pueda navegar entre métricas, trazas y registros con etiquetas consistentes.
 
-En entornos contenerizados, configure `env`, `service` y `version` utilizando variables de entorno de atributos de recursos de OpenTelemetry. El Collector de DDOT detecta esta configuración de etiquetado y la aplica a los datos que recopila de los contenedores.
+En entornos contenerizados, configure `env`, `service` y `version` utilizando variables de entorno de atributos de recursos de OpenTelemetry. El Collector del Agent detecta esta configuración de etiquetado y la aplica a los datos que recopila de los contenedores.
 
 Agregue las siguientes variables de entorno al manifiesto de implementación de su aplicación:
 
@@ -911,7 +909,7 @@ Monitoree las métricas de tiempo de ejecución (JVM) de sus aplicaciones.
 
 ### Métricas de estado del Collector {#collector-health-metrics}
 
-Visualice las métricas del DDOT Collector para hacer un seguimiento del estado del Collector.
+Visualice las métricas del Collector del Agent para hacer un seguimiento del estado del Collector.
 
 {{< img src="/opentelemetry/embedded_collector/dashboard.png" alt="Visualice las métricas de estado del Collector desde el OTel dashboard." style="width:100%;" >}}
 
@@ -976,3 +974,4 @@ Visualice las métricas del DDOT Collector para hacer un seguimiento del estado 
 [56]: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/
 [57]: https://github.com/DataDog/helm-charts/blob/main/charts/datadog-operator/README.md
 [58]: /es/opentelemetry/config/hostname_tagging/#ddot-collector-exporting-directly-to-datadog
+[59]: /es/opentelemetry/setup/ddot_collector/kubernetes/
