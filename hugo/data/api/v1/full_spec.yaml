@@ -21958,13 +21958,18 @@ components:
           $ref: "#/components/schemas/SyntheticsTestOptionsMonitorOptionsNotificationPresetName"
         renotify_interval:
           description: |-
-            Time interval before renotifying if the test is still failing
-            (in minutes).
+            Minimum wait in minutes from the last notification. The monitor can re-notify only if its current
+            status allows it.
+            If the stored value is `0` or the field is absent from the stored configuration, the monitor does not
+            re-notify.
           format: int64
           minimum: 0
           type: integer
         renotify_occurrences:
-          description: The number of times to renotify if the test is still failing.
+          description: |-
+            Maximum number of re-notifications for the monitor’s current status, at the configured
+            `renotify_interval`. If this field is `0` or absent in the saved configuration, there is no cap.
+            Re-notification requires a positive `renotify_interval`.
           format: int64
           type: integer
       type: object
