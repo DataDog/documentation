@@ -162,3 +162,10 @@ entries:
       - QueryRUMTimeseries
       - UpdateRUMApplication
     title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42822
+    operations:
+      - AggregateRUMTimeseries
+      - QueryRUMTimeseries
+    title: Update RUM Performance Timeseries docs
