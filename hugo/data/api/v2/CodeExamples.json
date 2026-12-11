@@ -2095,6 +2095,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_306910123",
+      "description": "Create a pipeline preserves encoded empty UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2412843285",
+      "description": "Create a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3363445359",
       "description": "Create a pipeline with dedupe processor with cache returns \"OK\" response"
     },
@@ -2105,6 +2115,26 @@
     }
   ],
   "UpdatePipeline": [
+    {
+      "group": "observability_pipelines",
+      "suffix": "_163386131",
+      "description": "Update a pipeline discards invalid base64 UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_1698633092",
+      "description": "Update a pipeline discards unknown UI metadata properties"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2458325284",
+      "description": "Update a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2137526449",
+      "description": "Update a pipeline removes omitted UI metadata"
+    },
     {
       "group": "observability_pipelines",
       "suffix": "",
