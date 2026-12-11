@@ -27,7 +27,7 @@ Agent Health detects issues that stop your Datadog Agents and OpenTelemetry (OTe
 Agent Health collects _issues_ from several sources:
 
 - The Datadog Agent and Cluster Agent run built-in checks on their own environment.
-- Agent integrations can report issues they detect.
+- Some Agent integrations report issues they detect.
 - Datadog detects some issues on the backend, for example from OTel Collector internal telemetry or host metadata.
 
 Issues cover areas such as:
@@ -52,7 +52,9 @@ Each issue has a severity. Fleet Automation groups issues by severity:
 
 ### Issue lifecycle
 
-Agents send their issues to Datadog every 15 minutes. When the problem is no longer detected, the issue usually resolves automatically at the next report. If the problem comes back, the issue opens again.
+Some checks run periodically. Others run only when the Agent starts, such as configuration checks. Agents send their open issues to Datadog every 15 minutes.
+
+An issue resolves after the check that reported it no longer detects the problem. For checks that run at startup, restart the Agent after you apply the fix. If the problem comes back, the issue opens again.
 
 If an Agent stops reporting completely, its issues disappear from Fleet Automation after a short period.
 
@@ -83,7 +85,7 @@ Click an Agent in Fleet View to open its side panel. If the Agent reports issues
 1. Click {{< ui >}}View Fix{{< /ui >}} next to an issue.
 1. Read the description. It explains what the Agent detected and the impact on your telemetry.
 1. Follow the {{< ui >}}Remediation Steps{{< /ui >}}. Steps are specific to the issue and to the Agent's platform. Some issues include a script that you can copy or download and run on the host.
-1. Wait for the next Agent report. When the Agent no longer detects the problem, the issue resolves.
+1. If the steps ask you to restart the Agent, restart it. The issue resolves after the Agent no longer detects the problem and sends its next report.
 
 If the steps don't fix the issue, open the {{< ui >}}Contact support{{< /ui >}} section to send a flare to Datadog Support. Sending a flare requires [Remote Configuration][2] on the Agent.
 
