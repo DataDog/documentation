@@ -2266,7 +2266,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -203795,7 +203795,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Authenticated caller lacks the product_analytics_experiments_write permission.
+          description: >-
+            Authenticated caller lacks the product_analytics_experiments_write permission, or lacks Contributor or Editor access to the requested environment.
         "404":
           content:
             application/json:
@@ -204118,7 +204119,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or Contributor or Editor access to the flag and environment.
         "409":
           content:
             application/json:
@@ -204187,7 +204188,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204481,7 +204482,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request changes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, the request includes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions, or the caller lacks Contributor or Editor access to an environment of the bandit's allocation or to the environment the request moves it to. A request that writes any attribute, including only `name` or `tags`, also needs Contributor or Editor access to the bandit's flag, if it has one, and to a flag the request attaches or moves it to.
         "404":
           content:
             application/json:
@@ -204556,7 +204557,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204807,7 +204808,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -205011,7 +205012,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -205079,7 +205080,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -205162,7 +205163,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -208673,7 +208674,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on a feature flag owning one of its allocations.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on a feature flag owning one of its allocations, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209042,7 +209043,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks feature-flag and environment read permissions for a Datadog-backed configuration.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks feature-flag and environment read permissions for a Datadog-backed configuration, or lacks Contributor or Editor access to the requested environment or to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209336,7 +209337,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209415,7 +209416,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -210545,7 +210546,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -211158,7 +211159,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -211306,7 +211307,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -211375,7 +211376,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211444,7 +211445,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211513,7 +211514,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211582,7 +211583,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -212210,7 +212211,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PatchSavedFilterForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, when `targeting_rules` is supplied, cannot edit a feature flag that uses the saved filter or lacks Editor access to an environment where the saved filter is used.
         "404":
           content:
             application/json:
@@ -212262,7 +212263,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes. Without Editor access to the flag and to those environments, the caller can withdraw only their own suggestions.
         "404":
           content:
             application/json:
@@ -212421,7 +212422,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212517,7 +212518,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, approves their own suggestion without the `feature_flag_approvals_override` permission, or, without that permission, lacks Editor access to the feature flag or to an environment the suggestion changes. Even with that permission, applying an experiment or bandit action, which approval does unless `apply` is false, requires the `product_analytics_experiments_write` permission, Contributor or Editor access to the feature flag and environment, and, for an experiment action, Editor access to the experiment.
         "404":
           content:
             application/json:
@@ -212609,7 +212610,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, without the `feature_flag_approvals_override` permission, lacks Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212951,7 +212952,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213076,7 +213077,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213196,7 +213197,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213260,7 +213261,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213325,7 +213326,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213532,7 +213533,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -213625,7 +213626,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213714,7 +213715,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213771,7 +213772,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213842,7 +213843,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -265043,6 +265044,7 @@ paths:
         - Monitor Notification Rules: `monitor-notification-rule`
         - Status Pages: `status-page`
         - Feature Flags: `feature-flag`
+        - Feature Flag Environments: `feature-flag-environment`
         - Network Path Configs: `network-path-config`
 
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
@@ -265086,6 +265088,7 @@ paths:
         Monitor Notification Rules  | `viewer`, `editor`
         Status Pages                | `viewer`, `responder`, `manager`
         Feature Flags               | `viewer`, `contributor`, `editor`
+        Feature Flag Environments   | `viewer`, `contributor`, `editor`
         Network Path Configs        | `viewer`, `editor`
       operationId: UpdateRestrictionPolicy
       parameters:
