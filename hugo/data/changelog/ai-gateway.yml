@@ -323,3 +323,12 @@ entries:
       - ListAiGatewayRoutingRules
       - UpdateAiGatewayRoutingRule
     title: Add fallback status codes to AI Gateway routing rules
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42778
+    operations:
+      - CreateAiGatewayBudget
+      - GetAiGatewayBudget
+      - ListAiGatewayBudgets
+      - UpdateAiGatewayBudget
+    title: Allow changing an AI Gateway budget's scope

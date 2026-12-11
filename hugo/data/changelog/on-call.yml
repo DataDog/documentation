@@ -189,3 +189,32 @@ entries:
       - UpdateOnCallSchedule
       - UpdateUserNotificationRule
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42721
+    operations:
+      - GetOnCallTeam
+      - ListOnCallTeams
+    title: Promote list and get On-Call teams operations to public
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42721
+    operations:
+      - CreateOnCallPageComment
+      - CreateScheduleOverrides
+      - CreateUserNotificationChannel
+      - CreateUserNotificationRule
+      - DeleteScheduleOverride
+      - DeleteUserNotificationChannel
+      - DeleteUserNotificationRule
+      - GetOnCallPage
+      - GetScheduleOnCallResponders
+      - GetUserNotificationChannel
+      - GetUserNotificationRule
+      - ListOnCallPages
+      - ListOnCallSchedules
+      - ListScheduleOverrides
+      - ListUserNotificationChannels
+      - ListUserNotificationRules
+      - UpdateUserNotificationRule
+    title: Promote list and get On-Call teams operations to public

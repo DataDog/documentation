@@ -2266,7 +2266,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -5013,8 +5013,11 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
+          deprecated: true
+          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
           example: true
           readOnly: true
           type: boolean
@@ -5027,8 +5030,11 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
           minLength: 1
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5083,6 +5089,43 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
+    AWSCloudAuthIntakeMappingUpdateAttributes:
+      additionalProperties: false
+      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
+      minProperties: 1
+      properties:
+        arn_pattern:
+          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
+          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
+          minLength: 1
+          type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
+      type: object
+    AWSCloudAuthIntakeMappingUpdateData:
+      description: AWS intake mapping update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
+        id:
+          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
+          example: c5c758c6-18c2-4484-ae3f-46b84128404a
+          type: string
+        type:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    AWSCloudAuthIntakeMappingUpdateRequest:
+      description: Request to update an AWS cloud authentication intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
+      required:
+        - data
+      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -5662,6 +5705,110 @@ components:
       type: string
       x-enum-varnames:
         - LOGS_SERVICES
+    AWSManagedPolicyValidationRequest:
+      description: AWS managed policy validation request body.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationRequestData"
+      required:
+        - data
+      type: object
+    AWSManagedPolicyValidationRequestAttributes:
+      description: Attributes for an AWS managed policy validation request.
+      properties:
+        account_id:
+          description: Your AWS Account ID without dashes.
+          example: "123456789012"
+          pattern: '^\d{12}$'
+          type: string
+        managed_policy_name:
+          description: |-
+            Name of the AWS managed IAM policy to check, without the ARN prefix. Include the policy's
+            path if it has one, for example `job-function/ViewOnlyAccess`.
+          example: "SecurityAudit"
+          type: string
+      required:
+        - account_id
+        - managed_policy_name
+      type: object
+    AWSManagedPolicyValidationRequestData:
+      description: AWS managed policy validation request data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationRequestAttributes"
+        type:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationType"
+      required:
+        - attributes
+        - type
+      type: object
+    AWSManagedPolicyValidationResponse:
+      description: AWS managed policy validation response body.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationResponseData"
+      required:
+        - data
+      type: object
+    AWSManagedPolicyValidationResponseAttributes:
+      description: Attributes for an AWS managed policy validation response.
+      properties:
+        iam_identity_name:
+          description: Name of the IAM role or IAM user that was checked. Omitted when Datadog could not determine it.
+          example: "DatadogIntegrationRole"
+          type: string
+        status:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationStatus"
+      required:
+        - status
+      type: object
+    AWSManagedPolicyValidationResponseData:
+      description: AWS managed policy validation response data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationResponseAttributes"
+        id:
+          description: AWS managed policy validation resource identifier.
+          example: "managed_policy_validation"
+          type: string
+        type:
+          $ref: "#/components/schemas/AWSManagedPolicyValidationType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    AWSManagedPolicyValidationStatus:
+      description: |-
+        Result of the managed policy check. `VALIDATION_STATUS_OK` means the policy is attached and
+        `VALIDATION_STATUS_MISSING_POLICY` means it is not. `VALIDATION_STATUS_CREDENTIAL_ERROR` and
+        `VALIDATION_STATUS_PERMISSION_ERROR` mean Datadog could not complete the check because it could
+        not assume the integration's credentials or was not allowed to list its attached policies.
+        `VALIDATION_STATUS_UNSPECIFIED` is the default value and is not returned for a completed check;
+        treat it as an unknown result.
+      enum:
+        - VALIDATION_STATUS_UNSPECIFIED
+        - VALIDATION_STATUS_OK
+        - VALIDATION_STATUS_MISSING_POLICY
+        - VALIDATION_STATUS_CREDENTIAL_ERROR
+        - VALIDATION_STATUS_PERMISSION_ERROR
+      example: "VALIDATION_STATUS_OK"
+      type: string
+      x-enum-varnames:
+        - VALIDATION_STATUS_UNSPECIFIED
+        - VALIDATION_STATUS_OK
+        - VALIDATION_STATUS_MISSING_POLICY
+        - VALIDATION_STATUS_CREDENTIAL_ERROR
+        - VALIDATION_STATUS_PERMISSION_ERROR
+    AWSManagedPolicyValidationType:
+      default: managed_policy_validation
+      description: AWS managed policy validation resource type.
+      enum:
+        - managed_policy_validation
+      example: managed_policy_validation
+      type: string
+      x-enum-varnames:
+        - MANAGED_POLICY_VALIDATION
     AWSMetricNameFilterPreviewDDName:
       description: A Datadog metric name and whether it is filtered.
       properties:
@@ -8371,6 +8518,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -8379,6 +8536,8 @@ components:
           description: Optional Datadog Team scope.
           format: uuid
           type: string
+        track_existing_status:
+          $ref: "#/components/schemas/AiGatewayBudgetTrackExistingStatus"
         updated_at:
           description: Time when the resource was last updated.
           example: "2026-08-24T12:00:00Z"
@@ -8435,7 +8594,10 @@ components:
           type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Initialize current-period spend from historical priced LLM Observability spans. For a template budget,
+            each per-value counter is initialized from its own historical spend. Defaults to false. Failures can be
+            retried with an update.
           type: boolean
         user_id:
           description: Optional user scope.
@@ -8907,6 +9069,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -9161,6 +9333,19 @@ components:
       example:
         model: gpt-5.2-codex
       type: object
+    AiGatewayBudgetTrackExistingStatus:
+      description: |-
+        Result of the `track_existing` recount. Present on update responses only when the request sets
+        `track_existing` to `true`. A failed recount leaves the other changes, including a scope change, saved.
+        Retry it with another update.
+      enum:
+        - succeeded
+        - failed
+      example: succeeded
+      type: string
+      x-enum-varnames:
+        - SUCCEEDED
+        - FAILED
     AiGatewayBudgetType:
       description: AI Gateway budget resource type.
       enum:
@@ -9170,7 +9355,7 @@ components:
       x-enum-varnames:
         - BUDGETS
     AiGatewayBudgetUpdateAttributes:
-      description: Mutable attributes of an AI Gateway budget.
+      description: Mutable attributes of an AI Gateway budget. Only the attributes sent are changed.
       properties:
         apply_to_current_period:
           default: false
@@ -9188,6 +9373,16 @@ components:
           type: boolean
         enforcement:
           $ref: "#/components/schemas/AiGatewayBudgetEnforcement"
+        expected_scope_updated_at:
+          description: |-
+            The `scope_updated_at` value the client last read, in RFC 3339 format, or an empty string if the scope has
+            never changed. Omit to skip the check. The comparison uses millisecond precision, so a value that
+            round-trips through a date type with millisecond precision still matches. When the update sends a scope
+            attribute or sets `track_existing` to `true`, and the saved scope has changed since, the update returns 409.
+            The check detects only scope changes whose timestamps differ at millisecond precision.
+          maxLength: 64
+          pattern: '^(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$'
+          type: string
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9198,10 +9393,38 @@ components:
           example: Temporary capacity increase approved for an incident
           maxLength: 1024
           type: string
+        selector:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateSelector"
+        tags:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateTags"
+        team_id:
+          description: |-
+            Replaces the Datadog Team scope with a Team UUID. An empty string clears it. Omit to keep the current
+            Team scope. Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Recount current-period spend from historical priced LLM Observability spans. Each counter is adjusted by
+            the difference between the spend that matches the budget's current scope this period and the spend already
+            charged to the budget, and never goes below zero. Charges recorded after the recount starts are kept. After
+            a scope change, the recount adds earlier spend that now matches and removes spend that no longer matches,
+            down to zero when the new scope has none. For a template budget, each counter is recounted. Defaults to
+            false. When false, spend already counted in the current period is kept. The response's
+            `track_existing_status` reports whether the recount succeeded. To retry a failed recount, including one that
+            followed a scope change, send an update with `track_existing` set to `true` and the `scope_updated_at` from
+            the failed recount's response as `expected_scope_updated_at`, so the retry recounts the same scope. A 409
+            means the scope changed since; read the budget again before retrying.
           type: boolean
+        user_id:
+          description: |-
+            Replaces the user scope with a user UUID. An empty string clears it. Omit to keep the current user scope.
+            Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         warning_threshold:
           description: Fraction of capacity at which to issue a warning.
           example: 0.8
@@ -9235,6 +9458,31 @@ components:
           $ref: "#/components/schemas/AiGatewayBudgetUpdateData"
       required:
         - data
+      type: object
+    AiGatewayBudgetUpdateSelector:
+      description: |-
+        Replaces the selector of a template budget. Applies only to budgets with a selector. Send the same
+        dimensions with the same `per_value` flags as the saved selector; only the `values` of each entry can
+        change. An entry with `per_value` set to `true` can switch between a list and any value (`values`
+        omitted), and its list must keep at least two values. An entry with `per_value` set to `false` that lists
+        values must keep a list. Omit to keep the current selector.
+      example:
+        - dim: user_id
+          per_value: true
+          values:
+            - 11111111-1111-1111-1111-111111111111
+            - 33333333-3333-3333-3333-333333333333
+      items:
+        $ref: "#/components/schemas/AiGatewayBudgetSelectorEntry"
+      minItems: 1
+      type: array
+    AiGatewayBudgetUpdateTags:
+      additionalProperties:
+        maxLength: 256
+        type: string
+      description: |-
+        Replaces all scope tags of a budget without a selector. An empty object clears them. Omit to keep the
+        current tags. Keys must be nonempty and at most 256 characters, and reserved metadata keys are rejected.
       type: object
     AiGatewayBudgetWindowPolicy:
       description: UTC accounting period for a budget.
@@ -19245,7 +19493,8 @@ components:
         - in_production
       type: object
     AssetType:
-      description: The asset type
+      description: >-
+        The asset type. `ServerlessFunction` is deprecated and no longer returned or accepted by the API; use `ServerlessFunctionCode` instead.
       enum:
         - Repository
         - Service
@@ -19253,6 +19502,7 @@ components:
         - HostImage
         - Image
         - ServerlessFunction
+        - ServerlessFunctionCode
       example: Repository
       type: string
       x-enum-varnames:
@@ -19262,6 +19512,7 @@ components:
         - HOSTIMAGE
         - IMAGE
         - SERVERLESSFUNCTION
+        - SERVERLESSFUNCTIONCODE
     AssetVersion:
       description: Asset version.
       properties:
@@ -33160,7 +33411,8 @@ components:
         currency:
           description: |-
             ISO 4217 currency code for the amount, the organization's Cloud Cost Management display currency
-            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost`.
+            (the `@potential_daily_savings_currency` attribute). It is the same currency as `daily_cost` and
+            the monetary computes of `AggregateCostRecommendations`.
           type: string
       type: object
     CostRecommendationDataType:
@@ -35091,7 +35343,7 @@ components:
         options:
           $ref: "#/components/schemas/DeploymentRulesOptions"
         type:
-          description: The type of the deployment rule (faulty_deployment_detection or monitor).
+          description: The type of the deployment rule (`faulty_deployment_detection`, `monitor`, or `bits_deployment_analysis`).
           example: "faulty_deployment_detection"
           type: string
       required:
@@ -36362,6 +36614,61 @@ components:
       type: string
       x-enum-varnames:
         - CREATE_RULESET
+    CreateSavedFilterAttributes:
+      description: The fields of the saved filter to create.
+      properties:
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: An optional description of the saved filter.
+          example: Users selected by email address or organization ID.
+          maxLength: 4096
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata recording where a saved filter came from. Returned by both the create and list operations, which lets a migration tool match stored filters against its source system and skip the ones it has already imported. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: >-
+            The name of the saved filter. Must be unique within the organization. A name that is already in use returns a 409 response.
+          example: Early access users
+          maxLength: 255
+          minLength: 1
+          type: string
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Conditions within each rule are combined with AND. Must contain at least one rule. Saved filters cannot reference other saved filters, so a condition that carries a saved filter reference returns a 400 response. Feature flag allocations and experiment protocol targeting rules can both reference a saved filter.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          type: array
+      required:
+        - name
+        - targeting_rules
+      type: object
+    CreateSavedFilterData:
+      description: The saved filter to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateSavedFilterAttributes"
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    CreateSavedFilterRequest:
+      description: Request to create a saved filter.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateSavedFilterData"
+      required:
+        - data
+      type: object
     CreateServiceNowTicketRequestArray:
       description: List of requests to create ServiceNow tickets for security findings.
       properties:
@@ -46360,10 +46667,10 @@ components:
       x-enum-varnames: [DEPLOYMENT_GATE_RULE_EVALUATION]
     DeploymentGateRuleEvaluationType:
       description: Type of deployment gate rule.
-      enum: [monitor, faulty_deployment_detection]
+      enum: [monitor, faulty_deployment_detection, bits_deployment_analysis]
       example: faulty_deployment_detection
       type: string
-      x-enum-varnames: [MONITOR, FAULTY_DEPLOYMENT_DETECTION]
+      x-enum-varnames: [MONITOR, FAULTY_DEPLOYMENT_DETECTION, BITS_DEPLOYMENT_ANALYSIS]
     DeploymentGateRuleEvaluationsResponse:
       description: Paginated deployment gate rule evaluations.
       properties:
@@ -46460,6 +46767,43 @@ components:
         data:
           $ref: "#/components/schemas/ListDeploymentRuleResponseData"
       type: object
+    DeploymentGatesBitsDeploymentAnalysisRule:
+      description: A Bits Deployment Analysis rule to evaluate as part of a deployment gate evaluation.
+      properties:
+        dry_run:
+          description: Rule-level dry run. When enabled, Datadog evaluates the rule normally, but the rule always returns `pass`. The real result appears in the Datadog UI.
+          example: false
+          type: boolean
+        name:
+          description: Human-readable name for this rule.
+          example: "bits deployment analysis"
+          type: string
+        options:
+          $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRuleOptions"
+        type:
+          $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRuleType"
+      required:
+        - type
+        - name
+      type: object
+    DeploymentGatesBitsDeploymentAnalysisRuleOptions:
+      description: Options for a `bits_deployment_analysis` rule.
+      properties:
+        duration:
+          description: Evaluation window in seconds. Maximum 7200 (2 hours).
+          example: 900
+          format: int64
+          maximum: 7200
+          type: integer
+      type: object
+    DeploymentGatesBitsDeploymentAnalysisRuleType:
+      description: The type identifier for a Bits Deployment Analysis rule.
+      enum:
+        - bits_deployment_analysis
+      example: bits_deployment_analysis
+      type: string
+      x-enum-varnames:
+        - BITS_DEPLOYMENT_ANALYSIS
     DeploymentGatesEvaluationConfiguration:
       description: |-
         Inline rule definitions for a deployment gate evaluation. When provided, rules are evaluated
@@ -46669,6 +47013,7 @@ components:
       oneOf:
         - $ref: "#/components/schemas/DeploymentGatesMonitorRule"
         - $ref: "#/components/schemas/DeploymentGatesFDDRule"
+        - $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRule"
     DeploymentGatesFDDRule:
       description: A faulty deployment detection rule to evaluate as part of a deployment gate evaluation.
       properties:
@@ -47077,11 +47422,13 @@ components:
       enum:
         - faulty_deployment_detection
         - monitor
+        - bits_deployment_analysis
       example: faulty_deployment_detection
       type: string
       x-enum-varnames:
         - FAULTY_DEPLOYMENT_DETECTION
         - MONITOR
+        - BITS_DEPLOYMENT_ANALYSIS
     DeploymentRuleResponseDataAttributesUpdatedBy:
       description: Information about the user who updated the deployment rule.
       properties:
@@ -47101,7 +47448,9 @@ components:
         - id
       type: object
     DeploymentRulesOptions:
-      description: Options for deployment rule response representing either faulty deployment detection or monitor options.
+      description: |-
+        Options for deployment rule response representing either faulty deployment detection or monitor options.
+        Bits Deployment Analysis rules use the faulty deployment detection options shape and accept only `duration`.
       oneOf:
         - $ref: "#/components/schemas/DeploymentRuleOptionsFaultyDeploymentDetection"
         - $ref: "#/components/schemas/DeploymentRuleOptionsMonitor"
@@ -68942,6 +69291,34 @@ components:
         - CLOUD_RUN_REVISION
         - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
+    GCPProjectFilterConfig:
+      description: Configuration for filtering the GCP projects that Datadog monitors by project ID or by project label.
+      properties:
+        filters:
+          description: |-
+            List of filters matched against the project field set by `type`. Filters support the `*` and `?`
+            wildcards, and a leading `!` makes a filter an exclusion. A project is skipped if it matches any
+            exclusion filter. When inclusion filters are set, a project must also match at least one of them.
+            For `project_id`, each filter is a project ID pattern, such as `prod-*`. You can set up to 15,000
+            filters. For `project_label`, each filter is a label in the form `key:value`, such as `env:prod*`.
+            You can set up to 100 filters. Keys are matched exactly, and wildcards apply only to values, so
+            `key:*` matches any value.
+          example: ["prod-*", "!prod-legacy"]
+          items:
+            description: A project filter.
+            type: string
+          type: array
+        type:
+          $ref: "#/components/schemas/GCPProjectFilterConfigType"
+      type: object
+    GCPProjectFilterConfigType:
+      description: The GCP project field that the filters are matched against.
+      enum: ["project_id", "project_label"]
+      example: "project_id"
+      type: string
+      x-enum-varnames:
+        - PROJECT_ID
+        - PROJECT_LABEL
     GCPSTSDelegateAccount:
       description: Datadog principal service account info.
       properties:
@@ -69075,6 +69452,17 @@ components:
           example: [{"filters": ["$KEY:$VALUE"], "type": "gce_instance"}]
           items:
             $ref: "#/components/schemas/GCPMonitoredResourceConfig"
+          type: array
+        project_filter_configs:
+          description: |-
+            Configurations that limit which GCP projects Datadog monitors, out of the projects this service
+            account can access. Each type can have at most one configuration. A project is monitored only if
+            it passes the filters of every configured type. By default, Datadog monitors every project the
+            service account can access. When updating a service account, omit this field to keep the current
+            filters, or send an empty list to remove them.
+          example: [{"filters": ["prod-*", "!prod-legacy"], "type": "project_id"}, {"filters": ["env:prod*"], "type": "project_label"}]
+          items:
+            $ref: "#/components/schemas/GCPProjectFilterConfig"
           type: array
         region_filter_configs:
           description: Configurations for GCP location filtering, such as region, multi-region, or zone. Only monitored resources that match the specified regions are imported into Datadog. By default, Datadog collects from all locations.
@@ -71463,25 +71851,25 @@ components:
         - private_key
       type: object
     GithubAppGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       example: "123456"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       example: "789012"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppPrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       example: ""
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71511,22 +71899,22 @@ components:
         - type
       type: object
     GithubAppUpdateGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdatePrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
@@ -71589,7 +71977,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71620,7 +72008,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
@@ -107011,6 +107399,8 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -107051,6 +107441,8 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -109094,6 +109486,13 @@ components:
           items:
             $ref: "#/components/schemas/ObservabilityPipelineConfigSourceItem"
           type: array
+        ui_metadata:
+          description: |-
+            Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually.
+            Preserve the exact value returned by the API when updating a pipeline. Omit it to remove the UI rendering hints.
+            The decoded JSON object must not exceed 10,240 bytes. Invalid metadata is discarded without rejecting an otherwise valid pipeline.
+          example: eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoiZ3JvdXAtMSIsInByZXByb2Nlc3Nvckdyb3VwSWRzIjpbXX0=
+          type: string
         use_legacy_search_syntax:
           description: |-
             Set to `true` to continue using the legacy search syntax while migrating filter queries. After migrating all queries to the new syntax, set to `false`.
@@ -115871,6 +116270,75 @@ components:
           $ref: "#/components/schemas/StartStepNames"
       required:
         - onCallShiftChangeTrigger
+      type: object
+    OnCallTeamAttributes:
+      description: Attributes of a team that has On-Call configured.
+      properties:
+        avatar:
+          description: The team's avatar. Empty if the team has no avatar.
+          example: "🚀"
+          type: string
+        description:
+          description: The team's description. Empty if the team has no description.
+          example: Team responsible for the payments platform.
+          type: string
+        handle:
+          description: The team's handle.
+          example: payments
+          type: string
+        name:
+          description: The team's name.
+          example: Payments
+          type: string
+      required:
+        - avatar
+        - description
+        - handle
+        - name
+      type: object
+    OnCallTeamData:
+      description: A team that has On-Call configured.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OnCallTeamAttributes"
+        id:
+          description: The team's unique identifier.
+          example: 27590dae-47be-4a7d-9abf-8f4e45124020
+          type: string
+        type:
+          $ref: "#/components/schemas/OnCallTeamDataType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    OnCallTeamDataType:
+      default: teams
+      description: On-Call team resource type.
+      enum:
+        - teams
+      example: teams
+      type: string
+      x-enum-varnames:
+        - TEAMS
+    OnCallTeamResponse:
+      description: Response containing a single team that has On-Call configured.
+      properties:
+        data:
+          $ref: "#/components/schemas/OnCallTeamData"
+      required:
+        - data
+      type: object
+    OnCallTeamsResponse:
+      description: Response containing the teams that have On-Call configured.
+      properties:
+        data:
+          description: The teams that have On-Call configured.
+          items:
+            $ref: "#/components/schemas/OnCallTeamData"
+          type: array
+      required:
+        - data
       type: object
     OnCallTrigger:
       description: "Trigger a workflow from an On-Call Page or On-Call Handover. For automatic triggering a handle must be configured and the workflow must be published."
@@ -128494,6 +128962,435 @@ components:
       required:
         - data
       type: object
+    RecommendationsAggregateBucket:
+      description: The computes of one group of recommendations.
+      properties:
+        by:
+          $ref: "#/components/schemas/RecommendationsAggregateBucketBy"
+        computes:
+          $ref: "#/components/schemas/RecommendationsAggregateBucketComputes"
+        currency:
+          description: |-
+            ISO 4217 currency code of the bucket's monetary computes. Present only when the request has a
+            monetary compute. Empty for recommendations recorded without a currency. A `__TOTAL__` bucket
+            has the currency only when the other buckets have exactly one non-empty currency; with more,
+            it has none, and its monetary computes are left out.
+          example: USD
+          type: string
+      required:
+        - by
+        - computes
+      type: object
+    RecommendationsAggregateBucketBy:
+      additionalProperties:
+        description: The bucket's value for the field.
+        type: string
+      description: The bucket's value for each `group_by` field, keyed by the `expression` as written in the request.
+      example:
+        "@cloud_provider": aws
+        "@resource_type": EC2 Instance
+      type: object
+    RecommendationsAggregateBucketComputes:
+      additionalProperties:
+        $ref: "#/components/schemas/RecommendationsAggregateBucketValue"
+      description: |-
+        The bucket's value for each compute, keyed by `output`. A compute with no value in the bucket is left
+        out.
+      example:
+        recs: 12
+        savings: 41.2
+      type: object
+    RecommendationsAggregateBucketValue:
+      description: |-
+        The value of a compute in a bucket, a number for a `total` compute or a list of points for a
+        `timeseries` compute.
+      oneOf:
+        - $ref: "#/components/schemas/RecommendationsAggregateBucketValueSingleNumber"
+        - $ref: "#/components/schemas/RecommendationsAggregateBucketValueTimeseries"
+    RecommendationsAggregateBucketValueSingleNumber:
+      description: The value of a `total` compute.
+      format: double
+      type: number
+    RecommendationsAggregateBucketValueTimeseries:
+      description: The points of a `timeseries` compute, ordered by time.
+      items:
+        $ref: "#/components/schemas/RecommendationsAggregateBucketValueTimeseriesPoint"
+      type: array
+      x-generate-alias-as-model: true
+    RecommendationsAggregateBucketValueTimeseriesPoint:
+      description: One point of a `timeseries` compute.
+      properties:
+        time:
+          description: |-
+            Start of the point's interval. Intervals start at 00:00 UTC, so with `interval: 1d` each point
+            is the UTC day of one generation.
+          example: "2026-11-28T00:00:00Z"
+          format: date-time
+          type: string
+        value:
+          description: The value for this point.
+          example: 41.2
+          format: double
+          type: number
+      required:
+        - time
+        - value
+      type: object
+    RecommendationsAggregateCompute:
+      description: A value to compute for each bucket.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/RecommendationsAggregateFunction"
+        expression:
+          description: |-
+            Field to aggregate, for example `@potential_daily_savings`. Required for every aggregation except
+            `count`, where it can be omitted or set to `*` to count recommendations. Use `cardinality` of `@id`
+            to count distinct recommendations across generations.
+          example: "@potential_daily_savings"
+          type: string
+        interval:
+          description: |-
+            Width of each timeseries point, a whole number of days from `1d` to `3650d`, such as `1d` or `7d`.
+            Defaults to `1d`, where each point is one generation. A longer interval aggregates every generation
+            it covers. A timeseries can have at most 100 points, and all timeseries computes in a request must
+            use the same interval.
+          example: 1d
+          type: string
+        output:
+          description: |-
+            Name of the compute in each bucket's `computes`. Defaults to `c` followed by the index of the
+            compute (`c0`, `c1`). Names must be unique.
+          example: savings
+          maxLength: 128
+          type: string
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateComputeType"
+      required:
+        - aggregation
+      type: object
+    RecommendationsAggregateComputeType:
+      description: |-
+        `total` returns one value per bucket. `timeseries` returns one point per `interval`. Defaults to
+        `timeseries` when the time range holds more than one generation or `interval` is set, and to
+        `total` otherwise.
+      enum:
+        - total
+        - timeseries
+      example: timeseries
+      type: string
+      x-enum-varnames:
+        - TOTAL
+        - TIMESERIES
+    RecommendationsAggregateFunction:
+      description: |-
+        Aggregation to compute. `cardinality` counts distinct values; `pc75` to `pc99` are percentiles.
+      enum:
+        - count
+        - cardinality
+        - sum
+        - avg
+        - min
+        - max
+        - median
+        - pc75
+        - pc90
+        - pc95
+        - pc98
+        - pc99
+      example: sum
+      type: string
+      x-enum-varnames:
+        - COUNT
+        - CARDINALITY
+        - SUM
+        - AVG
+        - MIN
+        - MAX
+        - MEDIAN
+        - PERCENTILE_75
+        - PERCENTILE_90
+        - PERCENTILE_95
+        - PERCENTILE_98
+        - PERCENTILE_99
+    RecommendationsAggregateGroupBy:
+      description: A field to group recommendations by.
+      properties:
+        expression:
+          description: |-
+            Field to group by: `@a.b` for an attribute or a bare name for a tag (for example, `team`). Group by
+            `@cloud_provider` along with `@resource_type`, because a resource type name isn't unique across
+            cloud providers.
+          example: "@cloud_provider"
+          type: string
+        limit:
+          default: 10
+          description: |-
+            Maximum number of buckets of this field within each bucket of the fields before it. The product
+            of the limits of all fields can't exceed 10,000. With a monetary compute, the buckets are also
+            grouped by currency with a limit of 5 (6 when a field has `total`), so the product of the other
+            limits can't exceed 2,000 (1,666).
+          example: 5
+          format: int64
+          maximum: 10000
+          minimum: 1
+          type: integer
+        missing:
+          description: |-
+            The value to group recommendations under when they don't have the field. Can't be `__TOTAL__`,
+            which labels total buckets.
+          example: Untagged
+          type: string
+        sort:
+          $ref: "#/components/schemas/RecommendationsAggregateSort"
+        total:
+          default: false
+          description: |-
+            If true, adds buckets with the value `__TOTAL__` for this field, holding the computes over all of
+            its values. With a timeseries compute, only the first `group_by` field can have `total`.
+          type: boolean
+      required:
+        - expression
+      type: object
+    RecommendationsAggregateRequest:
+      description: Request to aggregate cost recommendations.
+      example:
+        data:
+          attributes:
+            computes:
+              - aggregation: sum
+                expression: "@potential_daily_savings"
+                output: savings
+              - aggregation: count
+                output: recs
+            filter: "@status:Open"
+            group_by:
+              - expression: "@cloud_provider"
+                limit: 5
+                sort:
+                  aggregation: sum
+                  expression: "@potential_daily_savings"
+                  order: desc
+                  type: measure
+              - expression: "@resource_type"
+                limit: 20
+                sort:
+                  aggregation: sum
+                  expression: "@potential_daily_savings"
+                  order: desc
+                  type: measure
+          type: recommendations_aggregate_request
+      properties:
+        data:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestData"
+      required:
+        - data
+      type: object
+    RecommendationsAggregateRequestAttributes:
+      description: The recommendations to aggregate, and what to compute over them.
+      properties:
+        computes:
+          description: |-
+            Values to compute for each bucket. At least one is required, and at most 10 are supported.
+          example:
+            - aggregation: sum
+              expression: "@potential_daily_savings"
+              output: savings
+            - aggregation: count
+              output: recs
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateCompute"
+          maxItems: 10
+          minItems: 1
+          type: array
+        filter:
+          default: "*"
+          description: Filter expression selecting the recommendations, as in `SearchCostRecommendations`.
+          example: "@status:Open"
+          type: string
+        from:
+          description: |-
+            Start of the time range to read, inclusive. Accepts an ISO 8601 date and time (for example,
+            `2026-11-30T12:00:00Z`; a time without an offset is UTC), a date (`2026-11-30`, read as 00:00 UTC),
+            a Unix timestamp, or date math. A number is a Unix timestamp in seconds when that is at most
+            10 years after the current time, and in milliseconds otherwise. Date math starts from `now`, or
+            from a timestamp followed by `||` (for example, `2026-11-30||+12h`), and applies any number of
+            `+` or `-` steps (for example, `now-7d`) and `/` rounding steps (for example, `now/d`), with the
+            units `y`, `M`, `w`, `d`, `h` or `H` (hours), `m`, `s`, and `ms`. A step number is at most
+            2147483647, and smaller limits apply to some units. Rounding moves `from` back to the start of
+            the unit. Times are resolved to the millisecond: a fractional time rounds up to the next
+            millisecond, and `meta.window` shows the rounded range read. Times before 1970 or after 9999
+            are rejected. Defaults to 1 day before `to`. A 1-day range holds exactly one generation, so
+            leave out both `from` and `to` to aggregate the current recommendations.
+          example: now-3d
+          type: string
+        group_by:
+          description: |-
+            Fields to group by, outermost first. Each bucket has one value per field. Without `group_by`, the
+            response has one bucket, or one per currency with a monetary compute, and none when no
+            recommendations match.
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateGroupBy"
+          maxItems: 10
+          type: array
+        scope:
+          $ref: "#/components/schemas/RecommendationsFilterRequestScope"
+        to:
+          description: |-
+            End of the time range to read, exclusive, in the same formats as `from`. Rounding moves `to`
+            forward to the end of the unit. Defaults to now. `from` must be before `to`. A range that holds
+            no whole millisecond or no generation returns no buckets, with every compute in `missing_computes`.
+          example: now
+          type: string
+        view:
+          description: |-
+            Status view to aggregate: `all`, `active` (not dismissed), `dismissed`, `open`, `in-progress`, or
+            `completed`. Defaults to `all`.
+          example: all
+          type: string
+      required:
+        - computes
+      type: object
+    RecommendationsAggregateRequestData:
+      description: JSON:API resource for a cost recommendations aggregate request.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestAttributes"
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateRequestDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    RecommendationsAggregateRequestDataType:
+      default: recommendations_aggregate_request
+      description: Cost recommendations aggregate request resource type.
+      enum:
+        - recommendations_aggregate_request
+      example: recommendations_aggregate_request
+      type: string
+      x-enum-varnames:
+        - RECOMMENDATIONS_AGGREGATE_REQUEST
+    RecommendationsAggregateResponse:
+      description: Aggregated cost recommendations.
+      properties:
+        data:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseData"
+        meta:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    RecommendationsAggregateResponseAttributes:
+      description: The aggregation results.
+      properties:
+        buckets:
+          description: |-
+            The buckets, ordered by the first `group_by` field, then by each following field within it. Empty
+            when no recommendation matched.
+          items:
+            $ref: "#/components/schemas/RecommendationsAggregateBucket"
+          type: array
+      required:
+        - buckets
+      type: object
+    RecommendationsAggregateResponseData:
+      description: JSON:API resource holding the aggregation results.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseAttributes"
+        id:
+          description: The filter expression that was applied.
+          example: "@status:Open"
+          type: string
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateResponseDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    RecommendationsAggregateResponseDataType:
+      default: recommendations_aggregate
+      description: Cost recommendations aggregate resource type.
+      enum:
+        - recommendations_aggregate
+      example: recommendations_aggregate
+      type: string
+      x-enum-varnames:
+        - RECOMMENDATIONS_AGGREGATE
+    RecommendationsAggregateResponseMeta:
+      description: Metadata about the aggregation.
+      properties:
+        approximate:
+          description: |-
+            True when some buckets were dropped while aggregating, so values and the choice of top buckets
+            may be approximate.
+          example: false
+          type: boolean
+        missing_computes:
+          description: Outputs of computes that have no value in any bucket.
+          example: []
+          items:
+            description: A compute output.
+            type: string
+          type: array
+        recently_changed:
+          description: |-
+            Number of recommendations matching the filter whose status changed in the last few minutes, for
+            example through a dismissal or a work item update. The buckets use the recorded status, which can
+            lag by up to about 3 minutes, so up to this many recommendations may be counted under their
+            previous status. `0` means the buckets agree with the live status. Always `0` when the time range
+            doesn't include the latest generation. When `filter` mentions status, dismissal, or work item
+            attributes (text containing `status`, `dismiss`, or `work_item`, such as `@status` or
+            `@is_dismissed`), the filter isn't applied to this count, which then covers every recently changed recommendation in the latest
+            generation of the time range, so it is an upper bound.
+          example: 0
+          format: int64
+          type: integer
+        view:
+          description: The status view applied to the recommendations.
+          example: all
+          type: string
+        window:
+          $ref: "#/components/schemas/CostRecommendationWindow"
+      required:
+        - window
+        - view
+        - approximate
+        - missing_computes
+        - recently_changed
+      type: object
+    RecommendationsAggregateSort:
+      description: |-
+        Order of the buckets of one `group_by` field. Without a sort, buckets are ordered alphabetically, in
+        ascending order. A sort without `order` is descending.
+      properties:
+        aggregation:
+          $ref: "#/components/schemas/RecommendationsAggregateFunction"
+        expression:
+          description: |-
+            Field of the compute to sort by (only for `type: measure`). `aggregation` and `expression` must
+            match one of the request's computes; for `count`, the expression can be omitted.
+          example: "@potential_daily_savings"
+          type: string
+        order:
+          $ref: "#/components/schemas/QuerySortOrder"
+        type:
+          $ref: "#/components/schemas/RecommendationsAggregateSortType"
+      type: object
+    RecommendationsAggregateSortType:
+      default: alphabetical
+      description: |-
+        `alphabetical` orders by the field's value; `measure` orders by one of the request's computes.
+      enum:
+        - alphabetical
+        - measure
+      example: measure
+      type: string
+      x-enum-varnames:
+        - ALPHABETICAL
+        - MEASURE
     RecommendationsFilterRequest:
       description: JSON:API request body for filtering cost recommendations.
       example:
@@ -131593,7 +132490,7 @@ components:
         - data
       type: object
     RetentionFilterWithoutAttributes:
-      description: The retention filter object .
+      description: The retention filter object.
       properties:
         id:
           description: The ID of the retention filter.
@@ -136278,6 +137175,10 @@ components:
     SBOMMetadataComponent:
       description: The component that the BOM describes.
       properties:
+        bom-ref:
+          description: An identifier that can be used to reference the component elsewhere in the BOM. It is built as `<asset_type>|<asset_name>`.
+          example: "Repository|github.com/datadog/datadog-agent"
+          type: string
         name:
           description: The name of the component. This will often be a shortened, single name of the component.
           example: "github.com/datadog/datadog-agent"
@@ -137449,6 +138350,95 @@ components:
       required:
         - data
       type: object
+    SavedFilterSummaryAttributes:
+      description: >-
+        Saved filter details in a list response, including how many feature flags reference the filter. Targeting rules are included only when the request sets `include_rules` to true.
+      properties:
+        active_flag_count:
+          description: >-
+            The number of feature flags that are not archived and reference this saved filter in any environment, whether the flag is enabled there or not. Counts flags, not flag environments.
+          example: 4
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        archived_at:
+          description: The time the saved filter was archived. Omitted when the filter is not archived.
+          example: "2026-01-03T12:00:00Z"
+          format: date-time
+          type: string
+        created_at:
+          description: The time the saved filter was created.
+          example: "2026-01-01T12:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: The ID of the user who created the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440091"
+          type: string
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: A description of the saved filter. Omitted when no description is set.
+          example: Users selected by email address or organization ID.
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata supplied by migration tools for tracking the source of a saved filter. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: The name of the saved filter.
+          example: Early access users
+          type: string
+        production_flag_count:
+          description: >-
+            The number of active flags that reference this saved filter in at least one enabled environment marked as production.
+          example: 2
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Included only when the request sets `include_rules` to true.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRule"
+          type: array
+        updated_at:
+          description: The time the saved filter was last updated.
+          example: "2026-01-02T12:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - name
+        - creation_type
+        - active_flag_count
+        - production_flag_count
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    SavedFilterSummaryData:
+      description: A saved filter in a list response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SavedFilterSummaryAttributes"
+        id:
+          description: The ID of the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
     SavedFilterTargetingRule:
       description: A targeting rule in a saved filter. A rule matches when all its conditions match.
       properties:
@@ -137477,6 +138467,36 @@ components:
           type: array
       required:
         - conditions
+      type: object
+    SavedFiltersListMeta:
+      description: Pagination metadata for a saved filters list response.
+      properties:
+        offset:
+          description: The page offset used for this response.
+          example: 0
+          format: int64
+          type: integer
+        total:
+          description: The total number of saved filters matching the request, across all pages.
+          example: 162
+          format: int64
+          type: integer
+      required:
+        - total
+        - offset
+      type: object
+    SavedFiltersListResponse:
+      description: Response containing a page of saved filters.
+      properties:
+        data:
+          description: The saved filters in this page.
+          items:
+            $ref: "#/components/schemas/SavedFilterSummaryData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SavedFiltersListMeta"
+      required:
+        - data
       type: object
     ScaRequest:
       description: The top-level request object for submitting a Software Composition Analysis (SCA) scan result.
@@ -157660,6 +158680,8 @@ components:
     SyntheticsDowntimeTimeSlotRecurrenceResponse:
       description: Recurrence settings returned in a Synthetics downtime time slot response.
       properties:
+        end:
+          $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
         frequency:
           $ref: "#/components/schemas/SyntheticsDowntimeFrequency"
         interval:
@@ -157669,6 +158691,7 @@ components:
           type: integer
         until:
           $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
+          deprecated: true
         weekdayPositions:
           $ref: "#/components/schemas/SyntheticsDowntimeWeekdayPositions"
         weekdays:
@@ -174562,6 +175585,17 @@ components:
           description: The id of the instance.
           type: string
       type: object
+    WorkloadIdentityFederationCapabilities:
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      example:
+        - par_enrollment
+      items:
+        maxLength: 64
+        minLength: 1
+        pattern: "^[a-z0-9_]+$"
+        type: string
+      type: array
+      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -174716,8 +175750,6 @@ components:
             repo_info_read: View data from Git repositories.
             rum_apps_read: View RUM Applications data.
             security_comments_read: Read comments of vulnerabilities.
-            security_monitoring_critical_assets_read: Read Critical Assets.
-            security_monitoring_critical_assets_write: Write Critical Assets.
             security_monitoring_filters_read: Read Security Filters.
             security_monitoring_filters_write: Create, edit, and delete Security Filters.
             security_monitoring_findings_read: >-
@@ -174746,6 +175778,8 @@ components:
               Manage Teams. Create, delete, rename, and edit metadata of all Teams. To control Team membership across all Teams, use the User Access Manage permission.
             teams_read: >-
               Read Teams data. A User with this permission can view Team names, metadata, and which Users are on each Team.
+            telemetry_rules_activate: Activate and manage Telemetry Rules.
+            telemetry_rules_read: View Telemetry Rule configurations.
             test_optimization_read: View Test Optimization.
             test_optimization_settings_write: Update service settings in Test Optimization.
             test_optimization_write: Update flaky tests from Flaky Tests Management of Test Optimization.
@@ -182243,14 +183277,56 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     patch:
       description: |-
-        Update a budget's mutable definition. Capacity changes apply to future accounting periods
-        unless `apply_to_current_period` is true.
+        Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future
+        accounting periods unless `apply_to_current_period` is true.
+
+        You can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget
+        without a selector, or the `values` of each `selector` entry on a template budget. New requests match the
+        new scope shortly after the update. Spend already counted in the current period is kept unless
+        `track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its
+        recount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to
+        `true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry
+        recounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To
+        change them, create a new budget.
+
+        Returns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions
+        or `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope
+        attribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409
+        when the new scope duplicates another budget or the scope changed concurrently, including when
+        `expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ
+        at millisecond precision.
       operationId: UpdateAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
       requestBody:
         content:
           application/json:
+            examples:
+              fixed_scope_tags:
+                summary: Change the tags of a budget without a selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: "2026-08-27T12:00:00Z"
+                      tags:
+                        model: gpt-5.2-codex
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
+              template_values:
+                summary: Add a user to a template budget's selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: ""
+                      selector:
+                        - dim: user_id
+                          per_value: true
+                          values:
+                            - 11111111-1111-1111-1111-111111111111
+                            - 33333333-3333-3333-3333-333333333333
+                      track_existing: true
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
             schema:
               $ref: "#/components/schemas/AiGatewayBudgetUpdateRequest"
         required: true
@@ -182270,9 +183346,37 @@ paths:
                         enforcement: BLOCK
                         monitor_id: 12345678
                         name: Coding agents
+                        scope_updated_at:
                         tags: {}
                         updated_at: "2026-08-27T12:00:00Z"
                         warning_threshold: 0.8
+                        window_policy: MONTHLY
+                      id: 11111111-1111-1111-1111-111111111111
+                      type: budgets
+                scope_change:
+                  summary: Template budget with a user added to its selector
+                  value:
+                    data:
+                      attributes:
+                        capacity_microcents: 100000000
+                        created_at: "2026-08-24T12:00:00Z"
+                        created_by: admin@example.com
+                        enabled: true
+                        enforcement: BLOCK
+                        monitor_id: 12345678
+                        name: Coding agents
+                        scope_restricted: false
+                        scope_updated_at: "2026-08-27T12:00:00Z"
+                        selector:
+                          - dim: user_id
+                            per_value: true
+                            values:
+                              - 11111111-1111-1111-1111-111111111111
+                              - 33333333-3333-3333-3333-333333333333
+                        tags: {}
+                        track_existing_status: succeeded
+                        updated_at: "2026-08-27T12:00:00Z"
+                        warning_threshold: 0.9
                         window_policy: MONTHLY
                       id: 11111111-1111-1111-1111-111111111111
                       type: budgets
@@ -182281,8 +183385,12 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -192932,8 +194040,9 @@ paths:
         returns in `tag.a`.
 
         Savings and costs are daily amounts in the organization's Cloud Cost Management display currency,
-        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30
-        for a monthly amount or by 365 for a yearly amount.
+        the same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary
+        computes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for
+        a yearly amount.
 
         Status is live when the time range holds only the latest generation, as the default range does:
         the `status` attribute, `view`, and a projected `@status` include dismissals and work item
@@ -193062,6 +194171,187 @@ paths:
         cursorPath: meta.page.next_page_token
         limitParam: page[size]
         resultsPath: data
+      x-permission:
+        operator: OR
+        permissions:
+          - cloud_cost_management_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/cost/recommendations/aggregate:
+    post:
+      description: |-
+        Compute counts, sums, and other aggregations over cost recommendations, grouped by fields and
+        optionally over time. Use it for totals and breakdowns, and `SearchCostRecommendations` to list
+        the recommendations themselves.
+
+        Recommendations are generated once a day for each organization. Each run, called a generation,
+        is a complete snapshot of the organization's recommendations, and all of its events carry the
+        time of the run. The request aggregates the events with `from` <= timestamp < `to` (returned in
+        `meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last
+        24 hours, aggregates the current recommendations. A compute without `type` is a `total`, one value
+        per bucket, unless it sets `interval` or the range holds more than one generation; then it is a
+        `timeseries`. With `interval: 1d`, the default, each point is one generation, and its `time` is
+        00:00 UTC on the day of that generation. `interval` is a whole number of days, and a timeseries can have
+        at most 100 points. A `type: total` compute over more than one generation aggregates every
+        generation in the range, so `count` counts each recommendation once per generation it is in;
+        use `cardinality` of `@id` to count distinct recommendations.
+
+        `@a.b` refers to the recommendation attribute `a.b` (`custom.a.b` in a search `projection`), and a
+        bare `a` refers to the tag `a` (`tag.a` in a search `projection`). Group by `@cloud_provider`
+        along with `@resource_type`, because a resource type name isn't unique across cloud providers.
+
+        Savings and costs are daily amounts, so a `sum` over one generation, such as the default range or a
+        point with `interval: 1d`, is a daily total: multiply it by 30 for a monthly amount or by 365 for a
+        yearly amount. A `sum` over several generations adds up each generation's daily amount.
+        Any compute on `@potential_daily_savings` or `@daily_cost`, except `count` and `cardinality`, is
+        monetary. Datadog never combines amounts in different currencies, so the response also groups the
+        buckets by currency and gives it in each bucket's `currency`. Computes on other money attributes
+        aren't grouped by currency; add their currency attribute to `group_by` yourself.
+
+        Buckets use the status recorded with each recommendation, which can take up to about 3 minutes to
+        reflect a dismissal or work item change. `meta.recently_changed` says how many matching
+        recommendations changed status in that time, so may be counted under their previous status.
+
+        The response isn't paginated: each `group_by` field returns at most its `limit` buckets. A request
+        that doesn't complete in time returns a 504 error; retry it later.
+      operationId: AggregateCostRecommendations
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      computes:
+                        - aggregation: sum
+                          expression: "@potential_daily_savings"
+                          output: savings
+                        - aggregation: count
+                          output: recs
+                      filter: "@status:Open"
+                      group_by:
+                        - expression: "@cloud_provider"
+                          limit: 5
+                          sort:
+                            aggregation: sum
+                            expression: "@potential_daily_savings"
+                            order: desc
+                            type: measure
+                        - expression: "@resource_type"
+                          limit: 20
+                          sort:
+                            aggregation: sum
+                            expression: "@potential_daily_savings"
+                            order: desc
+                            type: measure
+                    type: recommendations_aggregate_request
+              timeseries:
+                summary: Daily savings by team over the last 3 days
+                value:
+                  data:
+                    attributes:
+                      computes:
+                        - aggregation: sum
+                          expression: "@potential_daily_savings"
+                          output: savings
+                      from: now-3d
+                      group_by:
+                        - expression: team
+                          limit: 20
+                          missing: Untagged
+                          sort:
+                            order: asc
+                            type: alphabetical
+                    type: recommendations_aggregate_request
+            schema:
+              $ref: "#/components/schemas/RecommendationsAggregateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        buckets:
+                          - by:
+                              "@cloud_provider": aws
+                              "@resource_type": EC2 Instance
+                            computes:
+                              recs: 11
+                              savings: 39.5
+                            currency: USD
+                          - by:
+                              "@cloud_provider": gcp
+                              "@resource_type": Compute Instance
+                            computes:
+                              recs: 4
+                              savings: 12.25
+                            currency: USD
+                      id: "@status:Open"
+                      type: recommendations_aggregate
+                    meta:
+                      approximate: false
+                      missing_computes: []
+                      recently_changed: 0
+                      view: all
+                      window:
+                        from: "2026-11-30T08:30:00Z"
+                        to: "2026-12-01T08:30:00Z"
+                timeseries:
+                  summary: Daily savings by team over the last 3 days
+                  value:
+                    data:
+                      attributes:
+                        buckets:
+                          - by:
+                              team: Untagged
+                            computes:
+                              savings:
+                                - time: "2026-11-28T00:00:00Z"
+                                  value: 41.2
+                                - time: "2026-11-29T00:00:00Z"
+                                  value: 40.8
+                                - time: "2026-11-30T00:00:00Z"
+                                  value: 39.5
+                            currency: USD
+                      id: "*"
+                      type: recommendations_aggregate
+                    meta:
+                      approximate: false
+                      missing_computes: []
+                      recently_changed: 0
+                      view: all
+                      window:
+                        from: "2026-11-28T08:30:00Z"
+                        to: "2026-12-01T08:30:00Z"
+              schema:
+                $ref: "#/components/schemas/RecommendationsAggregateResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - cloud_cost_management_read
+      summary: Aggregate cost recommendations
+      tags:
+        - Cloud Cost Management
+      x-codegen-request-body-name: body
+      x-menu-order: 79
       x-permission:
         operator: OR
         permissions:
@@ -201969,6 +203259,12 @@ paths:
         [Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).
 
         Use this endpoint to build complex events filtering and search.
+
+        To find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range
+        with `filter.from` and `filter.to`. A value of `renotify` in
+        `data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.
+        When present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for
+        the event. Confirm delivery separately.
       operationId: SearchEvents
       requestBody:
         content:
@@ -201984,6 +203280,16 @@ paths:
                     timezone: GMT
                   page:
                     cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
+                    limit: 25
+                  sort: timestamp
+              monitor_events:
+                summary: Find alert, recovery, and re-notification events for a monitor
+                value:
+                  filter:
+                    from: now-2h
+                    query: "@monitor.id:123456"
+                    to: now
+                  page:
                     limit: 25
                   sort: timestamp
             schema:
@@ -202489,7 +203795,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Authenticated caller lacks the product_analytics_experiments_write permission.
+          description: >-
+            Authenticated caller lacks the product_analytics_experiments_write permission, or lacks Contributor or Editor access to the requested environment.
         "404":
           content:
             application/json:
@@ -202812,7 +204119,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or Contributor or Editor access to the flag and environment.
         "409":
           content:
             application/json:
@@ -202881,7 +204188,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203175,7 +204482,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request changes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, the request includes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions, or the caller lacks Contributor or Editor access to an environment of the bandit's allocation or to the environment the request moves it to. A request that writes any attribute, including only `name` or `tags`, also needs Contributor or Editor access to the bandit's flag, if it has one, and to a flag the request attaches or moves it to.
         "404":
           content:
             application/json:
@@ -203250,7 +204557,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203501,7 +204808,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203705,7 +205012,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203773,7 +205080,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203856,7 +205163,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -207367,7 +208674,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on a feature flag owning one of its allocations.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on a feature flag owning one of its allocations, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -207736,7 +209043,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks feature-flag and environment read permissions for a Datadog-backed configuration.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks feature-flag and environment read permissions for a Datadog-backed configuration, or lacks Contributor or Editor access to the requested environment or to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208030,7 +209337,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208109,7 +209416,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209239,7 +210546,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209852,7 +211159,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -210000,7 +211307,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -210069,7 +211376,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210138,7 +211445,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210207,7 +211514,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210276,7 +211583,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210464,6 +211771,243 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_read
+  /api/v2/feature-flags/saved-filters:
+    get:
+      description: |-
+        Returns a page of saved filters for the organization, each with the number of feature flags that reference it.
+        Page size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.
+        Each item includes `migration_metadata` when present, which lets a migration tool match filters against its
+        source system without fetching each one individually.
+      operationId: ListSavedFilters
+      parameters:
+        - description: Filter saved filters by a case-insensitive substring match on the name.
+          example: early access
+          in: query
+          name: search
+          schema:
+            type: string
+        - description: The page offset. Must be zero or greater. Page size is fixed at 50.
+          example: 0
+          in: query
+          name: offset
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - description: If `true`, include archived saved filters. Defaults to `false`.
+          example: false
+          in: query
+          name: include_archived
+          schema:
+            type: boolean
+        - description: >-
+            If `true`, include the full targeting rules and conditions for each saved filter. Defaults to `false`.
+          example: false
+          in: query
+          name: include_rules
+          schema:
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A page of saved filters without their targeting rules
+                  value:
+                    data:
+                      - attributes:
+                          active_flag_count: 4
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: RULES
+                          description: Users selected by email address or organization ID.
+                          migration_metadata:
+                            provider: launchdarkly
+                            segment_key: early-access-users
+                          name: Early access users
+                          production_flag_count: 2
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440090
+                        type: saved-filters
+                      - attributes:
+                          active_flag_count: 1
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: LIST
+                          name: Early access user list
+                          production_flag_count: 0
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440096
+                        type: saved-filters
+                    meta:
+                      offset: 0
+                      total: 162
+              schema:
+                $ref: "#/components/schemas/SavedFiltersListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_read
+      summary: List saved filters
+      tags:
+        - Feature Flags
+      x-menu-order: 35
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_read
+    post:
+      description: |-
+        Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.
+        Datadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter
+        from dependent operations.
+        Supports both `RULES` and `LIST` filters. Must contain at least one targeting rule.
+        Filter names are unique within an organization, so a name that is already in use returns `409 Conflict`.
+        Saved filters cannot reference other saved filters; a condition carrying a saved filter reference returns
+        `400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and
+        from experiment protocol targeting rules.
+        The optional `migration_metadata` attribute is returned by this operation and by the list operation, which
+        lets a migration tool recognize the filters it has already imported and make a re-run idempotent.
+      operationId: CreateSavedFilter
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                summary: A saved rule matching an email address or an organization ID
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      description: Users selected by email address or organization ID.
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                        - conditions:
+                            - attribute: org_id
+                              operator: ONE_OF
+                              value:
+                                - "12345"
+                                - "67890"
+                    type: saved-filters
+              migration:
+                summary: A filter imported by a migration tool, tagged for idempotent re-runs
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      migration_metadata:
+                        provider: launchdarkly
+                        segment_key: early-access-users
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                    type: saved-filters
+              saved_list:
+                summary: A saved list of user IDs
+                value:
+                  data:
+                    attributes:
+                      creation_type: LIST
+                      name: Early access user list
+                      targeting_rules:
+                        - conditions:
+                            - attribute: user_id
+                              operator: ONE_OF
+                              value:
+                                - user-123
+                                - user-456
+                    type: saved-filters
+            schema:
+              $ref: "#/components/schemas/CreateSavedFilterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created saved filter
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-01-01T12:00:00Z"
+                        created_by: 550e8400-e29b-41d4-a716-446655440091
+                        creation_type: RULES
+                        description: Users selected by email address or organization ID.
+                        name: Early access users
+                        targeting_rules:
+                          - conditions:
+                              - attribute: email
+                                id: 550e8400-e29b-41d4-a716-446655440093
+                                operator: ONE_OF
+                                value:
+                                  - user@example.com
+                            id: 550e8400-e29b-41d4-a716-446655440092
+                        updated_at: "2026-01-01T12:00:00Z"
+                      id: 550e8400-e29b-41d4-a716-446655440090
+                      type: saved-filters
+              schema:
+                $ref: "#/components/schemas/SavedFilterResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilterJSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Create a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 34
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/saved-filters/{saved_filter_id}:
     get:
       description: >-
@@ -210667,7 +212211,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PatchSavedFilterForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, when `targeting_rules` is supplied, cannot edit a feature flag that uses the saved filter or lacks Editor access to an environment where the saved filter is used.
         "404":
           content:
             application/json:
@@ -210719,7 +212263,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes. Without Editor access to the flag and to those environments, the caller can withdraw only their own suggestions.
         "404":
           content:
             application/json:
@@ -210878,7 +212422,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -210974,7 +212518,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, approves their own suggestion without the `feature_flag_approvals_override` permission, or, without that permission, lacks Editor access to the feature flag or to an environment the suggestion changes. Even with that permission, applying an experiment or bandit action, which approval does unless `apply` is false, requires the `product_analytics_experiments_write` permission, Contributor or Editor access to the feature flag and environment, and, for an experiment action, Editor access to the experiment.
         "404":
           content:
             application/json:
@@ -211066,7 +212610,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, without the `feature_flag_approvals_override` permission, lacks Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -211408,7 +212952,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -211533,7 +213077,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -211653,7 +213197,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -211717,7 +213261,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -211782,7 +213326,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -211989,7 +213533,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212082,7 +213626,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212171,7 +213715,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212228,7 +213772,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212299,7 +213843,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -228216,6 +229760,75 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in Preview and may be subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration/aws/validate_managed_policy:
+    post:
+      description: |-
+        Check whether an AWS managed IAM policy, such as `SecurityAudit`, is attached to the IAM role
+        or IAM user that Datadog uses for an AWS account integration. The check runs live against AWS
+        and does not change the integration.
+
+        A `status` of `VALIDATION_STATUS_CREDENTIAL_ERROR` or `VALIDATION_STATUS_PERMISSION_ERROR` means
+        Datadog could not complete the check, not that the policy is missing.
+      operationId: ValidateAWSManagedPolicy
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      account_id: "123456789012"
+                      managed_policy_name: SecurityAudit
+                    type: managed_policy_validation
+            schema:
+              $ref: "#/components/schemas/AWSManagedPolicyValidationRequest"
+        description: The AWS account and the managed policy to check.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        iam_identity_name: DatadogIntegrationRole
+                        status: VALIDATION_STATUS_MISSING_POLICY
+                      id: managed_policy_validation
+                      type: managed_policy_validation
+              schema:
+                $ref: "#/components/schemas/AWSManagedPolicyValidationResponse"
+          description: AWS managed policy validation result
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: The validation did not finish within the request timeout. Retry the request.
+      summary: Validate AWS managed policy
+      tags:
+        - AWS Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 21
+      "x-permission":
+        operator: OR
+        permissions:
+          - aws_configuration_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and may be subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/integration/gcp/accounts:
     get:
       description: List all GCP STS-enabled service accounts configured in your Datadog account.
@@ -228284,6 +229897,14 @@ paths:
                         - filters:
                             - $KEY:$VALUE
                           type: gce_instance
+                      project_filter_configs:
+                        - filters:
+                            - prod-*
+                            - "!prod-legacy"
+                          type: project_id
+                        - filters:
+                            - "env:prod*"
+                          type: project_label
                       region_filter_configs:
                         - nam4
                         - europe-north1
@@ -228384,6 +230005,14 @@ paths:
                         - filters:
                             - $KEY:$VALUE
                           type: gce_instance
+                      project_filter_configs:
+                        - filters:
+                            - prod-*
+                            - "!prod-legacy"
+                          type: project_id
+                        - filters:
+                            - "env:prod*"
+                          type: project_label
                       region_filter_configs:
                         - nam4
                         - europe-north1
@@ -242477,9 +244106,10 @@ paths:
       description: |-
         Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and
         historical metrics settings, how the metric is ingested, and the product that reports it.
-        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.
-        The request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`
-        values with the names you requested.
+        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,
+        and no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you
+        requested. If the service can't check which of the requested metrics belong to your organization, the whole
+        request fails with a server error instead of leaving metrics out; retry the request.
       operationId: ListMetricMetadata
       parameters:
         - description: |-
@@ -250018,7 +251648,7 @@ paths:
       summary: List On-Call Pages
       tags:
         - On-Call
-      x-menu-order: 28
+      x-menu-order: 30
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -250246,7 +251876,7 @@ paths:
       summary: Get On-Call Page
       tags:
         - On-Call
-      x-menu-order: 29
+      x-menu-order: 31
       "x-permission":
         operator: AND
         permissions:
@@ -250410,7 +252040,7 @@ paths:
       summary: Create On-Call Page comment
       tags:
         - On-Call
-      x-menu-order: 30
+      x-menu-order: 32
       "x-permission":
         operator: AND
         permissions:
@@ -250825,7 +252455,7 @@ paths:
       summary: List On-Call schedules
       tags:
         - On-Call
-      x-menu-order: 24
+      x-menu-order: 26
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -251275,7 +252905,7 @@ paths:
       summary: List On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 25
+      x-menu-order: 27
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -251362,7 +252992,7 @@ paths:
       summary: Create On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 26
+      x-menu-order: 28
       "x-permission":
         operator: OR
         permissions:
@@ -251407,7 +253037,7 @@ paths:
       summary: Delete On-Call schedule override
       tags:
         - On-Call
-      x-menu-order: 27
+      x-menu-order: 29
       "x-permission":
         operator: OR
         permissions:
@@ -251503,7 +253133,107 @@ paths:
       summary: Get on-call responders for a schedule
       tags:
         - On-Call
-      x-menu-order: 23
+      x-menu-order: 25
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams:
+    get:
+      description: List all teams in the organization that have On-Call configured.
+      operationId: ListOnCallTeams
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          avatar: "🚀"
+                          description: Team responsible for the payments platform.
+                          handle: payments
+                          name: Payments
+                        id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                        type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamsResponse"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List On-Call teams
+      tags:
+        - On-Call
+      x-menu-order: 14
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams/{team_id}:
+    get:
+      description: Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.
+      operationId: GetOnCallTeam
+      parameters:
+        - description: The team ID
+          in: path
+          name: team_id
+          required: true
+          schema:
+            example: 27590dae-47be-4a7d-9abf-8f4e45124020
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        avatar: "🚀"
+                        description: Team responsible for the payments platform.
+                        handle: payments
+                        name: Payments
+                      id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                      type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get On-Call team
+      tags:
+        - On-Call
+      x-menu-order: 15
       "x-permission":
         operator: AND
         permissions:
@@ -251741,7 +253471,7 @@ paths:
       summary: List On-Call notification channels for a user
       tags:
         - On-Call
-      x-menu-order: 16
+      x-menu-order: 18
       "x-permission":
         operator: AND
         permissions:
@@ -251810,7 +253540,7 @@ paths:
       summary: Create an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 17
+      x-menu-order: 19
       "x-permission":
         operator: AND
         permissions:
@@ -251854,7 +253584,7 @@ paths:
       summary: Delete an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 14
+      x-menu-order: 16
       "x-permission":
         operator: AND
         permissions:
@@ -251913,7 +253643,7 @@ paths:
       summary: Get an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 15
+      x-menu-order: 17
       "x-permission":
         operator: AND
         permissions:
@@ -251971,7 +253701,7 @@ paths:
       summary: List On-Call notification rules for a user
       tags:
         - On-Call
-      x-menu-order: 19
+      x-menu-order: 21
       "x-permission":
         operator: AND
         permissions:
@@ -252050,7 +253780,7 @@ paths:
       summary: Create an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 18
+      x-menu-order: 20
       "x-permission":
         operator: AND
         permissions:
@@ -252094,7 +253824,7 @@ paths:
       summary: Delete an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 20
+      x-menu-order: 22
       "x-permission":
         operator: OR
         permissions:
@@ -252163,7 +253893,7 @@ paths:
       summary: Get an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 21
+      x-menu-order: 23
       "x-permission":
         operator: OR
         permissions:
@@ -252255,7 +253985,7 @@ paths:
       summary: Update an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 22
+      x-menu-order: 24
       "x-permission":
         operator: OR
         permissions:
@@ -255825,7 +257555,9 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/powerpacks:
     get:
-      description: Get a list of all powerpacks.
+      description: |-
+        Get a paginated list of powerpacks in the organization. If you already have a `powerpack_id`
+        from a dashboard widget, fetch it directly with the Get a powerpack endpoint.
       operationId: ListPowerpacks
       parameters:
         - description: Maximum number of powerpacks in the response.
@@ -256010,7 +257742,9 @@ paths:
         permissions:
           - dashboards_write
     get:
-      description: Get a powerpack.
+      description: |-
+        Get a powerpack definition by ID. Dashboard powerpack widgets already include their
+        `powerpack_id`, so you can fetch a referenced powerpack directly without listing all powerpacks.
       operationId: GetPowerpack
       parameters:
         - description: ID of the powerpack.
@@ -261350,6 +263084,12 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
@@ -263304,6 +265044,7 @@ paths:
         - Monitor Notification Rules: `monitor-notification-rule`
         - Status Pages: `status-page`
         - Feature Flags: `feature-flag`
+        - Feature Flag Environments: `feature-flag-environment`
         - Network Path Configs: `network-path-config`
 
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
@@ -263347,6 +265088,7 @@ paths:
         Monitor Notification Rules  | `viewer`, `editor`
         Status Pages                | `viewer`, `responder`, `manager`
         Feature Flags               | `viewer`, `contributor`, `editor`
+        Feature Flag Environments   | `viewer`, `contributor`, `editor`
         Network Path Configs        | `viewer`, `editor`
       operationId: UpdateRestrictionPolicy
       parameters:
@@ -267556,6 +269298,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
+          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/strong_links/{rum_operation_id}/{feature_id}:
     delete:
@@ -267592,6 +269335,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
+          - dem_journey_write
           - rum_apps_write
     put:
       description: Update the status of a link between a RUM operation and a journey.
@@ -267665,6 +269409,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
+          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/{rum_operation_id}:
     delete:
@@ -278358,7 +280103,7 @@ paths:
 
         The `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).
         Subsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required
-        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)
+        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)
         with code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.
 
         ### Pagination
@@ -278391,7 +280136,7 @@ paths:
             minimum: 1
             type: integer
         - description: >-
-            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunction`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
+            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
           example: Repository
           in: query
           name: filter[asset_type]
@@ -281447,7 +283192,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get all critical assets
       tags:
         - Security Monitoring
@@ -281455,7 +283200,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
     post:
       description: Create a new dynamic severity rule (previously called critical assets).
       operationId: CreateSecurityMonitoringCriticalAsset
@@ -281510,7 +283255,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Create a critical asset
       tags:
         - Security Monitoring
@@ -281519,7 +283264,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/configuration/critical_assets/rules/{rule_id}:
     get:
       description: Get the list of dynamic severity rules (previously called critical assets) that affect a specific existing rule by the rule's ID.
@@ -281555,7 +283300,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get critical assets affecting a specific rule
       tags:
         - Security Monitoring
@@ -281563,7 +283308,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
   /api/v2/security_monitoring/configuration/critical_assets/{critical_asset_id}:
     delete:
       description: Delete a specific dynamic severity rule (previously called critical assets).
@@ -281583,7 +283328,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Delete a critical asset
       tags:
         - Security Monitoring
@@ -281591,7 +283336,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
     get:
       description: Get the details of a specific dynamic severity rule (previously called critical assets).
       operationId: GetSecurityMonitoringCriticalAsset
@@ -281626,7 +283371,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_read
+            - security_monitoring_rules_read
       summary: Get a critical asset
       tags:
         - Security Monitoring
@@ -281634,7 +283379,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_read
+          - security_monitoring_rules_read
     patch:
       description: Update a specific dynamic severity rule (previously called critical assets).
       operationId: UpdateSecurityMonitoringCriticalAsset
@@ -281694,7 +283439,7 @@ paths:
         - apiKeyAuth: []
           appKeyAuth: []
         - AuthZ:
-            - security_monitoring_critical_assets_write
+            - security_monitoring_rules_write
       summary: Update a critical asset
       tags:
         - Security Monitoring
@@ -281702,7 +283447,7 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - security_monitoring_critical_assets_write
+          - security_monitoring_rules_write
   /api/v2/security_monitoring/configuration/integration_config:
     get:
       description: |-
@@ -290466,9 +292211,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     get:
       description: |-
         Retrieves the content of a specific JavaScript source map file. Provide either
@@ -290591,9 +292333,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/list:
     get:
       description: |-
@@ -290965,9 +292704,6 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/restore:
     patch:
       description: |-
@@ -291207,9 +292943,6 @@ paths:
         operator: OR
         permissions:
           - rum_delete_data
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/sourcemaps/service_repository_info:
     post:
       description: |-
@@ -291276,14 +293009,11 @@ paths:
         operator: OR
         permissions:
           - rum_apps_read
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/spans/analytics/aggregate:
     post:
       description: |-
         The API endpoint to aggregate spans into buckets and compute metrics and timeseries.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         A request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups
         including time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry
@@ -291376,7 +293106,7 @@ paths:
         Use this endpoint to see your latest spans.
         Omit `page[cursor]` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpansGet
@@ -291487,7 +293217,7 @@ paths:
         Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).
         Omit `page.cursor` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `50` requests per minute per organization.
+        This endpoint is rate limited to `300` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpans
@@ -306541,6 +308271,83 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
+      operationId: UpdateAWSCloudAuthIntakeMapping
+      parameters:
+        - $ref: "#/components/parameters/IntakeMappingID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      capabilities:
+                        - par_enrollment
+                    type: aws_cloud_auth_intake_mapping
+            schema:
+              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+                        capabilities:
+                          - par_enrollment
+                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
+                      type: aws_cloud_auth_intake_mapping
+              schema:
+                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Update an AWS cloud authentication intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -307143,7 +308950,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -307224,7 +309031,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 31
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -307275,7 +309082,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 32
+      x-menu-order: 33
       x-permission:
         operator: OR
         permissions:
@@ -307342,7 +309149,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -307397,7 +309204,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -307477,7 +309284,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -307528,7 +309335,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 24
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -307596,7 +309403,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -307650,7 +309457,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -307728,7 +309535,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -307785,7 +309592,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -307852,7 +309659,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -307905,7 +309712,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -307982,7 +309789,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 27
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -308027,7 +309834,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 28
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -308087,7 +309894,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:
@@ -309340,6 +311147,10 @@ tags:
   - description: |-
       Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)
       pages directly through the Datadog API.
+
+      **Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.
+
+      The host only determines which Datadog site receives the request. Your access token determines which organization the request applies to.
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
@@ -309393,9 +311204,6 @@ tags:
       Send server-side events to Product Analytics. Server-Side Events Ingestion allows you to collect custom events
       from any server-side source, and retains events for 15 months. Server-side events are helpful for understanding
       causes of a funnel drop-off which are external to the client-side (for example, payment processing error).
-
-      **Note**: Sending server-side events impacts billing. Review the [pricing page](https://www.datadoghq.com/pricing/?product=product-analytics#products)
-      and contact your Customer Success Manager for more information.
     name: Product Analytics
   - description: |-
       Look up the Datadog SKUs that are generally available, together with the public list

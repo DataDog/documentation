@@ -473,6 +473,8 @@ Datadog supports the following evaluator return types:
 - **Categorical**: Returns a labeled category (string)
 - **JSON**: Returns structured data (dict or object)
 
+By default, experiment comparisons treat higher numeric scores as better. For metrics where lower values are better (such as error counts or false positives), return an `EvaluatorResult` with `metadata={"higher_is_better": False}` (Python) or `metadata: { higher_is_better: false }` (Node.js) so decreases appear as improvements when comparing runs.
+
 {{< tabs >}}
 {{% tab "Python" %}}
 #### Function-based evaluators
