@@ -742,22 +742,17 @@ menu:
       identifier: otel_compatibility
       parent: opentelemetry_top_level
       weight: 2
-    - name: Architecture
-      url: /opentelemetry/architecture/
-      identifier: otel_architecture
-      parent: opentelemetry_top_level
-      weight: 3
     - name: Instrument Your Applications
       url: /opentelemetry/instrument/
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
       weight: 4
-    - name: Automatic Injection with the OpenTelemetry Operator
+    - name: Automatic Injection on Kubernetes
       url: /opentelemetry/instrument/automatic_injection/
       identifier: otel_automatic_injection
       parent: otel-instrumentation
       weight: 299
-    - name: Set Up the OpenTelemetry Operator Yourself
+    - name: Use Your Own OpenTelemetry Operator
       url: /opentelemetry/instrument/automatic_injection/manual_setup/
       identifier: otel_automatic_injection_manual_setup
       parent: otel_automatic_injection
@@ -802,32 +797,32 @@ menu:
       identifier: otel_instrumentation_libraries
       parent: otel-instrumentation
       weight: 303
-    - name: Configuration
+    - name: SDK Configuration
       url: /opentelemetry/instrument/configuration/
       identifier: otel_env_var
       parent: otel-instrumentation
       weight: 304
-    - name: Migrate an Existing Setup
+    - name: Migrate Existing Instrumentation
       url: /opentelemetry/instrument/migrate/
       identifier: otel_instrument_migrate
       parent: otel-instrumentation
-      weight: 301
-    - name: Mixed OpenTelemetry and Datadog-Native Instrumentation
+      weight: 305
+    - name: Mixed OpenTelemetry and Datadog Instrumentation
       url: /opentelemetry/instrument/mixed_instrumentation/
       identifier: otel_instrument_mixed
       parent: otel-instrumentation
-      weight: 305
+      weight: 306
     - name: DDOT SDKs
       url: /opentelemetry/instrument/ddot_sdks/
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
-      weight: 306
+      weight: 297
     - name: Upstream OpenTelemetry SDKs
       url: /opentelemetry/instrument/upstream_otel_sdks/
       identifier: otel_sdks
       parent: otel-instrumentation
-      weight: 307
-    - name: Troubleshooting
+      weight: 298
+    - name: Troubleshoot Instrumentation
       url: /opentelemetry/instrument/troubleshooting/
       identifier: otel_instrument_troubleshooting
       parent: otel-instrumentation
