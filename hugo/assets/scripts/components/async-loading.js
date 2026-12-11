@@ -183,8 +183,15 @@ function loadPage(newUrl) {
             // check if loaded page has inline JS. if so, we want to return as script will not execute
             const hasScript = newContent.getElementsByTagName('script').length;
 
+            // The footer language links point at the current page, so they come from the new page.
+            // Moving to or from a footer without them (module footer_slim, disable_footer) needs a
+            // full page load.
+            const currentFooterLangLinks = document.querySelector('.js-footer-lang-links');
+            const newFooterLangLinks = newDocument.querySelector('.js-footer-lang-links');
+            const footerChanges = !currentFooterLangLinks !== !newFooterLangLinks;
+
             // if there is error finding the element, reload page at requested url
-            if (mainContent.parentElement && !hasScript) {
+            if (mainContent.parentElement && !hasScript && !footerChanges) {
                 mainContent.parentElement.replaceChild(newContent, mainContent);
                 mainContent = newContent;
 
@@ -200,6 +207,11 @@ function loadPage(newUrl) {
                 if (currentLeftNav && newLeftNav) {
                     currentLeftNav.innerHTML = newLeftNav.innerHTML;
                     getPathElement();
+                }
+
+                // innerHTML swap keeps the Alpine directives on the popup element itself.
+                if (currentFooterLangLinks && newFooterLangLinks) {
+                    currentFooterLangLinks.innerHTML = newFooterLangLinks.innerHTML;
                 }
             } else {
                 window.location.href = newUrl;
@@ -253,20 +265,13 @@ function loadPage(newUrl) {
                 }
             }
 
-            // Clean window pathname in order to update language dropdown items href
-            const nonEnPage = document.documentElement.lang !== 'en-US' // check if page is not in english
+            // The sidebar language list differs per page (missing translations are not listed).
+            const currentLangMenu = document.querySelector('.language-select-container .dropdown-menu');
+            const newLangMenu = newDocument.querySelector('.language-select-container .dropdown-menu');
 
-            const noCommitRefPathName = pathName.slice(commitRefLen) // adjust pathname to remove commit ref if in preview env
-            const noCommitRefNoLangPathName = nonEnPage ? noCommitRefPathName.slice(3) : noCommitRefPathName // adjust pathname to remove language if not in english e.g. /ja/agent -> /agent
-
-            document.querySelectorAll('.language-select-container .dropdown-menu > a.dropdown-item').forEach((ddItem) => {
-                // Updates langauge dropdown item hrefs on asynchronous page loads
-                const noFtBranchddItemPathName = ddItem.pathname.slice(commitRefLen) // adjust dd item pathname to remove commit ref if in preview env
-                const noFtBranchNoLangddItemPathName = ddItem.dataset.lang ? noFtBranchddItemPathName.slice(3) : noFtBranchddItemPathName // adjust dd item pathname to remove language if not in english e.g. /ja/agent -> /agent
-
-                const updatedURL = ddItem.href.replace(noFtBranchNoLangddItemPathName, noCommitRefNoLangPathName)
-                ddItem.setAttribute('href', updatedURL)
-            })
+            if (currentLangMenu && newLangMenu) {
+                currentLangMenu.innerHTML = newLangMenu.innerHTML;
+            }
 
             // sets query params if code tabs are present
             initCodeTabs();
