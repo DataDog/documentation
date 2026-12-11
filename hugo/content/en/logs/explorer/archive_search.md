@@ -86,6 +86,31 @@ For more information on access controls and log security, see [How to Set Up RBA
 
 Logs stream into the results page in real time. A progress bar shows scan status, and you can cancel the search at any time.
 
+### Search Observability Pipelines archives with dynamic paths
+
+This section applies when dynamic-path Archive Search is enabled for your organization. Enable Archive Search on the Observability Pipelines destination and deploy the pipeline from the UI to synchronize its path template. See [Observability Pipelines archives][11].
+
+A synchronized archive represents the destination's path template. You do not need to create an archive for every resolved path. For example, a destination with the prefix `logs/{{team}}/{{service}}/` uses one archive configuration for folders such as `logs/payments/checkout/` and `logs/fraud/checkout/`.
+
+When you select an archive with a dynamic path, Archive Search displays the required query attributes. Provide one exact value for every required attribute:
+
+```text
+@team:payments service:checkout status:error
+```
+
+This query selects `logs/payments/checkout/` for the chosen time range, then applies the full query to logs in that folder. The `status:error` filter narrows the results without changing the folder.
+
+Use `@` for custom attributes, such as `@team:payments`. Use standard Logs syntax for reserved attributes, such as `service:checkout`. A tag filter such as `team:payments` does not supply a value for the custom attribute `@team`.
+
+#### Query requirements and limitations
+
+- Provide exactly one value for every path attribute. Search, query preview, and scan-size estimation remain unavailable until the required values are present and valid.
+- Wildcards, negation, and multiple values are not supported for path attributes. Run a separate search for each path combination. Additional filters retain their normal search syntax, provided every query branch requires the same path values.
+- Use top-level fields in the destination's path template. Nested fields, such as `{{attributes.team}}`, and custom date tokens, such as `%Y`, are not supported for synchronization. The Worker adds the date and hour directories to the configured prefix.
+- Use the attribute names shown by Archive Search if the Worker renames a field when archiving it. For example, a path variable named `hostname` uses the query field `host`.
+- New searches use the synchronized path template for the entire selected time range. Changing the template does not update older files or retain previous templates. To search an older layout, create a separate Log Archive that points to the exact folder used by those logs. Select the earlier time range.
+- To use a nested field for new logs, copy its value to an unused top-level field before the archive destination. Use that field in the template. Logs archived before this change do not contain the copied field; search them through a separate archive pointing to their existing folder.
+
 ## Query preview
 
 When you perform a search, Datadog downloads a small sample (up to 1,000 logs) from the selected archive and time range.
