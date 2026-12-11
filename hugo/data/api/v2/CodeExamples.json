@@ -774,14 +774,12 @@
       "description": "Send a failure event returns \"OK\" response"
     }
   ],
-  "CreateDeploymentGate": [
+  "CreateDeploymentRule": [
     {
       "group": "deployment_gates",
-      "suffix": "",
-      "description": "Create deployment gate returns \"OK\" response"
-    }
-  ],
-  "CreateDeploymentRule": [
+      "suffix": "_2546866693",
+      "description": "Create bits deployment analysis deployment rule returns \"OK\" response"
+    },
     {
       "group": "deployment_gates",
       "suffix": "",
@@ -798,11 +796,23 @@
       "description": "Create monitor deployment rule with query returns \"OK\" response"
     }
   ],
+  "CreateDeploymentGate": [
+    {
+      "group": "deployment_gates",
+      "suffix": "",
+      "description": "Create deployment gate returns \"OK\" response"
+    }
+  ],
   "TriggerDeploymentGatesEvaluation": [
     {
       "group": "deployment_gates",
       "suffix": "_691804290",
       "description": "Trigger a deployment gates evaluation returns \"Accepted\" response"
+    },
+    {
+      "group": "deployment_gates",
+      "suffix": "_17574267",
+      "description": "Trigger a deployment gates evaluation with an inline bits deployment analysis rule returns \"Accepted\" response"
     }
   ],
   "UpdateDeploymentGate": [
@@ -2085,6 +2095,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_306910123",
+      "description": "Create a pipeline preserves encoded empty UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2412843285",
+      "description": "Create a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3363445359",
       "description": "Create a pipeline with dedupe processor with cache returns \"OK\" response"
     },
@@ -2095,6 +2115,26 @@
     }
   ],
   "UpdatePipeline": [
+    {
+      "group": "observability_pipelines",
+      "suffix": "_163386131",
+      "description": "Update a pipeline discards invalid base64 UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_1698633092",
+      "description": "Update a pipeline discards unknown UI metadata properties"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2458325284",
+      "description": "Update a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2137526449",
+      "description": "Update a pipeline removes omitted UI metadata"
+    },
     {
       "group": "observability_pipelines",
       "suffix": "",
@@ -2493,15 +2533,15 @@
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
-      "suffix": "_4221178610",
-      "description": "Count recoverable sessions accepts exactly 180 days"
+      "suffix": "",
+      "description": "Estimate recoverable sessions returns \"OK\" response"
     }
   ],
   "SearchRUMArchiveSessions": [
     {
       "group": "rum_recovery",
-      "suffix": "_3394116303",
-      "description": "Search archived sessions returns canonical data and first-page metadata"
+      "suffix": "",
+      "description": "Search archived sessions returns \"OK\" response"
     }
   ],
   "UpdateRestrictionPolicy": [

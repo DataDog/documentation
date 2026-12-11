@@ -2266,7 +2266,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -5013,8 +5013,11 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
+          deprecated: true
+          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
           example: true
           readOnly: true
           type: boolean
@@ -5027,8 +5030,11 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
           minLength: 1
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5083,6 +5089,43 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
+    AWSCloudAuthIntakeMappingUpdateAttributes:
+      additionalProperties: false
+      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
+      minProperties: 1
+      properties:
+        arn_pattern:
+          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
+          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
+          minLength: 1
+          type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
+      type: object
+    AWSCloudAuthIntakeMappingUpdateData:
+      description: AWS intake mapping update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
+        id:
+          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
+          example: c5c758c6-18c2-4484-ae3f-46b84128404a
+          type: string
+        type:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    AWSCloudAuthIntakeMappingUpdateRequest:
+      description: Request to update an AWS cloud authentication intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
+      required:
+        - data
+      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -8475,6 +8518,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -8483,6 +8536,8 @@ components:
           description: Optional Datadog Team scope.
           format: uuid
           type: string
+        track_existing_status:
+          $ref: "#/components/schemas/AiGatewayBudgetTrackExistingStatus"
         updated_at:
           description: Time when the resource was last updated.
           example: "2026-08-24T12:00:00Z"
@@ -8539,7 +8594,10 @@ components:
           type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Initialize current-period spend from historical priced LLM Observability spans. For a template budget,
+            each per-value counter is initialized from its own historical spend. Defaults to false. Failures can be
+            retried with an update.
           type: boolean
         user_id:
           description: Optional user scope.
@@ -9011,6 +9069,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -9265,6 +9333,19 @@ components:
       example:
         model: gpt-5.2-codex
       type: object
+    AiGatewayBudgetTrackExistingStatus:
+      description: |-
+        Result of the `track_existing` recount. Present on update responses only when the request sets
+        `track_existing` to `true`. A failed recount leaves the other changes, including a scope change, saved.
+        Retry it with another update.
+      enum:
+        - succeeded
+        - failed
+      example: succeeded
+      type: string
+      x-enum-varnames:
+        - SUCCEEDED
+        - FAILED
     AiGatewayBudgetType:
       description: AI Gateway budget resource type.
       enum:
@@ -9274,7 +9355,7 @@ components:
       x-enum-varnames:
         - BUDGETS
     AiGatewayBudgetUpdateAttributes:
-      description: Mutable attributes of an AI Gateway budget.
+      description: Mutable attributes of an AI Gateway budget. Only the attributes sent are changed.
       properties:
         apply_to_current_period:
           default: false
@@ -9292,6 +9373,16 @@ components:
           type: boolean
         enforcement:
           $ref: "#/components/schemas/AiGatewayBudgetEnforcement"
+        expected_scope_updated_at:
+          description: |-
+            The `scope_updated_at` value the client last read, in RFC 3339 format, or an empty string if the scope has
+            never changed. Omit to skip the check. The comparison uses millisecond precision, so a value that
+            round-trips through a date type with millisecond precision still matches. When the update sends a scope
+            attribute or sets `track_existing` to `true`, and the saved scope has changed since, the update returns 409.
+            The check detects only scope changes whose timestamps differ at millisecond precision.
+          maxLength: 64
+          pattern: '^(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$'
+          type: string
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9302,10 +9393,38 @@ components:
           example: Temporary capacity increase approved for an incident
           maxLength: 1024
           type: string
+        selector:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateSelector"
+        tags:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateTags"
+        team_id:
+          description: |-
+            Replaces the Datadog Team scope with a Team UUID. An empty string clears it. Omit to keep the current
+            Team scope. Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Recount current-period spend from historical priced LLM Observability spans. Each counter is adjusted by
+            the difference between the spend that matches the budget's current scope this period and the spend already
+            charged to the budget, and never goes below zero. Charges recorded after the recount starts are kept. After
+            a scope change, the recount adds earlier spend that now matches and removes spend that no longer matches,
+            down to zero when the new scope has none. For a template budget, each counter is recounted. Defaults to
+            false. When false, spend already counted in the current period is kept. The response's
+            `track_existing_status` reports whether the recount succeeded. To retry a failed recount, including one that
+            followed a scope change, send an update with `track_existing` set to `true` and the `scope_updated_at` from
+            the failed recount's response as `expected_scope_updated_at`, so the retry recounts the same scope. A 409
+            means the scope changed since; read the budget again before retrying.
           type: boolean
+        user_id:
+          description: |-
+            Replaces the user scope with a user UUID. An empty string clears it. Omit to keep the current user scope.
+            Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         warning_threshold:
           description: Fraction of capacity at which to issue a warning.
           example: 0.8
@@ -9339,6 +9458,31 @@ components:
           $ref: "#/components/schemas/AiGatewayBudgetUpdateData"
       required:
         - data
+      type: object
+    AiGatewayBudgetUpdateSelector:
+      description: |-
+        Replaces the selector of a template budget. Applies only to budgets with a selector. Send the same
+        dimensions with the same `per_value` flags as the saved selector; only the `values` of each entry can
+        change. An entry with `per_value` set to `true` can switch between a list and any value (`values`
+        omitted), and its list must keep at least two values. An entry with `per_value` set to `false` that lists
+        values must keep a list. Omit to keep the current selector.
+      example:
+        - dim: user_id
+          per_value: true
+          values:
+            - 11111111-1111-1111-1111-111111111111
+            - 33333333-3333-3333-3333-333333333333
+      items:
+        $ref: "#/components/schemas/AiGatewayBudgetSelectorEntry"
+      minItems: 1
+      type: array
+    AiGatewayBudgetUpdateTags:
+      additionalProperties:
+        maxLength: 256
+        type: string
+      description: |-
+        Replaces all scope tags of a budget without a selector. An empty object clears them. Omit to keep the
+        current tags. Keys must be nonempty and at most 256 characters, and reserved metadata keys are rejected.
       type: object
     AiGatewayBudgetWindowPolicy:
       description: UTC accounting period for a budget.
@@ -16453,10 +16597,9 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16488,7 +16631,8 @@ components:
       description: "Create a new WAF policy."
       properties:
         basedOn:
-          description: When creating a new policy, clone the policy indicated by this identifier.
+          description: >-
+            When creating a new policy, clone the policy indicated by this identifier. The new policy copies the base policy's protection presets. For a custom base policy, it also copies the description, version, and rule overrides. Fields sent in the request override the copied values. The base policy's scope is not copied. An unknown identifier returns a `404` error.
           example: recommended
           type: string
         description:
@@ -16506,10 +16650,9 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16612,6 +16755,18 @@ components:
           type: string
       readOnly: true
       type: object
+    ApplicationSecurityPolicyProtectionPreset:
+      description: A protection preset, which makes a predefined set of Datadog-managed WAF rules blocking.
+      enum:
+        - attack-tools
+        - rasp
+        - all-confidence-one
+      example: attack-tools
+      type: string
+      x-enum-varnames:
+        - ATTACK_TOOLS
+        - RASP
+        - ALL_CONFIDENCE_ONE
     ApplicationSecurityPolicyResponse:
       description: Response object that includes a single WAF policy.
       properties:
@@ -16705,12 +16860,11 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           example:
             - attack-tools
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -17060,34 +17214,41 @@ components:
         - meta
       type: object
     ApplicationSecurityWafCustomRuleAction:
-      description: The definition of `ApplicationSecurityWafCustomRuleAction` object.
+      description: The action to take when the WAF custom rule blocks a request. Cannot be combined with `output`.
       properties:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionAction"
         parameters:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionParameters"
+      required:
+        - action
       type: object
     ApplicationSecurityWafCustomRuleActionAction:
-      default: block_request
-      description: Override the default action to take when the WAF custom rule would block.
+      description: The type of action to take when the WAF custom rule blocks a request.
       enum:
         - redirect_request
         - block_request
+        - block_by_auth
       example: block_request
       type: string
       x-enum-varnames:
         - REDIRECT_REQUEST
         - BLOCK_REQUEST
+        - BLOCK_BY_AUTH
     ApplicationSecurityWafCustomRuleActionParameters:
-      description: The definition of `ApplicationSecurityWafCustomRuleActionParameters` object.
+      description: The parameters of the action. Required when the action is `block_request` or `redirect_request`.
       properties:
         location:
-          description: The location to redirect to when the WAF custom rule triggers.
+          description: |-
+            The location to redirect to when the WAF custom rule triggers. Used only with `redirect_request`,
+            where it is required. Must be a path starting with `/` or an `http` or `https` URL.
           example: "/blocking"
           type: string
         status_code:
           default: 403
-          description: The status code to return when the WAF custom rule triggers.
+          description: |-
+            The status code to return when the WAF custom rule triggers.
+            With `redirect_request`, it must be 301, 302, 303, or 307.
           example: 403
           format: int64
           type: integer
@@ -17098,7 +17259,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17112,16 +17274,29 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         metadata:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleMetadata"
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17129,6 +17304,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17253,6 +17434,8 @@ components:
         - "!exists"
         - equals
         - "!equals"
+        - greater_than
+        - lower_than
       example: "match_regex"
       type: string
       x-enum-varnames:
@@ -17271,6 +17454,8 @@ components:
         - NOT_EXISTS
         - EQUALS
         - NOT_EQUALS
+        - GREATER_THAN
+        - LOWER_THAN
     ApplicationSecurityWafCustomRuleConditionOptions:
       description: Options for the operator of this condition.
       properties:
@@ -17316,13 +17501,17 @@ components:
         value:
           description: |-
             Store the captured value in the specified tag name. Only used with the capture_data operator.
+            With the `equals`, `!equals`, `greater_than`, and `lower_than` operators, the value to compare against.
           example: custom_tag
           type: string
       required:
         - inputs
       type: object
     ApplicationSecurityWafCustomRuleConditionParametersType:
-      description: The type of the value to compare against. Only used with the equals and !equals operator.
+      description: |-
+        The type of the value to compare against. Used only with the `equals`, `!equals`, `greater_than`, and
+        `lower_than` operators. The `greater_than` and `lower_than` operators accept only `signed`, `unsigned`, and
+        `float`.
       enum:
         - boolean
         - signed
@@ -17343,7 +17532,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17357,14 +17547,27 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from a bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17372,6 +17575,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17451,6 +17660,76 @@ components:
           type: string
       readOnly: true
       type: object
+    ApplicationSecurityWafCustomRuleOutput:
+      description: >-
+        What the WAF custom rule produces when it matches, instead of an action. Cannot be combined with `action`.
+      properties:
+        attributes:
+          description: Attributes added to the trace.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttribute"
+          type: array
+        event:
+          description: Indicates whether a security event is generated. Defaults to `true`.
+          example: true
+          type: boolean
+        keep:
+          description: Indicates whether the trace is kept. Defaults to `true`.
+          example: true
+          type: boolean
+      type: object
+    ApplicationSecurityWafCustomRuleOutputAttribute:
+      description: An attribute added to the trace, set either to a literal `value` or to the request data at `address`.
+      properties:
+        address:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionInputAddress"
+        key_path:
+          description: The path to a specific value inside the request data.
+          items:
+            description: A segment of the key path.
+            maxLength: 256
+            type: string
+          maxItems: 32
+          type: array
+        path:
+          description: The attribute path in the trace, in dot notation.
+          example: custom.business_logic.login_method
+          type: string
+        transformers:
+          description: The transformers applied to the request data. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttributeValue"
+      required:
+        - path
+      type: object
+    ApplicationSecurityWafCustomRuleOutputAttributeValue:
+      description: A literal value, string or number.
+      oneOf:
+        - type: string
+        - format: double
+          type: number
+    ApplicationSecurityWafCustomRulePolicy:
+      description: The settings of the WAF custom rule in a WAF policy.
+      properties:
+        blocking:
+          description: Indicates whether the WAF custom rule blocks requests in this policy.
+          example: false
+          type: boolean
+        enabled:
+          description: Indicates whether the WAF custom rule is enabled in this policy.
+          example: true
+          type: boolean
+        policy_id:
+          description: The identifier of an existing WAF policy.
+          example: recommended
+          type: string
+      required:
+        - policy_id
+      type: object
     ApplicationSecurityWafCustomRuleResponse:
       description: Response object that includes a single WAF custom rule.
       properties:
@@ -17491,17 +17770,70 @@ components:
         - type
       type: object
     ApplicationSecurityWafCustomRuleTagsCategory:
-      description: The category of the WAF Rule, can be either `business_logic`, `attack_attempt` or `security_response`.
+      description: |-
+        The category of the WAF rule: `business_logic`, `attack_attempt`, `security_response`, or `api_security`.
+        A `business_logic` rule cannot be blocking.
       enum:
         - attack_attempt
         - business_logic
         - security_response
+        - api_security
       example: "business_logic"
       type: string
       x-enum-varnames:
         - ATTACK_ATTEMPT
         - BUSINESS_LOGIC
         - SECURITY_RESPONSE
+        - API_SECURITY
+    ApplicationSecurityWafCustomRuleTransformer:
+      description: >-
+        A WAF transformer applied to the inputs before the conditions are evaluated. `keys_only` and `values_only` select whether the conditions run on the keys or the values of the inputs.
+      enum:
+        - keys_only
+        - values_only
+        - lowercase
+        - remove_nulls
+        - compress_whitespace
+        - normalize_path
+        - normalize_path_win
+        - url_decode
+        - url_decode_iis
+        - css_decode
+        - js_decode
+        - html_entity_decode
+        - base64_decode
+        - base64url_decode
+        - base64_encode
+        - shell_unescape
+        - url_basename
+        - url_path
+        - url_querystring
+        - remove_comments
+        - unicode_normalize
+      example: lowercase
+      type: string
+      x-enum-varnames:
+        - KEYS_ONLY
+        - VALUES_ONLY
+        - LOWERCASE
+        - REMOVE_NULLS
+        - COMPRESS_WHITESPACE
+        - NORMALIZE_PATH
+        - NORMALIZE_PATH_WIN
+        - URL_DECODE
+        - URL_DECODE_IIS
+        - CSS_DECODE
+        - JS_DECODE
+        - HTML_ENTITY_DECODE
+        - BASE64_DECODE
+        - BASE64URL_DECODE
+        - BASE64_ENCODE
+        - SHELL_UNESCAPE
+        - URL_BASENAME
+        - URL_PATH
+        - URL_QUERYSTRING
+        - REMOVE_COMMENTS
+        - UNICODE_NORMALIZE
     ApplicationSecurityWafCustomRuleType:
       default: custom_rule
       description: The type of the resource. The value should always be `custom_rule`.
@@ -17517,7 +17849,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17531,14 +17864,27 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17546,6 +17892,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17575,6 +17927,12 @@ components:
     ApplicationSecurityWafExclusionFilterAttributes:
       description: Attributes describing a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17586,6 +17944,11 @@ components:
         event_query:
           description: The event query matched by the legacy exclusion filter. Cannot be created nor updated.
           type: string
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17623,9 +17986,80 @@ components:
           readOnly: true
           type: string
       type: object
+    ApplicationSecurityWafExclusionFilterCondition:
+      description: A condition on the request matched by the exclusion filter.
+      properties:
+        operator:
+          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionOperator"
+        parameters:
+          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionParameters"
+      required:
+        - operator
+        - parameters
+      type: object
+    ApplicationSecurityWafExclusionFilterConditionOperator:
+      description: >-
+        The operator used to match the condition inputs. Exclusion filter conditions only use `inputs`, `regex`, `list`, and `options`, so operators that need a value to compare against are not available.
+      enum:
+        - match_regex
+        - "!match_regex"
+        - phrase_match
+        - "!phrase_match"
+        - exact_match
+        - "!exact_match"
+        - ip_match
+        - "!ip_match"
+        - is_xss
+        - is_sqli
+        - exists
+        - "!exists"
+      example: match_regex
+      type: string
+      x-enum-varnames:
+        - MATCH_REGEX
+        - NOT_MATCH_REGEX
+        - PHRASE_MATCH
+        - NOT_PHRASE_MATCH
+        - EXACT_MATCH
+        - NOT_EXACT_MATCH
+        - IP_MATCH
+        - NOT_IP_MATCH
+        - IS_XSS
+        - IS_SQLI
+        - EXISTS
+        - NOT_EXISTS
+    ApplicationSecurityWafExclusionFilterConditionParameters:
+      description: The parameters of an exclusion filter condition.
+      properties:
+        inputs:
+          description: The request inputs on which the condition is evaluated.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
+        list:
+          description: The values used by list operators such as `phrase_match`, `exact_match`, and `ip_match`.
+          items:
+            description: A value to match against.
+            type: string
+          type: array
+        options:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionOptions"
+        regex:
+          description: The regular expression used by the `match_regex` and `!match_regex` operators.
+          example: "^/admin"
+          type: string
+      required:
+        - inputs
+      type: object
     ApplicationSecurityWafExclusionFilterCreateAttributes:
       description: Attributes for creating a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17634,6 +18068,11 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17692,6 +18131,22 @@ components:
       example: "3dd-0uc-h1s"
       readOnly: true
       type: string
+    ApplicationSecurityWafExclusionFilterInput:
+      description: A request input, identified by its WAF address and an optional key path.
+      properties:
+        address:
+          description: The WAF address of the request input.
+          example: server.request.query
+          type: string
+        key_path:
+          description: The path to a specific value inside the input.
+          items:
+            description: A segment of the key path.
+            type: string
+          type: array
+      required:
+        - address
+      type: object
     ApplicationSecurityWafExclusionFilterMetadata:
       description: Extra information about the exclusion filter.
       properties:
@@ -17718,7 +18173,11 @@ components:
       readOnly: true
       type: object
     ApplicationSecurityWafExclusionFilterOnMatch:
-      description: The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
+      description: |-
+        The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the
+        requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
+        A `monitor` exclusion filter can match only on `ip_list`: it cannot have `path_glob`, `parameters`,
+        `rules_target`, `conditions`, or `inputs`.
       enum:
         - monitor
       type: string
@@ -17741,11 +18200,15 @@ components:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResource"
       type: object
     ApplicationSecurityWafExclusionFilterRulesTarget:
-      description: Target WAF rules based either on an identifier or tags.
+      description: Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored.
       properties:
         rule_id:
           description: Target a single WAF rule based on its identifier.
           example: dog-913-009
+          type: string
+        rule_name:
+          description: The name of the WAF rule targeted by `rule_id`.
+          example: Detect common directory discovery scans
           type: string
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterRulesTargetTags"
@@ -17787,6 +18250,12 @@ components:
     ApplicationSecurityWafExclusionFilterUpdateAttributes:
       description: Attributes for updating a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17795,6 +18264,11 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -35199,7 +35673,7 @@ components:
         options:
           $ref: "#/components/schemas/DeploymentRulesOptions"
         type:
-          description: The type of the deployment rule (faulty_deployment_detection or monitor).
+          description: The type of the deployment rule (`faulty_deployment_detection`, `monitor`, or `bits_deployment_analysis`).
           example: "faulty_deployment_detection"
           type: string
       required:
@@ -36470,6 +36944,61 @@ components:
       type: string
       x-enum-varnames:
         - CREATE_RULESET
+    CreateSavedFilterAttributes:
+      description: The fields of the saved filter to create.
+      properties:
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: An optional description of the saved filter.
+          example: Users selected by email address or organization ID.
+          maxLength: 4096
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata recording where a saved filter came from. Returned by both the create and list operations, which lets a migration tool match stored filters against its source system and skip the ones it has already imported. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: >-
+            The name of the saved filter. Must be unique within the organization. A name that is already in use returns a 409 response.
+          example: Early access users
+          maxLength: 255
+          minLength: 1
+          type: string
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Conditions within each rule are combined with AND. Must contain at least one rule. Saved filters cannot reference other saved filters, so a condition that carries a saved filter reference returns a 400 response. Feature flag allocations and experiment protocol targeting rules can both reference a saved filter.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          type: array
+      required:
+        - name
+        - targeting_rules
+      type: object
+    CreateSavedFilterData:
+      description: The saved filter to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateSavedFilterAttributes"
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    CreateSavedFilterRequest:
+      description: Request to create a saved filter.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateSavedFilterData"
+      required:
+        - data
+      type: object
     CreateServiceNowTicketRequestArray:
       description: List of requests to create ServiceNow tickets for security findings.
       properties:
@@ -46468,10 +46997,10 @@ components:
       x-enum-varnames: [DEPLOYMENT_GATE_RULE_EVALUATION]
     DeploymentGateRuleEvaluationType:
       description: Type of deployment gate rule.
-      enum: [monitor, faulty_deployment_detection]
+      enum: [monitor, faulty_deployment_detection, bits_deployment_analysis]
       example: faulty_deployment_detection
       type: string
-      x-enum-varnames: [MONITOR, FAULTY_DEPLOYMENT_DETECTION]
+      x-enum-varnames: [MONITOR, FAULTY_DEPLOYMENT_DETECTION, BITS_DEPLOYMENT_ANALYSIS]
     DeploymentGateRuleEvaluationsResponse:
       description: Paginated deployment gate rule evaluations.
       properties:
@@ -46568,6 +47097,43 @@ components:
         data:
           $ref: "#/components/schemas/ListDeploymentRuleResponseData"
       type: object
+    DeploymentGatesBitsDeploymentAnalysisRule:
+      description: A Bits Deployment Analysis rule to evaluate as part of a deployment gate evaluation.
+      properties:
+        dry_run:
+          description: Rule-level dry run. When enabled, Datadog evaluates the rule normally, but the rule always returns `pass`. The real result appears in the Datadog UI.
+          example: false
+          type: boolean
+        name:
+          description: Human-readable name for this rule.
+          example: "bits deployment analysis"
+          type: string
+        options:
+          $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRuleOptions"
+        type:
+          $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRuleType"
+      required:
+        - type
+        - name
+      type: object
+    DeploymentGatesBitsDeploymentAnalysisRuleOptions:
+      description: Options for a `bits_deployment_analysis` rule.
+      properties:
+        duration:
+          description: Evaluation window in seconds. Maximum 7200 (2 hours).
+          example: 900
+          format: int64
+          maximum: 7200
+          type: integer
+      type: object
+    DeploymentGatesBitsDeploymentAnalysisRuleType:
+      description: The type identifier for a Bits Deployment Analysis rule.
+      enum:
+        - bits_deployment_analysis
+      example: bits_deployment_analysis
+      type: string
+      x-enum-varnames:
+        - BITS_DEPLOYMENT_ANALYSIS
     DeploymentGatesEvaluationConfiguration:
       description: |-
         Inline rule definitions for a deployment gate evaluation. When provided, rules are evaluated
@@ -46777,6 +47343,7 @@ components:
       oneOf:
         - $ref: "#/components/schemas/DeploymentGatesMonitorRule"
         - $ref: "#/components/schemas/DeploymentGatesFDDRule"
+        - $ref: "#/components/schemas/DeploymentGatesBitsDeploymentAnalysisRule"
     DeploymentGatesFDDRule:
       description: A faulty deployment detection rule to evaluate as part of a deployment gate evaluation.
       properties:
@@ -47185,11 +47752,13 @@ components:
       enum:
         - faulty_deployment_detection
         - monitor
+        - bits_deployment_analysis
       example: faulty_deployment_detection
       type: string
       x-enum-varnames:
         - FAULTY_DEPLOYMENT_DETECTION
         - MONITOR
+        - BITS_DEPLOYMENT_ANALYSIS
     DeploymentRuleResponseDataAttributesUpdatedBy:
       description: Information about the user who updated the deployment rule.
       properties:
@@ -47209,7 +47778,9 @@ components:
         - id
       type: object
     DeploymentRulesOptions:
-      description: Options for deployment rule response representing either faulty deployment detection or monitor options.
+      description: |-
+        Options for deployment rule response representing either faulty deployment detection or monitor options.
+        Bits Deployment Analysis rules use the faulty deployment detection options shape and accept only `duration`.
       oneOf:
         - $ref: "#/components/schemas/DeploymentRuleOptionsFaultyDeploymentDetection"
         - $ref: "#/components/schemas/DeploymentRuleOptionsMonitor"
@@ -71610,25 +72181,25 @@ components:
         - private_key
       type: object
     GithubAppGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       example: "123456"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       example: "789012"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppPrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       example: ""
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71658,22 +72229,22 @@ components:
         - type
       type: object
     GithubAppUpdateGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdatePrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
@@ -71736,7 +72307,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71767,7 +72338,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
@@ -94680,14 +95251,33 @@ components:
     LLMObsSpanEvaluationMetric:
       description: An evaluation metric associated with an Agent Observability span.
       properties:
+        action:
+          description: Action taken based on the evaluation result.
+          type: string
         assessment:
           description: Assessment result (e.g., pass or fail).
           example: pass
           type: string
+        error:
+          $ref: "#/components/schemas/LLMObsSpanEvaluationMetricError"
         eval_metric_type:
           description: Type of the evaluation metric (e.g., score, categorical, boolean).
           example: score
           type: string
+        eval_scope:
+          description: Granularity of the evaluation (e.g., span, trace, session).
+          example: span
+          type: string
+        eval_version:
+          description: Version of the custom evaluator configuration that produced this result.
+          type: string
+        llm_output:
+          description: Raw output from the LLM call used to determine the evaluation result.
+          type: string
+        metadata:
+          additionalProperties: {}
+          description: Arbitrary JSON data associated with the evaluation.
+          type: object
         reasoning:
           description: Human-readable reasoning for the evaluation result.
           type: string
@@ -94701,6 +95291,22 @@ components:
           type: array
         value:
           description: Value of the evaluation result.
+      type: object
+    LLMObsSpanEvaluationMetricError:
+      description: Error information for an evaluation that failed or was skipped.
+      properties:
+        message:
+          description: A description of the error. This may include reasons the evaluation was skipped or an error message generated while running the evaluation.
+          type: string
+        recommended_resolution:
+          description: The steps required to resolve the error.
+          type: string
+        stack:
+          description: The stack trace associated with the evaluation error.
+          type: string
+        type:
+          description: The error category. One of a fixed set of reasons indicating why the evaluation was skipped or failed.
+          type: string
       type: object
     LLMObsSpanFilter:
       description: Filter criteria for an Agent Observability span search.
@@ -107158,6 +107764,8 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -107198,6 +107806,8 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -109241,6 +109851,13 @@ components:
           items:
             $ref: "#/components/schemas/ObservabilityPipelineConfigSourceItem"
           type: array
+        ui_metadata:
+          description: |-
+            Optional base64-encoded metadata used for UI rendering. Treat this value as opaque and do not edit it manually.
+            Preserve the exact value returned by the API when updating a pipeline. Omit it to remove the UI rendering hints.
+            The decoded JSON object must not exceed 10,240 bytes. Invalid metadata is discarded without rejecting an otherwise valid pipeline.
+          example: eyJzaGFyZWRQcm9jZXNzb3JHcm91cElkIjoiZ3JvdXAtMSIsInByZXByb2Nlc3Nvckdyb3VwSWRzIjpbXX0=
+          type: string
         use_legacy_search_syntax:
           description: |-
             Set to `true` to continue using the legacy search syntax while migrating filter queries. After migrating all queries to the new syntax, set to `false`.
@@ -116018,6 +116635,75 @@ components:
           $ref: "#/components/schemas/StartStepNames"
       required:
         - onCallShiftChangeTrigger
+      type: object
+    OnCallTeamAttributes:
+      description: Attributes of a team that has On-Call configured.
+      properties:
+        avatar:
+          description: The team's avatar. Empty if the team has no avatar.
+          example: "🚀"
+          type: string
+        description:
+          description: The team's description. Empty if the team has no description.
+          example: Team responsible for the payments platform.
+          type: string
+        handle:
+          description: The team's handle.
+          example: payments
+          type: string
+        name:
+          description: The team's name.
+          example: Payments
+          type: string
+      required:
+        - avatar
+        - description
+        - handle
+        - name
+      type: object
+    OnCallTeamData:
+      description: A team that has On-Call configured.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OnCallTeamAttributes"
+        id:
+          description: The team's unique identifier.
+          example: 27590dae-47be-4a7d-9abf-8f4e45124020
+          type: string
+        type:
+          $ref: "#/components/schemas/OnCallTeamDataType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    OnCallTeamDataType:
+      default: teams
+      description: On-Call team resource type.
+      enum:
+        - teams
+      example: teams
+      type: string
+      x-enum-varnames:
+        - TEAMS
+    OnCallTeamResponse:
+      description: Response containing a single team that has On-Call configured.
+      properties:
+        data:
+          $ref: "#/components/schemas/OnCallTeamData"
+      required:
+        - data
+      type: object
+    OnCallTeamsResponse:
+      description: Response containing the teams that have On-Call configured.
+      properties:
+        data:
+          description: The teams that have On-Call configured.
+          items:
+            $ref: "#/components/schemas/OnCallTeamData"
+          type: array
+      required:
+        - data
       type: object
     OnCallTrigger:
       description: "Trigger a workflow from an On-Call Page or On-Call Handover. For automatic triggering a handle must be configured and the workflow must be published."
@@ -138029,6 +138715,95 @@ components:
       required:
         - data
       type: object
+    SavedFilterSummaryAttributes:
+      description: >-
+        Saved filter details in a list response, including how many feature flags reference the filter. Targeting rules are included only when the request sets `include_rules` to true.
+      properties:
+        active_flag_count:
+          description: >-
+            The number of feature flags that are not archived and reference this saved filter in any environment, whether the flag is enabled there or not. Counts flags, not flag environments.
+          example: 4
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        archived_at:
+          description: The time the saved filter was archived. Omitted when the filter is not archived.
+          example: "2026-01-03T12:00:00Z"
+          format: date-time
+          type: string
+        created_at:
+          description: The time the saved filter was created.
+          example: "2026-01-01T12:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: The ID of the user who created the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440091"
+          type: string
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: A description of the saved filter. Omitted when no description is set.
+          example: Users selected by email address or organization ID.
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata supplied by migration tools for tracking the source of a saved filter. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: The name of the saved filter.
+          example: Early access users
+          type: string
+        production_flag_count:
+          description: >-
+            The number of active flags that reference this saved filter in at least one enabled environment marked as production.
+          example: 2
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Included only when the request sets `include_rules` to true.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRule"
+          type: array
+        updated_at:
+          description: The time the saved filter was last updated.
+          example: "2026-01-02T12:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - name
+        - creation_type
+        - active_flag_count
+        - production_flag_count
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    SavedFilterSummaryData:
+      description: A saved filter in a list response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SavedFilterSummaryAttributes"
+        id:
+          description: The ID of the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
     SavedFilterTargetingRule:
       description: A targeting rule in a saved filter. A rule matches when all its conditions match.
       properties:
@@ -138057,6 +138832,36 @@ components:
           type: array
       required:
         - conditions
+      type: object
+    SavedFiltersListMeta:
+      description: Pagination metadata for a saved filters list response.
+      properties:
+        offset:
+          description: The page offset used for this response.
+          example: 0
+          format: int64
+          type: integer
+        total:
+          description: The total number of saved filters matching the request, across all pages.
+          example: 162
+          format: int64
+          type: integer
+      required:
+        - total
+        - offset
+      type: object
+    SavedFiltersListResponse:
+      description: Response containing a page of saved filters.
+      properties:
+        data:
+          description: The saved filters in this page.
+          items:
+            $ref: "#/components/schemas/SavedFilterSummaryData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SavedFiltersListMeta"
+      required:
+        - data
       type: object
     ScaRequest:
       description: The top-level request object for submitting a Software Composition Analysis (SCA) scan result.
@@ -143426,6 +144231,10 @@ components:
         client_id:
           description: The client ID of the App Registration.
           example: 66666666-7777-8888-9999-000000000000
+          type: string
+        display_name:
+          description: The display name of the App Registration, if known.
+          example: prod-entra-reader
           type: string
         error_count:
           description: The number of errors encountered while crawling resources for this App Registration.
@@ -158240,6 +159049,8 @@ components:
     SyntheticsDowntimeTimeSlotRecurrenceResponse:
       description: Recurrence settings returned in a Synthetics downtime time slot response.
       properties:
+        end:
+          $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
         frequency:
           $ref: "#/components/schemas/SyntheticsDowntimeFrequency"
         interval:
@@ -158249,6 +159060,7 @@ components:
           type: integer
         until:
           $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
+          deprecated: true
         weekdayPositions:
           $ref: "#/components/schemas/SyntheticsDowntimeWeekdayPositions"
         weekdays:
@@ -175142,6 +175954,17 @@ components:
           description: The id of the instance.
           type: string
       type: object
+    WorkloadIdentityFederationCapabilities:
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      example:
+        - par_enrollment
+      items:
+        maxLength: 64
+        minLength: 1
+        pattern: "^[a-z0-9_]+$"
+        type: string
+      type: array
+      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -175912,306 +176735,6 @@ paths:
           - hosts_read
       x-unstable: |-
         This endpoint is in Preview and may introduce breaking changes.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/unstable/llm-obs/config/evaluators/custom:
-    get:
-      description: List all custom Agent Observability evaluator configurations for the organization.
-      operationId: ListLLMObsCustomEvalConfigs
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          category: "Custom"
-                          created_at: "2024-01-15T10:30:00Z"
-                          created_by:
-                            email: "user@example.com"
-                          eval_name: "my-custom-evaluator"
-                          last_updated_by:
-                            email: "user@example.com"
-                          llm_judge_config:
-                            inference_params:
-                              max_tokens: 1024
-                              temperature: 0.7
-                            parsing_type: "structured_output"
-                          llm_provider:
-                            integration_provider: "openai"
-                            model_name: "gpt-4o"
-                          target:
-                            application_name: "my-llm-app"
-                            enabled: true
-                            sampling_percentage: 50.0
-                          updated_at: "2024-01-15T10:30:00Z"
-                        id: "my-custom-evaluator"
-                        type: "evaluator_config"
-              schema:
-                $ref: "#/components/schemas/LLMObsCustomEvalConfigListResponse"
-          description: OK
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: List custom evaluator configurations
-      tags:
-        - Agent Observability
-      x-menu-order: 72
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/unstable/llm-obs/config/evaluators/custom/{eval_name}:
-    delete:
-      description: Delete a custom Agent Observability evaluator configuration by its name.
-      operationId: DeleteLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      responses:
-        "204":
-          description: No Content
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Delete a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 27
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    get:
-      description: Retrieve a custom Agent Observability evaluator configuration by its name.
-      operationId: GetLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        category: "Custom"
-                        created_at: "2024-01-15T10:30:00Z"
-                        created_by:
-                          email: "user@example.com"
-                        eval_name: "my-custom-evaluator"
-                        last_updated_by:
-                          email: "user@example.com"
-                        llm_judge_config:
-                          inference_params:
-                            max_tokens: 1024
-                            temperature: 0.7
-                          parsing_type: "structured_output"
-                        llm_provider:
-                          integration_provider: "openai"
-                          model_name: "gpt-4o"
-                        target:
-                          application_name: "my-llm-app"
-                          enabled: true
-                          sampling_percentage: 50.0
-                        updated_at: "2024-01-15T10:30:00Z"
-                      id: "my-custom-evaluator"
-                      type: "evaluator_config"
-              schema:
-                $ref: "#/components/schemas/LLMObsCustomEvalConfigResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Get a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 25
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    put:
-      description: Create or update a custom Agent Observability evaluator configuration by its name.
-      operationId: UpdateLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      llm_judge_config:
-                        inference_params:
-                          max_tokens: 1024
-                          temperature: 0.7
-                        parsing_type: "structured_output"
-                      llm_provider:
-                        integration_provider: "openai"
-                        model_name: "gpt-4o"
-                      target:
-                        application_name: "my-llm-app"
-                        enabled: true
-                        sampling_percentage: 50.0
-                    id: "my-custom-evaluator"
-                    type: "evaluator_config"
-              full:
-                summary: Full example with prompt template, output schema, and assessment criteria
-                value:
-                  data:
-                    attributes:
-                      category: "Custom"
-                      eval_name: "my-custom-evaluator"
-                      llm_judge_config:
-                        assessment_criteria:
-                          pass_when: false
-                        inference_params:
-                          frequency_penalty: 0
-                          max_tokens: 4096
-                          presence_penalty: 0
-                          temperature: 1
-                          top_p: 1
-                        output_schema:
-                          name: "boolean_eval"
-                          strict: true
-                        parsing_type: "structured_output"
-                        prompt_template:
-                          - content: "You are a judge LLM."
-                            role: "system"
-                          - content: "{{span_output}}"
-                            role: "user"
-                      llm_provider:
-                        integration_account_id: "your-account-uuid"
-                        integration_provider: "openai"
-                        model_name: "gpt-4o"
-                      target:
-                        application_name: "my-llm-app"
-                        enabled: true
-                        eval_scope: "span"
-                        filter: "@meta.span.kind:llm"
-                        root_spans_only: false
-                        sampling_percentage: 100
-                    id: "my-custom-evaluator"
-                    type: "evaluator_config"
-            schema:
-              $ref: "#/components/schemas/LLMObsCustomEvalConfigUpdateRequest"
-        description: Custom evaluator configuration payload.
-        required: true
-      responses:
-        "200":
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unprocessable Entity
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Create or update a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 26
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/actions-datastores:
     get:
@@ -182823,14 +183346,56 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     patch:
       description: |-
-        Update a budget's mutable definition. Capacity changes apply to future accounting periods
-        unless `apply_to_current_period` is true.
+        Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future
+        accounting periods unless `apply_to_current_period` is true.
+
+        You can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget
+        without a selector, or the `values` of each `selector` entry on a template budget. New requests match the
+        new scope shortly after the update. Spend already counted in the current period is kept unless
+        `track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its
+        recount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to
+        `true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry
+        recounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To
+        change them, create a new budget.
+
+        Returns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions
+        or `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope
+        attribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409
+        when the new scope duplicates another budget or the scope changed concurrently, including when
+        `expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ
+        at millisecond precision.
       operationId: UpdateAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
       requestBody:
         content:
           application/json:
+            examples:
+              fixed_scope_tags:
+                summary: Change the tags of a budget without a selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: "2026-08-27T12:00:00Z"
+                      tags:
+                        model: gpt-5.2-codex
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
+              template_values:
+                summary: Add a user to a template budget's selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: ""
+                      selector:
+                        - dim: user_id
+                          per_value: true
+                          values:
+                            - 11111111-1111-1111-1111-111111111111
+                            - 33333333-3333-3333-3333-333333333333
+                      track_existing: true
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
             schema:
               $ref: "#/components/schemas/AiGatewayBudgetUpdateRequest"
         required: true
@@ -182850,9 +183415,37 @@ paths:
                         enforcement: BLOCK
                         monitor_id: 12345678
                         name: Coding agents
+                        scope_updated_at:
                         tags: {}
                         updated_at: "2026-08-27T12:00:00Z"
                         warning_threshold: 0.8
+                        window_policy: MONTHLY
+                      id: 11111111-1111-1111-1111-111111111111
+                      type: budgets
+                scope_change:
+                  summary: Template budget with a user added to its selector
+                  value:
+                    data:
+                      attributes:
+                        capacity_microcents: 100000000
+                        created_at: "2026-08-24T12:00:00Z"
+                        created_by: admin@example.com
+                        enabled: true
+                        enforcement: BLOCK
+                        monitor_id: 12345678
+                        name: Coding agents
+                        scope_restricted: false
+                        scope_updated_at: "2026-08-27T12:00:00Z"
+                        selector:
+                          - dim: user_id
+                            per_value: true
+                            values:
+                              - 11111111-1111-1111-1111-111111111111
+                              - 33333333-3333-3333-3333-333333333333
+                        tags: {}
+                        track_existing_status: succeeded
+                        updated_at: "2026-08-27T12:00:00Z"
+                        warning_threshold: 0.9
                         window_policy: MONTHLY
                       id: 11111111-1111-1111-1111-111111111111
                       type: budgets
@@ -182861,8 +183454,12 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -202731,6 +203328,12 @@ paths:
         [Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).
 
         Use this endpoint to build complex events filtering and search.
+
+        To find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range
+        with `filter.from` and `filter.to`. A value of `renotify` in
+        `data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.
+        When present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for
+        the event. Confirm delivery separately.
       operationId: SearchEvents
       requestBody:
         content:
@@ -202746,6 +203349,16 @@ paths:
                     timezone: GMT
                   page:
                     cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
+                    limit: 25
+                  sort: timestamp
+              monitor_events:
+                summary: Find alert, recovery, and re-notification events for a monitor
+                value:
+                  filter:
+                    from: now-2h
+                    query: "@monitor.id:123456"
+                    to: now
+                  page:
                     limit: 25
                   sort: timestamp
             schema:
@@ -203251,7 +203864,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Authenticated caller lacks the product_analytics_experiments_write permission.
+          description: >-
+            Authenticated caller lacks the product_analytics_experiments_write permission, or lacks Contributor or Editor access to the requested environment.
         "404":
           content:
             application/json:
@@ -203574,7 +204188,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or Contributor or Editor access to the flag and environment.
         "409":
           content:
             application/json:
@@ -203643,7 +204257,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -203937,7 +204551,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request changes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, the request includes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions, or the caller lacks Contributor or Editor access to an environment of the bandit's allocation or to the environment the request moves it to. A request that writes any attribute, including only `name` or `tags`, also needs Contributor or Editor access to the bandit's flag, if it has one, and to a flag the request attaches or moves it to.
         "404":
           content:
             application/json:
@@ -204012,7 +204626,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204263,7 +204877,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204467,7 +205081,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204535,7 +205149,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204618,7 +205232,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -208129,7 +208743,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on a feature flag owning one of its allocations.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on a feature flag owning one of its allocations, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208498,7 +209112,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks feature-flag and environment read permissions for a Datadog-backed configuration.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks feature-flag and environment read permissions for a Datadog-backed configuration, or lacks Contributor or Editor access to the requested environment or to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208792,7 +209406,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208871,7 +209485,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -210001,7 +210615,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -210614,7 +211228,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -210762,7 +211376,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -210831,7 +211445,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210900,7 +211514,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -210969,7 +211583,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211038,7 +211652,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211226,6 +211840,243 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_read
+  /api/v2/feature-flags/saved-filters:
+    get:
+      description: |-
+        Returns a page of saved filters for the organization, each with the number of feature flags that reference it.
+        Page size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.
+        Each item includes `migration_metadata` when present, which lets a migration tool match filters against its
+        source system without fetching each one individually.
+      operationId: ListSavedFilters
+      parameters:
+        - description: Filter saved filters by a case-insensitive substring match on the name.
+          example: early access
+          in: query
+          name: search
+          schema:
+            type: string
+        - description: The page offset. Must be zero or greater. Page size is fixed at 50.
+          example: 0
+          in: query
+          name: offset
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - description: If `true`, include archived saved filters. Defaults to `false`.
+          example: false
+          in: query
+          name: include_archived
+          schema:
+            type: boolean
+        - description: >-
+            If `true`, include the full targeting rules and conditions for each saved filter. Defaults to `false`.
+          example: false
+          in: query
+          name: include_rules
+          schema:
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A page of saved filters without their targeting rules
+                  value:
+                    data:
+                      - attributes:
+                          active_flag_count: 4
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: RULES
+                          description: Users selected by email address or organization ID.
+                          migration_metadata:
+                            provider: launchdarkly
+                            segment_key: early-access-users
+                          name: Early access users
+                          production_flag_count: 2
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440090
+                        type: saved-filters
+                      - attributes:
+                          active_flag_count: 1
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: LIST
+                          name: Early access user list
+                          production_flag_count: 0
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440096
+                        type: saved-filters
+                    meta:
+                      offset: 0
+                      total: 162
+              schema:
+                $ref: "#/components/schemas/SavedFiltersListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_read
+      summary: List saved filters
+      tags:
+        - Feature Flags
+      x-menu-order: 35
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_read
+    post:
+      description: |-
+        Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.
+        Datadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter
+        from dependent operations.
+        Supports both `RULES` and `LIST` filters. Must contain at least one targeting rule.
+        Filter names are unique within an organization, so a name that is already in use returns `409 Conflict`.
+        Saved filters cannot reference other saved filters; a condition carrying a saved filter reference returns
+        `400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and
+        from experiment protocol targeting rules.
+        The optional `migration_metadata` attribute is returned by this operation and by the list operation, which
+        lets a migration tool recognize the filters it has already imported and make a re-run idempotent.
+      operationId: CreateSavedFilter
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                summary: A saved rule matching an email address or an organization ID
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      description: Users selected by email address or organization ID.
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                        - conditions:
+                            - attribute: org_id
+                              operator: ONE_OF
+                              value:
+                                - "12345"
+                                - "67890"
+                    type: saved-filters
+              migration:
+                summary: A filter imported by a migration tool, tagged for idempotent re-runs
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      migration_metadata:
+                        provider: launchdarkly
+                        segment_key: early-access-users
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                    type: saved-filters
+              saved_list:
+                summary: A saved list of user IDs
+                value:
+                  data:
+                    attributes:
+                      creation_type: LIST
+                      name: Early access user list
+                      targeting_rules:
+                        - conditions:
+                            - attribute: user_id
+                              operator: ONE_OF
+                              value:
+                                - user-123
+                                - user-456
+                    type: saved-filters
+            schema:
+              $ref: "#/components/schemas/CreateSavedFilterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created saved filter
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-01-01T12:00:00Z"
+                        created_by: 550e8400-e29b-41d4-a716-446655440091
+                        creation_type: RULES
+                        description: Users selected by email address or organization ID.
+                        name: Early access users
+                        targeting_rules:
+                          - conditions:
+                              - attribute: email
+                                id: 550e8400-e29b-41d4-a716-446655440093
+                                operator: ONE_OF
+                                value:
+                                  - user@example.com
+                            id: 550e8400-e29b-41d4-a716-446655440092
+                        updated_at: "2026-01-01T12:00:00Z"
+                      id: 550e8400-e29b-41d4-a716-446655440090
+                      type: saved-filters
+              schema:
+                $ref: "#/components/schemas/SavedFilterResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilterJSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Create a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 34
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/saved-filters/{saved_filter_id}:
     get:
       description: >-
@@ -211429,7 +212280,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PatchSavedFilterForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, when `targeting_rules` is supplied, cannot edit a feature flag that uses the saved filter or lacks Editor access to an environment where the saved filter is used.
         "404":
           content:
             application/json:
@@ -211481,7 +212332,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes. Without Editor access to the flag and to those environments, the caller can withdraw only their own suggestions.
         "404":
           content:
             application/json:
@@ -211640,7 +212491,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -211736,7 +212587,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, approves their own suggestion without the `feature_flag_approvals_override` permission, or, without that permission, lacks Editor access to the feature flag or to an environment the suggestion changes. Even with that permission, applying an experiment or bandit action, which approval does unless `apply` is false, requires the `product_analytics_experiments_write` permission, Contributor or Editor access to the feature flag and environment, and, for an experiment action, Editor access to the experiment.
         "404":
           content:
             application/json:
@@ -211828,7 +212679,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, without the `feature_flag_approvals_override` permission, lacks Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212170,7 +213021,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212295,7 +213146,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -212415,7 +213266,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -212479,7 +213330,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -212544,7 +213395,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -212751,7 +213602,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212844,7 +213695,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212933,7 +213784,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212990,7 +213841,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213061,7 +213912,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -235101,6 +235952,294 @@ paths:
       tags:
         - Agent Observability
       x-menu-order: 52
+  /api/v2/llm-obs/v1/evaluators/custom:
+    get:
+      description: List all custom Agent Observability evaluator configurations for the organization.
+      operationId: ListLLMObsCustomEvalConfigs
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: "Custom"
+                          created_at: "2024-01-15T10:30:00Z"
+                          created_by:
+                            email: "user@example.com"
+                          eval_name: "my-custom-evaluator"
+                          last_updated_by:
+                            email: "user@example.com"
+                          llm_judge_config:
+                            inference_params:
+                              max_tokens: 1024
+                              temperature: 0.7
+                            parsing_type: "structured_output"
+                          llm_provider:
+                            integration_provider: "openai"
+                            model_name: "gpt-4o"
+                          target:
+                            application_name: "my-llm-app"
+                            enabled: true
+                            sampling_percentage: 50.0
+                          updated_at: "2024-01-15T10:30:00Z"
+                        id: "my-custom-evaluator"
+                        type: "evaluator_config"
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomEvalConfigListResponse"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List custom evaluator configurations
+      tags:
+        - Agent Observability
+      x-menu-order: 72
+  /api/v2/llm-obs/v1/evaluators/custom/{eval_name}:
+    delete:
+      description: Delete a custom Agent Observability evaluator configuration by its name.
+      operationId: DeleteLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 27
+    get:
+      description: Retrieve a custom Agent Observability evaluator configuration by its name.
+      operationId: GetLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: "Custom"
+                        created_at: "2024-01-15T10:30:00Z"
+                        created_by:
+                          email: "user@example.com"
+                        eval_name: "my-custom-evaluator"
+                        last_updated_by:
+                          email: "user@example.com"
+                        llm_judge_config:
+                          inference_params:
+                            max_tokens: 1024
+                            temperature: 0.7
+                          parsing_type: "structured_output"
+                        llm_provider:
+                          integration_provider: "openai"
+                          model_name: "gpt-4o"
+                        target:
+                          application_name: "my-llm-app"
+                          enabled: true
+                          sampling_percentage: 50.0
+                        updated_at: "2024-01-15T10:30:00Z"
+                      id: "my-custom-evaluator"
+                      type: "evaluator_config"
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomEvalConfigResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 25
+    put:
+      description: Create or update a custom Agent Observability evaluator configuration by its name.
+      operationId: UpdateLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      llm_judge_config:
+                        inference_params:
+                          max_tokens: 1024
+                          temperature: 0.7
+                        parsing_type: "structured_output"
+                      llm_provider:
+                        integration_provider: "openai"
+                        model_name: "gpt-4o"
+                      target:
+                        application_name: "my-llm-app"
+                        enabled: true
+                        sampling_percentage: 50.0
+                    id: "my-custom-evaluator"
+                    type: "evaluator_config"
+              full:
+                summary: Full example with prompt template, output schema, and assessment criteria
+                value:
+                  data:
+                    attributes:
+                      category: "Custom"
+                      eval_name: "my-custom-evaluator"
+                      llm_judge_config:
+                        assessment_criteria:
+                          pass_when: false
+                        inference_params:
+                          frequency_penalty: 0
+                          max_tokens: 4096
+                          presence_penalty: 0
+                          temperature: 1
+                          top_p: 1
+                        output_schema:
+                          name: "boolean_eval"
+                          strict: true
+                        parsing_type: "structured_output"
+                        prompt_template:
+                          - content: "You are a judge LLM."
+                            role: "system"
+                          - content: "{{span_output}}"
+                            role: "user"
+                      llm_provider:
+                        integration_account_id: "your-account-uuid"
+                        integration_provider: "openai"
+                        model_name: "gpt-4o"
+                      target:
+                        application_name: "my-llm-app"
+                        enabled: true
+                        eval_scope: "span"
+                        filter: "@meta.span.kind:llm"
+                        root_spans_only: false
+                        sampling_percentage: 100
+                    id: "my-custom-evaluator"
+                    type: "evaluator_config"
+            schema:
+              $ref: "#/components/schemas/LLMObsCustomEvalConfigUpdateRequest"
+        description: Custom evaluator configuration payload.
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create or update a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 26
   /api/v2/llm-obs/v1/experimentation/analytics:
     post:
       description: |-
@@ -243324,9 +244463,10 @@ paths:
       description: |-
         Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and
         historical metrics settings, how the metric is ingested, and the product that reports it.
-        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.
-        The request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`
-        values with the names you requested.
+        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,
+        and no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you
+        requested. If the service can't check which of the requested metrics belong to your organization, the whole
+        request fails with a server error instead of leaving metrics out; retry the request.
       operationId: ListMetricMetadata
       parameters:
         - description: |-
@@ -243442,18 +244582,6 @@ paths:
               schema:
                 format: int64
                 type: integer
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Internal Server Error. A backend read failed; the response never omits fields instead.
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Service Unavailable. The check of which requested metrics belong to your organization couldn't run. Retry the request.
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -250877,7 +252005,7 @@ paths:
       summary: List On-Call Pages
       tags:
         - On-Call
-      x-menu-order: 28
+      x-menu-order: 30
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -251105,7 +252233,7 @@ paths:
       summary: Get On-Call Page
       tags:
         - On-Call
-      x-menu-order: 29
+      x-menu-order: 31
       "x-permission":
         operator: AND
         permissions:
@@ -251269,7 +252397,7 @@ paths:
       summary: Create On-Call Page comment
       tags:
         - On-Call
-      x-menu-order: 30
+      x-menu-order: 32
       "x-permission":
         operator: AND
         permissions:
@@ -251684,7 +252812,7 @@ paths:
       summary: List On-Call schedules
       tags:
         - On-Call
-      x-menu-order: 24
+      x-menu-order: 26
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -252134,7 +253262,7 @@ paths:
       summary: List On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 25
+      x-menu-order: 27
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -252221,7 +253349,7 @@ paths:
       summary: Create On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 26
+      x-menu-order: 28
       "x-permission":
         operator: OR
         permissions:
@@ -252266,7 +253394,7 @@ paths:
       summary: Delete On-Call schedule override
       tags:
         - On-Call
-      x-menu-order: 27
+      x-menu-order: 29
       "x-permission":
         operator: OR
         permissions:
@@ -252362,7 +253490,107 @@ paths:
       summary: Get on-call responders for a schedule
       tags:
         - On-Call
-      x-menu-order: 23
+      x-menu-order: 25
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams:
+    get:
+      description: List all teams in the organization that have On-Call configured.
+      operationId: ListOnCallTeams
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          avatar: "🚀"
+                          description: Team responsible for the payments platform.
+                          handle: payments
+                          name: Payments
+                        id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                        type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamsResponse"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List On-Call teams
+      tags:
+        - On-Call
+      x-menu-order: 14
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams/{team_id}:
+    get:
+      description: Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.
+      operationId: GetOnCallTeam
+      parameters:
+        - description: The team ID
+          in: path
+          name: team_id
+          required: true
+          schema:
+            example: 27590dae-47be-4a7d-9abf-8f4e45124020
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        avatar: "🚀"
+                        description: Team responsible for the payments platform.
+                        handle: payments
+                        name: Payments
+                      id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                      type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get On-Call team
+      tags:
+        - On-Call
+      x-menu-order: 15
       "x-permission":
         operator: AND
         permissions:
@@ -252600,7 +253828,7 @@ paths:
       summary: List On-Call notification channels for a user
       tags:
         - On-Call
-      x-menu-order: 16
+      x-menu-order: 18
       "x-permission":
         operator: AND
         permissions:
@@ -252669,7 +253897,7 @@ paths:
       summary: Create an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 17
+      x-menu-order: 19
       "x-permission":
         operator: AND
         permissions:
@@ -252713,7 +253941,7 @@ paths:
       summary: Delete an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 14
+      x-menu-order: 16
       "x-permission":
         operator: AND
         permissions:
@@ -252772,7 +254000,7 @@ paths:
       summary: Get an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 15
+      x-menu-order: 17
       "x-permission":
         operator: AND
         permissions:
@@ -252830,7 +254058,7 @@ paths:
       summary: List On-Call notification rules for a user
       tags:
         - On-Call
-      x-menu-order: 19
+      x-menu-order: 21
       "x-permission":
         operator: AND
         permissions:
@@ -252909,7 +254137,7 @@ paths:
       summary: Create an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 18
+      x-menu-order: 20
       "x-permission":
         operator: AND
         permissions:
@@ -252953,7 +254181,7 @@ paths:
       summary: Delete an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 20
+      x-menu-order: 22
       "x-permission":
         operator: OR
         permissions:
@@ -253022,7 +254250,7 @@ paths:
       summary: Get an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 21
+      x-menu-order: 23
       "x-permission":
         operator: OR
         permissions:
@@ -253114,7 +254342,7 @@ paths:
       summary: Update an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 22
+      x-menu-order: 24
       "x-permission":
         operator: OR
         permissions:
@@ -256684,7 +257912,9 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/powerpacks:
     get:
-      description: Get a list of all powerpacks.
+      description: |-
+        Get a paginated list of powerpacks in the organization. If you already have a `powerpack_id`
+        from a dashboard widget, fetch it directly with the Get a powerpack endpoint.
       operationId: ListPowerpacks
       parameters:
         - description: Maximum number of powerpacks in the response.
@@ -256869,7 +258099,9 @@ paths:
         permissions:
           - dashboards_write
     get:
-      description: Get a powerpack.
+      description: |-
+        Get a powerpack definition by ID. Dashboard powerpack widgets already include their
+        `powerpack_id`, so you can fetch a referenced powerpack directly without listing all powerpacks.
       operationId: GetPowerpack
       parameters:
         - description: ID of the powerpack.
@@ -261590,8 +262822,16 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 13
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
     post:
-      description: Create a new WAF custom rule with the given parameters.
+      description: |-
+        Create a new WAF custom rule with the given parameters.
+        The server generates the rule ID; any `id` sent in the request is ignored.
+        If another rule has the same name, the new rule is renamed to `<name> - N`.
+        Making a `business_logic` rule blocking returns a 403.
       operationId: CreateApplicationSecurityWafCustomRule
       requestBody:
         content:
@@ -261604,13 +262844,16 @@ paths:
                       action:
                         action: block_request
                         parameters:
-                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
                         - operator: match_regex
                           parameters:
                             data: blocked_users
+                            inputs:
+                              - address: server.request.query
+                                key_path:
+                                  - id
                             regex: path.*
                             value: custom_tag
                       enabled: false
@@ -261656,11 +262899,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: Created
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF custom rule
@@ -261668,6 +262919,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 12
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/custom_rules/{custom_rule_id}:
     delete:
       description: Delete a specific WAF custom rule.
@@ -261680,15 +262936,28 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Custom Rule
       tags:
         - "Application Security"
       x-menu-order: 15
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
     get:
       description: Retrieve a WAF custom rule by ID.
@@ -261725,17 +262994,29 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF custom rule
       tags:
         - "Application Security"
       x-menu-order: 11
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
       x-terraform-resource: appsec_waf_custom_rule
     put:
       description: |-
         Update a specific WAF custom Rule.
         Returns the Custom Rule object when the request is successful.
+        If no custom rule has the given ID, the rule is created with that ID.
+        Making a `business_logic` rule blocking returns a 403.
       operationId: UpdateApplicationSecurityWafCustomRule
       parameters:
         - $ref: "#/components/parameters/ApplicationSecurityWafCustomRuleIDParam"
@@ -261750,7 +263031,6 @@ paths:
                       action:
                         action: block_request
                         parameters:
-                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
@@ -261806,13 +263086,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
-        "404":
-          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Custom Rule
@@ -261820,6 +263106,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 14
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
   /api/v2/remote_config/products/asm/waf/exclusion_filters:
     get:
@@ -261862,6 +263153,7 @@ paths:
     post:
       description: |-
         Create a new WAF exclusion filter with the given parameters.
+        The server generates the exclusion filter ID; any `id` sent in the request is ignored.
 
         A request matched by an exclusion filter will be ignored by the Application Security WAF product.
         Go to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).
@@ -261878,13 +263170,11 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
-                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - rule_id: dog-913-009
-                          tags:
+                        - tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -261917,11 +263207,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF exclusion filter
@@ -261932,6 +263230,7 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/exclusion_filters/{exclusion_filter_id}:
@@ -261946,9 +263245,17 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF exclusion filter
@@ -261958,6 +263265,7 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
     get:
@@ -261989,7 +263297,11 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF exclusion filter
@@ -262020,13 +263332,11 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
-                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - rule_id: dog-913-009
-                          tags:
+                        - tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -262059,13 +263369,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF exclusion filter
@@ -262076,12 +263398,30 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/policies:
     get:
       description: Retrieve a list of WAF policies.
       operationId: ListApplicationSecurityWAFPolicies
+      parameters:
+        - description: >-
+            Return only the WAF policy applied to this environment and service. Ignored unless `filter[service]` is also set.
+          example: prod
+          in: query
+          name: filter[env]
+          required: false
+          schema:
+            type: string
+        - description: >-
+            Return only the WAF policy applied to this environment and service. Ignored unless `filter[env]` is also set.
+          example: billing-service
+          in: query
+          name: filter[service]
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           content:
@@ -262125,8 +263465,14 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 10
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
     post:
-      description: Create a new WAF policy.
+      description: |-
+        Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.
+        Set `basedOn` to clone an existing policy.
       operationId: CreateApplicationSecurityWafPolicy
       requestBody:
         content:
@@ -262188,11 +263534,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: Created
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF Policy
@@ -262200,6 +263560,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 7
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/policies/{policy_id}:
     delete:
       description: Delete a specific WAF policy.
@@ -262209,18 +263574,37 @@ paths:
       responses:
         "204":
           description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 9
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
     get:
       description: Retrieve a WAF policy by ID.
@@ -262254,12 +263638,22 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 6
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
       x-terraform-resource: appsec_waf_policy
     put:
       description: |-
@@ -262327,13 +263721,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Policy
@@ -262341,6 +263747,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 8
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
   /api/v2/remote_config/products/cws/agent_rules:
     get:
@@ -264163,6 +265574,7 @@ paths:
         - Monitor Notification Rules: `monitor-notification-rule`
         - Status Pages: `status-page`
         - Feature Flags: `feature-flag`
+        - Feature Flag Environments: `feature-flag-environment`
         - Network Path Configs: `network-path-config`
 
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
@@ -264206,6 +265618,7 @@ paths:
         Monitor Notification Rules  | `viewer`, `editor`
         Status Pages                | `viewer`, `responder`, `manager`
         Feature Flags               | `viewer`, `contributor`, `editor`
+        Feature Flag Environments   | `viewer`, `contributor`, `editor`
         Network Path Configs        | `viewer`, `editor`
       operationId: UpdateRestrictionPolicy
       parameters:
@@ -282763,6 +284176,7 @@ paths:
                       attributes:
                         azure_app_registrations:
                           - client_id: 66666666-7777-8888-9999-000000000000
+                            display_name: prod-entra-reader
                             error_count: 0
                             resource_collection_enabled: true
                             subscription_count: 3
@@ -307388,6 +308802,83 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
+      operationId: UpdateAWSCloudAuthIntakeMapping
+      parameters:
+        - $ref: "#/components/parameters/IntakeMappingID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      capabilities:
+                        - par_enrollment
+                    type: aws_cloud_auth_intake_mapping
+            schema:
+              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+                        capabilities:
+                          - par_enrollment
+                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
+                      type: aws_cloud_auth_intake_mapping
+              schema:
+                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Update an AWS cloud authentication intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -307990,7 +309481,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -308071,7 +309562,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 31
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -308122,7 +309613,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 32
+      x-menu-order: 33
       x-permission:
         operator: OR
         permissions:
@@ -308189,7 +309680,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -308244,7 +309735,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -308324,7 +309815,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -308375,7 +309866,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 24
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -308443,7 +309934,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -308497,7 +309988,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -308575,7 +310066,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -308632,7 +310123,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -308699,7 +310190,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -308752,7 +310243,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -308829,7 +310320,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 27
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -308874,7 +310365,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 28
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -308934,7 +310425,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:

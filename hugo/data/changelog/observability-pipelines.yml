@@ -191,3 +191,13 @@ entries:
       - ValidatePipeline
     title: Update documentation for Observability Pipelines CrowdStrike FDR 
       visibility timeout setting
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42622
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Add optional UI rendering metadata for Observability Pipelines

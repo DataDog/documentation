@@ -64,25 +64,25 @@ title: 위젯
 
 ## 일반적인 사용 사례 {#common-use-cases}
 
-{{% collapse-content title="Infrastructure Monitoring" level="h4" expanded=false %}}
+{{% collapse-content title="Infrastructure Monitoring" level="h3" expanded=false %}}
 - CPU, 메모리 및 네트워크 메트릭을 시간에 따라 추적하려면 **시계열** 위젯을 사용합니다.
 - 인프라 전반의 리소스 사용량을 시각화하려면 **호스트맵** 위젯을 사용합니다.
 - 리소스를 가장 많이 사용하는 호스트 또는 서비스를 식별하려면 **상위 목록** 위젯을 사용합니다.
 {{% /collapse-content %}}
 
-{{% collapse-content title="애플리케이션 성능" level="h4" expanded=false %}}
+{{% collapse-content title="애플리케이션 성능" level="h3" expanded=false %}}
 - 응답 시간, 오류율 및 처리량을 추적하려면 **시계열** 위젯을 사용합니다.
 - 서비스 상태를 상위 수준에서 확인하려면 **서비스 요약** 위젯을 사용합니다.
 - 서비스 종속성과 데이터 흐름을 시각화하려면 **토폴로지 맵** 위젯을 사용합니다.
 {{% /collapse-content %}}
 
-{{% collapse-content title="비즈니스 인텔리전스" level="h4" expanded=false %}}
+{{% collapse-content title="비즈니스 인텔리전스" level="h3" expanded=false %}}
 - 핵심 성과 지표(KPI) 및 비즈니스 메트릭을 표시하려면 **쿼리 값** 위젯을 사용합니다.
 - 애플리케이션 내 사용자 전환 과정을 추적하려면 **퍼널** 위젯을 사용합니다.
 - 사용자 참여도 및 이탈을 분석하려면 **보존** 위젯을 사용합니다.
 {{% /collapse-content %}}
 
-{{% collapse-content title="Incident Response" level="h4" expanded=false %}}
+{{% collapse-content title="Incident Response" level="h3" expanded=false %}}
 - 경보 이력 및 추세를 표시하려면 **경보 그래프** 위젯을 사용합니다.
 - 인프라 전반의 현재 경보 상태를 확인하려면 **모니터 요약** 위젯을 사용합니다.
 - 실시간 이벤트 모니터링을 위해 **이벤트 스트림** 위젯을 사용합니다.
