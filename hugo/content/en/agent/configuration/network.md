@@ -20,13 +20,17 @@ further_reading:
       tag: 'Documentation'
       text: 'Collect your traces'
 algolia:
-  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses']
+  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses', 'post-quantum', 'ML-KEM']
 ---
 
 ## Overview
 
 <div class="alert alert-danger">
 Traffic is always initiated by the Agent to Datadog. No sessions are ever initiated from Datadog back to the Agent.
+</div>
+
+<div class="alert alert-warning">
+In Agent 7.88.0 and later, the Agent enables hybrid post-quantum TLS key exchange by default. This makes the first message of the TLS handshake larger. Some firewalls and intrusion prevention systems block it before the handshake completes, so the Agent cannot connect to Datadog. Before you upgrade, <a href="#post-quantum-tls-key-exchange">check whether your network is affected</a>.
 </div>
 
 All Agent traffic is sent over SSL. The destination is dependent on the Datadog service and site. To see destinations based on your [Datadog site][1], click the {{< ui >}}DATADOG SITE{{< /ui >}} selector on the right.
@@ -281,6 +285,93 @@ The APM receiver and the DogStatsD ports are located in the **Trace Collection C
 
 For a detailed configuration guide on proxy setup, see [Agent Proxy Configuration][34].
 
+## Post-quantum TLS key exchange
+
+<div class="alert alert-warning">
+<strong>Check your network before you upgrade to Agent 7.88.0 or later.</strong> On networks with an affected firewall or intrusion prevention system, the upgraded Agent cannot connect to Datadog and stops sending data. Run the <a href="#check-whether-your-network-is-affected">connectivity check</a> in each environment first. If the check fails, <a href="#update-your-firewall-rules">update your firewall rules</a> or <a href="#enable-or-disable-post-quantum-key-exchange">disable post-quantum key exchange</a> before you upgrade.
+</div>
+
+In Agent 7.88.0 and later, the Agent enables hybrid post-quantum key exchange (ML-KEM) by default for its TLS connections to Datadog. When the Datadog endpoint also supports it, this protects the traffic against the "harvest now, decrypt later" threat, where an attacker records encrypted traffic today to decrypt it once quantum computers are powerful enough. For background, see [NIST IR 8547, Transition to Post-Quantum Cryptography Standards][38].
+
+Enabling it adds an ML-KEM key share to the TLS ClientHello, so the ClientHello can span several TCP segments. Some firewalls and intrusion prevention systems block the connection. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35]. On affected networks, the Agent logs TLS handshake timeouts or connection resets. Because of these connection issues, Agent 7.63.3 to 7.87 disable post-quantum key exchange by default; see [GitHub issue #34323][37].
+
+### Check whether your network is affected
+
+Before you upgrade to Agent 7.88.0 or later, run the connectivity check twice on the host or in the container where the Agent runs: once with post-quantum key exchange enabled (`GODEBUG=tlsmlkem=1`) and once with it disabled (`GODEBUG=tlsmlkem=0`). The check runs in a separate process and does not change the running Agent. It requires Agent 7.68.0 or later: on earlier versions, `GODEBUG=tlsmlkem=1` has no effect, so both runs pass even on an affected network.
+
+{{< tabs >}}
+{{% tab "Linux" %}}
+
+```shell
+sudo -u dd-agent GODEBUG=tlsmlkem=1 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+sudo -u dd-agent GODEBUG=tlsmlkem=0 datadog-agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Set `GODEBUG` after `sudo`, as shown. With the default `sudo` configuration, a variable set before `sudo` is removed from the environment, and the check runs without post-quantum key exchange.
+
+If `sudo` reports `you are not allowed to set the following environment variables`, your sudoers rule does not allow setting variables. Run the commands from a root shell (`sudo -i`), or ask your administrator to add the `SETENV` tag to the rule.
+
+{{% /tab %}}
+{{% tab "Kubernetes" %}}
+
+```shell
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+kubectl exec <AGENT_POD> -c agent -- env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+Run the check from an Agent pod rather than from the node, so that it uses the same network path as the Agent.
+
+{{% /tab %}}
+{{% tab "Docker" %}}
+
+```shell
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=1 agent diagnose --local --include connectivity-datadog-core-endpoints
+docker exec <AGENT_CONTAINER> env GODEBUG=tlsmlkem=0 agent diagnose --local --include connectivity-datadog-core-endpoints
+```
+
+{{% /tab %}}
+{{% tab "Windows" %}}
+
+Run the following commands in PowerShell as an administrator:
+
+```powershell
+$env:GODEBUG = "tlsmlkem=1"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+$env:GODEBUG = "tlsmlkem=0"
+& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" diagnose --local --include connectivity-datadog-core-endpoints
+Remove-Item Env:GODEBUG
+```
+
+Setting `$env:GODEBUG` affects only the current PowerShell session, not the Agent services.
+
+{{% /tab %}}
+{{< /tabs >}}
+
+Your network is affected if the check with `tlsmlkem=1` reports `FAIL` with `connection reset by peer` (on Windows, `An existing connection was forcibly closed by the remote host`) or `TLS handshake timeout`, and the check with `tlsmlkem=0` passes.
+
+**Note**: The command's exit code does not indicate whether the check passed. Check the command output.
+
+<div class="alert alert-info">
+A <code>TLS handshake timeout</code> can also come from an MTU issue on the network path, such as on overlay networks. The larger ClientHello fills a full-size TCP segment, so a path with a smaller MTU can drop it.
+</div>
+
+### Update your firewall rules
+
+Configure your firewall to wait for the complete ClientHello before it decides to drop a connection:
+
+- **AWS Network Firewall**: Use one of the application-layer default drop actions, which allow segmented TLS ClientHellos until the SNI is available. See [Drop actions][36] in the AWS Network Firewall Developer Guide.
+- **Suricata-based firewalls**: Configure catch-all `drop` or `reject` rules so that they are evaluated only after the ClientHello is complete. See [OISF issue #7476][35] for rule examples.
+- **Other firewalls and intrusion prevention systems**: See your vendor's guidance on post-quantum TLS.
+
+### Enable or disable post-quantum key exchange
+
+Set the `GODEBUG` environment variable for all Agent processes, then restart the Agent:
+
+- `GODEBUG=tlsmlkem=1` enables post-quantum key exchange on Agent 7.68.0 to 7.87, so you can test it before you upgrade.
+- `GODEBUG=tlsmlkem=0` disables post-quantum key exchange on Agent 7.88.0 and later. Use it as a temporary workaround while you update your firewall rules.
+
+Set the variable on every Agent container, including the Cluster Agent. In Kubernetes and Amazon ECS, changing the environment restarts the Agent pods or tasks. If you already set `GODEBUG`, append the value with a comma, for example `GODEBUG=<EXISTING_VALUE>,tlsmlkem=0`.
+
 ## Data buffering
 
 If the network becomes unavailable, the Agent stores the metrics in memory.
@@ -337,3 +428,7 @@ If you are installing the Datadog Operator in a Kubernetes environment with limi
 [32]: /extend/dogstatsd/
 [33]: /integrations/go_expvar/
 [34]: /agent/configuration/proxy/
+[35]: https://redmine.openinfosecfoundation.org/issues/7476#note-11
+[36]: https://docs.aws.amazon.com/network-firewall/latest/developerguide/suricata-rule-evaluation-order.html#suricata-strict-rule-evaluation-order-drop-actions
+[37]: https://github.com/DataDog/datadog-agent/issues/34323
+[38]: https://csrc.nist.gov/pubs/ir/8547/final
