@@ -278,25 +278,21 @@ dropdown_templates:
 | checkout | [Investigating](#dropdown:status/investigating) |
 ```
 
-In this example, `#dropdown:status/investigating` selects the `investigating` option from the `status` template.
-
-Import the Markdown file in Notebooks or send it to the [Notebooks v2 API][1] with `Content-Type: text/markdown`. Use `POST /api/v2/notebooks` to create a notebook and `PATCH /api/v2/notebooks/<NOTEBOOK_ID>` to update one. File import and full-document PATCH replace the body of an existing notebook, so include the content and templates you want to keep.
-
-API content operations such as append and section replacement leave notebook metadata unchanged. To add a chip through a content operation, reference a template that already exists in the notebook.
+Import the file in Notebooks or submit it as `text/markdown` in a [full-document API write][1]. Both replace the body of an existing notebook, so include the content and templates you want to keep. To insert a dropdown in an append or section edit, reference a template already on the notebook.
 
 ### Dropdown links
 
 Use `[label](#dropdown:TEMPLATE_ID/OPTION_ID)` to insert a chip inline. The template ID selects the dropdown, and the option ID sets the chip's initial selection. An unknown template leaves the label as plain text. A missing or invalid option can fall back to the first option.
 
-A reference link can encode the same dropdown.
+The same dropdown can use a reference link.
 
 ```markdown
 Status: [Investigating][dropdown-1]
 
-[dropdown-1]: #dropdown:TEMPLATE_ID/OPTION_ID
+[dropdown-1]: #dropdown:status/investigating
 ```
 
-Include the reference definition when copying a fragment, or use the inline form. The destination carries the template and option IDs.
+When copying a reference link into a fragment, include its definition.
 
 ## Comments and incident content
 
