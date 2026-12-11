@@ -134,7 +134,7 @@ Logs can be old before they enter the pipeline when:
 - The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker received the log. See [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format).
 - The clock on the system that sets the log's timestamp differs from the clock on the Worker host.
 
-Logs are delayed inside the pipeline when:
+Logs can be delayed inside the pipeline when:
 - The pipeline has backpressure, such as when a destination is slow or unavailable.
 - The source buffers or batches logs before sending them to the Worker.
 - The Worker restarts and replays logs from a disk buffer.
