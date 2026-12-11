@@ -571,55 +571,55 @@
     "summary": "Get a Bits AI investigation"
   },
   "ListAiGatewayBudgets": {
-    "description": "List spend budgets for the organization, including active-window spend and effective capacity.",
+    "description": "List spend budgets for the organization, including active-window spend and effective capacity.\nRequires `ai_gateway_config_read` and budget View. Hidden budgets are omitted before loading their detailed usage.\nThis visible collection must not be used to reconstruct complete organization spend totals.",
     "summary": "List AI Gateway budgets"
   },
   "CreateAiGatewayBudget": {
-    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.",
+    "description": "Create a spend budget. Scope tags may include provider, model, and custom dimensions.\nReserved metadata keys are rejected.\nCreation uses the existing coarse configuration-write permission and standard unrestricted resource defaults.\nSave sharing separately against the acknowledged budget UUID; create and share are not atomic.",
     "summary": "Create an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to create an AI Gateway budget."
   },
   "DeleteAiGatewayBudget": {
-    "description": "Archive a spend budget by ID while retaining its accounting history.",
+    "description": "Archive a spend budget by ID while retaining its accounting history.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503. Visible budgets without Edit return 403. Archiving retains the restriction policy and accounting history.",
     "summary": "Archive an AI Gateway budget"
   },
   "GetAiGatewayBudget": {
-    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.",
+    "description": "Get a spend budget by ID, including its capacity, scope, reset window, warning threshold, and enforcement mode.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503.",
     "summary": "Get an AI Gateway budget"
   },
   "UpdateAiGatewayBudget": {
-    "description": "Update a budget's mutable definition. Capacity changes apply to future accounting periods\nunless `apply_to_current_period` is true.",
+    "description": "Update a budget's mutable definition. Capacity changes apply to future accounting periods\nunless `apply_to_current_period` is true.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503. Visible budgets without Edit return 403.",
     "summary": "Update an AI Gateway budget",
     "request_description": "",
     "request_schema_description": "Request to update an AI Gateway budget."
   },
   "GetAiGatewayBudgetCurrentPeriod": {
-    "description": "Get the active accounting window, enforced capacity, and current spend.",
+    "description": "Get the active accounting window, enforced capacity, and current spend.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503.",
     "summary": "Get an AI Gateway budget's current period"
   },
   "ListAiGatewayBudgetInstances": {
-    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.",
+    "description": "List instance counters for an accounting window. Legacy fixed-scope budgets return one pooled row with an empty instance_key. Omit window to use the current window. Use split_dim to keep only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503.",
     "summary": "List AI Gateway budget instances"
   },
   "OverrideAiGatewayBudgetInstanceCapacity": {
-    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Override active-period capacity for one instance of a template budget, identified by its instance_key. Other instances and the budget's default capacity are unchanged. The override is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503. Visible budgets without Edit return 403.",
     "summary": "Override a budget instance's capacity",
     "request_description": "",
     "request_schema_description": "Request to override one budget instance's active-period capacity."
   },
   "ListAiGatewayBudgetInstanceDimensions": {
-    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.",
+    "description": "Search the values that a template budget's split dimensions take across its instance counters in an accounting window. Each dimension returns its top values by spend, with counter counts. Use query or value to narrow results and limit to cap them. The truncated field reports whether more values matched. Each dimension's values are counted under the other dimensions' split_dim filters, so a dimension's own filter does not hide its alternatives. Legacy fixed-scope budgets return an empty list.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503.",
     "summary": "List AI Gateway budget instance dimension values"
   },
   "ResetAiGatewayBudgetInstanceSpend": {
-    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.",
+    "description": "Reset active-period spend for one instance of a template budget, identified by its instance_key. The reset is retained in the budget adjustment audit history. Returns 404 when the instance has no counter in the active period. Not supported for legacy fixed-scope budgets.\nRequires parent-budget View and Edit in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503. Visible budgets without Edit return 403.",
     "summary": "Reset a budget instance's spend",
     "request_description": "",
     "request_schema_description": "Request to reset one budget instance's active-period spend."
   },
   "GetAiGatewayBudgetInstancesSummary": {
-    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.",
+    "description": "Aggregate counters for an accounting window, including total spend and the numbers of instances at or above the warning threshold and capacity. Use split_dim to aggregate only counters that match every given dimension value.\nRequires parent-budget View in addition to the existing coarse permission.\nChild counters and historical windows inherit access from the immutable parent budget UUID.\nHidden and absent budgets return 404; unavailable authorization returns 503.",
     "summary": "Get an AI Gateway budget instance summary"
   },
   "SearchCases": {
@@ -1016,6 +1016,38 @@
   "ListCatalogRelation": {
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
+  },
+  "CreateChangeRequest": {
+    "description": "Create a new change request.",
+    "summary": "Create a change request",
+    "request_description": "Change request payload.",
+    "request_schema_description": "Request object to create a change request."
+  },
+  "GetChangeRequest": {
+    "description": "Get the details of a change request by its ID.",
+    "summary": "Get a change request"
+  },
+  "UpdateChangeRequest": {
+    "description": "Update the properties of a change request.",
+    "summary": "Update a change request",
+    "request_description": "Change request update payload.",
+    "request_schema_description": "Request object to update a change request."
+  },
+  "CreateChangeRequestBranch": {
+    "description": "Create a new branch in a repository for a change request.",
+    "summary": "Create a change request branch",
+    "request_description": "Branch creation payload.",
+    "request_schema_description": "Request object to create a branch for a change request."
+  },
+  "DeleteChangeRequestDecision": {
+    "description": "Delete a decision from a change request.",
+    "summary": "Delete a change request decision"
+  },
+  "UpdateChangeRequestDecision": {
+    "description": "Update a decision on a change request, such as approving or declining it.",
+    "summary": "Update a change request decision",
+    "request_description": "Decision update payload.",
+    "request_schema_description": "Request object to update a change request decision."
   },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
@@ -6308,7 +6340,7 @@
     "summary": "Get a restriction policy"
   },
   "UpdateRestrictionPolicy": {
-    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nThe editor relation includes View. Providers, routes, and capture overrides have no Run relation; restriction policies don't affect inference.\nReading provider, route, or capture override policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, and capture overrides without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
+    "description": "Updates the restriction policy associated with a resource.\n\n#### Supported resources\nRestriction policies can be applied to the following resources:\n- AI Gateway Providers: `ai-gateway-provider`\n- AI Gateway Routes: `ai-gateway-route`\n- AI Gateway Capture Overrides: `ai-gateway-capture-override`\n- AI Gateway Budgets: `ai-gateway-budget`\n- Dashboards: `dashboard`\n- Integration Services: `integration-service`\n- Integration Webhooks: `integration-webhook`\n- Notebooks: `notebook`\n- Powerpacks: `powerpack`\n- Reference Tables: `reference-table`\n- Security Rules: `security-rule`\n- Service Level Objectives: `slo`\n- Synthetic Global Variables: `synthetics-global-variable`\n- Synthetic Tests: `synthetics-test`\n- Synthetic Private Locations: `synthetics-private-location`\n- Monitors: `monitor`\n- Workflows: `workflow`\n- App Builder Apps: `app-builder-app`\n- Connections: `connection`\n- Connection Groups: `connection-group`\n- RUM Applications: `rum-application`\n- Cross Org Connections: `cross-org-connection`\n- Spreadsheets: `spreadsheet`\n- On-Call Schedules: `on-call-schedule`\n- On-Call Escalation Policies: `on-call-escalation-policy`\n- On-Call Team Routing Rules: `on-call-team-routing-rules`\n- Logs Pipelines: `logs-pipeline`\n- Case Management Projects: `case-management-project`\n- Monitor Notification Rules: `monitor-notification-rule`\n- Status Pages: `status-page`\n- Feature Flags: `feature-flag`\n- Network Path Configs: `network-path-config`\n\nAI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.\nCapture override policies control who can view and edit override configuration. Hidden overrides remain effective for traffic.\nBudget policies control management visibility and mutations, including inherited current-period and instance actions.\nHidden budgets still limit requests and contribute to complete organization spend. Archiving retains their restriction policies.\nThe editor relation includes View. Providers, routes, capture overrides, and budgets have no Run relation; restriction policies don't affect inference.\nReading provider, route, capture override, or budget policies requires `ai_gateway_config_read`. Updating or deleting them requires\n`ai_gateway_config_write` and follows standard restriction-policy authorization, including\nadministrator recovery and self-lockout checks.\nProviders, routes, capture overrides, and budgets without a restriction policy retain the normal unrestricted defaults.\n\n#### Supported relations for resources\nResource Type               | Supported Relations\n----------------------------|--------------------------\nAI Gateway Providers        | `viewer`, `editor`\nAI Gateway Routes           | `viewer`, `editor`\nAI Gateway Capture Overrides | `viewer`, `editor`\nAI Gateway Budgets          | `viewer`, `editor`\nDashboards                  | `viewer`, `editor`\nIntegration Services        | `viewer`, `editor`\nIntegration Webhooks        | `viewer`, `editor`\nNotebooks                   | `viewer`, `editor`\nPowerpacks                  | `viewer`, `editor`\nSecurity Rules              | `viewer`, `editor`\nService Level Objectives    | `viewer`, `editor`\nSynthetic Global Variables  | `viewer`, `editor`\nSynthetic Tests             | `viewer`, `editor`\nSynthetic Private Locations | `viewer`, `editor`\nMonitors                    | `viewer`, `editor`\nReference Tables            | `viewer`, `editor`\nWorkflows                   | `viewer`, `runner`, `editor`\nApp Builder Apps            | `viewer`, `editor`\nConnections                 | `viewer`, `resolver`, `editor`\nConnection Groups           | `viewer`, `editor`\nRUM Application             | `viewer`, `editor`\nCross Org Connections       | `viewer`, `editor`\nSpreadsheets                | `viewer`, `editor`\nOn-Call Schedules           | `viewer`, `overrider`, `editor`\nOn-Call Escalation Policies | `viewer`, `editor`\nOn-Call Team Routing Rules  | `viewer`, `editor`\nLogs Pipelines              | `viewer`, `processors_editor`, `editor`\nCase Management Projects    | `viewer`, `contributor`, `manager`\nMonitor Notification Rules  | `viewer`, `editor`\nStatus Pages                | `viewer`, `responder`, `manager`\nFeature Flags               | `viewer`, `contributor`, `editor`\nNetwork Path Configs        | `viewer`, `editor`",
     "summary": "Update a restriction policy",
     "request_description": "Restriction policy payload",
     "request_schema_description": "Update request for a restriction policy."
