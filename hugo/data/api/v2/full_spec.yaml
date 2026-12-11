@@ -176736,306 +176736,6 @@ paths:
       x-unstable: |-
         This endpoint is in Preview and may introduce breaking changes.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/unstable/llm-obs/config/evaluators/custom:
-    get:
-      description: List all custom Agent Observability evaluator configurations for the organization.
-      operationId: ListLLMObsCustomEvalConfigs
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          category: "Custom"
-                          created_at: "2024-01-15T10:30:00Z"
-                          created_by:
-                            email: "user@example.com"
-                          eval_name: "my-custom-evaluator"
-                          last_updated_by:
-                            email: "user@example.com"
-                          llm_judge_config:
-                            inference_params:
-                              max_tokens: 1024
-                              temperature: 0.7
-                            parsing_type: "structured_output"
-                          llm_provider:
-                            integration_provider: "openai"
-                            model_name: "gpt-4o"
-                          target:
-                            application_name: "my-llm-app"
-                            enabled: true
-                            sampling_percentage: 50.0
-                          updated_at: "2024-01-15T10:30:00Z"
-                        id: "my-custom-evaluator"
-                        type: "evaluator_config"
-              schema:
-                $ref: "#/components/schemas/LLMObsCustomEvalConfigListResponse"
-          description: OK
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: List custom evaluator configurations
-      tags:
-        - Agent Observability
-      x-menu-order: 72
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/unstable/llm-obs/config/evaluators/custom/{eval_name}:
-    delete:
-      description: Delete a custom Agent Observability evaluator configuration by its name.
-      operationId: DeleteLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      responses:
-        "204":
-          description: No Content
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Delete a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 27
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    get:
-      description: Retrieve a custom Agent Observability evaluator configuration by its name.
-      operationId: GetLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        category: "Custom"
-                        created_at: "2024-01-15T10:30:00Z"
-                        created_by:
-                          email: "user@example.com"
-                        eval_name: "my-custom-evaluator"
-                        last_updated_by:
-                          email: "user@example.com"
-                        llm_judge_config:
-                          inference_params:
-                            max_tokens: 1024
-                            temperature: 0.7
-                          parsing_type: "structured_output"
-                        llm_provider:
-                          integration_provider: "openai"
-                          model_name: "gpt-4o"
-                        target:
-                          application_name: "my-llm-app"
-                          enabled: true
-                          sampling_percentage: 50.0
-                        updated_at: "2024-01-15T10:30:00Z"
-                      id: "my-custom-evaluator"
-                      type: "evaluator_config"
-              schema:
-                $ref: "#/components/schemas/LLMObsCustomEvalConfigResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Get a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 25
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    put:
-      description: Create or update a custom Agent Observability evaluator configuration by its name.
-      operationId: UpdateLLMObsCustomEvalConfig
-      parameters:
-        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      llm_judge_config:
-                        inference_params:
-                          max_tokens: 1024
-                          temperature: 0.7
-                        parsing_type: "structured_output"
-                      llm_provider:
-                        integration_provider: "openai"
-                        model_name: "gpt-4o"
-                      target:
-                        application_name: "my-llm-app"
-                        enabled: true
-                        sampling_percentage: 50.0
-                    id: "my-custom-evaluator"
-                    type: "evaluator_config"
-              full:
-                summary: Full example with prompt template, output schema, and assessment criteria
-                value:
-                  data:
-                    attributes:
-                      category: "Custom"
-                      eval_name: "my-custom-evaluator"
-                      llm_judge_config:
-                        assessment_criteria:
-                          pass_when: false
-                        inference_params:
-                          frequency_penalty: 0
-                          max_tokens: 4096
-                          presence_penalty: 0
-                          temperature: 1
-                          top_p: 1
-                        output_schema:
-                          name: "boolean_eval"
-                          strict: true
-                        parsing_type: "structured_output"
-                        prompt_template:
-                          - content: "You are a judge LLM."
-                            role: "system"
-                          - content: "{{span_output}}"
-                            role: "user"
-                      llm_provider:
-                        integration_account_id: "your-account-uuid"
-                        integration_provider: "openai"
-                        model_name: "gpt-4o"
-                      target:
-                        application_name: "my-llm-app"
-                        enabled: true
-                        eval_scope: "span"
-                        filter: "@meta.span.kind:llm"
-                        root_spans_only: false
-                        sampling_percentage: 100
-                    id: "my-custom-evaluator"
-                    type: "evaluator_config"
-            schema:
-              $ref: "#/components/schemas/LLMObsCustomEvalConfigUpdateRequest"
-        description: Custom evaluator configuration payload.
-        required: true
-      responses:
-        "200":
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Unprocessable Entity
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ: []
-      summary: Create or update a custom evaluator configuration
-      tags:
-        - Agent Observability
-      x-menu-order: 26
-      x-unstable: |-
-        **Note**: This endpoint is in preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/actions-datastores:
     get:
       description: Lists all datastores for the organization.
@@ -236252,6 +235952,294 @@ paths:
       tags:
         - Agent Observability
       x-menu-order: 52
+  /api/v2/llm-obs/v1/evaluators/custom:
+    get:
+      description: List all custom Agent Observability evaluator configurations for the organization.
+      operationId: ListLLMObsCustomEvalConfigs
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          category: "Custom"
+                          created_at: "2024-01-15T10:30:00Z"
+                          created_by:
+                            email: "user@example.com"
+                          eval_name: "my-custom-evaluator"
+                          last_updated_by:
+                            email: "user@example.com"
+                          llm_judge_config:
+                            inference_params:
+                              max_tokens: 1024
+                              temperature: 0.7
+                            parsing_type: "structured_output"
+                          llm_provider:
+                            integration_provider: "openai"
+                            model_name: "gpt-4o"
+                          target:
+                            application_name: "my-llm-app"
+                            enabled: true
+                            sampling_percentage: 50.0
+                          updated_at: "2024-01-15T10:30:00Z"
+                        id: "my-custom-evaluator"
+                        type: "evaluator_config"
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomEvalConfigListResponse"
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List custom evaluator configurations
+      tags:
+        - Agent Observability
+      x-menu-order: 72
+  /api/v2/llm-obs/v1/evaluators/custom/{eval_name}:
+    delete:
+      description: Delete a custom Agent Observability evaluator configuration by its name.
+      operationId: DeleteLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 27
+    get:
+      description: Retrieve a custom Agent Observability evaluator configuration by its name.
+      operationId: GetLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        category: "Custom"
+                        created_at: "2024-01-15T10:30:00Z"
+                        created_by:
+                          email: "user@example.com"
+                        eval_name: "my-custom-evaluator"
+                        last_updated_by:
+                          email: "user@example.com"
+                        llm_judge_config:
+                          inference_params:
+                            max_tokens: 1024
+                            temperature: 0.7
+                          parsing_type: "structured_output"
+                        llm_provider:
+                          integration_provider: "openai"
+                          model_name: "gpt-4o"
+                        target:
+                          application_name: "my-llm-app"
+                          enabled: true
+                          sampling_percentage: 50.0
+                        updated_at: "2024-01-15T10:30:00Z"
+                      id: "my-custom-evaluator"
+                      type: "evaluator_config"
+              schema:
+                $ref: "#/components/schemas/LLMObsCustomEvalConfigResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 25
+    put:
+      description: Create or update a custom Agent Observability evaluator configuration by its name.
+      operationId: UpdateLLMObsCustomEvalConfig
+      parameters:
+        - $ref: "#/components/parameters/LLMObsEvalNamePathParameter"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      llm_judge_config:
+                        inference_params:
+                          max_tokens: 1024
+                          temperature: 0.7
+                        parsing_type: "structured_output"
+                      llm_provider:
+                        integration_provider: "openai"
+                        model_name: "gpt-4o"
+                      target:
+                        application_name: "my-llm-app"
+                        enabled: true
+                        sampling_percentage: 50.0
+                    id: "my-custom-evaluator"
+                    type: "evaluator_config"
+              full:
+                summary: Full example with prompt template, output schema, and assessment criteria
+                value:
+                  data:
+                    attributes:
+                      category: "Custom"
+                      eval_name: "my-custom-evaluator"
+                      llm_judge_config:
+                        assessment_criteria:
+                          pass_when: false
+                        inference_params:
+                          frequency_penalty: 0
+                          max_tokens: 4096
+                          presence_penalty: 0
+                          temperature: 1
+                          top_p: 1
+                        output_schema:
+                          name: "boolean_eval"
+                          strict: true
+                        parsing_type: "structured_output"
+                        prompt_template:
+                          - content: "You are a judge LLM."
+                            role: "system"
+                          - content: "{{span_output}}"
+                            role: "user"
+                      llm_provider:
+                        integration_account_id: "your-account-uuid"
+                        integration_provider: "openai"
+                        model_name: "gpt-4o"
+                      target:
+                        application_name: "my-llm-app"
+                        enabled: true
+                        eval_scope: "span"
+                        filter: "@meta.span.kind:llm"
+                        root_spans_only: false
+                        sampling_percentage: 100
+                    id: "my-custom-evaluator"
+                    type: "evaluator_config"
+            schema:
+              $ref: "#/components/schemas/LLMObsCustomEvalConfigUpdateRequest"
+        description: Custom evaluator configuration payload.
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create or update a custom evaluator configuration
+      tags:
+        - Agent Observability
+      x-menu-order: 26
   /api/v2/llm-obs/v1/experimentation/analytics:
     post:
       description: |-
