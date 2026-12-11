@@ -66,10 +66,6 @@ To run an action, [connect the service][1] where it runs.
 
 ## Use custom mitigation workflows
 
-{{< callout url="#" btn_hidden="true" header="false" >}}
-Mitigation workflows are in Preview.
-{{< /callout >}}
-
 Mitigation workflows let you bring your own [Workflow Automation][2] workflows into Bits Security Analyst. When an investigation's verdict and signal match a workflow's trigger, Bits offers that workflow in the investigation's **Suggested Next Steps** section.
 
 To manage mitigation workflows, go to **Security** > **Settings** > **Bits Security Analyst** > **Mitigation Workflows**.
