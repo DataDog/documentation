@@ -19,10 +19,11 @@ title: Presupuestos
 ## Descripción general {#overview}
 Configure presupuestos y permita que los equipos de ingeniería visualicen cómo están haciendo un seguimiento respecto a los presupuestos.
 
-Puede crear dos tipos de presupuestos:
+Puede crear tres tipos de presupuestos:
 
 - {{< ui >}}Basic{{< /ui >}}: Un presupuesto fijo de un solo nivel para realizar un seguimiento de sus costos en la nube.
 - {{< ui >}}Hierarchical{{< /ui >}}: Un presupuesto de dos niveles, principal y secundario, para realizar un seguimiento de los costos de una manera que refleje la estructura de su organización. Por ejemplo, si su organización tiene departamentos compuestos por muchos equipos, puede presupuestar a nivel de departamento (principal) y de equipo (secundario) y realizar un seguimiento de la salud del presupuesto en ambos niveles. Además, esta opción le permite crear un presupuesto único en lugar de tener que crear varios presupuestos.
+- {{< ui >}}AI Spend Limits{{< /ui >}}: Un límite diario o mensual en el gasto de modelos de IA y Agents de cada usuario. Consulte la sección [Límites de gasto en IA](#ai-spend-limits).
 
 ## Configurar presupuestos {#set-up-budgets}
 
@@ -83,7 +84,51 @@ Para crear un presupuesto jerárquico:
 [2]: /es/api/latest/cloud-cost-management/#create-or-update-a-budget
 
 {{% /tab %}}
+
+{{% tab "Límites de gasto en IA" %}}
+
+<div class="alert alert-info">Los límites de gasto en IA están en versión preliminar.</div>
+
+**Nota**: Para crear o editar un límite de gasto en IA, necesita los permisos `ccm_budget_write`, `monitors_write`, `workflows_write` y `workflows_read`. Sin ellos, la opción {{< ui >}}AI Spend Limits{{< /ui >}} está deshabilitada.
+
+Para crear un límite de gasto en IA:
+
+1. Navegue a [**Cloud Cost > Plan > Budgets**][1].
+1. Haga clic en {{< ui >}}New Budget{{< /ui >}}.
+1. Haga clic en {{< ui >}}AI Spend Limits{{< /ui >}}.
+1. Ingrese la información de su límite de gasto utilizando los detalles a continuación.
+
+   - {{< ui >}}Name{{< /ui >}}: Ingrese un nombre para su límite de gasto.
+   - {{< ui >}}Active period{{< /ui >}} (Solo Cloud Cost, obligatorio): Establezca los meses de inicio y fin. Alerts y la página de estado cubren solo el gasto dentro de este período.
+   - {{< ui >}}Limit spend for{{< /ui >}}: Establezca el límite para cada usuario, por día o por mes.
+   - {{< ui >}}From sources{{< /ui >}}: Elija de dónde proviene el gasto:
+     - {{< ui >}}Cloud Cost{{< /ui >}}: Costos de los proveedores de IA que seleccione, agrupados por `user_email`.
+     - {{< ui >}}Metrics{{< /ui >}}: Cualquier consulta de métricas, agrupada por una etiqueta de correo electrónico de usuario. De forma predeterminada, utiliza la métrica de costo de [LLM Observability][2] `ml_obs.span.llm.total.cost`.
+   - {{< ui >}}Monthly ceiling{{< /ui >}} (Solo Cloud Cost, opcional): Establezca un límite total para todos los usuarios combinados. El límite máximo se aplica a cada mes en el período activo.
+   - {{< ui >}}Alert individual{{< /ui >}}: Muestra cuándo se notifica a cada usuario: cuando su gasto alcanza el 100% de su límite. Puede cambiar esto en el flujo de trabajo de notificaciones después de guardar.
+   - {{< ui >}}Slack notification{{< /ui >}}: Seleccione el espacio de trabajo de Slack donde los usuarios reciben mensajes directos.
+
+   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Formulario para crear un límite de gasto en IA con un límite mensual por usuario de $3 000, Cloud Cost como fuente y un espacio de trabajo de Slack." style="width:100%;" >}}
+
+1. Haga clic en {{< ui >}}Save AI Spend Limit{{< /ui >}}.
+
+[1]: https://app.datadoghq.com/cost/plan/budgets
+[2]: /es/llm_observability/
+
+{{% /tab %}}
 {{< /tabs >}}
+
+## Límites de gasto en IA {#ai-spend-limits}
+
+<div class="alert alert-info">Los límites de gasto en IA están en versión preliminar.</div>
+
+Los límites de gasto en IA notifican a cada usuario cuando su gasto en modelos de IA y Agents alcanza su límite. Los usuarios reciben un mensaje directo de Slack, o un correo electrónico si la integración de Slack no está configurada en Datadog o si el usuario no se encuentra en Slack. Cuando guarda un límite de gasto, Datadog crea un [monitor][5] y un [flujo de trabajo][6] para ese límite.
+
+Cada límite de gasto tiene una página de estado. Abra el límite de gasto desde la [página de Budgets][1]:
+- Para los límites de Cloud Cost, la página muestra el gasto total y previsto, así como el gasto, el límite y las alertas de cada usuario.
+- Para los límites de Metrics, la página muestra el estado del monitor y enlaces al monitor, al flujo de trabajo de notificaciones y a un panel de costos de IA.
+
+{{< img src="cloud_cost/budgets/ai-spend-limit-status.png" alt="Página de estado del límite de gasto en IA que muestra el costo real y previsto frente a un tope mensual, y el gasto y el estado de cada usuario." style="width:100%;" >}}
 
 ## Ver el estado del presupuesto {#view-budget-status}
 La [página de presupuestos][1] lista todos los presupuestos de su organización, destacando al creador del presupuesto, cualquier presupuesto que se haya excedido,
@@ -121,15 +166,15 @@ Para eliminar un presupuesto, haga clic en el icono de papelera en la página de
 
 ## Agregue un presupuesto a un tablero {#add-a-budget-to-a-dashboard}
 
-Puede agregar un presupuesto a los tableros de dos maneras:
+Puede agregar un presupuesto a los paneles de dos maneras:
 
 - Cree un informe de presupuesto y haga clic en {{< ui >}}Share{{< /ui >}} > {{< ui >}}Save to dashboard{{< /ui >}}.
 
-  {{< img src="cloud_cost/budgets/budget-share-from-dashboard.png" alt="Haga clic en Compartir y Guardar en el tablero para agregar un informe de presupuesto a un tablero"  style="width:100%;">}}
+  {{< img src="cloud_cost/budgets/budget-share-from-dashboard.png" alt="Haga clic en Compartir y Guardar en el panel para agregar un informe de presupuesto a un panel"  style="width:100%;">}}
 
 - Desde un tablero, agregue el widget {{< ui >}}Budget Summary{{< /ui >}}.
 
-  {{< img src="cloud_cost/budgets/budgets-widgets.png" alt="Busque y agregue el widget de Resumen de presupuesto desde cualquier tablero"  style="width:100%;">}}
+  {{< img src="cloud_cost/budgets/budgets-widgets.png" alt="Busque y agregue el widget de Resumen de presupuesto desde cualquier panel"  style="width:100%;">}}
 
 ## Cree una alerta para su presupuesto {#create-an-alert-for-your-budget}
 
@@ -216,6 +261,7 @@ Para eliminar una anulación, borre la celda. La celda vuelve al marcador de pos
 | Visualización de presupuestos | `cloud_cost_management_read` |
 | Crear, editar o eliminar un presupuesto | `ccm_budget_write` |
 | Editar valores de pronóstico personalizados | `ccm_forecast_write` |
+| Cree o edite un límite de gasto en IA | `ccm_budget_write`, `monitors_write`, `workflows_write` y `workflows_read` |
 
 Para ver la lista completa de permisos de CCM, consulte la [documentación de permisos][4].
 
@@ -226,3 +272,5 @@ Para ver la lista completa de permisos de CCM, consulte la [documentación de pe
 [2]: /es/cloud_cost_management/cost_changes/monitors/
 [3]: /es/cloud_cost_management/planning/forecasting
 [4]: /es/cloud_cost_management/setup/permissions
+[5]: /es/monitors/
+[6]: /es/actions/workflows/

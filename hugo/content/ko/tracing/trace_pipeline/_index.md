@@ -13,7 +13,7 @@ further_reading:
   text: '분산 트레이스 마스터하기: 데이터 볼륨 문제와 효율적인 샘플링을 위한 Datadog의 접근 방식'
 - link: https://www.datadoghq.com/architecture/optimizing-distributed-tracing-best-practices-for-remaining-within-budget-and-capturing-critical-traces/
   tag: 아키텍처 센터
-  text: '분산 트레이스 최적화: 예산 범위 내에서 중요 트레이스를 수집하기 위한 모범 사례'
+  text: '분산 트레이스 최적화: 예산 범위 내에서 중요 트레이스를 캡처하기 위한 모범 사례'
 title: 트레이스 파이프라인
 ---
 {{< img src="tracing/apm_lifecycle/trace_pipeline.png" style="width:100%; background:none; border:none; box-shadow:none;" alt="트레이스 파이프라인" >}}
@@ -33,7 +33,7 @@ APM을 사용하면 트레이스의 **수집** 및 **보존**을 모두 완전�
 
 [Ingestion Control 페이지][3]는 서비스 전반의 수집량과 설정 구성을 간략히 보여줍니다.
 
-{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page.png" style="width:100%;" alt="Ingestion Control 페이지 개요" >}}
+{{< img src="tracing/trace_indexing_and_ingestion/ingestion_controls_page_redesigned.png" style="width:100%;" alt="Ingestion Control 페이지 개요" >}}
 
 ## Processing Pipelines {#processing-pipelines}
 

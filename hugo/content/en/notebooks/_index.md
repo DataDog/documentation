@@ -67,7 +67,7 @@ Notebooks support various rich-text and embedded content types, including but no
 - Lists (bullet lists, numbered lists, and checklists)
 - Codeblocks
 - Block quotes
-- Markdown cells
+- Markdown widgets
 
 For the full list, type <kbd>/</kbd> into a notebook.
 
@@ -94,20 +94,39 @@ Notebooks support commonly used rich text features like bold, italics, inline co
 | `Inline code` | For inline code, type <code>`</code> at the beginning and at the end of the text.                                          |
 | Codeblocks    | Insert a codeblock by typing <code>```</code> and pressing <kbd>Enter</kbd>, or by using the slash command menu.           |
 | Quotes        | Insert a quote block by typing `>`, or by using the slash command menu.                                                    |
-| Text tables   | Insert a table by typing `/table` or using the {{< ui >}}Add Cell{{< /ui >}} menu.                                                          |
-| Callouts      | Insert a callout by typing `/table` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
+| Text tables   | Insert a table by typing `/table` or choosing it from the widget menu.                                                                   |
+| Callouts      | Insert a callout by typing `/callout` or typing `!NOTE`, `!TIP`, `!WARNING`, `!IMPORTANT`, or `!CAUTION` and then pressing <kbd>Space</kbd>.   |
 
 ### Smart chips
 
+To insert a smart chip, type one of the following triggers at the start of a line or after a space. Smart chips work in paragraphs, headings, lists, and table cells.
+
 | Feature    | Description                                                                |
 |------------|----------------------------------------------------------------------------|
-| `@Mention` | To mention another user, type `@` followed by their name or email address. |
-| `$TemplateVariable` | Type `$` followed by the name of your existing template variable. |
-| `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. Also try out `/today` and `/now`! |
+| `@Mention` | To mention a user, type `@` followed by their name or email address. For example, type `@alex`. |
+| `$TemplateVariable` | Type `$` followed by the name of your existing template variable. For example, type `$env`. |
+| `+Resource` | Type `+` followed by the name of a Datadog resource, then select a result to insert a link to it. For example, type `+production`. |
+| `/date` | Add a date chip by typing `/date`. You can edit the date or time in the popover whenever you click the chip. You can also type `/today` or `/now`. |
+
+After you type a trigger, a picker displays matching results. Continue typing to filter the results. To insert a result, click it, or use the arrow keys to highlight it and press <kbd>Enter</kbd>. To close the picker, press <kbd>Esc</kbd>. The slash command menu uses the same controls. For more information, see the [Slash commands](#slash-commands) section.
+
+### Emoji
+
+To insert an emoji, type `:` followed by the emoji name at the start of a line or after a space. For example, type `:smile`. A picker displays matching emoji. To select one, use the controls described in the [Smart chips](#smart-chips) section.
+
+### Smart links
+
+Paste a supported Datadog, GitHub, or Jira URL into a notebook to display a smart link inline with your text.
+
+To display the smart link as a card while editing the notebook:
+
+1. Hover over the smart link to open its preview.
+1. Click the {{< ui >}}Link settings{{< /ui >}} cog in the preview.
+1. Select {{< ui >}}Card{{< /ui >}}.
 
 ### Slash commands
 
-Slash commands are an interface for creating graphs or inserting other content. On a new line, type `/` to open the slash command menu. Continue typing the name of the desired content type and select the appropriate option.
+Use slash commands to add graphs and other content to a notebook. To open the full slash command menu, type `/` at the start of a blank line. For example, type `/timeseries` to add a graph or `/date` to add a date chip. Graphs and other widgets are available only on a blank line, but you can insert chips inline in most content.
 
 {{< img src="/notebooks/notebooks_new/slash_command_menu.png" alt="Slash command menu that appears when you type / into a notebook" style="width:70%;" >}}
 
@@ -139,7 +158,7 @@ Notebooks automatically generate a table of contents from any headers or graphs 
 
 <div class="alert alert-info">Only PNG, JPG, JPEG, and GIF file types are supported. Uploads have a max file size of 4MB.</a></div>
 
-You can add images to your notebook using `/image` or the {{< ui >}}Add Cell{{< /ui >}} menu. This provides options for resizing, aligning, and captioning the image. Uploaded images are hosted by Datadog.
+You can add images to your notebook using `/image` or the widget menu. This provides options for resizing, aligning, and captioning the image. Uploaded images are hosted by Datadog.
 
 <!-- TODO Add updated image from new notebooks -->
 
@@ -222,7 +241,7 @@ You can switch between modes from within the notebook by selecting the dropdown 
 
 ### Version history
 
-From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. For more information, see the [Version History guide][6].
+From a notebook, click the version history icon (<i class="icon-clock-historical-wui"></i>) to open the Version History side panel. You can preview, restore, or clone a previous version of your notebook. To view changes to an individual widget, open its kebab menu and select {{< ui >}}Widget history{{< /ui >}}. For more information, see the [Version History guide][6].
 
 ### Graph snapshots
 
@@ -317,6 +336,20 @@ If no filters are enabled, the Jump Back In section appears, displaying the most
 
 You can sort notebooks by selecting the ⭐, details, or modified headers to sort by those values.
 
+## Automate notebooks
+
+Use the [Notebooks v2 API][10] to create and maintain notebooks as Markdown documents, make exact text edits, or update tasks and widgets by ID. The v2 API is in Preview and is subject to change.
+
+For content syntax, widget blocks, metadata, and round-trip behavior, see [Notebooks Flavored Markdown][11].
+
+## Send feedback
+
+To share feedback, suggest a feature, or report an issue with Notebooks:
+
+1. Open the three-dot ellipsis menu in the upper right of the notebook and select {{< ui >}}Give feedback{{< /ui >}}.
+1. Enter your feedback in the {{< ui >}}Give feedback{{< /ui >}} dialog.
+1. Click {{< ui >}}Send Feedback{{< /ui >}}.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -331,3 +364,5 @@ You can sort notebooks by selecting the ⭐, details, or modified headers to sor
 [7]: /account_management/rbac/
 [8]: /incident_response/incident_management/post_incident/postmortems
 [9]: /dashboards/template_variables/#team-filter
+[10]: /notebooks/guide/notebooks_api/
+[11]: /notebooks/notebooks_flavored_markdown/

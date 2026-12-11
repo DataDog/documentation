@@ -1,11 +1,11 @@
 ---
 title: Workload Identity Federation
-description: Authenticate the Datadog Terraform provider and Datadog Agent with Workload Identity Federation, using cloud credentials instead of static API keys with AWS STS authentication and identity mapping.
+description: Authenticate to Datadog from the Datadog Agent, GitHub Actions, the Datadog Terraform provider, and your own programs without static API or application keys.
 aliases:
     - /account_management/cloud_authentication/
     - /account_management/cloud_provider_authentication/
 algolia:
-  tags: ['workload identity federation', 'cloud authentication', 'aws authentication', 'terraform provider', 'agent authentication', 'delegated auth']
+  tags: ['workload identity federation', 'cloud authentication', 'aws authentication', 'terraform provider', 'agent authentication', 'github actions', 'delegated auth']
 further_reading:
 - link: "/getting_started/integrations/terraform/"
   tag: "Documentation"
@@ -23,15 +23,16 @@ further_reading:
 
 ## Overview
 
-Workload Identity Federation lets you authenticate the Datadog Terraform provider and the Datadog Agent using cloud credentials instead of static API and application keys.
+Workload Identity Federation lets external systems authenticate to Datadog with an identity they already have, instead of static API and application keys. For example, the Datadog Agent can use its AWS role, and a GitHub Actions workflow can use its GitHub OIDC token.
 
-AWS is the only supported cloud provider.
+This page covers setup for two identity providers: AWS (for Datadog API calls and the Agent) and GitHub (for GitHub Actions).
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2" >}}
 <p>Workload Identity Federation is available for the following:</p>
 <ul>
-<li><b>Terraform provider</b>: Authenticate Terraform operations using AWS credentials mapped to a Datadog user or service account. Available for all customers.</li>
+<li><b>Datadog API</b>: Authenticate API calls using AWS credentials mapped to a Datadog user or service account. The Datadog Terraform provider and the Go and Python API clients support this flow. Available for all customers.</li>
 <li><b>Datadog Agent</b>: Authenticate the Agent using AWS credentials to receive automatically managed and rotated API keys.</li>
+<li><b>GitHub Actions</b>: Authenticate a workflow by exchanging its GitHub OIDC token for a short-lived Datadog credential. In Preview.</li>
 </ul>
 {{< /site-region >}}
 
@@ -43,9 +44,9 @@ AWS is the only supported cloud provider.
 
 The authentication process uses the [AWS Security Token Service (STS)][1] to verify your identity.
 
-### Terraform provider authentication flow
+### API authentication flow
 
-1. **Proof generation:** The Datadog Terraform provider creates a signed AWS STS `GetCallerIdentity` request using your current AWS credentials
+1. **Proof generation:** The client (for example, the Datadog Terraform provider) creates a signed AWS STS `GetCallerIdentity` request using your current AWS credentials
 2. **Proof validation:** Datadog validates the proof by calling AWS STS, which returns your AWS ARN, user ID, and account ID
 3. **Identity mapping:** Your AWS identity is mapped to a Datadog service account or user account based on your organization's configuration
 4. **Token issue:** If validation succeeds, Datadog issues a temporary JWT token for API access
@@ -56,7 +57,7 @@ The authentication process uses the [AWS Security Token Service (STS)][1] to ver
 ### Agent authentication flow
 
 1. **Credential detection:** The Agent retrieves AWS credentials from the environment it runs in
-2. **Proof generation:** The Agent creates a signed AWS STS request to prove access to the credentials
+2. **Proof generation:** The Agent creates a signed AWS STS `GetCallerIdentity` request to prove access to the credentials
 3. **Proof validation:** Datadog validates the signed request against AWS and verifies it against your organization's intake mapping configuration
 4. **API key issue:** If validation succeeds, Datadog issues a managed API key that is automatically rotated
 5. **Agent configuration:** The Agent uses the issued API key for all subsequent Datadog API calls
@@ -70,9 +71,12 @@ The authentication process uses the [AWS Security Token Service (STS)][1] to ver
 {{< /site-region >}}
 
 **Requirements**:
-- Datadog Terraform provider version 3.70 or later.
+- One of the following clients:
+  - Datadog Terraform provider version 3.70 or later
+  - Datadog Go API client (`datadog-api-client-go`) version 2.44.0 or later
+  - Datadog Python API client (`datadog-api-client-python`) version 2.48.0 or later
 - You have configured the [Datadog-AWS integration][4] and added your AWS account. See the [AWS Integration docs][3].
-- Your account has the `workload_identity_federation_config_read` and `workload_identity_federation_config_write` permissions.
+- Your account has the `workload_identity_federation_read` and `workload_identity_federation_write` permissions.
 
 Setting up Workload Identity Federation for AWS involves two parts:
 1. [Configuring your AWS identity mapping in Datadog](#configure-aws-identity-mapping-in-datadog)
@@ -102,7 +106,7 @@ To find the assumed-role ARN for your workload, run <code>aws sts get-caller-ide
 To create an identity mapping:
 
 1. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
-2. Select a **Cloud Provider**.
+2. Select an **Identity Provider**.
 3. Enter a **Source Pattern (ARN)**. Use the assumed-role ARN format and `*` for wildcard patterns (for example, `arn:aws:sts::123456789012:assumed-role/terraform-runner/*`).
 4. Search for and select a **Target Identity**. This is the Datadog user or service account this cloud identity authenticates as.
 5. Click {{< ui >}}Create Mapping{{< /ui >}}.
@@ -129,7 +133,7 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/cloud_auth/aws/
     "type": "aws_cloud_auth_config",
     "attributes": {
       "account_identifier": "john.doe@myorg.com",
-      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner"
+      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner/*"
     }
   }
 }'
@@ -153,7 +157,7 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/cloud_auth/aws/
     "type": "aws_cloud_auth_config",
     "attributes": {
       "account_identifier": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner"
+      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner/*"
     }
   }
 }'
@@ -172,7 +176,7 @@ curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/cloud_auth/aws/
     "type": "aws_cloud_auth_config",
     "attributes": {
       "account_identifier": "terraform-service-account@myorg.com",
-      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner"
+      "arn_pattern": "arn:aws:sts::123456789012:assumed-role/terraform-runner/*"
     }
   }
 }'
@@ -260,6 +264,154 @@ provider "datadog" {
 
 The Terraform provider automatically uses your configured AWS credentials to authenticate with Datadog.
 
+## Set up Workload Identity Federation for GitHub Actions
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Workload Identity Federation for GitHub Actions is not available for the selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+<div class="alert alert-warning">Workload Identity Federation for GitHub Actions is in Preview and is available on commercial sites only.</div>
+
+A GitHub Actions workflow exchanges its GitHub OIDC token for a short-lived Datadog credential. You do not need to store static API or application keys as GitHub secrets. Workload Identity Federation accepts OIDC tokens from GitHub Actions on `github.com`. GitHub Enterprise Server and GitHub Enterprise Cloud with data residency are not supported.
+
+Two mapping types are available:
+
+- **Identity mapping**: The workflow receives a Datadog access token for calling Datadog API endpoints as a Datadog user or service account.
+- **Intake mapping**: The workflow receives a Datadog API key for sending telemetry such as logs and metrics.
+
+**Requirements**:
+- Your account has the `workload_identity_federation_write` permission to create mappings.
+- Your workflow grants the `id-token: write` permission so GitHub can issue its OIDC token.
+- You have your Datadog organization UUID, which is shown on the [**Organization Settings** > **Workload Identity Federation**][6] page.
+
+Setting up Workload Identity Federation for GitHub Actions involves two parts:
+1. [Creating a GitHub mapping in Datadog](#create-a-github-mapping-in-datadog)
+2. [Using the GitHub action in a workflow](#use-the-github-action-in-a-workflow)
+
+### Create a GitHub mapping in Datadog
+
+GitHub mappings match claims from the workflow's OIDC token.
+
+#### Using the UI
+
+1. Navigate to [**Organization Settings** > **Workload Identity Federation**][6] and click the **Identity Mappings** tab (for API access) or the **Intake Mappings** tab (for telemetry).
+2. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
+3. Select **GitHub** as the **Identity Provider**.
+4. Under **Claim Matchers**, click {{< ui >}}Add claim{{< /ui >}} for each claim that a workflow's OIDC token must match. See [Match claims safely](#match-claims-safely).
+5. For an identity mapping, search for and select a **Target Identity**: the Datadog user or service account the workflow authenticates as.
+6. Click {{< ui >}}Create Mapping{{< /ui >}}.
+
+#### Using the API
+
+Create mappings with the `/api/v2/wif/github/persona_mapping` (identity) and `/api/v2/wif/github/intake_mapping` (intake) endpoints. Both endpoints take a `claim_matchers` object. Identity mappings also take the `account_identifier` of the target Datadog user or service account.
+
+**Example**: An API call that maps workflows from one GitHub repository to a Datadog service account, `terraform-service-account@myorg.com`.
+
+```bash
+# Example: map a GitHub repository to a Datadog service account
+curl -X POST "{{< region-param key=dd_api code="true" >}}/api/v2/wif/github/persona_mapping" \
+-H "Content-Type: application/json" \
+-H "DD-API-KEY: ${DD_API_KEY}" \
+-H "DD-APPLICATION-KEY: ${DD_APP_KEY}" \
+-d '{
+  "data": {
+    "type": "github_oidc_auth_config",
+    "attributes": {
+      "account_identifier": "terraform-service-account@myorg.com",
+      "claim_matchers": {
+        "sub": "repo:my-org/.*",
+        "repository": "my-org/my-repo",
+        "repository_owner_id": "123456789"
+      }
+    }
+  }
+}'
+```
+
+For the full request and response schemas, including the intake mapping endpoint, see the [Workload Identity Federation API reference][8].
+
+### Match claims safely
+
+Claim matchers are regular expressions matched against the full value of each claim in the workflow's OIDC token.
+
+**Required claim**: Every mapping must include a `sub` matcher that pins a GitHub owner, such as `repo:my-org/.*`. This scopes the mapping to a single GitHub organization or user.
+
+**Recommended claims**: Pin `repository_owner_id` or `repository_id` exactly (these claims accept only literal digits), and narrow the mapping further with `repository` plus `ref` or `environment`. Other supported claims are `repository_owner`, `workflow`, `workflow_ref`, `job_workflow_ref`, `event_name`, `actor`, `actor_id`, `enterprise`, `enterprise_id`, `ref_type`, `repository_visibility`, and `runner_environment`. `actor_id` and `enterprise_id` also accept only literal digits. `ref_type`, `repository_visibility`, and `runner_environment` accept only the values listed in [GitHub's OIDC token claims reference][9], separated by `|` to allow more than one.
+
+<div class="alert alert-warning">Wildcards can over-match. A <code>ref</code> pattern like <code>refs/heads/main.*</code> also matches <code>refs/heads/main-test</code>, a branch that anyone with push access can create. Match exact values where you can, such as <code>refs/heads/main</code>.</div>
+
+### Use the GitHub action in a workflow
+
+The official [Datadog Workload Identity Federation GitHub Action][7] exchanges the workflow's OIDC token for a Datadog credential. Pin a released tag such as `@v1`.
+
+The action has two entry points, one per mapping type:
+
+| Mapping type | Action path | Output |
+|---|---|---|
+| Identity mapping | `DataDog/datadog-workload-identity-federation-github-action/identity@v1` | `access_token` |
+| Intake mapping | `DataDog/datadog-workload-identity-federation-github-action/intake@v1` | `api_key` |
+
+Both entry points take the same inputs: `org_uuid` (required) and `site` (defaults to `datadoghq.com`).
+
+**Example**: A workflow that uses an identity mapping to call the Datadog API.
+
+```yaml
+name: Call the Datadog API
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  call-api:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # Needed to federate the OIDC token.
+    steps:
+      - name: Get Datadog access token
+        id: wif
+        uses: DataDog/datadog-workload-identity-federation-github-action/identity@v1
+        with:
+          org_uuid: <YOUR_ORG_UUID>
+          site: {{< region-param key="dd_site" code="true" >}}
+
+      - name: Fetch the current user profile
+        env:
+          DD_ACCESS_TOKEN: ${{ steps.wif.outputs.access_token }}
+          DD_SITE: {{< region-param key="dd_site" code="true" >}}
+        run: |
+          set -euo pipefail
+          curl -fsS \
+            -H "Accept: application/json" \
+            -H "Authorization: Bearer ${DD_ACCESS_TOKEN}" \
+            "https://api.${DD_SITE}/api/v2/current_user"
+```
+
+The example calls `/api/v2/current_user` because it is read-only and shows which Datadog identity the token maps to. Use the access token to call other Datadog API endpoints in the same way.
+
+The action requests the GitHub OIDC token for the audience `datadog/<org_uuid>`. Set `org_uuid` to the organization where you created the mapping. For an intake mapping, use the `intake` entry point. It takes the same inputs and outputs an `api_key` for sending telemetry.
+
+#### Run the Datadog Terraform provider from GitHub Actions
+
+The Datadog Terraform provider (version 4.11.0 or later) accepts the identity action's `access_token` as a bearer token. Set the `DD_BEARER_TOKEN` environment variable in the step that runs Terraform:
+
+```yaml
+      - name: Terraform apply
+        env:
+          DD_BEARER_TOKEN: ${{ steps.wif.outputs.access_token }}
+        run: terraform apply -auto-approve
+```
+
+Leave `api_key`, `app_key`, and `cloud_provider_type` unset in the provider block so the provider uses the bearer token. For sites other than US1, also set the provider's `api_url`:
+
+```hcl
+provider "datadog" {
+  # api_key, app_key, and cloud_provider_type are not set, so the provider uses DD_BEARER_TOKEN.
+  api_url = "{{< region-param key=dd_api code="true" >}}/"
+}
+```
+
 ## Set up Workload Identity Federation for the Datadog Agent
 
 {{< site-region region="gov,gov2" >}}
@@ -273,7 +425,7 @@ Workload Identity Federation for the Agent allows you to authenticate your Agent
 - A supported Agent version and type based on how the Agent obtains AWS credentials. See [Supported Agent versions and AWS credentials](#supported-agent-versions-and-aws-credentials).
 - An Agent running in an AWS environment with access to AWS credentials (for example, an EC2 instance with an IAM role, an ECS task, or an EKS pod).
 - A configured [Datadog-AWS integration][4] with your AWS account added. 
-- The `workload_identity_federation_config_read` and `workload_identity_federation_config_write` permissions.
+- The `workload_identity_federation_read` and `workload_identity_federation_write` permissions.
 
 #### Supported Agent versions and AWS credentials
 
@@ -290,7 +442,7 @@ Workload Identity Federation support depends on Agent version, Agent type, and h
 
 **All Agents**: Core Agents plus the Trace Agent, standalone DogStatsD, the Private Action Runner, the IoT Agent, and the Heroku Agent.
 
-The OpenTelemetry Collector (`otel-agent`) does not support Workload Identity Federation. AWS is the only supported cloud provider. Azure, Google Cloud, and generic OIDC providers are not supported.
+The OpenTelemetry Collector (`otel-agent`) does not support Workload Identity Federation. The Agent supports only AWS credentials.
 
 <div class="alert alert-info">For an unsupported Agent type, cloud provider, or way of supplying credentials, <a href="/help/">open a feature request with Datadog Support</a>.</div>
 
@@ -322,7 +474,7 @@ To find the assumed-role ARN for your workload, run <code>aws sts get-caller-ide
 To create an intake mapping:
 
 1. Click {{< ui >}}\+ New Mapping{{< /ui >}}.
-2. Select a **Cloud Provider**.
+2. Select an **Identity Provider**.
 3. Enter a **Source Pattern (ARN)**. Use the assumed-role ARN format and `*` for wildcard patterns (for example, `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`).
 4. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
@@ -477,3 +629,6 @@ delegated_auth:
 [4]: https://app.datadoghq.com/integrations/amazon-web-services
 [5]: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create.html
 [6]: https://app.datadoghq.com/organization-settings/workload-identity-federation
+[7]: https://github.com/DataDog/datadog-workload-identity-federation-github-action
+[8]: /api/latest/cloud-authentication/
+[9]: https://docs.github.com/en/actions/reference/security/oidc#oidc-token-claims

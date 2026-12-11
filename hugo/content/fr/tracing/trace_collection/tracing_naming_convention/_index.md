@@ -2,74 +2,75 @@
 further_reading:
 - link: logs/log_configuration/attributes_naming_convention
   tag: Documentation
-  text: En savoir plus sur les attributs standard de la solution Log Management
-- link: /real_user_monitoring/browser/data_collected
+  text: En savoir plus sur les attributs standard de Log Management
+- link: /real_user_monitoring/setup/data_collected/?platform=browser
   tag: Documentation
-  text: Données RUM recueillies (Browser)
+  text: Données collectées pour RUM Browser
 - link: /tracing/trace_explorer/query_syntax/
   tag: Documentation
   text: Apprendre à explorer vos traces
 title: Sémantique des tags de span
 ---
+## Présentation {#overview}
 
-## Présentation
-
-[Les bibliothèques de tracing de Datadog][1] fournissent une assistance pour l'instrumentation d'un grand nombre de bibliothèques.
+Les [Datadog SDKs][1] prennent en charge l'instrumentation de diverses bibliothèques sans configuration supplémentaire.
 Ces instrumentations génèrent des spans pour représenter des unités de travail logiques dans les systèmes distribués.
-Chaque span comporte des [tags de span][2] pour fournir des informations supplémentaires sur l'unité de travail qui survient dans le système. Des conventions de nommage décrivent le nom et le contenu pouvant être utilisés dans les évènements de spans.
+Chaque span se compose de [tags de span][2] pour fournir des informations supplémentaires sur l'unité de travail en cours dans le système. Les conventions de nommage décrivent le nom et le contenu qui peuvent être utilisés dans les événements de span.
 
-<div class="alert alert-info">Vous trouverez une liste complète de tous les tags de span, tous les attributs réservés et toutes les conventions de nommage dans la section <a href="/standard-attributes/?product=apm">Default Standard Attributes (en anglais).</a></div>
+<div class="alert alert-info">Pour trouver une liste complète de tous les tags de span, attributs réservés et conventions de nommage, consultez <a href="/standard-attributes/?product=apm">Default Standard Attributes.</a></div>
 
-## Conventions de nommage pour les tags de span
+## Conventions de nommage des tags de span {#span-tag-naming-conventions}
 
-Il existe un grand nombre de tags de span permettant de décrire ce qui se passe dans le système. Il existe par exemple des tags de span décrivant les domaines suivants :
+Il existe une variété de tags de span pour décrire le travail effectué dans le système. Par exemple, il existe des tags de span pour décrire les domaines suivants :
 
-- **Reserved** : les attributs qui sont toujours présents dans chaque span.
-- **Core** : l'instrumentation utilisée et le type d'opération.
-- **Network communications** : les unités de travail correspondant aux communications du réseau.
-- **HTTP requests** : le client HTTP et les spans du serveur.
-- **Database** : les spans de la base de données.
-- **Message queue** : les spans du système de messagerie.
-- **Remote procedure calls** : les spans correspondant aux appels de procédure à distance, comme RMI ou gRPC.
-- **Errors** : les erreurs associées aux spans.
+- **Réservés** : Attributs toujours présents sur tous les spans.
+- **Cœur** : Instrumentation utilisée et type d'opération.
+- **Communications réseau** : Unités de travail correspondant aux communications réseau.
+- **Requêtes HTTP** : Spans de client et de serveur HTTP.
+- **Base de données** : Spans de base de données.
+- **File d'attente de messages** : Spans de système de messagerie.
+- **Appels de procédure à distance** : Spans correspondant aux appels de procédure à distance tels que RMI ou gRPC.
+- **Erreurs** : Erreurs associées aux spans.
 
-Pour en savoir plus, consultez la section [Default Standard Attributes][6] (en anglais).
+Pour plus d'informations, consultez [Default Standard Attributes][6].
 
-## Tags de span et attributs de span
+## Tags de span et attributs de span {#span-tags-and-span-attributes}
 
-Les tags de span et les attributs de span sont similaires mais leurs concepts sont différents :
+Les tags de span et les attributs de span sont des concepts similaires mais distincts :
 
-- Les [tags de span](#span-tags) correspondent au contexte de la span.
-- Les [attributs de span](#span-attributes) correspondent au contenu de la span.
+- [Les tags de span](#span-tags) fournissent un contexte lié au span. Par exemple, les tags de host ou de conteneur sur l'infrastructure où le service s'exécute.
+- [Les attributs de span](#span-attributes) correspondent au contenu du span, collecté via une instrumentation automatique ou manuelle dans l'application.
 
-### Tags de span
+### Tags de span {#span-tags}
 
-Les tags de span correspondent au contexte de la span. Voici quelques exemples :
+Les tags de span fournissent un contexte lié au span. Par exemple, les tags de host ou de conteneur sur l'infrastructure où le service s'exécute. Voici d'autres exemples :
 
 - **Tags de host** : `hostname`, `availability-zone`, `cluster-name`
 - **Tags de conteneur** : `container_name`, `kube_deployment`, `pod_name`
 
-Les tags sont généralement enrichis par d'autres sources de données, comme des tags provenant du catalogue d'hôte, de conteneur ou de service. Ces tags sont ajoutés à la span pour décrire le contexte. Par exemple, les tags peuvent décrire les propriétés de l'hôte et la provenance du conteneur de la span, ou les propriétés des services par lesquels la span est émise.
+La liste des tags ajoutés est disponible pour [Kubernetes][7], [Docker][8] et [Amazon ECS][9].
 
-Pour rechercher des tags de span dans Datadog, accédez à l'onglet **Infrastructure** dans le volet latéral Trace :
+Les tags sont généralement enrichis à partir d'autres sources de données, comme les tags provenant du host, du conteneur ou de Catalog. Ces tags sont ajoutés au span pour décrire le contexte. Par exemple, les tags peuvent décrire les propriétés du host et du conteneur d'où provient le span, ou les propriétés des services à partir desquels le span est émis.
+
+Pour trouver les tags de span dans Datadog, accédez à l'onglet {{< ui >}}Infrastructure{{< /ui >}} dans le panneau latéral Trace :
 
 {{< img src="/tracing/attributes/span-tags.png" alt="Tags de span dans l'onglet Infrastructure." style="width:100%;" >}}
 
-### Attributs de span
+### Attributs de span {#span-attributes}
 
-Les attributs de span correspondent au contenu de la span. voici quelques exemples :
+Les attributs de span correspondent au contenu du span, collecté via une instrumentation automatique ou manuelle dans l'application. Voici quelques exemples :
 
 - `http.url`
 - `http.status_code`
 - `error.message`
 
-Pour effectuer une requête d'attributs de span, utilisez le caractère `@`, suivi par le nom de l'attribut dans la zone de recherche. Par exemple, `@http.url`.
+Pour effectuer une requête sur les attributs de span, utilisez le caractère `@` suivi du nom de l'attribut dans la zone de recherche. Par exemple, `@http.url`.
 
-Pour rechercher des attributs de span dans Datadog, accédez à l'onglet **Info** du volet latéral Trace :
+Pour trouver des attributs de span dans Datadog, accédez à l'onglet {{< ui >}}Info{{< /ui >}} dans le panneau latéral Trace :
 
 {{< img src="/tracing/attributes/span-attributes.png" alt="Attributs de span dans l'onglet Info." style="width:100%;" >}}
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -79,3 +80,6 @@ Pour rechercher des attributs de span dans Datadog, accédez à l'onglet **Info*
 [4]: /fr/tracing/setup_overview/configure_data_security/
 [5]: /fr/tracing/trace_collection/library_config/
 [6]: /fr/standard-attributes/?product=apm
+[7]: /fr/containers/kubernetes/tag/
+[8]: /fr/containers/docker/tag/
+[9]: /fr/containers/amazon_ecs/tags/

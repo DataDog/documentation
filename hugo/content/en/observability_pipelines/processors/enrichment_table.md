@@ -181,10 +181,9 @@ For this example, enter `Splunk HEC token (secret)` as the column name when you 
 
 ```
 {
-  "message": "this is a test"
+  "message": "this is a test",
   "token_value": "hec_token_one"
 }
-
 ```
 
 You can filter and route logs based on `token_value: hec_token_one`.
@@ -286,11 +285,11 @@ Datadog does not recommend using the processor on a log field with high cardinal
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /reference_tables/?tab=cloudstorage
-[2]: /integrations/salesforce/#optional-enable-ingestion-of-reference-tables
-[3]: /integrations/snowflake-web/#reference-tables
+[2]: /reference_tables/?tab=integrations#salesforce
+[3]: /reference_tables/?tab=integrations#snowflake
 [4]: https://docs.datadoghq.com/reference_tables/?tab=cloudstorage#reference-table-limits
 [5]: /help/
-[6]: /integrations/databricks/?tab=useaserviceprincipalforoauth#reference-table-configuration
-[7]: /integrations/guide/servicenow-cmdb-enrichment-setup/#reference-tables
+[6]: /reference_tables/?tab=integrations#databricks
+[7]: /reference_tables/?tab=integrations#servicenow
 [8]: /observability_pipelines/search_syntax/logs/
 [9]: /observability_pipelines/sources/splunk_hec/?tab=secretsmanagement

@@ -81,7 +81,7 @@
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to find the investigations of your Cloud SIEM signals, read an\ninvestigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",
@@ -117,7 +117,7 @@
   },
   "csm-threats": {
     "name": "CSM Threats",
-    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: These endpoints are split based on whether you are using the US1-FED site or not. Please reference the specific resource for the site you are using."
+    "description": "Workload Protection monitors file, network, and process activity across your environment to detect real-time threats to your infrastructure. See [Workload Protection](https://docs.datadoghq.com/security/workload_protection/) for more information on setting up Workload Protection.\n\n**Note**: The `/api/v2/security_monitoring/cloud_workload_security` endpoints are deprecated. Use the `/api/v2/remote_config/products/cws` endpoints on all sites, including US1-FED."
   },
   "case-management": {
     "name": "Work Management",
@@ -162,6 +162,10 @@
   "code-coverage": {
     "name": "Code Coverage",
     "description": "Retrieve and analyze code coverage data from Code Coverage. See the [Code Coverage page](https://docs.datadoghq.com/code_coverage/) for more information."
+  },
+  "code-security": {
+    "name": "Code Security",
+    "description": "Manage the configuration of Code Security, such as custom IaC (Infrastructure as Code) rules written in Rego.\nSee [Code Security](https://docs.datadoghq.com/security/code_security/) for more information."
   },
   "compliance": {
     "name": "Compliance",
@@ -241,7 +245,7 @@
   },
   "downtimes": {
     "name": "Downtimes",
-    "description": "**Note**: Downtime V2 is currently in private beta. To request access, contact [Datadog support](https://docs.datadoghq.com/help/).\n\n[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
+    "description": "[Downtiming](https://docs.datadoghq.com/monitors/notify/downtimes) gives\nyou greater control over monitor notifications by allowing you to globally exclude\nscopes from alerting. Downtime settings, which can be scheduled with start and\nend times, prevent all alerting related to specified Datadog tags."
   },
   "elastic-cloud-integration": {
     "name": "Elastic Cloud Integration",
@@ -281,7 +285,7 @@
   },
   "feature-flags": {
     "name": "Feature Flags",
-    "description": "Manage feature flags and environments."
+    "description": "Manage feature flags, environments, and approval suggestions."
   },
   "fleet-automation": {
     "name": "Fleet Automation",
@@ -294,6 +298,14 @@
   "gcp-integration": {
     "name": "GCP Integration",
     "description": "Configure your Datadog-Google Cloud Platform (GCP) integration directly\nthrough the Datadog API. Read more about the [Datadog-Google Cloud Platform integration](https://docs.datadoghq.com/integrations/google_cloud_platform)."
+  },
+  "gpu-benchmarks": {
+    "name": "GPU Benchmarks",
+    "description": "GPU Benchmarks send load to an OpenAI-compatible inference endpoint and measure how fast it serves your users: time to first token, time per output token, throughput, and errors, at the load you set. Datadog compares each run with previous runs and, when GPU Monitoring identifies them, records the GPUs and inference server behind the endpoint. Benchmarks can also run in your own Kubernetes cluster through its Cluster Agent's Private Action Runner, and can replay datasets of your own traffic."
+  },
+  "github-costs-integration": {
+    "name": "GitHub Costs Integration",
+    "description": "Manage your Datadog GitHub Costs integration accounts and account resources\ndirectly through the Datadog API. See the\n[GitHub Costs integration page](https://docs.datadoghq.com/integrations/github-costs/) for\nmore information."
   },
   "google-chat-integration": {
     "name": "Google Chat Integration",
@@ -337,7 +349,7 @@
   },
   "logs-archive-searches": {
     "name": "Logs Archive Searches",
-    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`."
+    "description": "Archive Search queries logs directly from long-term storage archives without prior\nrehydration and charges only for the data scanned.\n\nA search runs in one of two modes. By default, it scans the archive and retains up to\n100,000 matching logs for 24 hours on a dedicated results page. Include a `rehydration`\nobject to run a Search & Rehydration instead, which retains the matches for a longer\ncustom retention period and makes them available beyond Log Explorer, such as in Dashboards and Notebooks.\n\nA search requires the `logs_write_historical_view` or `logs_write_archive_search`\npermission. Rehydration requires `logs_write_historical_view`.\n\nThe public API does not provide a scan-size estimate before creating an Archive Search.\nAfter the search completes, use the [Get an Archive Search][1]\nendpoint to retrieve the final `bytes_scanned` and `events_scanned` totals, which report the actual data scanned.\n\n[1]: https://docs.datadoghq.com/api/latest/logs-archive-searches/get-an-archive-search/"
   },
   "logs-archives": {
     "name": "Logs Archives",
@@ -405,7 +417,7 @@
   },
   "on-call-paging": {
     "name": "On-Call Paging",
-    "description": "Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\npages directly through the Datadog API."
+    "description": "Trigger and manage [Datadog On-Call](https://docs.datadoghq.com/service_management/on-call/)\npages directly through the Datadog API.\n\n**Note**: On-Call Paging endpoints use a dedicated On-Call host for each Datadog site, not your organization's custom subdomain or the `api.` domain. Send all On-Call Paging requests, including requests to create a page, to the On-Call host for your site, such as `navy.oncall.datadoghq.com` for US1. The endpoint URLs on this page show the host for the site you select.\n\nThe host only determines which Datadog site receives the request. Your access token determines which organization the request applies to."
   },
   "openai-codex-integration": {
     "name": "OpenAI Codex Integration",
@@ -414,6 +426,10 @@
   "opsgenie-integration": {
     "name": "Opsgenie Integration",
     "description": "Configure your [Datadog Opsgenie integration](https://docs.datadoghq.com/integrations/opsgenie/)\ndirectly through the Datadog API."
+  },
+  "orchestration": {
+    "name": "Orchestration",
+    "description": "Read periodic instance type recommendations for Kubernetes clusters."
   },
   "org-authorized-clients": {
     "name": "Org Authorized Clients",
@@ -441,7 +457,7 @@
   },
   "product-analytics": {
     "name": "Product Analytics",
-    "description": "Send server-side events to Product Analytics. Server-Side Events Ingestion allows you to collect custom events\nfrom any server-side source, and retains events for 15 months. Server-side events are helpful for understanding\ncauses of a funnel drop-off which are external to the client-side (for example, payment processing error).\n\n**Note**: Sending server-side events impacts billing. Review the [pricing page](https://www.datadoghq.com/pricing/?product=product-analytics#products)\nand contact your Customer Success Manager for more information."
+    "description": "Send server-side events to Product Analytics. Server-Side Events Ingestion allows you to collect custom events\nfrom any server-side source, and retains events for 15 months. Server-side events are helpful for understanding\ncauses of a funnel drop-off which are external to the client-side (for example, payment processing error)."
   },
   "product-catalog": {
     "name": "Product Catalog",
@@ -449,7 +465,7 @@
   },
   "rum": {
     "name": "RUM",
-    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information"
+    "description": "Manage your Real User Monitoring (RUM) applications, and search or aggregate your RUM events over HTTP. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/) for more information."
   },
   "rum-config": {
     "name": "RUM Config",
@@ -465,7 +481,7 @@
   },
   "rum-operations": {
     "name": "RUM Operations",
-    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
+    "description": "Manage [RUM Operations](https://docs.datadoghq.com/real_user_monitoring/operations_monitoring/), business\ntransactions detected from RUM events through a configurable journey, and their links\nto journeys. See the [RUM & Session Replay page](https://docs.datadoghq.com/real_user_monitoring/)\nfor more information."
   },
   "rum-recovery": {
     "name": "RUM Recovery",

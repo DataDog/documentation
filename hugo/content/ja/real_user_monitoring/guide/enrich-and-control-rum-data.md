@@ -1,32 +1,36 @@
 ---
+description: beforeSend コールバックを使用して、Datadog に送信される前に RUM イベントを拡充、変更、またはフィルタリングし、データ制御を強化します。
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: ドキュメント
-  text: RUM データを Explorer で確認
-title: beforeSend を使用してブラウザ RUM データを強化および制御する
+  text: Explorer で RUM データを可視化する
+- link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
+  tag: Learning Center
+  text: JavaScript Web アプリケーション向けの RUM でカスタムデータを収集する
+title: beforeSend を使用してブラウザ RUM データを拡充および制御する
 ---
+## 概要 {#overview}
 
-## 概要
+RUM Browser SDK は RUM イベントをキャプチャし、その主要な属性を設定します。`beforeSend`コールバック関数を使用すると、RUM SDK によって収集されたすべてのイベントに、Datadog に送信される前にアクセスできます。
 
-RUM ブラウザ SDK は RUM イベントをキャプチャし、それらの主な属性を設定します。`beforeSend` コールバック関数を使用すると、RUM SDK によって収集されたすべてのイベントに、Datadog へ送信される前にアクセスできます。
+RUMイベントをインターセプトすることで、次のことが可能になります。
 
-RUM イベントをインターセプトすると、次のことが可能になります。
-
-* 追加のコンテキスト属性で RUM イベントを強化する
-* RUM イベントを変更してコンテンツを変更するか、機密性の高いシーケンスを編集する ([編集可能なプロパティのリスト][1]を参照)
+* RUM イベントにコンテキスト属性を追加して拡充する
+* RUM イベントの内容を変更したり、機密情報を含む文字列をマスキングしたりする ([編集可能なプロパティのリスト][1]を参照)
 * 選択した RUM イベントを破棄する
 
-## イベントとコンテキストの構造
-`beforeSend` コールバック関数を使用すると、`event` と `context` の 2 つのオブジェクトにアクセスできます。
+## イベントとコンテキストの構造 {#event-and-context-structure}
+`beforeSend`コールバック関数を使用すると、`event`と`context`の 2 つのオブジェクトにアクセスできます。
 
 ```javascript
 function beforeSend(event, context)
 ```
 
-### イベント
-イベントは RUM ブラウザ SDK によって生成されます。さまざまなイベントタイプと収集された属性の詳細については、[収集された RUM データ][2]のドキュメントをご覧ください。
+### イベント {#event}
+イベントは RUM Browser SDK によって生成されます。さまざまなイベントタイプと収集される属性の詳細については、[収集される RUM データ][2]のドキュメントを参照します。
 
-`event.type` プロパティを使用すると、イベントのタイプを識別できます。
+`event.type`プロパティを使用すると、イベントのタイプを識別できます。
+
 ```json
 {
     ...,
@@ -35,25 +39,25 @@ function beforeSend(event, context)
 }
 ```
 
-### コンテキスト
-The context is made of the Browser APIs that trigger the event creation. The context values depend on the `event.type`:
-| RUM event type       | Context                                                         |
+### コンテキスト {#context}
+コンテキストは、イベントの作成をトリガーするブラウザ API で構成されています。コンテキストの値は`event.type`によって異なります。
+| RUM イベントタイプ       | コンテキスト                                                         |
 |----------------------|-----------------------------------------------------------------|
-| View                 | [Location][3]                                                   |
-| Action               | [Event][4]                                                      |
-| Resource (XHR)       | [XMLHttpRequest][5] and [PerformanceResourceTiming][6]          |
-| Resource (Fetch)     | [Request][7], [Response][8], and [PerformanceResourceTiming][6] |
-| Resource (Other)     | [PerformanceResourceTiming][6]                                  |
-| Error                | [Error][9] or any other value raised as an error                |
+| ビュー                 | [Location][3]                                                   |
+| アクション               | [Event][4]                                                      |
+| リソース (XHR)       | [XMLHttpRequest][5] および [PerformanceResourceTiming][6]          |
+| リソース (Fetch)     | [Request][7]、[Response][8]、および [PerformanceResourceTiming][6] |
+| リソース (その他)     | [PerformanceResourceTiming][6]                                  |
+| エラー                | [Error][9] またはエラーとして発生したその他の値                |
 | Long Task            | [PerformanceLongTaskTiming][10]                                 |
 
-コンテキストオブジェクトの構造の詳細については、[Browser SDK リポジトリ][11]を参照してください。
+コンテキストオブジェクトの構造の詳細については、[Browser SDK リポジトリ][11]を参照します。
 
-## 例
+## 例 {#examples}
 
-### Fetch 応答から HTTP ヘッダーを収集する
+### 中断されたリクエストの追跡 {#track-aborted-requests}
 
-次の `beforeSend` コンフィギュレーションを使用して、Fetch 応答から HTTP ヘッダーを収集します。追加のコンテキスト属性は、`event.context` オブジェクトに保存する**必要があります**。
+以下の`beforeSend`設定を使用して、中断されたリクエストを追跡します。追加のコンテキスト属性は、**必ず**`event.context`オブジェクトに格納します。
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -61,9 +65,8 @@ import { datadogRum } from '@datadog/browser-rum';
 datadogRum.init({
     ...,
     beforeSend: (event, context) => {
-        // RUM リソースの応答ヘッダーを収集します
-        if (event.type === 'resource' && event.resource.type === 'fetch') {
-            event.context.responseHeaders = Object.fromEntries(context.response.headers)
+        if (event.type === 'resource' && context.isAborted) {
+            event.context.aborted = true
         }
         return true
     },
@@ -71,7 +74,7 @@ datadogRum.init({
 });
 ```
 
-次のタブは、この例の `beforeSend` イベントおよびコンテキストオブジェクトに含まれる情報を示しています。
+以下のタブには、この例の`beforeSend`イベントおよびコンテキストオブジェクトに含まれる情報が表示されています。
 
 {{< tabs >}}
 {{% tab "イベント" %}}
@@ -120,8 +123,10 @@ datadogRum.init({
 ```
 {{% /tab %}}
 {{% tab "コンテキスト" %}}
+
 ```json
 {
+    "isAborted": false,
     "performanceEntry": {
         "name": "https://api.shopist.io/products.json",
         "entryType": "resource",
@@ -194,9 +199,9 @@ datadogRum.init({
 {{% /tab %}}
 {{< /tabs >}}
 
-### フロントエンドエラーを破棄する
+### フロントエンドエラーの破棄 {#discard-a-frontend-error}
 
-次の `beforeSend` コンフィギュレーションでメッセージに "profile is not defined" (プロファイルが定義されていません) が含まれている場合は、フロントエンドエラーを破棄します。
+以下の`beforeSend`設定を使用して、メッセージに「profile is not defined」が含まれるフロントエンドエラーを破棄します。
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -204,7 +209,7 @@ import { datadogRum } from '@datadog/browser-rum';
 datadogRum.init({
     ...,
     beforeSend: (event, context) => {
-        // メッセージに 'profile is not defined' が含まれている場合は、RUM エラーを破棄します
+        // discard a RUM error if its message includes 'profile is not defined'
         if (event.type === 'error' && event.error.message.includes('profile is not defined')) {
             return false
         }
@@ -213,7 +218,7 @@ datadogRum.init({
 });
 ```
 
-次のタブは、この例の `beforeSend` イベントおよびコンテキストオブジェクトに含まれる情報を示しています。
+以下のタブには、この例の`beforeSend`イベントおよびコンテキストオブジェクトに含まれる情報が表示されています。
 
 {{< tabs >}}
 {{% tab "イベント" %}}
@@ -256,6 +261,7 @@ datadogRum.init({
 ```
 {{% /tab %}}
 {{% tab "コンテキスト" %}}
+
 ```json
 {
     "error": {
@@ -267,12 +273,12 @@ datadogRum.init({
 {{% /tab %}}
 {{< /tabs >}}
 
-## その他の参考資料
+## 関連情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/real_user_monitoring/browser/advanced_configuration/?tab=npm#modify-the-content-of-a-rum-event
-[2]: /ja/real_user_monitoring/browser/data_collected/
+[1]: /ja/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[2]: /ja/real_user_monitoring/setup/data_collected/?platform=browser
 [3]: https://developer.mozilla.org/en-US/docs/Web/API/Location
 [4]: https://developer.mozilla.org/en-US/docs/Web/API/Event
 [5]: https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest
