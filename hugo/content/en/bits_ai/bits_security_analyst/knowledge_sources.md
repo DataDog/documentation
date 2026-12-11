@@ -70,12 +70,12 @@ To turn a skill off without deleting it, use its toggle in the **Enabled** colum
 
 ## View when Bits uses knowledge in an investigation
 
-When Bits applies situational context or skills to an investigation, they appear in an **Organization context** section at the top of the investigation's **Investigative steps**. The section header summarizes what was applied, for example, how many skills Bits applied during planning and how many situational context entries it applied.
+When Bits applies situational context or skills to an investigation, they appear in an **Organization context** section at the top of the investigation's **Investigative steps**.
 
-Each applied entry is labeled with its type, such as **Situational Context** or **Skill**. Click **See Details** on an entry to view its content, who last edited it and when, and links to:
+Click **See Details** on an entry to view its content, who last edited it and when, and links to:
 
 - **Edit Context Entry**: Update the entry directly from the investigation.
-- **View in Knowledge Sources**: Open the entry on the Knowledge Sources page.
+- **View in Knowledge Sources**: Opens the Knowledge Sources page in a new tab.
 
 <!-- TK: Update the skill label once the "Guidance" rename ships. -->
 
