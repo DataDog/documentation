@@ -52,7 +52,7 @@ Each issue has a severity. Fleet Automation groups issues by severity:
 
 ### Issue lifecycle
 
-Some checks run periodically. Others run only when the Agent starts, such as configuration checks. Agents send their open issues to Datadog every 15 minutes.
+Some checks run periodically. Others run only when the Agent starts. Agents send their open issues to Datadog every 15 minutes.
 
 An issue resolves after the check that reported it no longer detects the problem. For checks that run at startup, restart the Agent after you apply the fix. If the problem comes back, the issue opens again.
 
