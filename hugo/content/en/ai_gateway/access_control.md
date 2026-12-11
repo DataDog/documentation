@@ -51,6 +51,36 @@ For tighter control over who can call models:
 - Review policy membership and routing rule targets regularly.
 - Give the `ai_gateway_config_write` permission only to administrators. A user with it can create an access policy for any provider they can view.
 
+## Restrict who can view and edit gateway resources
+
+Access policies decide who can call models. Separately, each access policy, routing rule, provider, and data capture override has its own access settings, which decide who can view and edit it. These settings use [granular access control][14].
+
+| Resource | Where to set access | Access levels |
+|---|---|---|
+| Access policy | Step 3 of [Access policies](#access-policies) | Viewer, Runner, Editor |
+| Routing rule | The {{< ui >}}Access{{< /ui >}} step of the routing rule editor | Viewer, Editor |
+| Provider | The {{< ui >}}Access{{< /ui >}} step of the provider setup | Viewer, Editor |
+| Data capture override | The override's {{< ui >}}Permissions{{< /ui >}} action | Viewer, Editor |
+
+A resource without access settings is open to everyone in your organization. Access settings only restrict access: users still need `ai_gateway_config_read` to view gateway configuration and `ai_gateway_config_write` to change it.
+
+When you restrict a resource:
+
+- Users without access don't see it in lists, and a request for it by ID returns HTTP `404`.
+- An access policy that includes providers, models, or routing rules a user can't view shows them as restricted. Saving the policy keeps them.
+- A restricted data capture override still applies to matching traffic.
+
+### Keep access for administrators and automation
+
+Restrictions apply to everyone, including administrators. If a resource's access settings leave out your automation, such as the service account Terraform uses, the automation can no longer read the resource. Terraform then plans to create it again, and the plan or apply fails.
+
+To keep access to every gateway resource, grant a team or role [unrestricted access][15]. Under {{< ui >}}Choose Content Scope{{< /ui >}}, select {{< ui >}}Assets{{< /ui >}}, then select the AI Gateway resource types. Members get **Editor** access to every existing and future resource of those types. Changing an individual resource's access settings does not remove it.
+
+- For access policies, **Editor** includes **Runner**, so unrestricted access to access policies lets members call every model those policies include. Grant it only to the teams and roles that need it.
+- For automation, add the service account to a dedicated role, and grant unrestricted access to that role.
+
+A user with the `user_access_manage` permission can [elevate their access][16] to a restricted resource they can open. A resource they cannot view doesn't appear in the gateway, so update its restriction policy with the [Restriction Policies API][17] instead.
+
 ## Reasoning effort and fast mode
 
 Use access policies to control which callers can request higher reasoning effort or premium fast mode. Model access, reasoning limits, and fast-mode permission are separate checks: access to a model does not grant every option that model offers.
@@ -202,6 +232,10 @@ If a request unexpectedly succeeds, review every applicable access policy and th
 
 [8]: https://app.datadoghq.com/llm/gateway/access
 [13]: /account_management/teams/manage/
+[14]: /account_management/rbac/granular_access/
+[15]: /account_management/rbac/data_access/#unrestricted-user-groups
+[16]: /account_management/rbac/granular_access/#elevate-access-to-individual-resources
+[17]: /api/latest/restriction-policies/
 
 [reasoning-1]: /ai_gateway/getting_started/
 [reasoning-2]: https://app.datadoghq.com/llm/gateway/access

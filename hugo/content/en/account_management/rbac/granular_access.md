@@ -15,6 +15,10 @@ Use the different principals to control access patterns in your organization and
 
 | Supported resources with granular access control | Team-based access | Role-based access | User / service account-based access |
 |--------------------------------------------------|-------------------|-------------------|-------------------------------------|
+| [AI Gateway access policies][31]                 | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway data capture overrides][31]          | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway providers][31]                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
+| [AI Gateway routing rules][31]                   | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Apps][13]                                       | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [AWS Accounts][11]                               | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
 | [Azure App Registrations][11]                    | {{< X >}}         | {{< X >}}         | {{< X >}}                           |
@@ -87,3 +91,4 @@ A user with the `user_access_manage` permission can elevate their access to any 
 [28]: /incident_response/status_pages/#granular-access-control
 [29]: /integrations/oracle_cloud_infrastructure/#limit-edit-access
 [30]: /agent/fleet_automation/access_control/#scoped-permissions-for-fleet-automation
+[31]: /ai_gateway/access_control/#restrict-who-can-view-and-edit-gateway-resources
