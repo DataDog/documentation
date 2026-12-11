@@ -33,6 +33,7 @@ This page covers setup for two identity providers: AWS (for Datadog API calls an
 <li><b>Datadog API</b>: Authenticate API calls using AWS credentials mapped to a Datadog user or service account. The Datadog Terraform provider and the Go and Python API clients support this flow. Available for all customers.</li>
 <li><b>Datadog Agent</b>: Authenticate the Agent using AWS credentials to receive automatically managed and rotated API keys.</li>
 <li><b>GitHub Actions</b>: Authenticate a workflow by exchanging its GitHub OIDC token for a short-lived Datadog credential. In Preview.</li>
+<li><b>Microsoft Entra ID SCIM provisioning</b>: Entra ID provisions users to Datadog without a stored token. Entra ID authenticates with a token from your tenant, and Datadog issues a short-lived token that can only be used for SCIM. This doesn't use identity or intake mappings. See <a href="/account_management/scim/entra/">Configure SCIM with Microsoft Entra ID</a>.</li>
 </ul>
 {{< /site-region >}}
 
