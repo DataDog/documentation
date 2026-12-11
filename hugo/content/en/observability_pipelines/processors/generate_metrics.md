@@ -129,7 +129,7 @@ The Worker groups generated metric points by series and by the log's `timestamp`
 
 When a log reaches the processor, the Worker compares the log's timestamp value with its own clock to determine whether the log is late. A log can arrive late at the pipeline or be delayed within it.
 
-Logs are already old when they enter the pipeline when:
+Logs can be old before they enter the pipeline when:
 - An upstream system writes logs in batches, or the Worker reads logs from files or object storage. For example, AWS load balancer and CloudTrail logs are written to Amazon S3 every few minutes.
 - The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker received the log. See [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format).
 - The clock on the system that sets the log's timestamp differs from the clock on the Worker host.
