@@ -68,3 +68,20 @@ entries:
       - UpdateApplicationSecurityWafPolicy
     title: Document Application Security WAF custom rules, exclusion filters and
       policies as served
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42806
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document more Application Security WAF behaviour as served

@@ -16475,7 +16475,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0` means the latest release. Responses never return a negative version.
           example: 0
           format: int64
           type: integer
@@ -16528,7 +16529,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0`, the default, uses the latest release. A negative value returns a `400` error.
           example: 0
           format: int64
           type: integer
@@ -16662,7 +16664,7 @@ components:
           example: false
           type: boolean
         enabled:
-          description: When false, this ruleset will not match any traffic.
+          description: When false, this ruleset will not match any traffic. Responses always return `true`.
           example: true
           type: boolean
         id:
@@ -16678,7 +16680,8 @@ components:
       description: The scope of the WAF policy.
       properties:
         env:
-          description: The environment scope for the WAF policy.
+          description: >-
+            The environment scope for the WAF policy. Responses return `none` for a scope entry without an environment.
           example: "prod"
           type: string
         service:
@@ -16740,7 +16743,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0`, the default, uses the latest release. A negative value returns a `400` error.
           example: 0
           format: int64
           type: integer
@@ -17094,6 +17098,11 @@ components:
     ApplicationSecurityWafCustomRuleActionParameters:
       description: The parameters of the action. Required when the action is `block_request` or `redirect_request`.
       properties:
+        grpc_status_code:
+          description: >-
+            The gRPC status code to return when the WAF custom rule blocks a gRPC request. Used only with `block_request`.
+          format: int64
+          type: integer
         location:
           description: |-
             The location to redirect to when the WAF custom rule triggers. Used only with `redirect_request`,
@@ -17108,6 +17117,11 @@ components:
           example: 403
           format: int64
           type: integer
+        type:
+          description: |-
+            The type of the blocking response body. Used only with `block_request`. Tracers support `auto`,
+            `html`, and `json`.
+          type: string
       type: object
     ApplicationSecurityWafCustomRuleAttributes:
       description: "A WAF custom rule."
@@ -17580,7 +17594,8 @@ components:
           example: true
           type: boolean
         policy_id:
-          description: The identifier of an existing WAF policy.
+          description: >-
+            The identifier of an existing WAF policy. Creating a WAF custom rule with an unknown identifier returns a `404` error. Updating an existing WAF custom rule does not check the identifier.
           example: recommended
           type: string
       required:
@@ -18056,7 +18071,8 @@ components:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResource"
       type: object
     ApplicationSecurityWafExclusionFilterRulesTarget:
-      description: Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored.
+      description: >-
+        Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored. An item with neither `rule_id` nor `tags` returns a `400` error.
       properties:
         rule_id:
           description: Target a single WAF rule based on its identifier.
@@ -262644,6 +262660,12 @@ paths:
           description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
           content:
             application/json:
@@ -262754,6 +262776,7 @@ paths:
         Update a specific WAF custom Rule.
         Returns the Custom Rule object when the request is successful.
         If no custom rule has the given ID, the rule is created with that ID.
+        Creating it this way with an unknown policy identifier returns a 404.
         Making a `business_logic` rule blocking returns a 403.
       operationId: UpdateApplicationSecurityWafCustomRule
       parameters:
@@ -262831,6 +262854,12 @@ paths:
           description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
           content:
             application/json:
@@ -263054,6 +263083,8 @@ paths:
     put:
       description: |-
         Update a specific WAF exclusion filter using its identifier.
+        The request body replaces the whole exclusion filter: attributes left out are cleared, and the identifier
+        in the path is used instead of `data.id`. The creation metadata is kept.
         Returns the exclusion filter object when the request is successful.
       operationId: UpdateApplicationSecurityWafExclusionFilter
       parameters:
@@ -263364,7 +263395,7 @@ paths:
                         rules: []
                         rulesets: []
                         scope: []
-                        version: -1
+                        version: 0
                       id: cc3e574d-9b5a-4310-b7f4-5560483f84b1
                       meta:
                         added_at: "2026-04-16T10:25:20Z"
