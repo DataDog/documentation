@@ -233,20 +233,56 @@ Browser exports of image widgets can include trailing data-URI references. Docum
 
 API writes accept nonempty base64 PNG, JPEG, or GIF sources smaller than 4 MiB. This includes image-widget `definition.url` and `definition.url_dark_theme`. Repeated sources can share an upload while retaining separate placements and metadata. Browser paste inserts pending images before uploading; file import waits for completed uploads.
 
-## Dates, dropdowns, and actions
+## Dates and actions {#dates-dropdowns-and-actions}
 
-The link forms below encode dates, dropdowns, and actions in Notebooks Markdown. Preserve their destinations when editing exports. Their navigation behavior may change. To add a dropdown to a full notebook document, see [Dropdown templates][10].
+Preserve the link destinations below when editing exported dates and actions. Their navigation behavior may change. For selectable options, see [Dropdowns][11].
 
-In this table, `TIMESTAMP`, `TEMPLATE_ID`, `OPTION_ID`, and `…` represent values supplied by the notebook or caller. These are format sketches, not complete payloads.
+In this table, `TIMESTAMP` and `…` represent values supplied by the notebook or caller.
 
 | Content                  | Encoding                                                                                     | Required context and fallback                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Date or datetime         | `[label](?start=TIMESTAMP&hasTime=true)`                                                     | `start` is milliseconds since the UNIX epoch; `hasTime=false` means date only. The label can reflect the exporting user's timezone. Don't infer the timestamp from it. |
-| Dropdown                 | `[label](#dropdown:TEMPLATE_ID/OPTION_ID)`                                                   | Requires the matching dropdown template in metadata. An unknown template becomes unlinked label text; a missing or invalid option can normalize to the first option.   |
 | Time frame action         | `[label](?type=timeframeAction&start=…&end=…&paused=…&mode=…&color=…&buttonText=…)`          | Query fields carry configuration. Absent optional fields use import defaults.                                                                                          |
 | Template-variable action | `[label](?type=templateVarAction&tvarName=…&tvarValues=…&tvarValues=…&color=…&buttonText=…)` | Repeated `tvarValues` carry selections. Preserve all values.                                                                                                           |
 
-Dropdowns can also use reference links:
+## Dropdowns
+
+### Dropdown templates
+
+Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
+
+```markdown
+---
+dropdown_templates:
+    - id: status
+      name: Status
+      options:
+          - id: investigating
+            label: Investigating
+            color: blue
+          - id: resolved
+            label: Resolved
+            color: green
+---
+
+# Checkout investigation
+
+| Service  | Status                                          |
+| -------- | ----------------------------------------------- |
+| checkout | [Investigating](#dropdown:status/investigating) |
+```
+
+Use unique template IDs within the notebook and unique option IDs within each template. In this example, `#dropdown:status/investigating` selects the `investigating` option from the `status` template.
+
+Import the Markdown file in Notebooks or send it to the [Notebooks v2 API][1] with `Content-Type: text/markdown`. Use `POST /api/v2/notebooks` to create a notebook and `PATCH /api/v2/notebooks/<NOTEBOOK_ID>` to update one. File import and full-document PATCH replace the body of an existing notebook, so include the content and templates you want to keep.
+
+API content operations such as append and section replacement leave notebook metadata unchanged. To add a chip through a content operation, reference a template that already exists in the notebook.
+
+### Dropdown links
+
+Use `[label](#dropdown:TEMPLATE_ID/OPTION_ID)` to insert a chip inline. The template ID selects the dropdown, and the option ID sets the chip's initial selection. An unknown template leaves the label as plain text. A missing or invalid option can fall back to the first option.
+
+A reference link can encode the same dropdown.
 
 ```markdown
 Status: [Investigating][dropdown-1]
@@ -254,7 +290,7 @@ Status: [Investigating][dropdown-1]
 [dropdown-1]: #dropdown:TEMPLATE_ID/OPTION_ID
 ```
 
-Include the reference definition when copying a fragment, or use the inline form. Either form still needs the dropdown template. Reference labels such as `dropdown-1` aren't stable identifiers; the destination carries identity.
+Include the reference definition when copying a fragment, or use the inline form. The destination carries the template and option IDs.
 
 ## Comments and incident content
 
@@ -277,7 +313,7 @@ Use HTML for [rich tables][8] with multiple paragraphs or explicit column widths
 
 ## Metadata
 
-Markdown exports and `text/markdown` API payloads include notebook metadata as YAML frontmatter, enclosed by `---` at the start of the document. Metadata includes tags, time frame, template variables, and dropdown templates.
+Markdown exports and `text/markdown` API payloads include notebook metadata as YAML frontmatter, enclosed by `---` at the start of the document. Metadata includes tags, time frame, template variables, and [dropdown templates][10].
 
 ```markdown
 ---
@@ -300,37 +336,6 @@ The Markdown document starts after the closing `---`, with an H1 for the noteboo
 
 Exports can also include read-only metadata such as `created_by`, which is ignored on import.
 
-### Dropdown templates
-
-Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
-
-```markdown
----
-dropdown_templates:
-  - id: status
-    name: Status
-    options:
-      - id: investigating
-        label: Investigating
-        color: blue
-      - id: resolved
-        label: Resolved
-        color: green
----
-
-# Checkout investigation
-
-| Service  | Status |
-| -------- | ------ |
-| checkout | [Investigating](#dropdown:status/investigating) |
-```
-
-Use unique template IDs within the notebook and unique option IDs within each template. The chip's link destination selects its initial option. In this example, `#dropdown:status/investigating` selects `investigating` from the `status` template.
-
-Import the Markdown file in Notebooks or send it to the [Notebooks v2 API][1] with `Content-Type: text/markdown`. Use `POST /api/v2/notebooks` to create a notebook and `PATCH /api/v2/notebooks/<NOTEBOOK_ID>` to update one. File import and full-document PATCH replace the body of an existing notebook, so include the content and templates you want to keep.
-
-API content operations such as append and section replacement leave notebook metadata unchanged. To add a chip through a content operation, reference a template that already exists in the notebook.
-
 ## Check a Markdown round trip
 
 Test content through the path the integration uses. Browser downloads, paste, file import, and API transformations share the format but have different widget, image, metadata, and link-resolution behavior.
@@ -352,3 +357,4 @@ Test content through the path the integration uses. Browser downloads, paste, fi
 [8]: #tables
 [9]: /notebooks/guide/notebooks_api/#titles-and-metadata
 [10]: #dropdown-templates
+[11]: #dropdowns
