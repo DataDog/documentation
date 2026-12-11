@@ -117,7 +117,7 @@ An AWS identity mapping lets workloads with a matching ARN call the Datadog API 
 5. Select the **Target Identity**: the Datadog user or service account the workload authenticates as.
 6. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/identity-mapping-create.png" alt="Create Identity Mapping dialog with AWS selected as the Identity Provider, and fields for Source Pattern (ARN) and Target Identity" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/identity-mapping-create.png" alt="Create Identity Mapping dialog with AWS selected as the Identity Provider, and fields for Source Pattern (ARN) and Target Identity." style="width:70%;" >}}
 
 #### Using the API
 
@@ -190,7 +190,11 @@ provider "datadog" {
 }
 ```
 
-The Python API client can also authenticate with an AWS identity mapping instead of API and application keys. Set an AWS authentication provider and your organization UUID on the client configuration:
+The Python API client can also authenticate with an AWS identity mapping instead of API and application keys. Before you run the following example, set these environment variables:
+
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. The Python client reads AWS credentials only from these variables.
+- `DD_ORG_UUID`: your organization UUID
+- `DD_SITE`: your Datadog site ({{< region-param key="dd_site" code="true" >}})
 
 ```python
 import os
@@ -206,7 +210,6 @@ with ApiClient(configuration) as api_client:
     print(TeamsApi(api_client).list_teams())
 ```
 
-The Python client reads AWS credentials only from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` environment variables. Set `DD_SITE` to your Datadog site ({{< region-param key="dd_site" code="true" >}}).
 
 For the Go API client, see the [AWS authentication example][13].
 
@@ -224,7 +227,7 @@ An AWS intake mapping lets Datadog Agents with a matching ARN send telemetry. Un
 4. Enter an assumed-role ARN pattern in **Source Pattern (ARN)**, for example `arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*`. See the [AWS ARN patterns](#aws-arn-patterns) section.
 5. Click {{< ui >}}Create Mapping{{< /ui >}}.
 
-{{< img src="account_management/workload_identity_federation/intake-mapping-create.png" alt="Create Intake Mapping dialog with AWS selected as the Identity Provider, a Source Pattern (ARN) field, and collapsed Additional settings" style="width:70%;" >}}
+{{< img src="account_management/workload_identity_federation/intake-mapping-create.png" alt="Create Intake Mapping dialog with AWS selected as the Identity Provider, a Source Pattern (ARN) field, and collapsed Additional settings." style="width:70%;" >}}
 
 #### Using the API
 
