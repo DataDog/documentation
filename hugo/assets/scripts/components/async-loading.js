@@ -184,8 +184,8 @@ function loadPage(newUrl) {
             const hasScript = newContent.getElementsByTagName('script').length;
 
             // The footer language links point at the current page, so they come from the new page.
-            // A page with a different footer (e.g. footer-small.html on /events/) has no such
-            // links, and gets a full page load so its own footer renders.
+            // Moving to or from a footer without them (module footer_slim, disable_footer) needs a
+            // full page load.
             const currentFooterLangLinks = document.querySelector('.js-footer-lang-links');
             const newFooterLangLinks = newDocument.querySelector('.js-footer-lang-links');
             const footerChanges = !currentFooterLangLinks !== !newFooterLangLinks;
@@ -265,8 +265,7 @@ function loadPage(newUrl) {
                 }
             }
 
-            // The sidebar language list differs per page (missing translations are not listed), so
-            // it comes from the new page. Without a sidebar there, the current (hidden) list stays.
+            // The sidebar language list differs per page (missing translations are not listed).
             const currentLangMenu = document.querySelector('.language-select-container .dropdown-menu');
             const newLangMenu = newDocument.querySelector('.language-select-container .dropdown-menu');
 
