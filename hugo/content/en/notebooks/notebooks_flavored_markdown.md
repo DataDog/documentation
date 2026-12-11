@@ -251,6 +251,8 @@ In this table, `TIMESTAMP` and `…` represent values supplied by the notebook o
 
 Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
 
+For `color`, use `gray`, `red`, `amber`, `yellow`, `green`, `blue`, `indigo`, `purple`, or `pink`. Add `-soft` to any of these names for a softer shade, such as `blue-soft`. Markdown file import uses `gray-soft` if the color is missing or unrecognized.
+
 ```markdown
 ---
 dropdown_templates:
