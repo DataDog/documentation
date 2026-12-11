@@ -67,13 +67,9 @@ For each workspace you want to monitor:
 3. Enter the name of the app registration that the Datadog Azure integration uses.
 4. Select {{< ui >}}Contributor{{< /ui >}}, then click {{< ui >}}Add{{< /ui >}}.
 
-The Contributor role covers every Data Observability feature for Fabric:
+The Contributor role covers every Data Observability feature for Fabric, including Warehouse query history from [Query Insights][7] and pipeline lineage.
 
-- Reading [Query Insights][7] for Warehouse query history.
-- Reading Lakehouse table metadata from OneLake.
-- Reading pipeline definitions, which Datadog uses for pipeline lineage.
-
-**Note**: The Contributor role includes write access to the items in the workspace. Datadog reads metadata, runs read-only queries, and reads run history. It does not change your Fabric items or data.
+**Note**: The Contributor role includes write access to the items in the workspace. Datadog only reads from Fabric; it doesn't change your Fabric items or data.
 
 The workspace role applies to every item in the workspace, including items created later. You don't need to share individual items or run `GRANT` statements.
 
@@ -184,7 +180,7 @@ If a workspace, Warehouse, Lakehouse, Spark job, or pipeline doesn't appear in D
 
 ### Syncs stop because of throttling
 
-Fabric limits how many API requests an identity can make, and rejects requests when a capacity runs out of compute. When Fabric throttles a sync, Datadog stops that sync and continues from where it left off on the next scheduled run. If throttling persists, check the usage of the capacity that hosts your workspaces.
+Fabric limits how many requests an identity can make, and rejects requests when a capacity runs out of compute. When Fabric throttles a sync, Datadog continues it on the next scheduled run. If throttling persists, check the usage of the capacity that hosts your workspaces.
 
 ## Limitations
 

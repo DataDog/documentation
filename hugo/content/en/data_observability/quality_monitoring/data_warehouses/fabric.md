@@ -24,7 +24,7 @@ Data Observability for Microsoft Fabric Warehouse is in Preview. Contact your Da
 
 The Microsoft Fabric Warehouse integration connects Datadog to your Fabric Warehouses to sync metadata, query history, and table-level metrics. Use it to monitor data quality, detect anomalies, and trace lineage across your Warehouses.
 
-Datadog uses the Fabric REST API to discover workspaces and Warehouses. It then connects to each Warehouse's SQL endpoint to read metadata, run data quality queries, and read query history from [Query Insights][1].
+Datadog connects to each Warehouse's SQL endpoint to read metadata, run data quality queries, and read query history from [Query Insights][1].
 
 ## Setup
 
@@ -34,7 +34,7 @@ Datadog uses the Fabric REST API to discover workspaces and Warehouses. It then 
 4. Optionally, add [filters][3] to limit which Warehouses Datadog monitors. For example, `<WORKSPACE_ID>/SalesWarehouse` matches only the `SalesWarehouse` Warehouse in one workspace.
 5. Click {{< ui >}}Save{{< /ui >}}.
 
-Datadog connects to each Warehouse's SQL endpoint on port 1433 with a read-only connection, so the endpoint must accept connections from the public internet.
+Each Warehouse's SQL endpoint must accept connections from the public internet.
 
 ## What Datadog collects
 
@@ -42,9 +42,8 @@ Datadog connects to each Warehouse's SQL endpoint on port 1433 with a read-only 
 
 Every hour, Datadog syncs the following from each Warehouse:
 
-- Schemas, except system schemas such as `sys`, `INFORMATION_SCHEMA`, and `queryinsights`.
-- Tables and views.
-- Columns, with their data type, nullability, and position.
+- Schemas, tables, and views.
+- Columns, with their data type and nullability.
 
 Allow up to an hour for the first sync. In the [Data Observability Catalog][4], Warehouses and their tables appear under {{< ui >}}Microsoft Fabric{{< /ui >}} as {{< ui >}}Warehouses{{< /ui >}} and {{< ui >}}Warehouse tables{{< /ui >}}.
 
@@ -53,23 +52,15 @@ Allow up to an hour for the first sync. In the [Data Observability Catalog][4], 
 
 ### Query history
 
-When {{< ui >}}Collect query history{{< /ui >}} is on, Datadog reads completed queries from the `queryinsights.exec_requests_history` view every 10 minutes. For each query, Datadog collects the SQL text, status, start and end times, duration, CPU time, row count, data scanned, and the login and program that ran it.
-
-- Queries appear in Query Insights up to 15 minutes after they finish, so Datadog collects them about 20 minutes after they end.
-- The first collection reads the last hour of history.
+When {{< ui >}}Collect query history{{< /ui >}} is on, Datadog collects completed queries from Query Insights every 10 minutes, including each query's SQL text, status, duration, and the user that ran it. Queries appear in Query Insights up to 15 minutes after they finish, so allow about 20 minutes for a query to appear in Datadog.
 
 Datadog uses query history to build table-level lineage between your Warehouse tables. See [Lineage][5].
 
 ## Monitor data quality
 
-After the first sync completes, create a [Data Observability monitor][6] to alert on Warehouse tables and columns. Datadog runs each monitor's query on the Warehouse's SQL endpoint:
+After the first sync completes, create a [Data Observability monitor][6] to alert on row count, column-level metrics, and custom SQL metrics. Datadog runs each monitor's query on the Warehouse's SQL endpoint.
 
-| Metric | How Datadog computes it |
-|---|---|
-| Row count | Counts the table's rows (`COUNT_BIG`). Works on tables and views. |
-| Freshness | Fabric doesn't expose a table-level last-modified time. To monitor freshness, create a freshness monitor on a timestamp column, which uses the column's latest value. |
-| Column metrics, such as nullness and uniqueness | Queries the column. |
-| Custom SQL | Runs your query. |
+Fabric doesn't expose a table-level last-modified time, so to monitor freshness, create a freshness monitor on a timestamp column.
 
 Monitor queries use compute on the Warehouse's capacity. See [Data Observability Integration Overhead][7].
 
@@ -79,7 +70,7 @@ For authentication errors, missing workspaces, and throttling, see [Troubleshoot
 
 ### A Warehouse or its tables are missing
 
-If the sync history shows `Could not complete catalog collection for Warehouse <NAME> in workspace <WORKSPACE_ID>`, Datadog could not read that Warehouse. Verify the following:
+If the sync history shows `Could not complete catalog collection for Warehouse <NAME> in workspace <WORKSPACE_ID>`, verify the following:
 
 - The Warehouse's capacity is running.
 - The Warehouse's SQL endpoint accepts connections from the public internet.

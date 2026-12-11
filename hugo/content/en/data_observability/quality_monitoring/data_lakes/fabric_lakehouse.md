@@ -24,7 +24,7 @@ Data Observability for Microsoft Fabric Lakehouse is in Preview. Contact your Da
 
 The Microsoft Fabric Lakehouse integration connects Datadog to the Delta tables in your Fabric Lakehouses. Use it to monitor table schemas, row counts, freshness, and column-level data quality, and to trace lineage from the Spark jobs and pipelines that write your tables.
 
-Datadog reads Lakehouse metadata from OneLake. It lists each Lakehouse's schemas and tables, then reads each table's Delta transaction log to get its columns, row count, and last update time. Datadog doesn't read your data files to build the catalog. Monitors that need a query, such as column metrics, run on the Lakehouse's SQL analytics endpoint.
+Datadog reads table metadata from OneLake, without reading your data. Monitors that need a query, such as column metrics, run on the Lakehouse's SQL analytics endpoint.
 
 ## Setup
 
@@ -37,13 +37,13 @@ Datadog reads Lakehouse metadata from OneLake. It lists each Lakehouse's schemas
 
 Every hour, Datadog syncs the following from each Lakehouse:
 
-- **Schemas**: For a Lakehouse with schemas enabled, each schema. For a Lakehouse without schemas, all tables appear in the `dbo` schema.
-- **Tables**: Each Delta table under the Lakehouse's `Tables` folder.
-- **Columns**: The table's top-level columns, with their Spark data type, such as `long`, `decimal(18,2)`, or `timestamp_ntz`, and nullability. A nested column, such as a `struct`, `array`, or `map`, appears as one column with its full type.
-- **Row count**: The number of rows, computed from the file statistics in the Delta log, minus rows removed by deletion vectors.
-- **Freshness**: The time of the most recent commit in the Delta log that changed the table's data.
+- **Schemas**: For a Lakehouse without schemas enabled, all tables appear in the `dbo` schema.
+- **Tables**: The Lakehouse's Delta tables.
+- **Columns**: Each column's name, data type, and nullability.
+- **Row count**: The number of rows in each table.
+- **Freshness**: The last time each table's data changed.
 
-Allow up to an hour for the first sync. If a sync can't read all your Lakehouses in one run, it continues with the remaining Lakehouses on the next run.
+Allow up to an hour for the first sync.
 
 In the [Data Observability Catalog][3], Lakehouses and their tables appear under {{< ui >}}Microsoft Fabric{{< /ui >}} as {{< ui >}}Lakehouses{{< /ui >}} and {{< ui >}}Lakehouse tables{{< /ui >}}.
 
@@ -55,41 +55,29 @@ In the [Data Observability Catalog][3], Lakehouses and their tables appear under
 
 ### Tables Datadog skips
 
-Datadog doesn't catalog the following tables:
+Datadog doesn't catalog the following:
 
-- Tables that are not Delta tables. The sync history reports how many were skipped.
-- Files in the Lakehouse's `Files` folder.
-- Backup copies that Fabric creates, named `<TABLE>_backup_<GUID>`.
-- Tables in the `_mlv_system` schema, which holds bookkeeping tables for materialized lake views.
+- Tables that are not Delta tables, and files in the Lakehouse's `Files` folder.
+- Backup copies of tables that Fabric creates, and the system tables of materialized lake views.
 - The staging Lakehouses that Dataflow Gen2 creates.
 
-When Datadog can't compute a table's row count or freshness from the Delta log, it leaves that value empty instead of reporting a wrong one. For example:
-
-- The row count is empty when the Delta log has no file statistics or uses V2 checkpoints.
-- The freshness is empty when the table's last data change is more than 20 commits older than its latest checkpoint, or when the commit files that record it were cleaned up.
+If a table's Delta log doesn't have enough information for a row count or freshness, Datadog leaves that value empty.
 
 ## Monitor data quality
 
-After the first sync completes, create a [Data Observability monitor][4] to alert on Lakehouse tables and columns. Depending on the monitor, Datadog uses either the values from the Delta log or a query on the Lakehouse's SQL analytics endpoint:
+After the first sync completes, create a [Data Observability monitor][4] to alert on Lakehouse tables and columns:
 
-| Monitor | Source |
+| Monitor | How it works |
 |---|---|
-| Row count and freshness, without a filter, group by, or custom schedule | The hourly Delta log sync. These monitors don't run queries or use capacity compute. |
-| Row count with a filter, group by, custom schedule, or source-to-target comparison | A count query on the SQL analytics endpoint. |
+| Row count and freshness | Use the values from the hourly sync, without running queries. |
+| Row count with a filter, group by, custom schedule, or source-to-target comparison | Runs a query on the SQL analytics endpoint. |
 | Freshness with a filter, group by, or custom schedule | Not supported. Create a freshness monitor on a timestamp column instead. |
-| Column metrics, such as nullness, uniqueness, and column freshness | A query on the SQL analytics endpoint. |
-| Custom SQL, on a Lakehouse, schema, or table | Your query, on the SQL analytics endpoint. |
+| Column metrics, such as nullness, uniqueness, and column freshness | Runs a query on the SQL analytics endpoint. |
+| Custom SQL | Runs your query on the SQL analytics endpoint. |
 
-Row count and freshness monitors that use the Delta log update hourly, when the sync runs. Running one of these monitors on demand doesn't fetch a new value.
+Row count and freshness monitors update when the hourly sync runs, so running them on demand doesn't fetch a new value.
 
-Column metrics work only on the column types that the SQL analytics endpoint exposes:
-
-- Numeric: `long`, `bigint`, `int`, `integer`, `tinyint`, `smallint`, `double`, `float`, `real`, `decimal`, `numeric`
-- Boolean: `boolean`
-- Date and time: `date`, `timestamp`
-- String and binary: `string`, `char`, `varchar`, `binary`
-
-The SQL analytics endpoint doesn't expose columns of other types, such as `struct`, `array`, `map`, and `timestamp_ntz`, so Datadog doesn't compute column metrics for them.
+Column metrics are available only for columns that the SQL analytics endpoint exposes. Columns of types such as `struct`, `array`, `map`, and `timestamp_ntz` don't support column metrics.
 
 Queries on the SQL analytics endpoint use compute on the Lakehouse's capacity. See [Data Observability Integration Overhead][5].
 
@@ -98,9 +86,9 @@ Queries on the SQL analytics endpoint use compute on the Lakehouse's capacity. S
 Lakehouse tables connect to the jobs that read and write them:
 
 - [Fabric Spark notebooks and Spark Job Definitions][6] that send OpenLineage events.
-- [Fabric Data Factory pipelines][7], from the activities in each pipeline's definition.
+- [Fabric Data Factory pipelines][7].
 
-Lineage uses the same tables as the Lakehouse sync, so each table appears once, with its metadata and monitors, wherever a job reads or writes it. See [Lineage][8].
+See [Lineage][8].
 
 ## Troubleshooting
 
@@ -108,16 +96,14 @@ For authentication errors, missing workspaces, and throttling, see [Troubleshoot
 
 ### Lakehouses or tables return 403 Forbidden
 
-If the sync history reports workspaces, Lakehouses, or tables that `returned 403 Forbidden and were not cataloged`, or reports `No Fabric Lakehouse tables are readable by the app registration`, Datadog can't read Lakehouse metadata from OneLake. Verify the following:
+If the sync history reports workspaces, Lakehouses, or tables that `returned 403 Forbidden and were not cataloged`, or reports `No Fabric Lakehouse tables are readable by the app registration`, verify the following:
 
 - The app registration has the Contributor role on the workspace.
 - The {{< ui >}}Users can access data stored in OneLake with apps external to Fabric{{< /ui >}} tenant setting is enabled and allows the app registration.
 
-A table that returns 403 is removed from the catalog until Datadog can read it again.
-
 ### Some tables are missing
 
-- If the sync history reports tables that `are not Delta tables and are not cataloged`, those tables use another format. Datadog catalogs only Delta tables.
+- If the sync history reports tables that `are not Delta tables and are not cataloged`, those tables use another format.
 - If the sync history reports tables that `could not be read and were not cataloged`, Datadog retries them on the next sync.
 - Check that the table isn't one of the [tables Datadog skips](#tables-datadog-skips).
 
