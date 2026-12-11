@@ -71665,25 +71665,25 @@ components:
         - private_key
       type: object
     GithubAppGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       example: "123456"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       example: "789012"
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppPrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       example: ""
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71713,22 +71713,22 @@ components:
         - type
       type: object
     GithubAppUpdateGithubAppId:
-      description: The numeric ID of the GitHub App.
+      description: The numeric ID of your GitHub App, found on the app settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateGithubInstallationId:
-      description: The installation ID of the GitHub App.
+      description: 'The installation ID from the URL after installing the app on your org: github.com/organizations/{org}/settings/installations/{id}'
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubAppUpdatePrivateKey:
-      description: PEM-encoded RSA private key for the GitHub App.
+      description: PEM-encoded RSA private key generated from the GitHub App settings page.
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
@@ -71791,7 +71791,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       example: github.example.com
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -71822,7 +71822,7 @@ components:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     GithubPersonalAccessTokenUpdateHostname:
-      description: Hostname of the GitHub Enterprise Server. Omit this field for github.com.
+      description: Override for GitHub Enterprise Server (leave blank for github.com).
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
