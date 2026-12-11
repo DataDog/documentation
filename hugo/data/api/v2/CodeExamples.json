@@ -871,6 +871,27 @@
       "description": "Update the state of an issue returns \"OK\" response"
     }
   ],
+  "CreateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Create an event pipeline returns \"Created\" response"
+    }
+  ],
+  "UpdateEventPipeline": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update an event pipeline returns \"OK\" response"
+    }
+  ],
+  "UpdateEventPipelineOrder": [
+    {
+      "group": "event_pipelines",
+      "suffix": "",
+      "description": "Update the event pipeline order returns \"OK\" response"
+    }
+  ],
   "CreateEvent": [
     {
       "group": "events",

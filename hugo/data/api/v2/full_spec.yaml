@@ -822,6 +822,14 @@ components:
         items:
           $ref: "#/components/schemas/ErrorTrackingIngestionSource"
         type: array
+    EventPipelineId:
+      description: The ID of the event pipeline.
+      example: "Pt1fhF71dcYQo9kGyhGPnw"
+      in: path
+      name: pipeline_id
+      required: true
+      schema:
+        type: string
     ExecutionPolicyId:
       description: The ID of the execution policy.
       example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
@@ -5013,11 +5021,8 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          deprecated: true
-          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
+          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
           example: true
           readOnly: true
           type: boolean
@@ -5030,11 +5035,8 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-          maxLength: 2048
           minLength: 1
           type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5089,43 +5091,6 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
-    AWSCloudAuthIntakeMappingUpdateAttributes:
-      additionalProperties: false
-      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
-      minProperties: 1
-      properties:
-        arn_pattern:
-          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
-          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-          maxLength: 2048
-          minLength: 1
-          type: string
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
-      type: object
-    AWSCloudAuthIntakeMappingUpdateData:
-      description: AWS intake mapping update data.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
-        id:
-          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
-          example: c5c758c6-18c2-4484-ae3f-46b84128404a
-          type: string
-        type:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
-      required:
-        - type
-        - attributes
-      type: object
-    AWSCloudAuthIntakeMappingUpdateRequest:
-      description: Request to update an AWS cloud authentication intake mapping.
-      properties:
-        data:
-          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
-      required:
-        - data
-      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -16496,10 +16461,9 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16531,7 +16495,8 @@ components:
       description: "Create a new WAF policy."
       properties:
         basedOn:
-          description: When creating a new policy, clone the policy indicated by this identifier.
+          description: >-
+            When creating a new policy, clone the policy indicated by this identifier. The new policy copies the base policy's protection presets. For a custom base policy, it also copies the description, version, and rule overrides. Fields sent in the request override the copied values. The base policy's scope is not copied. An unknown identifier returns a `404` error.
           example: recommended
           type: string
         description:
@@ -16549,10 +16514,9 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16655,6 +16619,18 @@ components:
           type: string
       readOnly: true
       type: object
+    ApplicationSecurityPolicyProtectionPreset:
+      description: A protection preset, which makes a predefined set of Datadog-managed WAF rules blocking.
+      enum:
+        - attack-tools
+        - rasp
+        - all-confidence-one
+      example: attack-tools
+      type: string
+      x-enum-varnames:
+        - ATTACK_TOOLS
+        - RASP
+        - ALL_CONFIDENCE_ONE
     ApplicationSecurityPolicyResponse:
       description: Response object that includes a single WAF policy.
       properties:
@@ -16748,12 +16724,11 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy.
+          description: Presets enabled on this policy. Unknown presets are ignored.
           example:
             - attack-tools
           items:
-            example: attack-tools
-            type: string
+            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -17103,34 +17078,41 @@ components:
         - meta
       type: object
     ApplicationSecurityWafCustomRuleAction:
-      description: The definition of `ApplicationSecurityWafCustomRuleAction` object.
+      description: The action to take when the WAF custom rule blocks a request. Cannot be combined with `output`.
       properties:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionAction"
         parameters:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionParameters"
+      required:
+        - action
       type: object
     ApplicationSecurityWafCustomRuleActionAction:
-      default: block_request
-      description: Override the default action to take when the WAF custom rule would block.
+      description: The type of action to take when the WAF custom rule blocks a request.
       enum:
         - redirect_request
         - block_request
+        - block_by_auth
       example: block_request
       type: string
       x-enum-varnames:
         - REDIRECT_REQUEST
         - BLOCK_REQUEST
+        - BLOCK_BY_AUTH
     ApplicationSecurityWafCustomRuleActionParameters:
-      description: The definition of `ApplicationSecurityWafCustomRuleActionParameters` object.
+      description: The parameters of the action. Required when the action is `block_request` or `redirect_request`.
       properties:
         location:
-          description: The location to redirect to when the WAF custom rule triggers.
+          description: |-
+            The location to redirect to when the WAF custom rule triggers. Used only with `redirect_request`,
+            where it is required. Must be a path starting with `/` or an `http` or `https` URL.
           example: "/blocking"
           type: string
         status_code:
           default: 403
-          description: The status code to return when the WAF custom rule triggers.
+          description: |-
+            The status code to return when the WAF custom rule triggers.
+            With `redirect_request`, it must be 301, 302, 303, or 307.
           example: 403
           format: int64
           type: integer
@@ -17141,7 +17123,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17155,16 +17138,29 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         metadata:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleMetadata"
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17172,6 +17168,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17296,6 +17298,8 @@ components:
         - "!exists"
         - equals
         - "!equals"
+        - greater_than
+        - lower_than
       example: "match_regex"
       type: string
       x-enum-varnames:
@@ -17314,6 +17318,8 @@ components:
         - NOT_EXISTS
         - EQUALS
         - NOT_EQUALS
+        - GREATER_THAN
+        - LOWER_THAN
     ApplicationSecurityWafCustomRuleConditionOptions:
       description: Options for the operator of this condition.
       properties:
@@ -17359,13 +17365,17 @@ components:
         value:
           description: |-
             Store the captured value in the specified tag name. Only used with the capture_data operator.
+            With the `equals`, `!equals`, `greater_than`, and `lower_than` operators, the value to compare against.
           example: custom_tag
           type: string
       required:
         - inputs
       type: object
     ApplicationSecurityWafCustomRuleConditionParametersType:
-      description: The type of the value to compare against. Only used with the equals and !equals operator.
+      description: |-
+        The type of the value to compare against. Used only with the `equals`, `!equals`, `greater_than`, and
+        `lower_than` operators. The `greater_than` and `lower_than` operators accept only `signed`, `unsigned`, and
+        `float`.
       enum:
         - boolean
         - signed
@@ -17386,7 +17396,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17400,14 +17411,27 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from a bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17415,6 +17439,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17494,6 +17524,76 @@ components:
           type: string
       readOnly: true
       type: object
+    ApplicationSecurityWafCustomRuleOutput:
+      description: >-
+        What the WAF custom rule produces when it matches, instead of an action. Cannot be combined with `action`.
+      properties:
+        attributes:
+          description: Attributes added to the trace.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttribute"
+          type: array
+        event:
+          description: Indicates whether a security event is generated. Defaults to `true`.
+          example: true
+          type: boolean
+        keep:
+          description: Indicates whether the trace is kept. Defaults to `true`.
+          example: true
+          type: boolean
+      type: object
+    ApplicationSecurityWafCustomRuleOutputAttribute:
+      description: An attribute added to the trace, set either to a literal `value` or to the request data at `address`.
+      properties:
+        address:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionInputAddress"
+        key_path:
+          description: The path to a specific value inside the request data.
+          items:
+            description: A segment of the key path.
+            maxLength: 256
+            type: string
+          maxItems: 32
+          type: array
+        path:
+          description: The attribute path in the trace, in dot notation.
+          example: custom.business_logic.login_method
+          type: string
+        transformers:
+          description: The transformers applied to the request data. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
+        value:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttributeValue"
+      required:
+        - path
+      type: object
+    ApplicationSecurityWafCustomRuleOutputAttributeValue:
+      description: A literal value, string or number.
+      oneOf:
+        - type: string
+        - format: double
+          type: number
+    ApplicationSecurityWafCustomRulePolicy:
+      description: The settings of the WAF custom rule in a WAF policy.
+      properties:
+        blocking:
+          description: Indicates whether the WAF custom rule blocks requests in this policy.
+          example: false
+          type: boolean
+        enabled:
+          description: Indicates whether the WAF custom rule is enabled in this policy.
+          example: true
+          type: boolean
+        policy_id:
+          description: The identifier of an existing WAF policy.
+          example: recommended
+          type: string
+      required:
+        - policy_id
+      type: object
     ApplicationSecurityWafCustomRuleResponse:
       description: Response object that includes a single WAF custom rule.
       properties:
@@ -17534,17 +17634,70 @@ components:
         - type
       type: object
     ApplicationSecurityWafCustomRuleTagsCategory:
-      description: The category of the WAF Rule, can be either `business_logic`, `attack_attempt` or `security_response`.
+      description: |-
+        The category of the WAF rule: `business_logic`, `attack_attempt`, `security_response`, or `api_security`.
+        A `business_logic` rule cannot be blocking.
       enum:
         - attack_attempt
         - business_logic
         - security_response
+        - api_security
       example: "business_logic"
       type: string
       x-enum-varnames:
         - ATTACK_ATTEMPT
         - BUSINESS_LOGIC
         - SECURITY_RESPONSE
+        - API_SECURITY
+    ApplicationSecurityWafCustomRuleTransformer:
+      description: >-
+        A WAF transformer applied to the inputs before the conditions are evaluated. `keys_only` and `values_only` select whether the conditions run on the keys or the values of the inputs.
+      enum:
+        - keys_only
+        - values_only
+        - lowercase
+        - remove_nulls
+        - compress_whitespace
+        - normalize_path
+        - normalize_path_win
+        - url_decode
+        - url_decode_iis
+        - css_decode
+        - js_decode
+        - html_entity_decode
+        - base64_decode
+        - base64url_decode
+        - base64_encode
+        - shell_unescape
+        - url_basename
+        - url_path
+        - url_querystring
+        - remove_comments
+        - unicode_normalize
+      example: lowercase
+      type: string
+      x-enum-varnames:
+        - KEYS_ONLY
+        - VALUES_ONLY
+        - LOWERCASE
+        - REMOVE_NULLS
+        - COMPRESS_WHITESPACE
+        - NORMALIZE_PATH
+        - NORMALIZE_PATH_WIN
+        - URL_DECODE
+        - URL_DECODE_IIS
+        - CSS_DECODE
+        - JS_DECODE
+        - HTML_ENTITY_DECODE
+        - BASE64_DECODE
+        - BASE64URL_DECODE
+        - BASE64_ENCODE
+        - SHELL_UNESCAPE
+        - URL_BASENAME
+        - URL_PATH
+        - URL_QUERYSTRING
+        - REMOVE_COMMENTS
+        - UNICODE_NORMALIZE
     ApplicationSecurityWafCustomRuleType:
       default: custom_rule
       description: The type of the resource. The value should always be `custom_rule`.
@@ -17560,7 +17713,8 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: Indicates whether the WAF custom rule will block the request.
+          description: >-
+            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
           example: false
           type: boolean
         conditions:
@@ -17574,14 +17728,27 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
+        expire_at_seconds:
+          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
+          example: 1767225600
+          format: int64
+          type: integer
         name:
-          description: The name of the WAF custom rule.
+          description: >-
+            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
           example: "Block request from bad useragent"
           type: string
+        output:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
+        policies:
+          description: Per-policy settings of the WAF custom rule.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
+          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17589,6 +17756,12 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
+        transformers:
+          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
+          maxItems: 10
+          type: array
       required:
         - enabled
         - blocking
@@ -17618,6 +17791,12 @@ components:
     ApplicationSecurityWafExclusionFilterAttributes:
       description: Attributes describing a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17629,6 +17808,11 @@ components:
         event_query:
           description: The event query matched by the legacy exclusion filter. Cannot be created nor updated.
           type: string
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17666,9 +17850,80 @@ components:
           readOnly: true
           type: string
       type: object
+    ApplicationSecurityWafExclusionFilterCondition:
+      description: A condition on the request matched by the exclusion filter.
+      properties:
+        operator:
+          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionOperator"
+        parameters:
+          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionParameters"
+      required:
+        - operator
+        - parameters
+      type: object
+    ApplicationSecurityWafExclusionFilterConditionOperator:
+      description: >-
+        The operator used to match the condition inputs. Exclusion filter conditions only use `inputs`, `regex`, `list`, and `options`, so operators that need a value to compare against are not available.
+      enum:
+        - match_regex
+        - "!match_regex"
+        - phrase_match
+        - "!phrase_match"
+        - exact_match
+        - "!exact_match"
+        - ip_match
+        - "!ip_match"
+        - is_xss
+        - is_sqli
+        - exists
+        - "!exists"
+      example: match_regex
+      type: string
+      x-enum-varnames:
+        - MATCH_REGEX
+        - NOT_MATCH_REGEX
+        - PHRASE_MATCH
+        - NOT_PHRASE_MATCH
+        - EXACT_MATCH
+        - NOT_EXACT_MATCH
+        - IP_MATCH
+        - NOT_IP_MATCH
+        - IS_XSS
+        - IS_SQLI
+        - EXISTS
+        - NOT_EXISTS
+    ApplicationSecurityWafExclusionFilterConditionParameters:
+      description: The parameters of an exclusion filter condition.
+      properties:
+        inputs:
+          description: The request inputs on which the condition is evaluated.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
+        list:
+          description: The values used by list operators such as `phrase_match`, `exact_match`, and `ip_match`.
+          items:
+            description: A value to match against.
+            type: string
+          type: array
+        options:
+          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionOptions"
+        regex:
+          description: The regular expression used by the `match_regex` and `!match_regex` operators.
+          example: "^/admin"
+          type: string
+      required:
+        - inputs
+      type: object
     ApplicationSecurityWafExclusionFilterCreateAttributes:
       description: Attributes for creating a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17677,6 +17932,11 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17735,6 +17995,22 @@ components:
       example: "3dd-0uc-h1s"
       readOnly: true
       type: string
+    ApplicationSecurityWafExclusionFilterInput:
+      description: A request input, identified by its WAF address and an optional key path.
+      properties:
+        address:
+          description: The WAF address of the request input.
+          example: server.request.query
+          type: string
+        key_path:
+          description: The path to a specific value inside the input.
+          items:
+            description: A segment of the key path.
+            type: string
+          type: array
+      required:
+        - address
+      type: object
     ApplicationSecurityWafExclusionFilterMetadata:
       description: Extra information about the exclusion filter.
       properties:
@@ -17761,7 +18037,11 @@ components:
       readOnly: true
       type: object
     ApplicationSecurityWafExclusionFilterOnMatch:
-      description: The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
+      description: |-
+        The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the
+        requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
+        A `monitor` exclusion filter can match only on `ip_list`: it cannot have `path_glob`, `parameters`,
+        `rules_target`, `conditions`, or `inputs`.
       enum:
         - monitor
       type: string
@@ -17784,11 +18064,15 @@ components:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResource"
       type: object
     ApplicationSecurityWafExclusionFilterRulesTarget:
-      description: Target WAF rules based either on an identifier or tags.
+      description: Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored.
       properties:
         rule_id:
           description: Target a single WAF rule based on its identifier.
           example: dog-913-009
+          type: string
+        rule_name:
+          description: The name of the WAF rule targeted by `rule_id`.
+          example: Detect common directory discovery scans
           type: string
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterRulesTargetTags"
@@ -17830,6 +18114,12 @@ components:
     ApplicationSecurityWafExclusionFilterUpdateAttributes:
       description: Attributes for updating a WAF exclusion filter.
       properties:
+        conditions:
+          description: >-
+            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
+          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17838,6 +18128,11 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
+        inputs:
+          description: Request inputs excluded from the evaluation of the targeted WAF rules.
+          items:
+            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
+          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -52409,6 +52704,924 @@ components:
       type: string
       x-enum-varnames:
         - CUSTOM_EVENTS
+    EventPipelineAggregationKeyProcessor:
+      description: |-
+        Use the aggregation key processor to set the aggregation key of an event, which groups related events
+        together, from the values of up to five event attributes or tags.
+
+        **Notes**:
+
+        - The values of the sources are sorted, joined and hashed, so the order of the sources does not matter.
+        - When none of the sources has a value, the event is left unchanged.
+        - The event's source is added to the key unless `@evt.source_id` is one of the sources.
+        - Alert events are skipped.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        overwrite_existing:
+          default: false
+          description: |-
+            If `true`, replaces an aggregation key the event already has.
+            If `false`, leaves events that already have an aggregation key unchanged.
+          type: boolean
+        sources:
+          $ref: "#/components/schemas/EventPipelineAggregationKeyProcessorSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineAggregationKeyProcessorType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineAggregationKeyProcessorSources:
+      description: |-
+        Event attributes and tags whose values are hashed into the aggregation key.
+        Prefix a value with `@` to use an event attribute (for example `@check.name`);
+        any other value is a tag key (for example `host`). Between 1 and 5 sources are accepted.
+      example: ["host", "service", "@check.name"]
+      items:
+        description: An event attribute (prefixed with `@`) or a tag key.
+        type: string
+      type: array
+    EventPipelineAggregationKeyProcessorType:
+      default: aggregation-key-processor
+      description: Type of aggregation key processor.
+      enum:
+        - aggregation-key-processor
+      example: aggregation-key-processor
+      type: string
+      x-enum-varnames:
+        - AGGREGATION_KEY_PROCESSOR
+    EventPipelineArithmeticProcessor:
+      description: |-
+        Use the arithmetic processor to add a new attribute (without spaces or special characters
+        in the new attribute name) to an event with the result of the provided formula.
+        This enables you to remap different time attributes with different units into a single attribute,
+        or to compute operations on attributes within the same event.
+
+        The formula can use parentheses and the basic arithmetic operators `-`, `+`, `*`, `/`.
+
+        By default, the calculation is skipped if an attribute is missing.
+        Set `is_replace_missing` to `true` to replace missing attribute values with 0.
+        An attribute is missing if it is not found in the event attributes,
+        or if it cannot be converted to a number.
+
+        **Notes**:
+
+        - The operator `-` needs to be space split in the formula as it can also be contained in attribute names.
+        - If the target attribute already exists, it is overwritten by the result of the formula.
+        - Results are rounded up to the 9th decimal.
+      properties:
+        expression:
+          description: Arithmetic operation between one or more event attributes.
+          example: "@duration_ms / 1000"
+          type: string
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        is_replace_missing:
+          default: false
+          description: |-
+            If `true`, replaces all missing attributes in `expression` with `0`. If `false`,
+            skips the operation when an attribute is missing.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: Name of the attribute that contains the result of the arithmetic operation.
+          example: duration_s
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineArithmeticProcessorType"
+      required:
+        - target
+        - expression
+        - type
+      type: object
+    EventPipelineArithmeticProcessorType:
+      default: arithmetic-processor
+      description: Type of arithmetic processor.
+      enum:
+        - arithmetic-processor
+      example: arithmetic-processor
+      type: string
+      x-enum-varnames:
+        - ARITHMETIC_PROCESSOR
+    EventPipelineAttributeRemapper:
+      description: |-
+        The remapper processor remaps any source attribute(s) or tag to another target attribute or tag.
+        The target tag or attribute name cannot contain `:` or `,`.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        override_on_conflict:
+          default: false
+          description: Whether to override the target element if it's already set.
+          type: boolean
+        preserve_source:
+          default: false
+          description: Remove or preserve the remapped source element.
+          type: boolean
+        source_type:
+          default: attribute
+          description: Defines if the sources are from event `attribute` or `tag`.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperSources"
+        target:
+          description: Final attribute or tag name to remap the sources to.
+          example: state
+          type: string
+        target_format:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperTargetFormat"
+        target_type:
+          default: attribute
+          description: Defines if the final attribute or tag name is from event `attribute` or `tag`.
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineAttributeRemapperType"
+      required:
+        - sources
+        - target
+        - type
+      type: object
+    EventPipelineAttributeRemapperSources:
+      description: Array of source attributes.
+      example: ["check.state"]
+      items:
+        description: Attribute used as a source to remap its value to the target attribute.
+        type: string
+      type: array
+    EventPipelineAttributeRemapperTargetFormat:
+      description: |-
+        If the `target_type` of the remapper is `attribute`, try to cast the value to a new specific type.
+        If the cast is not possible, the original type is kept. `string`, `integer`, or `double` are the possible types.
+        If the `target_type` is `tag`, this parameter may not be specified.
+      enum:
+        - auto
+        - string
+        - integer
+        - double
+      example: integer
+      type: string
+      x-enum-varnames:
+        - AUTO
+        - STRING
+        - INTEGER
+        - DOUBLE
+    EventPipelineAttributeRemapperType:
+      default: attribute-remapper
+      description: Type of attribute remapper.
+      enum:
+        - attribute-remapper
+      example: attribute-remapper
+      type: string
+      x-enum-varnames:
+        - ATTRIBUTE_REMAPPER
+    EventPipelineAttributes:
+      description: Attributes of an event pipeline.
+      properties:
+        description:
+          description: A description of the pipeline.
+          example: Normalize Nagios alerts and group them by host and service.
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        is_read_only:
+          description: |-
+            Whether the pipeline is a read-only integration pipeline managed by Datadog.
+            Read-only pipelines can be reordered, but updating or deleting them returns 403.
+          example: false
+          type: boolean
+        name:
+          description: Name of the pipeline.
+          example: Nagios alerts
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+        - is_enabled
+        - is_read_only
+        - filter
+        - tags
+        - description
+        - processors
+      type: object
+    EventPipelineCategoryProcessor:
+      description: |-
+        Use the category processor to add a new attribute (without spaces or special characters
+        in the new attribute name) to an event matching a provided search query.
+        Use categories to create groups for an analytical view.
+
+        **Notes**:
+
+        - The query can be done on any event attribute or tag, whether it is a facet or not.
+          Wildcards can also be used inside your query.
+        - Once the event has matched one of the processor queries, it stops.
+          Make sure they are properly ordered in case an event could match several queries.
+        - The names of the categories must be unique.
+      properties:
+        categories:
+          $ref: "#/components/schemas/EventPipelineCategoryProcessorCategories"
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: Name of the target attribute whose value is defined by the matching category.
+          example: severity
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineCategoryProcessorType"
+      required:
+        - categories
+        - target
+        - type
+      type: object
+    EventPipelineCategoryProcessorCategories:
+      description: |-
+        Array of categories, each with a filter and the `name` value to assign to events that match it.
+      example:
+        - filter:
+            query: "@state:CRITICAL"
+          name: high
+        - filter:
+            query: "@state:(WARNING OR UNKNOWN)"
+          name: low
+      items:
+        $ref: "#/components/schemas/EventPipelineCategoryProcessorCategory"
+      type: array
+    EventPipelineCategoryProcessorCategory:
+      description: A filter and the value assigned to events that match it.
+      properties:
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        name:
+          description: Value to assign to the target attribute.
+          type: string
+      type: object
+    EventPipelineCategoryProcessorType:
+      default: category-processor
+      description: Type of category processor.
+      enum:
+        - category-processor
+      example: category-processor
+      type: string
+      x-enum-varnames:
+        - CATEGORY_PROCESSOR
+    EventPipelineCreateAttributes:
+      description: Attributes of the event pipeline to create.
+      properties:
+        description:
+          description: A description of the pipeline. At most 35,000 characters.
+          example: Normalize Nagios alerts and group them by host and service.
+          maxLength: 35000
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        name:
+          description: Name of the pipeline. At most 150 characters.
+          example: Nagios alerts
+          maxLength: 150
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+      type: object
+    EventPipelineCreateData:
+      description: The event pipeline to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineCreateAttributes"
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - type
+        - attributes
+      type: object
+    EventPipelineCreateRequest:
+      description: Request body to create an event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineCreateData"
+      required:
+        - data
+      type: object
+    EventPipelineData:
+      description: An event pipeline.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineAttributes"
+        id:
+          description: The ID of the event pipeline.
+          example: "Pt1fhF71dcYQo9kGyhGPnw"
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineDataList:
+      description: The event pipelines of the organization, in processing order.
+      items:
+        $ref: "#/components/schemas/EventPipelineData"
+      type: array
+    EventPipelineDateRemapper:
+      description: |-
+        Use the date remapper to define the attribute that holds the official timestamp of the event.
+        The recognized date formats are ISO8601, UNIX (the milliseconds EPOCH format), and RFC3164.
+
+        If multiple date remapper processors can be applied to a given event,
+        only the first one (according to the pipelines order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineDateRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineDateRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineDateRemapperSources:
+      description: Array of source attributes.
+      example: ["timestamp", "published_date"]
+      items:
+        description: Attribute used as a source to define the event date.
+        type: string
+      type: array
+    EventPipelineDateRemapperType:
+      default: date-remapper
+      description: Type of date remapper.
+      enum:
+        - date-remapper
+      example: date-remapper
+      type: string
+      x-enum-varnames:
+        - DATE_REMAPPER
+    EventPipelineFilter:
+      description: Filter that selects the events a pipeline or category applies to.
+      properties:
+        query:
+          description: The filter query, using the event search syntax. At most 5,000 characters.
+          example: source:nagios
+          maxLength: 5000
+          type: string
+      type: object
+    EventPipelineGrokParser:
+      description: |-
+        Create custom grok rules to parse the full message or a specific attribute of your raw event.
+      properties:
+        grok:
+          $ref: "#/components/schemas/EventPipelineGrokParserRules"
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        samples:
+          $ref: "#/components/schemas/EventPipelineGrokParserSamples"
+        source:
+          default: message
+          description: Name of the event attribute to parse.
+          example: message
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineGrokParserType"
+      required:
+        - source
+        - grok
+        - type
+      type: object
+    EventPipelineGrokParserRules:
+      description: Set of rules for the grok parser.
+      properties:
+        match_rules:
+          description: List of match rules for the grok parser, separated by a new line.
+          example: "nagios_check %{word:check.state} - %{data:check.output}"
+          type: string
+        support_rules:
+          default: ""
+          description: List of support rules for the grok parser, separated by a new line.
+          example: ""
+          type: string
+      required:
+        - match_rules
+      type: object
+    EventPipelineGrokParserSamples:
+      description: List of sample events to test this grok parser.
+      example: ["CRITICAL - load average: 12.31, 10.02, 8.55"]
+      items:
+        description: An event sample that is used to test the grok parser.
+        maxLength: 5000
+        type: string
+      maxItems: 5
+      type: array
+    EventPipelineGrokParserType:
+      default: grok-parser
+      description: Type of grok parser.
+      enum:
+        - grok-parser
+      example: grok-parser
+      type: string
+      x-enum-varnames:
+        - GROK_PARSER
+    EventPipelineLookupProcessor:
+      description: |-
+        Use the lookup processor to define a mapping between an event attribute
+        and a human readable value saved in the processor's mapping table.
+        For example, you can use the lookup processor to map an internal service ID
+        into a human readable service name.
+      properties:
+        default_lookup:
+          description: Value to set the target attribute if the source value is not found in the list.
+          type: string
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        lookup_table:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorLookupTable"
+        name:
+          description: Name of the processor.
+          type: string
+        source:
+          description: Source attribute used to perform the lookup.
+          example: service_id
+          type: string
+        target:
+          description: |-
+            Name of the attribute that contains the corresponding value in the mapping list
+            or the `default_lookup` if not found in the mapping list.
+          example: service
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorType"
+      required:
+        - source
+        - target
+        - lookup_table
+        - type
+      type: object
+    EventPipelineLookupProcessorLookupTable:
+      description: |-
+        Mapping table of values for the source attribute and their associated target attribute values,
+        formatted as `["source_key1,target_value1", "source_key2,target_value2"]`.
+      example: ["source_key1,target_value1", "source_key2,target_value2"]
+      items:
+        description: Mapping between a source and a value, it should follow the format `"<SOURCE>,<VALUE>"`.
+        type: string
+      type: array
+    EventPipelineLookupProcessorType:
+      default: lookup-processor
+      description: Type of lookup processor.
+      enum:
+        - lookup-processor
+      example: lookup-processor
+      type: string
+      x-enum-varnames:
+        - LOOKUP_PROCESSOR
+    EventPipelineOrderAttributes:
+      description: Attributes of the event pipeline order.
+      properties:
+        pipeline_ids:
+          $ref: "#/components/schemas/EventPipelineOrderPipelineIds"
+      required:
+        - pipeline_ids
+      type: object
+    EventPipelineOrderData:
+      description: The event pipeline order of the organization.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineOrderAttributes"
+        id:
+          description: |-
+            The ID of the event pipeline order. There is one order per organization,
+            so the value is always `pipeline_order`.
+          example: pipeline_order
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineOrderType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineOrderPipelineIds:
+      description: |-
+        Ordered list of pipeline IDs. The order of the IDs defines the order in which event pipelines run.
+        The list must contain the ID of every event pipeline in the organization, including read-only
+        integration pipelines, each exactly once.
+      example: ["Pt1fhF71dcYQo9kGyhGPnw", "J6wlsYaeebwmHE6nvljhUw"]
+      items:
+        description: A pipeline ID.
+        type: string
+      type: array
+    EventPipelineOrderResponse:
+      description: Response containing the event pipeline order.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineOrderData"
+      required:
+        - data
+      type: object
+    EventPipelineOrderType:
+      default: event_pipeline_order
+      description: The type of the resource. The value should always be `event_pipeline_order`.
+      enum:
+        - event_pipeline_order
+      example: event_pipeline_order
+      type: string
+      x-enum-varnames:
+        - EVENT_PIPELINE_ORDER
+    EventPipelineOrderUpdateData:
+      description: The new event pipeline order.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineOrderAttributes"
+        type:
+          $ref: "#/components/schemas/EventPipelineOrderType"
+      required:
+        - type
+        - attributes
+      type: object
+    EventPipelineOrderUpdateRequest:
+      description: Request body to update the event pipeline order.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineOrderUpdateData"
+      required:
+        - data
+      type: object
+    EventPipelineProcessor:
+      description: |-
+        Definition of an event processor. The `type` property identifies the processor.
+        The two lookup processor variants share the `lookup-processor` type and differ by
+        their required `lookup_table` or `lookup_enrichment_table` property.
+      oneOf:
+        - $ref: "#/components/schemas/EventPipelineAggregationKeyProcessor"
+        - $ref: "#/components/schemas/EventPipelineArithmeticProcessor"
+        - $ref: "#/components/schemas/EventPipelineAttributeRemapper"
+        - $ref: "#/components/schemas/EventPipelineCategoryProcessor"
+        - $ref: "#/components/schemas/EventPipelineDateRemapper"
+        - $ref: "#/components/schemas/EventPipelineGrokParser"
+        - $ref: "#/components/schemas/EventPipelineLookupProcessor"
+        - $ref: "#/components/schemas/EventPipelineReferenceTableLookupProcessor"
+        - $ref: "#/components/schemas/EventPipelineServiceRemapper"
+        - $ref: "#/components/schemas/EventPipelineStatusRemapper"
+        - $ref: "#/components/schemas/EventPipelineStringBuilderProcessor"
+        - $ref: "#/components/schemas/EventPipelineVrlProcessor"
+    EventPipelineProcessors:
+      description: |-
+        Ordered list of processors in this pipeline. Processors run in the order listed.
+      items:
+        $ref: "#/components/schemas/EventPipelineProcessor"
+      type: array
+    EventPipelineReferenceTableLookupProcessor:
+      description: |-
+        Use the lookup processor to define a mapping between an event attribute
+        and a human readable value saved in a Reference Table.
+        For example, you can use the lookup processor to map an internal service ID
+        into a human readable service name.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        lookup_enrichment_table:
+          description: |-
+            Name of the Reference Table for the source attribute and their associated
+            target attribute values.
+          example: service_id_to_service_name_table
+          type: string
+        name:
+          description: Name of the processor.
+          type: string
+        source:
+          description: Source attribute used to perform the lookup.
+          example: service_id
+          type: string
+        target:
+          description: Name of the attribute that contains the corresponding value in the mapping list.
+          example: service
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineLookupProcessorType"
+      required:
+        - source
+        - target
+        - lookup_enrichment_table
+        - type
+      type: object
+    EventPipelineResponse:
+      description: Response containing a single event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineData"
+      required:
+        - data
+      type: object
+    EventPipelineServiceRemapper:
+      description: |-
+        Use this processor if you want to assign one or more attributes as the official service.
+
+        **Note:** If multiple service remapper processors can be applied to a given event,
+        only the first one (according to the pipeline order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineServiceRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineServiceRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineServiceRemapperSources:
+      description: Array of source attributes.
+      example: ["check.service"]
+      items:
+        description: Attribute used as a source to define the event service.
+        type: string
+      type: array
+    EventPipelineServiceRemapperType:
+      default: service-remapper
+      description: Type of service remapper.
+      enum:
+        - service-remapper
+      example: service-remapper
+      type: string
+      x-enum-varnames:
+        - SERVICE_REMAPPER
+    EventPipelineStatusRemapper:
+      description: |-
+        Use this processor if you want to assign some attributes as the official status.
+
+        Each incoming status value is mapped as follows.
+
+          - Integers from 0 to 7 map to the Syslog severity standards
+          - Strings beginning with `emerg` or f (case-insensitive) map to `emerg` (0)
+          - Strings beginning with `a` (case-insensitive) map to `alert` (1)
+          - Strings beginning with `c` (case-insensitive) map to `critical` (2)
+          - Strings beginning with `err` (case-insensitive) map to `error` (3)
+          - Strings beginning with `w` (case-insensitive) map to `warning` (4)
+          - Strings beginning with `n` (case-insensitive) map to `notice` (5)
+          - Strings beginning with `i` (case-insensitive) map to `info` (6)
+          - Strings beginning with `d`, `trace` or `verbose` (case-insensitive) map to `debug` (7)
+          - Strings beginning with `o` or matching `OK` or `Success` (case-insensitive) map to OK
+          - All others map to `info` (6)
+
+          **Note:** If multiple status remapper processors can be applied to a given event,
+          only the first one (according to the pipelines order) is taken into account.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        sources:
+          $ref: "#/components/schemas/EventPipelineStatusRemapperSources"
+        type:
+          $ref: "#/components/schemas/EventPipelineStatusRemapperType"
+      required:
+        - sources
+        - type
+      type: object
+    EventPipelineStatusRemapperSources:
+      description: Array of source attributes.
+      example: ["state"]
+      items:
+        description: Attribute used as a source to define the event status.
+        type: string
+      type: array
+    EventPipelineStatusRemapperType:
+      default: status-remapper
+      description: Type of status remapper.
+      enum:
+        - status-remapper
+      example: status-remapper
+      type: string
+      x-enum-varnames:
+        - STATUS_REMAPPER
+    EventPipelineStringBuilderProcessor:
+      description: |-
+        Use the string builder processor to add a new attribute (without spaces or special characters)
+        to an event with the result of the provided template.
+        This enables aggregation of different attributes or raw strings into a single attribute.
+
+        The template is defined by both raw text and blocks with the syntax `%{attribute_path}`.
+
+        **Notes**:
+
+        - The processor only accepts attributes with values or an array of values in the blocks.
+        - If an attribute cannot be used (object or array of object),
+          it is replaced by an empty string or the entire operation is skipped depending on your selection.
+        - If the target attribute already exists, it is overwritten by the result of the template.
+        - Results of the template cannot exceed 256 characters.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        is_replace_missing:
+          default: false
+          description: |-
+            If `true`, replaces all missing attributes in `template` with an empty string.
+            If `false`, skips the operation when an attribute is missing.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        target:
+          description: The name of the attribute that contains the result of the template.
+          example: check.id
+          type: string
+        template:
+          description: A formula with one or more attributes and raw text. At most 256 characters.
+          example: "%{check.host}/%{check.service}"
+          maxLength: 256
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineStringBuilderProcessorType"
+      required:
+        - target
+        - template
+        - type
+      type: object
+    EventPipelineStringBuilderProcessorType:
+      default: string-builder-processor
+      description: Type of string builder processor.
+      enum:
+        - string-builder-processor
+      example: string-builder-processor
+      type: string
+      x-enum-varnames:
+        - STRING_BUILDER_PROCESSOR
+    EventPipelineTags:
+      description: A list of tags associated with the pipeline.
+      example: ["team:sre", "source:nagios"]
+      items:
+        description: A single tag using the format `key:value`.
+        type: string
+      type: array
+    EventPipelineType:
+      default: event_pipeline
+      description: The type of the resource. The value should always be `event_pipeline`.
+      enum:
+        - event_pipeline
+      example: event_pipeline
+      type: string
+      x-enum-varnames:
+        - EVENT_PIPELINE
+    EventPipelineUpdateAttributes:
+      description: |-
+        Attributes of the event pipeline. The update replaces the whole pipeline:
+        any omitted optional attribute is reset, and omitting `processors` removes every processor.
+      properties:
+        description:
+          description: A description of the pipeline. At most 35,000 characters.
+          example: Normalize Nagios alerts and group them by host and service.
+          maxLength: 35000
+          type: string
+        filter:
+          $ref: "#/components/schemas/EventPipelineFilter"
+        is_enabled:
+          description: Whether or not the pipeline is enabled.
+          example: true
+          type: boolean
+        name:
+          description: Name of the pipeline. At most 150 characters.
+          example: Nagios alerts
+          maxLength: 150
+          type: string
+        processors:
+          $ref: "#/components/schemas/EventPipelineProcessors"
+        tags:
+          $ref: "#/components/schemas/EventPipelineTags"
+      required:
+        - name
+      type: object
+    EventPipelineUpdateData:
+      description: The event pipeline to update.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EventPipelineUpdateAttributes"
+        id:
+          description: The ID of the event pipeline. Must match the `pipeline_id` path parameter.
+          example: "Pt1fhF71dcYQo9kGyhGPnw"
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EventPipelineUpdateRequest:
+      description: Request body to update an event pipeline.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineUpdateData"
+      required:
+        - data
+      type: object
+    EventPipelineVrlProcessor:
+      description: |-
+        Use the VRL processor to transform events with a [Vector Remap Language (VRL)](https://vector.dev/docs/reference/vrl/) program.
+        The script runs against each event that matches the pipeline filter and can read, add,
+        modify, or remove event attributes.
+
+        **Notes**:
+
+        - The VRL processor is available only to organizations that have it enabled.
+          Other organizations receive a `400` response when they send a pipeline that contains it.
+        - The script is compiled when the pipeline is saved. The API returns a `400` response if the script
+          does not compile, or if it writes to or deletes reserved event fields.
+      properties:
+        is_enabled:
+          default: false
+          description: Whether or not the processor is enabled.
+          type: boolean
+        name:
+          description: Name of the processor.
+          type: string
+        script:
+          description: |-
+            The Vector Remap Language (VRL) program to run against each matching event.
+            The script must contain at least one non-blank character and can be at most 9,997 bytes when UTF-8 encoded.
+          example: ".title = upcase(string!(.title))"
+          maxLength: 9997
+          minLength: 1
+          type: string
+        type:
+          $ref: "#/components/schemas/EventPipelineVrlProcessorType"
+      required:
+        - script
+        - type
+      type: object
+    EventPipelineVrlProcessorType:
+      default: vrl-processor
+      description: Type of VRL processor.
+      enum:
+        - vrl-processor
+      example: vrl-processor
+      type: string
+      x-enum-varnames:
+        - VRL_PROCESSOR
+    EventPipelinesListResponse:
+      description: Response containing every event pipeline of the organization.
+      properties:
+        data:
+          $ref: "#/components/schemas/EventPipelineDataList"
+      required:
+        - data
+      type: object
     EventPriority:
       description: |-
         The priority of the event alert. Legacy events use `normal` or `low`.
@@ -107298,8 +108511,6 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -107340,8 +108551,6 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
-        capabilities:
-          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -175488,17 +176697,6 @@ components:
           description: The id of the instance.
           type: string
       type: object
-    WorkloadIdentityFederationCapabilities:
-      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
-      example:
-        - par_enrollment
-      items:
-        maxLength: 64
-        minLength: 1
-        pattern: "^[a-z0-9_]+$"
-        type: string
-      type: array
-      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -203081,6 +204279,515 @@ paths:
       tags: ["Events"]
       x-codegen-request-body-name: body
       x-menu-order: 2
+  /api/v2/events/config/pipeline_order:
+    get:
+      description: |-
+        Get the order in which event pipelines run, including read-only integration pipelines.
+      operationId: GetEventPipelineOrder
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        pipeline_ids:
+                          - "Pt1fhF71dcYQo9kGyhGPnw"
+                          - "J6wlsYaeebwmHE6nvljhUw"
+                      id: pipeline_order
+                      type: event_pipeline_order
+              schema:
+                $ref: "#/components/schemas/EventPipelineOrderResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: Get the event pipeline order
+      tags:
+        - Event Pipelines
+      x-menu-order: 6
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Set the order in which event pipelines run. The request must list the ID of every event pipeline
+        in the organization, including read-only integration pipelines, each exactly once.
+      operationId: UpdateEventPipelineOrder
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      pipeline_ids:
+                        - "J6wlsYaeebwmHE6nvljhUw"
+                        - "Pt1fhF71dcYQo9kGyhGPnw"
+                    type: event_pipeline_order
+            schema:
+              $ref: "#/components/schemas/EventPipelineOrderUpdateRequest"
+        description: The new event pipeline order.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        pipeline_ids:
+                          - "J6wlsYaeebwmHE6nvljhUw"
+                          - "Pt1fhF71dcYQo9kGyhGPnw"
+                      id: pipeline_order
+                      type: event_pipeline_order
+              schema:
+                $ref: "#/components/schemas/EventPipelineOrderResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Update the event pipeline order
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 7
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/events/config/pipelines:
+    get:
+      description: |-
+        Get every event pipeline of your organization, in processing order.
+        The list includes read-only integration pipelines.
+      operationId: ListEventPipelines
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          description: Normalize Nagios alerts.
+                          filter:
+                            query: source:nagios
+                          is_enabled: true
+                          is_read_only: false
+                          name: Nagios alerts
+                          processors:
+                            - is_enabled: true
+                              name: Group by host and service
+                              overwrite_existing: false
+                              sources:
+                                - host
+                                - service
+                              type: aggregation-key-processor
+                          tags:
+                            - team:sre
+                        id: "Pt1fhF71dcYQo9kGyhGPnw"
+                        type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelinesListResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: List event pipelines
+      tags:
+        - Event Pipelines
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: |-
+        Create an event pipeline, with its processors, at the end of the pipeline order.
+        The `events_write_pipelines` permission also grants writing the pipeline's processors.
+      operationId: CreateEventPipeline
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Normalize Nagios alerts.
+                      filter:
+                        query: source:nagios
+                      is_enabled: true
+                      name: Nagios alerts
+                      processors:
+                        - is_enabled: true
+                          name: Group by host and service
+                          overwrite_existing: false
+                          sources:
+                            - host
+                            - service
+                          type: aggregation-key-processor
+                      tags:
+                        - team:sre
+                    type: event_pipeline
+            schema:
+              $ref: "#/components/schemas/EventPipelineCreateRequest"
+        description: The definition of the new event pipeline.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: false
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Create an event pipeline
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/events/config/pipelines/{pipeline_id}:
+    delete:
+      description: |-
+        Delete an event pipeline and its processors. Deleting a read-only integration pipeline returns 403.
+      operationId: DeleteEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      responses:
+        "204":
+          description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Delete an event pipeline
+      tags:
+        - Event Pipelines
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an event pipeline of your organization, with its processors.
+      operationId: GetEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: false
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_read
+      summary: Get an event pipeline
+      tags:
+        - Event Pipelines
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    put:
+      description: |-
+        Replace an event pipeline, including its full ordered list of processors.
+        Any omitted optional attribute is reset, and omitting `processors` removes every processor.
+        The `events_write_pipelines` permission also grants writing the pipeline's processors.
+        Updating a read-only integration pipeline returns 403.
+      operationId: UpdateEventPipeline
+      parameters:
+        - $ref: "#/components/parameters/EventPipelineId"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      description: Normalize Nagios alerts.
+                      filter:
+                        query: source:nagios
+                      is_enabled: true
+                      name: Nagios alerts
+                      processors:
+                        - is_enabled: true
+                          name: Group by host and service
+                          overwrite_existing: true
+                          sources:
+                            - host
+                            - service
+                          type: aggregation-key-processor
+                      tags:
+                        - team:sre
+                    id: "Pt1fhF71dcYQo9kGyhGPnw"
+                    type: event_pipeline
+            schema:
+              $ref: "#/components/schemas/EventPipelineUpdateRequest"
+        description: The new definition of the event pipeline.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        description: Normalize Nagios alerts.
+                        filter:
+                          query: source:nagios
+                        is_enabled: true
+                        is_read_only: false
+                        name: Nagios alerts
+                        processors:
+                          - is_enabled: true
+                            name: Group by host and service
+                            overwrite_existing: true
+                            sources:
+                              - host
+                              - service
+                            type: aggregation-key-processor
+                        tags:
+                          - team:sre
+                      id: "Pt1fhF71dcYQo9kGyhGPnw"
+                      type: event_pipeline
+              schema:
+                $ref: "#/components/schemas/EventPipelineResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unprocessable Entity
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - events_write_pipelines
+      summary: Update an event pipeline
+      tags:
+        - Event Pipelines
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - events_write_pipelines
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/events/search:
     post:
       description: |-
@@ -262288,8 +263995,16 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 13
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
     post:
-      description: Create a new WAF custom rule with the given parameters.
+      description: |-
+        Create a new WAF custom rule with the given parameters.
+        The server generates the rule ID; any `id` sent in the request is ignored.
+        If another rule has the same name, the new rule is renamed to `<name> - N`.
+        Making a `business_logic` rule blocking returns a 403.
       operationId: CreateApplicationSecurityWafCustomRule
       requestBody:
         content:
@@ -262302,13 +264017,16 @@ paths:
                       action:
                         action: block_request
                         parameters:
-                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
                         - operator: match_regex
                           parameters:
                             data: blocked_users
+                            inputs:
+                              - address: server.request.query
+                                key_path:
+                                  - id
                             regex: path.*
                             value: custom_tag
                       enabled: false
@@ -262354,11 +264072,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: Created
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF custom rule
@@ -262366,6 +264092,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 12
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/custom_rules/{custom_rule_id}:
     delete:
       description: Delete a specific WAF custom rule.
@@ -262378,15 +264109,28 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Custom Rule
       tags:
         - "Application Security"
       x-menu-order: 15
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
     get:
       description: Retrieve a WAF custom rule by ID.
@@ -262423,17 +264167,29 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF custom rule
       tags:
         - "Application Security"
       x-menu-order: 11
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
       x-terraform-resource: appsec_waf_custom_rule
     put:
       description: |-
         Update a specific WAF custom Rule.
         Returns the Custom Rule object when the request is successful.
+        If no custom rule has the given ID, the rule is created with that ID.
+        Making a `business_logic` rule blocking returns a 403.
       operationId: UpdateApplicationSecurityWafCustomRule
       parameters:
         - $ref: "#/components/parameters/ApplicationSecurityWafCustomRuleIDParam"
@@ -262448,7 +264204,6 @@ paths:
                       action:
                         action: block_request
                         parameters:
-                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
@@ -262504,13 +264259,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
-        "404":
-          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Custom Rule
@@ -262518,6 +264279,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 14
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
   /api/v2/remote_config/products/asm/waf/exclusion_filters:
     get:
@@ -262560,6 +264326,7 @@ paths:
     post:
       description: |-
         Create a new WAF exclusion filter with the given parameters.
+        The server generates the exclusion filter ID; any `id` sent in the request is ignored.
 
         A request matched by an exclusion filter will be ignored by the Application Security WAF product.
         Go to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).
@@ -262576,13 +264343,11 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
-                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - rule_id: dog-913-009
-                          tags:
+                        - tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -262615,11 +264380,19 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF exclusion filter
@@ -262630,6 +264403,7 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/exclusion_filters/{exclusion_filter_id}:
@@ -262644,9 +264418,17 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF exclusion filter
@@ -262656,6 +264438,7 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
     get:
@@ -262687,7 +264470,11 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF exclusion filter
@@ -262718,13 +264505,11 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
-                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - rule_id: dog-913-009
-                          tags:
+                        - tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -262757,13 +264542,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF exclusion filter
@@ -262774,12 +264571,30 @@ paths:
       "x-permission":
         operator: AND
         permissions:
+          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/policies:
     get:
       description: Retrieve a list of WAF policies.
       operationId: ListApplicationSecurityWAFPolicies
+      parameters:
+        - description: >-
+            Return only the WAF policy applied to this environment and service. Ignored unless `filter[service]` is also set.
+          example: prod
+          in: query
+          name: filter[env]
+          required: false
+          schema:
+            type: string
+        - description: >-
+            Return only the WAF policy applied to this environment and service. Ignored unless `filter[env]` is also set.
+          example: billing-service
+          in: query
+          name: filter[service]
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           content:
@@ -262823,8 +264638,14 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 10
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
     post:
-      description: Create a new WAF policy.
+      description: |-
+        Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.
+        Set `basedOn` to clone an existing policy.
       operationId: CreateApplicationSecurityWafPolicy
       requestBody:
         content:
@@ -262886,11 +264707,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: Created
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF Policy
@@ -262898,6 +264733,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 7
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/policies/{policy_id}:
     delete:
       description: Delete a specific WAF policy.
@@ -262916,15 +264756,28 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 9
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
     get:
       description: Retrieve a WAF policy by ID.
@@ -262958,12 +264811,22 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 6
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
       x-terraform-resource: appsec_waf_policy
     put:
       description: |-
@@ -263031,13 +264894,25 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: OK
         "400":
-          $ref: "#/components/responses/BadRequestResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          $ref: "#/components/responses/NotFoundResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
-          $ref: "#/components/responses/ConcurrentModificationResponse"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Concurrent Modification
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Policy
@@ -263045,6 +264920,11 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 8
+      "x-permission":
+        operator: AND
+        permissions:
+          - appsec_protect_read
+          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
   /api/v2/remote_config/products/cws/agent_rules:
     get:
@@ -308093,83 +309973,6 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
-    patch:
-      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
-      operationId: UpdateAWSCloudAuthIntakeMapping
-      parameters:
-        - $ref: "#/components/parameters/IntakeMappingID"
-      requestBody:
-        content:
-          application/json:
-            examples:
-              default:
-                value:
-                  data:
-                    attributes:
-                      capabilities:
-                        - par_enrollment
-                    type: aws_cloud_auth_intake_mapping
-            schema:
-              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
-                        capabilities:
-                          - par_enrollment
-                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
-                      type: aws_cloud_auth_intake_mapping
-              schema:
-                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Conflict
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - workload_identity_federation_write
-      summary: Update an AWS cloud authentication intake mapping
-      tags:
-        - Cloud Authentication
-      x-codegen-request-body-name: body
-      x-menu-order: 17
-      x-permission:
-        operator: OR
-        permissions:
-          - workload_identity_federation_write
-      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -308772,7 +310575,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -308853,7 +310656,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 32
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -308904,7 +310707,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 33
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -308971,7 +310774,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 31
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -309026,7 +310829,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -309106,7 +310909,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 24
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -309157,7 +310960,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -309225,7 +311028,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 23
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -309279,7 +311082,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 17
       x-permission:
         operator: OR
         permissions:
@@ -309357,7 +311160,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 20
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -309414,7 +311217,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -309481,7 +311284,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 19
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -309534,7 +311337,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -309611,7 +311414,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 28
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:
@@ -309656,7 +311459,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -309716,7 +311519,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 27
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -310704,6 +312507,17 @@ tags:
     name: Entity Risk Scores
   - description: View and manage issues within Error Tracking. See the [Error Tracking page](https://docs.datadoghq.com/error_tracking/) for more information.
     name: Error Tracking
+  - description: |-
+      Event pipelines parse, enrich and normalize events after intake and before they are stored.
+      Each pipeline applies an ordered list of processors to the events that match its filter, and
+      pipelines run in the organization's pipeline order.
+
+      Processors are managed inline as part of their pipeline: create, update, remove or reorder them
+      by updating the pipeline.
+    externalDocs:
+      description: Find out more at
+      url: https://docs.datadoghq.com/service_management/events/pipelines_and_processors/
+    name: Event Pipelines
   - description: |-
       The Event Management API allows you to programmatically post events to the Events Explorer and fetch events from the Events Explorer. See the [Event Management page](https://docs.datadoghq.com/service_management/events/) for more information.
 
