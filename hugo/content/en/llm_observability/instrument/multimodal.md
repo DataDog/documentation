@@ -46,7 +46,7 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | ----------- | -------------- | ------------------- |
 | OpenAI chat completions | Input `input_audio` content and output audio, including the model's audio transcript | >= 4.12.0 |
 | OpenAI Realtime API | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.13.0 |
-| OpenAI GPT Live (WebSocket) | Input and output audio, transcripts, and speech markers for conversation playback | >= 4.19.0 |
+| OpenAI GPT Live (primary WebSocket) | Input and output audio, transcripts, and speech markers for conversation playback | >= 4.19.0 |
 | Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.17.0 |
 | ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | >= 4.17.0 |
 | LiteLLM | Input and output audio, through the OpenAI chat completions format | >= 4.12.0 |
@@ -54,9 +54,7 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | OpenAI Agents | Inline base64-encoded images | >= 4.15.0 |
 | Anthropic | Inline base64-encoded images | >= 4.15.0 |
 
-For GPT Live, use a version of the OpenAI Python SDK that supports `client.live` and install the WebSocket dependencies with `openai[realtime]`. With Agent Observability enabled, the OpenAI integration captures synchronous and asynchronous primary WebSocket sessions opened with `client.live.connect()` or `client.live.forks.connect()`.
-
-The integration captures audio and transcripts in bounded windows and converts supported PCM16 and G.711 audio to WAV for playback. Speech markers use estimated timing, so GPT Live does not report time to first audio. Capture covers the primary WebSocket connection. WebRTC and SIP media and sideband connections are outside this coverage.
+For GPT Live, install `openai[realtime]` with an OpenAI Python SDK version that supports `client.live`.
 
 Nova 2 Sonic and ElevenLabs require `ddtrace` 4.17 or later. Nova 2 Sonic also requires Python 3.12+ and `aws-sdk-bedrock-runtime` 0.11.0+; ElevenLabs requires `elevenlabs` 2.70.0+.
 
