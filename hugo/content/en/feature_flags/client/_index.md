@@ -42,7 +42,7 @@ Flag evaluation opt-out and experimentation opt-out control different behaviors 
 
 ## Authorize assignment downloads
 
-Use [Subject Authorization][5] to restrict feature flag assignment downloads to authenticated users or accounts.
+Use [subject authorization][5] to restrict feature flag assignment downloads to authenticated users or accounts.
 
 ## Telemetry options by platform
 
@@ -143,5 +143,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
-
 [5]: /feature_flags/concepts/subject_authorization/

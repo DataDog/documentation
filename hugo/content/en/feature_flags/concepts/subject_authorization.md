@@ -78,7 +78,7 @@ To register the provider in the UI:
    - **JWKS URL:** The HTTPS endpoint that serves your public signing keys, such as `https://auth.example.com/.well-known/jwks.json`.
    - **Org routing:** Select **Org UUID in the token audience**.
    - **Audiences:** A single value, `datadog/<ORG_UUID>`. Find the organization UUID on **Organization Settings > Workload Identity Federation**.
-   - Use the default `sub` identity claim. Custom identity claim mappings are not supported.
+   - **Identity claim:** Use the default `sub` claim. Custom identity claim mappings are not supported.
    - **Required claims:** Add exactly one claim matcher:
      - **Claim name:** `feature_flags`
      - **Match:** **Exact**
@@ -101,7 +101,13 @@ This flow uses the provider registration directly; it does not require a WIF ide
 
 After registering the provider, allow at least 15 minutes for signing keys to propagate before enabling subject authorization.
 
-Provider settings cannot be edited. Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider, disable authorization on affected environments before deleting it. Register the replacement and allow at least 15 minutes for key propagation. Update your backend's token issuance and refresh subject tokens in running applications before enabling authorization with the new provider UUID.
+Provider settings cannot be edited. Deleting a provider used by an environment with authorization enabled can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. To replace a provider:
+
+1. Disable authorization on the affected environments.
+2. Delete the provider.
+3. Register the replacement provider, and allow at least 15 minutes for key propagation.
+4. Update your backend's token issuance, and refresh subject tokens in running applications.
+5. Enable authorization with the new provider UUID.
 
 ### Issue subject tokens
 
@@ -115,7 +121,7 @@ After authenticating a subject, issue a JWT from your backend with a `PS256` or 
 
 Additional header fields are rejected.
 
-The complete encoded token must be 8192 bytes or smaller.
+The complete encoded token must be 8,192 bytes or smaller.
 
 For example, the decoded JWT payload contains:
 
@@ -138,9 +144,9 @@ Replace the example values as follows:
 - `sub` must exactly match the SDK's `targetingKey` and must not be empty.
 - `environment_id` must be the environment UUID in lowercase, hyphenated form, as returned by the List environments API, not its name or the SDK's environment setting.
 - `feature_flags` must be Boolean `true`.
-- `iat` and `exp` are required integer UNIX timestamps in seconds. Set `iat` to the issue time and `exp` to a later expiration time. If present, `nbf` must be an integer earlier than `exp`. Tokens must not be expired, and `iat` and `nbf` must not be in the future, allowing a 30-second clock tolerance.
+- `iat` and `exp` are required integer UNIX timestamps in seconds. Set `iat` to the issue time and `exp` to a later expiration time. If present, `nbf` must be an integer earlier than `exp`. Tokens must not be expired, and `iat` and `nbf` must not be in the future. Datadog allows a 30-second clock tolerance for these checks.
 
-Return the signed token to the authenticated application through your existing session or bootstrap flow. Keep the signing private key on your backend. A JWT is signed, not encrypted; omit secrets and unnecessary personal data.
+Return the signed token to the authenticated application through your existing session or bootstrap flow. Keep the signing private key on your backend. A JWT is signed, not encrypted. Omit secrets and unnecessary personal data.
 
 ### Configure the client
 
@@ -193,7 +199,7 @@ After enabling authorization, send new assignment requests with the configured S
 
 The rejection checks confirm that authorization is enforced. Inspect the assignment request's network response rather than evaluated flag values, which can come from previously downloaded assignments. Saving the environment policy does not verify that signing keys have propagated.
 
-If assignment requests return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`, including requests without a subject token, Datadog cannot access usable signing keys for the provider. Check the provider settings and JWKS and allow time for key propagation.
+If assignment requests return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`, including requests without a subject token, Datadog cannot access usable signing keys for the provider. Check the provider settings and JWKS, and allow time for key propagation.
 
 For authorization errors, see [Troubleshoot assignment downloads](#troubleshoot-assignment-downloads).
 
@@ -216,7 +222,7 @@ Changing signing algorithms requires replacing all signing keys and can interrup
 
 - **`401 ASSIGNMENT_AUTHORIZATION_FAILED`:** The token is missing or invalid. Check its signature, `alg`, `kid`, issuer, audience, subject, environment UUID, `feature_flags` Boolean, and timestamps. The token's `alg` must match the provider's signing keys.
 - **`503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`:** Verification configuration is unavailable. Check the selected provider and supported settings. Each signing key must declare `alg` as `PS256` or `RS256`, and all compatible keys must use the same algorithm. Allow time for keys to propagate, and contact your Datadog representative if failures persist.
-- **Environment API errors:** The environment API checks provider registration, not compatibility with subject authorization. Unknown or malformed provider IDs return `400`; an unavailable provider registry returns `503`. Unsupported provider settings can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. For `409`, check the response details: reload and retry authorization-policy conflicts, or resolve duplicate environment names or queries.
+- **Environment API errors:** The environment API checks provider registration, not compatibility with subject authorization. Unknown or malformed provider IDs return `400`. An unavailable provider registry returns `503`. Unsupported provider settings can cause assignment requests to return `503 ASSIGNMENT_AUTHORIZATION_UNAVAILABLE`. For `409`, check the response details. Reload and retry authorization-policy conflicts, or resolve duplicate environment names or queries.
 
 ### Authorization failures and recovery
 
