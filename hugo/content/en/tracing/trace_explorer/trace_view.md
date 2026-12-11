@@ -26,7 +26,7 @@ algolia:
   tags: ['trace view']
 ---
 
-{{< img src="tracing/trace_view/trace_view.png" alt="Trace View" style="width:90%;">}}
+{{< img src="tracing/trace_view/trace-view-flame-chart.png" alt="Trace View side panel showing the trace header, the Flame Chart tab with its legend, and the selected span's details" style="width:90%;">}}
 
 ## Overview
 
@@ -42,13 +42,13 @@ The trace header displays critical trace information, including the root span's 
 {{< tabs >}}
 {{% tab "Flame Chart" %}}
 
-{{< img src="tracing/trace_view/flamegraph.png" alt="Flame Chart" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart.png" alt="Flame Chart tab showing color-coded spans on a timeline, a minimap, and a legend of services by percentage of execution time" style="width:90%;">}}
 
 The Flame Chart is the default visualization that displays all the color-coded spans from a trace on a timeline. This is useful for understanding the execution path of a request and where time was spent over a trace.
 
 To navigate the graph, scroll to zoom, click and drag to move around, and use the minimap to zoom into the selected span or zoom out to the full trace.
 
-The legend details the color coding of the flame chart. Group spans by either {{< ui >}}Service{{< /ui >}} (default), {{< ui >}}[Base service][1]{{< /ui >}} (service from which the span is emitted), {{< ui >}}Host{{< /ui >}}, or {{< ui >}}Container{{< /ui >}}. Choose to display either the percentage of trace execution time ({{< ui >}}% Exec Time{{< /ui >}}) or span count ({{< ui >}}Spans{{< /ui >}}) by group. If errors exist on spans in the trace, highlight them in the flame chart by selecting the {{< ui >}}Errors{{< /ui >}} checkbox under {{< ui >}}Filter Spans{{< /ui >}}.
+The legend details the color coding of the flame chart. Use the {{< ui >}}Color by{{< /ui >}} dropdown to color spans by {{< ui >}}Service{{< /ui >}} (default), {{< ui >}}[Base Service][1]{{< /ui >}} (service from which the span is emitted), {{< ui >}}Host{{< /ui >}}, {{< ui >}}Entity Type{{< /ui >}}, {{< ui >}}Service Override{{< /ui >}}, or {{< ui >}}Container{{< /ui >}}. In the legend, choose to display either the percentage of trace execution time ({{< ui >}}% Exec Time{{< /ui >}}) or span count ({{< ui >}}Spans{{< /ui >}}) by group. If errors exist on spans in the trace, highlight them in the flame chart by selecting the {{< ui >}}Errors{{< /ui >}} checkbox next to the span filter.
 
 {{< site-region region="ap1,ap2,us3,us5,eu,us,uk1" >}}
 Spans from [inferred services][2] are represented with a dashed outline.
@@ -56,7 +56,7 @@ Spans from [inferred services][2] are represented with a dashed outline.
 [2]: /tracing/services/inferred_services
 {{< /site-region >}}
 
-{{< img src="tracing/trace_view/flamegraph_legend.mp4" alt="Flame Chart legend" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-legend.mp4" alt="Changing the Color by option and switching the legend between % Exec Time and Spans" video="true" style="width:90%;">}}
 
 [1]: /tracing/guide/service_overrides#base-service
 {{% /tab %}}
@@ -122,7 +122,7 @@ In the waterfall and flame chart visualizations, you can focus on a span to narr
 
 In the flame chart, select a span, then click the focus icon next to the minimap. In the waterfall, hover over a span and click the focus icon on its right side. The visualization rescales with the selected span as the new root, and its descendants fill the timeline. To return to the full trace, reset the focus.
 
-{{< img src="/tracing/trace_view/flamegraph-focus-on-span.mp4" alt="Flame chart focus on span" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-focus-on-span.mp4" alt="Selecting a span in the flame chart and clicking the focus icon to rescale the view to that span and its children" video="true" style="width:90%;">}}
 {{< img src="tracing/trace_view/waterfall-focus-on-spans.mp4" alt="Waterfall focus on span" video="true" style="width:90%;">}}
 
 <div class="alert alert-info">Focusing only changes what is displayed. It does not filter spans out of search results or alter the underlying trace.</div>
