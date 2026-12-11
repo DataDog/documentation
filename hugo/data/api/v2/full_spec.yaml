@@ -36470,6 +36470,61 @@ components:
       type: string
       x-enum-varnames:
         - CREATE_RULESET
+    CreateSavedFilterAttributes:
+      description: The fields of the saved filter to create.
+      properties:
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: An optional description of the saved filter.
+          example: Users selected by email address or organization ID.
+          maxLength: 4096
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata recording where a saved filter came from. Returned by both the create and list operations, which lets a migration tool match stored filters against its source system and skip the ones it has already imported. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: >-
+            The name of the saved filter. Must be unique within the organization. A name that is already in use returns a 409 response.
+          example: Early access users
+          maxLength: 255
+          minLength: 1
+          type: string
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Conditions within each rule are combined with AND. Must contain at least one rule. Saved filters cannot reference other saved filters, so a condition that carries a saved filter reference returns a 400 response. Feature flag allocations and experiment protocol targeting rules can both reference a saved filter.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRuleRequest"
+          minItems: 1
+          type: array
+      required:
+        - name
+        - targeting_rules
+      type: object
+    CreateSavedFilterData:
+      description: The saved filter to create.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CreateSavedFilterAttributes"
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - type
+        - attributes
+      type: object
+    CreateSavedFilterRequest:
+      description: Request to create a saved filter.
+      properties:
+        data:
+          $ref: "#/components/schemas/CreateSavedFilterData"
+      required:
+        - data
+      type: object
     CreateServiceNowTicketRequestArray:
       description: List of requests to create ServiceNow tickets for security findings.
       properties:
@@ -138029,6 +138084,95 @@ components:
       required:
         - data
       type: object
+    SavedFilterSummaryAttributes:
+      description: >-
+        Saved filter details in a list response, including how many feature flags reference the filter. Targeting rules are included only when the request sets `include_rules` to true.
+      properties:
+        active_flag_count:
+          description: >-
+            The number of feature flags that are not archived and reference this saved filter in any environment, whether the flag is enabled there or not. Counts flags, not flag environments.
+          example: 4
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        archived_at:
+          description: The time the saved filter was archived. Omitted when the filter is not archived.
+          example: "2026-01-03T12:00:00Z"
+          format: date-time
+          type: string
+        created_at:
+          description: The time the saved filter was created.
+          example: "2026-01-01T12:00:00Z"
+          format: date-time
+          type: string
+        created_by:
+          description: The ID of the user who created the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440091"
+          type: string
+        creation_type:
+          $ref: "#/components/schemas/SavedFilterCreationType"
+        description:
+          description: A description of the saved filter. Omitted when no description is set.
+          example: Users selected by email address or organization ID.
+          type: string
+        migration_metadata:
+          additionalProperties: {}
+          description: >-
+            Optional JSON metadata supplied by migration tools for tracking the source of a saved filter. The serialized value must not exceed 4096 bytes.
+          example:
+            provider: launchdarkly
+            segment_key: early-access-users
+          type: object
+        name:
+          description: The name of the saved filter.
+          example: Early access users
+          type: string
+        production_flag_count:
+          description: >-
+            The number of active flags that reference this saved filter in at least one enabled environment marked as production.
+          example: 2
+          format: int32
+          maximum: 2147483647
+          minimum: 0
+          type: integer
+        targeting_rules:
+          description: >-
+            Targeting rules combined with OR. Included only when the request sets `include_rules` to true.
+          items:
+            $ref: "#/components/schemas/SavedFilterTargetingRule"
+          type: array
+        updated_at:
+          description: The time the saved filter was last updated.
+          example: "2026-01-02T12:00:00Z"
+          format: date-time
+          type: string
+      required:
+        - name
+        - creation_type
+        - active_flag_count
+        - production_flag_count
+        - created_by
+        - created_at
+        - updated_at
+      type: object
+    SavedFilterSummaryData:
+      description: A saved filter in a list response.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SavedFilterSummaryAttributes"
+        id:
+          description: The ID of the saved filter.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          format: uuid
+          type: string
+        type:
+          $ref: "#/components/schemas/SavedFilterDataType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
     SavedFilterTargetingRule:
       description: A targeting rule in a saved filter. A rule matches when all its conditions match.
       properties:
@@ -138057,6 +138201,36 @@ components:
           type: array
       required:
         - conditions
+      type: object
+    SavedFiltersListMeta:
+      description: Pagination metadata for a saved filters list response.
+      properties:
+        offset:
+          description: The page offset used for this response.
+          example: 0
+          format: int64
+          type: integer
+        total:
+          description: The total number of saved filters matching the request, across all pages.
+          example: 162
+          format: int64
+          type: integer
+      required:
+        - total
+        - offset
+      type: object
+    SavedFiltersListResponse:
+      description: Response containing a page of saved filters.
+      properties:
+        data:
+          description: The saved filters in this page.
+          items:
+            $ref: "#/components/schemas/SavedFilterSummaryData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/SavedFiltersListMeta"
+      required:
+        - data
       type: object
     ScaRequest:
       description: The top-level request object for submitting a Software Composition Analysis (SCA) scan result.
@@ -211226,6 +211400,243 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_read
+  /api/v2/feature-flags/saved-filters:
+    get:
+      description: |-
+        Returns a page of saved filters for the organization, each with the number of feature flags that reference it.
+        Page size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.
+        Each item includes `migration_metadata` when present, which lets a migration tool match filters against its
+        source system without fetching each one individually.
+      operationId: ListSavedFilters
+      parameters:
+        - description: Filter saved filters by a case-insensitive substring match on the name.
+          example: early access
+          in: query
+          name: search
+          schema:
+            type: string
+        - description: The page offset. Must be zero or greater. Page size is fixed at 50.
+          example: 0
+          in: query
+          name: offset
+          schema:
+            format: int64
+            minimum: 0
+            type: integer
+        - description: If `true`, include archived saved filters. Defaults to `false`.
+          example: false
+          in: query
+          name: include_archived
+          schema:
+            type: boolean
+        - description: >-
+            If `true`, include the full targeting rules and conditions for each saved filter. Defaults to `false`.
+          example: false
+          in: query
+          name: include_rules
+          schema:
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: A page of saved filters without their targeting rules
+                  value:
+                    data:
+                      - attributes:
+                          active_flag_count: 4
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: RULES
+                          description: Users selected by email address or organization ID.
+                          migration_metadata:
+                            provider: launchdarkly
+                            segment_key: early-access-users
+                          name: Early access users
+                          production_flag_count: 2
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440090
+                        type: saved-filters
+                      - attributes:
+                          active_flag_count: 1
+                          created_at: "2026-01-01T12:00:00Z"
+                          created_by: 550e8400-e29b-41d4-a716-446655440091
+                          creation_type: LIST
+                          name: Early access user list
+                          production_flag_count: 0
+                          updated_at: "2026-01-02T12:00:00Z"
+                        id: 550e8400-e29b-41d4-a716-446655440096
+                        type: saved-filters
+                    meta:
+                      offset: 0
+                      total: 162
+              schema:
+                $ref: "#/components/schemas/SavedFiltersListResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_read
+      summary: List saved filters
+      tags:
+        - Feature Flags
+      x-menu-order: 35
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_read
+    post:
+      description: |-
+        Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.
+        Datadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter
+        from dependent operations.
+        Supports both `RULES` and `LIST` filters. Must contain at least one targeting rule.
+        Filter names are unique within an organization, so a name that is already in use returns `409 Conflict`.
+        Saved filters cannot reference other saved filters; a condition carrying a saved filter reference returns
+        `400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and
+        from experiment protocol targeting rules.
+        The optional `migration_metadata` attribute is returned by this operation and by the list operation, which
+        lets a migration tool recognize the filters it has already imported and make a re-run idempotent.
+      operationId: CreateSavedFilter
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                summary: A saved rule matching an email address or an organization ID
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      description: Users selected by email address or organization ID.
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                        - conditions:
+                            - attribute: org_id
+                              operator: ONE_OF
+                              value:
+                                - "12345"
+                                - "67890"
+                    type: saved-filters
+              migration:
+                summary: A filter imported by a migration tool, tagged for idempotent re-runs
+                value:
+                  data:
+                    attributes:
+                      creation_type: RULES
+                      migration_metadata:
+                        provider: launchdarkly
+                        segment_key: early-access-users
+                      name: Early access users
+                      targeting_rules:
+                        - conditions:
+                            - attribute: email
+                              operator: ONE_OF
+                              value:
+                                - user@example.com
+                    type: saved-filters
+              saved_list:
+                summary: A saved list of user IDs
+                value:
+                  data:
+                    attributes:
+                      creation_type: LIST
+                      name: Early access user list
+                      targeting_rules:
+                        - conditions:
+                            - attribute: user_id
+                              operator: ONE_OF
+                              value:
+                                - user-123
+                                - user-456
+                    type: saved-filters
+            schema:
+              $ref: "#/components/schemas/CreateSavedFilterRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The created saved filter
+                  value:
+                    data:
+                      attributes:
+                        created_at: "2026-01-01T12:00:00Z"
+                        created_by: 550e8400-e29b-41d4-a716-446655440091
+                        creation_type: RULES
+                        description: Users selected by email address or organization ID.
+                        name: Early access users
+                        targeting_rules:
+                          - conditions:
+                              - attribute: email
+                                id: 550e8400-e29b-41d4-a716-446655440093
+                                operator: ONE_OF
+                                value:
+                                  - user@example.com
+                            id: 550e8400-e29b-41d4-a716-446655440092
+                        updated_at: "2026-01-01T12:00:00Z"
+                      id: 550e8400-e29b-41d4-a716-446655440090
+                      type: saved-filters
+              schema:
+                $ref: "#/components/schemas/SavedFilterResponse"
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedFilterJSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Create a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 34
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/saved-filters/{saved_filter_id}:
     get:
       description: >-

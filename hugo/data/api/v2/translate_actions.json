@@ -2440,6 +2440,16 @@
     "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts, the response is a JSON:API error. Large exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
     "summary": "Export feature flag change history"
   },
+  "ListSavedFilters": {
+    "description": "Returns a page of saved filters for the organization, each with the number of feature flags that reference it.\nPage size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.\nEach item includes `migration_metadata` when present, which lets a migration tool match filters against its\nsource system without fetching each one individually.",
+    "summary": "List saved filters"
+  },
+  "CreateSavedFilter": {
+    "description": "Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.\nDatadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter\nfrom dependent operations.\nSupports both `RULES` and `LIST` filters. Must contain at least one targeting rule.\nFilter names are unique within an organization, so a name that is already in use returns `409 Conflict`.\nSaved filters cannot reference other saved filters; a condition carrying a saved filter reference returns\n`400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and\nfrom experiment protocol targeting rules.\nThe optional `migration_metadata` attribute is returned by this operation and by the list operation, which\nlets a migration tool recognize the filters it has already imported and make a re-run idempotent.",
+    "summary": "Create a saved filter",
+    "request_description": "",
+    "request_schema_description": "Request to create a saved filter."
+  },
   "GetSavedFilter": {
     "description": "Returns a saved filter by ID, including its full targeting rules, conditions, and values.\nSupports both saved lists and saved rules. Targeting rules are combined with OR,\nand conditions within each rule are combined with AND.\nReturns the stored filter definition rather than evaluating it against users or organizations.\nArchived filters can be retrieved. Filters that are deleted or belong to another organization return a not found error.",
     "summary": "Get a saved filter"

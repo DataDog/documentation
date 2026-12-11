@@ -17280,6 +17280,30 @@ menu:
           - GetSavedFilter
         unstable: []
         order: 23
+    - name: Create a saved filter
+      url: /api/latest/feature-flags/create-a-saved-filter/
+      identifier: feature-flags-create-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSavedFilter
+        unstable: []
+        order: 34
+    - name: List saved filters
+      url: /api/latest/feature-flags/list-saved-filters/
+      identifier: feature-flags-list-saved-filters
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSavedFilters
+        unstable: []
+        order: 35
     - name: Export feature flag change history
       url: /api/latest/feature-flags/export-feature-flag-change-history/
       identifier: feature-flags-export-feature-flag-change-history
