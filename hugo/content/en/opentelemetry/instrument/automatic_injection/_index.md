@@ -44,10 +44,14 @@ The OpenTelemetry Operator only sets up the workloads. The upstream OpenTelemetr
 {{% /tab %}}
 {{< /tabs >}}
 
-## Install the components
+## Prerequisites
 
-<span id="prerequisites"></span>
-<span id="install-the-components"></span>
+- A Kubernetes cluster, and `kubectl` access to it with permissions to install cluster-wide components.
+- [Helm][20].
+- A [Datadog API key][21].
+- Your [Datadog site][23]: {{< region-param key="dd_site" code="true" >}}.
+
+## Install the components
 
 Install the OpenTelemetry Operator and the OpenTelemetry Collectors in one of three ways.
 
@@ -225,6 +229,9 @@ For missing telemetry and other problems, see [Troubleshoot application instrume
 [16]: https://github.com/open-telemetry/opentelemetry-helm-charts/tree/main/charts/opentelemetry-kube-stack
 [17]: https://opentelemetry.io/docs/specs/semconv/non-normative/k8s-attributes/
 [19]: /opentelemetry/instrument/migrate/
+[20]: https://helm.sh/docs/intro/install/
+[21]: https://app.datadoghq.com/organization-settings/api-keys
 [22]: /opentelemetry/instrument/automatic_injection/manual_setup/
+[23]: /getting_started/site/
 [25]: /opentelemetry/getting_started/kubernetes/
 [24]: https://app.datadoghq.com/fleet/install-agent/latest?platform=kubernetes&telemetry_source=collector

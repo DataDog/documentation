@@ -15,11 +15,11 @@ further_reading:
 
 ## Overview
 
-To instrument an application with OpenTelemetry, add an OpenTelemetry SDK to the application process. When the SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries. The SDK sends them over OTLP to an OpenTelemetry Collector, and the OpenTelemetry Collector sends them to Datadog. See [Send OpenTelemetry Data to Datadog][3] for the Collector options.
+To instrument an application with OpenTelemetry, add an OpenTelemetry SDK to the application process. When the SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries. The SDK sends them over OTLP to an OpenTelemetry Collector, and the OpenTelemetry Collector sends them to Datadog. Datadog recommends the [DDOT Collector][1], which is in Preview. The [upstream OpenTelemetry Collector][2] also works. See [Send OpenTelemetry Data to Datadog][3] for the Collector options.
 
 To get started, choose how the SDK gets into your application and which SDK to use. Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
 
-If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12]. If you already run upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector, you don't need to migrate to DDOT. Adopt DDOT components when you want their Datadog-specific capabilities.
+If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12]. If you already run upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector, you don't need to migrate to DDOT. Datadog supports their telemetry, with some changes to the configuration of the OpenTelemetry SDKs, such as delta temporality for metrics, and of the OpenTelemetry Collector. Adopt DDOT components when you want their Datadog-specific capabilities.
 
 ## Set up with your coding agent (recommended)
 
@@ -104,6 +104,8 @@ Zero-code instrumentation covers the supported frameworks and libraries. To add 
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+[1]: /opentelemetry/setup/ddot_collector/
+[2]: /opentelemetry/setup/collector_exporter/
 [3]: /opentelemetry/setup/
 [4]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
 [6]: /opentelemetry/instrument/ddot_sdks/

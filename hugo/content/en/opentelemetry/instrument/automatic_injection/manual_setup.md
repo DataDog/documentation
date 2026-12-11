@@ -33,7 +33,7 @@ Install the [OpenTelemetry Operator][3] and cert-manager. The OpenTelemetry Oper
 Datadog recommends running the OpenTelemetry Collector as a DaemonSet. Each node's OpenTelemetry Collector then receives the telemetry of the pods on that node. Its `k8s_attributes` processor enriches the telemetry with the Kubernetes and host metadata of the pods, such as the pod, the workload, and the host name.
 
 {{< tabs >}}
-{{% tab "DDOT" %}}
+{{% tab "DDOT Collector (recommended)" %}}
 
 Deploy the [DDOT Collector][11], which is in Preview, as a DaemonSet with the OpenTelemetry Operator. See [Install the DDOT Collector on Kubernetes][12].
 
@@ -41,7 +41,7 @@ Deploy the [DDOT Collector][11], which is in Preview, as a DaemonSet with the Op
 [12]: /opentelemetry/setup/ddot_collector/kubernetes/
 
 {{% /tab %}}
-{{% tab "Upstream OpenTelemetry" %}}
+{{% tab "Upstream OpenTelemetry Collector" %}}
 
 Deploy the upstream OpenTelemetry Collector as a DaemonSet, with the Datadog components of the OpenTelemetry Collector Contrib. See [Deploy the OpenTelemetry Collector][13].
 
@@ -66,7 +66,7 @@ This section applies to DDOT SDKs. Datadog recommends a [Datadog Agent for the D
 3. Run the command to create the `Instrumentation` resource in the namespace of your workloads.
 
 {{< tabs >}}
-{{% tab "DDOT" %}}
+{{% tab "DDOT SDKs" %}}
 
 ```shell
 kubectl apply -n my-namespace -f - <<'EOF'
@@ -155,7 +155,7 @@ The Datadog Agent serves only the Datadog-specific capabilities. Your traces, me
 [10]: /opentelemetry/instrument/manually_managed_sdks/
 
 {{% /tab %}}
-{{% tab "Upstream OpenTelemetry" %}}
+{{% tab "Upstream OpenTelemetry SDKs" %}}
 
 ```shell
 kubectl apply -n my-namespace -f - <<'EOF'

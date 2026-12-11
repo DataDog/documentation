@@ -64,7 +64,13 @@ To profile the CPU of every process on a Kubernetes node with no code change, se
 
 Datadog recommends deploying a Datadog Agent alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. Point DDOT SDKs at it with `DD_AGENT_HOST`. On Kubernetes, deploy it with the Datadog Operator.
 
-The Datadog Agent proxies Remote Configuration and transports the add-on data, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Without the Datadog Agent, the core telemetry works and the add-ons are off.
+The Datadog Agent proxies Remote Configuration and transports the add-on data, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Without the Datadog Agent, the core telemetry still works. These add-ons also keep working, because their data travels in the traces over OTLP:
+
+- SQL query-level Database Monitoring
+- App and API Protection threat detection, with the rules built into the DDOT SDK
+- The Runtime Code Analysis (IAST) of Code Security
+
+The other add-ons need the Datadog Agent. To follow a policy that allows only OpenTelemetry-based monitoring components, run DDOT SDKs without the Datadog Agent. See [Feature Compatibility][7] for the requirements of each capability.
 
 ## Languages {#language-support}
 
