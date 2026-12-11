@@ -19,10 +19,8 @@ further_reading:
 When Bits Security Analyst reaches a verdict, it suggests how to respond in the **Suggested Next Steps** section of the investigation. Depending on the signal, Bits can suggest:
 
 - [Tuning a noisy rule](#tune-noisy-rules), when a rule repeatedly produces benign signals.
-- [Running a mitigation action](#run-mitigation-actions), such as <!-- TK: two real examples from the launch action list -->, when a signal is suspicious or malicious.
+- [Running a mitigation action](#run-mitigation-actions), when a signal is suspicious or malicious.
 - [Running a custom mitigation workflow](#use-custom-mitigation-workflows) your team has defined, when the verdict and signal match its trigger.
-
-Bits doesn't take any of these actions on its own. You review each suggestion and choose whether to apply it.
 
 ## Tune noisy rules
 
@@ -32,7 +30,7 @@ When a detection rule repeatedly produces benign investigations, Bits recommends
 
 ### Apply a rule tuning recommendation
 
-1. Open an investigation, and go to **Suggested Next Steps**.
+1. Within an investigation, go to **Suggested Next Steps**.
 1. Review the recommendation, including the matching pattern and the signals it would have covered.
 1. Click **+ Create Suppression**. A window opens with the suppression pre-filled from the recommendation.
 1. (Optional) Edit the suppression before you save it.
@@ -51,21 +49,19 @@ The rule tuning threshold sets how much of a rule's signal volume a suppression 
    - **Custom**: Set your own percentage
 1. Click **Save**.
 
-A lower threshold surfaces more suggestions, including suppressions with a smaller effect. A higher threshold limits suggestions to suppressions that remove a large share of a rule's signals. To go back to 5%, click **Reset to default**.
-
 <!-- TK: Confirm the 5-signal minimum stays fixed when the percentage changes. -->
 
 ## Run mitigation actions
 
-When a signal is suspicious or malicious, Bits can recommend mitigation actions, such as <!-- TK: examples -->, and prepare them with the details from the investigation. You review the action and run it from the investigation.
+When a signal is suspicious or malicious, Bits surfaces mitigation or remediation actions for the end user to review and run within the investigation panel.
 
-Before Bits can recommend runnable actions, [connect the services][1] where the actions run.
+To run an action, [connect the service][1] where it runs.
 
 ### Run a mitigation action
 
-1. Open an investigation, and go to **Suggested Next Steps**.
+1. Within an investigation, go to **Suggested Next Steps**.
 1. Review the recommended action and its pre-filled details, such as the user or IP address it targets.
-1. Click <!-- TK: button name -->. <!-- TK: Confirm any confirmation step. -->
+1. Click the button for the recommended action to run it. <!-- TK: Confirm any confirmation step. -->
 1. The investigation records that the action ran, who ran it, and when. <!-- TK: Confirm. -->
 
 Running a mitigation action doesn't change the investigation's verdict. The verdict describes the activity in the signal, not the state of your environment after you respond.
