@@ -544,6 +544,7 @@ Push events (spans and metrics) for an experiment.
 | `timestamp_ms`      | number   | UNIX timestamp in milliseconds.                          |
 | `label`             | string   | Metric label (evaluator name).                           |
 | `score_value`       | number   | Score value (when `metric_type` is `score`).             |
+| `higher_is_better`  | boolean  | Optional score direction (when `metric_type` is `score`). Set to `false` when lower values are better, or `true` when higher values are better. |
 | `categorical_value` | string   | Categorical value (when `metric_type` is `categorical`). |
 | `boolean_value`     | boolean  | Boolean value (when `metric_type` is `boolean`).         |
 | `json_value`        | json     | JSON value (when `metric_type` is `json`).               |

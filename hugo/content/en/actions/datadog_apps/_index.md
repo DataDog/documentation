@@ -75,6 +75,7 @@ The scaffolded project includes:
 | `src/App.tsx` | Root UI component (React) |
 | `src/**/*.backend.ts` | Backend functions that run server-side with access to [Datadog connections][8] |
 | `vite.config.ts` | Build configuration with [`@datadog/vite-plugin`][9] pre-configured |
+| `datadog-app.config.json` | App configuration, such as the Datadog site and the IDs of the connections that store [the app's secrets](#use-secrets-in-backend-functions) |
 | `package.json` | Dependencies and scripts (`dev`, `build`, `upload`) |
 
 ## Use the `datadog-app` skill
@@ -179,6 +180,75 @@ export default App;
 ```
 {{% /collapse-content %}}
 
+### Use secrets in backend functions
+
+To call a service that isn't in the Action Catalog, such as a third-party API, store its credentials as secrets with the [`@datadog/apps-cli`][26] `secrets` commands. The CLI stores your app's secrets in a connection that it creates and attaches to the app for you. Backend functions read each secret as an environment variable.
+
+Run the `secrets` commands from your app's project directory, where `datadog-app.config.json` is located.
+
+#### Add a secret
+
+Add a secret and enter its value at the hidden prompt:
+
+```shell
+npx @datadog/apps-cli secrets add --name <SECRET_NAME>
+```
+
+Replace `<SECRET_NAME>` with a valid environment variable name, such as `STRIPE_API_KEY`. The first time you add a secret, the CLI creates a connection for your app and adds its ID to `customCredentialIds` in `datadog-app.config.json`. The file stores only connection IDs, never secret values.
+
+In scripts, use `--value-env` to read the value from an environment variable that's already set:
+
+```shell
+npx @datadog/apps-cli secrets add --name <SECRET_NAME> --value-env <ENV_VAR_NAME>
+```
+
+<div class="alert alert-warning">The <code>--value</code> option passes the secret value on the command line, where it can appear in shell history and process lists. Use the hidden prompt or <code>--value-env</code> instead.</div>
+
+#### Read a secret in a backend function
+
+Read the secret from `process.env`:
+
+**src/externalApi.backend.ts**
+```typescript
+export async function getItems() {
+    const response = await fetch('https://api.example.com/v1/items', {
+        headers: { Authorization: `Bearer ${process.env.<SECRET_NAME>}` },
+    });
+    return response.json();
+}
+```
+
+When you run the app locally, set the variable in the shell that starts the dev server:
+
+```shell
+<SECRET_NAME>="<YOUR_LOCAL_VALUE>" npm run dev
+```
+
+Start the dev server in a trusted project, from a shell that has only the credentials you want the app's code to access.
+
+In deployed apps, Datadog resolves your app's secrets with the permissions of the app's [run-as identity][27]. If your app runs as a service account, such as one used for CI/CD, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
+
+#### Manage secrets
+
+| Command | Description |
+|---|---|
+| `secrets list` | List your app's secret names and connection IDs. Secret values are never displayed. |
+| `secrets update --name <SECRET_NAME>` | Change a secret's value. Deployed apps use the new value without a new upload. |
+| `secrets delete --name <SECRET_NAME>` | Delete a secret. Run without `--name` to choose between deleting one secret and deleting the app's connection with all of its secrets. |
+
+Deleting a secret removes it from Datadog, not only from your app. If you delete the last secret in a connection, the CLI also deletes the connection.
+
+#### Give a service account access to secrets
+
+Your app's secrets are stored in a Custom Credentials connection, which has its own [permissions][28]. A service account doesn't automatically get access to this connection. Your app runs as a service account if, for example, a CI/CD pipeline uploaded it for the first time. In that case, the service account needs the `connections_resolve` permission and {{< ui >}}Resolver{{< /ui >}} access to the connection. Otherwise, backend functions that read secrets fail. The Datadog Admin Role and the Datadog Standard Role include the `connections_resolve` permission.
+
+<div class="alert alert-info">To change a connection's permissions, you need <strong>Editor</strong> access to the connection.</div>
+
+1. In a terminal, from your app's project directory, run `npx @datadog/apps-cli secrets list`. Note the name of your app's connection.
+1. In Datadog, navigate to [**Actions > Connections**][29] and find your app's connection. Hover over it and click the padlock ({{< ui >}}Permissions{{< /ui >}}) icon.
+1. Add the service account that your app runs as and give it {{< ui >}}Resolver{{< /ui >}} access, then save.
+1. To verify, open your app from the [App list][12]. Click the cog ({{< ui >}}Settings{{< /ui >}}) icon, then click {{< ui >}}App Identity{{< /ui >}}. Confirm that the service account you added is listed under {{< ui >}}Run As{{< /ui >}}.
+
 ### UI components
 
 Use [`@datadog/druids`][23] to build your app's UI with the same React components used across Datadog products, such as tables, buttons, charts, and forms. Building with DRUIDS helps your app match the look and feel of the rest of Datadog.
@@ -214,7 +284,7 @@ Apps scaffolded from the default template include the required packages and DRUI
 
 #### Render a chart
 
-Pass a widget definition in the same JSON format as the [Dashboards API][26]. For example, to render a timeseries of CPU usage by host:
+Pass a widget definition in the same JSON format as the [Dashboards API][30]. For example, to render a timeseries of CPU usage by host:
 
 ```tsx
 import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/react';
@@ -233,13 +303,13 @@ import { DatadogVisualization } from '@datadog/apps-frontend/visualizations/reac
 />
 ```
 
-Definitions use the public widget format, so you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][27] and the [widget documentation][28].
+Definitions use the public widget format, so you can reuse widget JSON from an existing dashboard. For the format of each widget, see [Graphing with JSON][31] and the [widget documentation][32].
 
 #### Supported widgets and data sources
 
 Charts query data through Datadog's public query actions, so they support:
 
-- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][29], [query value][30], top list, change, table, treemap, sunburst, scatterplot, and geomap widgets.
+- Widgets whose data comes from timeseries or scalar formula queries, such as [timeseries][33], [query value][34], top list, change, table, treemap, sunburst, scatterplot, and geomap widgets.
 - Queries on the `metrics` and `cloud_cost` data sources, and on `logs`, `rum`, and `dora` events.
 
 A widget that needs any other data, such as APM spans or security signals, displays an error in the chart. The following limitations also apply:
@@ -358,6 +428,8 @@ To automatically upload your app on every push to the `main` branch, use the [`D
 
 CI/CD uploads require API and application key authentication. Create a Datadog API key and an application key with [Actions API Access][5] enabled, then store them as GitHub secrets.
 
+If your app uses secrets and runs as the service account that CI/CD uses, [give the service account access to your secrets](#give-a-service-account-access-to-secrets).
+
 If your organization is not on US1 (`datadoghq.com`), set `auth.site` in `vite.config.ts` to your [Datadog site][15]. The build reads this configuration when uploading the app, so the same setting also applies to local development. Your Datadog site is `{{< region-param key="dd_site" >}}`.
 
 {{< site-region region="us3,us5,eu,ap1,ap2,uk1" >}}
@@ -457,8 +529,12 @@ The scaffolding tool requires Node.js 20.12.0 or later. If you see errors even o
 [23]: https://www.npmjs.com/package/@datadog/druids
 [24]: https://www.npmjs.com/package/@datadog/apps-backend
 [25]: https://www.npmjs.com/package/@datadog/apps-frontend
-[26]: /api/latest/dashboards/
-[27]: /dashboards/guide/graphing_json/
-[28]: /dashboards/widgets/
-[29]: /dashboards/widgets/timeseries/
-[30]: /dashboards/widgets/query_value/
+[26]: https://www.npmjs.com/package/@datadog/apps-cli
+[27]: /actions/app_builder/access_and_auth/#app-execution-identity
+[28]: /actions/app_builder/access_and_auth/#restrict-access-on-a-specific-connection
+[29]: https://app.datadoghq.com/actions/connections
+[30]: /api/latest/dashboards/
+[31]: /dashboards/guide/graphing_json/
+[32]: /dashboards/widgets/
+[33]: /dashboards/widgets/timeseries/
+[34]: /dashboards/widgets/query_value/

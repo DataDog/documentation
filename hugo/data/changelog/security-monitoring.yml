@@ -702,3 +702,74 @@ entries:
       - ListSecurityMonitoringBatchMigrationResources
       - UpdateSecurityMonitoringBatchMigrationResource
     title: Add log coverage to Cloud SIEM batch migration resources
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42664
+    operations:
+      - CreateSecurityFindingsNotificationRule
+      - DeleteSecurityFindingsNotificationRule
+      - GetSecurityFindingsNotificationRule
+      - ListSecurityFindingsNotificationRules
+      - SendSecurityFindingsNotificationPreview
+      - UpdateSecurityFindingsNotificationRule
+    title: New endpoints for finding notification rules
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42664
+    operations:
+      - CreateSecurityFindingsAutomationDueDateRule
+      - CreateSecurityFindingsAutomationInboxRule
+      - CreateSecurityFindingsAutomationMuteRule
+      - CreateSecurityFindingsAutomationSeverityModifierRule
+      - CreateSecurityFindingsAutomationTicketCreationRule
+      - CreateSignalNotificationRule
+      - CreateVulnerabilityNotificationRule
+      - DisableSecurityFindingsAutomationDefaultInboxRule
+      - EnableSecurityFindingsAutomationDefaultInboxRule
+      - GetSecurityFindingsAutomationDefaultInboxRule
+      - GetSecurityFindingsAutomationDueDateRule
+      - GetSecurityFindingsAutomationInboxRule
+      - GetSecurityFindingsAutomationMuteRule
+      - GetSecurityFindingsAutomationSeverityModifierRule
+      - GetSecurityFindingsAutomationTicketCreationRule
+      - GetSignalNotificationRule
+      - GetSignalNotificationRules
+      - GetVulnerabilityNotificationRule
+      - GetVulnerabilityNotificationRules
+      - ListSecurityFindingsAutomationDefaultInboxRules
+      - ListSecurityFindingsAutomationDueDateRules
+      - ListSecurityFindingsAutomationInboxRules
+      - ListSecurityFindingsAutomationMuteRules
+      - ListSecurityFindingsAutomationSeverityModifierRules
+      - ListSecurityFindingsAutomationTicketCreationRules
+      - PatchSignalNotificationRule
+      - PatchVulnerabilityNotificationRule
+      - ReorderSecurityFindingsAutomationSeverityModifierRules
+      - SendSecurityMonitoringNotificationPreview
+      - UpdateSecurityFindingsAutomationDueDateRule
+      - UpdateSecurityFindingsAutomationInboxRule
+      - UpdateSecurityFindingsAutomationMuteRule
+      - UpdateSecurityFindingsAutomationSeverityModifierRule
+      - UpdateSecurityFindingsAutomationTicketCreationRule
+    title: New endpoints for finding notification rules
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42637
+    operations:
+      - GetSBOM
+      - ListAssetsSBOMs
+      - ListVulnerabilities
+      - ListVulnerableAssets
+    title: Fix arm-api spec drift for ServerlessFunctionCode asset type and SBOM
+      metadata bom-ref
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42703
+    operations:
+      - CreateSecurityMonitoringCriticalAsset
+      - DeleteSecurityMonitoringCriticalAsset
+      - GetCriticalAssetsAffectingRule
+      - GetSecurityMonitoringCriticalAsset
+      - ListSecurityMonitoringCriticalAssets
+      - UpdateSecurityMonitoringCriticalAsset
+    title: Fix x-permission on critical asset operations

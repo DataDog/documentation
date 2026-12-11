@@ -23,3 +23,11 @@ entries:
       - GetRumQuotaConfig
       - UpsertRumQuotaConfig
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41965
+    operations:
+      - DeleteRUMQuotaConfig
+      - GetRUMQuotaConfig
+      - UpsertRUMQuotaConfig
+    title: Uppercase RUM acronym in tags, operationIds and schemas

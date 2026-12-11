@@ -252,7 +252,7 @@ Lea más sobre cómo configurar de forma remota las tasas de muestreo por servic
 
 Para aplicaciones PHP, establezca una tasa de muestreo global para la biblioteca utilizando la variable de entorno `DD_TRACE_SAMPLE_RATE`. Establezca las tasas de muestreo por servicio con la variable de entorno `DD_TRACE_SAMPLING_RULES`.
 
-Por ejemplo, para enviar el 50% de las trazas para el servicio llamado `my-service`, el 20% de las trazas de otros endpoints y el 10% para el resto de las trazas, establezca:
+Por ejemplo, para enviar el 50% de las trazas para el servicio llamado `my-service`, el 20% de las trazas de otros puntos de conexión y el 10% para el resto de las trazas, establezca:
 
 ```
 export DD_TRACE_SAMPLE_RATE=0.1
@@ -324,7 +324,7 @@ $env:DD_TRACE_SAMPLING_RULES='[{"service": "my-service", "sample_rate": 0.5}]'
 }
 ```
 
-<div class="alert alert-info">A partir de la versión 2.35.0, si la <a href="/remote_configuration">Remote Configuration del Agent</a> está habilitada donde se ejecuta el servicio, puede establecer una por servicio <code>DD_TRACE_SAMPLE_RATE</code> en la interfaz de usuario del <a href="/internal_developer_portal/catalog/">Catalog</a>.</div>
+<div class="alert alert-info">A partir de la versión 2.35.0, si la <a href="/remote_configuration">Agent Remote Configuration</a> está habilitada donde se ejecuta el servicio, puede establecer una por servicio <code>DD_TRACE_SAMPLE_RATE</code> en la interfaz de usuario del <a href="/internal_developer_portal/catalog/">Catalog</a>.</div>
 
 Configure un límite de tasa estableciendo la variable de entorno `DD_TRACE_RATE_LIMIT` al máximo de trazas por segundo por instancia de servicio. Si no se establece ningún valor para `DD_TRACE_RATE_LIMIT`, se aplica un límite de 100 trazas por segundo.
 
@@ -366,11 +366,11 @@ Con la versión 7.33 del Agent en adelante, puede configurar el muestreador de e
 2. El muestreador de errores captura trazas de error locales a nivel del Agent. Si la traza está distribuida, es posible que la traza completa no se envíe a Datadog.
 3. De forma predeterminada, los tramos descartados por las reglas del SDK o la lógica personalizada, como `manual.drop`, están **excluidos** bajo el muestreador de errores.
 
-#### Datadog Agent 7.42.0 y superior {#datadog-agent-7420-and-higher}
+#### Datadog Agent 7.42.0 o posterior {#datadog-agent-7420-and-higher}
 
-El muestreo de errores se puede configurar de forma remota si utiliza la versión [7.42.0][20] o superior del Agent. Siga la [documentación][21] para habilitar la configuración remota en sus Agents. Con la configuración remota, puede habilitar la recopilación de tramos poco frecuentes sin reiniciar el Datadog Agent.
+El muestreo de errores se puede configurar de forma remota si utiliza la versión [7.42.0][20] o superior del Agent. Siga la [documentación][21] para habilitar la Remote Configuration en sus Agents. Con la Remote Configuration, puede habilitar la recopilación de tramos poco frecuentes sin reiniciar el Datadog Agent.
 
-#### Datadog Agent 6/7.41.0 y superior {#datadog-agent-67410-and-higher}
+#### Datadog Agent 6/7.41.0 o posterior {#datadog-agent-67410-and-higher}
 
 Para anular el comportamiento predeterminado, de modo que los tramos descartados por las reglas del SDK o la lógica personalizada, como `manual.drop`, sean **incluidos** por el muestreador de errores, habilite la función con: `DD_APM_FEATURES=error_rare_sample_tracer_drop` en el Datadog Agent (o en el contenedor dedicado del Trace Agent dentro del pod del Datadog Agent en Kubernetes).
 
@@ -387,7 +387,7 @@ El muestreador de casos poco frecuentes envía un conjunto de trazas poco frecue
 
 #### Datadog Agent 7.42.0 y superior {#datadog-agent-7420-and-higher-1}
 
-El muestreo de casos poco frecuentes se puede configurar de forma remota si utiliza la versión [7.42.0][20] o superior del Agent. Siga la [documentación][21] para habilitar la configuración remota en sus Agents. Con la configuración remota, puede cambiar el valor del parámetro sin reiniciar el Datadog Agent.
+El muestreo de casos poco frecuentes se puede configurar de forma remota si utiliza la versión [7.42.0][20] o superior del Agent. Siga la [documentación][21] para habilitar la Remote Configuration en sus Agents. Con la Remote Configuration, puede cambiar el valor del parámetro sin reiniciar el Datadog Agent.
 
 #### Datadog Agent 6/7.41.0 y superior {#datadog-agent-67410-and-higher-1}
 
@@ -395,7 +395,7 @@ De forma predeterminada, el muestreador de casos poco frecuentes **no está habi
 
 **Nota**: Cuando está **habilitado**, los spans descartados por las reglas del SDK o por lógica personalizada como `manual.drop` son **excluidos** bajo este muestreador.
 
-Para configurar el muestreador de casos poco frecuentes, actualice el ajuste `apm_config.enable_rare_sampler` en el archivo de configuración principal del Agente (`datadog.yaml`) o con la variable de entorno `DD_APM_ENABLE_RARE_SAMPLER`:
+Para configurar el muestreador de casos poco frecuentes, actualice el ajuste `apm_config.enable_rare_sampler` en el archivo de configuración principal del Agent (`datadog.yaml`) o con la variable de entorno `DD_APM_ENABLE_RARE_SAMPLER`:
 
 ```
 @params apm_config.enable_rare_sampler - boolean - optional - default: false
@@ -404,13 +404,13 @@ Para configurar el muestreador de casos poco frecuentes, actualice el ajuste `ap
 
 Para evaluar los tramos descartados por las reglas del SDK o por lógica personalizada, como `manual.drop`, habilite la función con: `DD_APM_FEATURES=error_rare_sample_tracer_drop` en el Trace Agent.
 
-#### Datadog Agent 6/7.33 a 6/7.40.x {#datadog-agent-6733-to-6740x-1}
+#### Datadog Agent de la versión 6/7.33 a la 6/7.40.x {#datadog-agent-6733-to-6740x-1}
 
 De forma predeterminada, el muestreador de casos poco frecuentes está habilitado.
 
 **Nota**: Cuando está **habilitado**, los tramos descartados por las reglas del SDK o por lógica personalizada, como `manual.drop` **, son excluidos** bajo este muestreador. Para incluir estos tramos en esta lógica, actualice a Datadog Agent 6.41.0/7.41.0 o superior.
 
-Para cambiar la configuración predeterminada del muestreador de casos poco frecuentes, actualice el ajuste `apm_config.disable_rare_sampler` en el archivo de configuración principal del Agente (`datadog.yaml`) o con la variable de entorno `DD_APM_DISABLE_RARE_SAMPLER`:
+Para cambiar la configuración predeterminada del muestreador de casos poco frecuentes, actualice el ajuste `apm_config.disable_rare_sampler` en el archivo de configuración principal del Agent (`datadog.yaml`) o con la variable de entorno `DD_APM_DISABLE_RARE_SAMPLER`:
 
 ```
 @params apm_config.disable_rare_sampler - boolean - optional - default: false
@@ -921,7 +921,7 @@ Dependiendo de su configuración con los SDK de OpenTelemetry (usando el OpenTel
 [4]: /es/tracing/glossary/#trace-root-span
 [5]: /es/tracing/trace_pipeline/ingestion_controls/
 [6]: /es/tracing/trace_pipeline/generate_metrics/
-[7]: /es/real_user_monitoring/correlate_with_other_telemetry/apm/
+[7]: /es/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/
 [8]: https://github.com/DataDog/browser-sdk/releases/tag/v4.30.0
 [9]: https://github.com/DataDog/dd-sdk-ios/releases/tag/1.11.0
 [10]: https://github.com/DataDog/dd-sdk-android/releases/tag/1.13.0

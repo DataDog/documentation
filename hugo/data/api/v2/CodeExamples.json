@@ -774,14 +774,12 @@
       "description": "Send a failure event returns \"OK\" response"
     }
   ],
-  "CreateDeploymentGate": [
+  "CreateDeploymentRule": [
     {
       "group": "deployment_gates",
-      "suffix": "",
-      "description": "Create deployment gate returns \"OK\" response"
-    }
-  ],
-  "CreateDeploymentRule": [
+      "suffix": "_2546866693",
+      "description": "Create bits deployment analysis deployment rule returns \"OK\" response"
+    },
     {
       "group": "deployment_gates",
       "suffix": "",
@@ -798,11 +796,23 @@
       "description": "Create monitor deployment rule with query returns \"OK\" response"
     }
   ],
+  "CreateDeploymentGate": [
+    {
+      "group": "deployment_gates",
+      "suffix": "",
+      "description": "Create deployment gate returns \"OK\" response"
+    }
+  ],
   "TriggerDeploymentGatesEvaluation": [
     {
       "group": "deployment_gates",
       "suffix": "_691804290",
       "description": "Trigger a deployment gates evaluation returns \"Accepted\" response"
+    },
+    {
+      "group": "deployment_gates",
+      "suffix": "_17574267",
+      "description": "Trigger a deployment gates evaluation with an inline bits deployment analysis rule returns \"Accepted\" response"
     }
   ],
   "UpdateDeploymentGate": [
@@ -1277,6 +1287,13 @@
       "group": "gcp_integration",
       "suffix": "_4285997499",
       "description": "Update STS Service Account returns \"OK\" response with org folder resource collection enabled"
+    }
+  ],
+  "UpdateGPUBenchmark": [
+    {
+      "group": "gpu_benchmarks",
+      "suffix": "",
+      "description": "Update a GPU benchmark returns \"OK\" response"
     }
   ],
   "CreateOrganizationHandle": [
@@ -2078,6 +2095,16 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_306910123",
+      "description": "Create a pipeline preserves encoded empty UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2412843285",
+      "description": "Create a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_3363445359",
       "description": "Create a pipeline with dedupe processor with cache returns \"OK\" response"
     },
@@ -2088,6 +2115,26 @@
     }
   ],
   "UpdatePipeline": [
+    {
+      "group": "observability_pipelines",
+      "suffix": "_163386131",
+      "description": "Update a pipeline discards invalid base64 UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_1698633092",
+      "description": "Update a pipeline discards unknown UI metadata properties"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2458325284",
+      "description": "Update a pipeline preserves opaque UI metadata"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_2137526449",
+      "description": "Update a pipeline removes omitted UI metadata"
+    },
     {
       "group": "observability_pipelines",
       "suffix": "",
@@ -2434,7 +2481,7 @@
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
     }
   ],
-  "UpdateRumConfig": [
+  "UpdateRUMConfig": [
     {
       "group": "rum_config",
       "suffix": "",
@@ -2453,6 +2500,20 @@
       "group": "rum_insights",
       "suffix": "",
       "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "CreateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Create a RUM-based metric returns \"Created\" response"
+    }
+  ],
+  "UpdateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
   "CreateRUMOperationStrongLink": [
@@ -2486,78 +2547,15 @@
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
-      "suffix": "_4221178610",
-      "description": "Count recoverable sessions accepts exactly 180 days"
+      "suffix": "",
+      "description": "Estimate recoverable sessions returns \"OK\" response"
     }
   ],
   "SearchRUMArchiveSessions": [
     {
       "group": "rum_recovery",
-      "suffix": "_3394116303",
-      "description": "Search archived sessions returns canonical data and first-page metadata"
-    }
-  ],
-  "UpdateRestrictionPolicy": [
-    {
-      "group": "restriction_policies",
       "suffix": "",
-      "description": "Update a restriction policy returns \"OK\" response"
-    }
-  ],
-  "AddUserToRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Add a user to a role returns \"OK\" response"
-    }
-  ],
-  "CloneRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Create a new role by cloning an existing role returns \"OK\" response"
-    }
-  ],
-  "CreateRole": [
-    {
-      "group": "roles",
-      "suffix": "_3862893229",
-      "description": "Create role with a permission returns \"OK\" response"
-    }
-  ],
-  "AddPermissionToRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Grant permission to a role returns \"OK\" response"
-    }
-  ],
-  "RemoveUserFromRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Remove a user from a role returns \"OK\" response"
-    }
-  ],
-  "RemovePermissionFromRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Revoke permission returns \"OK\" response"
-    }
-  ],
-  "CreateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Create a RUM-based metric returns \"Created\" response"
-    }
-  ],
-  "UpdateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Update a RUM-based metric returns \"OK\" response"
+      "description": "Search archived sessions returns \"OK\" response"
     }
   ],
   "CreateExclusionFilter": [
@@ -2614,6 +2612,55 @@
       "group": "rum_teams_ownership",
       "suffix": "",
       "description": "Create a teams ownership mapping returns \"Created\" response"
+    }
+  ],
+  "UpdateRestrictionPolicy": [
+    {
+      "group": "restriction_policies",
+      "suffix": "",
+      "description": "Update a restriction policy returns \"OK\" response"
+    }
+  ],
+  "AddUserToRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Add a user to a role returns \"OK\" response"
+    }
+  ],
+  "CloneRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Create a new role by cloning an existing role returns \"OK\" response"
+    }
+  ],
+  "CreateRole": [
+    {
+      "group": "roles",
+      "suffix": "_3862893229",
+      "description": "Create role with a permission returns \"OK\" response"
+    }
+  ],
+  "AddPermissionToRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Grant permission to a role returns \"OK\" response"
+    }
+  ],
+  "RemoveUserFromRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Remove a user from a role returns \"OK\" response"
+    }
+  ],
+  "RemovePermissionFromRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Revoke permission returns \"OK\" response"
     }
   ],
   "CreateScorecardRule": [

@@ -39,7 +39,7 @@ Datadog은 중간 action 및 view 이벤트에서 자주 발생하는 순서를 
 
 ## 변형 분석 {#analyze-variants}
 
-[여정 세부 정보 보고서][2]에서 변형을 선택하여 해당 경로의 메트릭과 텔레메트리 데이터만 표시하도록 필터링하세요. 필터링된 데이터를 사용하여 경로별 규모, 전환율, 평균 전환 시간, [프런트엔드 오류][5], [중요 작업][6] 및 [Synthetic 테스트 적용 범위][7]를 비교합니다.
+[여정 세부 정보 보고서][2]에서 변형을 선택하여 해당 경로의 메트릭과 텔레메트리 데이터만 표시하도록 필터링하세요. 필터링된 데이터를 사용하여 경로별 볼륨, 전환율, 평균 전환 시간, [프런트엔드 오류][5], [중요 작업][6] 및 [Synthetic 테스트 적용 범위][7]를 비교하세요.
 
 ## 변형 삭제 {#delete-a-variant}
 
@@ -53,7 +53,7 @@ Datadog은 중간 action 및 view 이벤트에서 자주 발생하는 순서를 
 [3]: /ko/journey_monitoring/details_report/#traffic-and-conversion-trends
 [4]: /ko/product_analytics/charts/funnel_analysis/
 [5]: /ko/error_tracking/
-[6]: /ko/real_user_monitoring/operations_monitoring/
+[6]: /ko/real_user_monitoring/track_critical_operations/
 [7]: /ko/journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage
 [8]: /ko/journey_monitoring/configuring_journeys/#define-start-and-end-conditions
 [9]: /ko/product_analytics/data_collected/

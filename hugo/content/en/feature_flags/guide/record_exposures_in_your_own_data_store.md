@@ -438,6 +438,8 @@ This setting stops only the exposures sent to Datadog. It does not stop the aggr
 DD_FLAGGING_EVALUATION_COUNTS_ENABLED=false
 {{< /code-block >}}
 
+The Java, Go, and Ruby providers also accept an option that stops a single provider from recording exposures, so `ExposureHook` receives none of its exposures. See the [Java][15], [Go][16], and [Ruby][17] SDK pages.
+
 ### Android SDK
 
 Set `trackExposures(false)` in the `FlagsConfiguration` that you pass to `Flags.enable()`:
@@ -512,3 +514,6 @@ To also stop the aggregated flag evaluation telemetry, set `trackEvaluations` to
 [12]: /feature_flags/server/dotnet/
 [13]: /feature_flags/client/flutter/
 [14]: /feature_flags/client/android/
+[15]: /feature_flags/server/java/#configure-evaluation-telemetry-and-exposures
+[16]: /feature_flags/server/go/#configure-evaluation-telemetry-and-exposures
+[17]: /feature_flags/server/ruby/#configure-evaluation-telemetry-and-exposures

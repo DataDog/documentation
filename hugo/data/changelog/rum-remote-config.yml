@@ -27,3 +27,17 @@ entries:
       - GetRumSdkConfig
       - UpdateRumSdkConfig
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - GetRumSdkConfig
+      - UpdateRumSdkConfig
+    title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41965
+    operations:
+      - GetRUMSdkConfig
+      - UpdateRUMSdkConfig
+    title: Uppercase RUM acronym in tags, operationIds and schemas
