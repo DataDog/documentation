@@ -43,3 +43,9 @@ entries:
       - SearchSLO
       - UpdateSLO
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42735
+    operations:
+      - SearchSLO
+    title: Capitalize the SLO search overall_status description

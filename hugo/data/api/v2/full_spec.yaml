@@ -19493,8 +19493,7 @@ components:
         - in_production
       type: object
     AssetType:
-      description: >-
-        The asset type. `ServerlessFunction` is deprecated and no longer returned or accepted by the API; use `ServerlessFunctionCode` instead.
+      description: The asset type
       enum:
         - Repository
         - Service
@@ -19502,7 +19501,6 @@ components:
         - HostImage
         - Image
         - ServerlessFunction
-        - ServerlessFunctionCode
       example: Repository
       type: string
       x-enum-varnames:
@@ -19512,7 +19510,6 @@ components:
         - HOSTIMAGE
         - IMAGE
         - SERVERLESSFUNCTION
-        - SERVERLESSFUNCTIONCODE
     AssetVersion:
       description: Asset version.
       properties:
@@ -137175,10 +137172,6 @@ components:
     SBOMMetadataComponent:
       description: The component that the BOM describes.
       properties:
-        bom-ref:
-          description: An identifier that can be used to reference the component elsewhere in the BOM. It is built as `<asset_type>|<asset_name>`.
-          example: "Repository|github.com/datadog/datadog-agent"
-          type: string
         name:
           description: The name of the component. This will often be a shortened, single name of the component.
           example: "github.com/datadog/datadog-agent"
@@ -269295,7 +269288,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/strong_links/{rum_operation_id}/{feature_id}:
     delete:
@@ -269332,7 +269324,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
     put:
       description: Update the status of a link between a RUM operation and a journey.
@@ -269406,7 +269397,6 @@ paths:
       x-permission:
         operator: OR
         permissions:
-          - dem_journey_write
           - rum_apps_write
   /api/v2/rum/operations/{rum_operation_id}:
     delete:
@@ -280100,7 +280090,7 @@ paths:
 
         The `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).
         Subsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required
-        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)
+        for paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)
         with code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.
 
         ### Pagination
@@ -280133,7 +280123,7 @@ paths:
             minimum: 1
             type: integer
         - description: >-
-            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
+            The type of the assets for the SBOM request. Required for initial requests (when no `page[token]` is provided). Infrastructure types (`Host`, `HostImage`, `Image`, `ServerlessFunction`) and code types (`Repository`, `Service`) cannot be mixed in the same request.
           example: Repository
           in: query
           name: filter[asset_type]
@@ -293010,7 +293000,7 @@ paths:
     post:
       description: |-
         The API endpoint to aggregate spans into buckets and compute metrics and timeseries.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         A request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups
         including time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry
@@ -293103,7 +293093,7 @@ paths:
         Use this endpoint to see your latest spans.
         Omit `page[cursor]` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpansGet
@@ -293214,7 +293204,7 @@ paths:
         Set `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).
         Omit `page.cursor` for the first page. For subsequent pages, pass the response
         `meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.
-        This endpoint is rate limited to `300` requests per minute per organization.
+        This endpoint is rate limited to `50` requests per minute per organization.
 
         [1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api
       operationId: ListSpans

@@ -17254,7 +17254,7 @@ components:
           example: "Custom Metric SLO"
           type: string
         overall_status:
-          description: calculated status and error budget remaining.
+          description: Calculated status and error budget remaining.
           items:
             $ref: "#/components/schemas/SLOOverallStatuses"
           type: array
