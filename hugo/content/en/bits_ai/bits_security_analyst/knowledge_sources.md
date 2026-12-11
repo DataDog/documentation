@@ -57,7 +57,7 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
 1. On the [**Knowledge Sources**][1] page, go to the **Skills** tab and click **New Skill**.
 1. Enter:
    - **Name**: A short name for the skill.
-   - **Procedure**: The procedure, written the way you'd explain it to a new analyst. You can paste it from an existing SOP or playbook.
+   - **Procedure**: How to investigate this type of signal. You can paste it into the text box or import it from a file.
 1. (Optional) Under **Signal tags**, add key and value tags to limit when Bits can consider this skill. Select a **Key**, select a **Value**, then click **Add Tag**. For example, `source:cloudtrail` limits the skill to CloudTrail signals.
    - Use `*` as the value to match every value of a key.
    - You can add up to 20 tags.
