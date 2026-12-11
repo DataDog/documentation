@@ -48,6 +48,7 @@ Data Observability: Jobs Monitoring supports multiple job technologies. To get s
   {{< image-card href="/data_observability/jobs_monitoring/dbt" src="integrations_logos/dbt-cloud_large.svg" alt="dbt cloud" >}}
   {{< image-card href="/data_observability/jobs_monitoring/glue/" src="integrations_logos/amazon_glue.png" alt="AWS Glue" >}}
   {{< image-card href="/data_observability/jobs_monitoring/azure_data_factory/" src="integrations_logos/azure_data_factory.png" alt="Azure Data Factory" >}}
+  {{< image-card href="/data_observability/jobs_monitoring/fabric_data_factory/" src="integrations_logos/fabric.png" alt="Microsoft Fabric Data Factory" >}}
 {{< /card-grid >}}
 
 Data Observability: Jobs Monitoring also supports Apache Spark jobs on the following platforms:
@@ -56,6 +57,7 @@ Data Observability: Jobs Monitoring also supports Apache Spark jobs on the follo
   {{< image-card href="/data_observability/jobs_monitoring/kubernetes/" src="integrations_logos/kubernetes.png" alt="Kubernetes" >}}
   {{< image-card href="/data_observability/jobs_monitoring/emr" src="integrations_logos/amazon_emr.png" alt="Amazon EMR" >}}
   {{< image-card href="/data_observability/jobs_monitoring/dataproc/" src="integrations_logos/google_cloud_dataproc.png" alt="GCP Dataproc" >}}
+  {{< image-card href="/data_observability/jobs_monitoring/fabric_spark/" src="integrations_logos/fabric.png" alt="Microsoft Fabric Spark" >}}
 {{< /card-grid >}}
 
 ## Explore Data Observability: Jobs Monitoring

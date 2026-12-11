@@ -81,7 +81,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 2. In the {{< ui >}}Microsoft Fabric{{< /ui >}} section, click {{< ui >}}Configure{{< /ui >}}.
 
    {{< img src="data_observability/fabric/TODO-settings-fabric-tile.png" alt="The Microsoft Fabric section on the Data Observability Settings page, with a Configure button." style="width:100%;" >}}
-   <!-- TODO screenshot: Data Observability > Settings > Integrations, the Microsoft Fabric tile with the Configure button (replaces data_obs_fabric_on_integrations_page.png, which shows the old "Microsoft Fabric Warehouse" name). -->
+   <!-- TODO screenshot: Data Observability > Settings > Integrations, the Microsoft Fabric tile with the Configure button. -->
 
    If the section shows {{< ui >}}Install Azure integration{{< /ui >}}, configure the [Datadog Azure integration][1] with an app registration first.
 
@@ -102,7 +102,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 5. Optionally, add [{{< ui >}}Filters{{< /ui >}}](#filter-what-datadog-monitors) to limit what Datadog monitors.
 
    {{< img src="data_observability/fabric/TODO-configure-fabric.png" alt="The Configure Microsoft Fabric for Data Observability page, with toggles for Warehouses, query history, Spark job runs, pipeline runs, and Lakehouses, and a Filters field." style="width:100%;" >}}
-   <!-- TODO screenshot: the full Configure Microsoft Fabric for Data Observability page with every section visible (Warehouse monitoring, Query history, Spark jobs, Pipelines, Lakehouse, Filters). Replaces data_obs_fabric_configure.png, which shows only the Warehouse toggles. -->
+   <!-- TODO screenshot: the full Configure Microsoft Fabric for Data Observability page with every section visible (Warehouse monitoring, Query history, Spark jobs, Pipelines, Lakehouse, Filters). -->
 
 6. Click {{< ui >}}Save{{< /ui >}}.
 

@@ -5829,6 +5829,11 @@ menu:
       identifier: amazon_athena_query_history
       parent: data_lakes
       weight: 2000000
+    - name: Microsoft Fabric Lakehouse
+      url: data_observability/quality_monitoring/data_lakes/fabric_lakehouse
+      identifier: data_obs_fabric_lakehouse
+      parent: data_lakes
+      weight: 3000000
     - name: Transactional Databases
       url: data_observability/quality_monitoring/transactional_databases
       identifier: transactional_databases
@@ -5910,6 +5915,12 @@ menu:
       identifier: data_jobs
       parent: data_observability_heading
       weight: 80000
+    - name: Microsoft Fabric Setup
+      url: data_observability/microsoft_fabric
+      pre: data-observability-wui
+      identifier: data_observability_microsoft_fabric
+      parent: data_observability_heading
+      weight: 85000
     - name: CI/CD
       url: data_observability/cicd
       pre: data-observability-wui
@@ -5976,6 +5987,16 @@ menu:
       identifier: jobs_monitoring_azure_data_factory
       parent: data_jobs
       weight: 660000
+    - name: Microsoft Fabric Spark
+      url: data_observability/jobs_monitoring/fabric_spark
+      identifier: jobs_monitoring_fabric_spark
+      parent: data_jobs
+      weight: 670000
+    - name: Microsoft Fabric Data Factory
+      url: data_observability/jobs_monitoring/fabric_data_factory
+      identifier: jobs_monitoring_fabric_data_factory
+      parent: data_jobs
+      weight: 680000
     - name: Custom Jobs (OpenLineage)
       url: data_observability/jobs_monitoring/openlineage
       identifier: openlineage_integrations
