@@ -1,5 +1,5 @@
 ---
-title: Google Cloud Storage Destination
+title: Google Cloud Storage (Datadog Archives) Destination
 description: Learn how to send logs to a Google Cloud Storage bucket, optionally for archiving and rehydration in Datadog.
 disable_toc: false
 aliases:
@@ -114,13 +114,13 @@ Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs w
 
 When you set up Google Cloud Storage destination, you can use [template syntax][7] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive for the specific attribute value.
 
-{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Datadog Archives - Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
 Because you can't [enable Archive Search](#archive-search) with a templated prefix, you must manually create a Datadog [Log Archive][19] for each attribute value. See [Connect the storage bucket to Datadog Log Archives](#connect-the-storage-bucket-to-datadog-log-archives) for instructions. Enter the attribute value in the {{< ui >}}Path{{< /ui >}} field, such as `/web-store/`, when you create the Log Archive.
 
 {{< img src="observability_pipelines/destinations/google_cloud_storage_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
 
-If the {{< ui >}}Prefix{{< /ui >}} field for the Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+If the {{< ui >}}Prefix{{< /ui >}} field for the Datadog Archive - Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
 
 ## Secret defaults
 
