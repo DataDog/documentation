@@ -2,95 +2,99 @@
 aliases:
 - /ja/security/vulnerabilities/troubleshooting/
 further_reading:
-- link: /infrastructure/containers/container_images/#enable-sbom-collection
+- link: /containers/monitoring/container_images/#enable-sbom-collection
   tag: ドキュメント
-  text: Cloud Security Vulnerabilities で SBOM の収集を有効にする
-- link: /security/cloud_security_management/setup/csm_enterprise/?tab=aws#hosts
+  text: Cloud Security Vulnerabilities における SBOM 収集の有効化
+- link: /security/cloud_security_management/setup/agent/
   tag: ドキュメント
-  text: ホストの脆弱性のセットアップ
+  text: ホストの脆弱性の設定
 - link: https://www.datadoghq.com/blog/datadog-container-image-view/
   tag: ブログ
-  text: Datadog Container Monitoring のコンテナイメージによるトラブルシューティングワークフローの強化
+  text: Datadog Container Monitoring の Container Images を使用してトラブルシューティングワークフローを強化する
 title: Cloud Security Vulnerabilities のトラブルシューティング
 ---
+## 概要 {#overview}
 
-## 概要
+Cloud Security Vulnerabilities で問題が発生した場合は、次のトラブルシューティングガイドラインを使用します。さらにサポートが必要な場合は、[Datadog サポート][1]にお問い合わせください。
 
-Cloud Security Vulnerabilities に関する問題が発生した場合は、以下のトラブルシューティング ガイドラインに従ってください。さらにサポートが必要な場合は、[Datadog サポート][1]にお問い合わせください。
+## エラーメッセージ {#error-messages}
 
-## エラーメッセージ
+### ディスク容量の要件 {#disk-space-requirements}
 
-### ディスク容量の要件
+コンテナイメージをスキャンする前に、Datadog Agent はディスクに `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` で設定された最小空き容量以上の容量があることを確認します。デフォルト値は、Agent 7.82 以降では 10 MB、それより前のバージョンでは 1 GB です。Agent が Docker やデフォルトモードの containerd などを使用してイメージをディスクにエクスポートしてスキャンする場合、ディスクにはイメージサイズの 120% 以上の空き容量も必要です。
 
-最大のコンテナイメージのサイズに等しいディスクの空き容量があることを確認してください。この空き容量は、Datadog Agent がコンテナイメージの脆弱性をスキャンするために必要です (デフォルトでは 1 GB)。
+発生するエラーは次のとおりです。
 
-表示されるエラーは次のとおりです。
 ```sh
-Error: failed to check current disk usage: not enough disk space to safely collect sbom, 192108482560 available, 1073741824000 required
+Error: failed to check current disk usage: not enough disk space to safely collect sbom, 5242880 available, 10485760 required
 ```
 
-回避策: 
+イメージのエクスポートの場合は、次のエラーが示されます。
 
-- 利用可能なディスク容量を少なくとも 1 GB に増やしてください。イメージが 1 GB を超える場合は、それに応じてディスク容量を増やしてください。
-- すべてのイメージが 1 GB 未満の場合、環境変数 `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` を使用して、デフォルトの Agent 要求ディスク容量を減らすことができます (デフォルト値は 1GB です)。
+```sh
+not enough disk space to export the image, 524288000 available, 1258291200 required
+```
 
-### 非圧縮のコンテナ イメージ レイヤー
+回避策:
 
-SBOM スキャンは、非圧縮のコンテナ イメージ レイヤーに対してのみ動作します。特定の Kubernetes ディストリビューション (AWS EKS、minikube、kind など) では、コンテナ ランタイムが非圧縮レイヤーを破棄するように設定されているため、スキャンが失敗します。
+- 利用可能なディスク容量を `DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` の値以上まで増やします。イメージのエクスポートの場合は、最も大きいコンテナイメージのサイズの 120% 以上まで増やします。
+- ディスクの空き容量が最小値未満でも、イメージの処理には十分な場合は、`DD_SBOM_CONTAINER_IMAGE_MIN_AVAILABLE_DISK` 環境変数を使用して最小値を小さくしてください。
 
-表示されるエラーは次のとおりです。
+### 非圧縮コンテナイメージレイヤー {#uncompressed-container-image-layers}
+
+SBOM スキャンは、非圧縮コンテナイメージレイヤーでのみ機能します。特定の Kubernetes ディストリビューション (AWS EKS、minikube、kind など) では、コンテナランタイムが非圧縮レイヤーを破棄するように構成されるため、スキャンが失敗します。
+
+発生するエラーは次のとおりです。
 
 ```sh
 ERROR | (pkg/workloadmeta/collectors/internal/containerd/image_sbom_trivy.go:80 in func2) | Failed to generate SBOM for containerd image: unable to marshal report to sbom format, err: analyze error: failed to analyze layer:  : unable to get uncompressed layer
 ```
 
-この問題の回避策は、次の構成オプションを設定することです:
+この問題の回避策は、次の構成オプションを設定することです。
 - containerd の場合: containerd の構成ファイルで `discard_unpacked_layers=false` を設定します。
 - Helm の場合: `values.yaml` ファイルで `datadog.sbom.containerImage.uncompressedLayersSupport: true` を設定します。
 - Datadog Operator の場合: DatadogAgent CRD で `features.sbom.containerImage.uncompressedLayersSupport` を `true` に設定します。
 
-### GKE のイメージ ストリーミング
+### GKE イメージストリーミング {#gke-image-streaming}
 
-Datadog は、Google Kubernetes Engine (GKE) でのイメージ ストリーミングをサポートしていません。GKE でこのオプションを有効にしている場合、Agent はコンテナ SBOM を生成できません。
+Datadog は、Google Kubernetes Engine (GKE) でのイメージストリーミングをサポートしていません。GKE でそのオプションが有効になっている場合、Agent はコンテナ SBOM を生成できません。
 
-表示されるエラーは次のとおりです。
+発生するエラーは次のとおりです。
 
 ```sh
 unable to mount containerd image, err: unable to scan image named: {image-name}, image is not unpacked
 ```
 
-この問題の回避策は、GKE でイメージ ストリーミングを無効にすることです。詳細は、GKE ドキュメントの [Disable Image streaming][5] セクションを参照してください。
+この問題の回避策は、GKE でイメージストリーミングを無効にすることです。詳細については、GKE ドキュメントの[イメージストリーミングを無効にする][5]セクションを参照してください。
 
-## Cloud Security Vulnerabilities を無効にする
+## Cloud Security Vulnerabilities の無効化 {#disable-cloud-security-vulnerabilities}
 
-Agent の `datadog-values.yaml` ファイルで、以下の構成オプションを `false` に設定します。
+Agent の `datadog-values.yaml` ファイルで、次の構成設定を `false` に設定します。
 
 ```
-# datadog-values.yaml ファイル
+# datadog-values.yaml file
 datadog:
   sbom:
+    # Disables Cloud Security Vulnerabilities for container images
     containerImage:
       enabled: false
 
-      # Google Kubernetes Engine (GKE) または Amazon Elastic Kubernetes (EKS) を使用している場合は、次の行のコメントを解除します
+      # Uncomment the following line if you are using Google Kubernetes Engine (GKE) or Amazon Elastic Kubernetes (EKS)
       # uncompressedLayersSupport: true
 
-    # Host Vulnerability Management の有効化
+    # Disables Cloud Security Vulnerabilities for hosts
     host:
       enabled: false
 
-    # Container Vulnerability Management の有効化
-    # Datadog Helm バージョン `>= 3.46.0` ではイメージ収集がデフォルトで有効です
-      containerImageCollection:
-        enabled: false
+  # Disables container image collection
+  # Datadog Helm chart 3.46.0 and later enables image collection by default
+  containerImageCollection:
+    enabled: false
 ```
 
-## その他の参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /ja/help/
-[2]: /ja/security/cloud_security_management/setup/csm_enterprise?tab=aws#configure-the-agent-for-vulnerabilities
-[3]: https://app.datadoghq.com/security/configuration/csm/setup
-[4]: https://app.datadoghq.com/metric/summary
 [5]: https://cloud.google.com/kubernetes-engine/docs/how-to/image-streaming#disable

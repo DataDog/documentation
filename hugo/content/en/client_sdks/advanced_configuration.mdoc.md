@@ -4,6 +4,14 @@ content_filters:
   - trait_id: platform
     option_group_id: client_sdk_platform_options
     label: "SDK"
+  - trait_id: lib_src
+    option_group_id: rum_browser_sdk_source_options
+    show_if:
+      - platform: ["browser"]
+  - trait_id: rum_browser_sdk_version
+    option_group_id: rum_browser_sdk_version_for_advanced_config_options
+    show_if:
+      - platform: ["browser"]
 ---
 
 ## Overview
@@ -43,6 +51,11 @@ After you complete the initial SDK setup, use the advanced configuration options
 <!-- C / C++ -->
 {% if equals($platform, "cpp") %}
 {% partial file="sdk/advanced_config/cpp.mdoc.md" /%}
+{% /if %}
+
+<!-- Electron -->
+{% if equals($platform, "electron") %}
+{% partial file="sdk/advanced_config/electron.mdoc.md" /%}
 {% /if %}
 
 <!-- .NET MAUI -->

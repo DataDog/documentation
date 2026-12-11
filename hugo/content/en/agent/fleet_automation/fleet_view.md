@@ -5,6 +5,9 @@ further_reading:
 - link: "/agent/fleet_automation/"
   tag: "Documentation"
   text: "Fleet Automation"
+- link: "/agent/fleet_automation/otel_collectors/"
+  tag: "Documentation"
+  text: "Manage OpenTelemetry Collectors"
 - link: "/agent/troubleshooting/send_a_flare/"
   tag: "Documentation"
   text: "Send a flare"
@@ -12,13 +15,6 @@ further_reading:
   tag: "Documentation"
   text: "Install the Datadog Agent on Kubernetes"
 ---
-
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-info">
-Fleet View is in Preview on Datadog Government sites (US1-FED and US2-FED).<br><br>
-Additional Fleet Automation functionality such as Configuring Agents, Upgrading Agents and Upgrading SDKs are not supported for your selected Datadog site ({{< region-param key=dd_site_name >}}).
-</div>
-{{< /site-region >}}
 
 Use [Fleet View][1] to gain insight into observability gaps on your hosts, outdated Agents or OTel Collectors, and Agents with integration issues.
 
@@ -36,18 +32,22 @@ For each OTel Collector, you can see:
 - The configuration YAML of the Collector
 - Pipeline and topology views of the Collector
 
+To see which Fleet Automation features each kind of Collector supports, see [Manage OpenTelemetry Collectors][10].
+
 ## Prerequisites
 
 - Configuration view is enabled by default for Agents and OTel Collectors with version 7.47.0 and later. To enable it manually for older versions, set `inventories_configuration_enabled` to `true` in your [Agent configuration file][3], or use the `DD_INVENTORIES_CONFIGURATION_ENABLED` environment variable.
 - Agent integration configuration is enabled by default in Agent version 7.49.0 or later. To enable it manually on older versions, set `inventories_checks_configuration_enabled` to `true` in your [Agent configuration file][3], or use the `DD_INVENTORIES_CHECKS_CONFIGURATION_ENABLED` environment variable.
 
-<div class="alert alert-info">Fleet Automation requires the <a href="/opentelemetry/integrations/datadog_extension/#setup">Datadog Extension</a> to display OpenTelemetry Collector configuration, pipelines, and topology. Configure the extension before using the OTel Collector features described on this page.</div>
+<div class="alert alert-info">To display the configuration and pipelines of an upstream OpenTelemetry Collector, Fleet Automation requires the <a href="/opentelemetry/integrations/datadog_extension/#setup">Datadog Extension</a> (recommended) or the <a href="/opentelemetry/integrations/opamp_extension/">OpAMP extension</a>. For requirements by Collector type, see <a href="/agent/fleet_automation/otel_collectors/#prerequisites">Manage OpenTelemetry Collectors</a>.</div>
 
 ## Examine a Datadog Agent or OpenTelemetry Collector
 
 Select a Datadog Agent or OTel Collector to view its configuration, connected integrations, audit events, and a support tab for sending a remote flare.
 
 {{< img src="agent/fleet_automation/fleet-automation-view-config.png" alt="The Agent detail panel showing configuration, connected integrations, and audit events." style="width:100%;" >}}
+
+The Agent's **Remote Configuration** status indicates whether it can receive configuration from Datadog. Its **Remote Agent Management** status indicates whether remote management is enabled. An Agent can appear in Fleet View and be connected to Remote Configuration while remote management is **NOT ENABLED**. To enable upgrades and configuration changes on VMs, see [Enable remote Agent management][8].
 
 ## Search and filter
 
@@ -56,50 +56,31 @@ Use the search bar at the top of Fleet View to find specific Agents, OTel Collec
 - Perform free-text search by hostname or cluster name
 - Filter by host and Agent tags, such as operating system, environment (`env`), team, and enabled products (`products_enabled`)
 
+## Monitor Agent and OTel Collector health
+
+<div class="alert alert-info">Agent and OTel Collector health signals are in Preview. To set up health signals for OTel Collectors, see <a href="/agent/fleet_automation/otel_collectors/#monitor-otel-collector-health">Monitor OTel Collector health</a>.</div>
+
+With Agent and OTel Collector health signals, you can:
+
+- Understand the health status of your Agent and OTel Collector fleet.
+- Identify and fix telemetry issues with guided diagnosis and remediation steps.
+
 ## Visualize OTel pipelines
 
-The {{< ui >}}Configuration{{< /ui >}} tab for an OTel Collector includes {{< ui >}}Pipeline{{< /ui >}} and {{< ui >}}Topology{{< /ui >}} views. These views provide end-to-end visibility into how telemetry flows through your OTel pipelines.
+The {{< ui >}}Configuration{{< /ui >}} tab for an OTel Collector includes {{< ui >}}Pipeline{{< /ui >}} and {{< ui >}}Topology{{< /ui >}} views. To open and use these views, see [Visualize OTel pipelines][11].
 
-To access these views:
+## View Audit Trail events
 
-1. Navigate to [**Fleet Automation**][1].
-1. Filter for OTel Collectors.
-1. Select a Collector to open the detail panel.
-1. Click the {{< ui >}}Configuration{{< /ui >}} tab.
-1. Select {{< ui >}}Pipeline{{< /ui >}} or {{< ui >}}Topology{{< /ui >}} from the {{< ui >}}View as{{< /ui >}} options.
-
-### Pipeline view
-
-The {{< ui >}}Pipeline{{< /ui >}} view displays the telemetry pipeline for a single OTel Collector. Use the pipeline view to:
-
-- Validate telemetry routing between configured receivers, processors, and exporters.
-- Identify data flow issues, such as data drops and bottlenecks, by enabling the {{< ui >}}Show traffic{{< /ui >}} toggle.
-- Investigate pipeline alerts by examining active monitor alerts surfaced on component nodes.
-
-{{< img src="/agent/fleet_automation/fleet-automation-pipeline-view.png" alt="Pipeline view showing telemetry routing between OTel Collector components." style="width:100%;" >}}
-
-### Topology view
-
-The {{< ui >}}Topology{{< /ui >}} view displays the forwarding chain across OTel Collectors deployed as DaemonSets and gateways. Use the topology view to:
-
-- Validate telemetry routing across Collectors in a DaemonSet-to-gateway architecture.
-- Spot data drops and bottlenecks by enabling the {{< ui >}}Show traffic{{< /ui >}} toggle to overlay data flow rates on each edge.
-- Investigate pipeline issues by examining active monitor alerts surfaced on Collector nodes.
-
-{{< img src="/agent/fleet_automation/fleet-automation-gateway-topology.png" alt="Topology view showing DaemonSet Collectors forwarding through gateway Collectors to Datadog." style="width:100%;" >}}
-
-## View Agent Audit Trail events
-
-The {{< ui >}}Audit Events{{< /ui >}} tab displays Audit Trail events associated with the selected Agent.
+The {{< ui >}}Audit Events{{< /ui >}} tab displays Audit Trail events associated with the selected Agent or OTel Collector.
 Use this tab to:
-- Identify configuration changes, API key updates, installs, upgrades, and support flares
+- Identify configuration changes, API key updates, installs, upgrades, and support flares for Agents and the Agent's Collector
 - Determine when and where changes were made
 
 Audit Trail event visibility depends on your plan. When Audit Trail is enabled in your organization, you can view Agent events for up to 90 days based on your Audit Trail retention settings. If Audit Trail is not enabled in your organization, you can view the past 24 hours of events.
 
 ## Send a remote flare
 
-You can send a flare from the Datadog Agent or DDOT Collector after enabling Remote Configuration on the Agent. For instructions, see [Send a flare from the Datadog site][2].
+You can send a flare from the Datadog Agent or the Agent's Collector after you enable Remote Configuration on the Agent. For instructions, see [Send a flare from the Datadog site][2].
 
 When you contact Datadog Support with Remote Configuration enabled, the Support team may initiate a flare from your environment to help resolve your issue faster.
 
@@ -121,29 +102,8 @@ Most Kubernetes view features are available without version requirements. Specif
 |---|---|
 | View `DatadogAgent` configuration | Datadog Operator v1.24 or later |
 | View Helm Chart values | Datadog Helm Chart v3.157.0 or later |
-| Edit configuration | [Remote Configuration][6] enabled and Datadog Operator v1.27 or later |
-| Edit configuration without setting a cluster name | Datadog Operator v1.30.0 or later |
 | View integrations on a Cluster Agent | Agent v7.72.0 or later |
 | View integration status on a Cluster Agent | Agent v7.79.0 or later |
-
-To edit configuration from Fleet View, set the following flags in your [Operator configuration][7]: `remoteConfigEnabled`, `remoteUpdatesEnabled`, and `createControllerRevisions`. Editing also requires a Datadog API key and application key to be configured. Editing Helm Chart values from Fleet View is not supported.
-
-On Datadog Operator versions earlier than v1.30.0, you must also set a cluster name (`clusterName`), otherwise the {{< ui >}}Edit{{< /ui >}} button remains disabled. As of Datadog Operator v1.30.0, a cluster name is optional.
-
-If you install the Datadog Operator with its Helm chart, you can enable the required flags together using the `previewFleetRollouts` value:
-
-{{< code-block lang="shell" >}}
-helm repo add datadog https://helm.datadoghq.com
-helm repo update
-
-helm upgrade --install datadog-operator datadog/datadog-operator \
-  --set previewFleetRollouts=true \
-  --set apiKeyExistingSecret=datadog-secret \
-  --set appKeyExistingSecret=datadog-secret \
-  --devel
-{{< /code-block >}}
-
-Replace `datadog-secret` with the name of the Kubernetes Secret that holds your Datadog API and application keys. The `--devel` flag installs the latest development release of the chart.
 
 ### View Kubernetes clusters
 
@@ -159,7 +119,7 @@ Click a cluster to view:
 
 On the {{< ui >}}Configuration{{< /ui >}} tab, you can view configuration:
 
-- **Datadog Operator v1.24 or later**: View the `DatadogAgent` custom resource configuration. With Datadog Operator v1.27 or later, you can also edit the configuration from this tab.
+- **Datadog Operator v1.24 or later**: View the `DatadogAgent` custom resource configuration.
 - **Datadog Helm Chart v3.157.0 or later**: View the Helm Chart values (`values.yaml`).
 
 ### Limitations
@@ -179,5 +139,6 @@ Compared to the default view, the Kubernetes view has the following limitations:
 [3]: /agent/configuration/agent-configuration-files/
 [4]: https://app.datadoghq.com/fleet?view_by=clusters
 [5]: /containers/datadog_operator
-[6]: /agent/guide/setup_remote_config
-[7]: https://github.com/DataDog/datadog-operator/blob/main/docs/configuration.v2alpha1.md
+[8]: /agent/guide/setup_remote_config/#enable-remote-agent-management
+[10]: /agent/fleet_automation/otel_collectors/
+[11]: /agent/fleet_automation/otel_collectors/#visualize-otel-pipelines

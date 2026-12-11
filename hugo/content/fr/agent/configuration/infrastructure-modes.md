@@ -11,12 +11,17 @@ further_reading:
 - link: /agent/guide/upgrade/
   tag: Guide
   text: Mettez à niveau votre Datadog Agent
-private: true
-title: Modes d'infrastructure
+- link: https://www.datadoghq.com/blog/infrastructure-monitoring-basic/
+  tag: Blog
+  text: Adapter la profondeur de surveillance aux besoins de la charge de travail
+    avec Infrastructure Basic
+title: Configurer les modes d'infrastructure de l'Agent
 ---
 ## Présentation {#overview}
 
 Les modes d'infrastructure déterminent les capacités de surveillance de l'infrastructure que le Datadog Agent active sur un host. Utilisez ces modes pour adapter le comportement de l'Agent au rôle du host : surveillance complète de l'infrastructure, métriques de ressources système de base, aucune surveillance de l'infrastructure ou surveillance de l'appareil de l'utilisateur final.
+
+La sélection d'un mode d'infrastructure détermine le comportement de l'Agent ; elle n'inscrit pas votre organisation à un produit et ne modifie pas votre abonnement. Pour les fonctionnalités d'End User Device Monitoring et les exigences d'accès, consultez [End User Device Monitoring][32].
 
 ## Modes disponibles {#available-modes}
 
@@ -63,13 +68,15 @@ L'Agent prend en charge quatre modes d'infrastructure. Une coche ({{< X >}}) ind
   - [Mémoire noyau Windows][10]
   - [Compteurs de performance Windows][11] (7.80+)
   - [Registre Windows][12] (7.80+)
-  - [Services Windows][13]
+  - [Windows Services][13] (7.78+)
   - [Check WMI][14] (7.80+)
   - [Checks personnalisés][15] préfixés par `custom_`
 
+Pour surveiller des hosts via vSphere, Proxmox ou Nutanix en mode Basic, consultez [Configurer le mode Basic pour les intégrations de virtualisation](#configure-basic-mode-for-virtualization-integrations).
+
 ### Appareil de l'utilisateur final {#end-user-device}
 
-<div class="alert alert-info">Le mode Appareil de l'utilisateur final est en préversion. Pour les étapes de configuration et pour demander l'accès, consultez <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>.</div>
+<div class="alert alert-info">Le mode Appareil de l'utilisateur final est en préversion. Pour connaître les fonctionnalités du produit et demander l'accès, consultez <a href="/infrastructure/end_user_device_monitoring/">End User Device Monitoring</a>.</div>
 
 `end_user_device`
 : **Version minimale de l'Agent**: 7.76.2<br>
@@ -79,9 +86,9 @@ L'Agent prend en charge quatre modes d'infrastructure. Une coche ({{< X >}}) ind
   - Collecte des logs
   - Surveillance Wi-Fi
   - Détection de plantage Windows
-  - Surveillance du chemin réseau
+  - Surveillance du Network Path
 
-: Pour des descriptions complètes, consultez [Fonctionnalités clés][18].
+: Pour des descriptions complètes, consultez [Fonctionnalités clés][18]. Pour connaître les exigences spécifiques aux appareils et les instructions d'installation, consultez [Configurer End User Device Monitoring][33].
 
 ### Aucun {#none}
 
@@ -93,13 +100,15 @@ L'Agent prend en charge quatre modes d'infrastructure. Une coche ({{< X >}}) ind
 
 ## Configurer le mode d'infrastructure de l'Agent {#configure-agent-infrastructure-mode}
 
+Définissez le mode d'infrastructure de l'Agent sur chaque host que vous souhaitez surveiller.
+
 ### Nouveaux hosts {#new-hosts}
 
 Pour configurer le mode d'infrastructure lors de l'installation de l'Agent pour la première fois, définissez la variable d'environnement `DD_INFRASTRUCTURE_MODE=<MODE>` avant d'appeler le script d'installation :
 
 {{< tabs >}}
 {{% tab "Linux" %}}
-Dans la commande suivante, remplacez `<API_KEY>` par la [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys) de votre organisation, `<DD_SITE>` par **{{< region-param key="dd_site" >}}**, et `<MODE>` par `full`, `basic`, `end_user_device` ou `none` :
+Dans la commande suivante, remplacez `<API_KEY>` par la [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys) de votre organisation, `<DD_SITE>` par **{{< region-param key="dd_site" >}}**, et `<MODE>` par `full`, `basic`, `end_user_device` ou `none` :
 
 ```shell
 DD_API_KEY="<API_KEY>" \
@@ -109,10 +118,10 @@ bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.s
 ```
 {{% /tab %}}
 {{% tab "Windows" %}}
-Dans la commande suivante, remplacez `<API_KEY>` par la [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys) de votre organisation, `<DD_SITE>` par **{{< region-param key="dd_site" >}}**, et `<MODE>` par `full`, `basic`, `end_user_device` ou `none` :
+Dans la commande suivante, remplacez `<API_KEY>` par la [clé d'API Datadog](https://app.datadoghq.com/organization-settings/api-keys) de votre organisation, `<DD_SITE>` par **{{< region-param key="dd_site" >}}**, et `<MODE>` par `full`, `basic`, `end_user_device` ou `none` :
 
 ```powershell
-$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTRURE_MODE="<MODE>"'
+$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<API_KEY>" SITE="<DD_SITE>" DD_INFRASTRUCTURE_MODE="<MODE>"'
 if ($p.ExitCode -ne 0) {
   Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
 }
@@ -122,7 +131,7 @@ if ($p.ExitCode -ne 0) {
 
 ### Hosts existants {#existing-hosts}
 
-Pour définir le mode d'infrastructure pour un host existant :
+Pour définir le mode d'infrastructure pour un host existant :
 
 1. Ouvrez le [fichier de configuration de l'Agent][23] et ajoutez `infrastructure_mode` au niveau racine. Remplacez `<MODE>` par `full`, `basic`, `end_user_device` ou `none`.
 
@@ -133,11 +142,58 @@ infrastructure_mode: <MODE>
 
 2. [Redémarrez le Datadog Agent][24].
 
+## Configurer le mode Basic pour les intégrations de virtualisation {#configure-basic-mode-for-virtualization-integrations}
+
+Définissez `infrastructure_mode: basic` dans l'instance d'intégration de virtualisation pour signaler les hosts et les VM qu'elle découvre comme Basic, y compris les VM qui n'exécutent pas le Datadog Agent. Ce paramètre est distinct du mode configuré dans `datadog.yaml` sur le host exécutant l'intégration. L'Agent de ce host doit utiliser le mode Full, car un Agent en mode Basic ne peut pas exécuter d'intégrations de virtualisation.
+
+Si une VM surveillée exécute également le Datadog Agent en mode Full ou Basic, le mode de l'Agent prévaut sur le mode de l'intégration. Configurez cet Agent pour utiliser le mode Basic. Le tableau suivant présente le mode effectif pour une VM surveillée :
+
+| Agent sur la VM surveillée | Mode effectif pour la VM |
+|---|---|
+| Aucun Agent, ou Agent en mode None | Le mode de l'intégration |
+| Agent en mode Basic | Basic |
+| Agent en mode Full | Full |
+
+Les exemples ci-dessous montrent les champs à ajouter ou à mettre à jour dans une configuration d'intégration existante. Conservez les paramètres d'authentification et les autres options requises des instructions de configuration de l'intégration. Après avoir mis à jour la configuration, [redémarrez l'Agent][24] exécutant l'intégration.
+
+### vSphere {#vsphere}
+
+Sur le host exécutant l'intégration vSphere, utilisez la version 7.74.0 ou ultérieure de l'Agent. Suivez les [instructions de configuration de l'intégration vSphere][29], puis définissez `infrastructure_mode` sur `basic` dans l'instance concernée :
+
+```yaml
+instances:
+  - host: <VCENTER_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Proxmox {#proxmox}
+
+Sur le host exécutant l'intégration Proxmox, utilisez la version 7.82.0 ou ultérieure de l'Agent. Suivez les [instructions de configuration de l'intégration Proxmox][30], puis définissez `infrastructure_mode` sur `basic` dans l'instance concernée :
+
+```yaml
+instances:
+  - proxmox_server: <PROXMOX_API_ENDPOINT>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
+### Nutanix {#nutanix}
+
+Sur le host exécutant l'intégration Nutanix, utilisez la version 7.83.0 ou ultérieure de l'Agent. Suivez les [instructions de configuration de l'intégration Nutanix][31], puis définissez `infrastructure_mode` sur `basic` dans l'instance concernée :
+
+```yaml
+instances:
+  - pc_ip: <PRISM_CENTRAL_HOSTNAME>
+    infrastructure_mode: basic
+    # Retain the other required settings for this instance.
+```
+
 ## Vérifiez le mode d'infrastructure {#verify-infrastructure-mode}
 
-Pour vérifier le mode d'infrastructure défini sur vos hosts :
+Pour vérifier le mode d'infrastructure défini sur vos hosts :
 
-1. Accédez à [Fleet Automation][22] et cliquez sur l'onglet {{< ui >}}View Agents{{< /ui >}}.
+1. Accédez à [Fleet Automation][22] et sélectionnez l'onglet {{< ui >}}View Agents{{< /ui >}}.
 1. Sélectionnez {{< ui >}}Infrastructure Mode{{< /ui >}} dans le menu déroulant {{< ui >}}Group by{{< /ui >}}.
 1. Cliquez sur un groupe de mode pour le développer et voir les hosts qu'il contient.
 1. Optionnellement, utilisez la barre de recherche pour filtrer par nom de host spécifique (par exemple, `hostname:worker1`).
@@ -176,3 +232,8 @@ Pour vérifier le mode d'infrastructure défini sur vos hosts :
 [26]: /fr/integrations/cisco-sdwan/
 [27]: /fr/integrations/versa/
 [28]: /fr/integrations/snmp/
+[29]: /fr/integrations/vsphere/#setup
+[30]: /fr/integrations/proxmox/#setup
+[31]: /fr/integrations/nutanix/#setup
+[32]: /fr/infrastructure/end_user_device_monitoring/
+[33]: /fr/infrastructure/end_user_device_monitoring/setup/

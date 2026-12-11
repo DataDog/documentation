@@ -40,6 +40,11 @@ On the Worker installation page:
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/amazon_s3 %}}
 
 {{% /tab %}}
+{{% tab "CrowdStrike FDR" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/crowdstrike_fdr %}}
+
+{{% /tab %}}
 {{% tab "Datadog Agent" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/datadog_agent %}}
@@ -85,6 +90,11 @@ On the Worker installation page:
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/opentelemetry %}}
 
 {{% /tab %}}
+{{% tab "Prometheus" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/source_env_vars/prometheus %}}
+
+{{% /tab %}}
 {{% tab "Socket" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/source_env_vars/socket %}}
@@ -126,6 +136,11 @@ On the Worker installation page:
 {{% tab "Amazon Security Lake" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/amazon_security_lake %}}
+
+{{% /tab %}}
+{{% tab "Azure Data Explorer" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/azure_data_explorer %}}
 
 {{% /tab %}}
 {{% tab "ClickHouse" %}}
@@ -202,6 +217,16 @@ On the Worker installation page:
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opensearch %}}
 
 {{% /tab %}}
+{{% tab "OpenTelemetry" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/opentelemetry_metrics %}}
+
+{{% /tab %}}
+{{% tab "Prometheus" %}}
+
+{{% observability_pipelines/configure_existing_pipelines/destination_env_vars/prometheus %}}
+
+{{% /tab %}}
 {{% tab "SentinelOne" %}}
 
 {{% observability_pipelines/configure_existing_pipelines/destination_env_vars/sentinelone %}}
@@ -229,31 +254,126 @@ On the Worker installation page:
 {{% /tab %}}
 {{< /tabs >}}
 
-1. Follow the instructions for your environment to update the worker:
+1. Follow the instructions for your environment to update the Worker:
 {{< tabs >}}
 {{% tab "Docker" %}}
 
-{{% observability_pipelines/configure_existing_pipelines/install_worker/docker %}}
+1. Click {{< ui >}}Select API key{{< /ui >}} to choose the Datadog API key you want to use.
+1. Run the command provided in the UI to install the Worker. The command is automatically populated with the environment variables you entered earlier.
+    ```shell
+    docker run -i -e DD_API_KEY=<DATADOG_API_KEY> \
+        -e DD_OP_PIPELINE_ID=<PIPELINE_ID> \
+        -e DD_SITE=<DATADOG_SITE> \
+        -e <SOURCE_ENV_VARIABLE> \
+        -e <DESTINATION_ENV_VARIABLE> \
+        -p 8088:8088 \
+        datadog/observability-pipelines-worker run
+    ```
+    **Note**: By default, the `docker run` command exposes the same port the Worker is listening on. If you want to map the Worker's container port to a different port on the Docker host, use the `-p | --publish` option:
+    ```
+    -p 8282:8088 datadog/observability-pipelines-worker run
+    ```
+1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
+1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "Kubernetes" %}}
 
-{{% observability_pipelines/configure_existing_pipelines/install_worker/kubernetes %}}
+1. Download the [Helm chart values file][101].
+1. Click {{< ui >}}Select API key{{< /ui >}} to choose the Datadog API key you want to use.
+1. Update the Datadog Helm chart to the latest version:
+    ```shell
+    helm repo update
+    ```
+1. Run the command provided in the UI to install the Worker. The command is automatically populated with the environment variables you entered earlier.
+    ```shell
+    helm upgrade --install opw \
+    -f values.yaml \
+    --set datadog.apiKey=<DATADOG_API_KEY> \
+    --set datadog.pipelineId=<PIPELINE_ID> \
+    --set <SOURCE_ENV_VARIABLES> \
+    --set <DESTINATION_ENV_VARIABLES> \
+    datadog/observability-pipelines-worker
+    ```
+1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
+1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
+
+[101]: /resources/yaml/observability_pipelines/v2/setup/values.yaml
 
 {{% /tab %}}
 {{% tab "Linux (APT)" %}}
 
-{{% observability_pipelines/configure_existing_pipelines/install_worker/linux_apt %}}
+1. Click {{< ui >}}Select API key{{< /ui >}} to choose the Datadog API key you want to use.
+1. Run the one-step command provided in the UI to re-install the Worker.
+
+	**Note**: The environment variables used by the Worker in `/etc/default/observability-pipelines-worker` are not updated on subsequent runs of the install script. If changes are needed, update the file manually and restart the Worker.
+
+If you prefer not to use the one-line installation script, follow these step-by-step instructions:
+1. Run the following commands to update your local `apt` repo and install the latest Worker version:
+    ```shell
+    sudo apt-get update
+    sudo apt-get install observability-pipelines-worker datadog-signing-keys
+    ```
+1. Add your keys, site (for example `datadoghq.com` for US1), source, and destination environment variables to the Worker's environment file:
+    ```shell
+    sudo cat <<EOF > /etc/default/observability-pipelines-worker
+    DD_API_KEY=<DATADOG_API_KEY>
+    DD_OP_PIPELINE_ID=<PIPELINE_ID>
+    DD_SITE=<DATADOG_SITE>
+    <SOURCE_ENV_VARIABLES>
+    <DESTINATION_ENV_VARIABLES>
+    EOF
+    ```
+1. Restart the Worker:
+    ```shell
+    sudo systemctl restart observability-pipelines-worker
+    ```
+1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
+1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "Linux (RPM)" %}}
 
-{{% observability_pipelines/configure_existing_pipelines/install_worker/linux_rpm %}}
+1. Click {{< ui >}}Select API key{{< /ui >}} to choose the Datadog API key you want to use.
+1. Run the one-step command provided in the UI to re-install the Worker.
+
+	**Note**: The environment variables used by the Worker in `/etc/default/observability-pipelines-worker` are not updated on subsequent runs of the install script. If changes are needed, update the file manually and restart the Worker.
+
+If you prefer not to use the one-line installation script, follow these step-by-step instructions:
+1. Update your packages and install the latest version of the Worker:
+    ```shell
+    sudo yum makecache
+    sudo yum install observability-pipelines-worker
+    ```
+1. Add your keys, site (for example `datadoghq.com` for US1), source, and destination environment variables to the Worker's environment file:
+    ```shell
+    sudo cat <<-EOF > /etc/default/observability-pipelines-worker
+    DD_API_KEY=<DATADOG_API_KEY>
+    DD_OP_PIPELINE_ID=<PIPELINE_ID>
+    DD_SITE=<DATADOG_SITE>
+    <SOURCE_ENV_VARIABLES>
+    <DESTINATION_ENV_VARIABLES>
+    EOF
+    ```
+1. Restart the Worker:
+    ```shell
+    sudo systemctl restart observability-pipelines-worker
+    ```
+1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
+1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{% tab "CloudFormation" %}}
 
-{{% observability_pipelines/configure_existing_pipelines/install_worker/cloudformation %}}
+1. Select the expected log volume for the pipeline from the dropdown.
+1. Select the AWS region you want to use to install the Worker.
+1. Click {{< ui >}}Select API key{{< /ui >}} to choose the Datadog API key you want to use.
+1. Click {{< ui >}}Launch CloudFormation Template{{< /ui >}} to navigate to the AWS Console to review the stack configuration and then launch it. Make sure the CloudFormation parameters are set as expected.
+1. Select the VPC and subnet that you want to use to install the Worker.
+1. Review and check the necessary permissions checkboxes for IAM. Click {{< ui >}}Submit{{< /ui >}} to create the stack. CloudFormation handles the installation at this point; the Worker instances are launched, the necessary software is downloaded, and the Worker starts automatically.
+1. Delete the previous CloudFormation stack and resources associated with it.
+1. Click {{< ui >}}Navigate Back{{< /ui >}} to go back to the Observability Pipelines edit pipeline page.
+1. Click {{< ui >}}Deploy Changes{{< /ui >}}.
 
 {{% /tab %}}
 {{< /tabs >}}

@@ -1,71 +1,65 @@
 ---
+description: Datadog Agent を使用してアプリケーションから OTLP データを受信するか、Agent と並行して OpenTelemetry
+  Collector を実行します。
 further_reading:
-- link: opentelemetry/agent/
-  tag: ドキュメント
-  text: DDOT Collector 付き Datadog Agent
-- link: /opentelemetry/setup/ddot_collector/install/
-  tag: ドキュメント
-  text: DDOT OpenTelemetry Collector 付き Datadog Agent をインストールする
-- link: /opentelemetry/setup/ddot_collector/custom_components
-  tag: ドキュメント
-  text: Datadog Agent でカスタム OpenTelemetry コンポーネントを使用する
-- link: /opentelemetry/guide/migrate/ddot_collector
-  tag: ドキュメント
-  text: DDOT OpenTelemetry Collector 付き Datadog Agent に移行する
 - link: /opentelemetry/setup/otlp_ingest_in_the_agent
   tag: ドキュメント
-  text: OTLP Ingest in the Agent
-title: Datadog Agent
+  text: Agent の OTLP エンドポイントをセットアップする
+- link: /opentelemetry/setup/ddot_collector/install/
+  tag: ドキュメント
+  text: Agent の Collector をセットアップする
+- link: /opentelemetry/setup/ddot_collector/custom_components
+  tag: ドキュメント
+  text: Agent の Collector にコンポーネントを追加する
+- link: /opentelemetry/migrate/ddot_collector
+  tag: ドキュメント
+  text: Agent の Collector に移行する
+title: Datadog Agent 経由で OpenTelemetry データを送信する
 ---
+## 概要 {#overview}
 
-## 概要
+Datadog Agent を実行している場合は、それを通じて OpenTelemetry データを送信できます。Agent は、Agent を必要とする次のような Datadog の機能を追加します: [{{< translate key="integration_count" >}}+ Datadog インテグレーション][1]、[Live Container Monitoring][3]、[Cloud Network Monitoring][7]、[Universal Service Monitoring][5]。
 
-Datadog Agent を使って Datadog にデータを送信することは、Agent ベースの機能を求める既存の Datadog ユーザーやチームにとって優れた選択肢となります。
+Agent は、以下の 2 つの方法で OpenTelemetry データを処理します。
 
-**主な利点**:
-- [{{< translate key="integration_count" >}}個以上の Datadog インテグレーション][1]、[Live Container Monitoring][3]、[Cloud Network Monitoring][7]、[Universal Service Monitoring][5] (eBPF 付き) などにアクセスできます
-- OpenTelemetry コミュニティが提供するインテグレーションを活用して、OTLP ネイティブ フォーマットでテレメトリーを収集できます
-- 定期的な脆弱性スキャンと分析を含む、Datadog の堅牢なセキュリティ対策の恩恵を受ける
-- オンボーディングやトラブルシューティングの支援のために、Datadog のグローバルサポートチームにアクセス
+- **[Agent の OTLP エンドポイント](#otlp-ingest-in-the-agent)**: Agent がアプリケーションから OTLP データを受信します。
+- **[Agent の Collector](#agents-collector)**: OpenTelemetry Collector が Agent と並行して別のプロセスとして実行されるため、独自のパイプラインを構成できます。
 
-Datadog Agent では、OpenTelemetry データの取り込み方法が 2 つ用意されています。
+Agent を使用せずに OpenTelemetry データを送信するには、[Send OpenTelemetry Data to Datadog][9] を参照します。
 
-- **[Datadog Distribution of OpenTelemetry (DDOT) Collector](#datadog-distribution-of-opentelemetry-ddot-collector)**: Datadog Agent に組み込まれた DDOT Collector を使用します。
-- **[Agent での OTLP 取り込み](#otlp-ingest-in-the-agent)**: OpenTelemetry Protocol (OTLP) を利用して、テレメトリー データを Datadog Agent に送信します。
+## Agent の OTLP エンドポイント {#otlp-ingest-in-the-agent}
 
-## Datadog Distribution of OpenTelemetry (DDOT) Collector
+OpenTelemetry SDK でインスツルメントされたアプリケーションは、OTLP 経由で Datadog Agent にテレメトリを送信します。
 
-DDOT Collector は、Datadog Agent を組み込みの OpenTelemetry Collector と組み合わせたものです。このオプションは、高度なデータ処理や OTLP データの複数宛先へのエクスポートなど、Collector の機能をフル活用したい Kubernetes ユーザーに最適です。
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="OpenTelemetry SDK でインスツルメントされたアプリケーションは、Datadog Agent の OTLP エンドポイントに OTLP を送信します。Datadog Agent はそれを Datadog に送信します。" style="width:100%;" >}}
 
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Datadog Agent に組み込まれた DDOT Collector のアーキテクチャ概要。" style="width:100%;" >}}
-
-**DDOT Collector を使用するケース**:
-
-- プロセッサーやエクスポーターを含め、OpenTelemetry パイプラインを完全に制御したい場合。
-- OTLP データを Datadog だけでなく、複数のバックエンドに転送することを計画している場合。
-- Kubernetes Linux 環境で実行している場合。
+**推奨されるケース**: 設定をほとんど行わず、パイプラインを管理せずに OTLP を Datadog に送信したいチーム。
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/agent/" >}}DDOT Collector について{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/otlp_ingest_in_the_agent" >}}Agent の OTLP エンドポイントをセットアップする{{< /nextlink >}}
 {{< /whatsnext >}}
 
-## OTLP Ingest in the Agent
+## Agent の Collector {#agents-collector}
 
-Agent での OTLP 取り込みは、OpenTelemetry SDK でインスツルメントされたアプリケーションから Datadog Agent に直接テレメトリー データを送信する方法です。
+Agent の Collector は、Datadog Agent と並行して別のプロセスとして実行される OpenTelemetry Collector です。標準の OpenTelemetry Collector の設定を使用して構成します。
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Datadog Agent を通じた OpenTelemetry データの流れ" style="width:100%;" >}}
+Agent なしで実行される DDOT Collector については、[DDOT Collector][10] を参照します。
 
-**Agent での OTLP 取り込みを使用するケース**:
+{{< callout url="https://www.datadoghq.com/product-preview/remote-configuration-for-datadogs-distribution-of-opentelemetry-collector-ddot/" >}}
+Agent の Collector の Remote Configuration は<strong>プレビュー版</strong>です。アクセスをリクエストするには、このフォームを使用します。
+{{< /callout >}}
 
-- カスタム処理や複数の宛先を必要とせず、すべての OTLP テレメトリー データを Datadog に直接送信することを計画している場合。
-- OpenTelemetry パイプラインの管理が不要で、最小限の構成で済むアプローチを希望する場合。
-- Windows、ベア メタル EC2、VM 環境、または[その他サポートされているプラットフォーム][8]など、Kubernetes Linux 以外のプラットフォームで実行している場合。
+{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="OpenTelemetry SDK でインスツルメントされたアプリケーションは、Agent の Collector に OTLP を送信し、Agent の Collector がそれを Datadog に送信します。Datadog Agent は Agent の Collector と並行して別のプロセスとして実行され、独自のデータを Datadog に送信します。" style="width:100%;" >}}
+
+**推奨されるケース**: OpenTelemetry パイプラインを制御したい、または Datadog 以外の宛先にも OTLP を送信したいチーム。
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/otlp_ingest_in_the_agent" >}}Agent での OTLP 取り込みについて{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Agent の Collector をセットアップする{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Agent の Collector にコンポーネントを追加する{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Agent の Collector に移行する{{< /nextlink >}}
 {{< /whatsnext >}}
 
-## 参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -73,4 +67,5 @@ Agent での OTLP 取り込みは、OpenTelemetry SDK でインスツルメン�
 [3]: /ja/containers/
 [5]: /ja/universal_service_monitoring/
 [7]: /ja/network_monitoring/cloud_network_monitoring/
-[8]: /ja/agent/basic_agent_usage/?tab=Linux#supported-platforms
+[9]: /ja/opentelemetry/setup/
+[10]: /ja/opentelemetry/setup/ddot_collector/

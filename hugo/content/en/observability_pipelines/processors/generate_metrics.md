@@ -20,19 +20,22 @@ Many types of logs are used to track trends, such as KPIs, over long periods of 
 
 To set up the processor:
 
-Click {{< ui >}}Manage Metrics{{< /ui >}} to create new metrics or edit existing metrics. This opens a side panel.
-
-- If you have not created any metrics yet, enter the metric parameters as described in the [Add a metric](#add-a-metric) section to create a metric.
-- If you have already created metrics, click on the metric's row in the overview table to edit or delete it. Use the search bar to find a specific metric by its name, and then select the metric to edit or delete it. Click {{< ui >}}Add Metric{{< /ui >}} to add another metric.
+1. Enter a filter query. See [Logs Search Syntax][5] for more information.
+    - Only logs that match the filter query are processed.
+    - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
+1. Toggle off {{< ui >}}Aggregate generated metrics{{< /ui >}} if you don't want metrics aggregated. When enabled, the Worker:
+    - Combines generated metric points with the same series and timestamp before sending them to the metrics destination, which prevents undercounting.
+    - Adds the `worker_uuid` tag to the generated metrics. The metrics destination uses the tag to aggregate metrics from different Workers instead of deduplicating them.
+    - Drops count and gauge points generated from logs that arrive late. See [Late logs and metric accuracy](#late-logs-and-metric-accuracy) for more information.
+1. Click {{< ui >}}Manage Metrics{{< /ui >}} to create new metrics or edit existing metrics. This opens a side panel.
+    - If you have not created any metrics yet, enter the metric parameters as described in the [Add a metric](#add-a-metric) section to create a metric.
+    - If you have already created metrics, click on the metric's row in the overview table to edit or delete it. Use the search bar to find a specific metric by its name, and then select the metric to edit or delete it. Click {{< ui >}}Add Metric{{< /ui >}} to add another metric.
 
 ### Add a metric
 
 <div class="alert alert-warning">The Generate Metrics processor uses the <code>timestamp</code> field on a log to set the metric's timestamp. If the log <code>timestamp</code> field is a string value, the log's processing time is used instead. See <a href="#convert-string-timestamp-to-timestamp-format">Convert string timestamp to timestamp format</a> for more information.</div>
 
-1. Enter a filter query. See [Logs Search Syntax][5] for more information. 
-   - Only logs matching the filter are processed.
-   - All logs, regardless of whether they match the filter query, are sent to the next step in the pipeline.
-   - **Note**: Since a single processor can generate multiple metrics, you can define a different filter query for each metric.
+1. Enter a filter query. Since a single processor can generate multiple metrics, you can define a different filter query for each metric. See [Logs Search Syntax][5] for information on creating queries.
 1. Enter a name for the metric.
 1. In the {{< ui >}}Define parameters{{< /ui >}} section, select the metric type (count, gauge, or distribution). See the [Count metric example](#count-metric-example) and [Distribution metric example](#distribution-metric-example). Also see [Metrics Types](#metrics-types) for more information.
     - For gauge and distribution metric types, select a log field which has a numeric (or parseable numeric string) value that is used for the value of the generated metric.
@@ -118,6 +121,25 @@ To convert a string timestamp to timestamp format:
     ```
     See [parse_timestamp][9] for more information.
 
+## Late logs and metric accuracy
+
+When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, count and gauge metrics can be lower than expected if logs arrive more than 10 seconds after their timestamp.
+
+The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
+
+Logs can arrive late when:
+- The pipeline has backpressure, such as when a destination is slow or unavailable.
+- The source buffers or batches logs before sending them to the Worker.
+- The Worker restarts and replays logs from a disk buffer.
+
+Distribution metrics are not affected. For Worker versions 2.26 and later, the Worker forwards late distribution points, and Datadog merges them with the points that have the same timestamp.
+
+To limit the impact of late logs:
+- Don't turn off {{< ui >}}Aggregate generated metrics{{< /ui >}} to avoid dropped points. Without aggregation, points from different Workers for the same series and timestamp overwrite each other, which causes more undercounting.
+- If accurate totals matter more than cost, generate a distribution metric instead of a count metric, and query the distribution's `count` aggregation. Distributions are billed differently from counts. See [Custom Metrics Billing][2] for more information.
+- Monitor the [processor buffer metrics][11] to detect backpressure.
+- Monitor dropped late points with the `pipelines.component_discarded_events_total` metric. Filter by `component_id:<PROCESSOR_ID>-aggregate-metrics` and `intentional:true`, where `<PROCESSOR_ID>` is the component ID of the Generate Metrics processor. See [Find the component ID][13] for instructions.
+
 ## Health metrics
 
 For [component metrics][10] and [processor buffer metrics][11] emitted by all processors, see the [Pipelines Usage Metrics][12] documentation.
@@ -141,5 +163,6 @@ For [component metrics][10] and [processor buffer metrics][11] emitted by all pr
 [8]: /observability_pipelines/processors/custom_processor/#setup
 [9]: /observability_pipelines/processors/custom_processor/#parse_timestamp
 [10]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics
-[11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#processor-buffer-metrics
+[11]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/?tab=processors#component-metrics
 [12]: /observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/
+[13]: /observability_pipelines/monitoring_and_troubleshooting/troubleshooting/#find-the-component-id

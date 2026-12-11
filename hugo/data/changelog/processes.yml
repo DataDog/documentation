@@ -1,0 +1,32 @@
+entries:
+  - change_type: modified
+    date: '2026-10-19'
+    link: https://github.com/DataDog/documentation/pull/40805
+    operations:
+      - ListProcesses
+    title: Add executable and identifying_tags to process summary attributes
+  - change_type: modified
+    date: '2026-10-22'
+    link: https://github.com/DataDog/documentation/pull/40908
+    operations:
+      - ListProcesses
+    title: Document Processes API time window, retention, and filter semantics
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41900
+    operations:
+      - ListProcesses
+    title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - ListProcesses
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42535
+    operations:
+      - ListProcesses
+    title: Fix Containers, Container Images and Processes response schemas to 
+      match live responses

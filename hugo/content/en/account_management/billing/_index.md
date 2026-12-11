@@ -37,7 +37,7 @@ For more information about IoT billing, see the [Datadog Pricing page][7].
 
 To manage your {{< ui >}}Payment Method{{< /ui >}} and view {{< ui >}}Subscription Details{{< /ui >}}, you must be a Datadog Admin user.
 
-Alternately, roles with Billing Read (`billing_read`) and Billing Edit (`billing_edit`) [permissions][8] can access this data.
+Alternatively, roles with the Billing Read (`billing_read`) and Contract Read (`contract_read`) [permissions][8] can view this data. Managing your payment method also requires Billing Edit (`billing_edit`).
 
 ### Managing your payment method
 
@@ -85,6 +85,44 @@ See [Credit Card Billing][12] for more details.
 
 If you pay by check, ACH, or wire, invoices are emailed to the billing email addresses near the 10th business day of each month. To request an additional copy, email [Datadog billing][13]. Details on where to remit payment can be found on the invoice.
 
+## Marketplace billing
+
+<div class="alert alert-info">This section applies to pay-as-you-go and committed subscriptions purchased through a marketplace. It does not apply to drawdown subscriptions. If you're not sure which type of subscription you have, contact your account team.</div>
+
+If you purchased Datadog through AWS Marketplace, Google Cloud Marketplace, or Azure Marketplace, your marketplace provider invoices you for your Datadog on-demand usage. Datadog calculates your costs the same way it does for customers billed directly, then reports those amounts to your marketplace, which adds them to your marketplace invoice.
+
+Each day, Datadog calculates your month-to-date cost and reports the increase since its previous report. Your marketplace adds each reported amount to your invoice. The costs Datadog calculates for your account are available on the [Bill Overview][14] page.
+
+### Why your marketplace invoice can differ from your Datadog costs
+
+On any given day, the costs in {{< ui >}}Bill Overview{{< /ui >}} can differ from the amounts on your marketplace invoice for the following reasons:
+
+- **Reporting delay**: Datadog usually reports usage the following day. If processing is delayed, usage from several days can be reported at once.
+- **Month boundaries**: Because Datadog reports usage after it occurs, usage from the end of a month can appear on the following month's marketplace invoice. For example, usage on October 31 is usually reported on November 1, so it appears on your November marketplace invoice.
+- **Prior-month adjustments**: Datadog finalizes each month's costs during the first several days of the following month. If finalization increases a month's cost, the difference appears as an adjustment on the following month's marketplace invoice. If the total reported for a month is higher than its final cost, see [Refunds for over-reported amounts](#refunds-for-over-reported-amounts).
+- **Downward corrections**: If your month-to-date cost decreases, for example after a usage correction, Datadog does not reverse amounts it has already reported. Instead, Datadog stops reporting new amounts until your month-to-date cost is higher than the total already reported for that month.
+
+  The following example shows how a downward correction affects reported amounts. The amounts are illustrative and do not reflect Datadog pricing.
+
+  | Day | Month-to-date cost | Amount reported that day | Total reported for the month |
+  |-----|--------------------|--------------------------|------------------------------|
+  | 1   | 100                | 100                      | 100                          |
+  | 2   | 300                | 200                      | 300                          |
+  | 3   | 600                | 300                      | 600                          |
+  | 4   | 400 (correction)   | 0                        | 600                          |
+  | 5   | 900                | 300                      | 900                          |
+
+  On day 4, a correction lowers the month-to-date cost to 400, below the 600 already reported, so Datadog reports nothing. On day 5, the month-to-date cost rises to 900, so Datadog reports only the 300 above the 600 already reported. After day 5, the total reported matches the month-to-date cost.
+
+### Refunds for over-reported amounts
+
+If the total Datadog reported for a month is higher than that month's final cost, Datadog refunds the difference. This can happen when a downward correction late in the month isn't offset by later usage.
+
+- **When refunds are issued**: Datadog calculates refunds after the month's costs are finalized. Refunds for a given month are typically issued by the middle of the following month.
+- **Where refunds appear**: Refunds appear on your marketplace invoice.
+
+For questions about a marketplace refund or a difference between your marketplace invoice and Bill Overview, contact your [Customer Success Manager][15].
+
 ## Contact
 
 | Question or concern                                                                                                                                                                               | Contact                      |
@@ -107,7 +145,7 @@ If you pay by check, ACH, or wire, invoices are emailed to the billing email add
     {{< nextlink href="account_management/billing/apm_tracing_profiler/" >}}APM (Distributed Tracing & Continuous Profiler){{< /nextlink >}}
     {{< nextlink href="account_management/billing/serverless/" >}}Serverless{{< /nextlink >}}
     {{< nextlink href="account_management/billing/rum/" >}}Real User Monitoring{{< /nextlink >}}
-    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI Visibility{{< /nextlink >}}
+    {{< nextlink href="account_management/billing/ci_visibility/" >}}CI/CD Optimization{{< /nextlink >}}
     {{< nextlink href="account_management/billing/aws/" >}}AWS integration{{< /nextlink >}}
     {{< nextlink href="account_management/billing/azure/" >}}Azure integration{{< /nextlink >}}
     {{< nextlink href="account_management/billing/alibaba/" >}}Alibaba integration{{< /nextlink >}}
@@ -133,3 +171,5 @@ If you pay by check, ACH, or wire, invoices are emailed to the billing email add
 [11]: https://app.datadoghq.com/account/billing_history
 [12]: /account_management/billing/credit_card/
 [13]: mailto:billing@datadoghq.com
+[14]: https://app.datadoghq.com/billing/bill-overview
+[15]: mailto:success@datadoghq.com

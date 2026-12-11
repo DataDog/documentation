@@ -8,20 +8,23 @@ description: Instale, registre, administre y actualice un ejecutor de acciones p
   que se ejecuta dentro del Datadog Agent.
 disable_toc: false
 further_reading:
-- link: actions/private_actions/
+- link: /actions/private_actions/
   tag: Documentación
   text: Private Actions
-- link: actions/private_actions/enroll_runner
+- link: /actions/private_actions/enroll_runner
   tag: Documentación
   text: Inscripción y propiedad
-- link: actions/private_actions/execution_policies
+- link: /actions/execution_policies
   tag: Documentación
   text: Políticas de ejecución
-- link: actions/private_actions/set_up_standalone
+- link: /actions/private_actions/set_up_standalone
   tag: Documentación
   text: Configure un ejecutor de acciones privado independiente
 title: Configure un ejecutor de acciones privado en el Datadog Agent
 ---
+{{< site-region region="gov,gov2" >}}<div class="alert alert-danger">El ejecutor del Datadog Agent no es compatible con su <a href="/getting_started/site">sitio de Datadog</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 ## Descripción general {#overview}
 
 Ejecutar el ejecutor de acciones privado en el Datadog Agent es la ruta recomendada para nuevas implementaciones. Si ya ejecuta el Datadog Agent, habilite el ejecutor con una sola bandera de configuración y adminístrelo a través del ciclo de vida del Agent.
@@ -47,7 +50,7 @@ El ejecutor en el Datadog Agent tiene tres opciones de implementación, según d
 | Opción de implementación | Cómo se ejecuta | Implementar con | Ideal para |
 |---|---|---|---|
 | **Servidor** | Un proceso independiente junto al Datadog Agent en un servidor Linux o Windows. | Instalación en servidor | Acciones dirigidas a un servidor específico. |
-| **Un contenedor en el Agent de nodo, que utiliza el mismo binario de ejecución que el proceso del servidor.** |  | Helm, Operator | Acciones locales al nodo en un clúster de Kubernetes. |
+| **Agent de nodo de Kubernetes** | Un contenedor en el Agent de nodo, que utiliza el mismo binario de ejecución que el proceso del servidor. | Helm, Operator | Acciones locales al nodo en un clúster de Kubernetes. |
 | **Kubernetes Cluster Agent** | En proceso dentro del Cluster Agent, sin un binario independiente. Un ejecutor sirve a todo el clúster. | Helm, Operator | Acciones de Kubernetes en todo el clúster. |
 
 Tiene la opción de instalar con **Fleet Automation**, un flujo basado en la interfaz de usuario que inscribe al ejecutor como propiedad, o **Instalación manual**, donde usted elige el tipo de inscripción.
@@ -63,6 +66,8 @@ El flujo de instalación de Fleet Automation es el mismo en todas las plataforma
 
 ### Instalación manual {#manual-installation}
 
+En los siguientes ejemplos, reemplace `<DATADOG_SITE>` por su sitio de Datadog: {{< region-param key=dd_site code="true" >}}.
+
 {{< tabs >}}
 {{% tab "Linux" %}}
 Establezca las siguientes variables de entorno cuando instale o ejecute el Agent. En el servidor, la configuración del ejecutor de acciones privadas utiliza el prefijo `DD_PRIVATE_ACTION_RUNNER_*`:
@@ -70,7 +75,7 @@ Establezca las siguientes variables de entorno cuando instale o ejecute el Agent
 ```bash
 DD_API_KEY=<API_KEY> \
 DD_APP_KEY=<APP_KEY> \
-DD_SITE="{{< region-param key=dd_site >}}" \
+DD_SITE="<DATADOG_SITE>" \
 DD_PRIVATE_ACTION_RUNNER_ENABLED=true \
 DD_PRIVATE_ACTION_RUNNER_ACTIONS_ALLOWLIST=com.datadoghq.kubernetes.*,com.datadoghq.remoteaction.* \
 bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
@@ -100,15 +105,15 @@ private_action_runner:
 
 `app_key` inscribe al ejecutor como propiedad, igual que Fleet Automation anteriormente; la clave de aplicación necesita el contexto `on_prem_runner_write`.
 
-Reinicie el Agente para aplicar la configuración:
+Reinicie el Agent para aplicar la configuración:
 
 ```powershell
 Restart-Service -Force datadogagent
 ```
 
-Después de reiniciar el Agente, vaya a [Private Action Runners][1] para verificar que su ejecutor aparezca en la lista.
+Después de reiniciar el Agent, vaya a [Private Action Runners][1] para verificar que su ejecutor aparezca en la lista.
 
-El proceso del servidor ejecuta el ejecutor de **Agente de nodo**. Para ejecutar un ejecutor en el Agente de clúster, utilice la pestaña de Kubernetes (Helm) o Kubernetes (Operator).
+El proceso del servidor ejecuta el ejecutor de **node Agent**. Para ejecutar un ejecutor en el Cluster Agent, utilice la pestaña de Kubernetes (Helm) o Kubernetes (Operator).
 
 [1]: https://app.datadoghq.com/actions/action-catalog
 
@@ -117,8 +122,8 @@ El proceso del servidor ejecuta el ejecutor de **Agente de nodo**. Para ejecutar
 
 El chart de Helm de Datadog puede habilitar el ejecutor en dos lugares:
 
-- El ejecutor de **Agente de nodo**, como contenedor sidecar. El ejecutor del Agente de nodo es **solo para Linux**.
-- El ejecutor de **Agente de clúster**, en proceso. El ejecutor del Agente de clúster solo está disponible a través de Helm o del Operator (no existe un binario independiente) y requiere una elección de líder para que la identidad se coordine entre las réplicas del Agente de clúster.
+- El ejecutor de **node Agent**, como contenedor sidecar. El ejecutor de node Agent es **solo para Linux**.
+- El ejecutor de **Cluster Agent**, en proceso. El ejecutor del Cluster Agent solo está disponible a través de Helm o del Operator (no existe un binario independiente) y requiere una elección de líder para que la identidad se coordine entre las réplicas del Cluster Agent.
 
 Cree una clave de API con la capacidad de Private Action Runner en [Organization Settings][1], luego guárdela en un secreto de Kubernetes que el chart lea a través de `apiKeyExistingSecret`:
 
@@ -134,7 +139,7 @@ La configuración de Helm utiliza la clave `privateActionRunner.*` en camelCase.
 ```yaml
 datadog:
   apiKeyExistingSecret: datadog-secret
-  site: {{< region-param key=dd_site >}}
+  site: <DATADOG_SITE>
   clusterName: <YOUR_CLUSTER_NAME>
   remoteConfiguration:
     enabled: true
@@ -173,7 +178,7 @@ Después de la instalación, vaya a [Private Action Runners][5] para verificar q
 {{% /tab %}}
 {{% tab "Kubernetes (Operator)" %}}
 
-El Datadog Operator habilita el ejecutor a través de anotaciones en el recurso `DatadogAgent`. La configuración del ejecutor en la anotación `-configdata` utiliza la clave `private_action_runner.*` en snake_case. El Operator puede habilitar tanto el ejecutor del Agente de nodo como el ejecutor del Agente de clúster en proceso.
+El Datadog Operator habilita el ejecutor a través de anotaciones en el recurso `DatadogAgent`. La configuración del ejecutor en la anotación `-configdata` utiliza la clave `private_action_runner.*` en snake_case. El Operator puede habilitar tanto el ejecutor del Agent de nodo como el ejecutor del Cluster Agent en proceso.
 
 Cree una clave de API con la capacidad de Private Action Runner en [Organization Settings][1], luego guárdela en un secreto de Kubernetes que el recurso `DatadogAgent` lea a través de su `credentials`:
 
@@ -209,7 +214,7 @@ metadata:
 spec:
   global:
     clusterName: <YOUR_CLUSTER_NAME>
-    site: {{< region-param key=dd_site >}}
+    site: <DATADOG_SITE>
     credentials:
       apiSecret:
         secretName: datadog-secret
@@ -222,7 +227,7 @@ Aplique el manifiesto:
 kubectl apply -f datadog-agent.yaml
 ```
 
-Al igual que con Helm, el ejecutor del Cluster Agent requiere una elección de líder, y el ejecutor del Agente de nodo solo está disponible para Linux. Después de aplicar el manifiesto, vaya a [Private Action Runners][3] para verificar que su ejecutor aparezca en la lista.
+Al igual que con Helm, el ejecutor del Cluster Agent requiere una elección de líder, y el ejecutor del Agent de nodo solo está disponible para Linux. Después de aplicar el manifiesto, vaya a [Private Action Runners][3] para verificar que su ejecutor aparezca en la lista.
 
 [1]: https://app.datadoghq.com/organization-settings/api-keys
 [2]: /es/actions/private_actions/enroll_runner/
@@ -246,7 +251,7 @@ La inscripción registra el runner en su organización de Datadog y establece su
 
 Para obtener más información sobre el proceso, consulte [Enrollment and ownership][8].
 
-## Administrar el runner {#manage-the-runner}
+## Administrar el ejecutor de acciones privado{#manage-the-runner}
 
 ### Cambiar la lista de permitidos {#change-the-allowlist}
 
@@ -273,7 +278,7 @@ Para editar la lista de permitidos de un runner en el Datadog Agent:
 
 ### Eliminación automática de runners inactivos {#automatic-deletion-of-inactive-runners}
 
-Para liberar recursos no utilizados, Datadog elimina automáticamente los private action runners basados en node Agent que utilizan una configuración solo con clave de API (sin propietario) después de 35 días de inactividad. Esta limpieza automática no se aplica a los runners con propietario ni al runner del Cluster Agent.
+Para liberar recursos no utilizados, Datadog elimina automáticamente los ejecutores de acciones privadas inactivos basados en el Agent de nodo que utilizan una configuración solo con clave de API (sin propietario). Un ejecutor se considera inactivo si no ha enviado una comprobación de estado a Datadog durante 35 días. Esta limpieza automática no se aplica a los runners con propietario ni al runner del Cluster Agent.
 
 Si su runner se elimina debido a la inactividad, reiniciarlo resultará en un error. Debe volver a inscribir el runner repitiendo los pasos de instalación.
 
@@ -303,7 +308,7 @@ kubectl logs -l app.kubernetes.io/component=cluster-agent --tail=1000 | grep pri
 {{% /tab %}}
 {{< /tabs >}}
 
-## Actualice el runner {#update-the-runner}
+## Actualizar el ejecutor de acciones privado{#update-the-runner}
 
 Actualice el runner en el Datadog Agent para mantenerse al día con cualquier actualización del Agent.
 
@@ -397,7 +402,7 @@ El runner del Cluster Agent mantiene su identidad durante la actualización, ya 
 {{% /tab %}}
 {{% tab "Kubernetes (Helm)" %}}
 
-La actualización del runner es parte del proceso estándar de actualización del chart de Helm del Datadog Agent.
+La actualización del runner es parte del proceso estándar de actualización del chart de Datadog Agent Helm.
 
 ```bash
 helm repo update
@@ -439,7 +444,7 @@ terraform apply -var="datadog_api_key=<YOUR_API_KEY>" -var="datadog_app_key=<YOU
 [2]: /es/remote_configuration
 [3]: https://app.datadoghq.com/fleet/install-agent/latest
 [4]: /es/actions/connections/
-[5]: /es/actions/private_actions/execution_policies/
+[5]: /es/actions/execution_policies/
 [6]: https://app.datadoghq.com/actions/action-catalog
 [7]: /es/actions/private_actions/reference/
 [8]: /es/actions/private_actions/enroll_runner/

@@ -10,7 +10,9 @@ further_reading:
       text: "User management"
 ---
 ## Overview
-The Organization Settings section is available to [Administrators][1] by clicking {{< ui >}}Organization Settings{{< /ui >}} from the account menu in the bottom of the left side navigation or by selecting {{< ui >}}Organization Settings{{< /ui >}} from the header dropdown at the top of the Personal Settings page.
+To access Organization Settings, hover over your username in the top-right corner of Datadog, then click {{< ui >}}Organization Settings{{< /ui >}}.
+
+What you can view and change in Organization Settings depends on your role's permissions. Users with the [Datadog Admin role][1] can manage all settings. Every role can view the {{< ui >}}Roles{{< /ui >}} tab, but only users with the User Access Manage permission can create or edit roles.
 
 {{< img src="account_management/org_settings/nav.png" alt="Navigate to your Organization Settings in Datadog" style="width:80%;" >}}
 
@@ -50,6 +52,10 @@ When enabled, users logging in with SAML to your Datadog account are permanently
 
 Users who log in with SAML and do not have values that map to a Datadog role are permanently stripped of all roles. That user may no longer log in.
 To learn how to create and set mappings, read the [Mapping SAML attributes documentation][7].
+
+### Mobile and Third-Party Access
+
+The [**Mobile and Third-Party Access**][15] page allows you to view and manage mobile and third-party applications in your organization.
 
 ## Access
 
@@ -101,10 +107,6 @@ The {{< ui >}}Public Sharing{{< /ui >}} tab includes org-wide settings for shari
 To apply sharing settings across all your orgs, reach out to [Datadog Support][16].
 
 **Note**: OrgAdmin permission is required to view and manage sharing settings and resources.
-
-### Mobile and Third-Party Access
-
-The [**Mobile and Third-Party Access**][15] page allows you to view and manage mobile and third-party applications in your organization.
 
 ## Compliance
 

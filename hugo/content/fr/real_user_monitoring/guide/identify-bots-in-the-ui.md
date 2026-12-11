@@ -2,32 +2,30 @@
 algolia:
   tags:
   - bots
-description: Identifier les requêtes RUM entrantes
+description: Identifiez les requêtes RUM entrantes.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentation
   text: En savoir plus sur le RUM Explorer
-
-title: Identifier les bots dans le RUM Explorer
+title: Identifier les bots dans le RUM Explorer
 ---
+## Présentation {#overview}
 
-## Présentation
+Pour distinguer l'activité réelle des utilisateurs de l'activité synthétique, vous pouvez trouver les vues générées par des robots dans [RUM & Session Replay][1].
 
-Pour faire la distinction entre l'activité réelle de l'utilisateur et l'activité synthétique, des vues de bot sont disponibles dans [RUM et Session Replay][1].
+## Filtrer par type d'appareil {#filter-on-device-type}
 
-## Filtrer par type d'appareil
+Dans le [RUM Explorer][2], sélectionnez {{< ui >}}Views{{< /ui >}} dans le menu déroulant et saisissez `@device.type:Bot` dans la requête de recherche.
 
-Dans le [RUM Explorer][2], sélectionnez **Views** dans le menu déroulant et saisissez `@device.type:Bot` dans la requête de recherche.
+{{< img src="real_user_monitoring/guide/identify-bots/rum-explorer-bot-views-1.png" alt="Filtre View mis à jour et requête de recherche spécifiée dans le RUM Explorer" style="width:100%" >}}
 
-{{< img src="real_user_monitoring/guide/identify-bots/rum-explorer-bot-views-1.png" alt="Filtre View mis à jour et requête de recherche spécifiée dans le RUM Explorer" style="width:100%" >}}
+Parcourez la liste des vues et cliquez sur un événement de vue pour ouvrir le panneau latéral {{< ui >}}View{{< /ui >}}. Cliquez sur l'onglet {{< ui >}}Attributes{{< /ui >}} pour valider le bot dans le champ {{< ui >}}Browser Name{{< /ui >}} sous {{< ui >}}Session{{< /ui >}}.
 
-Parcourez la liste des vues et cliquez sur un événement de vue pour ouvrir le volet latéral **View**. Cliquez sur lʼonglet **Attributes** pour valider le bot dans le champ **Browser Name** , sous **Session**.
+## Exclure les sessions de bots lors de l'ingestion {#filter-out-bot-sessions-on-intake}
 
-## Exclure les sessions de bots à l'admission
+Pour exclure les sessions de bots, vous pouvez définir conditionnellement un `sessionSampleRate` de `0` pour les sessions de bots en vérifiant le `user-agent` par rapport à une [liste de robots connus][3] lors de l'initialisation du SDK RUM Browser par l'application.
 
-Pour exclure les sessions de bots, vous pouvez définir un `sessionSampleRate` de `0` pour les sessions de bots en comparant le `user-agent` avec une [liste de bots connus][3] lorsque l'application initialise le SDK du Browser RUM.
-
-Par exemple, ce type de script utilise une liste de bots connus pour exclure les sessions avec des bots :
+Par exemple, ce script d'exemple utilise une liste de robots connus pour exclure les sessions de robots :
 
 {{< code-block lang="java" disable_copy="false" collapsible="true" >}}
 // regex patterns to identify known bot instances:
@@ -35,21 +33,21 @@ let botPattern = "(googlebot\/|bot|Googlebot-Mobile|Googlebot-Image|Google favic
 
 let regex = new RegExp(botPattern, 'i');
 
-// réglez var conditionalSampleRate sur 0 si lʼuserAgent correspond à un pattern dans botPatterns
-// autrement, définissez conditionalSampleRate sur 100
+// define var conditionalSampleRate as 0 if the userAgent matches a pattern in botPatterns
+// otherwise, define conditionalSampleRate as 100
 let conditionalSampleRate = regex.test(navigator.userAgent) ? 0 : 100
 
-// initialisez le SDK du Browser RUM et définissez sessionSampleRate sur conditionalSampleRate
+// initialize the RUM Browser SDK and set sessionSampleRate to conditionalSampleRate
 datadogRum.init({
  // ... config options
   sessionSampleRate: conditionalSampleRate,
 });
 {{< /code-block >}}
 
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /fr/real_user_monitoring/explorer/
+[1]: /fr/real_user_monitoring/investigate_problems/explore_retained_data/
 [2]: https://app.datadoghq.com/rum/explorer
 [3]: https://github.com/monperrus/crawler-user-agents

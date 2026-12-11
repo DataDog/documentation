@@ -1,11 +1,11 @@
 ---
-title: Best Practices for Creating SLOs for RUM Operations
-description: Learn how to create availability and latency SLOs from RUM operation metrics.
+title: Best Practices for Creating SLOs for Critical Operations
+description: Learn how to create availability and latency SLOs from Critical Operations metrics.
 further_reading:
 - link: '/real_user_monitoring/guide/best-practices-for-operations-setup/'
   tag: 'Guide'
   text: 'Best practices for setting up RUM operations'
-- link: '/real_user_monitoring/operations_monitoring/?tab=browser'
+- link: '/real_user_monitoring/track_critical_operations/?tab=browser'
   tag: 'Documentation'
   text: 'Learn about Operations Monitoring'
 - link: '/service_level_objectives/metric/'
@@ -14,11 +14,20 @@ further_reading:
 - link: '/journey_monitoring/'
   tag: 'Documentation'
   text: 'Learn about Journey Monitoring'
+- link: '/real_user_monitoring/guide/best-practices-for-operations-setup/'
+  tag: 'Guide'
+  text: 'Best practices for setting up Critical Operations'
+- link: "https://www.datadoghq.com/blog/rum-operations-monitoring/"
+  tag: "Blog"
+  text: "Monitor the performance of critical steps in user journeys with RUM operations"
+- link: "https://www.datadoghq.com/blog/rum-synthetic-slos-slis/"
+  tag: "Blog"
+  text: "Build better SLOs with RUM and synthetic SLIs"
 ---
 
 ## Overview
 
-[RUM operations][1] measure the availability and latency of technical steps in a [user journey][2]. For example, an operation can track whether a checkout request succeeds and how long the request takes to complete.
+[Critical Operations][1] measures the availability and latency of technical steps in a [user journey][2]. For example, an operation can track whether a checkout request succeeds and how long the request takes to complete.
 
 Use two operation metrics to create [metric-based SLOs][3]:
 
@@ -32,7 +41,7 @@ Create separate availability and latency SLOs to measure these distinct aspects 
 ## Prerequisites
 
 - [RUM without Limits][4] is enabled for your organization.
-- You have [configured at least one RUM operation][5].
+- You have [configured at least one operation][5].
 
 ## Understand operation outcomes
 
@@ -150,9 +159,9 @@ Validate the SLOs after you create them:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /real_user_monitoring/operations_monitoring/?tab=browser
+[1]: /real_user_monitoring/track_critical_operations/?tab=browser
 [2]: /journey_monitoring/
 [3]: /service_level_objectives/metric/
-[4]: /real_user_monitoring/rum_without_limits/
+[4]: /real_user_monitoring/retain_and_recover_valuable_sessions/
 [5]: /real_user_monitoring/guide/best-practices-for-operations-setup/
-[6]: /real_user_monitoring/operations_monitoring/?tab=browser#parallelization
+[6]: /real_user_monitoring/track_critical_operations/?tab=browser#parallelization

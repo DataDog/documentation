@@ -1,0 +1,32 @@
+---
+// Markdoc's `heading` node renders through this component. @astrojs/markdoc
+// still generates the id and passes it in with the level.
+//
+// Pass `href` instead of `id` when the anchor lives on another element, as on
+// the scopes page, where each heading's anchors sit on spans before it.
+import styles from "./Heading.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+
+type Props = { level: number; class?: string } & (
+  { id: string; href?: never } | { href: string; id?: never }
+);
+
+const { id, href = `#${id}`, level, class: className } = Astro.props;
+const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+// Link h2–h5 to their anchor so readers can copy a link to the section; h1
+// and h6 stay plain.
+const linked = level >= 2 && level <= 5;
+const cl = classListFactory(styles);
+---
+
+<Tag id={id} class={className}>
+  {
+    linked ? (
+      <a class={cl("heading__link")} href={href}>
+        <slot />
+      </a>
+    ) : (
+      <slot />
+    )
+  }
+</Tag>

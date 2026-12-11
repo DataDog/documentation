@@ -31,8 +31,29 @@ components:
       content:
         "application/json":
           schema:
-            $ref: "#/components/schemas/APIErrorResponse"
+            $ref: "#/components/schemas/JSONAPIErrorResponse"
       description: Too many requests
+      headers:
+        X-RateLimit-Limit:
+          description: Number of requests allowed in the rate-limit period.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Period:
+          description: Length of the rate-limit period in seconds.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Remaining:
+          description: Number of requests remaining in the current rate-limit period.
+          schema:
+            format: int64
+            type: integer
+        X-RateLimit-Reset:
+          description: Number of seconds until the current rate-limit period resets.
+          schema:
+            format: int64
+            type: integer
   schemas:
     APIErrorResponse:
       description: Error response object.
@@ -1427,6 +1448,12 @@ components:
         A dashboard is Datadog’s tool for visually tracking, analyzing, and displaying
         key performance metrics, which enable you to monitor the health of your infrastructure.
       properties:
+        archived_at:
+          description: Archive date of the dashboard.
+          format: date-time
+          nullable: true
+          readOnly: true
+          type: string
         author_handle:
           description: Identifier of the dashboard author.
           example: test@datadoghq.com
@@ -3603,6 +3630,7 @@ components:
         - logs
         - spans
         - network
+        - network_device_flows
         - rum
         - security_signals
         - profiles
@@ -3621,6 +3649,7 @@ components:
         - LOGS
         - SPANS
         - NETWORK
+        - NETWORK_DEVICE_FLOWS
         - RUM
         - SECURITY_SIGNALS
         - PROFILES
@@ -4222,6 +4251,13 @@ components:
             **Note:** This field is deprecated. Instead, use `monitored_resource_configs` with `type=gce_instance`
           example: "$KEY1:$VALUE1,$KEY2:$VALUE2"
           type: string
+        id:
+          description: |-
+            The Datadog-assigned ID of the GCP integration account.
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+          format: uuid
+          readOnly: true
+          type: string
         is_cspm_enabled:
           description: |-
             When enabled, Datadog will activate the Cloud Security Monitoring product for this service account. Note: This requires resource_collection_enabled to be set to true.
@@ -4298,12 +4334,19 @@ components:
       type: object
     GCPMonitoredResourceConfigType:
       description: The GCP monitored resource type. Only a subset of resource types are supported.
-      enum: ["cloud_function", "cloud_run_revision", "gce_instance"]
+      enum:
+        - cloud_function
+        - cloud_run_job
+        - cloud_run_revision
+        - cloud_run_worker_pool
+        - gce_instance
       example: "gce_instance"
       type: string
       x-enum-varnames:
         - CLOUD_FUNCTION
+        - CLOUD_RUN_JOB
         - CLOUD_RUN_REVISION
+        - CLOUD_RUN_WORKER_POOL
         - GCE_INSTANCE
     GeomapWidgetDefinition:
       description: This visualization displays a series of values by country on a world map.
@@ -4717,10 +4760,14 @@ components:
         - $ref: "#/components/schemas/HeatgridThemeColors"
     HeatgridColorBin:
       additionalProperties: false
-      description: A color and optional lower threshold for a discrete bin.
+      description: A color, optional lower threshold, and optional label for a discrete bin.
       properties:
         color:
           $ref: "#/components/schemas/HeatgridColor"
+        label:
+          description: Name of the bin.
+          maxLength: 255
+          type: string
         lower_bound:
           description: Inclusive lower bound. Omit for the first bin.
           format: double
@@ -4854,12 +4901,15 @@ components:
       type: object
     HeatgridLabelColumn:
       additionalProperties: false
-      description: Configuration of the group label column.
+      description: Configuration of the group label column. Its width is sized automatically when omitted.
       properties:
+        text_formats:
+          description: Ordered string replacement rules for the group labels.
+          items:
+            $ref: "#/components/schemas/HeatgridTextFormatRule"
+          type: array
         width:
           $ref: "#/components/schemas/HeatgridLabelColumnWidth"
-      required:
-        - width
       type: object
     HeatgridLabelColumnWidth:
       description: Width of the label column.
@@ -4985,6 +5035,107 @@ components:
       x-enum-varnames:
         - ASC
         - DESC
+    HeatgridTextFormatMatch:
+      additionalProperties: false
+      description: Match a group label against a string.
+      properties:
+        type:
+          $ref: "#/components/schemas/HeatgridTextFormatMatchType"
+        value:
+          description: String to compare with the group label.
+          example: ""
+          maxLength: 255
+          type: string
+      required:
+        - type
+        - value
+      type: object
+    HeatgridTextFormatMatchType:
+      description: Comparison used to match a group label.
+      enum:
+        - is
+        - is_not
+        - contains
+        - does_not_contain
+        - starts_with
+        - ends_with
+      example: is
+      type: string
+      x-enum-varnames:
+        - IS
+        - IS_NOT
+        - CONTAINS
+        - DOES_NOT_CONTAIN
+        - STARTS_WITH
+        - ENDS_WITH
+    HeatgridTextFormatReplace:
+      description: Replace all or part of a matching group label.
+      oneOf:
+        - $ref: "#/components/schemas/HeatgridTextFormatReplaceAll"
+        - $ref: "#/components/schemas/HeatgridTextFormatReplaceSubstring"
+    HeatgridTextFormatReplaceAll:
+      additionalProperties: false
+      description: Replace the entire matching group label.
+      properties:
+        type:
+          $ref: "#/components/schemas/HeatgridTextFormatReplaceAllType"
+        with:
+          description: Replacement string.
+          example: ""
+          maxLength: 255
+          type: string
+      required:
+        - type
+        - with
+      type: object
+    HeatgridTextFormatReplaceAllType:
+      description: Replace the entire matching group label.
+      enum:
+        - all
+      example: all
+      type: string
+      x-enum-varnames:
+        - ALL
+    HeatgridTextFormatReplaceSubstring:
+      additionalProperties: false
+      description: Replace a substring of the matching group label.
+      properties:
+        substring:
+          description: Substring to replace.
+          example: ""
+          maxLength: 255
+          type: string
+        type:
+          $ref: "#/components/schemas/HeatgridTextFormatReplaceSubstringType"
+        with:
+          description: Replacement string.
+          example: ""
+          maxLength: 255
+          type: string
+      required:
+        - type
+        - substring
+        - with
+      type: object
+    HeatgridTextFormatReplaceSubstringType:
+      description: Replace a substring of a matching group label.
+      enum:
+        - substring
+      example: substring
+      type: string
+      x-enum-varnames:
+        - SUBSTRING
+    HeatgridTextFormatRule:
+      additionalProperties: false
+      description: A rule for matching and optionally replacing a group label.
+      properties:
+        match:
+          $ref: "#/components/schemas/HeatgridTextFormatMatch"
+        replace:
+          $ref: "#/components/schemas/HeatgridTextFormatReplace"
+      required:
+        - match
+      type: object
     HeatgridThemeColors:
       description: Two color strings for the light and dark themes, in that order.
       example: ["#FFFFFF", "#000000"]
@@ -6439,6 +6590,272 @@ components:
           description: The status of the intake payload.
           example: ok
           type: string
+      type: object
+    JSONAPIErrorItem:
+      description: API error response body.
+      properties:
+        code:
+          description: An application-specific error code.
+          example: invalid_request
+          type: string
+        detail:
+          description: A human-readable explanation specific to this occurrence of the error.
+          example: Missing required attribute in body
+          type: string
+        meta:
+          additionalProperties: {}
+          description: Non-standard meta-information about the error.
+          type: object
+        source:
+          $ref: "#/components/schemas/JSONAPIErrorItemSource"
+        status:
+          description: Status code of the response.
+          example: "400"
+          type: string
+        title:
+          description: Short human-readable summary of the error.
+          example: Bad Request
+          type: string
+      type: object
+    JSONAPIErrorItemSource:
+      description: References to the source of the error.
+      properties:
+        header:
+          description: A string indicating the name of a single request header which caused the error.
+          example: "Authorization"
+          type: string
+        parameter:
+          description: A string indicating which URI query parameter caused the error.
+          example: "limit"
+          type: string
+        pointer:
+          description: A JSON pointer to the value in the request document that caused the error.
+          example: "/data/attributes/title"
+          type: string
+      type: object
+    JSONAPIErrorResponse:
+      description: API error response.
+      properties:
+        errors:
+          description: A list of errors.
+          items:
+            $ref: "#/components/schemas/JSONAPIErrorItem"
+          type: array
+      required:
+        - errors
+      type: object
+    JourneyMapConversionType:
+      description: Whether to show the paths that convert to the end step or drop off before it.
+      enum:
+        - conversion
+        - drop-off
+      example: conversion
+      type: string
+      x-enum-varnames:
+        - CONVERSION
+        - DROP_OFF
+    JourneyMapCountingMethod:
+      description: Whether to count unique journeys or all journeys.
+      enum:
+        - uniques
+        - totals
+      example: uniques
+      type: string
+      x-enum-varnames:
+        - UNIQUES
+        - TOTALS
+    JourneyMapExpandedPrefix:
+      additionalProperties: false
+      description: A path expanded to show the events that follow it.
+      properties:
+        events:
+          description: Events of the expanded path, in order.
+          example:
+            - "@view.name:/cart"
+          items:
+            description: An event of the expanded path.
+            type: string
+          minItems: 1
+          type: array
+        path_limit:
+          description: Maximum number of paths shown after the expanded path.
+          example: 5
+          format: int64
+          maximum: 10
+          minimum: 1
+          type: integer
+      required:
+        - events
+      type: object
+    JourneyMapGroupBy:
+      additionalProperties: false
+      description: Group by configuration for the Journey Paths widget.
+      properties:
+        facet:
+          description: Facet to group by. Must be a valid tag name.
+          example: "@geo.country"
+          pattern: '^[@_a-zA-Z]?[a-zA-Z0-9_\-:.\/\\]*$'
+          type: string
+        source:
+          $ref: "#/components/schemas/JourneyMapGroupByAudience"
+        value_filters:
+          description: Facet values to keep.
+          example:
+            - France
+          items:
+            description: A facet value.
+            type: string
+          minItems: 1
+          type: array
+      required:
+        - facet
+        - value_filters
+      type: object
+    JourneyMapGroupByAudience:
+      description: Audience the group by facet is read from.
+      enum:
+        - product_analytics_audience_filters.users
+        - product_analytics_audience_filters.accounts
+      example: product_analytics_audience_filters.users
+      type: string
+      x-enum-varnames:
+        - USERS
+        - ACCOUNTS
+    JourneyMapQuery:
+      description: Journey Paths query definition.
+      properties:
+        conversion_type:
+          $ref: "#/components/schemas/JourneyMapConversionType"
+        counting_method:
+          $ref: "#/components/schemas/JourneyMapCountingMethod"
+        data_source:
+          $ref: "#/components/schemas/ProductAnalyticsFunnelDataSource"
+        entries_per_step:
+          description: Maximum number of paths shown per step.
+          example: 5
+          format: int64
+          maximum: 10
+          minimum: 1
+          type: integer
+        event_filter:
+          description: Filter applied to the events shown along the paths.
+          example: "@type:view"
+          type: string
+        expanded_prefixes:
+          description: Paths expanded to show the events that follow them.
+          items:
+            $ref: "#/components/schemas/JourneyMapExpandedPrefix"
+            description: An expanded path.
+          type: array
+          uniqueItems: true
+        group_by:
+          description: Group by configuration.
+          items:
+            $ref: "#/components/schemas/JourneyMapGroupBy"
+            description: A Journey Paths group by configuration.
+          type: array
+        search:
+          $ref: "#/components/schemas/UserJourneySearch"
+        target:
+          $ref: "#/components/schemas/JourneyMapTarget"
+      required:
+        - data_source
+        - search
+        - target
+      type: object
+    JourneyMapRequestType:
+      description: Request type for the Journey Paths widget.
+      enum:
+        - journey_map
+      example: journey_map
+      type: string
+      x-enum-varnames:
+        - JOURNEY_MAP
+    JourneyMapTarget:
+      additionalProperties: false
+      description: The pair of journey steps the paths are visualized between.
+      properties:
+        end:
+          description: Key of the end step in `search.node_objects`.
+          example: node_1
+          type: string
+        start:
+          description: Key of the start step in `search.node_objects`.
+          example: node_0
+          type: string
+      required:
+        - start
+        - end
+      type: object
+    JourneyMapWidgetDefinition:
+      additionalProperties: false
+      description: The Journey Paths widget visualizes the paths users take between two steps of a Product Analytics journey.
+      properties:
+        description:
+          description: The description of the widget.
+          type: string
+        requests:
+          description: List of Journey Paths widget requests. Exactly one request is supported.
+          example:
+            - query:
+                data_source: product_analytics_journey
+                search:
+                  expression: "node_0 -> node_1"
+                  node_objects:
+                    node_0:
+                      data_source: product_analytics
+                      search:
+                        query: "@type:view @view.name:/cart"
+                    node_1:
+                      data_source: product_analytics
+                      search:
+                        query: "@type:view @view.name:/checkout"
+                target:
+                  end: node_1
+                  start: node_0
+              request_type: journey_map
+          items:
+            $ref: "#/components/schemas/JourneyMapWidgetRequest"
+            description: A Journey Paths widget request.
+          maxItems: 1
+          minItems: 1
+          type: array
+        time:
+          $ref: "#/components/schemas/WidgetTime"
+        title:
+          description: Title of your widget.
+          type: string
+        title_align:
+          $ref: "#/components/schemas/WidgetTextAlign"
+        title_size:
+          description: Size of the title.
+          type: string
+        type:
+          $ref: "#/components/schemas/JourneyMapWidgetDefinitionType"
+      required:
+        - type
+        - requests
+      type: object
+    JourneyMapWidgetDefinitionType:
+      default: journey_map
+      description: Type of the Journey Paths widget.
+      enum:
+        - journey_map
+      example: journey_map
+      type: string
+      x-enum-varnames:
+        - JOURNEY_MAP
+    JourneyMapWidgetRequest:
+      additionalProperties: false
+      description: Journey Paths widget request.
+      properties:
+        query:
+          $ref: "#/components/schemas/JourneyMapQuery"
+        request_type:
+          $ref: "#/components/schemas/JourneyMapRequestType"
+      required:
+        - request_type
+        - query
       type: object
     ListStreamColumn:
       description: Widget column.
@@ -8001,7 +8418,7 @@ components:
           type: integer
         query:
           description: The search query - following the log search syntax.
-          example: "service:web* AND @http.status_code:[200 TO 299]"
+          example: "service:web-api AND @http.status_code:[200 TO 299]"
           type: string
         sort:
           $ref: "#/components/schemas/LogsSort"
@@ -8053,6 +8470,10 @@ components:
             Hash identifier of the next log to return in the list.
             This parameter is used for the pagination feature.
           nullable: true
+          type: string
+        requestId:
+          description: Unique identifier of the request.
+          example: example-request-id
           type: string
         status:
           description: Status of the response.
@@ -8936,29 +9357,39 @@ components:
       properties:
         description:
           description: Metric description.
+          example: Number of requests received.
+          nullable: true
           type: string
         integration:
           description: Name of the integration that sent the metric if applicable.
+          nullable: true
           readOnly: true
           type: string
         per_unit:
           description: Per unit of the metric such as `second` in `bytes per second`.
           example: second
+          nullable: true
           type: string
         short_name:
           description: A more human-readable and abbreviated version of the metric name.
+          example: requests
+          nullable: true
           type: string
         statsd_interval:
           description: StatsD flush interval of the metric in seconds if applicable.
+          example: 10
           format: int64
+          nullable: true
           type: integer
         type:
           description: Metric type such as `gauge` or `rate`.
           example: count
+          nullable: true
           type: string
         unit:
           description: Primary unit of the metric such as `byte` or `operation`.
           example: byte
+          nullable: true
           type: string
       type: object
     MetricSearchResponse:
@@ -9020,6 +9451,11 @@ components:
           nullable: true
           readOnly: true
           type: string
+        attributes:
+          additionalProperties: {}
+          description: Additional read-only attributes returned for the series.
+          readOnly: true
+          type: object
         display_name:
           description: Display name of the metric.
           example: system.cpu.idle
@@ -9125,6 +9561,12 @@ components:
           example: time_series
           readOnly: true
           type: string
+        resp_version:
+          description: Version of the response format.
+          example: 1
+          format: int64
+          readOnly: true
+          type: integer
         series:
           description: List of timeseries queried.
           items:
@@ -9136,11 +9578,27 @@ components:
           example: ok
           readOnly: true
           type: string
+        times:
+          description: |-
+            Legacy field, always returned as an empty list. Timestamps are returned
+            in the `pointlist` of each entry of `series`.
+          items:
+            description: An unused legacy timestamp.
+          readOnly: true
+          type: array
         to_date:
           description: End of requested time window, milliseconds since Unix epoch.
           format: int64
           readOnly: true
           type: integer
+        values:
+          description: |-
+            Legacy field, always returned as an empty list. Timeseries values are
+            returned in the `pointlist` of each entry of `series`.
+          items:
+            description: An unused legacy value.
+          readOnly: true
+          type: array
       type: object
     MetricsQueryUnit:
       description: Object containing the metric unit family, scale factor, name, and short name.
@@ -9148,28 +9606,34 @@ components:
       properties:
         family:
           description: Unit family, allows for conversion between units of the same family, for scaling.
-          example: time
+          example: percentage
           readOnly: true
           type: string
+        id:
+          description: Unit identifier.
+          example: 17
+          format: int64
+          readOnly: true
+          type: integer
         name:
           description: Unit name
-          example: minute
+          example: percent
           readOnly: true
           type: string
         plural:
           description: Plural form of the unit name.
-          example: minutes
+          example: percent
           readOnly: true
           type: string
         scale_factor:
           description: Factor for scaling between units of the same family.
-          example: 60.0
+          example: 1.0
           format: double
           readOnly: true
           type: number
         short_name:
           description: Abbreviation of the unit.
-          example: min
+          example: "%"
           readOnly: true
           type: string
       type: object
@@ -9327,8 +9791,6 @@ components:
 
         `draft`: The monitor appears as Draft and does not send notifications.
         `published`: The monitor is active and evaluates conditions and notify as configured.
-
-        This field is in preview. The draft value is only available to customers with the feature enabled.
       enum:
         - draft
         - published
@@ -9513,13 +9975,11 @@ components:
     MonitorFormulaAndFunctionCostDataSource:
       description: Data source for cost queries.
       enum:
-        - metrics
         - cloud_cost
         - datadog_usage
       example: "cloud_cost"
       type: string
       x-enum-varnames:
-        - METRICS
         - CLOUD_COST
         - DATADOG_USAGE
     MonitorFormulaAndFunctionCostQueryDefinition:
@@ -9542,29 +10002,52 @@ components:
         - data_source
         - query
       type: object
+    MonitorFormulaAndFunctionDataJobsMonitorOptions:
+      description: Monitor configuration options for data jobs queries.
+      properties:
+        alert_on_every_failure:
+          description: |-
+            Alert separately for each failed run instead of on the count of trailing failures.
+            Only supported for `failed_runs` monitors with the `aastra` query dialect. It requires
+            a `> 0` threshold with no warning threshold, an evaluation window of at most two days,
+            and renotification disabled.
+          example: true
+          type: boolean
+      type: object
     MonitorFormulaAndFunctionDataJobsQueryDefinition:
       description: A formula and functions data jobs query.
       properties:
         job_type:
           description: |-
             The type of job being monitored. Valid values include:
-            `databricks.job`, `spark.application`, `airflow.dag`,
-            `dbt.job`, `dbt.model`, `dbt.test`, `glue.job`.
+            `databricks.job`, `spark.application`, `airflow.dag`, `dbt.job`, `glue.job`, `adf.pipeline`.
+            The `aastra` dialect also accepts `airflow.job`, `dbt.model`, and `dbt.test`.
             Custom job types are supported with the `custom.ol.` prefix.
           example: "databricks.job"
           type: string
         jobs_query:
-          description: Filter expression used to select the jobs to monitor.
+          description: |-
+            Filter expression used to select the jobs to monitor. Its syntax depends on `query_dialect`:
+            a metric tag filter such as `job_name:smoke*` for `metric`, or an Aastra entity search
+            such as ``search for databricks_job where `@team:data-eng` `` for `aastra`.
           example: "job_name:smoke*"
           type: string
+        monitor_options:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionDataJobsMonitorOptions"
         name:
           description: Name of the query for use in formulas. Must be `run_query`.
           example: "run_query"
           type: string
         query_dialect:
           description: |-
-            Query dialect for data jobs queries. Currently only `metric` is supported.
+            Query dialect for data jobs queries. Valid values are `metric` and `aastra`.
           example: "metric"
+          type: string
+        run_filter:
+          description: |-
+            Optional filter on individual runs, using metrics filter syntax.
+            Only supported with the `aastra` query dialect.
+          example: "env:prod"
           type: string
       required:
         - name
@@ -9580,6 +10063,18 @@ components:
       type: string
       x-enum-varnames:
         - DATA_QUALITY_METRICS
+    MonitorFormulaAndFunctionDataQualityDetectionType:
+      description: |-
+        How a `data-jobs alert` job duration monitor detects a breach. Must match the
+        `.detection()` call in the monitor query. Required for job duration monitors.
+      enum:
+        - static
+        - anomaly
+      example: "anomaly"
+      type: string
+      x-enum-varnames:
+        - STATIC
+        - ANOMALY
     MonitorFormulaAndFunctionDataQualityDiffFunction:
       description: |-
         Function applied to the measure before it is compared against the predicted bounds.
@@ -9640,7 +10135,8 @@ components:
         The data quality measure to query. Common values include:
         `bytes`, `cardinality`, `custom`, `freshness`, `max`, `mean`, `min`,
         `nullness`, `percent_negative`, `percent_zero`, `row_count`, `stddev`,
-        `sum`, `uniqueness`. Additional values may be supported.
+        `sum`, `uniqueness`. `data-jobs alert` job duration monitors use `duration`.
+        Additional values may be supported.
       example: "row_count"
       type: string
     MonitorFormulaAndFunctionDataQualityModelBoundsOverride:
@@ -9710,6 +10206,14 @@ components:
     MonitorFormulaAndFunctionDataQualityMonitorOptions:
       description: Monitor configuration options for data quality queries.
       properties:
+        consecutive_runs:
+          description: |-
+            Number of consecutive runs that must breach before the monitor alerts.
+            Only supported by `data-jobs alert` job duration monitors. Defaults to `1`.
+          example: 1
+          format: int64
+          minimum: 1
+          type: integer
         crontab_override:
           description: Crontab expression to override the default schedule.
           example: "* * * 10"
@@ -9722,6 +10226,8 @@ components:
           description: Custom WHERE clause for the query.
           example: "USER_ID = 123"
           type: string
+        detection_type:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityDetectionType"
         group_by_columns:
           description: Columns to group results by.
           example: ["col1", "col2"]
@@ -9733,6 +10239,8 @@ components:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelConfiguration"
         model_type_override:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityModelTypeOverride"
+        platform_settings:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualityPlatformSettings"
         sensitivity:
           description: |-
             Sensitivity of the anomaly detection model, expressed as a multiplier on the width
@@ -9743,6 +10251,12 @@ components:
           type: number
         source_to_target_config:
           $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualitySourceToTargetConfig"
+      type: object
+    MonitorFormulaAndFunctionDataQualityPlatformSettings:
+      description: Platform-specific settings for a data quality monitor.
+      properties:
+        snowflake:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionDataQualitySnowflakeSettings"
       type: object
     MonitorFormulaAndFunctionDataQualityQueryDefinition:
       description: A formula and functions data quality query.
@@ -9769,6 +10283,12 @@ components:
           description: Name of the query for use in formulas.
           example: "query1"
           type: string
+        run_filter:
+          description: |-
+            Optional filter on individual runs, using metrics filter syntax.
+            Only supported by `data-jobs alert` job duration monitors.
+          example: "env:prod"
+          type: string
         schema_version:
           description: Schema version for the data quality query.
           example: "0.0.1"
@@ -9784,6 +10304,18 @@ components:
         - data_source
         - measure
         - filter
+      type: object
+    MonitorFormulaAndFunctionDataQualitySnowflakeSettings:
+      description: Snowflake-specific settings for a data quality monitor.
+      properties:
+        warehouse:
+          description: |-
+            Snowflake warehouse to run this monitor's queries on instead of the integration user's
+            default warehouse. The name is case-sensitive, and the Datadog role must have `USAGE` on
+            the warehouse directly. Ignored for monitors that read catalog metadata instead of
+            running queries (such as default row count and freshness on base tables).
+          example: "MONITOR_WH"
+          type: string
       type: object
     MonitorFormulaAndFunctionDataQualitySourceToTargetConfig:
       description: |-
@@ -9948,6 +10480,7 @@ components:
         - database_queries
         - network
         - network_path
+        - llm_observability
       example: "rum"
       type: string
       x-enum-varnames:
@@ -9961,6 +10494,35 @@ components:
         - DATABASE_QUERIES
         - NETWORK
         - NETWORK_PATH
+        - LLM_OBSERVABILITY
+    MonitorFormulaAndFunctionMetricQueryDataSource:
+      description: Data source for metrics queries.
+      enum:
+        - metrics
+      example: "metrics"
+      type: string
+      x-enum-varnames:
+        - METRICS
+    MonitorFormulaAndFunctionMetricQueryDefinition:
+      description: A formula and functions metrics query. The `aggregator` field is required for `cost alert` monitors and not allowed for metric or query alert monitors.
+      properties:
+        aggregator:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionCostAggregator"
+        data_source:
+          $ref: "#/components/schemas/MonitorFormulaAndFunctionMetricQueryDataSource"
+        name:
+          description: Name of the query for use in formulas.
+          example: "query1"
+          type: string
+        query:
+          description: The metrics query definition.
+          example: "avg:system.cpu.user{*}"
+          type: string
+      required:
+        - name
+        - data_source
+        - query
+      type: object
     MonitorFormulaAndFunctionMetricsAggregator:
       description: Aggregator for metrics queries.
       enum:
@@ -10030,6 +10592,7 @@ components:
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionDataJobsQueryDefinition"
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionAggregateAugmentedQueryDefinition"
         - $ref: "#/components/schemas/MonitorFormulaAndFunctionAggregateFilteredQueryDefinition"
+        - $ref: "#/components/schemas/MonitorFormulaAndFunctionMetricQueryDefinition"
     MonitorFormulaAndFunctionReferenceTableColumn:
       additionalProperties: false
       description: A column definition for reference table queries.
@@ -10353,7 +10916,7 @@ components:
           nullable: true
           type: integer
         variables:
-          description: List of requests that can be used in the monitor query. **This feature is currently in beta.**
+          description: List of requests that can be used in the monitor query.
           items:
             $ref: "#/components/schemas/MonitorFormulaAndFunctionQueryDefinition"
           type: array
@@ -10376,7 +10939,7 @@ components:
       readOnly: true
       type: object
     MonitorOptionsCustomSchedule:
-      description: Configuration options for the custom schedule. **This feature is in private beta.**
+      description: Configuration options for the custom schedule.
       properties:
         recurrences:
           description: Array of custom schedule recurrences.
@@ -11611,19 +12174,23 @@ components:
           format: double
           type: number
         estimated_indexed_spans_percentage:
-          description: The percentage of estimated indexed spans usage by tag(s).
+          deprecated: true
+          description: The percentage of estimated indexed spans usage by tag(s) (To be deprecated on February 1st, 2027).
           format: double
           type: number
         estimated_indexed_spans_usage:
-          description: The estimated indexed spans usage by tag(s).
+          deprecated: true
+          description: The estimated indexed spans usage by tag(s) (To be deprecated on February 1st, 2027).
           format: double
           type: number
         estimated_ingested_spans_percentage:
-          description: The percentage of estimated ingested spans usage by tag(s).
+          deprecated: true
+          description: The percentage of estimated ingested spans usage by tag(s) (To be deprecated on February 1st, 2027).
           format: double
           type: number
         estimated_ingested_spans_usage:
-          description: The estimated ingested spans usage by tag(s).
+          deprecated: true
+          description: The estimated ingested spans usage by tag(s) (To be deprecated on February 1st, 2027).
           format: double
           type: number
         fargate_percentage:
@@ -16261,6 +16828,11 @@ components:
         description:
           description: The description of the widget.
           type: string
+        palette:
+          description: >-
+            Color palette to apply to the widget. Supported values include `datadog16`, `datadog32`, `semantic`, `classic`, and `dog_classic`. A guide to the available color palettes can be found at https://docs.datadoghq.com/dashboards/guide/widget_colors
+          example: datadog16
+          type: string
         requests:
           $ref: "#/components/schemas/ScatterPlotWidgetDefinitionRequests"
         time:
@@ -19130,16 +19702,20 @@ components:
           $ref: "#/components/schemas/SyntheticsTestDetailsType"
       type: object
     SyntheticsBatchStatus:
-      description: Determines whether the batch has passed, failed, or is in progress.
+      description: |-
+        Status of a CI batch or an individual run. A batch status is `in_progress`,
+        `passed`, or `failed`. An individual run status can also be `skipped`.
       enum:
         - passed
         - skipped
         - failed
+        - in_progress
       type: string
       x-enum-varnames:
         - PASSED
         - SKIPPED
         - FAILED
+        - IN_PROGRESS
     SyntheticsBrowserError:
       description: Error response object for a browser test.
       properties:
@@ -20057,7 +20633,12 @@ components:
           type: array
       type: object
     SyntheticsListTestsResponse:
-      description: Object containing an array of Synthetic tests configuration.
+      description: |-
+        Synthetic test configurations.
+        Search responses also include `total` (matches before per-test access filtering) and `facets` (value counts).
+        `total` can report 10,000 even when more tests match. Do not treat that value as an exact total.
+        In TypeScript, these are available as `response.additionalProperties?.total` and
+        `response.additionalProperties?.facets`.
       properties:
         tests:
           description: Array of Synthetic tests configuration.
@@ -21157,7 +21738,15 @@ components:
         - MOBILE
         - NETWORK
     SyntheticsTestDetailsWithoutSteps:
-      description: Object containing details about your Synthetic test, without test steps.
+      description: |-
+        Synthetic test details, without steps.
+        Search results can also include `created_by`, `location_names`, `monitor_status`, `last_triggered_ts`,
+        `triage_score`, and `test_criticality`. In TypeScript, these retain their snake_case names under
+        `test.additionalProperties`.
+        `monitor_status` describes monitor health, with known values `OK`, `Alert`, and `No Data`.
+        `last_triggered_ts` is the monitor's last trigger time in Unix seconds.
+        `triage_score` ranges from 0 to 1. Higher values mean higher priority.
+        `test_criticality` groups scores into `low`, `medium`, `high`, or `very_high`.
       properties:
         config:
           $ref: "#/components/schemas/SyntheticsTestConfig"
@@ -21369,13 +21958,18 @@ components:
           $ref: "#/components/schemas/SyntheticsTestOptionsMonitorOptionsNotificationPresetName"
         renotify_interval:
           description: |-
-            Time interval before renotifying if the test is still failing
-            (in minutes).
+            Minimum wait in minutes from the last notification. The monitor can re-notify only if its current
+            status allows it.
+            If the stored value is `0` or the field is absent from the stored configuration, the monitor does not
+            re-notify.
           format: int64
           minimum: 0
           type: integer
         renotify_occurrences:
-          description: The number of times to renotify if the test is still failing.
+          description: |-
+            Maximum number of re-notifications for the monitor’s current status, at the configured
+            `renotify_interval`. If this field is `0` or absent in the saved configuration, there is no cap.
+            Re-notification requires a positive `renotify_interval`.
           format: int64
           type: integer
       type: object
@@ -21848,7 +22442,7 @@ components:
       description: Object containing information about the tests triggered.
       properties:
         batch_id:
-          description: The public ID of the batch triggered.
+          description: The CI batch ID, or `null` if no CI batch was created.
           nullable: true
           type: string
         locations:
@@ -22674,11 +23268,274 @@ components:
         scaling:
           $ref: "#/components/schemas/ToplistWidgetScaling"
       type: object
+    TopologyMapInlineColumnKindScalar:
+      default: scalar
+      description: Column of numbers.
+      enum:
+        - scalar
+      example: scalar
+      type: string
+      x-enum-varnames:
+        - SCALAR
+    TopologyMapInlineColumnKindString:
+      default: string
+      description: Column of strings.
+      enum:
+        - string
+      example: string
+      type: string
+      x-enum-varnames:
+        - STRING
+    TopologyMapInlineData:
+      additionalProperties: false
+      description: >-
+        Static nodes and edges, stored in columns. Within a table, every column must have the same number of values and a unique `id`.
+      properties:
+        edges:
+          $ref: "#/components/schemas/TopologyMapInlineEdgesData"
+        nodes:
+          $ref: "#/components/schemas/TopologyMapInlineNodesData"
+      type: object
+    TopologyMapInlineEdgeColumn:
+      additionalProperties: false
+      description: Column of edge endpoint node IDs.
+      properties:
+        id:
+          $ref: "#/components/schemas/TopologyMapInlineEdgeColumnId"
+        kind:
+          $ref: "#/components/schemas/TopologyMapInlineColumnKindString"
+        values:
+          description: Node IDs.
+          example: ["service:web"]
+          items:
+            description: Node ID.
+            type: string
+          type: array
+      required:
+        - kind
+        - id
+        - values
+      type: object
+    TopologyMapInlineEdgeColumnId:
+      description: Edge endpoint the column holds.
+      enum:
+        - source
+        - target
+      example: source
+      type: string
+      x-enum-varnames:
+        - SOURCE
+        - TARGET
+    TopologyMapInlineEdgesData:
+      additionalProperties: false
+      description: Table of edges, one row per edge.
+      properties:
+        columns:
+          description: Columns of the edges table. Must include one `source` column and one `target` column.
+          items:
+            $ref: "#/components/schemas/TopologyMapInlineEdgeColumn"
+          type: array
+      required:
+        - columns
+      type: object
+    TopologyMapInlineNodeColumn:
+      description: Column of the nodes table.
+      oneOf:
+        - $ref: "#/components/schemas/TopologyMapInlineNodeIdColumn"
+        - $ref: "#/components/schemas/TopologyMapInlineNodeStringColumn"
+        - $ref: "#/components/schemas/TopologyMapInlineNodeValueColumn"
+    TopologyMapInlineNodeIdColumn:
+      additionalProperties: false
+      description: Column of node IDs.
+      properties:
+        id:
+          $ref: "#/components/schemas/TopologyMapInlineNodeIdColumnId"
+        kind:
+          $ref: "#/components/schemas/TopologyMapInlineColumnKindString"
+        values:
+          description: Node IDs.
+          example: ["service:web", "service:db"]
+          items:
+            description: Node ID.
+            type: string
+          type: array
+      required:
+        - kind
+        - id
+        - values
+      type: object
+    TopologyMapInlineNodeIdColumnId:
+      default: id
+      description: ID of the node ID column.
+      enum:
+        - id
+      example: id
+      type: string
+      x-enum-varnames:
+        - ID
+    TopologyMapInlineNodeStringColumn:
+      additionalProperties: false
+      description: Column of node text.
+      properties:
+        id:
+          $ref: "#/components/schemas/TopologyMapInlineNodeStringColumnId"
+        kind:
+          $ref: "#/components/schemas/TopologyMapInlineColumnKindString"
+        values:
+          description: >-
+            Text for each node. A null `title` shows the node's ID; a null `subtitle` shows no subtitle.
+          example: ["api-team", null]
+          items:
+            description: Text for one node.
+            nullable: true
+            type: string
+          type: array
+      required:
+        - kind
+        - id
+        - values
+      type: object
+    TopologyMapInlineNodeStringColumnId:
+      description: >-
+        Node field the column fills. `title` is bold text at the top of the node; `subtitle` is smaller text below it.
+      enum:
+        - title
+        - subtitle
+      example: title
+      type: string
+      x-enum-varnames:
+        - TITLE
+        - SUBTITLE
+    TopologyMapInlineNodeValueColumn:
+      additionalProperties: false
+      description: >-
+        Column of numeric node values. Nodes display non-null values in order of column `id`.
+      properties:
+        id:
+          description: Position of the value in the node, as `values[N]`. The smallest N appears first.
+          example: "values[0]"
+          pattern: '^values\[(0|[1-9][0-9]*)\]$'
+          type: string
+        kind:
+          $ref: "#/components/schemas/TopologyMapInlineColumnKindScalar"
+        meta:
+          $ref: "#/components/schemas/TopologyMapInlineNodeValueColumnMeta"
+        values:
+          description: Value for each node. Null values are not displayed.
+          example: [1.5, null]
+          items:
+            description: Value for one node.
+            format: double
+            nullable: true
+            type: number
+          type: array
+      required:
+        - kind
+        - id
+        - values
+      type: object
+    TopologyMapInlineNodeValueColumnMeta:
+      additionalProperties: false
+      description: Display options for a value column.
+      properties:
+        unit:
+          $ref: "#/components/schemas/NumberFormatUnit"
+      type: object
+    TopologyMapInlineNodesData:
+      additionalProperties: false
+      description: Table of nodes, one row per node.
+      properties:
+        columns:
+          description: >-
+            Columns of the nodes table. Must include an `id` column, unless the list is empty (no nodes).
+          items:
+            $ref: "#/components/schemas/TopologyMapInlineNodeColumn"
+          type: array
+      required:
+        - columns
+      type: object
+    TopologyMapLayout:
+      additionalProperties: false
+      description: >-
+        Algorithm that positions nodes and edges. The `hierarchical` layout places nodes in ranks so edges flow in one direction.
+      properties:
+        direction:
+          $ref: "#/components/schemas/TopologyMapLayoutDirection"
+        type:
+          $ref: "#/components/schemas/TopologyMapLayoutType"
+      required:
+        - type
+        - direction
+      type: object
+    TopologyMapLayoutDirection:
+      description: >-
+        Direction of ranks. For example, `top-to-bottom` places first-rank nodes at the top and last-rank nodes at the bottom.
+      enum:
+        - top-to-bottom
+        - bottom-to-top
+        - left-to-right
+        - right-to-left
+      example: top-to-bottom
+      type: string
+      x-enum-varnames:
+        - TOP_TO_BOTTOM
+        - BOTTOM_TO_TOP
+        - LEFT_TO_RIGHT
+        - RIGHT_TO_LEFT
+    TopologyMapLayoutType:
+      default: hierarchical
+      description: Type of layout algorithm.
+      enum:
+        - hierarchical
+      example: hierarchical
+      type: string
+      x-enum-varnames:
+        - HIERARCHICAL
     TopologyMapWidgetDefinition:
       description: This widget displays a topology of nodes and edges for different data sources. It replaces the service map widget.
       oneOf:
         - $ref: "#/components/schemas/TopologyMapWidgetDefinitionDataStreams"
         - $ref: "#/components/schemas/TopologyMapWidgetDefinitionServiceMap"
+        - $ref: "#/components/schemas/TopologyMapWidgetDefinitionCustom"
+    TopologyMapWidgetDefinitionCustom:
+      additionalProperties: false
+      description: >-
+        Custom topology map widget. Renders nodes and edges from inline `data` and from scalar `requests`. There is one node for each node ID found in `data.nodes`, `data.edges`, and `requests`. When `data` and several requests set the same field on the same node (such as `title` or `values[0]`), the last non-null value wins.
+      properties:
+        custom_links:
+          description: List of custom links.
+          items:
+            $ref: "#/components/schemas/WidgetCustomLink"
+          type: array
+        data:
+          $ref: "#/components/schemas/TopologyMapInlineData"
+        description:
+          description: The description of the widget.
+          type: string
+        layout:
+          $ref: "#/components/schemas/TopologyMapLayout"
+        requests:
+          description: List of scalar requests that supply node data. Can be empty.
+          items:
+            $ref: "#/components/schemas/TopologyRequestCustom"
+          type: array
+        time:
+          $ref: "#/components/schemas/WidgetTime"
+        title:
+          description: Title of your widget.
+          type: string
+        title_align:
+          $ref: "#/components/schemas/WidgetTextAlign"
+        title_size:
+          description: Size of the title.
+          type: string
+        type:
+          $ref: "#/components/schemas/TopologyMapWidgetDefinitionType"
+      required:
+        - type
+        - requests
+        - layout
+      type: object
     TopologyMapWidgetDefinitionDataStreams:
       additionalProperties: false
       description: Topology map widget backed by the data streams data source.
@@ -22771,17 +23628,17 @@ components:
           minItems: 1
           type: array
         query_string:
-          description: A search string for filtering services. When set, this replaces the `service` field.
+          description: A search string for filtering services. Replaces the deprecated `service` field.
           example: "service:myservice"
           type: string
         service:
-          description: (deprecated) Name of the service. Leave this empty and use query_string instead.
+          deprecated: true
+          description: (deprecated) Name of the service. Use `query_string` instead.
           example: myservice
           type: string
       required:
         - data_source
         - filters
-        - service
       type: object
     TopologyQueryDataStreamsDataSource:
       description: Name of the data source.
@@ -22826,6 +23683,87 @@ components:
       type: string
       x-enum-varnames:
         - SERVICE_MAP
+    TopologyRequestCustom:
+      additionalProperties: false
+      description: Scalar request whose result rows become nodes.
+      properties:
+        formulas:
+          description: List of formulas that operate on queries.
+          items:
+            $ref: "#/components/schemas/WidgetFormula"
+          type: array
+        projection:
+          $ref: "#/components/schemas/TopologyRequestCustomProjection"
+        queries:
+          description: List of queries that can be returned directly or used in formulas.
+          example:
+            - data_source: "metrics"
+              name: "my_query"
+              query: "avg:system.cpu.user{*}"
+          items:
+            $ref: "#/components/schemas/FormulaAndFunctionQueryDefinition"
+          type: array
+        response_format:
+          $ref: "#/components/schemas/TopologyRequestCustomResponseFormat"
+        sort:
+          $ref: "#/components/schemas/WidgetSortBy"
+      required:
+        - response_format
+        - queries
+        - projection
+      type: object
+    TopologyRequestCustomProjection:
+      additionalProperties: false
+      description: >-
+        Mapping from result columns to node fields. Each result row feeds one node.
+      properties:
+        dimensions:
+          description: List of mappings from a result column to a node field. Each `dimension` must be unique.
+          items:
+            $ref: "#/components/schemas/TopologyRequestCustomProjectionDimension"
+          type: array
+        type:
+          $ref: "#/components/schemas/TopologyRequestCustomProjectionType"
+      required:
+        - type
+        - dimensions
+      type: object
+    TopologyRequestCustomProjectionDimension:
+      additionalProperties: false
+      description: Mapping from one result column to one node field.
+      properties:
+        column:
+          description: Column name from the result. Must be a group-by tag key or a formula.
+          example: service
+          type: string
+        dimension:
+          description: >-
+            Node field that receives the column's value: `id`, `title`, `subtitle`, or `values[N]` for the value at position N. When `id` is not set, each node's ID is derived from the group-by tags (for example, `env:prod,service:web`). When `title` is not set, the title is the node's ID. When several rows set the same non-`id` field on a node, the last non-null value wins.
+          example: "values[0]"
+          pattern: '^(id|title|subtitle|values\[(0|[1-9][0-9]*)\])$'
+          type: string
+      required:
+        - column
+        - dimension
+      type: object
+    TopologyRequestCustomProjectionType:
+      default: custom_topology_map_node
+      description: Projection type. Each result row is a node.
+      enum:
+        - custom_topology_map_node
+      example: custom_topology_map_node
+      type: string
+      x-enum-varnames:
+        - CUSTOM_TOPOLOGY_MAP_NODE
+    TopologyRequestCustomResponseFormat:
+      default: scalar
+      description: Response format of a custom topology map request.
+      enum:
+        - scalar
+      example: scalar
+      type: string
+      x-enum-varnames:
+        - SCALAR
     TopologyRequestDataStreams:
       description: Request that returns nodes and edges from the data streams data source.
       properties:
@@ -23190,6 +24128,10 @@ components:
         dbm_normalized_queries_average:
           $ref: "#/components/schemas/UsageBillableSummaryBody"
         dbm_normalized_queries_sum:
+          $ref: "#/components/schemas/UsageBillableSummaryBody"
+        error_tracking_sum:
+          $ref: "#/components/schemas/UsageBillableSummaryBody"
+        error_tracking_tiered_sum:
           $ref: "#/components/schemas/UsageBillableSummaryBody"
         fargate_container_apm_and_profiler_average:
           $ref: "#/components/schemas/UsageBillableSummaryBody"
@@ -28870,6 +29812,7 @@ components:
         - $ref: "#/components/schemas/HostMapWidgetDefinition"
         - $ref: "#/components/schemas/IFrameWidgetDefinition"
         - $ref: "#/components/schemas/ImageWidgetDefinition"
+        - $ref: "#/components/schemas/JourneyMapWidgetDefinition"
         - $ref: "#/components/schemas/ListStreamWidgetDefinition"
         - $ref: "#/components/schemas/LogStreamWidgetDefinition"
         - $ref: "#/components/schemas/MonitorSummaryWidgetDefinition"
@@ -29778,6 +30721,7 @@ components:
             incident_settings_write: Configure Incident Settings.
             incident_write: Create, view, and manage incidents in Datadog.
             metrics_read: View custom metrics.
+            monitor_notification_rules_write: Create, edit, and delete monitor notification rules.
             monitors_downtime: Set downtimes to suppress alerts from any monitor in an organization. Mute and unmute monitors. The ability to write monitors is not required to set downtimes.
             monitors_draft_write: Create, edit, and delete draft monitors. Does not allow editing live monitors or publishing drafts to production.
             monitors_read: View monitors.
@@ -29948,7 +30892,10 @@ paths:
       x-menu-order: 1
   /api/v1/api_key:
     get:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Get all API keys](https://docs.datadoghq.com/api/latest/key-management/#get-all-api-keys) (`GET /api/v2/api_keys`) instead.
+
         Get all API keys available for your account.
 
         **Note**: This endpoint is disabled for the Government sites (US1-FED and US2-FED). Use the [V2 Key Management](https://docs.datadoghq.com/api/latest/key-management/) endpoints instead.
@@ -29985,7 +30932,10 @@ paths:
         permissions:
           - api_keys_read
     post:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Create an API key](https://docs.datadoghq.com/api/latest/key-management/#create-an-api-key) (`POST /api/v2/api_keys`) instead.
+
         Creates an API key with a given name.
 
         **Note**: This endpoint is disabled for the Government sites (US1-FED and US2-FED). Use the [V2 Key Management](https://docs.datadoghq.com/api/latest/key-management/) endpoints instead.
@@ -30040,7 +30990,10 @@ paths:
           - api_keys_write
   /api/v1/api_key/{key}:
     delete:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Delete an API key](https://docs.datadoghq.com/api/latest/key-management/#delete-an-api-key) (`DELETE /api/v2/api_keys/{api_key_id}`) instead.
+
         Delete a given API key.
 
         **Note**: This endpoint is disabled for the Government sites (US1-FED and US2-FED). Use the [V2 Key Management](https://docs.datadoghq.com/api/latest/key-management/) endpoints instead.
@@ -30096,7 +31049,10 @@ paths:
         permissions:
           - api_keys_delete
     get:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Get API key](https://docs.datadoghq.com/api/latest/key-management/#get-api-key) (`GET /api/v2/api_keys/{api_key_id}`) instead.
+
         Get a given API key.
 
         **Note**: This endpoint is disabled for the Government sites (US1-FED and US2-FED). Use the [V2 Key Management](https://docs.datadoghq.com/api/latest/key-management/) endpoints instead.
@@ -30146,7 +31102,10 @@ paths:
         permissions:
           - api_keys_read
     put:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Edit an API key](https://docs.datadoghq.com/api/latest/key-management/#edit-an-api-key) (`PATCH /api/v2/api_keys/{api_key_id}`) instead.
+
         Edit an API key name.
 
         **Note**: This endpoint is disabled for the Government sites (US1-FED and US2-FED). Use the [V2 Key Management](https://docs.datadoghq.com/api/latest/key-management/) endpoints instead.
@@ -30214,7 +31173,15 @@ paths:
           - api_keys_write
   /api/v1/application_key:
     get:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. To list your own application keys, use
+        [Get all application keys owned by current user](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys-owned-by-current-user)
+        (`GET /api/v2/current_user/application_keys`), which requires the `user_app_keys` permission.
+        To list application keys across your organization, use
+        [Get all application keys](https://docs.datadoghq.com/api/latest/key-management/#get-all-application-keys)
+        (`GET /api/v2/application_keys`), which requires the `org_app_keys_read` permission.
+
         Get all application keys available for your Datadog account.
         This endpoint is disabled for organizations in [One-Time Read mode](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).
 
@@ -30252,7 +31219,10 @@ paths:
           - org_app_keys_read
           - user_app_keys
     post:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. Use [Create an application key for current user](https://docs.datadoghq.com/api/latest/key-management/#create-an-application-key-for-current-user) (`POST /api/v2/current_user/application_keys`) instead.
+
         Create an application key with a given name.
         This endpoint is disabled for organizations in [One-Time Read mode](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).
 
@@ -30313,7 +31283,15 @@ paths:
           - user_app_keys
   /api/v1/application_key/{key}:
     delete:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. To delete your own application key, use
+        [Delete an application key owned by current user](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key-owned-by-current-user)
+        (`DELETE /api/v2/current_user/application_keys/{app_key_id}`), which requires the `user_app_keys` permission.
+        To delete an application key for your organization, use
+        [Delete an application key](https://docs.datadoghq.com/api/latest/key-management/#delete-an-application-key)
+        (`DELETE /api/v2/application_keys/{app_key_id}`), which requires the `org_app_keys_write` permission.
+
         Delete a given application key.
         This endpoint is disabled for organizations in [One-Time Read mode](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).
 
@@ -30364,7 +31342,15 @@ paths:
           - org_app_keys_write
           - user_app_keys
     get:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. To get your own application key, use
+        [Get one application key owned by current user](https://docs.datadoghq.com/api/latest/key-management/#get-one-application-key-owned-by-current-user)
+        (`GET /api/v2/current_user/application_keys/{app_key_id}`), which requires the `user_app_keys` permission.
+        To get an application key for your organization, use
+        [Get an application key](https://docs.datadoghq.com/api/latest/key-management/#get-an-application-key)
+        (`GET /api/v2/application_keys/{app_key_id}`), which requires the `org_app_keys_read` permission.
+
         Get a given application key.
         This endpoint is disabled for organizations in [One-Time Read mode](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).
 
@@ -30415,7 +31401,15 @@ paths:
           - org_app_keys_read
           - user_app_keys
     put:
+      deprecated: true
       description: |-
+        This endpoint is deprecated. To edit your own application key, use
+        [Edit an application key owned by current user](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key-owned-by-current-user)
+        (`PATCH /api/v2/current_user/application_keys/{app_key_id}`), which requires the `user_app_keys` permission.
+        To edit an application key for your organization, use
+        [Edit an application key](https://docs.datadoghq.com/api/latest/key-management/#edit-an-application-key)
+        (`PATCH /api/v2/application_keys/{app_key_id}`), which requires the `org_app_keys_write` permission.
+
         Edit an application key name.
         This endpoint is disabled for organizations in [One-Time Read mode](https://docs.datadoghq.com/account_management/api-app-keys/#one-time-read-mode).
 
@@ -30625,7 +31619,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       summary: Get the list of available daily custom reports
       tags:
@@ -30690,7 +31684,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       summary: Get specified daily custom reports
       tags:
@@ -32575,7 +33569,10 @@ paths:
         permissions:
           - events_read
     post:
+      deprecated: true
       description: |-
+        This endpoint is deprecated and is available only to organizations that have previously used it. Use the V2 endpoint instead.
+
         This endpoint allows you to post events to the stream.
         Tag them, set priority and event aggregate them with other events.
       operationId: CreateEvent
@@ -33138,13 +34135,30 @@ paths:
         **Note**: To enrich the data returned by this endpoint with security scans, see the new [api/v2/security/scanned-assets-metadata](https://docs.datadoghq.com/api/latest/security-monitoring/#list-scanned-assets-metadata) endpoint.
       operationId: ListHosts
       parameters:
-        - description: String to filter search results.
+        - description: |-
+            String to filter search results. A filter is one or more terms separated by spaces or commas.
+            A host must match every term. Prefix a term with `!` to exclude matching hosts.
+
+            Term types:
+            - `<text>`: Partial, case-insensitive match against host name, alias, AWS ID and name, tags, apps, and
+              agent metadata. Text of fewer than 3 characters only matches a field whose value is exactly that text.
+            - `tag:<key>:<value>`: Exact match on a tag, for example `tag:env:prod`.
+            - `field:apps:<app>`: Exact match on an app name, for example `field:apps:nginx`.
+            - `field:metadata_agent_version:<value>`, `field:metadata_machine:<value>`,
+              `field:metadata_platform:<value>`, `field:metadata_processor:<value>`: Exact match on that metadata field.
+            - `exists:tag:<key>` or `exists:field:<field>`: Match hosts that have the tag key or a non-empty value
+              for the field, for example `exists:tag:env` or `exists:field:metadata_platform`.
+            - `exact:<value>`: Whole-value, case-sensitive match.
+
+            Boolean operators (`AND`, `OR`, `NOT`) and `*` wildcards are not supported.
           in: query
           name: filter
           required: false
           schema:
             type: string
-        - description: Sort hosts by this field.
+        - description: |-
+            Sort hosts by this field. Options include `name`, `aws_id`, `aws_name`, `up`, `apps`, `cpu`,
+            `iowait`, and `load`. Unrecognized values default to `cpu`..
           in: query
           name: sort_field
           required: false
@@ -35882,7 +36896,7 @@ paths:
                 value:
                   index: "retention-3,retention-15"
                   limit: 25
-                  query: "service:web* AND @http.status_code:[200 TO 299]"
+                  query: "service:web-api AND @http.status_code:[200 TO 299]"
                   sort: desc
                   time:
                     from: "2020-02-02T02:02:02.202Z"
@@ -35908,6 +36922,7 @@ paths:
                             - team:A
                           timestamp: "2020-05-26T13:36:14Z"
                         id: AAAAAWgN8Xwgr1vKDQAAAABBV2dOOFh3ZzZobm1mWXJFYTR0OA
+                    requestId: example-request-id
                     status: done
               schema:
                 $ref: "#/components/schemas/LogsListResponse"
@@ -36387,6 +37402,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogsAPIErrorResponse"
+          description: Conflict
         "422":
           content:
             application/json:
@@ -36490,6 +37511,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogsAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a pipeline
@@ -36529,6 +37556,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogsAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a pipeline
@@ -36598,7 +37631,7 @@ paths:
         your current configuration with the new one sent to your Datadog organization.
       operationId: UpdateLogsPipeline
       parameters:
-        - description: ID of the pipeline to delete.
+        - description: ID of the pipeline to update.
           in: path
           name: pipeline_id
           required: true
@@ -36648,6 +37681,12 @@ paths:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
           description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogsAPIErrorResponse"
+          description: Conflict
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a pipeline
@@ -37210,6 +38249,22 @@ paths:
         - `time_window` #m (between 1 and 2880), #h (between 1 and 48).
         - `operator` `<`, `<=`, `>`, `>=`, `==`, or `!=`.
         - `#` an integer or decimal number used to set the threshold.
+
+        **Data Jobs Alert Query**
+
+        Job status example: `formula("failed_runs(run_query)").by(group_keys).last(time_window) > #`
+
+        Job duration examples: `formula("job_duration(run_query)").detection(static).by(group_keys) > duration`
+        and `formula("job_duration(run_query)").detection(anomaly).by(group_keys) > 0`
+
+        - `run_query`: The name of the single query variable in `options.variables`. Job status monitors
+          use a data jobs query; job duration monitors use a data quality query with the `duration` measure.
+        - `group_keys`: The tags to group by, such as `entity_id,name,workspace_name`.
+        - `time_window`: Number of minutes (#m), hours (#h), or days (#d), up to `10d`.
+        - `#`: The number of trailing failed runs to alert above, as a non-negative integer.
+        - `duration`: The duration to alert above, such as `2h`, `30m`, or a number of seconds.
+        - `options.thresholds.critical`: Must equal the query threshold, in seconds for job duration.
+          Anomaly job duration monitors omit `options.thresholds`.
       operationId: CreateMonitor
       requestBody:
         content:
@@ -38237,7 +39292,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       summary: Get the list of available monthly custom reports
       tags:
@@ -38308,7 +39363,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       summary: Get specified monthly custom reports
       tags:
@@ -39560,6 +40615,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get all APM service dependencies
       tags:
         - Service Dependencies
@@ -39641,6 +40701,11 @@ paths:
           description: Authentication Error
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - apm_read
       summary: Get one APM service's dependencies
       tags:
         - Service Dependencies
@@ -40779,7 +41844,13 @@ paths:
           - slos_read
   /api/v1/synthetics/ci/batch/{batch_id}:
     get:
-      description: Get a batch's updated details.
+      description: |-
+        Get the status and individual results of a CI batch. Use the `batch_id`
+        returned by the Trigger tests from CI/CD pipelines endpoint.
+
+        Poll while `data.status` is `in_progress`. The batch has finished when
+        `data.status` is `passed` or `failed`. Read `data.results` for individual
+        run statuses.
       operationId: GetSyntheticsCIBatch
       parameters:
         - description: The ID of the batch.
@@ -41100,7 +42171,9 @@ paths:
           - synthetics_default_settings_read
   /api/v1/synthetics/tests:
     get:
-      description: Get the list of all Synthetic tests.
+      description: |-
+        Get the list of all Synthetic tests. To use query filters or get monitor-health metadata, use
+        the Search Synthetic tests with filters endpoint.
       operationId: ListTests
       parameters:
         - description: Used for pagination. The number of tests returned in the page.
@@ -41263,7 +42336,11 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/api:
     post:
-      description: Create a Synthetic API test.
+      description: |-
+        Create a Synthetic API test. Set `status` to `paused` to create the test
+        without enabling scheduled runs. If you omit `status`, it defaults to
+        `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
+        before enabling scheduled runs.
       operationId: CreateSyntheticsAPITest
       requestBody:
         content:
@@ -41485,8 +42562,8 @@ paths:
   /api/v1/synthetics/tests/api/{public_id}:
     get:
       description: |-
-        Get the detailed configuration associated with
-        a Synthetic API test.
+        Get the detailed configuration of one Synthetic API test.
+        For bulk configuration reads, prefer paginated `SearchTests` requests with `include_full_config=true`.
       operationId: GetAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -41551,7 +42628,9 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: Edit the configuration of a Synthetic API test.
+      description: |-
+        Update the configuration of a saved Synthetic API test. To change
+        specific fields, use the Patch a Synthetic test endpoint.
       operationId: UpdateAPITest
       parameters:
         - description: The public ID of the test to get details from.
@@ -41658,7 +42737,11 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/browser:
     post:
-      description: Create a Synthetic browser test.
+      description: |-
+        Create a Synthetic browser test. Set `status` to `paused` to create the
+        test without enabling scheduled runs. If you omit `status`, it defaults
+        to `live`. To verify a paused test, use the Trigger Synthetic tests endpoint
+        before enabling scheduled runs.
       operationId: CreateSyntheticsBrowserTest
       requestBody:
         content:
@@ -41828,7 +42911,9 @@ paths:
         permissions:
           - synthetics_read
     put:
-      description: Edit the configuration of a Synthetic browser test.
+      description: |-
+        Update the configuration of a saved Synthetic browser test. To change
+        specific fields, use the Patch a Synthetic test endpoint.
       operationId: UpdateBrowserTest
       parameters:
         - description: The public ID of the test to edit.
@@ -41941,6 +43026,8 @@ paths:
     get:
       description: |-
         Get the last 150 test results summaries for a given Synthetic browser test.
+        To filter tests across your organization by monitor status, state, or tags, use
+        the Search Synthetic tests with filters endpoint.
       operationId: GetBrowserTestLatestResults
       parameters:
         - description: |-
@@ -42416,28 +43503,47 @@ paths:
   /api/v1/synthetics/tests/search:
     get:
       description: |-
-        Search for Synthetic tests.
+        Search for Synthetic tests that match the `text` query. The response includes monitor health, facet counts,
+        and pagination metadata. `total` can report 10,000 even when more tests match.
+        Do not treat that value as an exact total. Access restrictions can return fewer tests than `count`, or none.
+        Increase `start` by `count` for each page.
+        In TypeScript, response-level `total` and `facets`, and test-level `monitor_status`
+        (known values: `OK`, `Alert`, `No Data`), are available through `additionalProperties`.
       operationId: SearchTests
       parameters:
-        - description: The search query.
+        - description: |-
+            Search query. Space-separated terms are combined with AND.
+            - `status:Alert` or `status:OK`: monitor health.
+            - `state:live` or `state:paused`: whether a test runs.
+            - `type:api`, `type:browser`, or `type:mobile`: test type.
+            - `team:<name>`, `<key>:<value>`, or `tag:<key>:<value>`: tags, for example `team:dashboards env:prod`.
+            - `test_criticality:(high OR very_high)`: tests with high or very high criticality.
+            - Free text, for example `checkout`: test names.
+
+            `status:Alert state:live` matches running tests with alerting monitors. Paused tests can remain alerting.
+          example: "status:Alert state:live"
           in: query
           name: text
           required: false
           schema:
             type: string
-        - description: If true, include the full configuration for each test in the response.
+        - description: |-
+            If true, include the full configuration, including assertions and multistep API steps.
+            If false or omitted, `config` contains only a reduced request summary.
+            In TypeScript, multistep steps are in `test.config?.additionalProperties?.steps`.
           in: query
           name: include_full_config
           required: false
           schema:
             type: boolean
-        - description: If true, return only facets instead of full test details.
+        - description: If true, return facet counts with an empty `tests` array and `total` set to 0.
           in: query
           name: facets_only
           required: false
           schema:
             type: boolean
-        - description: The offset from which to start returning results.
+        - description: |-
+            Zero-based result offset. Increase by `count` for each page, even if fewer tests are returned.
           in: query
           name: start
           required: false
@@ -42445,7 +43551,9 @@ paths:
             default: 0
             format: int64
             type: integer
-        - description: The maximum number of results to return.
+        - description: |-
+            Maximum number of tests per page. Access restrictions can return fewer tests or none,
+            even when more tests match.
           in: query
           name: count
           required: false
@@ -42453,7 +43561,12 @@ paths:
             default: 50
             format: int64
             type: integer
-        - description: The sort order for the results (e.g., `name,asc` or `name,desc`).
+        - description: |-
+            Sort by `<field>,<direction>`, where direction is `asc` or `desc` (for example, `name,asc`).
+            Supported fields include `name`, `status`, `tags`, `triggered`, `created`, `modified`, `priority`,
+            `muted_elapsed`, `muted_left`, `creator`, `type`, `domain`, and `triage_score`.
+            `test_criticality` is an alias for `triage_score`.
+            `triggered,desc` sorts by the most recent monitor trigger time (`last_triggered_ts`).
           in: query
           name: sort
           required: false
@@ -42499,7 +43612,7 @@ paths:
           appKeyAuth: []
         - AuthZ:
             - synthetics_read
-      summary: Search Synthetic tests
+      summary: Search Synthetic tests with filters
       tags:
         - Synthetics
       x-menu-order: 6
@@ -42509,7 +43622,14 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/trigger:
     post:
-      description: Trigger a set of Synthetic tests.
+      description: |-
+        Trigger on-demand runs for one or more saved Synthetic tests by public ID.
+        Without overrides, each test runs with its saved configuration.
+        To trigger runs from CI, use the Trigger tests from CI/CD pipelines endpoint.
+
+        The response returns run IDs in `results[].result_id`. A test can return
+        more than one run ID. Use the Poll for test results endpoint to check
+        whether each run passed or failed.
       operationId: TriggerTests
       requestBody:
         content:
@@ -42530,7 +43650,7 @@ paths:
               examples:
                 default:
                   value:
-                    batch_id: abc-123
+                    batch_id:
                     results:
                       - location: 1
                         public_id: "abc-def-123"
@@ -42564,7 +43684,12 @@ paths:
           - synthetics_write
   /api/v1/synthetics/tests/trigger/ci:
     post:
-      description: Trigger a set of Synthetic tests for continuous integration.
+      description: |-
+        Trigger Synthetic tests from a CI/CD pipeline. For on-demand runs outside
+        CI/CD, use the Trigger Synthetic tests endpoint.
+
+        Pass the run IDs in `results[].result_id` to the Poll for test results
+        endpoint to check whether each run passed or failed.
       operationId: TriggerCITests
       requestBody:
         content:
@@ -42746,7 +43871,10 @@ paths:
         permissions:
           - synthetics_read
     patch:
-      description: Patch the configuration of a Synthetic test with partial data.
+      description: |-
+        Apply JSON Patch operations to specific fields of a saved Synthetic test.
+        Before editing an assertion or step by array index, retrieve the current
+        test configuration to identify the entry you want to change.
       operationId: PatchTest
       parameters:
         - description: The public ID of the test to patch.
@@ -42760,11 +43888,16 @@ paths:
           application/json:
             examples:
               default:
+                summary: Rename a test
                 value:
                   data:
                     - op: replace
                       path: /name
                       value: New test name
+              remove-assertion:
+                summary: Remove the first assertion
+                value:
+                  data:
                     - op: remove
                       path: /config/assertions/0
             schema:
@@ -42936,6 +44069,8 @@ paths:
     get:
       description: |-
         Get the last 150 test results summaries for a given Synthetic API test.
+        To filter tests across your organization by monitor status, state, or tags, use
+        the Search Synthetic tests with filters endpoint.
       operationId: GetAPITestLatestResults
       parameters:
         - description: The public ID of the test for which to search results for.
@@ -43076,7 +44211,11 @@ paths:
           - synthetics_read
   /api/v1/synthetics/tests/{public_id}/status:
     put:
-      description: Pause or start a Synthetic test by changing the status.
+      description: |-
+        Change whether a saved Synthetic test runs on a schedule. Set `new_status`
+        to `live` to enable scheduled runs or `paused` to stop them. To start an
+        on-demand run without changing the schedule, use the Trigger Synthetic
+        tests endpoint.
       operationId: UpdateTestPauseStatus
       parameters:
         - description: The public ID of the Synthetic test to update.
@@ -43757,7 +44896,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -43827,7 +44966,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -43896,7 +45035,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -43967,7 +45106,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44040,7 +45179,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44114,7 +45253,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44185,7 +45324,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44256,7 +45395,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44325,7 +45464,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44398,7 +45537,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44417,6 +45556,8 @@ paths:
     get:
       description: |-
         Get hourly usage attribution. Multi-region data is available starting March 1, 2023.
+
+        **Note**: All `estimated_*` usage types will be deprecated on February 1, 2027.
 
         This API endpoint is paginated. To make sure you receive all records, check if the value of `next_record_id` is
         set in the response. If it is, make another request and pass `next_record_id` as a parameter.
@@ -44512,7 +45653,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44582,7 +45723,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44651,7 +45792,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44721,7 +45862,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44791,7 +45932,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44861,7 +46002,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -44933,7 +46074,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45010,7 +46151,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45030,6 +46171,12 @@ paths:
       description: |-
         Get monthly usage attribution. Multi-region data is available starting March 1, 2023.
 
+        **Note**: All `estimated_*` usage types will be deprecated on February 1, 2027.
+
+        Each request returns usage for the month specified by `start_month`. If `end_month` is omitted
+        or differs from `start_month`, it is treated as equal to `start_month`.
+        To retrieve multiple months, make a separate request for each month.
+
         This API endpoint is paginated. To make sure you receive all records, check if the value of `next_record_id` is
         set in the response. If it is, make another request and pass `next_record_id` as a parameter.
         Pseudo code example:
@@ -45046,15 +46193,18 @@ paths:
       operationId: GetMonthlyUsageAttribution
       parameters:
         - description: |-
-            Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]` for usage beginning in this month.
-            Maximum of 15 months ago.
+            Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]` for the month to retrieve.
+            Maximum of 15 months ago. Only one month is supported per request.
           in: query
           name: start_month
           required: true
           schema:
             format: date-time
             type: string
-        - description: "Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]` for usage ending this month."
+        - description: |-
+            Datetime in ISO-8601 format, UTC, precise to month: `[YYYY-MM]`.
+            If omitted or different from `start_month`, it is treated as equal to `start_month`.
+            Only usage for `start_month` is returned; this parameter does not extend the requested range.
           in: query
           name: end_month
           required: false
@@ -45142,7 +46292,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45212,7 +46362,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45280,7 +46430,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45350,7 +46500,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45421,7 +46571,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45490,7 +46640,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45565,7 +46715,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45637,7 +46787,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45707,7 +46857,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45801,7 +46951,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45869,7 +47019,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -45937,7 +47087,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46005,7 +47155,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46075,7 +47225,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46166,7 +47316,7 @@ paths:
           content:
             application/json;datetime-format=rfc3339:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Too many requests
       security:
         - apiKeyAuth: []
@@ -46489,9 +47639,15 @@ paths:
         - Maximum size for a single log: 1MB
         - Maximum array size if sending multiple logs in an array: 1000 entries
 
-        Any log exceeding 1MB is accepted and truncated by Datadog:
-        - For a single log request, the API truncates the log at 1MB and returns a 2xx.
-        - For a multi-logs request, the API processes all logs, truncates only logs larger than 1MB, and returns a 2xx.
+        The API accepts a log larger than 1MB and returns a 2xx status code, but Datadog can truncate or drop the log:
+        - Datadog truncates the log at 1MB.
+        - If the log is still too large after processing, Datadog drops it. Datadog doesn't keep any part of a dropped log.
+
+        A 2xx response means that Datadog accepted the request for processing. It doesn't mean that Datadog stored all the logs in the request.
+        For a multi-logs request, Datadog processes each log separately and truncates or drops only the logs that are too large.
+
+        For optimal performance, Datadog recommends that an individual log be no greater than 25KB.
+        See [Custom log forwarding](https://docs.datadoghq.com/logs/log_collection/?tab=http#custom-log-forwarding).
 
         Datadog recommends sending your logs compressed.
         Add the `Content-Encoding: gzip` header to the request when sending compressed logs.

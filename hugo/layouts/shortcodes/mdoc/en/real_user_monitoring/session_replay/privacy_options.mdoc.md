@@ -16,6 +16,9 @@ Default privacy options for Session Replay protect end user privacy and prevent 
 {% if equals($platform, "browser") %}
 By enabling Session Replay, you can automatically mask sensitive elements from being recorded through the RUM Browser SDK. When data is masked, that data is not collected in its original form by Datadog's SDKs and thus is not sent to the backend.
 {% /if %}
+{% if equals($platform, "electron") %}
+By enabling Session Replay for Electron, you can automatically mask sensitive elements from being recorded in renderer processes. When data is masked, that data is not collected in its original form by Datadog's SDKs and thus is not sent to the backend.
+{% /if %}
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
 By enabling Mobile Session Replay, you can automatically mask sensitive elements from being recorded through the RUM Mobile SDK. When data is masked, that data is not collected in its original form by Datadog's SDKs and thus is not sent to the backend.
 {% /if %}
@@ -130,11 +133,33 @@ Additional use cases to override the default action name include masking sensiti
 ### Mask action names
 By default, if you wish to mask all action names, you can use the `enablePrivacyForActionName` option in conjunction with the `mask` privacy setting. This operation automatically substitutes all non-overridden action names with the placeholder `Masked Element`. This setting is also designed to be compatible with existing [HTML override attributes](#override-an-html-element).
 
+To keep useful action names and Session Replay text visible while masking sensitive data, use the [privacy plugin][6]. The plugin generates an allowlist of safe, static strings at build time. With the `mask-unless-allowlisted` privacy level, the SDK displays only text that matches the allowlist.
+
 {% alert level="info" %}
 Datadog is working to add more privacy features to RUM & Session Replay. Have something in mind that you would like to see? [Contact Datadog support][4].
 {% /alert %}
 {% /if %}
 <!-- end Browser -->
+
+<!-- Electron -->
+{% if equals($platform, "electron") %}
+## Configuration
+
+To enable your privacy settings, set `defaultPrivacyLevel` to `mask`, `mask-user-input`, or `allow` in the main process `init` call. If the privacy setting is not specified, `mask` is enabled by default.
+
+```typescript
+await init({
+  // ...
+  sessionReplaySampleRate: 100,
+  defaultPrivacyLevel: 'mask', // 'mask' | 'allow' | 'mask-user-input'
+});
+```
+
+The SDK applies the `defaultPrivacyLevel` from the main process to the recorder in each renderer, so masking is enforced end to end. A `defaultPrivacyLevel` set in the renderer `datadogRum.init` call is ignored.
+
+Renderers are recorded by the Browser SDK. For what each privacy level masks, HTML element overrides, and the elements that are always masked, see the [Browser privacy options][1].
+{% /if %}
+<!-- end Electron -->
 
 <!-- Android, iOS, Kotlin Multiplatform, React Native, or Flutter -->
 {% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter", "maui"]) %}
@@ -784,6 +809,15 @@ final configuration = DatadogConfiguration(
 
 ## Privacy overrides
 
+<!-- .NET MAUI -->
+{% if equals($platform, "maui") %}
+View-level privacy overrides are not supported in the .NET MAUI SDK. Use the global privacy settings in the previous sections.
+{% /if %}
+<!-- end .NET MAUI -->
+
+<!-- Privacy overrides (not supported in .NET MAUI) -->
+{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "react_native", "flutter"]) %}
+
 The sections above describe the global masking levels that apply to the entire application. However, it is also possible to override these settings at the view level. The same privacy levels as above are available for text and inputs, images, touches, and an additional setting to completely hide a specific view.
 
 To ensure overrides are recognized properly, they should be applied as early as possible in the view lifecycle. This prevents scenarios where Session Replay might process a view before applying the overrides.
@@ -794,7 +828,7 @@ Overrides operate using a "nearest parent" principle: if a view has an override,
 
 
 <!-- Android, iOS, Kotlin Multiplatform, or Flutter -->
-{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "flutter", "maui"]) %}
+{% if includes($platform, ["android", "ios", "kotlin_multiplatform", "flutter"]) %}
 
 <!-- Kotlin Multiplatform -->
 {% if equals($platform, "kotlin_multiplatform") %}
@@ -1434,6 +1468,8 @@ const App = () => {
 
 - Privacy overrides, aside from the `hidden` and `touch` options, are not supported for WebViews. You can primarily manage their privacy using the [browser SDK privacy settings][1].
 - When a WebView is marked as `hidden`, it is replaced by a placeholder in the replay. However, the WebView itself continues to collect and send data. To avoid this, it is recommended to use [browser SDK privacy settings][1] for managing WebView privacy, as they provide more targeted control.
+{% /if %}
+<!-- end Privacy overrides (not supported in .NET MAUI) -->
 
 ## How and what data is masked
 
@@ -1809,3 +1845,4 @@ The following chart shows how Datadog applies different image masking strategies
 [3]: https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes
 [4]: /help
 [5]: /security/sensitive_data_scanner/setup/telemetry_data/?tab=logs#mask-action
+[6]: /real_user_monitoring/setup/additional_plugins/?platform=browser

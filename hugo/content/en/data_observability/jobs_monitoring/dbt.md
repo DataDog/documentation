@@ -8,6 +8,9 @@ further_reading:
   - link: '/data_observability/'
     tag: 'Documentation'
     text: 'Learn about Data Observability'
+  - link: '/monitors/types/data_observability/'
+    tag: 'Documentation'
+    text: 'Data Observability Monitor'
   - link: 'https://www.datadoghq.com/blog/understanding-dbt/'
     tag: 'Blog'
     text: 'Understanding dbt: basics and best practices'
@@ -56,7 +59,7 @@ Use this option if you want to use a {{< ui >}}Stakeholder/Read-Only{{< /ui >}} 
 2. Copy the Datadog webhook URL.
 3. In dbt Cloud, go to {{< ui >}}Account Settings{{< /ui >}} > {{< ui >}}Webhooks{{< /ui >}} > {{< ui >}}Create New Webhook{{< /ui >}}.
 4. Paste the Datadog webhook URL into the webhook URL field.
-5. Enable the {{< ui >}}Job Run Started{{< /ui >}} and {{< ui >}}Job Run Completed{{< /ui >}} events. To scope ingestion to specific jobs, select those jobs in the dbt Cloud webhook configuration.
+5. Enable the {{< ui >}}Run started{{< /ui >}}, {{< ui >}}Run completed{{< /ui >}}, and {{< ui >}}Run errored{{< /ui >}} events. To scope ingestion to specific jobs, select those jobs in the dbt Cloud webhook configuration.
 6. Save the webhook in dbt Cloud.
 7. Copy the HMAC secret from dbt Cloud, paste it into the {{< ui >}}HMAC secret from dbt Cloud{{< /ui >}} field in Datadog, and click {{< ui >}}Save{{< /ui >}}.
 
@@ -73,6 +76,12 @@ Use this option if you want Datadog to create and maintain the webhook in dbt Cl
 
 This mode requires a dbt Cloud token with {{< ui >}}Developer{{< /ui >}} permissions for the dbt Cloud Enterprise plan or {{< ui >}}Account Admin{{< /ui >}} permissions for the dbt Cloud Team plan.
 
+## How Datadog collects dbt Cloud runs
+
+Datadog creates dbt Cloud job runs from the webhook events. When a run starts, Datadog shows it as running. When the run finishes, Datadog fetches the run's artifacts with the API token and adds the run's model results and lineage.
+
+Datadog processes runs whose dbt Cloud connection uses Snowflake, BigQuery, Databricks, Redshift, or ClickHouse. Runs on other connection types don't appear in Datadog. Data Observability for [ClickHouse Cloud][3] is in Preview.
+
 ## What's next
 
 After your next dbt job run, you should start seeing job run and lineage data in [Datadog Data Observability][2], as shown below.
@@ -81,6 +90,7 @@ After your next dbt job run, you should start seeing job run and lineage data in
 
 [1]: https://app.datadoghq.com/data-obs/settings/integrations
 [2]: https://app.datadoghq.com/data-obs/catalog?integration=dbt
+[3]: /data_observability/quality_monitoring/data_warehouses/clickhouse/
 
 {{% /tab %}}
 
@@ -99,8 +109,10 @@ Follow the steps below to connect dbt Core to Datadog.
 1. Install the `openlineage-dbt` package. Reference [Using dbt with Amazon MWAA][3] for setting up this package in your virtual environment.
 
    ```shell
-   pip3 install openlineage-dbt>=1.39.0
+   pip3 install "openlineage-dbt>=1.39.0"
    ```
+
+   Version 1.39.0 is the minimum for job runs and lineage. CI/CD Drift Detection requires 1.46.0 or later, and [exposures](#exposures) require 1.52.0 or later.
 
 ## Set the environment variables
 
@@ -167,6 +179,25 @@ After your next dbt job run, you should start seeing job run and lineage data in
 {{% /tab %}}
 {{< /tabs >}}
 
+## In-progress runs
+
+On a dbt job's page in the catalog, the {{< ui >}}Job Runs{{< /ui >}} tab lists runs that are still in progress with a `RUNNING` status. Their duration counts up while the run continues. To show only in-progress runs, select {{< ui >}}RUNNING{{< /ui >}} in the {{< ui >}}Filter status{{< /ui >}} menu. In-progress runs appear when the selected time frame extends to the present.
+
+{{< img src="data_observability/dbt-job-runs-in-progress.png" alt="The Job Runs tab of a dbt job page, with the Filter status menu open and an in-progress run at the top of the list." style="width:100%;" >}}
+
+Job duration monitors can alert on a dbt job while it's still running. See [How job duration is evaluated][2].
+
+## Exposures
+
+Datadog shows [dbt exposures][1] in lineage, downstream of the tables they depend on. Where Datadog reads exposures depends on how you run dbt:
+
+- **dbt Cloud**: Datadog reads exposures from the manifest of each successful run. Runs triggered by pull requests, such as the CI job that [CI/CD checks][3] use, don't update exposures.
+- **dbt Core**: Datadog reads exposures from the `dbt_exposures` facet that `openlineage-dbt` 1.52.0 and later add to the datasets of models that finish successfully. Earlier versions don't send exposures. To upgrade, run `pip3 install --upgrade "openlineage-dbt>=1.52.0"`.
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://docs.getdbt.com/docs/build/exposures
+[2]: /monitors/types/data_observability/#how-job-duration-is-evaluated
+[3]: /data_observability/cicd/

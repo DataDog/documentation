@@ -1,4 +1,21 @@
 {
+  "EvaluateAIGuardRequest": [
+    {
+      "group": "ai_guard",
+      "suffix": "",
+      "description": "Evaluate an AI Guard request returns \"OK\" response"
+    },
+    {
+      "group": "ai_guard",
+      "suffix": "_3923646360",
+      "description": "Evaluate an AI Guard request with a numeric confidence threshold"
+    },
+    {
+      "group": "ai_guard",
+      "suffix": "_1377048937",
+      "description": "Evaluate an AI Guard request with per-category confidence thresholds"
+    }
+  ],
   "CreateApmRetentionFilter": [
     {
       "group": "apm_retention_filters",
@@ -52,11 +69,51 @@
   "CreateActionConnection": [
     {
       "group": "action_connection",
+      "suffix": "_4171110267",
+      "description": "Create a GCP Action Connection with AWS Secrets Manager references"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_4037152040",
+      "description": "Create a GitHub App Action Connection"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_700388414",
+      "description": "Create a GitHub personal access token Action Connection"
+    },
+    {
+      "group": "action_connection",
       "suffix": "",
       "description": "Create a new Action Connection returns \"Successfully created Action Connection\" response"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_4258732703",
+      "description": "Create an Anthropic Action Connection with an AWS Secrets Manager API token"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_4217378621",
+      "description": "Create an HTTP Action Connection with an AWS Secrets Manager token"
     }
   ],
   "UpdateActionConnection": [
+    {
+      "group": "action_connection",
+      "suffix": "_426384263",
+      "description": "Update a GCP Action Connection with a versioned AWS Secrets Manager reference"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_397154390",
+      "description": "Update a GitHub App Action Connection without replacing its secret"
+    },
+    {
+      "group": "action_connection",
+      "suffix": "_525672300",
+      "description": "Update a GitHub personal access token Action Connection without replacing its secret"
+    },
     {
       "group": "action_connection",
       "suffix": "",
@@ -341,13 +398,6 @@
       "description": "Search tests events returns \"OK\" response with pagination"
     }
   ],
-  "CreateCloudWorkloadSecurityAgentRule": [
-    {
-      "group": "csm_threats",
-      "suffix": "",
-      "description": "Create a Workload Protection agent rule (US1-FED) returns \"OK\" response"
-    }
-  ],
   "CreateCSMThreatsAgentRule": [
     {
       "group": "csm_threats",
@@ -369,14 +419,7 @@
     {
       "group": "csm_threats",
       "suffix": "",
-      "description": "Create a Workload Protection policy returns \"OK\" response"
-    }
-  ],
-  "UpdateCloudWorkloadSecurityAgentRule": [
-    {
-      "group": "csm_threats",
-      "suffix": "",
-      "description": "Update a Workload Protection agent rule (US1-FED) returns \"OK\" response"
+      "description": "Create a Workload Protection policy returns \"Created\" response"
     }
   ],
   "UpdateCSMThreatsAgentPolicy": [
@@ -412,6 +455,11 @@
       "group": "case_management",
       "suffix": "",
       "description": "Create a case returns \"CREATED\" response"
+    },
+    {
+      "group": "case_management",
+      "suffix": "_260248341",
+      "description": "Create a case with insights returns \"CREATED\" response"
     }
   ],
   "UnarchiveCase": [
@@ -484,6 +532,41 @@
       "description": "Create a case type returns \"CREATED\" response"
     }
   ],
+  "CreateOIDCCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC intake mapping returns \"Created\" response"
+    }
+  ],
+  "CreateOIDCCloudAuthPersonaMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC persona mapping returns \"Created\" response"
+    }
+  ],
+  "CreateOIDCCloudAuthProvider": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create a Custom OIDC provider returns \"Created\" response"
+    }
+  ],
+  "CreateAWSCloudAuthIntakeMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create an AWS cloud authentication intake mapping returns \"Created\" response"
+    }
+  ],
+  "CreateTerraformCloudAuthPersonaMapping": [
+    {
+      "group": "cloud_authentication",
+      "suffix": "",
+      "description": "Create an HCP Terraform persona mapping returns \"Created\" response"
+    }
+  ],
   "CreateCostAWSCURConfig": [
     {
       "group": "cloud_cost_management",
@@ -538,6 +621,13 @@
       "description": "Update Cloud Cost Management Azure config returns \"OK\" response"
     }
   ],
+  "UpdateCustomCostsFile": [
+    {
+      "group": "cloud_cost_management",
+      "suffix": "",
+      "description": "Update Custom Costs file returns \"OK\" response"
+    }
+  ],
   "UpdateCostGCPUsageCostConfig": [
     {
       "group": "cloud_cost_management",
@@ -569,6 +659,11 @@
       "group": "cloud_cost_management",
       "suffix": "_4125168396",
       "description": "Upload Custom Costs File returns \"Accepted\" response"
+    },
+    {
+      "group": "cloud_cost_management",
+      "suffix": "_3323862424",
+      "description": "Upload Custom Costs file marked as an AI provider file returns \"Accepted\" response"
     }
   ],
   "ValidateQuery": [
@@ -604,27 +699,6 @@
       "group": "confluent_cloud",
       "suffix": "",
       "description": "Update Confluent account returns \"OK\" response"
-    }
-  ],
-  "ListDORADeployments": [
-    {
-      "group": "dora_metrics",
-      "suffix": "_1654201709",
-      "description": "Get a list of deployment events returns deployments with date-time timestamps"
-    }
-  ],
-  "CreateDORADeployment": [
-    {
-      "group": "dora_metrics",
-      "suffix": "",
-      "description": "Send a deployment event returns \"OK\" response"
-    }
-  ],
-  "CreateDORAIncident": [
-    {
-      "group": "dora_metrics",
-      "suffix": "_1101664022",
-      "description": "Send a failure event returns \"OK\" response"
     }
   ],
   "CreateDashboardListItems": [
@@ -679,14 +753,33 @@
       "description": "Edit a dataset returns \"OK\" response"
     }
   ],
-  "CreateDeploymentGate": [
+  "ListDORADeployments": [
     {
-      "group": "deployment_gates",
+      "group": "delivery_performance",
+      "suffix": "_1654201709",
+      "description": "Get a list of deployment events returns deployments with date-time timestamps"
+    }
+  ],
+  "CreateDORADeployment": [
+    {
+      "group": "delivery_performance",
       "suffix": "",
-      "description": "Create deployment gate returns \"OK\" response"
+      "description": "Send a deployment event returns \"OK\" response"
+    }
+  ],
+  "CreateDORAIncident": [
+    {
+      "group": "delivery_performance",
+      "suffix": "_1101664022",
+      "description": "Send a failure event returns \"OK\" response"
     }
   ],
   "CreateDeploymentRule": [
+    {
+      "group": "deployment_gates",
+      "suffix": "_2546866693",
+      "description": "Create bits deployment analysis deployment rule returns \"OK\" response"
+    },
     {
       "group": "deployment_gates",
       "suffix": "",
@@ -703,11 +796,23 @@
       "description": "Create monitor deployment rule with query returns \"OK\" response"
     }
   ],
+  "CreateDeploymentGate": [
+    {
+      "group": "deployment_gates",
+      "suffix": "",
+      "description": "Create deployment gate returns \"OK\" response"
+    }
+  ],
   "TriggerDeploymentGatesEvaluation": [
     {
       "group": "deployment_gates",
       "suffix": "_691804290",
       "description": "Trigger a deployment gates evaluation returns \"Accepted\" response"
+    },
+    {
+      "group": "deployment_gates",
+      "suffix": "_17574267",
+      "description": "Trigger a deployment gates evaluation with an inline bits deployment analysis rule returns \"Accepted\" response"
     }
   ],
   "UpdateDeploymentGate": [
@@ -788,6 +893,26 @@
   "CreateExecutionPolicy": [
     {
       "group": "execution_policy",
+      "suffix": "_1868371302",
+      "description": "Create a Slack execution policy returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3240435177",
+      "description": "Create a Slack execution policy with scope and targets returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_1824268270",
+      "description": "Create an AWS execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_3383566602",
+      "description": "Create an Azure execution policy with scope and account target returns \"Created\" response"
+    },
+    {
+      "group": "execution_policy",
       "suffix": "",
       "description": "Create an execution policy returns \"Created\" response"
     },
@@ -802,6 +927,11 @@
       "group": "execution_policy",
       "suffix": "",
       "description": "Update an execution policy returns \"OK\" response"
+    },
+    {
+      "group": "execution_policy",
+      "suffix": "_2851872075",
+      "description": "Update an execution policy to Slack with scope and targets returns \"OK\" response"
     }
   ],
   "CancelExperiment": [
@@ -811,11 +941,25 @@
       "description": "Cancel experiment returns \"The experiment was canceled and unlinked from its feature flag allocations.\" response"
     }
   ],
+  "CreateBandit": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create bandit returns \"Created\" response"
+    }
+  ],
   "CreateExperimentMetricGroup": [
     {
       "group": "experiments",
       "suffix": "",
       "description": "Create experiment metric group returns \"Created\" response"
+    }
+  ],
+  "CreateExperimentProtocol": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Create experiment protocol returns \"Created\" response"
     }
   ],
   "CreateExperiment": [
@@ -860,6 +1004,20 @@
       "description": "Patch subject type returns \"OK\" response"
     }
   ],
+  "ReplaceExperimentProtocol": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Replace experiment protocol returns \"OK\" response"
+    }
+  ],
+  "PatchBandit": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update bandit returns \"OK\" response"
+    }
+  ],
   "UpdateExperimentAnalysisPlanAttributes": [
     {
       "group": "experiments",
@@ -872,6 +1030,13 @@
       "group": "experiments",
       "suffix": "",
       "description": "Update experiment metric group returns \"OK\" response"
+    }
+  ],
+  "PatchExperimentProtocol": [
+    {
+      "group": "experiments",
+      "suffix": "",
+      "description": "Update experiment protocol returns \"OK\" response"
     }
   ],
   "UpdateMetricCollection": [
@@ -921,6 +1086,63 @@
       "group": "feature_flags",
       "suffix": "",
       "description": "Create an environment returns \"Created\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_3184074211",
+      "description": "Create an environment with full evaluation data false returns \"Created\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_2722766232",
+      "description": "Create an environment with full evaluation data true returns \"Created\" response"
+    }
+  ],
+  "UpdateSavedFilterAttributes": [
+    {
+      "group": "feature_flags",
+      "suffix": "_3817543566",
+      "description": "Patch a saved filter accepts the current timestamp for metadata"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_2658080376",
+      "description": "Patch a saved filter accepts the current timestamp for rules"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_4162852827",
+      "description": "Patch a saved filter clears the description with an empty string"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_3212710506",
+      "description": "Patch a saved filter preserves a null description"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_1937053112",
+      "description": "Patch a saved filter replaces rules and preserves metadata"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_727520235",
+      "description": "Patch a saved filter replaces the rules of a saved list"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "",
+      "description": "Patch a saved filter returns \"OK\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_1194333410",
+      "description": "Patch a saved filter updates metadata and rules together"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_281483245",
+      "description": "Patch a saved filter updates only the description of a saved list"
     }
   ],
   "UpdateFeatureFlag": [
@@ -928,6 +1150,28 @@
       "group": "feature_flags",
       "suffix": "",
       "description": "Update a feature flag returns \"OK\" response"
+    }
+  ],
+  "UpdateFeatureFlagsEnvironment": [
+    {
+      "group": "feature_flags",
+      "suffix": "_681909188",
+      "description": "Update an environment to disable full evaluation data returns \"OK\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_169745239",
+      "description": "Update an environment to enable full evaluation data returns \"OK\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_628630684",
+      "description": "Update an environment to preserve disabled full evaluation data when omitted returns \"OK\" response"
+    },
+    {
+      "group": "feature_flags",
+      "suffix": "_4250936367",
+      "description": "Update an environment to preserve enabled full evaluation data when omitted returns \"OK\" response"
     }
   ],
   "UpdateAllocationsForFeatureFlagInEnvironment": [
@@ -1043,6 +1287,13 @@
       "group": "gcp_integration",
       "suffix": "_4285997499",
       "description": "Update STS Service Account returns \"OK\" response with org folder resource collection enabled"
+    }
+  ],
+  "UpdateGPUBenchmark": [
+    {
+      "group": "gpu_benchmarks",
+      "suffix": "",
+      "description": "Update a GPU benchmark returns \"OK\" response"
     }
   ],
   "CreateOrganizationHandle": [
@@ -1262,6 +1513,11 @@
       "group": "logs",
       "suffix": "_3138392594",
       "description": "Search logs returns \"OK\" response with pagination"
+    },
+    {
+      "group": "logs",
+      "suffix": "_2789021011",
+      "description": "Search logs with a page limit above 1000 returns \"OK\" response"
     }
   ],
   "SubmitLog": [
@@ -1403,11 +1659,11 @@
       "description": "Grant role to a restriction query returns \"OK\" response"
     }
   ],
-  "CreateBulkTagsMetricsConfiguration": [
+  "CreateDerivedMetric": [
     {
       "group": "metrics",
       "suffix": "",
-      "description": "Configure tags for multiple metrics returns \"Accepted\" response"
+      "description": "Create a derived metric returns \"Created\" response"
     }
   ],
   "CreateTagConfiguration": [
@@ -1652,6 +1908,13 @@
       "description": "Timeseries cross product query with spans data source returns \"OK\" response"
     }
   ],
+  "UpdateDerivedMetric": [
+    {
+      "group": "metrics",
+      "suffix": "",
+      "description": "Update a derived metric returns \"OK\" response"
+    }
+  ],
   "UpdateTagConfiguration": [
     {
       "group": "metrics",
@@ -1724,8 +1987,18 @@
     },
     {
       "group": "monitors",
+      "suffix": "_1138826270",
+      "description": "Create a monitor notification rule with bundle enabled returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_1181818787",
       "description": "Create a monitor notification rule with conditional recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_292428701",
+      "description": "Create a monitor notification rule with rule options returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -1760,8 +2033,18 @@
     },
     {
       "group": "monitors",
+      "suffix": "_1213799469",
+      "description": "Update a monitor notification rule with bundle enabled returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
       "suffix": "_1400905713",
       "description": "Update a monitor notification rule with conditional_recipients returns \"OK\" response"
+    },
+    {
+      "group": "monitors",
+      "suffix": "_365435820",
+      "description": "Update a monitor notification rule with rule options returns \"OK\" response"
     },
     {
       "group": "monitors",
@@ -1866,6 +2149,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_989273865",
+      "description": "Validate an observability pipeline with CrowdStrike FDR source returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1785209526",
       "description": "Validate an observability pipeline with HTTP server source valid_tokens returns \"OK\" response"
     },
@@ -1916,6 +2204,11 @@
     },
     {
       "group": "observability_pipelines",
+      "suffix": "_2324504662",
+      "description": "Validate an observability pipeline with an empty processor group returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
       "suffix": "_1330454428",
       "description": "Validate an observability pipeline with destination secret key returns \"OK\" response"
     },
@@ -1923,6 +2216,16 @@
       "group": "observability_pipelines",
       "suffix": "_815080644",
       "description": "Validate an observability pipeline with enrichment table secret field lookup returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3415678462",
+      "description": "Validate an observability pipeline with grok library rules returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_33892008",
+      "description": "Validate an observability pipeline with named and unnamed parse grok include rules returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -1938,6 +2241,16 @@
       "group": "observability_pipelines",
       "suffix": "_2899320203",
       "description": "Validate an observability pipeline with source secret key returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3666485614",
+      "description": "Validate an observability pipeline with spike protection processor returns \"OK\" response"
+    },
+    {
+      "group": "observability_pipelines",
+      "suffix": "_3654691150",
+      "description": "Validate an observability pipeline with spike protection processor threshold overrides returns \"OK\" response"
     },
     {
       "group": "observability_pipelines",
@@ -1959,6 +2272,13 @@
       "description": "Update Okta account returns \"OK\" response"
     }
   ],
+  "CreateOnCallPageComment": [
+    {
+      "group": "on-call",
+      "suffix": "",
+      "description": "Create On-Call Page comment returns \"No Content\" response"
+    }
+  ],
   "CreateOnCallEscalationPolicy": [
     {
       "group": "on-call",
@@ -1966,11 +2286,23 @@
       "description": "Create On-Call escalation policy returns \"Created\" response"
     }
   ],
+  "CreateScheduleOverrides": [
+    {
+      "group": "on-call",
+      "suffix": "",
+      "description": "Create On-Call schedule overrides returns \"Created\" response"
+    }
+  ],
   "CreateOnCallSchedule": [
     {
       "group": "on-call",
       "suffix": "",
       "description": "Create On-Call schedule returns \"Created\" response"
+    },
+    {
+      "group": "on-call",
+      "suffix": "_2169247120",
+      "description": "Create additive On-Call schedule returns \"Created\" response"
     }
   ],
   "CreateUserNotificationChannel": [
@@ -2075,12 +2407,24 @@
     {
       "group": "rum",
       "suffix": "",
-      "description": "Create a new RUM application returns \"OK\" response"
+      "description": "Create a new RUM application returns \"Created\" response"
     },
     {
       "group": "rum",
-      "suffix": "_1946294560",
-      "description": "Create a new RUM application with Product Scales returns \"OK\" response"
+      "suffix": "_4210432830",
+      "description": "Create a new RUM application with Product Scales returns \"Created\" response"
+    },
+    {
+      "group": "rum",
+      "suffix": "_3241419056",
+      "description": "Create a new RUM application without default retention filters returns \"Created\" response"
+    }
+  ],
+  "GetServiceRepositoryInfo": [
+    {
+      "group": "rum",
+      "suffix": "",
+      "description": "Get service repository information returns \"OK\" response"
     }
   ],
   "SearchRUMEvents": [
@@ -2105,6 +2449,69 @@
       "group": "rum",
       "suffix": "_394074053",
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
+    }
+  ],
+  "UpdateRumConfig": [
+    {
+      "group": "rum_config",
+      "suffix": "",
+      "description": "Update the RUM configuration returns \"OK\" response"
+    }
+  ],
+  "QueryAggregatedLongTasks": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated long tasks returns \"Successful response\" response"
+    }
+  ],
+  "QueryAggregatedWaterfall": [
+    {
+      "group": "rum_insights",
+      "suffix": "",
+      "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "CreateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation link returns \"Created\" response"
+    }
+  ],
+  "CreateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Create a RUM operation returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperationStrongLink": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation link returns \"OK\" response"
+    }
+  ],
+  "UpdateRUMOperation": [
+    {
+      "group": "rum_operations",
+      "suffix": "",
+      "description": "Update a RUM operation returns \"OK\" response"
+    }
+  ],
+  "GetRUMRecoverySessionCount": [
+    {
+      "group": "rum_recovery",
+      "suffix": "_4221178610",
+      "description": "Count recoverable sessions accepts exactly 180 days"
+    }
+  ],
+  "SearchRUMArchiveSessions": [
+    {
+      "group": "rum_recovery",
+      "suffix": "_3394116303",
+      "description": "Search archived sessions returns canonical data and first-page metadata"
     }
   ],
   "UpdateRestrictionPolicy": [
@@ -2170,6 +2577,13 @@
       "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
+  "CreateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Create a RUM exclusion filter returns \"Created\" response"
+    }
+  ],
   "CreateRetentionFilter": [
     {
       "group": "rum_retention_filters",
@@ -2184,11 +2598,39 @@
       "description": "Order RUM retention filters returns \"Ordered\" response"
     }
   ],
+  "UpdateExclusionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a RUM exclusion filter returns \"Updated\" response"
+    }
+  ],
   "UpdateRetentionFilter": [
     {
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpdatePermanentRetentionFilter": [
+    {
+      "group": "rum_retention_filters",
+      "suffix": "",
+      "description": "Update a permanent RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMappingsBatch": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Bulk create and remove teams ownership mappings returns \"OK\" response"
+    }
+  ],
+  "CreateTeamsOwnershipMapping": [
+    {
+      "group": "rum_teams_ownership",
+      "suffix": "",
+      "description": "Create a teams ownership mapping returns \"Created\" response"
     }
   ],
   "CreateScorecardRule": [
@@ -2217,6 +2659,13 @@
       "group": "scorecards",
       "suffix": "_1831541184",
       "description": "Update an existing rule returns \"Rule updated successfully\" response"
+    }
+  ],
+  "CreateSecurityMonitoringBatchMigrationResources": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Add resources to a batch migration returns \"Created\" response"
     }
   ],
   "UpdateFindingsSeverity": [
@@ -2305,6 +2754,13 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Create Jira issues for security findings returns \"Created\" response"
+    }
+  ],
+  "CreateSecurityMonitoringBatchMigration": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Create a batch migration returns \"Created\" response"
     }
   ],
   "CreateSecurityMonitoringRule": [
@@ -2475,6 +2931,13 @@
       "description": "Create or update an indicator triage state returns \"Created\" response"
     }
   ],
+  "DeleteSecurityMonitoringBatchMigrationResources": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Delete resources from a batch migration returns \"No Content\" response"
+    }
+  ],
   "DetachCase": [
     {
       "group": "security_monitoring",
@@ -2595,6 +3058,13 @@
       "description": "Search security findings returns \"OK\" response with pagination"
     }
   ],
+  "StartSecurityMonitoringRuleProposal": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Start a rule proposal returns \"Accepted\" response"
+    }
+  ],
   "SendSecurityMonitoringNotificationPreview": [
     {
       "group": "security_monitoring",
@@ -2607,6 +3077,20 @@
       "group": "security_monitoring",
       "suffix": "",
       "description": "Test a rule returns \"OK\" response"
+    }
+  ],
+  "UpdateSecurityMonitoringBatchMigrationResource": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a batch migration resource returns \"OK\" response"
+    }
+  ],
+  "UpdateSecurityMonitoringBatchMigration": [
+    {
+      "group": "security_monitoring",
+      "suffix": "",
+      "description": "Update a batch migration returns \"OK\" response"
     }
   ],
   "UpdateSecurityMonitoringRule": [
@@ -2873,6 +3357,13 @@
       "description": "Update a span-based metric returns \"OK\" response"
     }
   ],
+  "CreateEmailAccessPolicy": [
+    {
+      "group": "status_pages",
+      "suffix": "",
+      "description": "Create an email access policy returns \"Created\" response"
+    }
+  ],
   "CreateBackfilledDegradation": [
     {
       "group": "status_pages",
@@ -3022,7 +3513,7 @@
     {
       "group": "teams",
       "suffix": "",
-      "description": "Link Teams with GitHub Teams returns \"No Content\" response"
+      "description": "Link teams with external teams returns \"No Content\" response"
     }
   ],
   "UpdateTeamLink": [
@@ -3070,6 +3561,13 @@
       "group": "threat_intelligence",
       "suffix": "",
       "description": "Ingest STIX threat intelligence returns \"OK\" response"
+    }
+  ],
+  "UpdateTemporaryGrantRequest": [
+    {
+      "group": "usage_metering",
+      "suffix": "",
+      "description": "Decide a temporary grant request returns \"OK\" response"
     }
   ],
   "CreateUser": [
