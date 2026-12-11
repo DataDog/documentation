@@ -16453,9 +16453,10 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy. Unknown presets are ignored.
+          description: Presets enabled on this policy.
           items:
-            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
+            example: attack-tools
+            type: string
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16487,8 +16488,7 @@ components:
       description: "Create a new WAF policy."
       properties:
         basedOn:
-          description: >-
-            When creating a new policy, clone the policy indicated by this identifier. The new policy copies the base policy's protection presets. For a custom base policy, it also copies the description, version, and rule overrides. Fields sent in the request override the copied values. The base policy's scope is not copied. An unknown identifier returns a `404` error.
+          description: When creating a new policy, clone the policy indicated by this identifier.
           example: recommended
           type: string
         description:
@@ -16506,9 +16506,10 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy. Unknown presets are ignored.
+          description: Presets enabled on this policy.
           items:
-            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
+            example: attack-tools
+            type: string
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -16611,18 +16612,6 @@ components:
           type: string
       readOnly: true
       type: object
-    ApplicationSecurityPolicyProtectionPreset:
-      description: A protection preset, which makes a predefined set of Datadog-managed WAF rules blocking.
-      enum:
-        - attack-tools
-        - rasp
-        - all-confidence-one
-      example: attack-tools
-      type: string
-      x-enum-varnames:
-        - ATTACK_TOOLS
-        - RASP
-        - ALL_CONFIDENCE_ONE
     ApplicationSecurityPolicyResponse:
       description: Response object that includes a single WAF policy.
       properties:
@@ -16716,11 +16705,12 @@ components:
           example: "Internal Network Policy"
           type: string
         protectionPresets:
-          description: Presets enabled on this policy. Unknown presets are ignored.
+          description: Presets enabled on this policy.
           example:
             - attack-tools
           items:
-            $ref: "#/components/schemas/ApplicationSecurityPolicyProtectionPreset"
+            example: attack-tools
+            type: string
           type: array
         rules:
           description: Rule overrides applied by the policy.
@@ -17070,41 +17060,34 @@ components:
         - meta
       type: object
     ApplicationSecurityWafCustomRuleAction:
-      description: The action to take when the WAF custom rule blocks a request. Cannot be combined with `output`.
+      description: The definition of `ApplicationSecurityWafCustomRuleAction` object.
       properties:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionAction"
         parameters:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleActionParameters"
-      required:
-        - action
       type: object
     ApplicationSecurityWafCustomRuleActionAction:
-      description: The type of action to take when the WAF custom rule blocks a request.
+      default: block_request
+      description: Override the default action to take when the WAF custom rule would block.
       enum:
         - redirect_request
         - block_request
-        - block_by_auth
       example: block_request
       type: string
       x-enum-varnames:
         - REDIRECT_REQUEST
         - BLOCK_REQUEST
-        - BLOCK_BY_AUTH
     ApplicationSecurityWafCustomRuleActionParameters:
-      description: The parameters of the action. Required when the action is `block_request` or `redirect_request`.
+      description: The definition of `ApplicationSecurityWafCustomRuleActionParameters` object.
       properties:
         location:
-          description: |-
-            The location to redirect to when the WAF custom rule triggers. Used only with `redirect_request`,
-            where it is required. Must be a path starting with `/` or an `http` or `https` URL.
+          description: The location to redirect to when the WAF custom rule triggers.
           example: "/blocking"
           type: string
         status_code:
           default: 403
-          description: |-
-            The status code to return when the WAF custom rule triggers.
-            With `redirect_request`, it must be 301, 302, 303, or 307.
+          description: The status code to return when the WAF custom rule triggers.
           example: 403
           format: int64
           type: integer
@@ -17115,8 +17098,7 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: >-
-            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
+          description: Indicates whether the WAF custom rule will block the request.
           example: false
           type: boolean
         conditions:
@@ -17130,29 +17112,16 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
-        expire_at_seconds:
-          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
-          example: 1767225600
-          format: int64
-          type: integer
         metadata:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleMetadata"
         name:
-          description: >-
-            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
+          description: The name of the WAF custom rule.
           example: "Block request from bad useragent"
           type: string
-        output:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
-        policies:
-          description: Per-policy settings of the WAF custom rule.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
-          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17160,12 +17129,6 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
-        transformers:
-          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
-          maxItems: 10
-          type: array
       required:
         - enabled
         - blocking
@@ -17290,8 +17253,6 @@ components:
         - "!exists"
         - equals
         - "!equals"
-        - greater_than
-        - lower_than
       example: "match_regex"
       type: string
       x-enum-varnames:
@@ -17310,8 +17271,6 @@ components:
         - NOT_EXISTS
         - EQUALS
         - NOT_EQUALS
-        - GREATER_THAN
-        - LOWER_THAN
     ApplicationSecurityWafCustomRuleConditionOptions:
       description: Options for the operator of this condition.
       properties:
@@ -17357,17 +17316,13 @@ components:
         value:
           description: |-
             Store the captured value in the specified tag name. Only used with the capture_data operator.
-            With the `equals`, `!equals`, `greater_than`, and `lower_than` operators, the value to compare against.
           example: custom_tag
           type: string
       required:
         - inputs
       type: object
     ApplicationSecurityWafCustomRuleConditionParametersType:
-      description: |-
-        The type of the value to compare against. Used only with the `equals`, `!equals`, `greater_than`, and
-        `lower_than` operators. The `greater_than` and `lower_than` operators accept only `signed`, `unsigned`, and
-        `float`.
+      description: The type of the value to compare against. Only used with the equals and !equals operator.
       enum:
         - boolean
         - signed
@@ -17388,8 +17343,7 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: >-
-            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
+          description: Indicates whether the WAF custom rule will block the request.
           example: false
           type: boolean
         conditions:
@@ -17403,27 +17357,14 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
-        expire_at_seconds:
-          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
-          example: 1767225600
-          format: int64
-          type: integer
         name:
-          description: >-
-            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
+          description: The name of the WAF custom rule.
           example: "Block request from a bad useragent"
           type: string
-        output:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
-        policies:
-          description: Per-policy settings of the WAF custom rule.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
-          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17431,12 +17372,6 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
-        transformers:
-          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
-          maxItems: 10
-          type: array
       required:
         - enabled
         - blocking
@@ -17516,76 +17451,6 @@ components:
           type: string
       readOnly: true
       type: object
-    ApplicationSecurityWafCustomRuleOutput:
-      description: >-
-        What the WAF custom rule produces when it matches, instead of an action. Cannot be combined with `action`.
-      properties:
-        attributes:
-          description: Attributes added to the trace.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttribute"
-          type: array
-        event:
-          description: Indicates whether a security event is generated. Defaults to `true`.
-          example: true
-          type: boolean
-        keep:
-          description: Indicates whether the trace is kept. Defaults to `true`.
-          example: true
-          type: boolean
-      type: object
-    ApplicationSecurityWafCustomRuleOutputAttribute:
-      description: An attribute added to the trace, set either to a literal `value` or to the request data at `address`.
-      properties:
-        address:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionInputAddress"
-        key_path:
-          description: The path to a specific value inside the request data.
-          items:
-            description: A segment of the key path.
-            maxLength: 256
-            type: string
-          maxItems: 32
-          type: array
-        path:
-          description: The attribute path in the trace, in dot notation.
-          example: custom.business_logic.login_method
-          type: string
-        transformers:
-          description: The transformers applied to the request data. At most 10.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
-          maxItems: 10
-          type: array
-        value:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutputAttributeValue"
-      required:
-        - path
-      type: object
-    ApplicationSecurityWafCustomRuleOutputAttributeValue:
-      description: A literal value, string or number.
-      oneOf:
-        - type: string
-        - format: double
-          type: number
-    ApplicationSecurityWafCustomRulePolicy:
-      description: The settings of the WAF custom rule in a WAF policy.
-      properties:
-        blocking:
-          description: Indicates whether the WAF custom rule blocks requests in this policy.
-          example: false
-          type: boolean
-        enabled:
-          description: Indicates whether the WAF custom rule is enabled in this policy.
-          example: true
-          type: boolean
-        policy_id:
-          description: The identifier of an existing WAF policy.
-          example: recommended
-          type: string
-      required:
-        - policy_id
-      type: object
     ApplicationSecurityWafCustomRuleResponse:
       description: Response object that includes a single WAF custom rule.
       properties:
@@ -17626,70 +17491,17 @@ components:
         - type
       type: object
     ApplicationSecurityWafCustomRuleTagsCategory:
-      description: |-
-        The category of the WAF rule: `business_logic`, `attack_attempt`, `security_response`, or `api_security`.
-        A `business_logic` rule cannot be blocking.
+      description: The category of the WAF Rule, can be either `business_logic`, `attack_attempt` or `security_response`.
       enum:
         - attack_attempt
         - business_logic
         - security_response
-        - api_security
       example: "business_logic"
       type: string
       x-enum-varnames:
         - ATTACK_ATTEMPT
         - BUSINESS_LOGIC
         - SECURITY_RESPONSE
-        - API_SECURITY
-    ApplicationSecurityWafCustomRuleTransformer:
-      description: >-
-        A WAF transformer applied to the inputs before the conditions are evaluated. `keys_only` and `values_only` select whether the conditions run on the keys or the values of the inputs.
-      enum:
-        - keys_only
-        - values_only
-        - lowercase
-        - remove_nulls
-        - compress_whitespace
-        - normalize_path
-        - normalize_path_win
-        - url_decode
-        - url_decode_iis
-        - css_decode
-        - js_decode
-        - html_entity_decode
-        - base64_decode
-        - base64url_decode
-        - base64_encode
-        - shell_unescape
-        - url_basename
-        - url_path
-        - url_querystring
-        - remove_comments
-        - unicode_normalize
-      example: lowercase
-      type: string
-      x-enum-varnames:
-        - KEYS_ONLY
-        - VALUES_ONLY
-        - LOWERCASE
-        - REMOVE_NULLS
-        - COMPRESS_WHITESPACE
-        - NORMALIZE_PATH
-        - NORMALIZE_PATH_WIN
-        - URL_DECODE
-        - URL_DECODE_IIS
-        - CSS_DECODE
-        - JS_DECODE
-        - HTML_ENTITY_DECODE
-        - BASE64_DECODE
-        - BASE64URL_DECODE
-        - BASE64_ENCODE
-        - SHELL_UNESCAPE
-        - URL_BASENAME
-        - URL_PATH
-        - URL_QUERYSTRING
-        - REMOVE_COMMENTS
-        - UNICODE_NORMALIZE
     ApplicationSecurityWafCustomRuleType:
       default: custom_rule
       description: The type of the resource. The value should always be `custom_rule`.
@@ -17705,8 +17517,7 @@ components:
         action:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleAction"
         blocking:
-          description: >-
-            Indicates whether the WAF custom rule will block the request. A `business_logic` rule cannot be blocking.
+          description: Indicates whether the WAF custom rule will block the request.
           example: false
           type: boolean
         conditions:
@@ -17720,27 +17531,14 @@ components:
           description: Indicates whether the WAF custom rule is enabled.
           example: false
           type: boolean
-        expire_at_seconds:
-          description: The Unix timestamp, in seconds, at which the WAF custom rule expires.
-          example: 1767225600
-          format: int64
-          type: integer
         name:
-          description: >-
-            The name of the WAF custom rule. If another rule has the same name, the rule is renamed to `<name> - N`, with `N` the first number that makes the name unique.
+          description: The name of the WAF custom rule.
           example: "Block request from bad useragent"
           type: string
-        output:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleOutput"
         path_glob:
           description: The path glob for the WAF custom rule.
           example: "/api/search/*"
           type: string
-        policies:
-          description: Per-policy settings of the WAF custom rule.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRulePolicy"
-          type: array
         scope:
           description: The scope of the WAF custom rule.
           items:
@@ -17748,12 +17546,6 @@ components:
           type: array
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTags"
-        transformers:
-          description: The transformers applied to the inputs before the conditions are evaluated. At most 10.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleTransformer"
-          maxItems: 10
-          type: array
       required:
         - enabled
         - blocking
@@ -17783,12 +17575,6 @@ components:
     ApplicationSecurityWafExclusionFilterAttributes:
       description: Attributes describing a WAF exclusion filter.
       properties:
-        conditions:
-          description: >-
-            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
-          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17800,11 +17586,6 @@ components:
         event_query:
           description: The event query matched by the legacy exclusion filter. Cannot be created nor updated.
           type: string
-        inputs:
-          description: Request inputs excluded from the evaluation of the targeted WAF rules.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
-          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17842,80 +17623,9 @@ components:
           readOnly: true
           type: string
       type: object
-    ApplicationSecurityWafExclusionFilterCondition:
-      description: A condition on the request matched by the exclusion filter.
-      properties:
-        operator:
-          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionOperator"
-        parameters:
-          $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterConditionParameters"
-      required:
-        - operator
-        - parameters
-      type: object
-    ApplicationSecurityWafExclusionFilterConditionOperator:
-      description: >-
-        The operator used to match the condition inputs. Exclusion filter conditions only use `inputs`, `regex`, `list`, and `options`, so operators that need a value to compare against are not available.
-      enum:
-        - match_regex
-        - "!match_regex"
-        - phrase_match
-        - "!phrase_match"
-        - exact_match
-        - "!exact_match"
-        - ip_match
-        - "!ip_match"
-        - is_xss
-        - is_sqli
-        - exists
-        - "!exists"
-      example: match_regex
-      type: string
-      x-enum-varnames:
-        - MATCH_REGEX
-        - NOT_MATCH_REGEX
-        - PHRASE_MATCH
-        - NOT_PHRASE_MATCH
-        - EXACT_MATCH
-        - NOT_EXACT_MATCH
-        - IP_MATCH
-        - NOT_IP_MATCH
-        - IS_XSS
-        - IS_SQLI
-        - EXISTS
-        - NOT_EXISTS
-    ApplicationSecurityWafExclusionFilterConditionParameters:
-      description: The parameters of an exclusion filter condition.
-      properties:
-        inputs:
-          description: The request inputs on which the condition is evaluated.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
-          type: array
-        list:
-          description: The values used by list operators such as `phrase_match`, `exact_match`, and `ip_match`.
-          items:
-            description: A value to match against.
-            type: string
-          type: array
-        options:
-          $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleConditionOptions"
-        regex:
-          description: The regular expression used by the `match_regex` and `!match_regex` operators.
-          example: "^/admin"
-          type: string
-      required:
-        - inputs
-      type: object
     ApplicationSecurityWafExclusionFilterCreateAttributes:
       description: Attributes for creating a WAF exclusion filter.
       properties:
-        conditions:
-          description: >-
-            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
-          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -17924,11 +17634,6 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
-        inputs:
-          description: Request inputs excluded from the evaluation of the targeted WAF rules.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
-          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -17987,22 +17692,6 @@ components:
       example: "3dd-0uc-h1s"
       readOnly: true
       type: string
-    ApplicationSecurityWafExclusionFilterInput:
-      description: A request input, identified by its WAF address and an optional key path.
-      properties:
-        address:
-          description: The WAF address of the request input.
-          example: server.request.query
-          type: string
-        key_path:
-          description: The path to a specific value inside the input.
-          items:
-            description: A segment of the key path.
-            type: string
-          type: array
-      required:
-        - address
-      type: object
     ApplicationSecurityWafExclusionFilterMetadata:
       description: Extra information about the exclusion filter.
       properties:
@@ -18029,11 +17718,7 @@ components:
       readOnly: true
       type: object
     ApplicationSecurityWafExclusionFilterOnMatch:
-      description: |-
-        The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the
-        requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
-        A `monitor` exclusion filter can match only on `ip_list`: it cannot have `path_glob`, `parameters`,
-        `rules_target`, `conditions`, or `inputs`.
+      description: The action taken when the exclusion filter matches. When set to `monitor`, security traces are emitted but the requests are not blocked. By default, security traces are not emitted and the requests are not blocked.
       enum:
         - monitor
       type: string
@@ -18056,15 +17741,11 @@ components:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResource"
       type: object
     ApplicationSecurityWafExclusionFilterRulesTarget:
-      description: Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored.
+      description: Target WAF rules based either on an identifier or tags.
       properties:
         rule_id:
           description: Target a single WAF rule based on its identifier.
           example: dog-913-009
-          type: string
-        rule_name:
-          description: The name of the WAF rule targeted by `rule_id`.
-          example: Detect common directory discovery scans
           type: string
         tags:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterRulesTargetTags"
@@ -18106,12 +17787,6 @@ components:
     ApplicationSecurityWafExclusionFilterUpdateAttributes:
       description: Attributes for updating a WAF exclusion filter.
       properties:
-        conditions:
-          description: >-
-            Conditions on the request that must all match for the exclusion filter to apply, in addition to `path_glob` and `ip_list`.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterCondition"
-          type: array
         description:
           description: A description for the exclusion filter.
           example: "Exclude false positives on a path"
@@ -18120,11 +17795,6 @@ components:
           description: Indicates whether the exclusion filter is enabled.
           example: true
           type: boolean
-        inputs:
-          description: Request inputs excluded from the evaluation of the targeted WAF rules.
-          items:
-            $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterInput"
-          type: array
         ip_list:
           description: The client IP addresses matched by the exclusion filter (CIDR notation is supported).
           items:
@@ -186062,7 +185732,8 @@ paths:
       x-menu-order: 15
   /api/v2/cases/{case_id}/attributes:
     post:
-      description: Update work item attributes
+      description: >-
+        Replace the attributes of a work item. Keys that are not in the request are removed. To change one key, get the current `attributes` with the "Get the details of a work item" endpoint and send the full map.
       operationId: UpdateAttributes
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -186380,7 +186051,8 @@ paths:
       x-menu-order: 23
   /api/v2/cases/{case_id}/description:
     post:
-      description: Update work item description
+      description: >-
+        Replace the description of a work item. To add text, get the current description with the "Get the details of a work item" endpoint and send the old and new text together. To post running updates, use the "Add a comment to a work item" endpoint.
       operationId: UpdateCaseDescription
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -262552,16 +262224,8 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 13
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
     post:
-      description: |-
-        Create a new WAF custom rule with the given parameters.
-        The server generates the rule ID; any `id` sent in the request is ignored.
-        If another rule has the same name, the new rule is renamed to `<name> - N`.
-        Making a `business_logic` rule blocking returns a 403.
+      description: Create a new WAF custom rule with the given parameters.
       operationId: CreateApplicationSecurityWafCustomRule
       requestBody:
         content:
@@ -262574,16 +262238,13 @@ paths:
                       action:
                         action: block_request
                         parameters:
+                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
                         - operator: match_regex
                           parameters:
                             data: blocked_users
-                            inputs:
-                              - address: server.request.query
-                                key_path:
-                                  - id
                             regex: path.*
                             value: custom_tag
                       enabled: false
@@ -262629,19 +262290,11 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: Created
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF custom rule
@@ -262649,11 +262302,6 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 12
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/custom_rules/{custom_rule_id}:
     delete:
       description: Delete a specific WAF custom rule.
@@ -262666,28 +262314,15 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Custom Rule
       tags:
         - "Application Security"
       x-menu-order: 15
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
     get:
       description: Retrieve a WAF custom rule by ID.
@@ -262724,29 +262359,17 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF custom rule
       tags:
         - "Application Security"
       x-menu-order: 11
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
       x-terraform-resource: appsec_waf_custom_rule
     put:
       description: |-
         Update a specific WAF custom Rule.
         Returns the Custom Rule object when the request is successful.
-        If no custom rule has the given ID, the rule is created with that ID.
-        Making a `business_logic` rule blocking returns a 403.
       operationId: UpdateApplicationSecurityWafCustomRule
       parameters:
         - $ref: "#/components/parameters/ApplicationSecurityWafCustomRuleIDParam"
@@ -262761,6 +262384,7 @@ paths:
                       action:
                         action: block_request
                         parameters:
+                          location: /blocking
                           status_code: 403
                       blocking: false
                       conditions:
@@ -262816,19 +262440,13 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafCustomRuleResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Custom Rule
@@ -262836,11 +262454,6 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 14
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
       x-terraform-resource: appsec_waf_custom_rule
   /api/v2/remote_config/products/asm/waf/exclusion_filters:
     get:
@@ -262883,7 +262496,6 @@ paths:
     post:
       description: |-
         Create a new WAF exclusion filter with the given parameters.
-        The server generates the exclusion filter ID; any `id` sent in the request is ignored.
 
         A request matched by an exclusion filter will be ignored by the Application Security WAF product.
         Go to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).
@@ -262900,11 +262512,13 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
+                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - tags:
+                        - rule_id: dog-913-009
+                          tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -262937,19 +262551,11 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF exclusion filter
@@ -262960,7 +262566,6 @@ paths:
       "x-permission":
         operator: AND
         permissions:
-          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/exclusion_filters/{exclusion_filter_id}:
@@ -262975,17 +262580,9 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF exclusion filter
@@ -262995,7 +262592,6 @@ paths:
       "x-permission":
         operator: AND
         permissions:
-          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
     get:
@@ -263027,11 +262623,7 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF exclusion filter
@@ -263062,11 +262654,13 @@ paths:
                       enabled: true
                       ip_list:
                         - 198.51.100.72
+                      on_match: monitor
                       parameters:
                         - list.search.query
                       path_glob: /accounts/*
                       rules_target:
-                        - tags:
+                        - rule_id: dog-913-009
+                          tags:
                             category: attack_attempt
                             type: lfi
                       scope:
@@ -263099,25 +262693,13 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF exclusion filter
@@ -263128,30 +262710,12 @@ paths:
       "x-permission":
         operator: AND
         permissions:
-          - appsec_protect_read
           - appsec_protect_write
       x-terraform-resource: appsec_waf_exclusion_filter
   /api/v2/remote_config/products/asm/waf/policies:
     get:
       description: Retrieve a list of WAF policies.
       operationId: ListApplicationSecurityWAFPolicies
-      parameters:
-        - description: >-
-            Return only the WAF policy applied to this environment and service. Ignored unless `filter[service]` is also set.
-          example: prod
-          in: query
-          name: filter[env]
-          required: false
-          schema:
-            type: string
-        - description: >-
-            Return only the WAF policy applied to this environment and service. Ignored unless `filter[env]` is also set.
-          example: billing-service
-          in: query
-          name: filter[service]
-          required: false
-          schema:
-            type: string
       responses:
         "200":
           content:
@@ -263195,14 +262759,8 @@ paths:
       tags:
         - "Application Security"
       x-menu-order: 10
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
     post:
-      description: |-
-        Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.
-        Set `basedOn` to clone an existing policy.
+      description: Create a new WAF policy.
       operationId: CreateApplicationSecurityWafPolicy
       requestBody:
         content:
@@ -263264,25 +262822,11 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: Created
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Create a WAF Policy
@@ -263290,11 +262834,6 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 7
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
   /api/v2/remote_config/products/asm/waf/policies/{policy_id}:
     delete:
       description: Delete a specific WAF policy.
@@ -263313,28 +262852,15 @@ paths:
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Delete a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 9
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
     get:
       description: Retrieve a WAF policy by ID.
@@ -263368,22 +262894,12 @@ paths:
           description: OK
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a WAF Policy
       tags:
         - "Application Security"
       x-menu-order: 6
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
       x-terraform-resource: appsec_waf_policy
     put:
       description: |-
@@ -263451,25 +262967,13 @@ paths:
                 $ref: "#/components/schemas/ApplicationSecurityPolicyResponse"
           description: OK
         "400":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Bad Request
+          $ref: "#/components/responses/BadRequestResponse"
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
         "404":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          $ref: "#/components/responses/NotFoundResponse"
         "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Concurrent Modification
+          $ref: "#/components/responses/ConcurrentModificationResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Update a WAF Policy
@@ -263477,11 +262981,6 @@ paths:
         - "Application Security"
       x-codegen-request-body-name: body
       x-menu-order: 8
-      "x-permission":
-        operator: AND
-        permissions:
-          - appsec_protect_read
-          - appsec_protect_write
       x-terraform-resource: appsec_waf_policy
   /api/v2/remote_config/products/cws/agent_rules:
     get:
