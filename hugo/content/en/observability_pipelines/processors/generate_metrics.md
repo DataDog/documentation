@@ -127,7 +127,7 @@ When {{< ui >}}Aggregate generated metrics{{< /ui >}} is enabled, the Worker dro
 
 The Worker groups generated metric points by series and by the log's `timestamp`. It waits up to 10 seconds for late logs before sending each point. Datadog keeps one value per series and timestamp for count and gauge metrics, so a partial value sent later would overwrite the complete value. To prevent this, the Worker drops count and gauge points generated from logs that arrive after the 10-second window.
 
-The Worker measures lateness by comparing the log's `timestamp`, as set by the time the log reaches the processor, with the Worker's clock. Logs can be late because they are already old when they enter the pipeline, or because they are delayed inside the pipeline.
+When a log reaches the processor, the Worker compares the log's timestamp value with its own clock to determine whether the log is late. A log can arrive late at the pipeline or be delayed within it.
 
 Logs are already old when they enter the pipeline when:
 - An upstream system writes logs in batches, or the Worker reads logs from files or object storage. For example, AWS load balancer and CloudTrail logs are written to Amazon S3 every few minutes.
