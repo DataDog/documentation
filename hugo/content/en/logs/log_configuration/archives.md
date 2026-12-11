@@ -455,9 +455,21 @@ Hover over the archive to view the error details and the actions to take to reso
 
 ## Observability Pipelines archives
 
-When you enable Archive Search on an Observability Pipelines archive destination, Datadog creates the Log Archive after you deploy the pipeline. For setup instructions, see the [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21], or [Azure Storage][22] destination documentation. These archives are listed in the {{< ui >}}Observability Pipelines Archives{{< /ui >}} tab on the [Log Archiving & Forwarding page][3].
+Use the Observability Pipelines UI to enable Archive Search on an archive destination and deploy the pipeline successfully. Datadog creates or updates a corresponding Log Archive. For setup instructions, see the [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21], or [Azure Storage][22] destination documentation. These archives are listed in the {{< ui >}}Observability Pipelines Archives{{< /ui >}} tab on the [Log Archiving & Forwarding page][3].
 
 Manage the bucket configuration for these archives in Observability Pipelines. In Datadog, you can edit their permissions, tags, and [maximum scan size](#define-maximum-scan-size).
+
+### Synchronize Observability Pipelines archives
+
+1. Open the pipeline in Observability Pipelines.
+1. On each archive destination you want to search, turn on {{< ui >}}Enable for Archive Search{{< /ui >}}. Configure the cloud integration Datadog uses to read the archive.
+1. Deploy the pipeline successfully from the Observability Pipelines UI.
+
+Repeat the UI deployment after changing a destination's archive configuration to synchronize the changes. Saving the configuration without deploying the pipeline does not synchronize it.
+
+Pipeline creation and updates through Terraform or the API do not trigger archive synchronization. For a Terraform-managed pipeline, enable Archive Search and deploy from the UI, then continue managing the pipeline with Terraform. Deploy from the UI again whenever the archive configuration needs to synchronize.
+
+Synchronizing a destination creates a separate Observability Pipelines archive even if a manually configured Log Archive points to the same bucket and path. It does not replace the manually configured archive.
 
 ## Multiple archives
 
