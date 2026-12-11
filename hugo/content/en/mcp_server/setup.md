@@ -808,7 +808,7 @@ Provide tool names as a comma-separated list. When both parameters are present, 
 
 These toolsets are generally available. See [Datadog MCP Server Tools][49] for a complete reference of available tools organized by toolset, with example prompts.
 
-- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, and code execution.
+- `core`: The default toolset for logs, metrics, traces, dashboards, monitors, incidents, hosts, services, events, notebooks, code execution, and documentation.
 - `alerting`: Tools for validating and creating monitors, searching monitor groups, retrieving monitor templates, analyzing monitor coverage, and searching SLOs.
 - `apm`: Tools for [APM][34], including investigating errors and latency across services and traces, finding optimization opportunities, and reviewing ingestion and retention configuration. Some tools in this toolset are in Preview and are available only when you request `apm` by name and have Preview access ([sign up][45]). See [Datadog MCP Server Tools][49] for details.
 - `audit-trail`: Tools for [Audit Trail][70], including searching and retrieving Audit Trail events and forming Audit Trail search queries.
@@ -823,7 +823,7 @@ These toolsets are generally available. See [Datadog MCP Server Tools][49] for a
 - `dbm`: Tools for interacting with [Database Monitoring][33].
 - `ddsql`: Tools for querying Datadog data using [DDSQL][44], a SQL dialect with support for infrastructure resources, logs, metrics, RUM, spans, and other Datadog data sources.
 - `derived-metrics`: Tools for creating, updating, and deleting [derived metrics][85] from formulas and named metric queries.
-- `documentation`: Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
+- `documentation`: Tools for searching and reading published Datadog documentation, with source URLs your agent can cite. These tools are also included in the default `core` toolset.
 - `ecs`: Tools for searching and describing [Amazon ECS][98] resources and retrieving task definitions that Datadog monitors, across all AWS accounts and regions.
 - `error-tracking`: Tools for interacting with Datadog [Error Tracking][32].
 - `feature-flags`: Tools for managing [feature flags][35], including creating, listing, and updating flags and their environments.

@@ -74,3 +74,37 @@ entries:
       - ListRUMOperations
       - UpdateRUMOperation
     title: Fix inaccurate RUM API descriptions and examples
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateRUMOperation
+      - CreateRUMOperationStrongLink
+      - DeleteRUMOperation
+      - DeleteRUMOperationStrongLink
+      - GetRUMOperation
+      - GetRUMOperationByName
+      - ListRUMOperationStrongLinks
+      - ListRUMOperations
+      - UpdateRUMOperation
+      - UpdateRUMOperationStrongLink
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42618
+    operations:
+      - CreateRUMOperation
+      - CreateRUMOperationStrongLink
+      - GetRUMOperation
+      - GetRUMOperationByName
+      - ListRUMOperations
+      - UpdateRUMOperation
+    title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42717
+    operations:
+      - CreateRUMOperationStrongLink
+      - DeleteRUMOperationStrongLink
+      - UpdateRUMOperationStrongLink
+    title: Publish dem_journey_write on RUM operation strong link writes

@@ -14,3 +14,39 @@ entries:
       - UpdateGCPIntegration
       - UpdateGCPSTSAccount
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateGCPIntegration
+      - CreateGCPSTSAccount
+      - DeleteGCPIntegration
+      - DeleteGCPSTSAccount
+      - GetGCPSTSDelegate
+      - ListGCPIntegration
+      - ListGCPSTSAccounts
+      - MakeGCPSTSDelegate
+      - UpdateGCPIntegration
+      - UpdateGCPSTSAccount
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42591
+    operations:
+      - CreateGCPIntegration
+      - CreateGCPSTSAccount
+      - DeleteGCPIntegration
+      - ListGCPIntegration
+      - ListGCPSTSAccounts
+      - UpdateGCPIntegration
+      - UpdateGCPSTSAccount
+    title: Add cloud_run_job and cloud_run_worker_pool to GCP monitored resource
+      types
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/41752
+    operations:
+      - CreateGCPSTSAccount
+      - ListGCPSTSAccounts
+      - UpdateGCPSTSAccount
+    title: Add project_filter_configs to v2 GCP API

@@ -47,6 +47,6 @@ L'accès Journey Monitoring write suffit pour créer un parcours. Datadog ne cr�
 [3]: /fr/real_user_monitoring/
 [4]: /fr/synthetics/
 [5]: /fr/synthetics/test_suites/
-[6]: /fr/real_user_monitoring/operations_monitoring/
+[6]: /fr/real_user_monitoring/track_critical_operations/
 [7]: /fr/synthetics/test_suites/#service-level-objectives
 [8]: /fr/session_replay/
