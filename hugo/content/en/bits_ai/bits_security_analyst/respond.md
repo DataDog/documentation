@@ -64,17 +64,15 @@ To run an action, [connect the service][1] where it runs.
 1. Click the button for the recommended action to run it. <!-- TK: Confirm any confirmation step. -->
 1. The investigation records that the action ran, who ran it, and when. <!-- TK: Confirm. -->
 
-Running a mitigation action doesn't change the investigation's verdict. The verdict describes the activity in the signal, not the state of your environment after you respond.
-
 ## Use custom mitigation workflows
 
 {{< callout url="#" btn_hidden="true" header="false" >}}
 Mitigation workflows are in Preview.
 {{< /callout >}}
 
-Mitigation workflows let you bring your own [Workflow Automation][2] workflows into Bits Security Analyst. When an investigation's verdict and signal match a workflow's trigger, Bits offers that workflow as a next step. Nothing runs until an analyst clicks **Run**.
+Mitigation workflows let you bring your own [Workflow Automation][2] workflows into Bits Security Analyst. When an investigation's verdict and signal match a workflow's trigger, Bits offers that workflow in the investigation's **Suggested Next Steps** section.
 
-To manage mitigation workflows, go to **Security** > **Settings** > **Bits Security Analyst** > **Mitigation Workflows**. The page lists each workflow with its trigger and steps. You can search the list, turn a workflow on or off with its toggle, or delete it. Your organization starts with an example workflow, **[Example] Contain leaked AWS credentials**, that you can use as a reference.
+To manage mitigation workflows, go to **Security** > **Settings** > **Bits Security Analyst** > **Mitigation Workflows**.
 
 ### Create a mitigation workflow
 
