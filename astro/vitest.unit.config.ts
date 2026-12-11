@@ -115,6 +115,9 @@ export default getViteConfig({
   },
   test: {
     name: "fixture",
+    // Vitest stubs every CSS import to an empty module, `?raw` included.
+    // `iconfont.ts` reads the icon font's map from this stylesheet's text.
+    css: { include: [/_iconfont\.scss/] },
     include: [
       "tests/headless/**/*.test.ts",
       "tests/lib/**/*.test.ts",

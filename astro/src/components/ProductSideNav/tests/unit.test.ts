@@ -6,6 +6,7 @@ import preactRenderer from "@astrojs/preact/server.js";
 import ProductSideNav from "../ProductSideNav.astro";
 import { getDocsNavTree } from "@lib/componentUtils/docsNavMenu";
 import { HUGO_ORIGIN } from "@config/origins";
+import { iconfontGlyph } from "@lib/componentUtils/iconfont";
 
 const parserWindow = new Window();
 
@@ -63,9 +64,12 @@ describe("ProductSideNav.astro", () => {
     expect(dbmLink?.classList.contains("product-side-nav__link--level-1")).toBe(
       true,
     );
-    expect(
-      dbmLink?.querySelector(".product-side-nav__icon svg"),
-    ).not.toBeNull();
+    // Drawn from the websites-modules icon font, like Hugo, not inline SVG.
+    const icon = dbmLink?.querySelector(".product-side-nav__icon");
+    expect(icon?.getAttribute("style")).toContain(
+      `--product-side-nav-icon-glyph: "${iconfontGlyph("database-2")}"`,
+    );
+    expect(dbmLink?.querySelector("svg")).toBeNull();
     expect(
       linkTo(doc, "/database_monitoring/setup/")?.querySelector(
         ".product-side-nav__icon",

@@ -24,14 +24,17 @@ import { homedir, platform } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
-/** The five files every `@websites-modules` importer reads. Kept in sync with
- * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, and `i18n.ts`. */
+/** The files every `@websites-modules` importer reads. Kept in sync with
+ * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, `i18n.ts`,
+ * `iconfont.ts`, and `ProductSideNav.module.css`. */
 const REQUIRED_RELATIVE_FILES = [
   "config/_default/menus/menus.en.yaml",
   "data/menu_data/menus.yaml",
   "data/menu_data/product_categories.yaml",
   "data/menu_data/products.yaml",
   "data/language_names.yaml",
+  "assets/styles/base/_iconfont.scss",
+  "static/fonts/iconfont.woff2",
 ];
 
 function pinnedVersion(hugoGoModPath: string): string | undefined {

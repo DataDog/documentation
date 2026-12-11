@@ -12,7 +12,7 @@ import {
   MAX_RENDERED_LEVEL,
   type ProductSideNavState,
 } from "@lib/componentUtils/productSideNavState";
-import { iconHtml } from "@lib/componentUtils/menuData";
+import { iconfontGlyph } from "@lib/componentUtils/iconfont";
 
 interface Props {
   node: DocsNavNode;
@@ -32,7 +32,8 @@ const showsSubList =
   level < MAX_RENDERED_LEVEL &&
   !isSubMenuHidden(node, level);
 // Hugo shows an icon only on level-1 items.
-const icon = level === 1 && node.icon ? iconHtml(node.icon) : "";
+const iconGlyph =
+  level === 1 && node.icon ? iconfontGlyph(node.icon) : undefined;
 ---
 
 <li
@@ -49,11 +50,11 @@ const icon = level === 1 && node.icon ? iconHtml(node.icon) : "";
     href={hrefFor(node.href)}
   >
     {
-      icon && (
+      iconGlyph && (
         <span
           class={cl("product-side-nav__icon")}
           aria-hidden="true"
-          set:html={icon}
+          style={`--product-side-nav-icon-glyph: "${iconGlyph}"`}
         />
       )
     }

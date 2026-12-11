@@ -1,3 +1,10 @@
+/* Hugo's nav icons come from the websites-modules icon font. Loaded from
+   websites-modules itself, so Astro keeps no copy of the icons. */
+@font-face {
+  font-family: "websites-modules-iconfont";
+  src: url("@websites-modules/static/fonts/iconfont.woff2") format("woff2");
+}
+
 /* Styles land in the next step, with the `--hugo-sidenav-*` tokens. Every
    class is declared so `cl()` can map it. */
 .product-side-nav {
@@ -34,7 +41,14 @@
 }
 .product-side-nav__link--active {
 }
-.product-side-nav__icon {
+.product-side-nav__icon::before {
+  content: var(--product-side-nav-icon-glyph);
+  font-family: "websites-modules-iconfont";
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .product-side-nav__label {
 }
