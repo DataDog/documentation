@@ -27,7 +27,7 @@ To add Datadog-specific capabilities later, replace the upstream SDK with its [D
 
 | Environment | Method | Best for |
 |---|---|---|
-| Kubernetes | [Inject with the OpenTelemetry Operator][3] | Centrally managed auto-instrumentation and configuration through Kubernetes resources and workload annotations. |
+| Kubernetes | [Automatic injection with the OpenTelemetry Operator][3] | Centrally managed auto-instrumentation and configuration through Kubernetes resources and workload annotations. |
 | Kubernetes, other containers, hosts, or serverless | [Manually managed SDKs][16] | Installing the SDK or auto-instrumentation in the application build or deployment. |
 
 ## Send telemetry to Datadog

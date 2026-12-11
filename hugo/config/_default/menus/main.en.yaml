@@ -747,7 +747,7 @@ menu:
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
       weight: 4
-    - name: Inject with the OpenTelemetry Operator
+    - name: Automatic Injection on Kubernetes
       url: /opentelemetry/instrument/automatic_injection/
       identifier: otel_automatic_injection
       parent: otel-instrumentation
@@ -797,7 +797,7 @@ menu:
       identifier: otel_instrumentation_libraries
       parent: otel-instrumentation
       weight: 303
-    - name: Configuration
+    - name: SDK Configuration
       url: /opentelemetry/instrument/configuration/
       identifier: otel_env_var
       parent: otel-instrumentation
@@ -807,7 +807,7 @@ menu:
       identifier: otel_instrument_migrate
       parent: otel-instrumentation
       weight: 305
-    - name: Mixed Instrumentation
+    - name: Mixed OpenTelemetry and Datadog Instrumentation
       url: /opentelemetry/instrument/mixed_instrumentation/
       identifier: otel_instrument_mixed
       parent: otel-instrumentation

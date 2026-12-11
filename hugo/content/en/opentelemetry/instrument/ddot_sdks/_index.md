@@ -99,7 +99,7 @@ Set up DDOT SDKs with the same steps as the upstream OpenTelemetry SDKs, plus th
 - **Everywhere else**: the [manually managed SDK page for your language][14].
 - **From Datadog SDKs or upstream OpenTelemetry SDKs**: [Migrate existing instrumentation][1].
 
-For each variable, including the sampling settings, see [Configuration][15]. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog](/opentelemetry/setup/).
+For each variable, including the sampling settings, see [SDK Configuration][15]. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog](/opentelemetry/setup/).
 
 ## Further reading
 
