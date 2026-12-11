@@ -35,7 +35,7 @@ Select your language in the **Language** filter. The Datadog SDKs for Ruby, PHP,
 
 ## Overview
 
-Use the OpenTelemetry Traces API with DDOT SDKs to create custom spans, add attributes, record events, and more. The spans follow the OpenTelemetry Semantic Conventions and are exported over OTLP with the other spans of the DDOT SDK.
+Use the OpenTelemetry Traces API with DDOT SDKs to create custom spans, add attributes, record events, and more. The spans follow the OpenTelemetry Semantic Conventions, and the DDOT SDK exports them over OTLP with its other spans.
 
 {% if equals($prog_lang, "java") %}
 {% partial file="opentelemetry/traces/java.mdoc.md" /%}

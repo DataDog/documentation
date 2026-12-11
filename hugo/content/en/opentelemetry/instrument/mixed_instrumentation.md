@@ -39,7 +39,7 @@ Services instrumented with Datadog SDKs and with OpenTelemetry SDKs stay in the 
 
 The SDKs propagate these styles by default:
 
-- **Datadog SDKs**: The recent versions of all the Datadog SDKs extract and inject `datadog`, `tracecontext`, and `baggage` by default. The Datadog SDK for .NET injects `tracecontext` from version 2.22.0.
+- **Datadog SDKs**: Recent versions of all Datadog SDKs extract and inject `datadog`, `tracecontext`, and `baggage`. The Datadog SDK for .NET injects `tracecontext` from version 2.22.0.
 - **OpenTelemetry SDKs**: The OpenTelemetry SDKs use the `tracecontext` and `baggage` propagators, including the DDOT SDKs configured by the OpenTelemetry Operator. The upstream OpenTelemetry SDKs don't read the Datadog headers, so `tracecontext` is their only link with the Datadog SDKs.
 
 If some services on Datadog SDKs propagate only the `datadog` style, for example on older versions, set `DD_TRACE_PROPAGATION_STYLE=datadog,tracecontext,baggage` on the services with DDOT SDKs. Those DDOT SDKs then read and write both styles.
@@ -72,11 +72,11 @@ For metrics, see [Combining OpenTelemetry and Datadog metrics][8]. The [What cha
 
 ## Collect each signal once
 
-The Datadog Agent and the OpenTelemetry Collector can run side by side on the same nodes. The Datadog Agent serves the services with Datadog SDKs and the Datadog-specific capabilities of DDOT SDKs. The OpenTelemetry Collector receives the OTLP telemetry. Send each service's telemetry through one of them:
+The Datadog Agent and the OpenTelemetry Collector can run side by side on the same nodes. The Datadog Agent serves the services with Datadog SDKs and the Datadog-specific capabilities of DDOT SDKs. The Collector receives the OTLP telemetry. Send each service's telemetry through one of them:
 
-- **Traces and trace metrics**: The Datadog Agent computes the trace metrics of the services with Datadog SDKs. The OpenTelemetry Collector's Datadog connector computes those of the services with OpenTelemetry SDKs. Don't send the same spans through both, or their trace metrics are counted twice.
-- **Logs**: Collect each container's logs once, with either the Datadog Agent or the OpenTelemetry Collector's `file_log` receiver. Exclude the containers that the other one collects.
-- **Metrics**: Collect the infrastructure metrics of each node once, with the Datadog Agent or with the OpenTelemetry Collector.
+- **Traces and trace metrics**: The Datadog Agent computes the trace metrics of the services with Datadog SDKs. The Collector's Datadog connector computes those of the services with OpenTelemetry SDKs. Don't send the same spans through both, or their trace metrics are counted twice.
+- **Logs**: Collect each container's logs once, with either the Datadog Agent or the Collector's `file_log` receiver. Exclude the containers that the other one collects.
+- **Metrics**: Collect the infrastructure metrics of each node once, with the Datadog Agent or with the Collector.
 
 ## Further reading
 

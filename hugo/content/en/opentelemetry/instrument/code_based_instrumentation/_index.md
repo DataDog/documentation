@@ -23,11 +23,11 @@ further_reading:
 
 Zero-code instrumentation covers the supported frameworks and libraries. To add visibility into your own code, such as business operations or custom attributes, create spans with the OpenTelemetry API.
 
-Your instrumentation depends on the OpenTelemetry API. The OpenTelemetry SDK in the application implements that API and exports the spans. Install a DDOT SDK or an upstream OpenTelemetry SDK with [automatic injection or manual setup][1]. The examples on this page use the same API with either OpenTelemetry SDK, so you can switch OpenTelemetry SDKs without changing your instrumentation. Any initialization specific to one OpenTelemetry SDK is listed after each example.
+Your instrumentation depends on the OpenTelemetry API. The OpenTelemetry SDK in your application implements that API and exports the spans. Install a DDOT SDK or an upstream OpenTelemetry SDK with [automatic injection or manual setup][1]. The examples on this page use the same API with either SDK, so you can switch SDKs without changing your instrumentation. Each example lists any SDK-specific initialization after the code.
 
 ## Create a span
 
-Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the OpenTelemetry SDK on your [language page][3].
+Add the OpenTelemetry API to your application's dependencies, then get a tracer and create spans. Start from the core configuration and the SDK on your [language page][3].
 
 {{< programming-lang-wrapper langs="java,.net,nodejs,python,go" >}}
 

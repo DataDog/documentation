@@ -17,7 +17,7 @@ further_reading:
 
 Instrument a Python application by installing an OpenTelemetry SDK for Python and starting the application with the OpenTelemetry SDK's launcher. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for Python** (Preview): the `ddtrace` package, started with `ddtrace-run`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **DDOT SDK for Python** (Preview): the `ddtrace` package, started with `ddtrace-run`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Python**: the `opentelemetry-distro` package from the OpenTelemetry project, started with `opentelemetry-instrument`.
 
 ## Install and run
@@ -32,7 +32,7 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
 - A [supported Python runtime][30].
 - The DDOT SDK for Python:
   - **Minimum version**: v4.17.0. `pip install` gets the latest version.
-  - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as the example does. The `ddtrace` default is `http/protobuf` for traces but `grpc` for metrics and logs. Metrics and logs export over `grpc` to an HTTP endpoint, such as port 4318, fails without an error.
+  - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as the example does. The `ddtrace` default is `http/protobuf` for traces but `grpc` for metrics and logs. Exporting metrics and logs over `grpc` to an HTTP endpoint, such as port 4318, fails without an error.
   <!-- Update when ddtrace 4.18.0 is generally available (the fix is in v4.18.0rc1, as of 2026-12-08): http/protobuf becomes the default for every signal. Then drop the explanation above and the comment on OTEL_EXPORTER_OTLP_PROTOCOL in the example, and consider 4.18.0 as the minimum version. -->
 - An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
@@ -93,7 +93,7 @@ Before running this example, [configure collection from files or standard output
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy the Datadog Agent. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **OTLP metrics**: The DDOT SDK for Python sets them up when the application first imports the OpenTelemetry API. If your application doesn't use the OpenTelemetry API, import it at startup:
 
@@ -165,7 +165,7 @@ The DDOT SDK for Python sends its runtime metrics (`DD_RUNTIME_METRICS_ENABLED=t
 
 ## Enable Datadog-specific capabilities
 
-The DDOT SDK for Python adds Datadog-specific capabilities to the OpenTelemetry SDK capabilities, such as:
+With the DDOT SDK for Python, you can use Datadog-specific capabilities such as:
 
 - [Continuous Profiler][5]: CPU, memory, and lock profiles. Needs the Datadog Agent.
 - [SQL query-level Database Monitoring][6]: connects database queries with the traces that run them.

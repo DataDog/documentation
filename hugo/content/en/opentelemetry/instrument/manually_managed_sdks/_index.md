@@ -12,14 +12,14 @@ further_reading:
 
 ## Overview
 
-With manually managed OpenTelemetry SDKs, you add the OpenTelemetry SDK to the application build, image, or startup command. You configure it with environment variables. This approach works on Kubernetes, in other containers, on hosts, and in serverless environments. On Kubernetes, you can instead let the OpenTelemetry Operator inject the OpenTelemetry SDK. See [Instrument Your Applications][1].
+With manually managed OpenTelemetry SDKs, you add the OpenTelemetry SDK to the application build, image, or startup command. You configure it with environment variables. This approach works on Kubernetes, in other containers, on hosts, and in serverless environments. On Kubernetes, you can instead let the OpenTelemetry Operator inject the SDK. See [Instrument Your Applications][1].
 
-Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: set the core configuration (service identity and OTLP export to the OpenTelemetry Collector), install the OpenTelemetry SDK, and start the application. For a DDOT SDK, you also set a few environment variables that activate it. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+Each language page shows the DDOT SDK and the upstream OpenTelemetry SDK side by side. The steps are the same: set the core configuration (service identity and OTLP export to the OpenTelemetry Collector), install the SDK, and start the application. For a DDOT SDK, you also set a few environment variables that activate it. You choose the SDK and the Collector independently.
 
 Datadog recommends setting up OpenTelemetry with a coding agent and the `dd-apm` skill. The skill adapts your applications, including their build and deployment configuration, with the rules in Datadog's [coding agent guide][5]. See [Set up with your coding agent][6].
 
 {{< skill-callout
-    title="Set up OpenTelemetry with your coding agent (recommended)"
+    title="Set up OpenTelemetry with a coding agent"
     text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
     action_name="copy_dd_apm_skill_install_cmd" >}}
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y

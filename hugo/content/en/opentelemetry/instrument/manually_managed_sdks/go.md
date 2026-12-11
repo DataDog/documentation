@@ -15,9 +15,9 @@ further_reading:
 
 ## Overview
 
-Go applications include the OpenTelemetry SDK and its instrumentation at build time. A compile-time instrumentation tool can add them to the binary with no changes to your source code. You can also set up the OpenTelemetry SDK and the instrumentation libraries in your code. The binary reads its configuration from environment variables. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
+Go applications include the OpenTelemetry SDK and its instrumentation at build time. A compile-time instrumentation tool can add them to the binary with no changes to your source code. The binary reads its configuration from environment variables. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for Go** (Preview): `dd-trace-go`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler. Datadog recommends adding it at build time with [Orchestrion][1], its compile-time instrumentation tool. Manual instrumentation, with `dd-trace-go` and its integration packages set up in your code, is also supported.
+- **DDOT SDK for Go** (Preview): `dd-trace-go`, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities). Datadog recommends adding it at build time with [Orchestrion][1], its compile-time instrumentation tool. You can also set up `dd-trace-go` and its integration packages in your code with manual instrumentation.
 - **Upstream OpenTelemetry SDK for Go**: the OpenTelemetry Go SDK. Add it at build time with `otelc`, the OpenTelemetry Go compile-time instrumentation tool, or set it up in your code with manual instrumentation.
 
 ## Build and run
@@ -90,9 +90,9 @@ To correlate the logs collected from files or standard output with traces, add t
 [4]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 [5]: /tracing/other_telemetry/connect_logs_and_traces/go/
 
-The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy the Datadog Agent. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
-**Manual instrumentation without Orchestrion**: You can also set up the DDOT SDK for Go in your code, with the integration packages of the libraries you use, for example `net/http`. Keep the environment variables above. Add the DDOT SDK and the integration packages to your module, and start the tracer at the start of `main`. Then build and run the application as usual:
+**Manual instrumentation without Orchestrion**: You can also set up the DDOT SDK for Go in your code, with the integration packages of the libraries you use, for example `net/http`. Keep the environment variables above. Add the DDOT SDK and the integration packages to your module, and start the tracer at the beginning of `main`. Then build and run the application as usual:
 
 ```shell
 go get github.com/DataDog/dd-trace-go/v2 \
@@ -193,7 +193,7 @@ To export the Go runtime metrics over OTLP, with OpenTelemetry Semantic Conventi
 
 ## Enable Datadog-specific capabilities
 
-The DDOT SDK for Go adds Datadog-specific capabilities to the OpenTelemetry SDK capabilities, such as:
+With the DDOT SDK for Go, you can use Datadog-specific capabilities such as:
 
 - [Continuous Profiler][8]: CPU, memory, and lock profiles. Needs the Datadog Agent.
 - [SQL query-level Database Monitoring][9]: connects database queries with the traces that run them.

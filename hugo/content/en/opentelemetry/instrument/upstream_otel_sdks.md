@@ -15,7 +15,7 @@ further_reading:
       tag: 'Documentation'
 ---
 
-Upstream OpenTelemetry SDKs are maintained and supported by the OpenTelemetry community, and export telemetry with OTLP. Datadog supports their traces, metrics, and logs. Use upstream OpenTelemetry SDKs if your organization's policy allows only upstream OpenTelemetry components, or for languages that DDOT SDKs don't cover.
+The OpenTelemetry community maintains and supports upstream OpenTelemetry SDKs, which export telemetry with OTLP. Use them if your organization's policy allows only upstream OpenTelemetry components, or for languages that DDOT SDKs don't cover.
 
 <div class="alert alert-info">Traces, metrics, and logs from upstream OpenTelemetry SDKs work in Datadog. Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and SQL query-level Database Monitoring, require <a href="/opentelemetry/instrument/ddot_sdks/">DDOT SDKs</a>. See <a href="/opentelemetry/compatibility/">Feature Compatibility</a> for details.</div>
 
@@ -32,7 +32,7 @@ To add Datadog-specific capabilities later, replace the upstream SDK with its [D
 
 ## Send telemetry to Datadog
 
-For telemetry routing and setup instructions, see [Send OpenTelemetry Data to Datadog][7]. SDK installation and telemetry routing are separate choices. If your organization's policy allows only upstream OpenTelemetry components, use the [upstream OpenTelemetry Collector][15].
+SDK installation and telemetry routing are separate choices. For routing options and setup instructions, see [Send OpenTelemetry Data to Datadog][7]. If your organization's policy allows only upstream OpenTelemetry components, use the [upstream OpenTelemetry Collector][15].
 
 ## View your telemetry
 

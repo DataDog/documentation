@@ -58,7 +58,7 @@ For each capability's minimum versions and requirements, see [Feature Compatibil
 
 Until the [OpenTelemetry profiles format][25] is stable, the Continuous Profiler sends profiles in the Datadog profile format, through the Datadog Agent for the add-ons. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP.
 
-To profile the CPU of every process on a Kubernetes node with no code change, see the [Full-Host Profiler][26]. The Full-Host Profiler is in Limited Availability and exports its profiles over OTLP.
+To profile the CPU of every process on a Kubernetes node with no code change, see the [Full-Host Profiler][26]. It's in Limited Availability and exports its profiles over OTLP.
 
 ### The Datadog Agent for the add-ons
 
@@ -70,7 +70,7 @@ The Datadog Agent proxies Remote Configuration and transports the add-on data, s
 - App and API Protection threat detection, with the rules built into the DDOT SDK
 - The Runtime Code Analysis (IAST) of Code Security
 
-The other add-ons need the Datadog Agent. To follow a policy that allows only OpenTelemetry-based monitoring components, run DDOT SDKs without the Datadog Agent. See [Feature Compatibility][7] for the requirements of each capability.
+Software Composition Analysis (SCA) of Code Security also works without the Datadog Agent if you set `DD_API_KEY` in each workload. The other add-ons need the Datadog Agent. To follow a policy that allows only OpenTelemetry-based monitoring components, run DDOT SDKs without the Datadog Agent. See [Feature Compatibility][7] for the requirements of each capability.
 
 ## Languages {#language-support}
 

@@ -21,25 +21,25 @@ algolia:
 
 ## Overview
 
-OpenTelemetry instrumentation libraries add instrumentation for the libraries and frameworks that the OpenTelemetry SDK's zero-code instrumentation doesn't cover. They create spans with the OpenTelemetry API, so the OpenTelemetry SDK in the process exports them with the rest of the telemetry.
+OpenTelemetry instrumentation libraries add instrumentation for the libraries and frameworks that the OpenTelemetry SDK's zero-code instrumentation doesn't cover. They create spans with the OpenTelemetry API, so the SDK in the process exports them with the rest of the telemetry.
 
 - **Upstream OpenTelemetry SDKs**: use the upstream OpenTelemetry instrumentation libraries as the OpenTelemetry project documents them. See the [OpenTelemetry Registry][33] and the documentation of your language.
 - **DDOT SDKs**: the DDOT SDKs instrument many libraries themselves, and also work with upstream OpenTelemetry instrumentation libraries for the others. The language tabs below show how to add them.
 
-Use one instrumentation for each library. With both the DDOT SDK's instrumentation and an OpenTelemetry instrumentation library for the same library, the spans are duplicated. Check the libraries that each DDOT SDK instruments in its [compatibility requirements][34].
+Use one instrumentation for each library. If you use both the DDOT SDK's instrumentation and an OpenTelemetry instrumentation library for the same library, you get duplicate spans. Check the libraries that each DDOT SDK instruments in its [compatibility requirements][34].
 
 ## Prerequisites
 
-- A DDOT SDK, set up as its [language page][35] describes. `DD_TRACE_OTEL_ENABLED=true`, which turns on the OpenTelemetry API, is one of the variables that activate DDOT SDKs.
+- A DDOT SDK, set up as its [language page][35] describes. That setup includes `DD_TRACE_OTEL_ENABLED=true`, which turns on the OpenTelemetry API.
 - An OpenTelemetry Collector that the application can reach. Datadog recommends the [DDOT Collector][36], which is in Preview.
 
 ## Configuration
 
-DDOT SDKs are configured with the [supported OpenTelemetry environment variables][16].
+Configure DDOT SDKs with the [supported OpenTelemetry environment variables][16].
 
 ## Language support
 
-The language tabs below give the requirements and the setup for each language: Java, Python, Go, Node.js, and .NET with their DDOT SDK, and Ruby and PHP with their Datadog SDK, which isn't a DDOT SDK. For the minimum DDOT SDK versions, see each [language page][35]. Some instrumentation libraries also need upstream OpenTelemetry SDK components, such as span processors: see each tab.
+The following tabs give the requirements and setup for each language. Java, Python, Go, Node.js, and .NET use their DDOT SDK. Ruby and PHP use their Datadog SDK, which isn't a DDOT SDK. For the minimum DDOT SDK versions, see each [language page][35]. Some instrumentation libraries also need upstream OpenTelemetry SDK components, such as span processors. See each tab for details.
 
 {{< tabs >}}
 
@@ -67,7 +67,7 @@ To use an OpenTelemetry instrumentation with the DDOT SDK for Java:
 
 ## Example
 
-Here's a step-by-step example using R2DBC in Java to illustrate how you can add OpenTelemetry instrumentation into your service and begin sending data to Datadog, ensuring you capture all the missing spans.
+The following example uses R2DBC in Java to show how to add OpenTelemetry instrumentation to your service and send the missing spans to Datadog.
 
 ```sh
 git clone https://github.com/eugenp/tutorials
@@ -86,11 +86,11 @@ mvn spring-boot:run -Dstart-class=com.baeldung.pagination.PaginationApplication 
   -Dspring-boot.run.jvmArguments='-javaagent:dd-java-agent.jar -Ddd.trace.otel.enabled=true -Dotel.javaagent.extensions=opentelemetry-javaagent-r2dbc.jar -Ddd.trace.split-by-tags=db.name,db.sql.table -Ddd.trace.debug=true'
 ```
 
-Open `http://127.0.0.1:8080/products` to exercise the product query. With this setup, you are using OpenTelemetry's instrumentation to ensure full observability for R2DBC queries.
+Open `http://127.0.0.1:8080/products` to exercise the product query. With this setup, OpenTelemetry's instrumentation captures the R2DBC queries.
 
 
 <div class="alert alert-danger">
-Versions 2.6.0-alpha and later of these OpenTelemetry instrumentations are not supported by the DDOT SDK for Java.
+The DDOT SDK for Java doesn't support versions 2.6.0-alpha and later of these OpenTelemetry instrumentations.
 </div>
 
 ## Verified OpenTelemetry extensions
@@ -121,14 +121,14 @@ Versions 2.6.0-alpha and later of these OpenTelemetry instrumentations are not s
 
 ## Setup
 
-To use OpenTelemetry instrumentations with the DDOT SDK for Python, perform the following steps:
+To use OpenTelemetry instrumentations with the DDOT SDK for Python:
 
 1. Follow the instructions in the [OpenTelemetry API][15] section in the Datadog Python library docs.
 2. Follow the steps for instrumenting your service with your chosen `opentelemetry-python-contrib` library.
 
 ## Example
 
-The following is an example instrumenting the OpenTelemetry's kafka-python library with the DDOT SDK for Python:
+The following example uses the OpenTelemetry instrumentation for kafka-python with the DDOT SDK for Python:
 
 ```python
 from kafka import KafkaProducer, KafkaConsumer
@@ -187,7 +187,7 @@ OpenTelemetry support has not changed between v1 and v2 of the Go Tracer.
 
 ## Setup
 
-To use OpenTelemetry integrations with the DDOT SDK for Go, perform the following steps:
+To use OpenTelemetry integrations with the DDOT SDK for Go:
 
 1. Follow the instructions in the Imports and Setup sections of the [Go Custom Instrumentation using OpenTelemetry API][23] page.
 2. Follow the steps for instrumenting your service with your chosen `opentelemetry-go-contrib` library.
@@ -251,7 +251,7 @@ To use OpenTelemetry instrumentations with the DDOT SDK for Node.js:
 
 ## Example
 
-The following example demonstrates how to instrument the `http` and `express` OpenTelemetry integrations with the DDOT SDK for Node.js:
+The following example uses the `http` and `express` OpenTelemetry integrations with the DDOT SDK for Node.js:
 
 ```js
 const tracer = require('dd-trace').init()
@@ -294,7 +294,7 @@ const http = require('http')
 
 To avoid duplicate spans, disable the corresponding Datadog instrumentations.
 
-Set the `DD_TRACE_DISABLED_INSTRUMENTATIONS` environment variable to a comma-separated list of integration names to disable. For example, to disable Datadog instrumentations for the libraries used in the Setup example, set the following:
+Set the `DD_TRACE_DISABLED_INSTRUMENTATIONS` environment variable to a comma-separated list of integration names to disable. For example, to disable Datadog instrumentations for the libraries in the example, set the following:
 
 ```sh
 DD_TRACE_DISABLED_INSTRUMENTATIONS=http,dns,express,net
@@ -320,13 +320,13 @@ To use OpenTelemetry integrations with the Datadog SDK for PHP:
 
 ## Example
 
-You can find a sample  [PHP application][28] with OpenTelemetry and Datadog auto instrumentations in the `DataDog/trace-examples` GitHub repository.
+See the sample [PHP application][28] with OpenTelemetry and Datadog automatic instrumentation in the `DataDog/trace-examples` GitHub repository.
 
 ## Configuration
 
-To avoid duplicate spans, you can disable the corresponding Datadog integrations. Set the `DD_TRACE_<INTEGRATION>_ENABLED` environment variable to `0` or `false` to disable an integration(see [Integration names][29]).
+To avoid duplicate spans, disable the corresponding Datadog integrations. To disable an integration, set its `DD_TRACE_<INTEGRATION>_ENABLED` environment variable to `0` or `false`. See [Integration names][29].
 
-Use the integration name when setting integration-specific configuration for example: Laravel is `DD_TRACE_LARAVEL_ENABLED`.
+Use the integration name in integration-specific configuration. For example, the Laravel variable is `DD_TRACE_LARAVEL_ENABLED`:
 
 ```sh
 DD_TRACE_LARAVEL_ENABLED=false
@@ -351,11 +351,11 @@ The DDOT SDK for .NET supports library instrumentations that come with [built-in
 To use OpenTelemetry instrumentation libraries with the DDOT SDK for .NET:
 
 1. Set the `DD_TRACE_OTEL_ENABLED` environment variable to `true`.
-2. Follow the steps to configure each library, if any, to generate OpenTelemetry-compatible instrumentation via `ActivitySource`
+2. If a library needs configuration to generate OpenTelemetry-compatible instrumentation through `ActivitySource`, follow its steps.
 
 ## Example
 
-The following example demonstrates how to instrument the `Hangfire` OpenTelemetry integrations with the DDOT SDK for .NET:
+The following example uses the `Hangfire` OpenTelemetry integration with the DDOT SDK for .NET:
 
 ```csharp
 using System;
@@ -410,7 +410,7 @@ class Program
 
 ### Azure SDK
 
-The Azure SDK provides built-in OpenTelemetry support. Enable it by setting the `AZURE_EXPERIMENTAL_ENABLE_ACTIVITY_SOURCE` environment variable to `true` or by setting the `Azure.Experimental.EnableActivitySource` context switch to `true` in your application code. See [Azure SDK documentation][3] for more details.
+The Azure SDK provides built-in OpenTelemetry support. Enable it by setting the `AZURE_EXPERIMENTAL_ENABLE_ACTIVITY_SOURCE` environment variable to `true` or by setting the `Azure.Experimental.EnableActivitySource` context switch to `true` in your application code. For details, see the [Azure SDK documentation][3].
 
 [1]: https://opentelemetry.io/docs/languages/net/libraries/#use-natively-instrumented-libraries
 [2]: https://www.nuget.org/packages/Azure.Messaging.ServiceBus
@@ -428,7 +428,7 @@ OpenTelemetry provides an [example][19] for instrumenting a sample application.
 
 ## Setup
 
-To use OpenTelemetry integrations with the Datadog SDK for Ruby, perform the following steps:
+To use OpenTelemetry integrations with the Datadog SDK for Ruby:
 
 1. Follow the instructions in [configuring OpenTelemetry][20] in the Datadog SDK for Ruby documentation.
 2. Follow the steps for instrumenting your service with your chosen `opentelemetry-ruby-contrib` library.

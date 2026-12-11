@@ -17,7 +17,7 @@ further_reading:
 
 Instrument a Java application by attaching the Java agent of an OpenTelemetry SDK to the JVM with `-javaagent`. The Java agent instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **DDOT SDK for Java** (Preview): the `dd-java-agent` JAR, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Java**: the `opentelemetry-javaagent` JAR from the OpenTelemetry project.
 
 ## Install and run
@@ -83,11 +83,11 @@ Keep the four variables that activate DDOT SDKs and `DD_LOGS_OTEL_ENABLED=true`.
 
 With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the logs that your application writes. Logs collected from files or standard output then correlate with traces. The `datadog.log.source` resource attribute activates the Datadog [log integration pipeline][1] that parses these logs. On Kubernetes, you can set it with the `resource.opentelemetry.io/datadog.log.source` pod annotation instead.
 
-With `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for Java exports over OTLP the logs that the application emits with the OpenTelemetry Logs API. It doesn't export Log4j 2, Logback, or `java.util.logging` events. Collect those from the standard output or files, with log injection.
+With `DD_LOGS_OTEL_ENABLED=true`, the DDOT SDK for Java uses OTLP to export the logs that the application emits with the OpenTelemetry Logs API. It doesn't export Log4j 2, Logback, or `java.util.logging` events. Collect those from the standard output or files, with log injection.
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy the Datadog Agent. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
@@ -146,7 +146,7 @@ The JMXFetch integration metrics, such as the Tomcat or Kafka JMX metrics, go th
 
 ## Enable Datadog-specific capabilities
 
-The DDOT SDK for Java adds Datadog-specific capabilities to the OpenTelemetry SDK capabilities, such as:
+With the DDOT SDK for Java, you can use Datadog-specific capabilities such as:
 
 - [Continuous Profiler][6]: CPU, memory, and lock profiles. Needs the Datadog Agent.
 - [SQL query-level Database Monitoring][7]: connects database queries with the traces that run them.

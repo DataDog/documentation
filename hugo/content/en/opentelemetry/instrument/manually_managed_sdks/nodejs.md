@@ -17,7 +17,7 @@ further_reading:
 
 Instrument a Node.js application by installing an OpenTelemetry SDK for Node.js and loading it before the application code with `--require`. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **DDOT SDK for Node.js** (Preview): the `dd-trace` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for Node.js**: the `@opentelemetry/auto-instrumentations-node` package from the OpenTelemetry project.
 
 ## Install and run
@@ -88,7 +88,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [2]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy the Datadog Agent. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 **Spans created with the OpenTelemetry API**: If your application creates spans with the OpenTelemetry API, register the DDOT SDK's `TracerProvider` at the start of the application, before the code that creates spans. The DDOT SDK registers the OpenTelemetry metrics and logs APIs by itself. For complete examples, see [Use the OpenTelemetry API with DDOT SDKs][1].
 
@@ -158,7 +158,7 @@ To export the Node.js runtime metrics over OTLP, with OpenTelemetry Semantic Con
 
 ## Enable Datadog-specific capabilities
 
-The DDOT SDK for Node.js adds Datadog-specific capabilities to the OpenTelemetry SDK capabilities, such as:
+With the DDOT SDK for Node.js, you can use Datadog-specific capabilities such as:
 
 - [Continuous Profiler][6]: CPU and memory profiles. Needs the Datadog Agent.
 - [SQL query-level Database Monitoring][7]: connects database queries with the traces that run them.

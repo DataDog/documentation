@@ -26,9 +26,9 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 **Resolution**:
 
 - **Annotation location**: Put the `instrumentation.opentelemetry.io/inject-<language>` annotation on the **pod template** (`spec.template.metadata.annotations`), not on the Deployment's own metadata.
-- **Pod restart**: Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The OpenTelemetry Operator injects pods only when they're created.
+- **Pod restart**: Restart the pods after you add the annotation or change the `Instrumentation` resource, for example with `kubectl rollout restart deployment/my-app -n my-namespace`. The Operator injects pods only when they're created.
 - **`Instrumentation` resource**: Create the `Instrumentation` resource in the namespace of the workload, or name it in the annotation as `<namespace>/<instrumentation-name>`. When a namespace has several `Instrumentation` resources, the annotation must name one.
-- **OpenTelemetry Operator health**: Check that the OpenTelemetry Operator and its admission webhook are running. Read the logs of the OpenTelemetry Operator for injection errors. The webhook needs a certificate, typically from cert-manager.
+- **OpenTelemetry Operator health**: Check that the Operator and its admission webhook are running. Read the Operator logs for injection errors. The webhook needs a certificate, typically from cert-manager.
 
 ## Spans are duplicated
 
@@ -36,7 +36,7 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Cause**: Two OpenTelemetry SDKs or instrumentations run for the same code.
 
-**Resolution**: Run one OpenTelemetry SDK per application process. Find the case that matches your setup:
+**Resolution**: Run one OpenTelemetry SDK per application process:
 
 - **Datadog Admission Controller and OpenTelemetry Operator**: Both inject an SDK into the same pod. Add the `admission.datadoghq.com/enabled: "false"` label to the pod template, so that the Datadog Admission Controller (Datadog Operator, Single Step Instrumentation) doesn't inject a Datadog SDK. It must be a label, not an annotation.
 - **Injected and bundled OpenTelemetry SDKs**: The application already includes an OpenTelemetry SDK, for example the OpenTelemetry Spring Boot starter, and the OpenTelemetry Operator injects another one. For these workloads, use `instrumentation.opentelemetry.io/inject-sdk` instead of `inject-<language>`, or remove the bundled SDK.
@@ -48,7 +48,7 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- **Endpoint and protocol**: Match `OTEL_EXPORTER_OTLP_PROTOCOL` with the port. Port `4318` is OTLP over HTTP, and port `4317` is OTLP over gRPC. The upstream OpenTelemetry SDK for Python uses `grpc` by default. The DDOT SDK for Node.js only supports `http/json`. See the supported protocols on each [language page][2].
+- **Endpoint and protocol**: Match `OTEL_EXPORTER_OTLP_PROTOCOL` with the port. Port `4318` is OTLP over HTTP, and port `4317` is OTLP over gRPC. The upstream OpenTelemetry SDK for Python uses `grpc` by default. The DDOT SDK for Node.js supports only `http/json`. See the supported protocols on each [language page][2].
 - **DDOT SDK variables**: Set `OTEL_TRACES_EXPORTER=otlp` and the other variables that activate DDOT SDKs. Without them, a DDOT SDK sends its traces to the Datadog Agent instead of the OpenTelemetry Collector.
 - **Reachability**: On Kubernetes, point the OpenTelemetry SDK at the Service of the `daemon` OpenTelemetry Collector, which runs on every node. Check that no network policy blocks the traffic.
 
@@ -58,7 +58,7 @@ Start by checking the effective configuration of the OpenTelemetry SDK: its OTLP
 
 **Resolution**:
 
-- **Trace metrics with DDOT SDKs**: Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false` with DDOT SDKs, so that the OpenTelemetry Collector computes the trace metrics of every service, once.
+- **Trace metrics with DDOT SDKs**: Set `OTEL_TRACES_SPAN_METRICS_ENABLED=false` so that the OpenTelemetry Collector computes the trace metrics of every service, once.
 - **OpenTelemetry Collector pipeline**: Check that the pipeline has the Datadog connector with the Datadog exporter, or the span metrics connector with the OTLP HTTP exporter. See [Services or trace metrics are missing in APM][6] in OpenTelemetry troubleshooting.
 
 ## The service name, version, or environment is wrong

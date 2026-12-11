@@ -17,7 +17,7 @@ further_reading:
 
 Instrument a .NET application by installing an OpenTelemetry SDK for .NET and loading it into the .NET runtime as a CLR profiler, with environment variables. The OpenTelemetry SDK instruments the supported frameworks and libraries with no code changes. It sends traces, metrics, and logs over OTLP to an OpenTelemetry Collector.
 
-- **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds Datadog-specific capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler.
+- **DDOT SDK for .NET** (Preview): the `datadog-dotnet-apm` package, with the environment variables that activate OTLP export and the OpenTelemetry Semantic Conventions. It adds [Datadog-specific capabilities](#enable-datadog-specific-capabilities).
 - **Upstream OpenTelemetry SDK for .NET**: the OpenTelemetry .NET automatic instrumentation from the OpenTelemetry project.
 
 This page covers .NET (Core) and .NET 5+ applications on Linux. For Windows, see [Windows](#windows).
@@ -105,7 +105,7 @@ With `DD_LOGS_INJECTION=true`, the DDOT SDK adds the trace and span IDs to the l
 
 [1]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
-The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy it. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The Datadog Agent serves only the Datadog-specific capabilities. Your traces, metrics, and logs go to the OpenTelemetry Collector whether or not you deploy the Datadog Agent. See [The Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry SDK" %}}
@@ -176,7 +176,7 @@ To export the .NET runtime metrics over OTLP, with OpenTelemetry Semantic Conven
 
 ## Enable Datadog-specific capabilities
 
-The DDOT SDK for .NET adds Datadog-specific capabilities to the OpenTelemetry SDK capabilities, such as:
+With the DDOT SDK for .NET, you can use Datadog-specific capabilities such as:
 
 - [Continuous Profiler][9]: CPU, memory, and lock profiles. Needs the Datadog Agent.
 - [SQL query-level Database Monitoring][10]: connects database queries with the traces that run them.
