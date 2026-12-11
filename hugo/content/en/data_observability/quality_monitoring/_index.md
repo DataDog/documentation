@@ -54,6 +54,7 @@ With Quality Monitoring, you can:
 
 {{< whatsnext desc="Connect to these transactional databases:" >}}
    {{< nextlink href="data_observability/quality_monitoring/transactional_databases/postgres" >}}PostgreSQL{{< /nextlink >}}
+   {{< nextlink href="data_observability/quality_monitoring/transactional_databases/oracle" >}}Oracle{{< /nextlink >}}
 {{< /whatsnext >}}
 
 {{< whatsnext desc="Integrate with these transformation and orchestration tools:" >}}

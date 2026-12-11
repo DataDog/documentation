@@ -20,6 +20,7 @@ Use these integrations to:
 
 {{< whatsnext desc="Connect to these transactional databases:" >}}
    {{< nextlink href="data_observability/quality_monitoring/transactional_databases/postgres" >}}PostgreSQL{{< /nextlink >}}
+   {{< nextlink href="data_observability/quality_monitoring/transactional_databases/oracle" >}}Oracle{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
