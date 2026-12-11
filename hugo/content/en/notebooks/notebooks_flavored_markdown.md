@@ -233,29 +233,40 @@ Browser exports of image widgets can include trailing data-URI references. Docum
 
 API writes accept nonempty base64 PNG, JPEG, or GIF sources smaller than 4 MiB. This includes image-widget `definition.url` and `definition.url_dark_theme`. Repeated sources can share an upload while retaining separate placements and metadata. Browser paste inserts pending images before uploading; file import waits for completed uploads.
 
-## Dates and actions {#dates-dropdowns-and-actions}
+## Dates, dropdowns, and actions
 
-Preserve the link destinations below when editing exported dates and actions. Their navigation behavior may change. For selectable options, see [Dropdowns][11].
+Exports can contain links that encode dates, dropdowns, and actions. Preserve these links when editing returned content. Retain the forms below when editing exports. Their navigation behavior is not a supported API contract, so avoid using them as URL templates for new content.
 
-In this table, `TIMESTAMP` and `…` represent values supplied by the notebook or caller.
+In this table, `TIMESTAMP`, `TEMPLATE_ID`, `OPTION_ID`, and `…` represent values supplied by the notebook or caller. These are format sketches, not complete payloads.
 
 | Content                  | Encoding                                                                                     | Required context and fallback                                                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Date or datetime         | `[label](?start=TIMESTAMP&hasTime=true)`                                                     | `start` is milliseconds since the UNIX epoch; `hasTime=false` means date only. The label can reflect the exporting user's timezone. Don't infer the timestamp from it. |
+| Dropdown                 | `[label](#dropdown:TEMPLATE_ID/OPTION_ID)`                                                   | Requires the matching dropdown template in metadata. An unknown template becomes unlinked label text; a missing or invalid option can normalize to the first option.   |
 | Time frame action         | `[label](?type=timeframeAction&start=…&end=…&paused=…&mode=…&color=…&buttonText=…)`          | Query fields carry configuration. Absent optional fields use import defaults.                                                                                          |
 | Template-variable action | `[label](?type=templateVarAction&tvarName=…&tvarValues=…&tvarValues=…&color=…&buttonText=…)` | Repeated `tvarValues` carry selections. Preserve all values.                                                                                                           |
 
-## Dropdowns
+Dropdowns can also use reference links:
 
-A dropdown chip lets you select a predefined value inline, such as a status or priority in a tracking table.
+```markdown
+Status: [Investigating][dropdown-1]
+
+[dropdown-1]: #dropdown:TEMPLATE_ID/OPTION_ID
+```
+
+Include the reference definition when copying a fragment, or use the inline form. Either form still needs the dropdown template. Reference labels such as `dropdown-1` aren't stable identifiers; the destination carries identity.
 
 ### Dropdown templates
+
+A dropdown chip lets you select a predefined value inline, such as a status or priority in a tracking table.
 
 Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
 
 Each template `id` must be unique within the notebook. Each option `id` must be unique within its template.
 
 For `color`, use `gray`, `red`, `amber`, `yellow`, `green`, `blue`, `indigo`, `purple`, or `pink`. Add `-soft` to any of these names for a softer shade, such as `blue-soft`. Markdown file import uses `gray-soft` if the color is missing or unrecognized.
+
+This example defines a `status` template and selects `investigating` in a table cell on import.
 
 ```markdown
 ---
@@ -280,20 +291,6 @@ dropdown_templates:
 
 Import the file in Notebooks or submit it as `text/markdown` in a [full-document API write][1]. Both replace the body of an existing notebook, so include the content and templates you want to keep. To insert a dropdown in an append or section edit, reference a template already on the notebook.
 
-### Dropdown links
-
-Use `[label](#dropdown:TEMPLATE_ID/OPTION_ID)` to insert a chip inline. The template ID selects the dropdown, and the option ID sets the chip's initial selection. An unknown template leaves the label as plain text. A missing or invalid option can fall back to the first option.
-
-The same dropdown can use a reference link.
-
-```markdown
-Status: [Investigating][dropdown-1]
-
-[dropdown-1]: #dropdown:status/investigating
-```
-
-When copying a reference link into a fragment, include its definition.
-
 ## Comments and incident content
 
 Comment anchors are opt-in on both export and import, in workflows that support comment inclusion:
@@ -315,7 +312,7 @@ Use HTML for [rich tables][8] with multiple paragraphs or explicit column widths
 
 ## Metadata
 
-Markdown exports and `text/markdown` API payloads include notebook metadata as YAML frontmatter, enclosed by `---` at the start of the document. Metadata includes tags, time frame, template variables, and [dropdown templates][10].
+Markdown exports and `text/markdown` API payloads include notebook metadata as YAML frontmatter, enclosed by `---` at the start of the document. Metadata includes tags, time frame, template variables, and dropdown templates.
 
 ```markdown
 ---
@@ -358,5 +355,3 @@ Test content through the path the integration uses. Browser downloads, paste, fi
 [7]: /dashboards/widgets/
 [8]: #tables
 [9]: /notebooks/guide/notebooks_api/#titles-and-metadata
-[10]: #dropdown-templates
-[11]: #dropdowns
