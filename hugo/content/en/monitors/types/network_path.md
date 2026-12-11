@@ -38,7 +38,23 @@ To create a Network Path monitor in Datadog, use the main navigation: [{{< ui >}
    {{< img src="monitors/monitor_types/network_path/facet_network_path_query.png" alt="Example configuration for monitoring over a facet" style="width:100%;" >}}
    * **Monitor over measure:** If you select a measure, the monitor alerts over the numerical value of the Network Path facet (similar to a metric monitor). Select an aggregation type (`min`, `avg`, `sum`, `median`, `pc75`, `pc90`, `pc95`, `pc98`, `pc99`, or `max`).
    {{< img src="monitors/monitor_types/network_path/measure_network_path_query.png" alt="Example configuration for monitoring over a measure" style="width:100%;" >}}
-4. (Optional) Group Network Path events by multiple dimensions: All Network Path events matching the query are aggregated into groups based on the value of up to four facets.
+4. (Optional) Group Network Path events by multiple dimensions:
+
+   All Network Path events matching the query are aggregated into groups based on the values of up to four facets. When grouping by multiple dimensions, Datadog determines the top values for the first dimension, then the second within those top values, and so on. The per-facet limit depends on the number of dimensions:
+   * **1 facet**: 1,000 top values
+   * **2 facets**: 30 top values per facet (at most 900 groups)
+   * **3 facets**: 10 top values per facet (at most 1,000 groups)
+   * **4 facets**: 5 top values per facet (at most 625 groups)
+
+   When a Network Path monitor uses multiple queries or formulas, you can customize the number of top or bottom values for each dimension.
+
+   The total limit is 1,000 combinations, regardless of the number of facets. If increasing a dimension's limit pushes the total above 1,000, Datadog adjusts the other dimensions to keep combinations within 1,000. By default, each of the first three dimensions uses 10 top values, and the fourth uses 5 top values.
+
+   For example, a Network Path monitor with four groupings on the search query could have:
+   * **First facet**: 10 top values
+   * **Second facet**: 10 top values
+   * **Third facet**: 5 top values
+   * **Fourth facet**: 2 top values
 5. (Optional) Add multiple queries and apply formulas and functions:
    * **Multiple queries**: Click {{< ui >}}Add Query{{< /ui >}} to analyze multiple different sets of Network Path data in relation to each other.
    * **Formulas and functions**: After adding your desired queries, click the {{< ui >}}Add Function{{< /ui >}} icon to add a mathematical computation.
