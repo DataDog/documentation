@@ -8518,6 +8518,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -8526,6 +8536,8 @@ components:
           description: Optional Datadog Team scope.
           format: uuid
           type: string
+        track_existing_status:
+          $ref: "#/components/schemas/AiGatewayBudgetTrackExistingStatus"
         updated_at:
           description: Time when the resource was last updated.
           example: "2026-08-24T12:00:00Z"
@@ -8582,7 +8594,10 @@ components:
           type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Initialize current-period spend from historical priced LLM Observability spans. For a template budget,
+            each per-value counter is initialized from its own historical spend. Defaults to false. Failures can be
+            retried with an update.
           type: boolean
         user_id:
           description: Optional user scope.
@@ -9054,6 +9069,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -9308,6 +9333,19 @@ components:
       example:
         model: gpt-5.2-codex
       type: object
+    AiGatewayBudgetTrackExistingStatus:
+      description: |-
+        Result of the `track_existing` recount. Present on update responses only when the request sets
+        `track_existing` to `true`. A failed recount leaves the other changes, including a scope change, saved.
+        Retry it with another update.
+      enum:
+        - succeeded
+        - failed
+      example: succeeded
+      type: string
+      x-enum-varnames:
+        - SUCCEEDED
+        - FAILED
     AiGatewayBudgetType:
       description: AI Gateway budget resource type.
       enum:
@@ -9317,7 +9355,7 @@ components:
       x-enum-varnames:
         - BUDGETS
     AiGatewayBudgetUpdateAttributes:
-      description: Mutable attributes of an AI Gateway budget.
+      description: Mutable attributes of an AI Gateway budget. Only the attributes sent are changed.
       properties:
         apply_to_current_period:
           default: false
@@ -9335,6 +9373,16 @@ components:
           type: boolean
         enforcement:
           $ref: "#/components/schemas/AiGatewayBudgetEnforcement"
+        expected_scope_updated_at:
+          description: |-
+            The `scope_updated_at` value the client last read, in RFC 3339 format, or an empty string if the scope has
+            never changed. Omit to skip the check. The comparison uses millisecond precision, so a value that
+            round-trips through a date type with millisecond precision still matches. When the update sends a scope
+            attribute or sets `track_existing` to `true`, and the saved scope has changed since, the update returns 409.
+            The check detects only scope changes whose timestamps differ at millisecond precision.
+          maxLength: 64
+          pattern: '^(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$'
+          type: string
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9345,10 +9393,38 @@ components:
           example: Temporary capacity increase approved for an incident
           maxLength: 1024
           type: string
+        selector:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateSelector"
+        tags:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateTags"
+        team_id:
+          description: |-
+            Replaces the Datadog Team scope with a Team UUID. An empty string clears it. Omit to keep the current
+            Team scope. Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Recount current-period spend from historical priced LLM Observability spans. Each counter is adjusted by
+            the difference between the spend that matches the budget's current scope this period and the spend already
+            charged to the budget, and never goes below zero. Charges recorded after the recount starts are kept. After
+            a scope change, the recount adds earlier spend that now matches and removes spend that no longer matches,
+            down to zero when the new scope has none. For a template budget, each counter is recounted. Defaults to
+            false. When false, spend already counted in the current period is kept. The response's
+            `track_existing_status` reports whether the recount succeeded. To retry a failed recount, including one that
+            followed a scope change, send an update with `track_existing` set to `true` and the `scope_updated_at` from
+            the failed recount's response as `expected_scope_updated_at`, so the retry recounts the same scope. A 409
+            means the scope changed since; read the budget again before retrying.
           type: boolean
+        user_id:
+          description: |-
+            Replaces the user scope with a user UUID. An empty string clears it. Omit to keep the current user scope.
+            Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         warning_threshold:
           description: Fraction of capacity at which to issue a warning.
           example: 0.8
@@ -9382,6 +9458,31 @@ components:
           $ref: "#/components/schemas/AiGatewayBudgetUpdateData"
       required:
         - data
+      type: object
+    AiGatewayBudgetUpdateSelector:
+      description: |-
+        Replaces the selector of a template budget. Applies only to budgets with a selector. Send the same
+        dimensions with the same `per_value` flags as the saved selector; only the `values` of each entry can
+        change. An entry with `per_value` set to `true` can switch between a list and any value (`values`
+        omitted), and its list must keep at least two values. An entry with `per_value` set to `false` that lists
+        values must keep a list. Omit to keep the current selector.
+      example:
+        - dim: user_id
+          per_value: true
+          values:
+            - 11111111-1111-1111-1111-111111111111
+            - 33333333-3333-3333-3333-333333333333
+      items:
+        $ref: "#/components/schemas/AiGatewayBudgetSelectorEntry"
+      minItems: 1
+      type: array
+    AiGatewayBudgetUpdateTags:
+      additionalProperties:
+        maxLength: 256
+        type: string
+      description: |-
+        Replaces all scope tags of a budget without a selector. An empty object clears them. Omit to keep the
+        current tags. Keys must be nonempty and at most 256 characters, and reserved metadata keys are rejected.
       type: object
     AiGatewayBudgetWindowPolicy:
       description: UTC accounting period for a budget.
@@ -183176,14 +183277,56 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     patch:
       description: |-
-        Update a budget's mutable definition. Capacity changes apply to future accounting periods
-        unless `apply_to_current_period` is true.
+        Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future
+        accounting periods unless `apply_to_current_period` is true.
+
+        You can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget
+        without a selector, or the `values` of each `selector` entry on a template budget. New requests match the
+        new scope shortly after the update. Spend already counted in the current period is kept unless
+        `track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its
+        recount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to
+        `true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry
+        recounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To
+        change them, create a new budget.
+
+        Returns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions
+        or `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope
+        attribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409
+        when the new scope duplicates another budget or the scope changed concurrently, including when
+        `expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ
+        at millisecond precision.
       operationId: UpdateAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
       requestBody:
         content:
           application/json:
+            examples:
+              fixed_scope_tags:
+                summary: Change the tags of a budget without a selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: "2026-08-27T12:00:00Z"
+                      tags:
+                        model: gpt-5.2-codex
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
+              template_values:
+                summary: Add a user to a template budget's selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: ""
+                      selector:
+                        - dim: user_id
+                          per_value: true
+                          values:
+                            - 11111111-1111-1111-1111-111111111111
+                            - 33333333-3333-3333-3333-333333333333
+                      track_existing: true
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
             schema:
               $ref: "#/components/schemas/AiGatewayBudgetUpdateRequest"
         required: true
@@ -183203,9 +183346,37 @@ paths:
                         enforcement: BLOCK
                         monitor_id: 12345678
                         name: Coding agents
+                        scope_updated_at:
                         tags: {}
                         updated_at: "2026-08-27T12:00:00Z"
                         warning_threshold: 0.8
+                        window_policy: MONTHLY
+                      id: 11111111-1111-1111-1111-111111111111
+                      type: budgets
+                scope_change:
+                  summary: Template budget with a user added to its selector
+                  value:
+                    data:
+                      attributes:
+                        capacity_microcents: 100000000
+                        created_at: "2026-08-24T12:00:00Z"
+                        created_by: admin@example.com
+                        enabled: true
+                        enforcement: BLOCK
+                        monitor_id: 12345678
+                        name: Coding agents
+                        scope_restricted: false
+                        scope_updated_at: "2026-08-27T12:00:00Z"
+                        selector:
+                          - dim: user_id
+                            per_value: true
+                            values:
+                              - 11111111-1111-1111-1111-111111111111
+                              - 33333333-3333-3333-3333-333333333333
+                        tags: {}
+                        track_existing_status: succeeded
+                        updated_at: "2026-08-27T12:00:00Z"
+                        warning_threshold: 0.9
                         window_policy: MONTHLY
                       id: 11111111-1111-1111-1111-111111111111
                       type: budgets
@@ -183214,8 +183385,12 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
