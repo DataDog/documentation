@@ -131,7 +131,7 @@ When a log reaches the processor, the Worker compares the log's timestamp value 
 
 Logs can be old before they enter the pipeline when:
 - An upstream system writes logs in batches, or the Worker reads logs from files or object storage. For example, Elastic Load Balancing and AWS CloudTrail logs are written to Amazon S3 every few minutes.
-- The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker received the log. See [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format).
+- The log's `timestamp` is parsed from the log message, so it reflects when the event happened instead of when the Worker receives the log. See the [Convert string timestamp to timestamp format](#convert-string-timestamp-to-timestamp-format) section.
 - The clock on the system that sets the log's timestamp differs from the clock on the Worker host.
 
 Logs can be delayed inside the pipeline when:
