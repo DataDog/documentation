@@ -120,12 +120,19 @@ Set the following environment variable in the environment used by the Agent, the
 DD_REMOTE_CONFIGURATION_ENABLED=false
 ```
 
-For containerized deployments, add the variable to the Agent container's environment. For example, in a Kubernetes manifest:
-```yaml
-env:
-  - name: DD_REMOTE_CONFIGURATION_ENABLED
-    value: "false"
-```
+For example, to set the variable for a containerized Agent:
+
+- **Kubernetes manifest**:
+  ```yaml
+  env:
+    - name: DD_REMOTE_CONFIGURATION_ENABLED
+      value: "false"
+  ```
+- **Docker Compose**:
+  ```yaml
+  environment:
+    - DD_REMOTE_CONFIGURATION_ENABLED=false
+  ```
 
 [102]: /agent/configuration/agent-commands/#start-stop-and-restart-the-agent
 {{% /tab %}}
