@@ -131,10 +131,6 @@
     "name": "Work Management Type",
     "description": "View and configure work item types within Work Management. See the [Work Management page](https://docs.datadoghq.com/incident_response/work_management/) for more information."
   },
-  "change-management": {
-    "name": "Change Management",
-    "description": "View and manage change requests within Change Management. See the [Case Management page](https://docs.datadoghq.com/service_management/case_management/) for more information."
-  },
   "chatgpt-enterprise-integration": {
     "name": "ChatGPT Enterprise Integration",
     "description": "Manage your Datadog ChatGPT Enterprise integration accounts and account resources\ndirectly through the Datadog API. See the\n[ChatGPT Enterprise integration page](https://docs.datadoghq.com/integrations/chatgpt-enterprise/) for\nmore information."
