@@ -150,7 +150,7 @@ The Agent's Collector is bundled with the Agent, so upgrading the Agent also upg
 [4]: /opentelemetry/integrations/datadog_extension/#setup
 [6]: /agent/fleet_automation/fleet_view/#view-audit-trail-events
 [7]: /agent/fleet_automation/fleet_view/#monitor-agent-and-otel-collector-health
-[9]: /opentelemetry/setup/ddot_collector/install/
+[9]: /opentelemetry/setup/agent/collector/
 [10]: https://app.datadoghq.com/fleet/agent-management
 [11]: https://app.datadoghq.com/fleet/deployments
 [12]: /agent/fleet_automation/configure_agents/#edit-the-configuration-of-a-single-agent-or-its-collector

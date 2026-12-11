@@ -1,10 +1,12 @@
 ---
 title: Set Up the Agent's Collector on EKS Fargate
+aliases:
+- "/opentelemetry/setup/ddot_collector/install/eks_fargate/"
 code_lang: eks_fargate
 type: multi-code-lang
 code_lang_weight: 7
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 ---
@@ -14,7 +16,7 @@ further_reading:
 Deploy the Agent's Collector on Amazon EKS Fargate. The Agent's Collector is the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process. Because EKS Fargate does not support DaemonSets, the Datadog Agent runs as a sidecar container in each application pod.
 
 <div class="alert alert-info">
-  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/ddot_collector/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
+  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/agent/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
 </div>
 
 ## Requirements

@@ -95,6 +95,6 @@ The Datadog Agent receives OTLP from your applications at the [Datadog Agent's O
 [3]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-core-datadog-agent-alongside-ddot
 [4]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [5]: /opentelemetry/setup/otlp_ingest_in_the_agent/
-[6]: /opentelemetry/setup/ddot_collector/install/
+[6]: /opentelemetry/setup/agent/collector/
 [7]: /agent/supported_platforms/
 [8]: /opentelemetry/compatibility/#feature-compatibility
