@@ -15,13 +15,14 @@ further_reading:
   text: Projetez et gérez vos dépenses cloud avec les prévisions budgétaires de Datadog
 title: Budgets
 ---
-## Vue d'ensemble {#overview}
+## Présentation {#overview}
 Configurez des budgets et permettez aux équipes d'ingénierie de visualiser leur suivi par rapport aux budgets.
 
-Vous pouvez créer deux types de budgets :
+Vous pouvez créer trois types de budgets :
 
-- {{< ui >}}Basic{{< /ui >}} : Un budget forfaitaire à niveau unique pour le suivi de vos coûts cloud.
-- {{< ui >}}Hierarchical{{< /ui >}} : Un budget à deux niveaux, parent-enfant, pour le suivi des coûts d'une manière qui reflète la structure de votre organisation. Par exemple, si votre organisation comporte des départements composés de nombreuses équipes, vous pouvez établir un budget aux niveaux du département (parent) et de l'équipe (enfant) et suivre la santé budgétaire aux deux niveaux. De plus, cette option vous permet de créer un budget unique au lieu de devoir en créer plusieurs.
+- {{< ui >}}Basic{{< /ui >}} : Un budget forfaitaire à niveau unique pour le suivi de vos coûts cloud.
+- {{< ui >}}Hierarchical{{< /ui >}} : Un budget à deux niveaux, parent-enfant, pour le suivi des coûts d'une manière qui reflète la structure de votre organisation. Par exemple, si votre organisation comporte des départements composés de nombreuses équipes, vous pouvez établir un budget aux niveaux du département (parent) et de l'équipe (enfant) et suivre la santé budgétaire aux deux niveaux. De plus, cette option vous permet de créer un budget unique au lieu de devoir en créer plusieurs.
+- {{< ui >}}AI Spend Limits{{< /ui >}} : une limite quotidienne ou mensuelle sur les dépenses liées aux modèles d'IA et aux agents de chaque utilisateur. Consultez la section [Limites de dépenses IA](#ai-spend-limits).
 
 ## Configurer des budgets {#set-up-budgets}
 
@@ -67,9 +68,9 @@ Pour créer un budget hiérarchique :
    - {{< ui >}}Budget Name{{< /ui >}} : Saisissez un nom pour votre budget.
    - {{< ui >}}Start Date{{< /ui >}} : Saisissez une date de début pour le budget (il peut s'agir d'un mois passé). Les budgets sont définis au niveau mensuel.
    - {{< ui >}}End Date{{< /ui >}} : Définissez une date de fin pour le budget (peut être dans le futur).
-   - {{< ui >}}Scope to Provider(s){{< /ui >}} : Établissez un budget sur toute combinaison d'AWS, Azure, Google Cloud, Oracle Cloud ou autre SaaS (y compris Datadog ou des coûts personnalisés).
-   - {{< ui >}}Parent Level{{< /ui >}} : Sélectionnez le tag de niveau parent.
-   - {{< ui >}}Child Level{{< /ui >}} : Sélectionnez le tag de niveau enfant.
+   - {{< ui >}}Scope to Provider(s){{< /ui >}} : Établissez un budget sur toute combinaison d'AWS, Azure, Google Cloud, Oracle Cloud ou autre SaaS (y compris Datadog ou des coûts personnalisés).
+   - {{< ui >}}Parent Level{{< /ui >}} : Sélectionnez le tag de niveau parent.
+   - {{< ui >}}Child Level{{< /ui >}} : Sélectionnez le tag de niveau enfant.
    - {{< ui >}}Dimension to budget by{{< /ui >}} : Spécifiez la dimension à suivre (telle que l'équipe, le service ou l'environnement). Ensuite, définissez les valeurs spécifiques directement dans le tableau budgétaire. Par exemple, pour créer des budgets pour les quatre principales équipes, sélectionnez « team » comme dimension et ajoutez les équipes en tant que lignes dans le tableau. Vous pouvez sélectionner une valeur de tag existante ou en ajouter une nouvelle pour suivre les dépenses futures.
 
 1. Remplissez tous les budgets dans le tableau. Pour appliquer les mêmes valeurs du premier mois au reste des mois, saisissez une valeur dans la première colonne d'une ligne et cliquez sur le bouton {{< ui >}}copy{{< /ui >}}.
@@ -82,7 +83,51 @@ Pour créer un budget hiérarchique :
 [2]: /fr/api/latest/cloud-cost-management/#create-or-update-a-budget
 
 {{% /tab %}}
+
+{{% tab "Limites de dépenses IA" %}}
+
+<div class="alert alert-info">Les limites de dépenses IA sont en Preview.</div>
+
+**Remarque** : pour créer ou modifier une limite de dépenses IA, vous avez besoin des autorisations `ccm_budget_write`, `monitors_write`, `workflows_write` et `workflows_read`. Sans elles, l'option {{< ui >}}AI Spend Limits{{< /ui >}} est désactivée.
+
+Pour créer une limite de dépenses IA :
+
+1. Accédez à [**Cloud Cost > Plan > Budgets**][1].
+1. Cliquez sur {{< ui >}}New Budget{{< /ui >}}.
+1. Cliquez sur {{< ui >}}AI Spend Limits{{< /ui >}}.
+1. Saisissez les informations de votre limite de dépenses en utilisant les détails ci-dessous.
+
+   - {{< ui >}}Name{{< /ui >}} : saisissez un nom pour votre limite de dépenses.
+   - {{< ui >}}Active period{{< /ui >}} (Cloud Cost uniquement, requis) : définissez les mois de début et de fin. Les Alerts et la page de statut ne couvrent que les dépenses effectuées au cours de cette période.
+   - {{< ui >}}Limit spend for{{< /ui >}} : définissez la limite pour chaque utilisateur, par jour ou par mois.
+   - {{< ui >}}From sources{{< /ui >}} : choisissez l'origine des dépenses :
+     - {{< ui >}}Cloud Cost{{< /ui >}} : coûts provenant des fournisseurs d'IA que vous sélectionnez, regroupés par `user_email`.
+     - {{< ui >}}Metrics{{< /ui >}} : toute requête de métrique, regroupée par tag d'e-mail utilisateur. La valeur par défaut est la métrique de coût [LLM Observability][2] `ml_obs.span.llm.total.cost`.
+   - {{< ui >}}Monthly ceiling{{< /ui >}} (Cloud Cost uniquement, facultatif) : définissez une limite totale pour tous les utilisateurs combinés. Le plafond s'applique à chaque mois de la période active.
+   - {{< ui >}}Alert individual{{< /ui >}} : indique quand chaque utilisateur est averti : lorsque ses dépenses atteignent 100 % de sa limite. Vous pouvez modifier cela dans le workflow de notification après avoir enregistré.
+   - {{< ui >}}Slack notification{{< /ui >}} : sélectionnez l'espace de travail Slack où les utilisateurs reçoivent un message direct.
+
+   {{< img src="cloud_cost/budgets/ai-spend-limit-create.png" alt="Formulaire pour créer une limite de dépenses IA avec une limite mensuelle par utilisateur de 3 000 $, Cloud Cost comme source et un espace de travail Slack." style="width:100%;" >}}
+
+1. Cliquez sur {{< ui >}}Save AI Spend Limit{{< /ui >}}.
+
+[1]: https://app.datadoghq.com/cost/plan/budgets
+[2]: /fr/llm_observability/
+
+{{% /tab %}}
 {{< /tabs >}}
+
+## Limites de dépenses IA {#ai-spend-limits}
+
+<div class="alert alert-info">Les limites de dépenses IA sont en Preview.</div>
+
+Les limites de dépenses IA avertissent chaque utilisateur lorsque ses dépenses liées aux modèles et agents IA atteignent sa limite. Les utilisateurs reçoivent un message direct Slack, ou un e-mail si l'intégration Slack n'est pas configurée dans Datadog ou si l'utilisateur n'est pas trouvé dans Slack. Lorsque vous enregistrez une limite de dépenses, Datadog crée un [monitor][5] et un [workflow][6] pour celle-ci.
+
+Chaque limite de dépenses dispose d'une page de statut. Ouvrez la limite de dépenses depuis la [page Budgets][1] :
+- Pour les limites Cloud Cost, la page affiche les dépenses totales et prévisionnelles, ainsi que les dépenses, la limite et les alertes de chaque utilisateur.
+- Pour les limites Metrics, la page affiche le statut du monitor et des liens vers le monitor, le workflow de notification et un dashboard des coûts IA.
+
+{{< img src="cloud_cost/budgets/ai-spend-limit-status.png" alt="Page de statut de la limite de dépenses IA affichant le coût réel et prévisionnel par rapport à un plafond mensuel, ainsi que les dépenses et le statut de chaque utilisateur." style="width:100%;" >}}
 
 ## Afficher le statut budgétaire {#view-budget-status}
 La [page Budgets][1] répertorie tous les budgets de votre organisation, en mettant en évidence le créateur du budget, tous les budgets qui ont été dépassés,
@@ -90,19 +135,19 @@ et d'autres détails pertinents. Cliquez sur {{< ui >}}View Performance{{< /ui >
 
    {{< img src="cloud_cost/budgets/budget-list-1.png" alt="Lister tous les budgets">}}
 
-Depuis une {{< ui >}}View Performance{{< /ui >}} page d'un budget individuel, vous pouvez basculer l'option de vue en haut à gauche :
+Depuis une {{< ui >}}View Performance{{< /ui >}} page d'un budget individuel, vous pouvez basculer l'option de vue en haut à gauche :
 
 <div class="alert alert-info">
 Vous ne pouvez pas consulter le budget par rapport aux dépenses réelles avant 15 mois, car les métriques de coût sont conservées pendant 15 mois.
 </div>
 
-- Vous pouvez consulter le statut budgétaire pour le {{< ui >}}current month{{< /ui >}} :
+- Vous pouvez consulter le statut budgétaire pour le {{< ui >}}current month{{< /ui >}} :
 
-   {{< img src="cloud_cost/budgets/budget-status-month-2.png" alt="Vue du statut budgétaire : afficher le mois en cours">}}
+   {{< img src="cloud_cost/budgets/budget-status-month-2.png" alt="Vue du statut budgétaire : afficher le mois en cours">}}
 
-- Ou vous pouvez consulter le statut budgétaire pour le {{< ui >}}entire duration (all){{< /ui >}} :
+- Ou vous pouvez consulter le statut budgétaire pour le {{< ui >}}entire duration (all){{< /ui >}} :
 
-   {{< img src="cloud_cost/budgets/budget-status-all-2.png" alt="Vue du statut budgétaire : afficher le budget total">}}
+   {{< img src="cloud_cost/budgets/budget-status-all-2.png" alt="Vue du statut budgétaire : afficher le budget total">}}
 
 Pour examiner les budgets :
 1. Depuis la page du budget individuel, filtrez les budgets à l'aide du menu déroulant en haut, ou {{< ui >}}Apply filter{{< /ui >}} dans le tableau pour examiner les dimensions qui dépassent le budget.
@@ -120,7 +165,7 @@ Pour supprimer un budget, cliquez sur l'icône de corbeille sur la page Budgets.
 
 ## Ajouter un budget à un dashboard {#add-a-budget-to-a-dashboard}
 
-Vous pouvez ajouter un budget à un dashboard de deux manières :
+Vous pouvez ajouter un budget à un dashboard de deux manières :
 
 - Créez un rapport budgétaire et cliquez sur {{< ui >}}Share{{< /ui >}} > {{< ui >}}Save to dashboard{{< /ui >}}.
 
@@ -215,13 +260,16 @@ Pour supprimer une valeur de remplacement, effacez le contenu de la cellule. La 
 | Afficher les budgets | `cloud_cost_management_read` |
 | Créer, modifier ou supprimer un budget | `ccm_budget_write` |
 | Modifier les valeurs de prévision personnalisées | `ccm_forecast_write` |
+| Créer ou modifier une limite de dépenses IA | `ccm_budget_write`, `monitors_write`, `workflows_write` et `workflows_read` |
 
 Pour obtenir la liste complète des autorisations CCM, consultez la [documentation sur les autorisations][4].
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/cost/plan/budgets
 [2]: /fr/cloud_cost_management/cost_changes/monitors/
 [3]: /fr/cloud_cost_management/planning/forecasting
 [4]: /fr/cloud_cost_management/setup/permissions
+[5]: /fr/monitors/
+[6]: /fr/actions/workflows/

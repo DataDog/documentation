@@ -34,6 +34,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/openai-datadog-ai-devops-agent/"
   tag: "Blog"
   text: "Datadog + OpenAI: Codex CLI integration for AI‑assisted DevOps"
+- link: "https://learn.datadoghq.com/courses/apm-error-tracking-ai-agents"
+  tag: "Learning Center"
+  text: "APM Error Tracking with AI Agents"
 algolia:
   tags: ["mcp", "mcp server"]
   rank: 90

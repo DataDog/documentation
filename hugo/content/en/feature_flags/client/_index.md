@@ -36,13 +36,15 @@ Datadog Feature Flags is built on the [OpenFeature standard](https://openfeature
 
 The JavaScript SDK, `@datadog/openfeature-browser`, supports [flag key obfuscation][2] for precomputed assignments in version `2.1.0` or later. No additional provider configuration is required.
 
+To protect flag assignments from response tampering, the JavaScript (browser) SDK can verify that each response comes from Datadog and was not changed or replayed. This feature, response signing, is in Preview. See [Verify Flag Responses with Response Signing][5].
+
 ## Opt out individual users or devices
 
 Flag evaluation opt-out and experimentation opt-out control different behaviors for a subject, such as a user or device. See [Flag Evaluation and Experimentation Opt-Out][3] for the shared concepts and SDK support considerations.
 
 ## Authorize assignment downloads
 
-Use [subject authorization][5] to restrict feature flag assignment downloads to authenticated users or accounts.
+Use [subject authorization][7] to restrict feature flag assignment downloads to authenticated users or accounts.
 
 ## Telemetry options by platform
 
@@ -106,8 +108,10 @@ See your platform's SDK page (select from the top of this page) for a concrete t
 ## Context attribute requirements
 
 <div class="alert alert-warning">
-Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong> and can cause exposure events to be silently dropped.
+Evaluation context attributes must be flat primitive values (strings, numbers, Booleans). Nested objects and arrays are <strong>not supported</strong>. Depending on the SDK, they can cause flag assignment requests to fail or exposure events to be silently dropped.
 </div>
+
+Datadog also limits the number of attributes, string value length, and event size. See [Attribute limits][6].
 
 Use flat attributes in your evaluation context:
 
@@ -143,4 +147,6 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [2]: /feature_flags/concepts/flag_key_obfuscation/
 [3]: /feature_flags/concepts/opt_out/
 [4]: /feature_flags/client/flutter/#flutter-integrated-setup
-[5]: /feature_flags/concepts/subject_authorization/
+[5]: /feature_flags/guide/prevent_response_tampering/
+[6]: /feature_flags/concepts/evaluation_context/#attribute-limits
+[7]: /feature_flags/concepts/subject_authorization/

@@ -1,44 +1,43 @@
 ---
-description: Guía para la monitorización de aplicaciones React Native híbridas.
+description: Guía para monitorear aplicaciones híbridas de React Native.
 further_reading:
 - link: /monitors/create/types/real_user_monitoring/
   tag: Documentación
-  text: Más información sobre monitores RUM
-title: Monitorizar aplicaciones React Native híbridas
+  text: Conozca los monitores RUM
+title: Monitoree aplicaciones híbridas de React Native
 ---
+## Descripción general {#overview}
 
-## Información general
+React Native es un framework de JavaScript para desarrollar aplicaciones móviles híbridas que pueden ejecutarse de forma nativa tanto en Android como en iOS.
 
-React Native es un marco de JavaScript para desarrollar aplicaciones móviles híbridas que pueden ejecutarse de forma nativa tanto en Android como en iOS.
+Si tiene una aplicación híbrida creada en React Native, puede usar Datadog para monitorear la misma aplicación tanto desde el lado nativo de Android o iOS como desde el lado de React Native.
 
-Si tienes una aplicación híbrida que está creada sobre React Native, puedes usar Datadog para monitorizar la misma aplicación tanto desde el lado nativo de Android o iOS como desde el lado de React Native.
+Los eventos RUM de ambas fuentes se reportan como provenientes de la misma aplicación y la misma fuente en Datadog RUM.
 
-Los eventos RUM de ambas fuentes se notifican como procedentes de la misma aplicación y la misma fuente en Datadog RUM.
+## Limitaciones {#limitations}
 
-## Limitaciones
+- Para el **seguimiento de errores, recursos e interacciones**, los SDK pueden funcionar de las siguientes maneras:
+  - Mediante *instrumentación automática* - Algunas clases y métodos de React se modifican para automatizar esto. La instrumentación automática para errores, recursos e interacciones de JavaScript solo se puede iniciar desde el código JavaScript.
+  - Mediante *instrumentación manual* - Por ejemplo, si desea reportar algo que considera un error, pero que no hará que la aplicación falle. 
+- Puede compartir la misma instancia del SDK principal entre el lado nativo y el de React Native sin tener que inicializar el SDK en ambos lados por separado. Esto le permite inicializar el SDK nativo en el lado nativo o en el de React Native (llamando a `DdSdkReactNative.initialize`) para que quede inicializado en ambos lados y los eventos aparezcan en la misma sesión de RUM. React Native utiliza la instancia principal predeterminada. Esto significa que puede utilizar *instrumentación manual* en ambos lados, pero la *instrumentación automática* solo se activa para el lado en el que se inicializó el SDK.
+- Puede reportar eventos o registros de Datadog RUM solo después de la inicialización. Si aún no ha inicializado el SDK, los eventos y registros no se envían.
+- No puede cambiar el atributo de fuente de una sesión de RUM: todos sus eventos de RUM aparecen bajo la misma fuente.
 
-- Para el **rastreo de errores, recursos e interacciones**, los SDKs pueden funcionar de las siguientes maneras:
-  - A través de la *Instrumentación automática*: algunas clases y métodos de React se modifican para automatizar esto. La instrumentación automática para errores, recursos e interacciones de JavaScript solo se puede iniciar desde el código de JavaScript.
-  - A través de la *Instrumentación manual*: por ejemplo, si quieres informar de algo que consideras un error, pero que no va a colapsar la aplicación.
-- Puedes compartir la misma instancia del SDK central entre nativo y React Native sin tener que inicializar el SDK en ambos lados por separado. Esto te permite inicializar el SDK nativo en el lado nativo o en el lado de React Native (llamando a `DdSdkReactNative.initialize`) y tenerlo inicializado para ambos lados, con eventos en la misma sesión RUM. React Native usa la instancia central por defecto. Esto significa que puedes usar la *Instrumentación manual* en ambos lados, pero la *Instrumentación automática* solo se activa para el lado en el que se inicializó el SDK.
-- Puedes informar de eventos o logs de Datadog RUM sólo después de la inicialización. Si aún no inicializaste el SDK, no se envían eventos ni logs.
-- No puedes cambiar el atributo de fuente de una sesión RUM; todos tus eventos RUM aparecen bajo la misma fuente.
+## Monitoree aplicaciones de React Native con contenido nativo {#monitor-react-native-apps-with-native-content}
 
-## Monitorización de aplicaciones React Native con contenido nativo
+Antes de comenzar a monitorear aplicaciones de React Native con contenido nativo, debe inicializar el SDK de React Native.
 
-Antes de que puedas empezar la monitorización de aplicaciones React Native con contenido nativo, necesitas inicializar el SDK de React Native.
+### Inicialice el SDK de React Native {#initialize-the-react-native-sdk}
 
-### Inicializar el SDK de React Native
+Para inicializar el SDK tanto en el lado de React Native como en el nativo, puede seguir la [documentación de React Native Monitoring][1]. 
 
-Para inicializar el SDK tanto en React Native como en el lado nativo, puedes seguir la [documentación de monitorización de React Native][1]. 
+Con esta configuración, puede llamar tanto a los SDK nativos como a los de React Native para registros, trazas y RUM.
 
-Con esta configuración, puedes llamar a los SDKs nativos y de React Native para logs, trazas (traces) y RUM.
-
-Recomendamos esta solución si no has utilizado nuestro SDK en el lado nativo antes de inicializarlo en el lado de React Native.
+Recomendamos esta solución si no ha utilizado nuestro SDK en el lado nativo antes de inicializarlo en el lado de React Native.
 
 {{< tabs >}}
 {{% tab "Android" %}}
-En Android, añade los SDKs de Datadog Android a tus dependencias en tu archivo `android/app/build.gradle`:
+En Android, agregue los SDK de Datadog para Android a sus dependencias en su archivo `android/app/build.gradle`:
 
 ```java
 // The version is set by @datadog/mobile-react-native
@@ -51,7 +50,7 @@ implementation "com.datadoghq:dd-sdk-android-webview"
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-En iOS, añade los SDKs de iOS Datadog a tus dependencias en tu archivo ios/Podfile para utilizarlos en archivos Objective C:
+En iOS, agregue los SDK de Datadog para iOS a sus dependencias en su ios/Podfile para usarlos en archivos de Objective C:
 
 ```ruby
 # Make sure the version matches the one from node_modules/@datadog/mobile-react-native/DatadogSDKReactNative.podspec
@@ -61,44 +60,44 @@ pod 'DatadogSDKObjc', '~> 2.5.0'
 {{% /tab %}}
 {{< /tabs >}}
 
-### Rastreo de las visitas nativas de RUM
+### Seguimiento de vistas RUM nativas {#tracking-native-rum-views}
 
-Si utilizas una biblioteca de navegación para tu aplicación React Native como `react-navigation`, al utilizar la opción de configuración `nativeViewTracking` se crean muchas vistas duplicadas.
+Si utiliza una biblioteca de navegación para su aplicación de React Native como `react-navigation`, el uso de la opción de configuración `nativeViewTracking` crea muchas vistas duplicadas.
 
-Si este es el caso, rastrea tus Vistas RUM nativas manualmente. Consulta la documentación para [iOS][2] y para [Android][3].
+En ese caso, realice el seguimiento de sus vistas RUM nativas manualmente. Consulte la documentación para [iOS][2] y para [Android][3].
 
-### Rastreo de los recursos nativos de RUM
+### Seguimiento de recursos RUM nativos {#tracking-native-rum-resources}
 
-Si has habilitado el rastreo con tu backend, los hosts de origen para tus recursos RUM nativos son los mismos que para tus recursos RUM de React Native.
+Si ha habilitado el rastreo con su backend, los hosts propios para sus recursos RUM nativos son los mismos que para sus recursos RUM de React Native.
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Si utilizas OkHttp, puedes utilizar el interceptor de Datadog para [rastrear automáticamente las solicitudes de red][1]. Alternativamente, puedes [rastrear manualmente los recursos][2].
+Si utiliza OkHttp, puede usar el interceptor de Datadog para [rastrear automáticamente las solicitudes de red][1]. Como alternativa, puede [rastrear recursos manualmente][2].
 
-[1]: https://docs.datadoghq.com/es/real_user_monitoring/ios/advanced_configuration/?tab=objectivec#automatically-track-network-requests
-[2]: https://docs.datadoghq.com/es/real_user_monitoring/android/advanced_configuration/?tab=kotlin#automatically-track-network-requests
+[1]: https://docs.datadoghq.com/es/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=ios#automatically-track-network-requests
+[2]: https://docs.datadoghq.com/es/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=android#automatically-track-network-requests
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-Puedes realizar un rastreo de las solicitudes de red mediante la monitorización de tu `URLSession`. Obtén más información sobre cómo [realizar un rastreo automático de las solicitudes de red][3].
+Puede rastrear las solicitudes de red monitoreando su `URLSession`. Obtenga más información sobre cómo [rastrear automáticamente las solicitudes de red][3].
 
-[3]: https://docs.datadoghq.com/es/real_user_monitoring/android/advanced_configuration/?tab=kotlin#custom-resources
+[3]: https://docs.datadoghq.com/es/real_user_monitoring/setup/enable_rum/track_network_requests/?platform=android#manually-track-network-requests
 {{% /tab %}}
 {{< /tabs >}}
 
-### Limitaciones
+### Limitaciones {#limitations-1}
 
-Si escribes algún código nativo que dependa del SDK de Datadog, asegúrate de ejecutar ese código **después** de inicializar el SDK en el lado de React Native. Cuando inicializas el SDK en el lado de React Native, también se inicializa en el lado nativo.
+Si escribe código nativo que dependa del SDK de Datadog, asegúrese de ejecutar ese código **después** de inicializar el SDK en el lado de React Native. Cuando inicializa el SDK en el lado de React Native, también se inicializa en el lado nativo.
 
-## Monitorización de aplicaciones nativas con pantallas de React Native
+## Monitoree aplicaciones nativas con pantallas de React Native {#monitor-native-apps-with-react-native-screens}
 
-Antes de que puedas empezar la monitorización de aplicaciones React Native con contenido nativo, necesitas inicializar el SDK de React Native.
+Antes de comenzar a monitorear aplicaciones de React Native con contenido nativo, debe inicializar el SDK de React Native.
 
-### Inicializar el SDK de React Native
+### Inicialice el SDK de React Native {#initialize-the-react-native-sdk-1}
 
-Instala el SDK de React Native Datadog con las siguientes opciones de comando:
+Instale el SDK de Datadog para React Native con las siguientes opciones de comando:
 
 ```shell
 yarn add @datadog/mobile-react-native
@@ -113,7 +112,7 @@ npm install @datadog/mobile-react-native
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Añade el SDK de Android Datadog a tus dependencias en tu archivo `android/app/build.gradle`:
+Añada el SDK de Datadog para Android a sus dependencias en su archivo `android/app/build.gradle`:
 
 ```gradle
 // The version is set by @datadog/mobile-react-native
@@ -123,26 +122,26 @@ implementation "com.datadoghq:dd-sdk-android-trace"
 implementation "com.datadoghq:dd-sdk-android-webview"
 ```
 
-Inicializa el SDK en el lado nativo. Consulta la documentación oficial de [Android][1] para obtener instrucciones.
+Inicialice el SDK en el lado nativo. Consulte la documentación oficial de [Android][1] para obtener instrucciones.
 
-[1]: /es/real_user_monitoring/mobile_and_tv_monitoring/android/setup/?tab=kotlin
+[1]: /es/real_user_monitoring/setup/install/?platform=android
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-Inicializa el SDK en el lado nativo. Consulta la documentación oficial de [iOS][1] para obtener instrucciones.
+Inicialice el SDK en el lado nativo. Consulte la documentación oficial de [iOS][1] para obtener instrucciones.
 
-[1]: /es/real_user_monitoring/mobile_and_tv_monitoring/ios/setup/?tab=cocoapods
+[1]: /es/real_user_monitoring/setup/install/?platform=ios
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Instrumentación de vistas RUM de React Native
+### Instrumentación de vistas RUM de React Native {#instrumenting-react-native-rum-views}
 
 {{< tabs >}}
 {{% tab "Android" %}}
 
-Utiliza un `ComponentPredicate` para filtrar las vistas nativas creadas por tus bibliotecas de navegación:
+Utilice un `ComponentPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
 
 ```kotlin
 // Adapt the Fragment type to your View tracking strategy
@@ -166,14 +165,14 @@ class RNComponentPredicate : ComponentPredicate<Fragment> {
 // Use it in your RUM configuration
 rumConfiguration.useViewTrackingStrategy(FragmentViewTrackingStrategy(true, RNComponentPredicate()))
 ```
-A continuación, utiliza `@datadog/mobile-react-navigation` para realizar un rastreo de tus vistas.
+Luego, utilice `@datadog/mobile-react-navigation` para realizar el seguimiento de sus vistas.
 
-Si has activado el enmascaramiento de ProGuard, añade reglas para evitar el enmascaramiento de los paquetes de destino en las compilaciones de lanzamiento.
+Si ha habilitado la ofuscación de ProGuard, añada reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
 
 {{% /tab %}}
 {{% tab "iOS" %}}
 
-Utiliza un `UIKitRUMViewsPredicate` para filtrar las vistas nativas creadas por tus bibliotecas de navegación:
+Utilice un `UIKitRUMViewsPredicate` para filtrar las vistas nativas creadas por sus bibliotecas de navegación:
 
 ```swift
 class RNHybridPredicate: UIKitRUMViewsPredicate {
@@ -200,9 +199,9 @@ let rumConfiguration = RUM.Configuration(
 {{% /tab %}}
 {{< /tabs >}}
 
-### Instrumentación de errores, interacciones y recursos de React Native
+### Instrumentación de errores, interacciones y recursos de React Native {#instrumenting-react-native-errors-interactions-and-resources}
 
-Envuelve tu aplicación React Native con el componente `DatadogProvider` para registrar automáticamente errores, interacciones y recursos de React Native RUM:
+Envuelva su aplicación de React Native con el componente `DatadogProvider` para registrar automáticamente errores, interacciones y recursos de RUM de React Native:
 
 ```jsx
 const configuration = {
@@ -235,7 +234,7 @@ const RNApp = props => {
 AppRegistry.registerComponent('RNApp', () => RNApp);
 ```
 
-Para eliminar las interacciones duplicadas en **Android**, filtra las interacciones de React Native en el lado nativo con un EventMapper:
+Para eliminar interacciones duplicadas en **Android**, filtre las interacciones de React Native en el lado nativo con un EventMapper:
 
 ```kotlin
 class RNActionEventMapper : EventMapper<ActionEvent> {
@@ -252,13 +251,13 @@ class RNActionEventMapper : EventMapper<ActionEvent> {
 rumConfiguration.setActionEventMapper(RNActionEventMapper())
 ```
 
-Si has activado el enmascaramiento de ProGuard, añade reglas para evitar el enmascaramiento de los paquetes de destino en las compilaciones de lanzamiento.
+Si ha habilitado la ofuscación de ProGuard, añada reglas para evitar la ofuscación de los paquetes de destino en las compilaciones de lanzamiento.
 
-### Limitaciones
+### Limitaciones {#limitations-2}
 
-Si has especificado un `resourceEventMapper` o `actionEventMapper` en tu configuración de React Native, los recursos y acciones no serán eliminados si devuelves `null` en el asignador.
+Si especificó un `resourceEventMapper` o `actionEventMapper` en su configuración de React Native, los recursos y las acciones no se descartarán si devuelve `null` en el mapper.
 
-Para mantener esta funcionalidad, añade los siguientes fragmentos en tu configuración nativa para tu plataforma:
+Para mantener esta funcionalidad, agregue los siguientes fragmentos en su configuración nativa para su plataforma:
 
 {{< tabs >}}
 {{% tab "Android" %}}
@@ -311,10 +310,10 @@ RUM.Configuration(
 {{% /tab %}}
 {{< /tabs >}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/mobile_and_tv_monitoring/react_native/setup/
-[2]: /es/real_user_monitoring/mobile_and_tv_monitoring/ios/advanced_configuration/?tab=swift#custom-views
-[3]: /es/real_user_monitoring/mobile_and_tv_monitoring/android/advanced_configuration/?tab=kotlin#custom-views
+[1]: /es/real_user_monitoring/setup/install/?platform=react_native
+[2]: /es/real_user_monitoring/setup/enable_rum/track_navigation/?platform=ios#manually-track-views
+[3]: /es/real_user_monitoring/setup/enable_rum/track_navigation/?platform=android#manually-track-views

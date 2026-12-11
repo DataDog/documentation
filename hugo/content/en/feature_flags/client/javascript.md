@@ -91,6 +91,8 @@ Define who or what the flag evaluation applies to using an evaluation context. T
 
 <div class="alert alert-warning">Datadog Feature Flags requires evaluation context attributes to be flat primitive values: strings, numbers, and Booleans. Do not pass nested objects or arrays; they are not supported and can cause exposure data to be dropped.</div>
 
+Include all targeting attributes available at startup in the evaluation context you pass when you register the provider. The provider uses this context for its first flag configuration request. Use `OpenFeature.setContext()` to [update the evaluation context](#update-the-evaluation-context) when it changes after initialization.
+
 {{< code-block lang="javascript" >}}
 const evaluationContext = {
   targetingKey: 'user-123',
@@ -238,6 +240,8 @@ The web provider also supports these optional settings:
 | --- | --- | --- |
 | `trackExposures` | `true` | Send exposure events to the exposures intake. Available in version 2.3.0 and later. Replaces the deprecated `enableExposureLogging` option. To record exposures in your own data store, see [Record Feature Flag Exposures in Your Own Data Store][7]. |
 | `enableFlagEvaluationTracking` | `true` | Send aggregated flag evaluation telemetry. |
+| `recordExposures` | `true` | Record evaluations through this provider as exposures. Set to `false` to evaluate without recording an exposure. See [Record the exposure at a later evaluation](#record-the-exposure-at-a-later-evaluation). |
+| `trackEvaluations` | `true` | Send flag evaluation events and RUM feature flag evaluations for this provider. Set to `false` to turn off both for this provider. See [Record the exposure at a later evaluation](#record-the-exposure-at-a-later-evaluation). |
 | `enableRumFeatureFlagTracking` | `true` | Add flag evaluations to RUM events when Browser RUM is available. Enabling this option can increase RUM-billed event counts. |
 | `enableEvaluationTelemetryOptOutParameter` | `false` | In version `2.2.0` or later, honor the Boolean `dd_evaluation_telemetry_opt_out` context attribute. See [Flag evaluation opt-out](#flag-evaluation-opt-out). |
 | `experimentationOptOutMode` | `ExperimentationOptOutMode.Disabled` | In version `2.2.0` or later, select how to honor the `dd_experimentation_opt_out_at` context timestamp. See [Experimentation opt-out](#experimentation-opt-out). |
@@ -401,6 +405,47 @@ The SDK sends the selection as `selected_flag_tags` and `selected_flag_key_patte
 
 Use `ExposureHook` to record exposures in your own logs, data warehouse, or analytics pipeline. It calls your code after each flag evaluation with the same exposure decision that the provider uses for Datadog. To stop sending exposures to Datadog, set `trackExposures: false`. This requires `@datadog/openfeature-browser` 2.3.0 or later. See [Record Feature Flag Exposures in Your Own Data Store][7].
 
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, register a second provider under its own OpenFeature domain with exposures and evaluation telemetry turned off. Keep the default provider for all other evaluations:
+
+```javascript
+import { DatadogProvider } from '@datadog/openfeature-browser';
+import { OpenFeature } from '@openfeature/web-sdk';
+
+const options = {
+  applicationId: '<APPLICATION_ID>',
+  clientToken: '<CLIENT_TOKEN>',
+  site: '{{< region-param key="dd_site" code="true" >}}',
+  env: '<ENV_NAME>',
+};
+const context = { targetingKey: 'user-123' };
+
+await OpenFeature.setProviderAndWait(new DatadogProvider(options), context);
+await OpenFeature.setProviderAndWait(
+  'no-exposures',
+  new DatadogProvider({ ...options, recordExposures: false, trackEvaluations: false }),
+  context
+);
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+const planned = OpenFeature.getClient('no-exposures').getStringValue('notification-copy', 'control');
+
+// When the subject opens the notification: the same variant, and the exposure.
+const seen = OpenFeature.getClient().getStringValue('notification-copy', 'control');
+```
+
+| Provider option | When set to `false` |
+| --- | --- |
+| `recordExposures` | Evaluations through the provider are not exposures. The provider sends nothing to the exposures intake, doesn't read or write the exposure cache, and `ExposureHook` reports `isExposure()` as `false`. A later evaluation of the same flag through another provider still records the exposure. |
+| `trackEvaluations` | The provider sends no flag evaluation events and adds no feature flag evaluations to RUM. |
+
+Both options default to `true` and apply only to the provider that you create with them, including through the shared hooks from `createDatadogExposureLoggingHook`, `createDatadogEvaluationLoggingHook`, and `createDatadogRumTrackingHook`. They can only narrow the other tracking options, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- `recordExposures: false` differs from `trackExposures: false`. With `trackExposures: false`, the provider keeps recording exposures and stops only sending them to Datadog.
+- Each provider fetches its own assignments. Pass the same evaluation context to both providers so that they return the same variant. If assignments change between the two fetches, the providers can return different variants.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default provider, the subject is missing from the results. Use the second provider only for evaluations that come before an evaluation that records the exposure.
+
 ## Control flag evaluation telemetry and experiment participation
 
 In `@datadog/openfeature-browser` version `2.2.0` or later, use separate controls to manage flag evaluation telemetry and experiment participation for each subject. Both controls are disabled by default. For shared behavior and policy selection across client SDKs, see [Flag Evaluation and Experimentation Opt-Out][9].
@@ -505,7 +550,7 @@ See [Browser Rules-Based Evaluation][4] for configuration and tracking-hook setu
 
 ## Authorize assignment downloads
 
-Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][10] to register an OIDC provider and configure the environment.
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][11] to register an OIDC provider and configure the environment.
 
 In `@datadog/openfeature-browser` version `2.4.0` or later, pass a backend-issued JWT in the reserved `dd_assignment_token` evaluation context field.
 
@@ -573,6 +618,36 @@ For setup, configuration formats, and optional tracking, see [Browser Rules-Base
 
 To browse your organization's flags and override them locally while you develop, compose the `DatadogDevtools` wrapper into your provider stack and use the **Feature Flags** tab in the [Datadog Browser SDK developer extension][3].
 
+## Limit the age of flags
+
+Two optional provider settings limit how long the provider uses flags without a new response from Datadog. Both are in milliseconds, and both are off by default. They apply in all response signing modes, including `'off'`, and to flags from the persistent cache and `initialFlagsConfiguration`.
+
+| Setting | After the limit | Provider status | Evaluation reason |
+| --- | --- | --- | --- |
+| `staleAfter` | The provider still serves the flags. | `STALE` | `STALE` |
+| `expireAfter` | The provider returns default values. | `ERROR` | `ERROR`, with error code `GENERAL` |
+
+{{< code-block lang="javascript" >}}
+const provider = new DatadogProvider({
+  clientToken: '<CLIENT_TOKEN>',
+  env: '<ENV_NAME>',
+  staleAfter: 60 * 60 * 1000, // 1 hour: serve with reason STALE
+  expireAfter: 24 * 60 * 60 * 1000, // 24 hours: return default values
+})
+{{< /code-block >}}
+
+- Set `expireAfter` if a network component, such as a proxy, can block flag refreshes. Without a limit, this component can keep old flag values in use for as long as it blocks refreshes. `staleAfter` only tells your application that the flags are old.
+- The age counts from when the provider sent the request for the flags. After a page reload, the provider waits only for the rest of each limit.
+- A negative value is the same as `0`. `staleAfter: 0` marks every served value `STALE`, and `expireAfter: 0` serves no flags. `Infinity` sets no limit.
+- If `staleAfter` is not less than `expireAfter`, the provider logs a warning, and the flags expire without a stale period.
+- When the flags reach `staleAfter`, the provider changes to `STALE` and emits one `PROVIDER_STALE` event. A new response that is younger than `staleAfter` changes the status to `READY`.
+- When the flags reach `expireAfter`, the provider changes to `ERROR` and emits `PROVIDER_ERROR`. Evaluations return default values with the message `The flags are older than expireAfter`. The provider does not use cached flags that are already older than `expireAfter`.
+- The provider fetches flags only at initialization and when the evaluation context changes. To keep flags in use, call `OpenFeature.setContext()` more often than `expireAfter`.
+
+## Verify flag responses with response signing
+
+Response signing lets the SDK verify that each flag assignment response comes from Datadog and was not changed or replayed. It is in Preview. To enable it and to handle verification failures, see [Verify Flag Responses with Response Signing][10].
+
 ## Testing
 
 You can test against a dedicated Datadog test environment with the real `DatadogProvider`, or swap it for OpenFeature's `InMemoryProvider` to control flag values directly in test code. This section shows the in-memory approach, which keeps tests hermetic and offline. `InMemoryProvider` is exported directly from `@openfeature/web-sdk`, so no additional dependency is required.
@@ -631,4 +706,5 @@ The Web SDK flag shape requires `variants`, `defaultVariant`, and `disabled`. Om
 [8]: /feature_flags/guide/proxy_sdk_traffic/
 
 [9]: /feature_flags/concepts/opt_out/
-[10]: /feature_flags/concepts/subject_authorization/
+[10]: /feature_flags/guide/prevent_response_tampering/
+[11]: /feature_flags/concepts/subject_authorization/

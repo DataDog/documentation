@@ -11,7 +11,7 @@ further_reading:
 - link: /synthetics/browser_tests
   tag: Documentation
   text: En savoir plus sur les tests de navigateurs Synthetic
-- link: /real_user_monitoring/application_monitoring/browser/tracking_user_actions
+- link: /real_user_monitoring/setup/enable_rum/track_user_interactions/?platform=browser
   tag: Documentation
   text: En savoir plus sur les actions RUM
 - link: /real_user_monitoring/session_replay
@@ -81,7 +81,7 @@ Ajoutez les sections les plus populaires de votre application à un test de navi
 
 [1]: https://app.datadoghq.com/synthetics/test-coverage/browser
 [2]: /fr/synthetics/guide/explore-rum-through-synthetics/
-[3]: /fr/real_user_monitoring/application_monitoring/browser/data_collected/
+[3]: /fr/real_user_monitoring/setup/data_collected/?platform=browser
 [4]: /fr/synthetics/browser_tests/
 [5]: /fr/real_user_monitoring/guide/send-rum-custom-actions/
 [6]: /fr/synthetics/metrics/
