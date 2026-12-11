@@ -9972,6 +9972,54 @@ menu:
           - AggregateLLMObsExperimentation
         unstable: []
         order: 33
+    - name: Create or update a custom evaluator configuration
+      url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
+      identifier: agent-observability-create-or-update-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateLLMObsCustomEvalConfig
+        unstable: []
+        order: 26
+    - name: Get a custom evaluator configuration
+      url: /api/latest/agent-observability/get-a-custom-evaluator-configuration/
+      identifier: agent-observability-get-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetLLMObsCustomEvalConfig
+        unstable: []
+        order: 25
+    - name: Delete a custom evaluator configuration
+      url: /api/latest/agent-observability/delete-a-custom-evaluator-configuration/
+      identifier: agent-observability-delete-a-custom-evaluator-configuration
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteLLMObsCustomEvalConfig
+        unstable: []
+        order: 27
+    - name: List custom evaluator configurations
+      url: /api/latest/agent-observability/list-custom-evaluator-configurations/
+      identifier: agent-observability-list-custom-evaluator-configurations
+      parent: agent-observability
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListLLMObsCustomEvalConfigs
+        unstable: []
+        order: 72
     - name: Update annotation queue label schema
       url: /api/latest/agent-observability/update-annotation-queue-label-schema/
       identifier: agent-observability-update-annotation-queue-label-schema
@@ -10128,58 +10176,6 @@ menu:
           - GetLLMObsAnnotatedInteractionsByTraceIDs
         unstable: []
         order: 39
-    - name: Create or update a custom evaluator configuration
-      url: /api/latest/agent-observability/create-or-update-a-custom-evaluator-configuration/
-      identifier: agent-observability-create-or-update-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 26
-    - name: Get a custom evaluator configuration
-      url: /api/latest/agent-observability/get-a-custom-evaluator-configuration/
-      identifier: agent-observability-get-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 25
-    - name: Delete a custom evaluator configuration
-      url: /api/latest/agent-observability/delete-a-custom-evaluator-configuration/
-      identifier: agent-observability-delete-a-custom-evaluator-configuration
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteLLMObsCustomEvalConfig
-        unstable:
-          - v2
-        order: 27
-    - name: List custom evaluator configurations
-      url: /api/latest/agent-observability/list-custom-evaluator-configurations/
-      identifier: agent-observability-list-custom-evaluator-configurations
-      parent: agent-observability
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListLLMObsCustomEvalConfigs
-        unstable:
-          - v2
-        order: 72
     - name: Agentless Scanning
       url: /api/latest/agentless-scanning/
       identifier: agentless-scanning
