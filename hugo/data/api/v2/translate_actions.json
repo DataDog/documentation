@@ -6138,7 +6138,7 @@
     "summary": "List all WAF custom rules"
   },
   "CreateApplicationSecurityWafCustomRule": {
-    "description": "Create a new WAF custom rule with the given parameters.\nThe server generates the rule ID; any `id` sent in the request is ignored.\nIf another rule has the same name, the new rule is renamed to `<name> - N`.\nMaking a `business_logic` rule blocking returns a 403.",
+    "description": "Create a new WAF custom rule with the given parameters.",
     "summary": "Create a WAF custom rule",
     "request_description": "The definition of the new WAF Custom Rule.",
     "request_schema_description": "Request object that includes the custom rule to create."
@@ -6152,7 +6152,7 @@
     "summary": "Get a WAF custom rule"
   },
   "UpdateApplicationSecurityWafCustomRule": {
-    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nMaking a `business_logic` rule blocking returns a 403.",
+    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.",
     "summary": "Update a WAF Custom Rule",
     "request_description": "New definition of the WAF Custom Rule.",
     "request_schema_description": "Request object that includes the Custom Rule to update."
@@ -6162,7 +6162,7 @@
     "summary": "List all WAF exclusion filters"
   },
   "CreateApplicationSecurityWafExclusionFilter": {
-    "description": "Create a new WAF exclusion filter with the given parameters.\nThe server generates the exclusion filter ID; any `id` sent in the request is ignored.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
+    "description": "Create a new WAF exclusion filter with the given parameters.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
     "summary": "Create a WAF exclusion filter",
     "request_description": "The definition of the new WAF exclusion filter.",
     "request_schema_description": "Request object for creating a single WAF exclusion filter."
@@ -6186,7 +6186,7 @@
     "summary": "List all WAF policies"
   },
   "CreateApplicationSecurityWafPolicy": {
-    "description": "Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.\nSet `basedOn` to clone an existing policy.",
+    "description": "Create a new WAF policy.",
     "summary": "Create a WAF Policy",
     "request_description": "The new WAF policy.",
     "request_schema_description": "Request object that includes the policy to create."
