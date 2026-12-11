@@ -811,6 +811,8 @@ The OpenAI integration instruments the following methods, including streamed cal
    - `AsyncOpenAI().responses.parse()` (as of `ddtrace==3.17.0`)
 -  [Calls made to DeepSeek through the OpenAI Python SDK][6] (as of `ddtrace==3.1.0`)
 
+Starting in `ddtrace` 4.19.0, the Python OpenAI integration captures GPT Live conversations over primary WebSocket connections. See [Multimodal Support](/llm_observability/instrument/multimodal/#automatic-instrumentation) for requirements and playback details.
+
 [1]: /integrations/openai/
 [2]: https://platform.openai.com/docs/api-reference/introduction
 [3]: https://platform.openai.com/docs/api-reference/completions
