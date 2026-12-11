@@ -77,7 +77,7 @@ For the installer's options, verification steps, and uninstallation, see the [in
 <span id="adapt-an-existing-setup"></span>
 <span id="adapt-to-ddot-with-a-coding-agent"></span>
 
-A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT. The existing applications can have no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix. The [coding agent guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. The guide keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate an existing setup][19].
+A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT. The existing applications can have no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix. The [coding agent guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. The guide keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate existing instrumentation][19].
 
 Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
 

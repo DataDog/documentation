@@ -9,7 +9,7 @@ further_reading:
       text: 'Trace context propagation'
       tag: 'Documentation'
     - link: '/opentelemetry/instrument/migrate/'
-      text: 'Migrate an existing setup'
+      text: 'Migrate existing instrumentation'
       tag: 'Documentation'
     - link: '/opentelemetry/guide/combining_otel_and_datadog_metrics/'
       text: 'Combining OpenTelemetry and Datadog metrics'

@@ -19,7 +19,7 @@ To instrument an application with OpenTelemetry, add an OpenTelemetry SDK to the
 
 To get started, choose how the SDK gets into your application and which SDK to use. Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
 
-If you already have OpenTelemetry or Datadog instrumentation, see [Migrate an existing setup][12]. If you already run upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector, you don't need to migrate to DDOT. Adopt DDOT components when you want their Datadog-specific capabilities.
+If you already have OpenTelemetry or Datadog instrumentation, see [Migrate existing instrumentation][12]. If you already run upstream OpenTelemetry SDKs and the upstream OpenTelemetry Collector, you don't need to migrate to DDOT. Adopt DDOT components when you want their Datadog-specific capabilities.
 
 ## Choose a setup method
 

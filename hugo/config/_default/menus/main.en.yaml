@@ -802,7 +802,7 @@ menu:
       identifier: otel_env_var
       parent: otel-instrumentation
       weight: 304
-    - name: Migrate an Existing Setup
+    - name: Migrate Existing Instrumentation
       url: /opentelemetry/instrument/migrate/
       identifier: otel_instrument_migrate
       parent: otel-instrumentation
@@ -817,7 +817,7 @@ menu:
       identifier: otel-dd-sdk-parent
       parent: otel-instrumentation
       weight: 298
-    - name: Troubleshooting
+    - name: Troubleshoot Instrumentation
       url: /opentelemetry/instrument/troubleshooting/
       identifier: otel_instrument_troubleshooting
       parent: otel-instrumentation

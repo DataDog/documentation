@@ -15,7 +15,7 @@ further_reading:
       text: 'DDOT Collector'
       tag: 'Documentation'
     - link: '/opentelemetry/instrument/migrate/'
-      text: 'Migrate an existing setup'
+      text: 'Migrate existing instrumentation'
       tag: 'Documentation'
 algolia:
   tags: ['otel custom instrumentation']
@@ -33,7 +33,7 @@ DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-spec
 - They use the standard OpenTelemetry configuration: the `OTEL_*` environment variables and the OpenTelemetry API.
 - You deploy them with the community OpenTelemetry tools, such as the OpenTelemetry Operator.
 
-To move a service between a DDOT SDK and the upstream OpenTelemetry SDK, change its image or package. Its OpenTelemetry configuration and its OpenTelemetry Collector stay the same. To move a service from a Datadog SDK to a DDOT SDK, change its configuration. Both use the same SDK binary. See [Migrate an existing setup][1].
+To move a service between a DDOT SDK and the upstream OpenTelemetry SDK, change its image or package. Its OpenTelemetry configuration and its OpenTelemetry Collector stay the same. To move a service from a Datadog SDK to a DDOT SDK, change its configuration. Both use the same SDK binary. See [Migrate existing instrumentation][1].
 
 ## What DDOT SDKs add
 
@@ -88,7 +88,7 @@ Set up DDOT SDKs with the same steps as the upstream OpenTelemetry SDKs, plus th
 
 - **On Kubernetes**: [Automatic injection with the OpenTelemetry Operator][13].
 - **Everywhere else**: the [manually managed SDK page for your language][14].
-- **From Datadog SDKs or upstream OpenTelemetry SDKs**: [Migrate an existing setup][1].
+- **From Datadog SDKs or upstream OpenTelemetry SDKs**: [Migrate existing instrumentation][1].
 
 For each variable, including the sampling settings, see [Configuration][15]. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog](/opentelemetry/setup/).
 

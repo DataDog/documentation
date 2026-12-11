@@ -799,7 +799,7 @@ For a complete list of all shared OTLP environment variables, see [OpenTelemetry
 
 ### Existing OTel setup
 
-To move a service from an upstream OpenTelemetry SDK, see [Migrate an existing setup][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
+To move a service from an upstream OpenTelemetry SDK, see [Migrate existing instrumentation][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
 
 {% if equals($prog_lang, "dot_net") %}
 1. Add the Datadog SDK (`dd-trace-dotnet`) to your project and enable its instrumentation.

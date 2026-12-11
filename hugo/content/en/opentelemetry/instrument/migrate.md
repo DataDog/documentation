@@ -1,5 +1,5 @@
 ---
-title: Migrate an Existing Setup
+title: Migrate Existing Instrumentation
 description: Move existing instrumentation to DDOT SDKs or upstream OpenTelemetry SDKs, one workload at a time. Start from Datadog SDKs, upstream OpenTelemetry SDKs, or an existing OpenTelemetry Operator or OpenTelemetry Collector setup.
 further_reading:
     - link: 'https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md'
