@@ -8,7 +8,7 @@ beta: true
 description: Aprenda a enviar acciones personalizadas para ampliar su colección de
   interacciones de usuario.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentación
   text: Visualice sus datos de RUM en el Explorador de RUM
 - link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
@@ -106,6 +106,6 @@ El siguiente ejemplo muestra el valor promedio del carrito por país en los últ
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/application_monitoring/browser/data_collected/?tab=useraction#action-attributes
-[2]: /es/real_user_monitoring/application_monitoring/browser/advanced_configuration/#replace-global-context
-[3]: /es/real_user_monitoring/explorer
+[1]: /es/real_user_monitoring/setup/data_collected/?platform=browser&tab=useraction#action-attributes
+[2]: /es/real_user_monitoring/enrich_rum_data/add_custom_context/?platform=browser#add-global-attributes
+[3]: /es/real_user_monitoring/investigate_problems/explore_retained_data/

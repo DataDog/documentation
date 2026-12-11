@@ -17,6 +17,9 @@ further_reading:
     - link: '/opentelemetry/instrument/migrate/'
       text: 'Migrate an existing setup'
       tag: 'Documentation'
+    - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+      tag: "Blog"
+      text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 algolia:
   tags: ['otel custom instrumentation']
 ---

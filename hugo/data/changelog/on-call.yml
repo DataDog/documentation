@@ -154,3 +154,38 @@ entries:
       - GetOnCallTeamRoutingRules
       - SetOnCallTeamRoutingRules
     title: Add customizable_content to On-Call Slack routing rule action
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateOnCallEscalationPolicy
+      - CreateOnCallPageComment
+      - CreateOnCallSchedule
+      - CreateScheduleOverrides
+      - CreateUserNotificationChannel
+      - CreateUserNotificationRule
+      - DeleteOnCallEscalationPolicy
+      - DeleteOnCallSchedule
+      - DeleteScheduleOverride
+      - DeleteUserNotificationChannel
+      - DeleteUserNotificationRule
+      - GetOnCallEscalationPolicy
+      - GetOnCallPage
+      - GetOnCallSchedule
+      - GetOnCallTeamRoutingRules
+      - GetScheduleOnCallResponders
+      - GetScheduleOnCallUser
+      - GetTeamOnCallUsers
+      - GetUserNotificationChannel
+      - GetUserNotificationRule
+      - ListOnCallEscalationPolicies
+      - ListOnCallPages
+      - ListOnCallSchedules
+      - ListScheduleOverrides
+      - ListUserNotificationChannels
+      - ListUserNotificationRules
+      - SetOnCallTeamRoutingRules
+      - UpdateOnCallEscalationPolicy
+      - UpdateOnCallSchedule
+      - UpdateUserNotificationRule
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
