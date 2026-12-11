@@ -35,10 +35,10 @@ Use Data Diff to confirm that a migration or replication job copied a table corr
 Data Diff finds the individual rows that differ. To alert on a schedule when a metric such as row count differs between two assets, use a [source to target monitor][1].
 
 Data Diff supports the following platforms:
-  - Snowflake. See [Snowflake][2].
-  - MySQL, monitored through the Datadog Agent.
+- Snowflake. See [Snowflake][2].
+- MySQL, monitored through the Datadog Agent.
 
-Contact your Datadog representative if you want to use Data Diff with Databricks Unity Catalog.
+To use Data Diff with Databricks Unity Catalog tables, contact your Datadog representative.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ To use Data Diff, you must meet the following requirements:
 - The Datadog user or role has `SELECT` access on the source and target tables and every table that a SQL dataset reads.
     - In Snowflake, the `grant_database_access` procedure in the [Snowflake setup][3] grants this access for each database you list.
 - Data Diff is turned on for your organization. See [Turn on Data Diff](#turn-on-data-diff).
-- Have the Data Diff permissions for the actions you take. See [Permissions](#permissions).
+- You have the Data Diff permissions for the actions you take. See [Permissions](#permissions).
 
 The source and target datasets can be in the same account, in different accounts, or on different platforms. Diff queries run through the Data Observability connection of each account and use compute in your databases. In Snowflake, they run on the default warehouse of the Datadog user and use Snowflake credits.
 
@@ -82,7 +82,7 @@ GRANT USAGE ON SCHEMA <RESULTS_DATABASE>.<RESULTS_SCHEMA> TO ROLE DATADOG_ROLE;
 GRANT CREATE TABLE ON SCHEMA <RESULTS_DATABASE>.<RESULTS_SCHEMA> TO ROLE DATADOG_ROLE;
 ```
 
-The Datadog role creates `DIFF_RESULTS` and owns it, so it does not need additional grants on the table. If the schema has a future grant that gives ownership of new tables to another role, grant the Datadog role `SELECT`, `INSERT`, and `DELETE` on `DIFF_RESULTS` after Datadog creates it.
+The Datadog role creates `DIFF_RESULTS` and owns it, so it does not need additional grants on the table. A schema might have a future grant that gives ownership of new tables to another role. In that case, grant the Datadog role `SELECT`, `INSERT`, and `DELETE` on `DIFF_RESULTS` after Datadog creates it.
 
 Viewing the storage settings requires the Data Observability Data Diff Config Read permission. Changing them requires the Data Observability Data Diff Config Write permission.
 
@@ -127,7 +127,7 @@ Then configure the diff:
 
 ### Map columns
 
-The column mapping tells Datadog how the two datasets line up. It defines which columns identify the same row on both sides, and which source column to compare with each target column. After you select both datasets, Datadog suggests a column mapping and a primary key. Review the primary key before you create the diff.
+The column mapping tells Datadog how the two datasets line up. It defines which columns identify the same row on both sides, and which source column to compare with which target column. After you select both datasets, Datadog suggests a column mapping and a primary key. Review the primary key before you create the diff.
 
 The mapping has three groups:
 
@@ -198,7 +198,7 @@ In the Data Catalog, the {{< ui >}}Data Diff{{< /ui >}} tab appears on the pages
 The diff page shows:
 
 - {{< ui >}}Source{{< /ui >}} and {{< ui >}}Target{{< /ui >}} cards with each dataset's account, table or query, row count, {{< ui >}}WHERE{{< /ui >}} filter, and primary key columns.
-- {{< ui >}}Run history{{< /ui >}}: A timeline of the diff's runs that shows the removed, modified, and added rows in each run, and the next scheduled run for a scheduled diff. Runs that reach the differing row limit or found no differences are marked. Select a run to view its results.
+- {{< ui >}}Run history{{< /ui >}}: A timeline of the diff's runs that shows the removed, modified, and added rows in each run, and the next scheduled run for a scheduled diff. Runs that reach the differing row limit or find no differences are marked. Select a run to view its results.
 - The results of the selected run:
   - Toggle {{< ui >}}Removed{{< /ui >}}, {{< ui >}}Modified{{< /ui >}}, and {{< ui >}}Added{{< /ui >}} to choose which rows to show. Each toggle shows its row count.
   - To include columns whose values match, turn on the {{< ui >}}Show unchanged columns{{< /ui >}} toggle. The label includes the number of unchanged columns, for example {{< ui >}}Show 3 unchanged columns{{< /ui >}}.
