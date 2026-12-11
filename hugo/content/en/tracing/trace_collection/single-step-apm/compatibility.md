@@ -14,8 +14,6 @@ Single Step Instrumentation (SSI) has compatibility requirements that vary by op
 
 ## Compatibility by application environment
 
-<div class="alert alert-warning">ECS Fargate is not supported.</div>
-
 Select your environment to see compatibility requirements and limitations:
 
 {{< tabs >}}
@@ -99,6 +97,32 @@ Select your environment to see compatibility requirements and limitations:
 ### Limitations
 
 - **IIS only**: Only .NET applications running in IIS are supported.
+
+{{% /tab %}}
+
+{{% tab "Serverless" %}}
+
+### Compatibility
+
+- **Status**: Preview
+- **Supported platforms**:
+  - **Amazon ECS Fargate**: Linux tasks (`x86_64`, `arm64`)
+  - **Google Cloud Run**: Container services and 2nd gen functions (`x86_64`)
+  - **Azure Container Apps** (`x86_64`)
+  - **Azure App Service**: Code-based Linux Web Apps (`x86_64`)
+
+### Requirements
+
+- A supported Datadog instrumentation tool (Datadog CLI, platform Terraform module, or AWS CDK construct). See [Single Step APM Instrumentation on Serverless][1] for supported tools and minimum versions.
+- **Azure App Service (Linux Code)**: Access to the app's [SCM (Kudu) site][2].
+
+### Limitations
+
+- **Unsupported workloads**: Windows tasks or apps, 1st gen Cloud Functions, Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
+- **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
+
+[1]: /tracing/trace_collection/single-step-apm/serverless/
+[2]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
 
 {{% /tab %}}
 {{< /tabs >}}
