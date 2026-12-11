@@ -6218,11 +6218,16 @@ menu:
       parent: llm_obs
       identifier: llm_obs_lapdog
       weight: 8
+    - name: MCP Servers
+      url: llm_observability/mcp_server_observability
+      parent: llm_obs
+      identifier: llm_obs_mcp_server_observability
+      weight: 9
     - name: Guides
       url: llm_observability/guide/
       parent: llm_obs
       identifier: llm_obs_guide
-      weight: 9
+      weight: 10
     - name: GPU Monitoring
       url: gpu_monitoring/
       pre: gpu-monitoring-wui
