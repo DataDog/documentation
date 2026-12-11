@@ -38,6 +38,12 @@ For incremental querying, SQL queries must have the following so that results ar
 
 This is an example that uses all the options: `SELECT TOP 500 * FROM orders WHERE order_id > @P1 ORDER BY order_id;`. If the last checkpoint value is `7`, this query retrieves all rows where the `order_id` column's value is greater than `7`.
 
+**Notes**:
+
+- The query must use `@P1` exactly once.
+- Compare `@P1` directly with the incremental column, such as `WHERE order_id > @P1`. If you wrap `@P1` in an expression such as `COALESCE(@P1, 0)`, the query fails because SQL Server can't determine the parameter's data type.
+- Other named parameters, such as `@region`, aren't supported.
+
 #### Incremental columns
 
 Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
@@ -47,11 +53,15 @@ Incremental columns are used to track the progress of each new query. The follow
 - `char`, `varchar`, `nchar`, `nvarchar`
 - `date`, `smalldatetime`, `datetime`, `datetime2`, `datetimeoffset`
 - `rowversion` (`timestamp` is SQL Server's older name for this type)
+    - The starting [checkpoint value](#checkpoint-values) must be a non-negative whole number, such as `0`, and not a hex value such as `0x00000000000007D1`.
+    - `rowversion` values appear as integers in logs. When a row is updated, it gets a new `rowversion`, so the Worker sends the row again.
 
-Datadog recommends using a unique incremental identifier for the incremental column. If you use an identifier that is not unique, such as a timestamp, there could be:
+Datadog recommends using a unique incremental identifier, such as a `bigint IDENTITY` or `rowversion` column, for the incremental column. If you use an identifier that is not unique, such as a timestamp, there could be:
 
 - Data loss if you use strict operators, such as `>` or `<`, in your query.
 - Duplicated data if you use inclusive operators, such as `>=`.
+
+**Note**: The Worker stores the checkpoint as a floating-point number. Integer values larger than 2<sup>53</sup> (9,007,199,254,740,992) and decimal values with more than 15 significant digits can lose precision, causing the Worker to resend or skip rows.
 
 #### Checkpoint values
 
@@ -106,7 +116,7 @@ Write and test your SQL queries. Validate all SQL queries with a [tool](#externa
 
 **Notes**:
 
-- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
+- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements and common table expressions (`WITH ... SELECT`), are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
 - Parameterized queries are supported for incremental execution. See [Incremental queries](#incremental-queries) for more information.
 - Verify that each query runs successfully using the read-only role and returns the expected schema.
 
@@ -127,7 +137,7 @@ Store each SQL query that the Worker executes in its own local file.
 
 **Notes**:
 
-- Each SQL query file must contain only one query.
+- Each SQL query file must contain only one statement, with at most one trailing semicolon (`;`).
 - The files must be owned by the `observability-pipelines-worker` group and `observability-pipelines-worker` user, or at least readable by the group or user.
 - The files must be in the configuration data directory, which is `/var/lib/observability-pipelines-worker/config/` by default. See [Advanced Worker Configurations][2] for more information.
 
@@ -145,6 +155,7 @@ After you select the SQL Server source in the pipeline UI:
 1. In the {{< ui >}}Authentication{{< /ui >}} dropdown menu, select {{< ui >}}SQL Server authentication{{< /ui >}} or {{< ui >}}Microsoft Entra ID{{< /ui >}}. If you select:
     - {{< ui >}}SQL Server authentication{{< /ui >}}: Your connection string must contain a username and password.
     - {{< ui >}}Microsoft Entra ID{{< /ui >}}: Select the Azure authentication method for the Worker to use and enter its credentials. See [Microsoft Entra ID authentication](#microsoft-entra-id-authentication) for the fields that each method requires.
+        - **Note**: The connection string must not contain `User ID` or `Password`. Otherwise, the source fails with the error `MSSQL auth strategy entra_id authenticates with the Azure credential`.
 1. Set the parameters of each SQL query.
     1. Enter the name of your query. Query names must be unique within each SQL Server source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
     1. Enter the path to the local file containing the validated SQL query.
@@ -171,23 +182,30 @@ After you select the SQL Server source in the pipeline UI:
 
 The Worker supports the following fields for the ADO.NET connection string:
 
-| Field | Synonyms | Notes |
-|---|---|---|
-| `Data Source` | `Server`, `Address`, `Addr`, `Network Address` | Required. Use `host`, `host,port`, or `tcp:host,port`. The port defaults to `1433`. |
-| `Initial Catalog` | `Database` | |
-| `User ID` | `UID`, `User` | Required for SQL Server authentication. Must not be set for Microsoft Entra ID. |
-| `Password` | `PWD` | Required for SQL Server authentication. Must not be set for Microsoft Entra ID. |
-| `Encrypt` | | `true`, `yes`, or `mandatory` (default); `false`, `no`, or `optional`; or `strict` (TDS 8.0). |
-| `Trust Server Certificate` | `TrustServerCertificate` | Defaults to `false`. Ignored when `Encrypt` is `strict`. |
-| `Host Name In Certificate` | `HostNameInCertificate` | |
-| `Server Certificate` | `ServerCertificate` | Path to the server's certificate file. |
-| `Application Name` | `App` | Defaults to `Datadog Observability Pipelines Worker`. |
-| `Application Intent` | `ApplicationIntent` | `ReadWrite` (default) or `ReadOnly`. |
-| `Multi Subnet Failover` | `MultiSubnetFailover` | Defaults to `false`. |
-| `Workstation ID` | `WSID` | |
-| `Packet Size` | | In bytes. |
+| Field                      | Synonyms                                       | Notes                                                                                         |
+|----------------------------|------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| `Data Source`              | `Server`, `Address`, `Addr`, `Network Address` | Required. Use `host`, `host,port`, or `tcp:host,port`. The port defaults to `1433`.           |
+| `Initial Catalog`          | `Database`                                     |                                                                                               |
+| `User ID`                  | `UID`, `User`                                  | Required for SQL Server authentication. Must not be set for Microsoft Entra ID.               |
+| `Password`                 | `PWD`                                          | Required for SQL Server authentication. Must not be set for Microsoft Entra ID.               |
+| `Encrypt`                  |                                                | `true`, `yes`, or `mandatory` (default); `false`, `no`, or `optional`; or `strict` (TDS 8.0). |
+| `Trust Server Certificate` | `TrustServerCertificate`                       | Defaults to `false`. Ignored when `Encrypt` is `strict`.                                      |
+| `Host Name In Certificate` | `HostNameInCertificate`                        |                                                                                               |
+| `Server Certificate`       | `ServerCertificate`                            | Path to the server's certificate file.                                                        |
+| `Application Name`         | `App`                                          | Defaults to `Datadog Observability Pipelines Worker`.                                         |
+| `Application Intent`       | `ApplicationIntent`                            | `ReadWrite` (default) or `ReadOnly`.                                                          |
+| `Multi Subnet Failover`    | `MultiSubnetFailover`                          | Defaults to `false`.                                                                          |
+| `Workstation ID`           | `WSID`                                         |                                                                                               |
+| `Packet Size`              |                                                | In bytes.                                                                                     |
 
-If you use a field that is not supported, the Worker logs a warning.
+You can usually use a connection string from the Azure portal as is.
+
+The Worker logs a warning and ignores the following connection string fields:
+- Fields it doesn't recognize, such as `Persist Security Info` or `MultipleActiveResultSets`.
+- Fields whose values the Worker takes from the source settings. These include `Connect Timeout`, `Connection Timeout`, `Timeout`, `Command Timeout`, `Pooling`, `Min Pool Size`, `Max Pool Size`, `Authentication`, `Integrated Security`, and `Trusted_Connection`.
+  - In the source settings, use {{< ui >}}Max connections{{< /ui >}} to set the connection pool size and the {{< ui >}}Authentication{{< /ui >}} dropdown to select the authentication method. See [Setup](#setup) for more information.
+
+The Worker returns an error if the connection string contains an invalid value for `Encrypt`, `Trust Server Certificate`, `Application Intent`, `Multi Subnet Failover`, or `Packet Size`.
 
 ### Microsoft Entra ID authentication
 
@@ -303,8 +321,7 @@ If your SQL Server sources use different Microsoft Entra ID credentials, also us
 
 ### Manage credentials and IAM externally
 
-- Database users, roles, and permissions must be created and managed outside of Datadog.
-- Connection strings should reference environment variables for secrets.
+Database users, roles, and permissions must be created and managed outside of Datadog.
 
 ## Health metrics
 
