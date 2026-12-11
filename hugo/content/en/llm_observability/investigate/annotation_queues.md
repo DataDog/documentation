@@ -633,9 +633,9 @@ Build benchmark datasets with human-verified labels for regression testing and c
 [16]: /llm_observability/data_governance/
 [17]: /llm_observability/data_governance/access_control/
 [18]: /actions/datadog_apps/
-[19]: /actions/datadog_apps/#prerequisites
+[19]: /actions/datadog_apps/build/#prerequisites
 [20]: /actions/app_builder/access_and_auth/#app-permissions
-[21]: /actions/datadog_apps/#build-and-upload-your-app
+[21]: /actions/datadog_apps/build/#build-and-upload-your-app
 [22]: /actions/datadog_apps/#publish-and-manage-your-apps
 [23]: /account_management/api-app-keys/#actions-api-access
 [24]: #final-scores
