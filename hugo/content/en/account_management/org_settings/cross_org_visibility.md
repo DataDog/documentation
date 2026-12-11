@@ -14,7 +14,7 @@ Cross-organization visibility allows customers to share data between different o
 This document explains:
 - What cross-organization visibility [enables](#capabilities)
 - How to [share](#create-a-connection) data across your organizations
-- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api-1) with data from your other organizations
+- How to create a [Dashboard and Notebook widget](#create-a-widget-with-cross-organization-data) or [API query](#in-the-api) with data from your other organizations
 
 ## Capabilities
 
@@ -76,18 +76,24 @@ Deleting a connection disables cross-organization querying from the destination 
 1. Click the trash can ({{< ui >}}Delete{{< /ui >}}) icon on the connection you wish to delete. The {{< ui >}}Are you sure?{{< /ui >}} prompt appears.
 1. Click {{< ui >}}Delete{{< /ui >}}.
 
-### In the API
+### Manage connections with the API
 
 To configure connections using the API, see the [cross-organizations connections API][7].
 
-### In Terraform
+### Manage connections with Terraform
 
-To create and manage connections with Terraform, use the [`datadog_org_connection`][16] resource, available in version 3.75.0 and later of the Datadog Terraform provider. Configure the provider with credentials for the _source_ organization. The resource requires the following arguments:
+You can use the [`datadog_org_connection`][16] resource to configure cross-organization connections with Terraform. The `datadog_org_connection` resource is available in version 3.75.0 and later of the Datadog Terraform provider.
 
-- `sink_org_id`: The UUID of the _destination_ organization. Get the UUID from the [Organizations endpoint][9]. Changing this value replaces the connection.
-- `connection_types`: The data types to share with the destination organization. Valid values are `logs`, `metrics`, `audit`, `ci_pipelines`, and `ci_tests`.
+To create a cross-organization connection with Terraform:
 
-{{< code-block lang="hcl" >}}
+1. Configure the Datadog Terraform provider with an API key and application key from the _source_ organization.
+1. Add the `datadog_org_connection` resource with the following arguments:
+   - `sink_org_id`: The UUID of the destination organization. Get the UUID from the [Organizations endpoint][9].
+   - `connection_types`: The data types to share with the destination organization. For example, `metrics` and `logs`. For the full list of supported values, see [Create Org Connection][17] in the API reference.
+
+   For example:
+
+   {{< code-block lang="hcl" >}}
 resource "datadog_org_connection" "example" {
   sink_org_id      = "<DESTINATION_ORG_UUID>"
   connection_types = ["metrics", "logs"]
@@ -217,3 +223,4 @@ To restore general access to a cross-organization connection with restricted acc
 [14]: /logs/guide/logs-rbac-permissions/?tab=ui#create-a-restriction-query
 [15]: /api/latest/metrics/#query-scalar-data-across-multiple-products
 [16]: https://registry.terraform.io/providers/DataDog/datadog/latest/docs/resources/org_connection
+[17]: /api/latest/org-connections/#create-org-connection
