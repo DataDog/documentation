@@ -5762,7 +5762,7 @@
     "summary": "Get a finding"
   },
   "ListPowerpacks": {
-    "description": "Get a list of all powerpacks.",
+    "description": "Get a paginated list of powerpacks in the organization. If you already have a `powerpack_id`\nfrom a dashboard widget, fetch it directly with the Get a powerpack endpoint.",
     "summary": "Get all powerpacks"
   },
   "CreatePowerpack": {
@@ -5776,7 +5776,7 @@
     "summary": "Delete a powerpack"
   },
   "GetPowerpack": {
-    "description": "Get a powerpack.",
+    "description": "Get a powerpack definition by ID. Dashboard powerpack widgets already include their\n`powerpack_id`, so you can fetch a referenced powerpack directly without listing all powerpacks.",
     "summary": "Get a Powerpack"
   },
   "UpdatePowerpack": {
