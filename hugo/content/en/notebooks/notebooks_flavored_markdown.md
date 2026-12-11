@@ -251,6 +251,8 @@ In this table, `TIMESTAMP` and `…` represent values supplied by the notebook o
 
 Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
 
+Each template `id` must be unique within the notebook. Each option `id` must be unique within its template.
+
 For `color`, use `gray`, `red`, `amber`, `yellow`, `green`, `blue`, `indigo`, `purple`, or `pink`. Add `-soft` to any of these names for a softer shade, such as `blue-soft`. Markdown file import uses `gray-soft` if the color is missing or unrecognized.
 
 ```markdown
@@ -274,7 +276,7 @@ dropdown_templates:
 | checkout | [Investigating](#dropdown:status/investigating) |
 ```
 
-Use unique template IDs within the notebook and unique option IDs within each template. In this example, `#dropdown:status/investigating` selects the `investigating` option from the `status` template.
+In this example, `#dropdown:status/investigating` selects the `investigating` option from the `status` template.
 
 Import the Markdown file in Notebooks or send it to the [Notebooks v2 API][1] with `Content-Type: text/markdown`. Use `POST /api/v2/notebooks` to create a notebook and `PATCH /api/v2/notebooks/<NOTEBOOK_ID>` to update one. File import and full-document PATCH replace the body of an existing notebook, so include the content and templates you want to keep.
 
