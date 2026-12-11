@@ -58,7 +58,7 @@ RUN curl -LO https://github.com/DataDog/dd-trace-php/releases/latest/download/da
 
    When running the `datadog-setup.php` script, you can also enable App and API Protection with the `--enable-appsec` flag, and Profiling with the `--enable-profiling` flag.
 
-   If you are using Alpine Linux, you need to install `libgcc_s` prior to running the installer:
+   If you are using Alpine Linux, you need to install `libgcc` before running the installer:
 
    {{< code-block lang="shell" disable_copy="false" >}}
 apk add libgcc
