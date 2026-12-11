@@ -272,3 +272,30 @@ entries:
       - UpdateStatus
       - WatchCase
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42766
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CommentCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - ListCaseTimeline
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Declare work item fields, timeline content and statuses endpoint

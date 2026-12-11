@@ -24616,6 +24616,9 @@ components:
           nullable: true
           readOnly: true
           type: string
+        assigned_agent_id:
+          description: Identifier of the agent assigned to the work item. Omitted when no agent is assigned.
+          type: string
         attributes:
           $ref: "#/components/schemas/CaseObjectAttributes"
         closed_at:
@@ -24629,6 +24632,10 @@ components:
           format: date-time
           readOnly: true
           type: string
+        creation_source:
+          description: How the work item was created, for example `MANUAL` or `MCP_DATADOG`.
+          example: MANUAL
+          type: string
         custom_attributes:
           additionalProperties:
             $ref: "#/components/schemas/CustomAttributeValue"
@@ -24636,6 +24643,13 @@ components:
           type: object
         description:
           description: Description
+          type: string
+        due_date:
+          description: Due date of the work item in `YYYY-MM-DD` format. Omitted when no due date is set.
+          example: "2026-01-31"
+          type: string
+        incident_id:
+          description: Identifier of the incident linked to the work item. Omitted when no incident is linked.
           type: string
         insights:
           description: Insights attached to the work item.
@@ -24648,6 +24662,12 @@ components:
           description: Key
           example: "CASEM-4523"
           type: string
+        linear_issue:
+          $ref: "#/components/schemas/LinearIssue"
+        merge_status:
+          description: Merge status of the work item, for example `NOT_MERGED`.
+          example: NOT_MERGED
+          type: string
         modified_at:
           description: Timestamp of when the work item was last modified
           format: date-time
@@ -24656,7 +24676,19 @@ components:
           type: string
         priority:
           $ref: "#/components/schemas/CasePriority"
+        public_id:
+          description: Deprecated numeric identifier of the work item, as a string.
+          example: "4523"
+          type: string
+        security_resolved_reason:
+          description: >-
+            Reason a security work item was resolved. Only returned for security work items that have a resolution reason.
+          type: string
         service_now_ticket:
+          $ref: "#/components/schemas/ServiceNowTicket"
+          deprecated: true
+          description: Deprecated, always empty. Use `servicenow_ticket` instead.
+        servicenow_ticket:
           $ref: "#/components/schemas/ServiceNowTicket"
         status:
           $ref: "#/components/schemas/CaseStatus"
@@ -24957,6 +24989,37 @@ components:
           $ref: "#/components/schemas/CaseEmpty"
       required:
         - data
+      type: object
+    CaseIncludedUser:
+      description: A user referenced by the `assignee`, `created_by` or `modified_by` relationships of a work item.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CaseIncludedUserAttributes"
+        id:
+          description: The UUID of the user.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/UserResourceType"
+      required:
+        - id
+        - type
+      type: object
+    CaseIncludedUserAttributes:
+      description: Attributes of a user referenced by a work item.
+      properties:
+        active:
+          description: Whether the user is active.
+          type: boolean
+        email:
+          description: The email address of the user.
+          type: string
+        handle:
+          description: The Datadog handle of the user.
+          type: string
+        name:
+          description: The display name of the user.
+          type: string
       type: object
     CaseInsight:
       description: |-
@@ -25478,6 +25541,12 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/Case"
+        included:
+          description: >-
+            Users referenced by the `assignee`, `created_by` and `modified_by` relationships of the work item, with their name, email and handle.
+          items:
+            $ref: "#/components/schemas/CaseIncludedUser"
+          type: array
       type: object
     CaseSortableField:
       description: Work item field that can be sorted on
@@ -26109,6 +26178,12 @@ components:
           description: Work items response data
           items:
             $ref: "#/components/schemas/Case"
+          type: array
+        included:
+          description: >-
+            Users referenced by the `assignee`, `created_by` and `modified_by` relationships of the work items, with their name, email and handle.
+          items:
+            $ref: "#/components/schemas/CaseIncludedUser"
           type: array
         meta:
           $ref: "#/components/schemas/CasesResponseMeta"
@@ -94987,6 +95062,40 @@ components:
       type: string
       x-enum-varnames:
         - LICENSEREQUEST
+    LinearIssue:
+      description: Linear issue attached to work item.
+      nullable: true
+      properties:
+        error_message:
+          description: Error message returned when Linear rejected the issue creation request.
+          type: string
+        result:
+          $ref: "#/components/schemas/LinearIssueResult"
+        status:
+          description: >-
+            Status of the workflow that created the Linear issue, for example `IN_PROGRESS`, `COMPLETED` or `FAILED`. A plain string, so new values do not break SDK parsing.
+          type: string
+      readOnly: true
+      type: object
+    LinearIssueResult:
+      description: Linear issue information.
+      properties:
+        account_id:
+          description: Linear account ID.
+          type: string
+        issue_id:
+          description: Linear issue ID.
+          type: string
+        issue_key:
+          description: Linear issue key.
+          type: string
+        issue_url:
+          description: Linear issue URL.
+          type: string
+        team_id:
+          description: Linear team ID.
+          type: string
+      type: object
     LinearIssuesDataType:
       default: linear_issues
       description: Linear issues resource type.
@@ -167347,15 +167456,125 @@ components:
       x-enum-varnames:
         - USER
     TimelineCellContent:
-      description: The content payload of a timeline cell, varying by cell type.
+      description: >-
+        The content payload of a timeline cell, varying by cell type. Cell types without a typed payload do not match any of these schemas, so strictly typed clients receive their `cell_content` unparsed.
       oneOf:
         - $ref: "#/components/schemas/TimelineCellContentComment"
+        - $ref: "#/components/schemas/TimelineCellContentCaseCreated"
+        - $ref: "#/components/schemas/TimelineCellContentLifecycle"
+        - $ref: "#/components/schemas/TimelineCellContentAttributeUpdate"
+        - $ref: "#/components/schemas/TimelineCellContentCustomAttributeUpdate"
+    TimelineCellContentAttributeChange:
+      description: A change to one field of a work item.
+      properties:
+        current:
+          description: The value of the field after the change.
+          example: P1
+        field:
+          description: The name of the field that changed.
+          example: priority
+          type: string
+        previous:
+          description: The value of the field before the change.
+          example: P3
+      type: object
+    TimelineCellContentAttributeUpdate:
+      description: The content of an `ATTRIBUTE_UPDATE` timeline cell.
+      properties:
+        attributes:
+          description: The fields that changed.
+          items:
+            $ref: "#/components/schemas/TimelineCellContentAttributeChange"
+          type: array
+      required:
+        - attributes
+      type: object
+    TimelineCellContentCaseCreated:
+      description: The content of a `CASE_CREATED` timeline cell, with the initial fields of the work item.
+      properties:
+        assignee:
+          description: The UUID of the user the work item was assigned to at creation.
+          type: string
+        attributes:
+          $ref: "#/components/schemas/CaseObjectAttributes"
+          description: The attributes of the work item at creation, as lists of values keyed by attribute name.
+        case_key:
+          description: The key of the work item.
+          example: CASEM-4523
+          type: string
+        notebook_id:
+          description: The ID of the investigation notebook linked at creation.
+          format: int64
+          type: integer
+        priority:
+          description: The priority of the work item at creation.
+          type: string
+        split_from_case_id:
+          description: The ID of the work item this one was split from.
+          type: string
+        split_reason:
+          description: The reason the work item was split from another.
+          type: string
+        status_name:
+          description: The status of the work item at creation.
+          type: string
+        title:
+          description: The title of the work item at creation.
+          type: string
+        type:
+          description: The work item type at creation.
+          type: string
+      required:
+        - case_key
+      type: object
     TimelineCellContentComment:
       description: The content of a comment timeline cell.
       properties:
         message:
           description: The text content of the comment. Supports Markdown formatting.
+          example: This is a comment
           type: string
+      required:
+        - message
+      type: object
+    TimelineCellContentCustomAttributeUpdate:
+      description: The content of a `CUSTOM_ATTRIBUTE_UPDATED` timeline cell.
+      properties:
+        current:
+          description: The value of the custom attribute after the change.
+        display_name:
+          description: The display name of the custom attribute that changed.
+          example: Customer impact
+          type: string
+        is_multi:
+          description: Whether the custom attribute holds multiple values.
+          type: boolean
+        previous:
+          description: The value of the custom attribute before the change.
+        type:
+          description: >-
+            The type of the custom attribute, for example `TEXT`, `NUMBER`, `SELECT`, `USER`, `URL` or `DATE`.
+          example: TEXT
+          type: string
+      required:
+        - display_name
+      type: object
+    TimelineCellContentLifecycle:
+      description: The content of a `CASE_LIFECYCLE` timeline cell. A `field` of `status_name` is a status change.
+      properties:
+        field:
+          description: The lifecycle field that changed, for example `status_name`.
+          example: status_name
+          type: string
+        maintenance_window_name:
+          description: The name of the maintenance window that caused the change, if any.
+          type: string
+        value:
+          description: The new value of the field.
+          example: In Progress
+      required:
+        - field
+        - value
       type: object
     TimelineCellResource:
       description: A timeline cell resource representing a single entry in a work item's activity timeline.
@@ -167383,13 +167602,52 @@ components:
       x-enum-varnames:
         - TIMELINE_CELL
     TimelineCellType:
-      description: The type of content in the timeline cell. Currently only `COMMENT` is supported in this endpoint.
+      description: >-
+        The type of the timeline event. `COMMENT` cells carry a comment message, `CASE_CREATED` the work item's initial fields, `CASE_LIFECYCLE` a status change, `ATTRIBUTE_UPDATE` and `CUSTOM_ATTRIBUTE_UPDATED` a field change. The other types have no typed content, so strictly typed clients receive their `cell_content` unparsed.
       enum:
         - COMMENT
+        - ATTRIBUTE_UPDATE
+        - CASE_LIFECYCLE
+        - CASE_CREATED
+        - INTEGRATION
+        - NOTEBOOK_ADDED
+        - AUTO_CLOSED
+        - PROJECT_UPDATED
+        - EC_SIGNALS_DELETED
+        - CUSTOM
+        - RECOMMENDATION_ERROR_TRACKING_FIX
+        - CASE_LINK_AFFECTED
+        - CASE_MERGED
+        - CUSTOM_ATTRIBUTE_UPDATED
+        - ATTACHMENT
+        - REVIEW_DECISIONS_REQUESTED
+        - REVIEW_DECISION_RESOLVED
+        - REVIEW_DELETED
+        - REVIEW_UPDATED
+        - AGENT_SESSION_STARTED
       example: COMMENT
       type: string
       x-enum-varnames:
         - COMMENT
+        - ATTRIBUTE_UPDATE
+        - CASE_LIFECYCLE
+        - CASE_CREATED
+        - INTEGRATION
+        - NOTEBOOK_ADDED
+        - AUTO_CLOSED
+        - PROJECT_UPDATED
+        - EC_SIGNALS_DELETED
+        - CUSTOM
+        - RECOMMENDATION_ERROR_TRACKING_FIX
+        - CASE_LINK_AFFECTED
+        - CASE_MERGED
+        - CUSTOM_ATTRIBUTE_UPDATED
+        - ATTACHMENT
+        - REVIEW_DECISIONS_REQUESTED
+        - REVIEW_DECISION_RESOLVED
+        - REVIEW_DELETED
+        - REVIEW_UPDATED
+        - AGENT_SESSION_STARTED
     TimelineResponse:
       description: Response containing the chronological list of timeline cells for a work item.
       properties:
@@ -186396,6 +186654,14 @@ paths:
                           created_at: "2024-01-01T00:00:00+00:00"
                           type: COMMENT
                         id: 00000000-0000-0000-0000-000000000001
+                        type: timeline_cell
+                      - attributes:
+                          cell_content:
+                            field: status_name
+                            value: In Progress
+                          created_at: "2024-01-01T00:05:00+00:00"
+                          type: CASE_LIFECYCLE
+                        id: 00000000-0000-0000-0000-000000000002
                         type: timeline_cell
               schema:
                 $ref: "#/components/schemas/TimelineResponse"
