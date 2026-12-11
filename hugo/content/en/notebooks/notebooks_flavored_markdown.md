@@ -235,7 +235,7 @@ API writes accept nonempty base64 PNG, JPEG, or GIF sources smaller than 4 MiB. 
 
 ## Dates, dropdowns, and actions
 
-Exports can contain links that encode dates, dropdowns, and actions. Preserve these links when editing returned content. Retain the forms below when editing exports. Their navigation behavior is not a supported API contract, so avoid using them as URL templates for new content.
+The link forms below encode dates, dropdowns, and actions in Notebooks Markdown. Preserve their destinations when editing exports. Their navigation behavior may change. To add a dropdown to a full notebook document, see [Dropdown templates][10].
 
 In this table, `TIMESTAMP`, `TEMPLATE_ID`, `OPTION_ID`, and `…` represent values supplied by the notebook or caller. These are format sketches, not complete payloads.
 
@@ -300,6 +300,37 @@ The Markdown document starts after the closing `---`, with an H1 for the noteboo
 
 Exports can also include read-only metadata such as `created_by`, which is ignored on import.
 
+### Dropdown templates
+
+Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
+
+```markdown
+---
+dropdown_templates:
+  - id: status
+    name: Status
+    options:
+      - id: investigating
+        label: Investigating
+        color: blue
+      - id: resolved
+        label: Resolved
+        color: green
+---
+
+# Checkout investigation
+
+| Service  | Status |
+| -------- | ------ |
+| checkout | [Investigating](#dropdown:status/investigating) |
+```
+
+Use unique template IDs within the notebook and unique option IDs within each template. The chip's link destination selects its initial option. In this example, `#dropdown:status/investigating` selects `investigating` from the `status` template.
+
+Import the Markdown file in Notebooks or send it to the [Notebooks v2 API][1] with `Content-Type: text/markdown`. Use `POST /api/v2/notebooks` to create a notebook and `PATCH /api/v2/notebooks/<NOTEBOOK_ID>` to update one. File import and full-document PATCH replace the body of an existing notebook, so include the content and templates you want to keep.
+
+API content operations such as append and section replacement leave notebook metadata unchanged. To add a chip through a content operation, reference a template that already exists in the notebook.
+
 ## Check a Markdown round trip
 
 Test content through the path the integration uses. Browser downloads, paste, file import, and API transformations share the format but have different widget, image, metadata, and link-resolution behavior.
@@ -320,3 +351,4 @@ Test content through the path the integration uses. Browser downloads, paste, fi
 [7]: /dashboards/widgets/
 [8]: #tables
 [9]: /notebooks/guide/notebooks_api/#titles-and-metadata
+[10]: #dropdown-templates
