@@ -5762,6 +5762,11 @@ menu:
       identifier: data_catalog
       parent: data_observability_heading
       weight: 65000
+    - name: Data Products, Domains, and Glossary
+      url: data_observability/data_products
+      identifier: data_products
+      parent: data_catalog
+      weight: 1
     - name: Lineage
       url: data_observability/lineage
       pre: data-observability-wui
