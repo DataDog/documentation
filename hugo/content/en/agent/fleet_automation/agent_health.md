@@ -24,7 +24,11 @@ Agent Health detects issues that stop your Datadog Agents and OpenTelemetry (OTe
 
 ## How it works
 
-The Agent runs built-in checks on its own environment. When a check finds a problem, the Agent reports it to Datadog as an _issue_. Datadog also detects some issues on the backend, for example from OTel Collector internal telemetry.
+Agent Health collects _issues_ from several sources:
+
+- The Datadog Agent and Cluster Agent run built-in checks on their own environment.
+- Agent integrations can report issues they detect.
+- Datadog detects some issues on the backend, for example from OTel Collector internal telemetry or host metadata.
 
 Issues cover areas such as:
 
@@ -34,7 +38,7 @@ Issues cover areas such as:
 - **DogStatsD**: Clients drop metric payloads before they reach the Agent.
 - **OTel Collector health**: A Collector exceeds its memory limit, fails to export data, or stops reporting.
 
-The list of detected issues grows with new Agent versions. To get the most coverage, keep your Agents up to date.
+The list of detected issues grows over time, and some issues need a recent Agent version. To get the most coverage, keep your Agents up to date.
 
 ### Severity
 
@@ -48,7 +52,7 @@ Each issue has a severity. Fleet Automation groups issues by severity:
 
 ### Issue lifecycle
 
-The Agent sends its issues to Datadog every 15 minutes. When the Agent no longer detects a problem, the issue usually resolves automatically at the next report. If the problem comes back, the issue opens again.
+Agents send their issues to Datadog every 15 minutes. When the problem is no longer detected, the issue usually resolves automatically at the next report. If the problem comes back, the issue opens again.
 
 If an Agent stops reporting completely, its issues disappear from Fleet Automation after a short period.
 
