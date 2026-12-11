@@ -30,14 +30,14 @@ For each workload, the OpenTelemetry Operator injects one of the following:
 {{< tabs >}}
 {{% tab "DDOT" %}}
 
-{{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.svg" alt="The OpenTelemetry Operator injects the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, or only its configuration, into your applications. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.png" alt="The OpenTelemetry Operator injects the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, or only its configuration, into your applications. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog." style="width:100%;" >}}
 
 The OpenTelemetry Operator only sets up the workloads. The DDOT SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector. They also connect to a [Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry" %}}
 
-{{< img src="/opentelemetry/architecture/otel-architecture-upstream.svg" alt="The OpenTelemetry Operator injects the upstream OpenTelemetry SDK, or only its configuration, into your applications. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog, and optionally to other OTLP backends." style="width:100%;" >}}
+{{< img src="/opentelemetry/architecture/otel-architecture-upstream.png" alt="The OpenTelemetry Operator injects the upstream OpenTelemetry SDK, or only its configuration, into your applications. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog, and optionally to other OTLP backends." style="width:100%;" >}}
 
 The OpenTelemetry Operator only sets up the workloads. The upstream OpenTelemetry SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector.
 

@@ -30,14 +30,14 @@ npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --ful
 {{< tabs >}}
 {{% tab "DDOT (recommended)" %}}
 
-{{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed-ddot-and-datadog-agent.svg" alt="Your build, image, or startup command adds the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, to your application, and environment variables configure it: the OTEL_* variables, plus the DD_* variables that activate DDOT SDKs. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDK and sends the add-on data to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed-ddot-and-datadog-agent.png" alt="Your build, image, or startup command adds the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, to your application, and environment variables configure it: the OTEL_* variables, plus the DD_* variables that activate DDOT SDKs. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDK and sends the add-on data to Datadog." style="width:100%;" >}}
 
 The DDOT SDK sends its traces, metrics, and logs over OTLP to the OpenTelemetry Collector. To use the add-ons, such as Live Debugger and Continuous Profiler, Datadog recommends a [Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry" %}}
 
-{{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed-upstream.svg" alt="Your build, image, or startup command adds the upstream OpenTelemetry SDK, maintained by the OpenTelemetry community, to your application, and the standard OTEL_* environment variables configure it. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/instrument/manually_managed_sdks/otel-manually-managed-upstream.png" alt="Your build, image, or startup command adds the upstream OpenTelemetry SDK, maintained by the OpenTelemetry community, to your application, and the standard OTEL_* environment variables configure it. The upstream OpenTelemetry SDK sends traces, metrics, and logs over OTLP to the upstream OpenTelemetry Collector, which sends them to Datadog." style="width:100%;" >}}
 
 The upstream OpenTelemetry SDK sends its traces, metrics, and logs over OTLP to the OpenTelemetry Collector.
 
