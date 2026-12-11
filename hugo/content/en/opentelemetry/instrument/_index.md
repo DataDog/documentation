@@ -15,8 +15,6 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-info"><strong>Already have OpenTelemetry or Datadog instrumentation?</strong> See <a href="/opentelemetry/instrument/migrate/">Migrate an existing setup</a> to migrate it to OpenTelemetry, or to adjust an existing OpenTelemetry setup for Datadog.</div>
-
 Instrumenting an application with OpenTelemetry for Datadog involves:
 
 1. **OpenTelemetry SDK setup**: adding an OpenTelemetry SDK to the application process. As soon as the OpenTelemetry SDK loads, its zero-code instrumentation creates spans, metrics, and logs for the supported frameworks and libraries.
@@ -53,7 +51,7 @@ On Kubernetes, point `kubectl` at the target cluster, a non-production one first
 Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applications in this repository
 {{< /skill-callout >}}
 
-Review the coding agent's changes before you deploy them. To migrate an existing setup, see also [Migrate an existing setup][12]. To set up OpenTelemetry yourself, choose a setup method and an OpenTelemetry SDK below.
+Review the coding agent's changes before you deploy them. To migrate existing OpenTelemetry or Datadog instrumentation yourself, or to adjust an existing OpenTelemetry setup for Datadog, see [Migrate an existing setup][12]. To set up OpenTelemetry yourself, choose a setup method and an OpenTelemetry SDK below.
 
 ## Choose a setup method
 
