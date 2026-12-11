@@ -3,28 +3,28 @@ aliases:
 - /ko/guides/process
 - /ko/graphing/infrastructure/process/
 further_reading:
-- link: https://www.datadoghq.com/blog/live-process-monitoring/
-  tag: 블로그
-  text: Datadog으로 프로세스 모니터링하기
 - link: /infrastructure/process/generate_process_metrics/
   tag: 설명서
   text: 메트릭으로 프로세스 데이터 보존 기간 늘리기
 - link: /infrastructure/livecontainers
   tag: 설명서
   text: 환경 전반의 모든 컨테이너에 대한 실시간 가시성 확보
+- link: https://www.datadoghq.com/blog/live-process-monitoring/
+  tag: 블로그
+  text: Datadog으로 프로세스 모니터링하기
 - link: https://www.datadoghq.com/blog/monitor-third-party-software-with-live-processes/
   tag: 블로그
-  text: 소프트웨어 성능 및 리소스 소비와 저장한 보기의 상관 관계
+  text: 저장된 보기를 사용하여 소프트웨어 성능과 리소스 소비의 상관관계 파악하기
 - link: https://www.datadoghq.com/blog/process-level-data/
   tag: 블로그
-  text: 프로세스 수준 앱과 네트워크 데이터로 빠른 문제 해결
+  text: 프로세스 수준 앱과 네트워크 데이터로 더 빠르게 문제 해결하기
 - link: https://www.datadoghq.com/blog/watchdog-live-processes/
   tag: 블로그
-  text: Watchdog Insights for Live Processes를 사용하여 워크로드 성능 이상 문제 해결
+  text: Watchdog Insights for Live Processes를 사용하여 워크로드 성능 이상 문제 해결하기
 title: Live Processes
 ---
 <div class="alert alert-info">
-Live Processes 및 Live Process Monitoring은 엔터프라이즈 플랜에 포함되어 있습니다. 다른 모든 플랜에 대해서는 계정 담당자에게 문의하거나 <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>에 기능 사용을 요청해야 합니다.
+Live Processes 및 Live Process Monitoring은 Enterprise 플랜에 포함되어 있습니다. 다른 모든 플랜에 대해서는 계정 담당자에게 문의하거나 <a href="mailto:success@datadoghq.com">success@datadoghq.com</a>에 기능 사용을 요청해야 합니다.
 </div>
 
 ## 소개 {#introduction}
@@ -105,7 +105,7 @@ helm upgrade -f datadog-values.yaml <RELEASE_NAME> datadog/datadog
 {{% /tab %}}
 {{% tab "Datadog Operator" %}}
 
-`datadog-agent.yaml`에서 `features.liveProcessCollection.enabled`를 `true`으로 설정합니다.
+`datadog-agent.yaml`에서 `features.liveProcessCollection.enabled`를 `true`로 설정합니다.
 
 ```yaml
 apiVersion: datadoghq.com/v2alpha1
@@ -207,7 +207,7 @@ AWS ECS Fargate에서 Datadog Agent를 설치하는 방법에 대한 자세한 �
 
 I/O 및 열린 파일 통계는 권한이 상승된 상태로 실행되는 Datadog system-probe를 통해 수집할 수 있습니다. 이 통계를 수집하려면 system-probe의 프로세스 모듈을 활성화하세요.
 
-1. system-probe 예제 구성 파일을 복사합니다.
+1. system-probe 예시 구성 파일을 복사합니다.
 
    ```shell
    sudo -u dd-agent install -m 0640 /etc/datadog-agent/system-probe.yaml.example /etc/datadog-agent/system-probe.yaml
@@ -286,7 +286,7 @@ Live Processes 페이지에서 민감한 데이터를 숨기기 위해, Agent는
 {{< tabs >}}
 {{% tab "Linux/Windows" %}}
 
-기본 목록과 병합할 자체 목록을 정의하려면 `process_config` 섹션 아래의 `datadog.yaml` 파일에서 `custom_sensitive_words` 필드를 사용하세요. 와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감 단어는 지원되지 않습니다.
+기본 목록과 병합할 자체 목록을 정의하려면 `datadog.yaml` 파일의 `process_config` 섹션에 있는 `custom_sensitive_words` 필드를 사용하세요. 와일드카드(`*`)를 사용하여 자체 일치 범위를 정의할 수 있습니다. 단, 와일드카드(`'*'`) 하나만으로 구성된 민감 단어는 지원되지 않습니다.
 
 ```yaml
 process_config:
@@ -370,7 +370,7 @@ agents:
 
 {{< img src="infrastructure/process/postgres.png" alt="Postgres" style="width:80%;">}}
 
-여러 개의 스트링 검색을 하나의 복잡한 쿼리로 결합하려면 다음 부울 연산자 중 하나를 사용하세요.
+여러 개의 스트링 검색을 하나의 복잡한 쿼리로 결합하려면 다음 불리언 연산자 중 하나를 사용하세요.
 
 `AND`
 : **교집합**: 두 조건이 모두 포함된 이벤트를 검색합니다(아무 연산자를 입력하지 않으면 AND가 기본적으로 적용됨).<br> **예**: `java AND elasticsearch`
@@ -434,7 +434,7 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 산점도 분석을 이용하면 메트릭 두 개를 비교하여 컨테이너 성능을 더 깊이 이해할 수 있습니다.
 
-[Processes 페이지][5]에서 산점도 분석으로 이동하려면 _Show Summary graph_ 버튼을 클릭한 후 "Scatter Plot" 탭을 선택하세요.
+[Processes 페이지][5]에서 산점도 분석으로 이동하려면 _Show Summary graph_ 버튼을 클릭한 후 'Scatter Plot' 탭을 선택하세요.
 
 {{< img src="infrastructure/process/scatterplot_selection.png" alt="산점도 선택" style="width:60%;">}}
 
@@ -444,19 +444,19 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 - 표시할 메트릭 선택.
 - 두 메트릭에 대한 집계 방식 선택.
-- X축과 Y축의 배율 선택(_선형_/_로그_).
+- X축과 Y축의 배율 선택(_Linear_/_Log_).
 
 {{< img src="infrastructure/process/scatterplot.png" alt="컨테이너 검사" style="width:80%;">}}
 
 ## 프로세스 모니터 {#process-monitors}
 
-[Live Process Monitor][6]를 사용하여 호스트 또는 태그에 걸쳐 프로세스 그룹의 수를 기반으로 경보를 생성합니다. [Monitors 페이지][7]에서 프로세스 경보를 구성할 수 있습니다. 자세한 내용은 [Live Process Monitor 설명서][6]를 참조하세요.
+[Live Process Monitor][6]를 사용하여 호스트 또는 태그에 걸쳐 프로세스 그룹 내 프로세스 수를 기반으로 경보를 생성합니다. [Monitors 페이지][7]에서 프로세스 경보를 구성할 수 있습니다. 자세한 내용은 [Live Process Monitor 설명서][6]를 참조하세요.
 
 {{< img src="infrastructure/process/process_monitor.png" alt="프로세스 모니터" style="width:80%;">}}
 
 ## 대시보드 및 노트북의 프로세스 {#processes-in-dashboards-and-notebooks}
 
-[Timeseries 위젯][8]을 사용해 대시보드와 노트북에서 프로세스 메트릭을 그래프화할 수 있습니다. 구성 방법:
+[Timeseries 위젯][8]을 사용해 대시보드와 노트북에서 프로세스 메트릭을 그래프화할 수 있습니다. 구성하려면 다음 단계를 따르세요.
 1. 데이터 소스로 Processes를 선택합니다.
 2. 검색창에서 텍스트 문자열을 사용해 필터링합니다.
 3. 그래프로 표시할 프로세스 메트릭을 선택합니다.
@@ -468,7 +468,7 @@ Kubernetes 컨테이너의 프로세스에는 다음 태그가 사용됩니다.
 
 ### 자동 탐지된 통합 {#autodetected-integrations}
 
-Datadog은 프로세스 수집을 사용하여 호스트에서 실행 중인 기술을 자동으로 감지합니다. 이를 통해 해당 기술을 모니터링하는 데 도움이 되는 Datadog 통합을 식별할 수 있습니다. 이 자동 탐지된 통합은 [Integrations 검색][1]에 표시됩니다.
+Datadog은 프로세스 수집을 사용하여 호스트에서 실행 중인 기술을 자동으로 탐지합니다. 이를 통해 해당 기술을 모니터링하는 데 도움이 되는 Datadog 통합을 식별할 수 있습니다. 이 자동 탐지된 통합은 [Integrations 검색][1]에 표시됩니다.
 
 {{< img src="getting_started/integrations/ad_integrations.png" alt="자동 탐지된 통합" >}}
 
@@ -483,18 +483,18 @@ Datadog은 프로세스 수집을 사용하여 호스트에서 실행 중인 기
 
 {{< img src="infrastructure/process/integration_views.png" alt="통합 보기" >}}
 
-실시간 프로세스는 타사 소프트웨어 검색 후 해당 소프트웨어의 성능을 분석하는 데 도움이 됩니다.
-1. 시작하려면 페이지 우측 상단에 있는 *보기*를 클릭하여 Nginx, Redis, Kafka와 같은 사전 설정 옵션 목록을 엽니다.
+Live Processes는 타사 소프트웨어 검색 후 해당 소프트웨어의 성능을 분석하는 데 도움이 됩니다.
+1. 시작하려면 페이지 우측 상단에 있는 *Views*를 클릭하여 Nginx, Redis, Kafka와 같은 사전 설정 옵션 목록을 엽니다.
 2. 보기를 선택하여 해당 소프트웨어를 실행하는 프로세스로만 페이지의 범위를 지정합니다.
-3. 크기가 큰 프로세스를 검사할 때는 *Integration Metrics* 탭으로 이동해 기본 호스트에서 실행 중인 소프트웨어의 상태를 분석합니다. 관련 Datadog 통합을 이미 활성화한 상태라면 통합에서 수집한 성능 메트릭 모두를 확인하여 호스트 수준과 소프트웨어 수준 문제를 구분할 수 있습니다. 예를 들어, 프로세스 CPU와 MySQL 쿼리 지연 시간이 서로 연관되어 급증하는 것을 보면 전체 테이블 스캔과 같은 집중적인 작업으로 인해 동일한 기본 리소스에 의존하는 다른 MySQL 쿼리의 실행이 지연되고 있음을 나타낼 수 있습니다.
+3. 크기가 큰 프로세스를 검사할 때는 *Integration Metrics* 탭으로 이동해 기본 호스트에서 실행 중인 소프트웨어의 상태를 분석합니다. 관련 Datadog 통합을 이미 활성화한 상태라면 통합에서 수집한 성능 메트릭 모두를 확인하여 호스트 수준과 소프트웨어 수준 문제를 구분할 수 있습니다. 예를 들어, 프로세스 CPU와 MySQL 쿼리 지연 시간이 서로 연관되어 급증하는 것을 보면 전체 표 스캔과 같은 집중적인 작업으로 인해 동일한 기본 리소스에 의존하는 다른 MySQL 쿼리의 실행이 지연되고 있음을 나타낼 수 있습니다.
 
-Nginx 프로세스를 호스트별로 집계하는 경우와 같은 통합 보기 또는 기타 사용자 지정 쿼리는 페이지 상단의 *+Save* 버튼을 클릭하여 저장할 수 있습니다. 이렇게 하면 쿼리, 테이블 열 선택 및 시각화 설정이 저장됩니다. 이를 통해 자주 조회하는 프로세스에 추가 구성 없이 빠르게 접근할 수 있으며, 팀원들과 프로세스 데이터를 공유할 수도 있습니다.
+Nginx 프로세스를 호스트별로 집계하는 경우와 같은 통합 보기 또는 기타 사용자 지정 쿼리는 페이지 상단의 *+Save* 버튼을 클릭하여 저장할 수 있습니다. 이렇게 하면 쿼리, 표 열 선택 및 시각화 설정이 저장됩니다. 이를 통해 자주 조회하는 프로세스에 추가 구성 없이 빠르게 접근할 수 있으며, 팀원들과 프로세스 데이터를 공유할 수도 있습니다.
 
 ## 플랫폼 전반의 프로세스 {#processes-across-the-platform}
 
 ### Live Containers {#live-containers}
 
-Live Processes는 각 컨테이너에서 실행 중인 프로세스를 모니터링하여 컨테이너 배포에 대한 추가 가시성을 제공합니다. [Live Processes][9] 페이지에서 컨테이너를 클릭하면 실행 중인 명령어와 각 프로세스의 리소스 사용량을 포함한 프로세스 트리를 볼 수 있습니다. 이 데이터를 다른 컨테이너 메트릭과 함께 사용하면 실패한 컨테이너나 배포의 근본 원인을 파악할 수 있습니다.
+Live Processes는 각 컨테이너에서 실행 중인 프로세스를 모니터링하여 컨테이너 배포에 대한 추가 가시성을 제공합니다. [Live Containers][9] 페이지에서 컨테이너를 클릭하면 실행 중인 명령어와 각 프로세스의 리소스 사용량을 포함한 프로세스 트리를 볼 수 있습니다. 이 데이터를 다른 컨테이너 메트릭과 함께 사용하면 실패한 컨테이너나 배포의 근본 원인을 파악할 수 있습니다.
 
 ### APM {#apm}
 

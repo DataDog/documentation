@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-distribution-otel-collector/"
   tag: "Blog"
   text: "Unify OpenTelemetry and Datadog with the DDOT Collector"
+- link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+  tag: "Blog"
+  text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 - link: "https://www.datadoghq.com/architecture/monitoring-kubernetes-with-datadog-distribution/"
   tag: "Architecture Center"
   text: "Monitoring Kubernetes with the DDOT Collector"
@@ -40,7 +43,7 @@ The Datadog OpenTelemetry (DDOT) Collector is Datadog's version of the OpenTelem
 - **Start with included components**: Use the curated set of [OpenTelemetry](#opentelemetry-collector-components) and [Datadog components](#datadog-components) on this page.
 - **Get troubleshooting support**: Datadog Support troubleshoots Datadog-supported components. For coverage of community and custom components, see [Support levels][57].
 
-The DDOT Collector sends telemetry with the Datadog Exporter, which compresses data and reduces egress. Pipelines that use the OTLP HTTP exporter also work.
+The DDOT Collector sends telemetry with the Datadog Exporter, which improves export performance and reduces network traffic compared to OTLP export. Pipelines that use the OTLP HTTP exporter also work.
 
 Datadog recommends running the Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs and for Datadog Agent-based features, such as Cloud Network Monitoring. Traces, metrics, and logs still go over OTLP to the Collector. See [Feature Compatibility][77]. For the OpenTelemetry Collector that runs alongside the Datadog Agent, see [Agent's Collector][69]. On platforms other than Kubernetes, use the [upstream OpenTelemetry Collector][68] or the [Datadog Agent][64].
 
@@ -71,23 +74,23 @@ For details on Datadog, community, and custom component support, see [Support le
 
 ### OpenTelemetry Collector components
 
-By default, the DDOT Collector includes these components. This list matches DDOT 7.86. The upstream components are also listed in the [DDOT 7.86.0 manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
+By default, the DDOT Collector includes these components. This list matches DDOT 7.86. The upstream components are also listed in the [DDOT {{% version key="ddot_version" %}} manifest][11]. The manifest doesn't list the Datadog Exporter and Datadog Connector, which Datadog builds separately.
 
 {{% collapse-content title="Receivers" level="p" %}}
 
-- [dockerstatsreceiver][58] (available since version 7.56.0)
+- [dockerstatsreceiver][58] (available since version 7.81.0)
 - [filelogreceiver][16]
 - [fluentforwardreceiver][17]
 - [hostmetricsreceiver][18]
 - [httpcheckreceiver][73] (available since version 7.85.0)
 - [jaegerreceiver][19]
-- [k8sclusterreceiver][70]
+- [k8sclusterreceiver][70] (available since version 7.83.0)
 - [k8seventsreceiver][74] (available since version 7.85.0)
-- [k8sobjectsreceiver][59] (available since version 7.56.0)
+- [k8sobjectsreceiver][59] (available since version 7.80.0)
 - [kafkareceiver][75] (available since version 7.85.0)
-- [kubeletstatsreceiver][60] (available since version 7.56.0)
+- [kubeletstatsreceiver][60] (available since version 7.81.0)
 - [otlpreceiver][20]
-- [podmanreceiver][61] (available since version 7.56.0)
+- [podmanreceiver][61] (available since version 7.81.0)
 - [prometheusreceiver][21]
 - [receivercreator][22]
 - [zipkinreceiver][23]
@@ -128,22 +131,22 @@ The `routingprocessor` was removed in version 7.71.0. Use the [routingconnector]
 
 {{% collapse-content title="Connectors" level="p" %}}
 
-- [countconnector][71]
+- [countconnector][71] (available since version 7.83.0)
 - [datadogconnector][44]
-- [routingconnector][56] (available since version 7.68.0)
+- [routingconnector][56]
 - [spanmetricsconnector][45]
 
 {{% /collapse-content %}}
 
 {{% collapse-content title="Extensions" level="p" %}}
 
-- [datadogextension][62] (available since version 7.72.0)
+- [datadogextension][62]
 - [healthcheckextension][46]
-- [k8sleaderelector][72]
+- [k8sleaderelector][72] (available since version 7.83.0)
 - [observer][47]
 - [opampextension][78] (available since version 7.86.0)
 - [pprofextension][48]
-- [storage/filestorage][63] (available since version 7.56.0)
+- [storage/filestorage][63]
 - [zpagesextension][49]
 
 {{% /collapse-content %}}
@@ -166,19 +169,19 @@ The DDOT Collector and the Agent's Collector both include the [DD Flare Extensio
 
 Each DDOT release includes these OpenTelemetry Collector versions:
 
-| DDOT version | Beta version | Stable version |
-|--------------|--------------|----------------|
-| 7.86.x       | v0.163.0     | v1.69.0        |
-| 7.85.x       | v0.159.0     | v1.65.0        |
-| 7.84.x       | v0.159.0     | v1.65.0        |
-| 7.83.x       | v0.158.0     | v1.64.0        |
-| 7.82.x       | v0.155.0     | v1.61.0        |
-| 7.81.x       | v0.154.0     | v1.60.0        |
+| DDOT version | Beta version | Stable core version | Stable contrib version |
+|--------------|--------------|---------------------|------------------------|
+| 7.86.x       | v0.163.0     | v1.69.0             | v1.2.0                 |
+| 7.85.x       | v0.159.0     | v1.65.0             | -                      |
+| 7.84.x       | v0.159.0     | v1.65.0             | -                      |
 
 {{% collapse-content title="Earlier versions" level="p" %}}
 
 | DDOT version | Beta version | Stable version |
 |--------------|--------------|----------------|
+| 7.83.x       | v0.158.0     | v1.64.0        |
+| 7.82.x       | v0.155.0     | v1.61.0        |
+| 7.81.x       | v0.154.0     | v1.60.0        |
 | 7.80.x       | v0.152.0     | v1.58.0        |
 | 7.79.x       | v0.150.0     | v1.56.0        |
 | 7.78.x       | v0.147.0     | v1.53.0        |
@@ -199,7 +202,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 {{< partial name="whats-next/whats-next.html" >}}
 
 [2]: /opentelemetry/setup/ddot_collector/custom_components
-[11]: https://github.com/DataDog/datadog-agent/blob/7.86.0/comp/otelcol/collector-contrib/impl/manifest.yaml
+[11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md
 [18]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/hostmetricsreceiver/README.md

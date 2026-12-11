@@ -40,9 +40,11 @@ Datadog の PHP バージョンとフレームワークのサポート一覧 (�
 
 ## はじめに {#getting-started}
 
-作業を始める前に、[Agent のインストールと構成][14] が済んでいることを確認してください。
+<div class="alert alert-tip">Datadog は、アプリケーションコードを変更することなく、PHP SDK をインストールし、Datadog Agent 構成からそのバージョンを管理できる<a href="/tracing/trace_collection/single-step-apm/">シングルステップインスツルメンテーション</a> (SSI) の使用を推奨しています。<a href="/tracing/trace_collection/single-step-apm/compatibility/">SSI が環境をサポートしていない</a>場合や、アプリケーションコード内で SDK を管理する必要がある場合は、このページの手動セットアップ手順を使用してください。</div>
 
-### 拡張機能をインストール {#install-the-extension}
+作業を始める前に、[Agent のインストールと構成][14]が済んでいることを確認してください。
+
+### 拡張機能をインストールする {#install-the-extension}
 
 公式インストーラーをダウンロードします。
 
@@ -56,7 +58,7 @@ Alpine Linux をお使いの場合は、インストーラーを実行する前�
 apk add libgcc
 ```
 
-インストーラーを実行し、有効にする機能のフラグのみを渡してください。
+インストーラーを実行し、有効にする機能のフラグのみを渡します。
 
 ```shell
 # APM only
@@ -73,12 +75,12 @@ php datadog-setup.php --php-bin=all --enable-appsec --enable-profiling
 ```
 
 <div class="alert alert-warning">
-<strong>注</strong>: Windows では APM のみがサポートされています。Windows で PHP アプリケーションをトレースする際は、 <code>--enable-appsec</code> や <code>--enable-profiling</code> フラグを使用しないでください。
+<strong>注</strong>: Windows では APM のみがサポートされています。Windows で PHP アプリケーションをトレースする際は、 <code>--enable-appsec</code> および <code>--enable-profiling</code> フラグを使用しないでください。
 </div>
 
 このコマンドは、ホストまたはコンテナ内で見つかったすべての PHP バイナリに拡張機能をインストールします。`--php-bin` が省略された場合、インストーラーは対話モードで実行され、ユーザーにインストールするバイナリを選択するように求めます。`--php-bin` の値は、`dd-trace-php` が特定のバイナリにのみインストールされる場合、そのバイナリへのパスにすることができます。
 
-PHP (PHP-FPM または Apache SAPI) を再起動し、アプリケーションのトレース可能なエンドポイントにアクセスします。生成されたトレースを確認するには、[APM トレースページ][4] に移動してください。
+PHP (PHP-FPM または Apache SAPI) を再起動し、アプリケーションのトレース可能なエンドポイントにアクセスします。生成されたトレースを確認するには、[APM トレースページ][4]に移動してください。
 
 `--enable-appsec` を指定しない場合、AppSec 拡張機能は起動時にすぐに読み込まれ、デフォルトでは有効になっていません。それは即座にショートサーキットし、パフォーマンスオーバーヘッドは無視できる程度です。
 
@@ -88,7 +90,7 @@ UI にトレースが表示されるまで、数分かかる場合がありま�
 
 <div class="alert alert-danger">
 <strong>Apache ZTS:</strong>
-PHP CLI バイナリが NTS (非スレッドセーフ) としてビルドされている場合、Apache が ZTS (Zend スレッドセーフ) バージョンの PHP を使用しているときは、ZTS バイナリに対する拡張機能の読み込みを手動で変更する必要があります。 <code>/path/to/php-zts --ini</code> を実行して Datadog の <code>.ini</code> ファイルの場所を特定し、その後ファイル名から  <code>-zts</code>  サフィックスを追加します。たとえば、 <code>extension=ddtrace-20210902.so</code>  から  <code>extension=ddtrace-20210902-zts.so</code> です。
+PHP CLI バイナリが NTS (非スレッドセーフ) としてビルドされている場合、Apache が ZTS (Zend スレッドセーフ) バージョンの PHP を使用しているときは、ZTS バイナリに対する拡張機能の読み込みを手動で変更する必要があります。まず、 <code>/path/to/php-zts --ini</code> を実行して Datadog の <code>.ini</code> ファイルの場所を特定してから、そのファイル名に <code>-zts</code> サフィックスを追加します。たとえば、 <code>extension=ddtrace-20210902.so</code> は <code>extension=ddtrace-20210902-zts.so</code>になります。
 </div>
 
 <div class="alert alert-danger">
@@ -114,17 +116,17 @@ Datadog はすべての Web フレームワークを標準でサポートして�
 
 ## 構成 {#configuration}
 
-必要に応じて、Unified Service Tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][6] を参照してください。
+必要に応じて、Unified Service Tagging の設定など、アプリケーションパフォーマンスのテレメトリデータを送信するための SDK を構成します。詳細については、[ライブラリの構成][6]を参照してください。
 
-サービスまたはリソースによるトレースの取り込みを制御するには (リソース名でワイルドカードを使用する場合を含む)、[リソースベースのサンプリングによるトレース取り込みの制御][15] を参照してください。
+サービスまたはリソースによるトレースの取り込みを制御するには (リソース名でワイルドカードを使用する場合を含む)、[リソースベースのサンプリングによるトレース取り込みの制御][15]を参照してください。
 
 ## 短時間および長時間実行される CLI スクリプトのトレース {#tracing-short-and-long-running-cli-scripts}
 
-CLI スクリプトをインスツルメンテーションするには、追加のステップが必要です。詳細については、[PHP CLI スクリプトのトレース][7] を参照してください。
+CLI スクリプトをインスツルメンテーションするには、追加のステップが必要です。詳細については、[PHP CLI スクリプトのトレース][7]を参照してください。
 
 ## アップグレード {#upgrading}
 
-PHP トレーサーをアップグレードするには、[最新のリリースをダウンロード][5]し、[拡張機能のインストール](#install-the-extension) と同じステップに従います。
+PHP トレーサーをアップグレードするには、[最新のリリースをダウンロード][5]し、[拡張機能のインストール](#install-the-extension)と同じステップに従います。
 
 インストールが完了したら、PHP (PHP-FPM または Apache SAPI) を再起動します。
 
@@ -156,7 +158,7 @@ PHP や PHP-FPM にデバッグシンボルがインストールされている�
 apt|yum install -y gdb
 ```
 
-対象のバイナリに対して `gdb` を実行します。例えば、PHP-FPM の場合。
+対象のバイナリに対して `gdb` を実行します。たとえば、PHP-FPM の場合は、次のようになります。
 
 ```
 gdb php-fpm
@@ -193,13 +195,13 @@ PHP バイナリのパッケージ名を確認します。PHP のインストー
 yum list installed | grep php
 ```
 
-デバッグシンボルをインストールします。たとえば、パッケージ `php-fpm` の場合は次のようになります。
+デバッグシンボルをインストールします。たとえば、パッケージ `php-fpm` の場合は、次のようになります。
 
 ```
 debuginfo-install -y php-fpm
 ```
 
-**注**: PHP バイナリを提供するリポジトリがデフォルトで有効になっていない場合は、`debuginfo-install` コマンドを実行する際に有効にすることができます。たとえば、次のようになります。
+**注**: PHP バイナリを提供するリポジトリがデフォルトで有効になっていない場合は、`debuginfo-install` コマンドを実行する際に有効にすることができます。例:
 
 ```
 debuginfo-install --enablerepo=remi-php74 -y php-fpm
@@ -218,7 +220,7 @@ apt install -y php7.2-fpm-dbgsym
 
 ##### 異なるパッケージからインストールされた PHP {#php-installed-from-a-different-package}
 
-Debian プロジェクトでは、wiki ページに[デバッグシンボルのインストール手順][9] を掲載しています。
+Debian プロジェクトでは、wiki ページに[デバッグシンボルのインストール手順][9]を掲載しています。
 
 ファイル `/etc/apt/sources.list` を編集します。
 
@@ -304,7 +306,7 @@ apt install -y php7.2-fpm-dbgsym
 apt install -y php7.2-fpm-dbg
 ```
 
-`-dbg` および `-dbgsym` パッケージが見つからない場合は、`ddebs` リポジトリを有効にしてください。`ddebs` から [デバッグシンボルをインストール][11] する方法に関する詳細情報は、Ubuntu のドキュメントに記載されています。
+`-dbg` および `-dbgsym` パッケージが見つからない場合は、`ddebs` リポジトリを有効にしてください。`ddebs` から[デバッグシンボルをインストール][11]する方法に関する詳細情報は、Ubuntu のドキュメントに記載されています。
 
 たとえば、Ubuntu 18.04 以降の場合、`ddebs` リポジトリを有効にします。
 
@@ -314,7 +316,7 @@ echo "deb http://ddebs.ubuntu.com $(lsb_release -cs) main restricted universe mu
 echo "deb http://ddebs.ubuntu.com $(lsb_release -cs)-updates main restricted universe multiverse" | tee -a /etc/apt/sources.list.d/ddebs.list
 ```
 
-署名キーをインポートします ([署名キーが正しい][12] ことを確認してください)。
+署名キーをインポートします ([署名キーが正しい][12]ことを確認してください)。
 
 ```
 apt install ubuntu-dbgsym-keyring
@@ -355,17 +357,17 @@ apt install -y php7.2-fpm-{package-name-returned-by-find-dbgsym-packages}
 PHP アプリケーションのコアダンプを取得することは、特に PHP-FPM では難しい場合があります。コアダンプを取得するのに役立ついくつかのヒントを次に示します。
 
 1. アプリケーションエラーログを調べて、PHP-FPM がコアダンプを生成したかどうかを確認します。
-   -  `(SIGSEGV - core dumped)` を検索してください。なぜなら、このようなメッセージはコアダンプがダンプされたことを意味するからです: `WARNING: [pool www] child <pid> exited on signal 11 (SIGSEGV - core dumped) after <duration> seconds from start`。
-   -  `(SIGSEGV)` を検索してください。なぜなら、このようなメッセージはコアがダンプされなかったことを示すからです: `WARNING: [pool www] child <pid> exited on signal 11 (SIGSEGV) after <duration> seconds from start`。
+   -  `(SIGSEGV - core dumped)` を探します。次のようなメッセージは、コアダンプが生成されたことを意味します: `WARNING: [pool www] child <pid> exited on signal 11 (SIGSEGV - core dumped) after <duration> seconds from start`。
+   -  `(SIGSEGV)` を探します。次のようなメッセージは、コア ダンプが生成されなかったことを示します: `WARNING: [pool www] child <pid> exited on signal 11 (SIGSEGV) after <duration> seconds from start`。
 1.  `cat /proc/sys/kernel/core_pattern` を実行してコアダンプを特定します。デフォルト値は通常 `core` であり、これは `core` という名前のファイルが Web ルートフォルダーに生成されることを意味します。
 
 コアダンプが生成されなかった場合は、次の構成をチェックし、必要に応じて変更します。
 
 1. `/proc/sys/kernel/core_pattern` にネストされたディレクトリを含むパスが含まれている場合は、完全なディレクトリパスが存在することを確認します。
 1. PHP-FPM プールワーカーを実行しているユーザーが `root` 以外の場合 (一般的なユーザー名は `www-data`)、そのユーザーにコアダンプディレクトリへの書き込みアクセス許可を付与します。
-1.  `/proc/sys/fs/suid_dumpable` の値が `0` でないことを確認してください。`1` または `2` に設定してください。ただし、PHP-FPM ワーカープールを `root` として実行する場合は除きます。システム管理者とともにオプションをチェックしてください。
-1. PHP-FPM プール構成セクションに適切な `rlimit_core` があることを確認してください。無制限に設定できます: `rlimit_core = unlimited`。
-1. システムに適切な `ulimit` が設定されていることを確認してください。無制限に設定できます: `ulimit -c unlimited`。
+1.  `/proc/sys/fs/suid_dumpable` の値が `0` でないことを確認してください。これを `1` または `2` に設定します。ただし、PHP-FPM ワーカープールを `root` として実行する場合は除きます。システム管理者とともにオプションをチェックしてください。
+1. PHP-FPM プール構成セクションに適切な `rlimit_core` があることを確認してください。これは無制限に設定できます: `rlimit_core = unlimited`。
+1. システムに適切な `ulimit` が設定されていることを確認してください。これは無制限に設定できます: `ulimit -c unlimited`。
 1. アプリケーションが Docker コンテナ内で実行される場合、`/proc/sys/*` の変更はホストマシンで行う必要があります。利用可能なオプションについては、システム管理者にお問い合わせください。可能であれば、テスト環境またはステージング環境で問題を再現してみてください。
 
 ### Docker コンテナ内からのコアダンプの取得 {#obtaining-a-core-dump-from-within-a-docker-container}
@@ -412,7 +414,7 @@ Apache を使用する場合、次のように実行します。
 (. /etc/apache2/envvars; USE_ZEND_ALLOC=0 valgrind --trace-children=yes -- apache2 -X)`
 {{< /code-block >}}
 
-結果として得られる Valgrind のトレースは、デフォルトでは標準エラーに出力されますが、[公式ドキュメント][13] に従って別のターゲットに出力することもできます。想定される出力は、PHP-FPM プロセスの場合、以下の例のようになります。
+結果として得られる Valgrind のトレースは、デフォルトでは標準エラーに出力されますが、[公式ドキュメント][13]に従って別のターゲットに出力することもできます。想定される出力は、PHP-FPM プロセスの場合、以下の例のようになります。
 
 ```
 ==322== Conditional jump or move depends on uninitialised value(s)
@@ -458,10 +460,10 @@ Apache を使用する場合、次のように実行します。
 外的要因によって問題が引き起こされる場合もあるため、このような場合に `strace` は貴重な情報源となります。
 
 <div class="alert alert-warning">
-<strong>注</strong>: <code>strace</code> を通して実行されるアプリケーションは、ネイティブで実行される場合よりも桁違いに遅くなります。この方法は、非本番環境での使用が推奨されます。
+<strong>注</strong>: <code>strace</code> を通して実行されるアプリケーションは、ネイティブで実行される場合よりも大幅に実行速度が遅くなります。この方法は、非本番環境での使用が推奨されます。
 </div>
 
-お使いのパッケージマネージャーで `strace` をインストールしてください。Datadog サポートに送信する `strace` を生成する際には、`-f` オプションを使用して子プロセスを追跡します。
+お使いのパッケージマネージャーで `strace` をインストールします。Datadog サポートに送信する `strace` を生成する際には、`-f` オプションを使用して子プロセスを追跡します。
 
 CLI アプリケーションの場合、次のように実行します。
 {{< code-block lang="shell" >}}
@@ -478,7 +480,7 @@ Apache の場合、次のように実行します。
 (. /etc/apache2/envvars; strace -f apache2 -X)
 {{< /code-block >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

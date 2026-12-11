@@ -8,6 +8,8 @@ further_reading:
   text: Cloud Security Agentless Scanning
 title: Agentless Scanning 업데이트
 ---
+이 페이지의 단계는 자체 호스팅 스캐너에 적용됩니다. Datadog 호스팅 스캔을 사용하는 경우 Datadog이 스캐너를 자동으로 업데이트하므로 별도의 조치를 취할 필요가 없습니다. 자세한 내용은 [스캐너 실행 위치 선택][4]을 참조하세요.
+
 스캐너 인스턴스는 24시간마다 교체되며 배포 시 고정된 스캐너 버전의 최신 패치 릴리스를 설치합니다. 새 스캐너 버전, 권한 변경 사항 및 인프라 수정 사항을 적용하려면 배포를 업데이트하세요.
 
 ## CloudFormation 스택 업데이트 {#update-the-cloudformation-stack}
@@ -33,3 +35,4 @@ Agentless Scanner 모듈에 대한 `source` 참조를 최신 릴리스로 업데
 [1]: https://github.com/DataDog/cloudformation-template/blob/master/aws_quickstart/version.txt
 [2]: https://github.com/DataDog/terraform-module-datadog-agentless-scanner/releases
 [3]: https://github.com/DataDog/terraform-module-datadog-agentless-scanner/tree/main/examples
+[4]: /ko/security/cloud_security_management/setup/agentless_scanning#choose-where-scanners-run

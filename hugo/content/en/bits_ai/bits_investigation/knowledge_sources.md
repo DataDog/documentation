@@ -144,5 +144,5 @@ To manage memories, including viewing and deleting them, go to the {{< ui >}}Mem
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://app.datadoghq.com/bits-ai/monitors/supported
-[2]: https://app.datadoghq.com/bits-ai/settings/bits-md
+[2]: https://app.datadoghq.com/bits/settings/bits-md
 [3]: /bits_ai/bits_investigation/configure/#confluence
