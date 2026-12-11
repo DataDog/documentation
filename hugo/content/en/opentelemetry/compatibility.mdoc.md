@@ -229,7 +229,7 @@ point the frontmatter at them, and update each row.
   {% if and(equals($otel_sdk, "datadog_sdk"), includes($otel_destination, ["agents_collector", "datadog_agent"])) %}{% x/ %}{% /if %}
   {% if and(equals($otel_sdk, "ddot_sdk"), includes($otel_destination, ["ddot_collector", "upstream_otel_collector"])) %}{% tooltip contents="Works when you also run the Datadog Agent alongside the Collector." %}With Agent{% /tooltip %}{% /if %}
 ---
-- [Remote Configuration of the Collector][3]
+- [Remote Configuration of the Collector][62]
 -
   {% if includes($otel_destination, ["agents_collector", "datadog_agent"]) %}{% tooltip contents="This feature is in Preview." %}Preview{% /tooltip %}{% /if %}
 {% /table %}
@@ -383,3 +383,4 @@ Follow these practices when using Datadog with OpenTelemetry:
 [59]: /opentelemetry/instrument/ddot_sdks/api_support/?prog_lang=rust&platform=traces
 [60]: /opentelemetry/instrument/ddot_sdks/#enable-continuous-profiler
 [61]: /profiler/enabling/full_host/
+[62]: /agent/fleet_automation/otel_collectors/#configure-the-agents-collector

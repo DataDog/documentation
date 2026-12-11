@@ -133,6 +133,53 @@ Use Fleet Automation to update the OTel configuration of the Agent's Collector o
 
 To edit the Collector configuration of a single Agent, see [Edit the configuration of a single Agent or its Collector][12].
 
+### Remote configuration limits
+
+Fleet Automation doesn't accept some Collector settings remotely, and it checks each configuration before it deploys it. A configuration that sets a blocked field, or a value outside the allowed limits, fails the check. Before you move a Collector configuration to Fleet Automation, check it against the following limits.
+
+#### What you can't configure remotely
+
+| If your configuration needs to | Fleet Automation blocks |
+|---|---|
+| Change where the Collector sends or receives data | `endpoint`, any field that ends in `_endpoint`, and `site`. This includes OTLP receiver and exporter endpoints. Address and Kubernetes `context` fields on some components are also blocked. |
+| Choose which files the Collector reads or writes | Any field that ends in `_path`, `output_paths`, and the `filelog` receiver's `include` and `exclude` |
+| Scrape Prometheus targets | The `prometheus` receiver's `config` |
+| Open a network listener on the host | The `filelog` receiver's `tcp_input`, `udp_input`, and `syslog_input` operators, and the `prometheus` receiver's `api_server` |
+| Turn off TLS or certificate checks | `insecure`, `insecure_skip_verify`, `use_insecure`, `no_verify_ssl`, and `kubelet_tls_verify` |
+| Read credentials, environment variables, or request metadata | `include_metadata`, `from_context`, and `EXPR()` expressions in the `filelog` receiver. The `k8sobjects` receiver can't watch `secrets` or `configmaps`. |
+| Run commands on the host | `secret_backend_command` and `secret_backend_arguments` |
+| Drop telemetry without reporting it | The `filelog` receiver's `filter` and `router` operators, and `mute_process_all_errors` on the `hostmetrics` receiver |
+
+Fleet Automation also blocks `deployment_type` and `installation_method`, which the installer sets.
+
+#### Value limits
+
+These limits apply to most fields:
+
+- Text values can be up to 512 characters.
+- Lists can have up to 100 items.
+- Numbers must be from 0 to 1,000,000.
+- File paths must be relative and can't contain `..`.
+
+These shared settings have stricter rules on every component that uses them:
+
+| Setting | Restriction |
+|---|---|
+| `tls.min_version`, `tls.max_version` | Accepts TLS 1.2 or TLS 1.3. |
+| `proxy_url` | Must start with `https://`. |
+| `cors.allowed_origins`, `cors.allowed_headers`, `cors.exposed_headers` | Can't contain `*`. |
+| `max_recv_msg_size_mib` (gRPC) | Maximum: 512. |
+| `regexp.cachemaxnumentries` (filters) | Maximum: 10,000. |
+| `api.fail_on_invalid_key` | Not configurable remotely. |
+
+Some components have lower limits for Kubernetes API rates, cache sizes, and collection intervals. See the component reference.
+
+#### Component reference
+
+The following table lists each component setting that Fleet Automation restricts beyond the component's own rules. Filter by component, or search for a field name.
+
+{{< multifilter-search resource="otel_collector_rc_restrictions" >}}
+
 ## Send a remote flare from the Agent's Collector
 
 You can send a flare from the Agent's Collector after you enable Remote Configuration on the Agent. For instructions, see [Send a remote flare][13].
