@@ -5694,6 +5694,31 @@ menu:
       parent: dbm
       identifier: dbm_workbench
       weight: 7
+    - name: Data and Privacy
+      url: database_monitoring/database_monitoring_workbench/data_and_privacy/
+      parent: dbm_workbench
+      identifier: dbm_workbench_data_and_privacy
+      weight: 70
+    - name: In Datadog
+      url: database_monitoring/database_monitoring_workbench/in_datadog/
+      parent: dbm_workbench
+      identifier: dbm_workbench_in_datadog
+      weight: 71
+    - name: Bits AI
+      url: database_monitoring/database_monitoring_workbench/bits_ai/
+      parent: dbm_workbench
+      identifier: dbm_workbench_bits_ai
+      weight: 72
+    - name: MCP and Coding Agents
+      url: database_monitoring/database_monitoring_workbench/mcp/
+      parent: dbm_workbench
+      identifier: dbm_workbench_mcp
+      weight: 73
+    - name: API
+      url: database_monitoring/database_monitoring_workbench/api/
+      parent: dbm_workbench
+      identifier: dbm_workbench_api
+      weight: 74
     - name: Database Monitoring PR Reviews
       url: database_monitoring/pr_reviews/
       parent: dbm
