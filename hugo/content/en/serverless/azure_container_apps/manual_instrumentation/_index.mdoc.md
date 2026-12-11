@@ -451,7 +451,7 @@ To send custom metrics, [install the DogStatsD client](/extend/dogstatsd/?tab=ja
 {% step title="Install the Datadog .NET SDK" %}
 Install the Datadog .NET SDK in your Dockerfile.
 
-On standard Linux images, the `dotnet.sh` script included in the `serverless-init` image installs the SDK. The script:
+On standard Linux images, the `dotnet.sh` script included in the `serverless-init` image installs the SDK. The script does the following:
 
 1. Installs `curl` and `jq` with `apt-get`. The base image must be Debian or Ubuntu based.
 2. Looks up the latest `dd-trace-dotnet` release with the GitHub API.
