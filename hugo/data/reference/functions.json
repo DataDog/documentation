@@ -252,6 +252,46 @@
       "pure": true
     },
     {
+      "anchor": "log10",
+      "name": "log10",
+      "category": "Number",
+      "description": "Computes the base 10 logarithm of `value`.",
+      "notices": [],
+      "arguments": [
+        {
+          "name": "value",
+          "description": "The number to use to calculate the base 10 logarithm.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        }
+      ],
+      "internal_failure_reasons": [
+        "`value` is less than or equal to 0."
+      ],
+      "return": {
+        "types": [
+          "float"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Compute the base 10 logarithm of an integer",
+          "source": "log10!(100)",
+          "return": "2"
+        },
+        {
+          "title": "Convert milliwatts to dBm",
+          "source": "10 * log10!(0.5)",
+          "return": "-3.010299956639812"
+        }
+      ],
+      "deprecated": false,
+      "pure": true
+    },
+    {
       "anchor": "mod",
       "name": "mod",
       "category": "Number",
@@ -292,6 +332,55 @@
           "title": "Calculate the remainder of two integers",
           "source": "mod(5, 2)",
           "return": "1"
+        }
+      ],
+      "deprecated": false,
+      "pure": true
+    },
+    {
+      "anchor": "pow",
+      "name": "pow",
+      "category": "Number",
+      "description": "Raises `base` to the power of `exponent`.",
+      "notices": [],
+      "arguments": [
+        {
+          "name": "base",
+          "description": "The base.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        },
+        {
+          "name": "exponent",
+          "description": "The exponent.",
+          "required": true,
+          "type": [
+            "integer",
+            "float"
+          ]
+        }
+      ],
+      "internal_failure_reasons": [
+        "The result is not a finite number, for example a negative `base` with a fractional `exponent`, `0` with a negative `exponent`, or an overflow."
+      ],
+      "return": {
+        "types": [
+          "float"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Raise an integer to a power",
+          "source": "pow!(2, 10)",
+          "return": "1024"
+        },
+        {
+          "title": "Convert dBm to milliwatts",
+          "source": "pow!(10, -3.0 / 10)",
+          "return": "0.5011872336272722"
         }
       ],
       "deprecated": false,
