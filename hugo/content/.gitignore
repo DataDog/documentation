@@ -46,6 +46,7 @@
 /*/error_tracking/error_grouping.md
 /*/experiments/guide/connecting_a_data_warehouse.md
 /*/logs/error_tracking/error_grouping.md
+/*/opentelemetry/instrument/dd_sdks/api_support.md
 /*/opentelemetry/instrument/ddot_sdks/api_support.md
 /*/opentelemetry/compatibility.md
 /*/profiler/enabling/_index.md
