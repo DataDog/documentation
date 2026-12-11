@@ -253,6 +253,7 @@ Navigate to a table in the [Data Observability catalog][3], select the {{< ui >}
 
 - **Row count**: Alert on volume fluctuations, such as sudden drops or plateauing trends.
 - **Column-level metrics**: Monitor column attributes such as null ratios, cardinalities, or distribution shifts.
+- **Column freshness**: Alert when the most recent date in a datetime column falls behind.
 - **Custom SQL**: Alert on any `SELECT` query. The query must return exactly one numeric value aliased as `dd_value`.
 
 Monitors run on the collection schedule. Keep `SELECT` privileges in place for the `datadog` user on all referenced tables; monitors fail if access is revoked.
