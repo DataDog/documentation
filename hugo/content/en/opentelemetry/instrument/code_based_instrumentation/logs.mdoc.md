@@ -32,25 +32,7 @@ For the other signals, see the [Traces API](/opentelemetry/instrument/code_based
 
 Use the OpenTelemetry Logs API with DDOT SDKs and Datadog SDKs to send custom application logs. This is an alternative to Datadog's traditional log injection.
 
-<!-- Native implementation (.NET, Node.js, Go, Java) -->
-{% if includes($prog_lang, ["dot_net", "node_js", "go", "java"]) %}
-
-The DDOT SDK provides a native implementation of the OpenTelemetry API, so you can write code against the standard OTel interfaces.
-
-{% alert level="info" %}
-Don't install the upstream OpenTelemetry SDK or any OTLP exporter packages. The DDOT SDK provides this functionality. Installing both can cause runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
-
-<!-- Native implementation (Rust) -->
-{% if equals($prog_lang, "rust") %}
-
-The Datadog SDK provides a native implementation of the OpenTelemetry API, so you can write code against the standard OTel interfaces.
-
-{% alert level="info" %}
-Don't install the upstream OpenTelemetry SDK or any OTLP exporter packages. The Datadog SDK provides this functionality. Installing both can cause runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
+{% partial file="opentelemetry/api_native_implementation.mdoc.md" /%}
 
 <!-- Exporter-based implementation (Python) -->
 {% if equals($prog_lang, "python") %}

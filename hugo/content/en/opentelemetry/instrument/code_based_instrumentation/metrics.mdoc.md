@@ -34,25 +34,7 @@ For the other signals, see the [Traces API](/opentelemetry/instrument/code_based
 
 Use the OpenTelemetry Metrics API with DDOT SDKs and Datadog SDKs to send custom application metrics. This is an alternative to [DogStatsD][200].
 
-<!-- Native implementation (.NET, Node.js, Go, Java) -->
-{% if includes($prog_lang, ["dot_net", "node_js", "go", "java"]) %}
-
-The DDOT SDK provides a native implementation of the OpenTelemetry API, so you can write code against the standard OTel interfaces.
-
-{% alert level="info" %}
-Don't install the upstream OpenTelemetry SDK or any OTLP exporter packages. The DDOT SDK provides this functionality. Installing both can cause runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
-
-<!-- Native implementation (Rust) -->
-{% if equals($prog_lang, "rust") %}
-
-The Datadog SDK provides a native implementation of the OpenTelemetry API, so you can write code against the standard OTel interfaces.
-
-{% alert level="info" %}
-Don't install the upstream OpenTelemetry SDK or any OTLP exporter packages. The Datadog SDK provides this functionality. Installing both can cause runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
+{% partial file="opentelemetry/api_native_implementation.mdoc.md" /%}
 
 <!-- Exporter-based implementation (Python) -->
 {% if equals($prog_lang, "python") %}
@@ -230,7 +212,7 @@ The OpenTelemetry Metrics SDK for Ruby is an [alpha implementation](https://gith
    ```ini
    datadog.metrics_otel_enabled = true
    ```
-4. Configure your application. The Datadog SDK automatically configures the OpenTelemetry MeterProvider when your application loads, so you don't need configuration code.
+4. The Datadog SDK configures the OpenTelemetry MeterProvider when your application loads, so you don't need configuration code.
 
    If your Datadog Agent runs at a non-default location, configure the endpoint:
    ```sh

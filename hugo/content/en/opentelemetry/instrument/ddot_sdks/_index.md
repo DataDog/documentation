@@ -36,9 +36,13 @@ DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-spec
 - They use the standard OpenTelemetry configuration: the `OTEL_*` environment variables and the OpenTelemetry API.
 - You deploy them with the community OpenTelemetry tools, such as the OpenTelemetry Operator.
 
+<span id="switch-instrumentation"></span>
+
 To move a service between a DDOT SDK and the upstream OpenTelemetry SDK, change its image or package. Its OpenTelemetry configuration and its OpenTelemetry Collector stay the same. To move a service from a Datadog SDK to a DDOT SDK, change its configuration. Both use the same SDK binary. See [Migrate existing instrumentation][1].
 
 ## What DDOT SDKs add
+
+<span id="configure-capabilities"></span>
 
 | Capability | What it does |
 |---|---|
@@ -92,6 +96,12 @@ On Kubernetes, the OpenTelemetry Operator injects the DDOT SDKs for Java, .NET, 
 <span id="opentelemetry-trace-semantics"></span>
 <span id="current-limitations"></span>
 <span id="sampling-and-trace-metrics"></span>
+<span id="prerequisites"></span>
+<span id="application-installation"></span>
+<span id="deployment-methods"></span>
+<span id="kubernetes-deployment"></span>
+<span id="verify"></span>
+<span id="view-your-telemetry"></span>
 
 Set up DDOT SDKs with the same steps as the upstream OpenTelemetry SDKs, plus the variables that activate DDOT SDKs. Start from the page for your setup:
 

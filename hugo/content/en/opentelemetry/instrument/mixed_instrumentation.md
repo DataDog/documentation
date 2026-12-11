@@ -61,7 +61,7 @@ When you move a service to an OpenTelemetry SDK, take its `service.name` from it
 
 ## Query both naming conventions
 
-Build the monitors, SLOs, and dashboards that cover both kinds of services on both names, for example with one query per trace metric name. The Datadog SDKs and the OpenTelemetry SDKs can name the same operation differently:
+Build the monitors, SLOs, and dashboards that cover both kinds of services on both names, for example with one query per trace metric name. The Datadog SDKs and the OpenTelemetry SDKs can use different names for the same data:
 
 - **Datadog APM operation names and trace metrics**: For example, the Datadog SDK for Python produces `trace.flask.request.hits`, and the DDOT SDK for Python produces `trace.http.server.request.hits`.
 - **Datadog APM resource names**: OpenTelemetry SDKs follow the OpenTelemetry Semantic Conventions. For example, HTTP client spans use the method only, such as `GET`.

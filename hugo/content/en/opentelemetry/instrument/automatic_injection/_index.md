@@ -174,7 +174,7 @@ spec:
         admission.datadoghq.com/enabled: "false"
 ```
 
-With `inject-sdk`, only the shared `env` list applies, not the language sections. In the DDOT example, Go workloads get `DD_LOGS_OTEL_ENABLED=true`. For a .NET, Node.js, or Python application with a manually managed DDOT SDK, set `DD_LOGS_OTEL_ENABLED=false` in the container's `env`, which takes precedence.
+With `inject-sdk`, only the shared `env` list applies, not the language sections. In the [DDOT `Instrumentation` example](/opentelemetry/instrument/automatic_injection/manual_setup/#create-the-instrumentation-resource), Go workloads get `DD_LOGS_OTEL_ENABLED=true`. For a .NET, Node.js, or Python application with a manually managed DDOT SDK, set `DD_LOGS_OTEL_ENABLED=false` in the container's `env`, which takes precedence.
 
 ## Enable Datadog-specific capabilities
 
