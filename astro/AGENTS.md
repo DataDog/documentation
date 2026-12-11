@@ -132,7 +132,7 @@ For local setup, see [README.md](README.md).
 
 Hugo draws its icons with the `websites-modules` icon font (`<i class="icon-NAME">`). Don't copy those icons into the Astro site. Load them from `websites-modules` through the `@websites-modules` alias instead:
 
-- To match Hugo exactly, use the icon font itself, as `ProductSideNav` does: load `@websites-modules/static/fonts/iconfont.woff2` in a `@font-face`, and get each icon's character from `iconfontGlyph()` in [iconfont.ts](./src/lib/componentUtils/iconfont.ts).
+- To match Hugo exactly, use the icon font itself, as `ProductSideNav` does: load the subset that `yarn subset:iconfont` derives from it (add any icon names the subset needs to that script), and get each icon's character from `iconfontGlyph()` in [iconfont.ts](./src/lib/componentUtils/iconfont.ts).
 - When a component needs an icon as an SVG, import it from `@websites-modules/static/icons/`, named after the icon's font class (for example, `twitter-x.svg` for `icon-twitter-x`).
 
 When a component starts reading a new file from `websites-modules`, add it to `REQUIRED_RELATIVE_FILES` in [websitesModulesPath.ts](./src/lib/site/websitesModulesPath.ts).

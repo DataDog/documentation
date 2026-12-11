@@ -25,6 +25,12 @@ import { localePrefix, resolveLocale } from "@lib/i18n/locale";
 import { useTranslations } from "@lib/i18n/i18n";
 import { HUGO_ORIGIN } from "@config/origins";
 
+interface Props {
+  /** The page to open the nav to. Defaults to the current page. */
+  pathname?: string;
+}
+
+const { pathname = Astro.url.pathname } = Astro.props;
 const cl = classListFactory(styles);
 const lang = resolveLocale(Astro.currentLocale);
 const translate = useTranslations(lang);
@@ -42,7 +48,7 @@ function hrefFor(href: string | null): string {
 const headings = getDocsNavTree(lang).filter(
   (heading) => heading.children.length > 0,
 );
-const state = resolveProductSideNavState(headings, Astro.url.pathname);
+const state = resolveProductSideNavState(headings, pathname);
 
 // MISSING_TRANSLATION_LABEL: replace hardcoded English with i18n() once authoritative translation
 // keys exist for these strings in the Hugo i18n bundle.

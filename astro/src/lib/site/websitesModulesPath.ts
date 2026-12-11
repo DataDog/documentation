@@ -24,9 +24,9 @@ import { homedir, platform } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
-/** The files every `@websites-modules` importer reads. Kept in sync with
+/** The files every `@websites-modules` reader needs. Kept in sync with
  * `footerMenus.ts`, `menuData.ts`, `languageNames.ts`, `i18n.ts`,
- * `iconfont.ts`, and `ProductSideNav.module.css`. */
+ * `iconfont.ts`, and `scripts/subsetIconfont.ts`. */
 const REQUIRED_RELATIVE_FILES = [
   "config/_default/menus/menus.en.yaml",
   "data/menu_data/menus.yaml",

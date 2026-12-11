@@ -1,8 +1,11 @@
-/* Hugo's nav icons come from the websites-modules icon font. Loaded from
-   websites-modules itself, so Astro keeps no copy of the icons. */
+/* Hugo's nav icons come from the websites-modules icon font. This is a subset
+   of that font with only the menu icons, derived at build time by
+   `yarn subset:iconfont`, so Astro keeps no copy of the icons. */
 @font-face {
   font-family: "websites-modules-iconfont";
-  src: url("@websites-modules/static/fonts/iconfont.woff2") format("woff2");
+  src: url("../../generated/fonts/nav-iconfont.woff2") format("woff2");
+  /* Hidden until loaded, rather than flashing as empty boxes. */
+  font-display: block;
 }
 
 /* Styles land in the next step, with the `--hugo-sidenav-*` tokens. Every
