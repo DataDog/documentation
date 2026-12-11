@@ -247,6 +247,8 @@ In this table, `TIMESTAMP` and `…` represent values supplied by the notebook o
 
 ## Dropdowns
 
+A dropdown chip lets you select a predefined value inline, such as a status or priority in a tracking table.
+
 ### Dropdown templates
 
 Define dropdown templates under `dropdown_templates` in the YAML frontmatter. Each template needs an `id`, a `name`, and at least one option with an `id`, a `label`, and a `color`.
