@@ -125,6 +125,10 @@ To set up Agent Console for Claude Code across your organization, your IT team c
 
 After you restart Claude Code, metrics (usage, cost, latency, errors) appear in Agent Console within a few minutes.
 
+#### See custom skills by name
+
+By default, Claude Code reports some skill names, such as custom skills, as `third-party` in its OpenTelemetry data. Agent Console shows these as {{< ui >}}Unnamed skills{{< /ui >}} in the {{< ui >}}Skills{{< /ui >}} view. To see them by name, add `"OTEL_LOG_TOOL_DETAILS": "1"` to the `env` block of your Claude Code settings file and restart Claude Code. This setting also adds other tool details to Claude Code's telemetry. Review [Anthropic's Claude Code monitoring documentation][17] before you turn it on.
+
 ### Codex
 
 To monitor Codex, set up the [OpenAI Codex][5] integration. The integration collects daily usage, credits, code attribution, and review analytics.
@@ -265,3 +269,4 @@ After you connect your tools, open the [Agent Console][1] and check that each co
 [14]: /ai_gateway/
 [15]: /integrations/openai-compliance/
 [16]: /integrations/anthropic-compliance-data/
+[17]: https://code.claude.com/docs/en/monitoring-usage
