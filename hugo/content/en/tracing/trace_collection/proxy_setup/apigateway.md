@@ -144,6 +144,16 @@ To create inferred spans, API Gateway must pass the following headers to your ba
 
 **Note**: `context.requestTimeEpoch` returns a timestamp in seconds in v2 APIs. Datadog expects milliseconds, so you must multiply it by 1000 by appending `000`.
 
+With the following tracer versions, you can set `x-dd-proxy` to `aws-httpapi` instead of `aws-apigateway`. The inferred span is then named `aws.httpapi` and tagged `component:aws-httpapi`, so you can tell HTTP APIs apart from REST APIs. If you also send the `x-dd-proxy-api-id` and `x-dd-proxy-region` [optional headers](#optional-headers), the tracer builds the HTTP API resource ARN (`arn:aws:apigateway:<region>::/apis/<api-id>`) instead of the REST API ARN (`arn:aws:apigateway:<region>::/restapis/<api-id>`).
+
+| Runtime | Datadog Tracer | Minimum version for `aws-httpapi` |
+| ------- | -------------- | --------------------------------- |
+| Java | `dd-trace-java` | v[1.61.0][10]+ |
+| Node.js | `dd-trace-js` | v[5.90.0][11]+ or v[6.0.0][12]+ |
+| Python | `dd-trace-py` | v[4.2.0][13]+ |
+
+<div class="alert alert-warning">Go, .NET, PHP, and older versions of the tracers above don't recognize <code>aws-httpapi</code> and create no inferred span for requests that send it. If any service behind the API uses one of these tracers, keep <code>x-dd-proxy</code> set to <code>aws-apigateway</code>.</div>
+
 Attach the parameter mapping that injects the headers:
 
 {{< code-block lang="typescript" >}}
@@ -169,10 +179,41 @@ Attach the parameter mapping that injects the headers:
 {{% /tab %}}
 {{< /tabs >}}
 
+## Optional headers
+
+The Java, Node.js, and Python tracers read the following optional headers and add their values to the inferred span. Add them to the same header mapping as the required headers. Go, .NET, and PHP tracers don't read these headers for API Gateway.
+
+| Header | REST API (v1) value | HTTP API (v2) value | Effect |
+| ------ | ------------------- | ------------------- | ------ |
+| `x-dd-proxy-account-id` | `context.accountId` | `$context.accountId` | Sets the `account_id` tag. |
+| `x-dd-proxy-api-id` | `context.apiId` | `$context.apiId` | Sets the `apiid` tag. |
+| `x-dd-proxy-region` | `'<region>'` (static value, single quotes required) | `<region>` (static value) | Sets the `region` tag. |
+| `x-dd-proxy-resource-path` | `context.resourcePath` | Not available | Sets a templated `http.route` and resource name, for example `/users/{id}` instead of `/users/123`. |
+
+When you send both `x-dd-proxy-api-id` and `x-dd-proxy-region`, the tracer also sets `dd_resource_key` to the API's ARN.
+
+**Note**: `x-dd-proxy-resource-path` is supported for REST APIs (v1) only. HTTP APIs have no `$context.resourcePath` variable, and `$context.routeKey` includes the HTTP method (for example, `GET /items/{id}`) or is `$default`, so it isn't a valid value for this header.
+
+## Inferred span service name
+
+The service of the inferred span is the value of the `x-dd-proxy-domain-name` header. For the default `execute-api` endpoint, the value is `<api-id>.execute-api.<region>.amazonaws.com`.
+
+Service names must start with a letter, so Datadog removes leading digits from the service name. For example, an API with the ID `46j88ntrv6` in `us-east-1` appears as the service `j88ntrv6.execute-api.us-east-1.amazonaws.com`. To find the API's spans, search by the service name without the leading digits. If you send the `x-dd-proxy-api-id` header, you can also search by `@apiid`.
+
+To give the inferred span a readable service name, use one of the following options:
+
+- Serve the API from an [API Gateway custom domain name][14]. The custom domain becomes the service name.
+- For Java and Python backend services, set `DD_SERVICE_MAPPING` on the backend service to map the domain name to a name of your choice:
+
+  {{< code-block lang="shell" >}}
+  DD_SERVICE_MAPPING=<api-id>.execute-api.<region>.amazonaws.com:<service-name>
+  {{< /code-block >}}
+
+  In the Node.js tracer, `DD_SERVICE_MAPPING` maps integration names and does not rename the inferred span.
 
 ## Update sampling rules
 
-Head-based sampling still applies when using API Gateway tracing. Because the inferred span becomes the new trace root, update your rules so the service value matches the API Gateway service name shown in Datadog.
+Head-based sampling still applies when using API Gateway tracing. Because the inferred span becomes the new trace root, update your rules so the `service` value matches the [inferred span service name](#inferred-span-service-name). This is the value of `x-dd-proxy-domain-name` (the `execute-api` domain or your custom domain), or the name you set with `DD_SERVICE_MAPPING`. The tracer evaluates sampling rules before Datadog removes leading digits, so for an `execute-api` domain, use the full domain, including any leading digits.
 
 For example, if the original sampling rule is:
 
@@ -208,3 +249,8 @@ Update the rule in one of the following ways:
 [7]: https://github.com/DataDog/dd-trace-php/releases/tag/1.8.0
 [8]: https://github.com/DataDog/dd-trace-dotnet/releases/tag/v3.15.0
 [9]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.56.0
+[10]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.61.0
+[11]: https://github.com/DataDog/dd-trace-js/releases/tag/v5.90.0
+[12]: https://github.com/DataDog/dd-trace-js/releases/tag/v6.0.0
+[13]: https://github.com/DataDog/dd-trace-py/releases/tag/v4.2.0
+[14]: https://docs.aws.amazon.com/apigateway/latest/developerguide/how-to-custom-domains.html
