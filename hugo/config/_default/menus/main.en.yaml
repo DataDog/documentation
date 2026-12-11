@@ -6239,6 +6239,11 @@ menu:
       parent: gpu_monitoring_setup
       identifier: gpu_monitoring_dra
       weight: 101
+    - name: AMD GPUs
+      url: gpu_monitoring/amd/
+      parent: gpu_monitoring_setup
+      identifier: gpu_monitoring_amd
+      weight: 102
     - name: Summary
       url: gpu_monitoring/summary/
       parent: gpu_monitoring
