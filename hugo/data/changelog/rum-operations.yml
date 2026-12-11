@@ -108,3 +108,11 @@ entries:
       - DeleteRUMOperationStrongLink
       - UpdateRUMOperationStrongLink
     title: Publish dem_journey_write on RUM operation strong link writes
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42225
+    operations:
+      - CreateRUMOperationStrongLink
+      - ListRUMOperationStrongLinks
+      - ListRUMOperations
+    title: Add x-pagination to RUM list endpoints
