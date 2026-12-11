@@ -25,6 +25,22 @@ async function renderBaseLayout(
 }
 
 describe("BaseLayout.astro", () => {
+  it("renders the main docs mobile nav by default", async () => {
+    const doc = await renderBaseLayout();
+    expect(
+      doc.querySelector(".mobile-nav__list:not(.mobile-nav__list--api)"),
+    ).not.toBeNull();
+    expect(doc.querySelector(".mobile-nav__list--api")).toBeNull();
+  });
+
+  it("renders the API mobile nav for the api nav variant", async () => {
+    const doc = await renderBaseLayout({ navVariant: "api" });
+    expect(doc.querySelector(".mobile-nav__list--api")).not.toBeNull();
+    expect(
+      doc.querySelector(".mobile-nav__list:not(.mobile-nav__list--api)"),
+    ).toBeNull();
+  });
+
   it("renders <html> without a data-commit-ref attribute", async () => {
     // pageTextLoader.ts and other consumers work off Astro.url.pathname, which
     // this design keeps prefix-free by design (the branch prefix lives in

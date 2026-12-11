@@ -55,17 +55,27 @@ function navIconUrl(name: string): string {
   return match[1];
 }
 
-// All locale-dependent links derive from `pageLang` (read from the URL below),
-// so this component takes no props.
+export type NavVariant = "api" | "product";
+
+interface Props {
+  /**
+   * Which menu to render, chosen by the page's layout: `api` swaps the main
+   * docs accordion for the API category/operation tree.
+   */
+  navVariant?: NavVariant;
+}
+
+const { navVariant = "product" } = Astro.props;
+
+// All locale-dependent links derive from `pageLang` (read from the URL below).
 const cl = classListFactory(styles);
 
-// On `/api/` pages, swap the main docs accordion for the API category/operation
-// tree so the current API page is visible and navigable. The data is derived from the URL at build time
-// (the same builders the API pages use), so no props need to thread through the
-// global header.
+// The API tree's active category and operation are derived from the URL at
+// build time (the same builders the API pages use), so no API data needs to
+// thread through the global header.
 const pageLang = resolveLocale(Astro.currentLocale);
 const { rest: unprefixedPath } = stripLocalePrefix(Astro.url.pathname);
-const isApiContext = unprefixedPath.startsWith("/api/");
+const isApiContext = navVariant === "api";
 
 // `/api/latest/{category}/{operation}/` → capture the category and operation.
 const apiPathSegments = unprefixedPath.split("/").filter(Boolean); // ['api','latest',cat?,op?]

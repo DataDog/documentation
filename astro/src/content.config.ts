@@ -24,6 +24,9 @@ const en = defineCollection({
     // Social-share image, as a path under `images/`.
     meta_image: z.string().optional(),
     type: z.enum(["static", "interactive"]).optional(),
+    // Records which layout renders the page. Routing still picks the layout by
+    // path (`isApiContent`), and a test keeps the two in agreement.
+    layout: z.enum(["api", "product"]).default("product"),
     // cdocs (filterable product docs) fields:
     content_filters: z.array(contentFilterSchema).optional(),
     // `auto` shows the filters as pills, or as dropdowns when the pills don't

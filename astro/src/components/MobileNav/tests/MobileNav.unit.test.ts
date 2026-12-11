@@ -17,7 +17,15 @@ import { HUGO_ORIGIN } from "@config/origins";
 // created programmatically instead of relying on a browser-like global.
 const parserWindow = new Window();
 
-async function renderMobileNav(pathname?: string): Promise<Document> {
+// The layout picks the menu: API routes render `ApiLayout`, which passes
+// `api`, and everything else passes `product`. Tests mirror that from the path
+// unless they pass a variant explicitly.
+async function renderMobileNav(
+  pathname?: string,
+  navVariant: "api" | "product" = pathname?.startsWith("/api/")
+    ? "api"
+    : "product",
+): Promise<Document> {
   const container = await AstroContainer.create();
   container.addServerRenderer({
     renderer: preactRenderer,
@@ -29,6 +37,7 @@ async function renderMobileNav(pathname?: string): Promise<Document> {
     entrypoint: "@astrojs/preact/client.js",
   });
   const html = await container.renderToString(MobileNav, {
+    props: { navVariant },
     // When a pathname is given, drive Astro.url through a request so the
     // active-section logic can pick the section owning the current page.
     request: pathname
@@ -140,6 +149,21 @@ describe("MobileNav.astro", () => {
     expect(sectionByLabel(doc, "Infrastructure")?.hasAttribute("open")).toBe(
       false,
     );
+  });
+
+  it("picks the menu from the nav variant, not the URL", async () => {
+    const [category] = await getCategoriesWithOperations();
+
+    const productOnApiUrl = await renderMobileNav(
+      `/api/latest/${category.slug}/`,
+      "product",
+    );
+    expect(sectionByLabel(productOnApiUrl, "Essentials")).not.toBeUndefined();
+    expect(productOnApiUrl.querySelector(".mobile-nav__list--api")).toBeNull();
+
+    const apiOnDocsUrl = await renderMobileNav("/logs/explorer/", "api");
+    expect(sectionByLabel(apiOnDocsUrl, "Essentials")).toBeUndefined();
+    expect(apiOnDocsUrl.querySelector(".mobile-nav__list--api")).not.toBeNull();
   });
 
   it("replaces the main docs menu with the API nav on API pages", async () => {

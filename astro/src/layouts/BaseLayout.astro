@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import AnnouncementBanner from "@components/AnnouncementBanner/AnnouncementBanner.astro";
 import Header from "@components/Header/Header.astro";
+import type { NavVariant } from "@components/MobileNav/MobileNav.astro";
 import Footer from "@components/Footer/Footer.astro";
 import { resolveLocale, type Locale } from "@lib/i18n/locale";
 import {
@@ -57,6 +58,11 @@ interface Props {
    * instead of a full-page blink. Off by default so other routes are unaffected.
    */
   enableViewTransitions?: boolean;
+  /**
+   * Which mobile nav menu the header renders. `ApiLayout` passes `api`;
+   * everything else gets the main docs menu.
+   */
+  navVariant?: NavVariant;
 }
 
 const {
@@ -70,6 +76,7 @@ const {
   markdownHref,
   announcementBanner,
   enableViewTransitions = false,
+  navVariant = "product",
 } = Astro.props;
 
 // Resolve the banner the same way the component does, so the body's
@@ -254,7 +261,7 @@ const activeRegionSelectors = allowedRegions
     {markdownUrl && <AgentHint markdownUrl={markdownUrl} />}
     <GoogleTagManagerFallback />
     <AnnouncementBanner override={announcementBanner} />
-    <Header />
+    <Header navVariant={navVariant} />
     <div class="base-layout__body">
       <slot />
     </div>
