@@ -98,7 +98,7 @@ Databricks uses an account of the [Databricks integration][providers-10], the sa
 - **OAuth service principal** (recommended): a client ID and secret. For Azure Databricks workspaces that authenticate through Microsoft Entra ID, also set the tenant ID.
 - **Personal access token**: accounts that already store one keep working. New accounts use OAuth.
 
-AI Gateway cannot use accounts set up with **Private Link**, whose credentials stay on a Private Action Runner in your cloud, or with **Authorize Databricks** (partner OAuth). The account selector lists them as not supported.
+AI Gateway cannot use accounts set up with **Private Link** or **Authorize Databricks** (partner OAuth). Private Link credentials stay on a Private Action Runner in your cloud. The account selector lists these accounts as not supported.
 
 Grant the service principal **Can Query** on each serving endpoint that callers should reach. **Can View**, which is enough for monitoring, does not allow inference: discovery skips endpoints the service principal can only view.
 
@@ -107,9 +107,15 @@ Discovery lists two kinds of models:
 - **Model Serving endpoints** that are ready and serve chat, completions, or embeddings, such as `databricks-meta-llama-3-3-70b-instruct`. Discovery skips route-optimized endpoints.
 - **Unity AI Gateway models** in `system.ai` and `workspace.model_service`, such as `system.ai.databricks-gpt-5-5`. Databricks releases some new foundation models only there.
 
-The same model can appear under both names. Each model's supported operations follow what Databricks serves: Chat Completions for chat models, the OpenAI Responses API for OpenAI GPT models, and Anthropic Messages for Claude models. Messages is not available on endpoints with Databricks AI Gateway guardrails enabled.
+The same model can appear under both names. Each model's supported operations follow what Databricks serves:
 
-AI Gateway detects prices for pay-per-token foundation models. Provisioned throughput, external models, and endpoints that split traffic across models are not priced automatically: AI Gateway records their usage, and you can set a [custom model price](#add-a-provider) in the Model catalog.
+- Chat Completions for chat models.
+- The OpenAI Responses API for OpenAI GPT models.
+- Anthropic Messages for Claude models.
+
+Messages is not available on endpoints with Databricks AI Gateway guardrails enabled.
+
+AI Gateway detects prices for pay-per-token foundation models. Provisioned throughput, external models, and endpoints that split traffic across models are not priced automatically. AI Gateway still records their usage, and you can set a [custom model price](#add-a-provider) in the Model catalog.
 
 ### Custom endpoints
 
