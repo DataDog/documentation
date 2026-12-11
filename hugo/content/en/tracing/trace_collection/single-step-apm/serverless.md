@@ -256,7 +256,7 @@ npx -y @datadog/datadog-ci@latest aas instrument \
 
 Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). The CLI detects your Web App's configured runtime stack (`linuxFxVersion`) and installs the matching Datadog SDK through the app's SCM (Kudu) site. Its configuration persists across code deployments.
 
-For full setup, prerequisites, and manual instrumentation instructions, see the [Azure App Service - Linux Code documentation][402].
+Automatic instrumentation can increase deployment times on Azure App Service. For full setup, prerequisites, and manual instrumentation instructions, see the [Azure App Service - Linux Code documentation][402].
 
 [401]: https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-aas
 [402]: /serverless/azure_app_service/linux_code/
