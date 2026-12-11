@@ -79,7 +79,7 @@ Each applied entry is labeled with its type, such as **Situational Context** or 
 
 <!-- TK: Update the skill label once the "Guidance" rename ships. -->
 
-{{< img src="bits_ai/bits_security_analyst_knowledge_applied.png" alt="The Organization context section of an investigation, listing one situational context entry and four skills applied during the investigation" style="width:100%;" >}}
+{{< img src="bits_ai/bits_security_analyst_knowledge_applied.png" alt="The Organization context section of an investigation, listing one situational context entry and three skills applied during the investigation" style="width:100%;" >}}
 
 Knowledge that Bits relies on to reach its verdict also appears as key evidence in the investigation's **Conclusion**.
 
