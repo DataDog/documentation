@@ -4689,22 +4689,22 @@ components:
       description: The definition of `AWSAssumeRole` object.
       properties:
         account_id:
-          description: AWS account the connection is created for
+          description: AWS account the connection is created for.
           example: "111222333444"
           pattern: ^\d{12}$
           type: string
         external_id:
-          description: External ID used to scope which connection can be used to assume the role
+          description: External ID used to scope which connection can be used to assume the role.
           example: 33a1011635c44b38a064cf14e82e1d8f
           readOnly: true
           type: string
         principal_id:
-          description: AWS account that will assume the role
+          description: AWS account that will assume the role.
           example: "123456789012"
           readOnly: true
           type: string
         role:
-          description: Role to assume
+          description: Role to assume.
           example: my-role
           type: string
         type:
@@ -4726,15 +4726,15 @@ components:
       description: The definition of `AWSAssumeRoleUpdate` object.
       properties:
         account_id:
-          description: AWS account the connection is created for
+          description: AWS account the connection is created for.
           example: "111222333444"
           pattern: ^\d{12}$
           type: string
         generate_new_external_id:
-          description: The `AWSAssumeRoleUpdate` `generate_new_external_id`.
+          description: Pass true if the `external_id` should be regenerated.
           type: boolean
         role:
-          description: Role to assume
+          description: Role to assume.
           example: my-role
           type: string
         type:
@@ -76915,7 +76915,7 @@ components:
       description: The definition of `HTTPIntegration` object.
       properties:
         base_url:
-          description: Base HTTP url for the integration
+          description: Base HTTP url for the integration.
           example: http://datadoghq.com
           type: string
         credentials:
@@ -76939,7 +76939,7 @@ components:
       description: The definition of `HTTPIntegrationUpdate` object.
       properties:
         base_url:
-          description: Base HTTP url for the integration
+          description: Base HTTP url for the integration.
           example: http://datadoghq.com
           type: string
         credentials:
@@ -115431,13 +115431,13 @@ components:
         - api_token
       type: object
     OktaAPITokenApiToken:
-      description: The `OktaAPIToken` `api_token`.
+      description: 'Your [Okta API token](https://developer.okta.com/docs/guides/create-an-api-token/main/). Note: don''t provide the `SSWS ` prefix.'
       example: ""
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     OktaAPITokenDomain:
-      description: The `OktaAPIToken` `domain`.
+      description: '[Locate the domain](https://developer.okta.com/docs/guides/find-your-domain/main/) associated with your Okta organization (e.g., `example.okta.com`)'
       example: ""
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
@@ -115463,12 +115463,12 @@ components:
         - type
       type: object
     OktaAPITokenUpdateApiToken:
-      description: The `OktaAPITokenUpdate` `api_token`.
+      description: 'Your [Okta API token](https://developer.okta.com/docs/guides/create-an-api-token/main/). Note: don''t provide the `SSWS ` prefix.'
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
     OktaAPITokenUpdateDomain:
-      description: The `OktaAPITokenUpdate` `domain`.
+      description: '[Locate the domain](https://developer.okta.com/docs/guides/find-your-domain/main/) associated with your Okta organization (e.g., `example.okta.com`)'
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
