@@ -143719,6 +143719,10 @@ components:
           description: The client ID of the App Registration.
           example: 66666666-7777-8888-9999-000000000000
           type: string
+        display_name:
+          description: The display name of the App Registration, if known.
+          example: prod-entra-reader
+          type: string
         error_count:
           description: The number of errors encountered while crawling resources for this App Registration.
           example: 0
@@ -283401,6 +283405,7 @@ paths:
                       attributes:
                         azure_app_registrations:
                           - client_id: 66666666-7777-8888-9999-000000000000
+                            display_name: prod-entra-reader
                             error_count: 0
                             resource_collection_enabled: true
                             subscription_count: 3
