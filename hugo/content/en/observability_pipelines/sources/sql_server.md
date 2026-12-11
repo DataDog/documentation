@@ -42,10 +42,11 @@ This is an example that uses all the options: `SELECT TOP 500 * FROM orders WHER
 
 Incremental columns are used to track the progress of each new query. The following column types are supported for incremental querying:
 
-- `Varchar`, `nvarchar`
-- `Int`, `bigint`, `float`, `real`, `decimal`
-- `Datetime`, `datetime2`, `datetimeoffset`
-- `Rowversion`
+- `tinyint`, `smallint`, `int`, `bigint`
+- `decimal`, `numeric`, `float`, `real`
+- `char`, `varchar`, `nchar`, `nvarchar`
+- `date`, `smalldatetime`, `datetime`, `datetime2`, `datetimeoffset`
+- `rowversion` (`timestamp` is SQL Server's older name for this type)
 
 Datadog recommends using a unique incremental identifier for the incremental column. If you use an identifier that is not unique, such as a timestamp, there could be:
 
