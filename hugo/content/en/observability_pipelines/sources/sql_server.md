@@ -61,7 +61,7 @@ Datadog recommends using a unique incremental identifier, such as a `bigint IDEN
 - Data loss if you use strict operators, such as `>` or `<`, in your query.
 - Duplicated data if you use inclusive operators, such as `>=`.
 
-**Note**: The Worker stores the checkpoint as a floating-point number. Integer values larger than 2<sup>53</sup> (9,007,199,254,740,992) and decimal values with more than 15 significant digits can lose precision, causing the Worker to resend or skip rows.
+**Note**: The Worker stores the checkpoint as a floating-point number. Integer values larger than 2<sup>53</sup> and decimal values with more than 15 significant digits can lose precision, causing the Worker to resend or skip rows.
 
 #### Checkpoint values
 
@@ -88,27 +88,46 @@ The queries of a SQL Server source run in parallel, each on its own schedule, an
 
 Before you configure the SQL Server source, complete the following prerequisites so that Observability Pipelines can validate credentials, connectivity, and queries before using them. Use a [tool](#external-tools-for-validating-queries) external to Observability Pipelines, such as SQL Server Management Studio (SSMS) or third-party tools, to complete these steps.
 
-1. [Create a database role](#1-create-a-database-role).
+1. [Create a database role and user](#1-create-a-database-role-and-user).
 1. [Validate the connection string](#2-validate-the-connection-string).
 1. [Write, validate, and test SQL queries](#3-write-validate-and-test-sql-queries).
 1. [Store the SQL queries in local files](#4-store-the-sql-queries-in-local-files).
 
-### 1. Create a database role
+### 1. Create a database role and user
 
 Create a database [role][4] for log collection, if you don't already have one. The role must:
 - Have read-only access, with no permissions to modify or write data.
 - Have permission to execute the target queries used for log collection.
 - Be scoped to only the databases, schemas, and tables required for your log collection.
 
+For example, this creates a role with read access to the `dbo` schema:
+
+```sql
+CREATE ROLE opw_reader;
+GRANT SELECT ON SCHEMA::dbo TO opw_reader;
+```
+
+Then, create a database user for the Worker:
+
+- **SQL Server authentication**: Create a login and a database user that is a member of the role. For on-premises SQL Server, the server must use SQL Server and Windows Authentication mode.
+- **Microsoft Entra ID**: Create a database user for the Microsoft Entra identity, such as `CREATE USER [<identity>] FROM EXTERNAL PROVIDER;` and add it to the role. The server must have a Microsoft Entra admin.
+
+```sql
+ALTER ROLE opw_reader ADD MEMBER <user>;
+```
+
 ### 2. Validate the connection string
 
 The connection string must:
 
-- Be able to authenticate using the role from the previous step.
+- Be able to authenticate using the user from the [Create a database role and user](#1-create-a-database-role-and-user) step.
 - Be able to successfully connect to the database from the environment in which the Observability Pipelines Worker runs.
+    - The Worker host must be able to reach the server's TCP port, which is `1433` by default. For Azure SQL Database, add a server firewall rule or use a private endpoint.
 - Be an [ADO.NET connection string][3], such as `Server=myServerAddress;Database=myDataBase;User Id=myUsername;Password=myPassword;Encrypt=True;TrustServerCertificate=False;`.
 - Use the correct server, port, database name, and authentication mechanism.
 - Be tested before you configure it in Observability Pipelines, to avoid runtime failures.
+
+**Note**: Encryption is enabled by default, so the Worker host must trust the server's TLS certificate. If it doesn't, set `Server Certificate` in the connection string to the path of the server's certificate. For testing only, you can set `TrustServerCertificate=True` instead. See [Supported ADO.NET connection string fields](#supported-adonet-connection-string-fields) for more information.
 
 ### 3. Write, validate, and test SQL queries
 
@@ -116,9 +135,10 @@ Write and test your SQL queries. Validate all SQL queries with a [tool](#externa
 
 **Notes**:
 
-- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements and common table expressions (`WITH ... SELECT`), are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
+- Only read-only queries are executed. This means only `SELECT` and `SELECT DISTINCT` statements and common table expressions (`WITH ... SELECT`) are supported. Queries that modify data (`INSERT`, `UPDATE`, `DELETE`, `DDL`) are all rejected.
 - Parameterized queries are supported for incremental execution. See [Incremental queries](#incremental-queries) for more information.
 - Verify that each query runs successfully using the read-only role and returns the expected schema.
+- For incremental queries, Datadog recommends indexing the incremental column. Without an index, SQL Server scans the whole table on each run, which takes longer and adds load on the database as the table grows.
 
 #### External tools for validating queries
 
