@@ -55,14 +55,13 @@ Configure the following products to automatically create work items:
 
 ## Work types
 
-Add work types when you are creating a work item. Not all work types are available for configuration between manual and automatic creation. For example, only `Standard`, `Security` and `Change Request`, `Event Management` types are available when creating work items manually.
+Add work types when you are creating a work item. Not all work types are available for configuration between manual and automatic creation. For example, only `Standard`, `Security`, and `Event Management` types are available when creating work items manually.
 
 To add and enable custom work types, see [Work Management Customization][7].
 
 | Work Type  | Description                                                                 |
 |------------------|-----------------------------------------------------------------------------|
 | Standard         | A general-purpose work item for operational tasks, investigations, and more.     |
-| Change Request   | Used in change management workflows to track planned or approved changes.   |
 | Event Management | Integrated with the Event Management product to house correlated events.    |
 | Security         | Used by security teams and products to manage investigations or alerts.     |
 | Error Tracking   | Linked to the Error Tracking product to track and remediate application issues. |

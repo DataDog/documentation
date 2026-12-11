@@ -4,6 +4,9 @@ further_reading:
 - link: "/opentelemetry/schema_semantics/metrics_mapping/"
   tag: "Documentation"
   text: "OpenTelemetry Metrics Mapping"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "How OTel users can monitor databases natively in Datadog"
 ---
 
 This page covers Datadog-supported OpenTelemetry (OTel) integrations. These integrations allow you to collect and monitor your observability data using OpenTelemetry in Datadog.
@@ -13,6 +16,8 @@ This page covers Datadog-supported OpenTelemetry (OTel) integrations. These inte
 OpenTelemetry (OTel) integrations are components that enable the collection of observability data (metrics, traces, and logs) from various sources using the OpenTelemetry standard. These integrations are designed to work with the OpenTelemetry Collector, which receives, processes, and exports telemetry data to observability backends like Datadog.
 
 For a comprehensive list of all OpenTelemetry integrations, see the [OpenTelemetry Registry][1]. This registry provides information on receivers, exporters, and other components in the OpenTelemetry ecosystem.
+
+Datadog-supported OpenTelemetry integrations are built on OpenTelemetry Collector receivers, and their metrics populate out-of-the-box dashboards. When Datadog receives metrics from a receiver configured as its integration page describes, the integration's dashboards load automatically. You don't need to install them.
 
 ## Metric pricing
 
@@ -41,6 +46,7 @@ Monitor the health and performance of your OpenTelemetry Collector:
 
 - [Collector Health Metrics][4] - Track the performance of your OpenTelemetry Collector
 - [Datadog Extension][17] - View Collector configuration and build information in Datadog Infrastructure Monitoring
+- [OpAMP Extension][25] - View Collector configuration and health in Fleet Automation, as an alternative to the Datadog Extension
 
 ### Containers and hosts
 
@@ -110,3 +116,4 @@ To request a new integration or share feedback about an existing one, fill out t
 [22]: /opentelemetry/integrations/mongodb_metrics/
 [23]: /opentelemetry/integrations/redis_metrics/
 [24]: /opentelemetry/integrations/rabbitmq_metrics/
+[25]: /opentelemetry/integrations/opamp_extension/

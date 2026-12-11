@@ -28,7 +28,7 @@ title: Test TCP
 ---
 ## Présentation {#overview}
 
-Les tests TCP vous permettent de surveiller si des connexions TCP de bas niveau peuvent être établies ou non sur les ports d'hôtes donnés, garantissant ainsi la disponibilité de plusieurs services clés tels que `SSH` (22), `SMTP` (25), `DNS` (53), VPN sur `HTTPS` (443), et tout service personnalisé résidant sur d'autres ports. Grâce aux données de temps de réponse intégrées, suivez les performances de vos applications réseau et recevez des alertes en cas de ralentissement inattendu.
+Les tests TCP vous permettent de surveiller si des connexions TCP de bas niveau peuvent être établies ou non sur les ports de hosts donnés, garantissant ainsi la disponibilité de plusieurs services clés tels que `SSH` (22), `SMTP` (25), `DNS` (53), VPN sur `HTTPS` (443), et tout service personnalisé résidant sur d'autres ports. Grâce aux données de temps de réponse intégrées, suivez les performances de vos applications réseau et recevez des alertes en cas de ralentissement inattendu.
 
 Les tests TCP peuvent être exécutés à partir d'emplacements [gérés](#select-locations) et [privés][1] selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau. Les tests TCP peuvent être exécutés selon un calendrier, à la demande ou directement au sein de vos [pipelines CI/CD][2].
 
@@ -55,7 +55,7 @@ Vous pouvez créer un test en utilisant l'une des options suivantes :
 
        {{< img src="synthetics/api_tests/tcp_test_config_2.png" alt="Définir la connexion TCP" style="width:90%;" >}}
 
-    8. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+    8. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 
 ### Extraits {#snippets}
@@ -88,7 +88,7 @@ Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre
 
 ### Spécifiez la fréquence du test {#specify-test-frequency}
 
-Les tests SSL peuvent être exécutés :
+Les tests SSL peuvent être exécutés :
 
 * **Selon un calendrier** pour garantir que vos services les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test TCP.
 * [**Au sein de vos pipelines CI/CD**][2].

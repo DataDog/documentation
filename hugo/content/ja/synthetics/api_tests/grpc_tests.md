@@ -2,220 +2,203 @@
 algolia:
   category: Documentation
   rank: 70
-  subcategory: Synthetic API テスト
+  subcategory: Synthetic API Tests
   tags:
   - grpc
-  - grpc テスト
-  - grpc テスト
-description: gRPC リクエストをシミュレートして、パブリックおよび内部 API エンドポイントを監視します。
+  - grpc test
+  - grpc tests
+description: gRPC リクエストをシミュレートして、パブリックおよび内部の API エンドポイントを監視します。
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: ブログ
-  text: Datadog Synthetic モニタリングの紹介
+  text: Datadog Synthetic Monitoring の紹介
 - link: https://www.datadoghq.com/blog/grpc-health-check-datadog-synthetic-monitoring/
   tag: ブログ
   text: Datadog で gRPC API を監視する
 - link: https://learn.datadoghq.com/courses/intro-to-synthetic-tests
   tag: ラーニングセンター
-  text: Synthetic テストの紹介
+  text: Synthetic テストの概要
 - link: /synthetics/multistep
   tag: ドキュメント
-  text: マルチステップ API テストによる gRPC リクエストの連鎖
+  text: マルチステップ API テストで gRPC リクエストを連結する
 - link: /synthetics/private_locations
   tag: ドキュメント
   text: 内部エンドポイントで gRPC テストを実行する
 - link: /synthetics/guide/synthetic-test-monitors
   tag: ドキュメント
-  text: Synthetic テストモニターについて
-title: GRPC テスト
+  text: Synthetic テストモニターについて学習する
+title: gRPC テスト
 ---
-## 概要
+## 概要 {#overview}
 
-gRPC テストは、gRPC サービスやサーバーをプロアクティブに監視することができます。2 つのタイプから選択することができます。
+gRPC テストを使用すると、gRPC サービスとサーバーをプロアクティブに監視できます。2 つのタイプから選択できます。
 
-Behavior Checks
-: アプリケーションの API エンドポイントに gRPC リクエストを送信して、応答時間、ヘッダー、本文の内容など、応答や定義された条件を検証します。
+動作チェック
+: アプリケーションの API エンドポイントに gRPC リクエストを送信し、レスポンスと、全体的な応答時間、ヘッダー、本文の内容などの定義済みの条件を検証します。
 
-Health Checks 
-: gRPC ヘルスチェックは、gRPC サービスの健全性を報告するための標準的なものです。gRPC サーバーとサービスが応答し、実行され、リモートプロシージャコール (RPC) を処理できるかを判断します。<br><br>gRPC ヘルスチェックを実装することで、Datadog に `.proto` ファイルを提供しなくても、gRPC ヘルスチェックテストを実行することができるようになります。詳細については、gRPC コミュニティで共有されている[ヘルスチェックの例 `.proto` ファイル][1]を参照してください。
+ヘルスチェック
+: gRPC ヘルスチェックは、gRPC サービスの健全性を報告するための標準です。gRPC サーバーとサービスが応答可能で、稼働中であり、リモートプロシージャコール (RPC) を処理できるかどうかを確認します。<br><br>gRPC ヘルスチェックを実装すると、`.proto` ファイルを Datadog に提供せずに gRPC ヘルスチェックテストを実行できます。詳細については、gRPC コミュニティが共有している[ヘルスチェックのサンプル `.proto` ファイル][1]を参照してください。
 
-gRPC テストは、ネットワークの外部または内部からのテストの実行の好みに応じて、[管理ロケーション](#select-locations)と[プライベートロケーション][2]の両方から実行することができます。gRPC テストは、スケジュール、オンデマンド、または [CI/CD パイプライン][3]内で直接実行することができます。
+gRPC テストは、ネットワークの外部と内部のどちらから実行するかに応じて、[マネージド](#select-locations)ロケーションと[プライベートロケーション][2]の両方から実行できます。gRPC テストは、スケジュールに従って、オンデマンドで、または[CI/CD パイプライン][3]内で直接実行できます。
 
-## 構成
+## 設定 {#configuration}
 
-`gRPC` テストの作成を選択した後、テストのリクエストを定義します。
+以下のいずれかのオプションを使用してテストを作成できます。
 
-### リクエストを定義する
+   - **テンプレートからテストを作成します**:
 
-1. テストを実行する **Host** と **Port** を指定します。デフォルトの gRPC ポートは `50051` です。
-2. **Behavior Check** を選択して単一呼び出しを実行するか、**Health Check** を選択してヘルスチェックを実行します。
+       1. 事前入力されたテンプレートのいずれかにカーソルを合わせ、{{< ui >}}View Template{{< /ui >}} をクリックします。これにより、[Test Details](テストの詳細)、[Request Details](リクエストの詳細)、[Assertions](アサーション)、[Alert Conditions](アラート条件)、[Monitor Settings](モニター設定)などの事前入力された設定情報を表示するサイドパネルが開きます。
+       2. {{< ui >}}\+ Create Test{{< /ui >}} をクリックして {{< ui >}}Define Request{{< /ui >}} ページを開き、事前入力された設定オプションを確認、編集します。表示されるフィールドは、最初からテストを作成する場合に使用できるものと同じです。
+       3. {{< ui >}}Save Details{{< /ui >}} をクリックして API テストを送信します。<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="テンプレートを使用した Synthetics API テストランディングページの動画" video="true" >}}
 
-   {{< tabs >}}
-   {{% tab "動作チェック" %}}
+   - **テストを最初から作成します**:
 
-   動作チェックを実行するには、gRPC サーバーを定義する **Server Reflection** を指定するか、[**Proto File** をアップロード][101]してください。メソッドを選択し、リクエストメッセージを入力してください。Datadog はストリーミングメソッドには対応していません。
+       1. テストを最初から作成するには、{{< ui >}}\+ Start from scratch{{< /ui >}} テンプレートをクリックし、`gRPC` リクエストタイプを選択します。
+       2. テストを実行する {{< ui >}}Host{{< /ui >}} と {{< ui >}}Port{{< /ui >}} を指定します。デフォルトの gRPC ポートは `50051` です。
+       3. 単項呼び出しを実行するには {{< ui >}}Behavior Check{{< /ui >}} を、ヘルスチェックを実行するには {{< ui >}}Health Check{{< /ui >}} を選択します。<br /><br>
 
-{{< img src="synthetics/api_tests/grpc_behavior_check_test.png" alt="gRPC リクエストを定義する" style="width:90%;" >}}
+      {{< tabs >}}
+      {{% tab "動作チェック" %}}
 
-   [101]: https://grpc.io/docs/what-is-grpc/introduction/#working-with-protocol-buffers
+動作チェックを行うには、{{< ui >}}Server Reflection{{< /ui >}} を指定するか、gRPC サーバーを定義する[{{< ui >}}Proto File{{< /ui >}} をアップロード][101]します。メソッドを選択し、リクエストメッセージを含めます。Datadog はストリーミングメソッドをサポートしていません。<br /><br>
 
-{{% /tab %}}
-{{% tab "ヘルスチェック" %}}
+{{< img src="synthetics/api_tests/grpc_behavior_check_test_2.png" alt="gRPC リクエストの定義" style="width:90%;" >}}
 
-ヘルスチェックの場合は、サービスの名前を入力してください。 gRPC サーバーでヘルスチェックを送信する場合は、このフィールドを空白のままにしてください。
+[101]: https://grpc.io/docs/what-is-grpc/introduction/#working-with-protocol-buffers
 
-{{< img src="synthetics/api_tests/grpc_health_check_test.png" alt="gRPC リクエストを定義する" style="width:90%;" >}}
+      {{% /tab %}}
+      {{% tab "ヘルスチェック" %}}
 
-   {{% /tab %}}
-   {{< /tabs >}}
+ヘルスチェックを行うには、サービス名を入力します。gRPC サーバー自体に対してヘルスチェックを行う場合は、このフィールドを空白のままにします。<br /><br>
 
-3. **Advanced Options** (オプション) をテストに追加します。
+{{< img src="synthetics/api_tests/grpc_health_check_test_2.png" alt="gRPC リクエストの定義" style="width:90%;" >}}
 
-   {{< tabs >}}
+      {{% /tab %}}
+      {{< /tabs >}}
 
-   {{% tab "リクエストオプション" %}}
+   4. テストに {{< ui >}}Advanced Options{{< /ui >}} (任意) を追加します: 
 
-   * **Timeout**: テストがタイムアウトするまでの時間を秒単位で指定します。
-   * **Ignore server certificate error**: 選択すると、SSL 証明書の検証時にエラーが発生した場合でも、gRPC テストが接続を続行します。
-   * **gRPC メタデータ**: サービス間でメタデータを受け渡すために、gRPC リクエストにメタデータを追加・定義します。
+      {{< tabs >}}
+      {{% tab "リクエストオプション" %}}
 
-   {{% /tab %}}
+- {{< ui >}}Time out{{< /ui >}}: テストがタイムアウトするまでの時間を秒単位で指定します。
+- {{< ui >}}Ignore server certificate error{{< /ui >}}: SSL 証明書の検証時にエラーが発生しても、gRPC テストで接続を継続する場合は選択します。
+- {{< ui >}}gRPC metadata{{< /ui >}}: サービス間でメタデータを渡すため、gRPC リクエストにメタデータを追加して定義します。
 
-   {{% tab "認証" %}}
+      {{% /tab %}}
+      {{% tab "認証" %}}
 
-   * **Client certificate**: クライアント証明書 (`.crt`) と `PEM` 形式の関連する秘密キー (`.key`) をアップロードして、mTLS を介して認証します。
+- {{< ui >}}Client certificate{{< /ui >}}: クライアント証明書 (`.crt`) と関連する秘密鍵 (`.key`) を `PEM` 形式でアップロードし、mTLS (相互 TLS) で認証します。
 
-     <br/> 
+<br/>
 
-     `openssl` ライブラリを使用して、証明書を変換することができます。例えば、`PKCS12` 形式の証明書を `PEM` 形式の秘密キーや証明書に変換することができます。
+`openssl` ライブラリを使用して証明書を変換できます。例えば、`PKCS12` 証明書を `PEM` 形式の秘密鍵と証明書に変換します。
 
-      ```
-      openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
-      openssl pkcs12 -in <CERT>.p12 -out <CERT>.cert -nokeys
-      ```
+```bash
+   openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
+   openssl pkcs12 -in <CERT>.p12 -out <CERT>.cert -nokeys
+```
 
-   {{% /tab %}}
+      {{% /tab %}}
+      {{< /tabs >}}
 
-   {{< /tabs >}}
+   5. gRPC テストを {{< ui >}}Name{{< /ui >}}。
 
-3. gRPC テストに**名前**を付けます。
+   6. 環境 {{< ui >}}Tags{{< /ui >}} とその他のタグを gRPC テストに追加します。これらのタグを使用して、[Synthetic Monitoring & Continuous Testing][4] ページで Synthetic テストをフィルタリングできます。
 
-4. gRPC テストに `env` **タグ**とその他のタグを追加します。次に、これらのタグを使用して、[Synthetic Monitoring & Continuous Testing ページ][4]で Synthetic テストをフィルタリングできます。
+   7. {{< ui >}}Invoke{{< /ui >}} をクリックして、リクエスト設定を試します。画面の右側にレスポンスのプレビューが表示されます。
 
-**Send** をクリックして、リクエストの構成をテストします。画面の右側に応答プレビューが表示されます。
+   8. {{< ui >}}Save Test{{< /ui >}} をクリックして API テストを送信します。
 
-### スニペット
+### スニペット{#snippets}
 
 {{% synthetics-api-tests-snippets %}}
 
-### アサーションを定義する
+### アサーションの定義 {#define-assertions}
 
-アサーションは、期待されるテスト結果が何であるかを定義します。**Send** をクリックすると、取得したレスポンスに基づいて `response time` に関するアサーションが追加されます。モニターするテストには、少なくとも 1 つのアサーションを定義する必要があります。
+アサーションは、期待されるテスト結果を定義します。{{< ui >}}Send{{< /ui >}} をクリックすると、取得したレスポンスに基づいて `response time` にアサーションが追加されます。テストを監視するには、少なくとも 1 つのアサーションを定義する必要があります。
 
 {{< tabs >}}
 {{% tab "動作チェック" %}}
 
-| タイプ | 演算子 | 値の型 |
+| タイプ | 演算子 | 値のタイプ |
 |---|---|---|
-| response time | `is less than` | 整数 (ms) |
-| gRPC レスポンス | `contains`、`does not contain`、`is`、`is not`、<br> `matches`、`does not match`、<br> [`jsonpath`][1]、[`xpath`][2] | _文字列_ <br> _[正規表現][3]_ |
-| gRPC メタデータ | `is`、`is not`、`contains`、`does not contain`、`matches regex`、`does not match regex`、`does not exist`  | _整数 (ミリ秒)_ <br> _[正規表現][3]_ |
+| 応答時間 | `is less than` | _整数 (ms)_ |
+| gRPC レスポンス | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][1], [`xpath`][2] | _文字列_ <br> _[正規表現][3]_ |
+| gRPC メタデータ | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _整数 (ms)_ <br> _[正規表現][3]_ |
 
-**New Assertion** をクリックするか、応答プレビューを直接クリックすることで、API テストごとに最大 20 個のアサーションを作成できます。
+{{< ui >}}New Assertion{{< /ui >}} をクリックするか、レスポンスプレビューを直接クリックすると、API テストごとに最大 20 個のアサーションを作成できます: 
 
-{{< img src="synthetics/api_tests/assertions_grpc_behavior_check_blur.png" alt="gRPC テストが成功または失敗するためのアサーションを定義する" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_grpc_behavior_check_blur.png" alt="gRPC テストの成功または失敗を判定するアサーションの定義" style="width:90%;" >}}
 
 [1]: https://restfulapi.net/json-jsonpath/
 [2]: https://www.w3schools.com/xml/xpath_syntax.asp
 [3]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 
 {{% /tab %}}
-{{% tab "Health Check" %}}
+{{% tab "ヘルスチェック" %}}
 
-| タイプ | 演算子 | 値の型 |
+| タイプ | 演算子 | 値のタイプ |
 |---|---|---|
-| response time | `is less than` | 整数 (ms) |
-| ヘルスチェックのステータス | `is`、`is not` | 整数 (ms) |
-| gRPC メタデータ | `is`、`is not`、`contains`、`does not contain`、`matches regex`、`does not match regex`、`does not exist`  | 整数 (ms) |
+| 応答時間 | `is less than` | _整数 (ms)_ |
+| ヘルスチェックステータス | `is`, `is not` | _整数 (ms)_ |
+| gRPC メタデータ | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _整数 (ms)_ |
 
-**New Assertion** をクリックするか、応答プレビューを直接クリックすることで、API テストごとに最大 20 個のアサーションを作成できます。
+{{< ui >}}New Assertion{{< /ui >}} をクリックするか、レスポンスプレビューを直接クリックすると、API テストごとに最大 20 個のアサーションを作成できます: 
 
-{{< img src="synthetics/api_tests/assertions_grpc_health_check.png" alt="gRPC テストが成功または失敗するためのアサーションを定義する" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/assertions_grpc_health_check.png" alt="gRPC テストの成功または失敗を判定するアサーションの定義" style="width:90%;" >}}
 
 {{% /tab %}}
 {{< /tabs >}}
 
-テストがレスポンス本文にアサーションを含まない場合、本文のペイロードはドロップし、Synthetics Worker で設定されたタイムアウト制限内でリクエストに関連するレスポンスタイムを返します。
+テストにレスポンスボディに対するアサーションが含まれていない場合、ボディのペイロードは破棄され、Synthetics Worker が設定したタイムアウト内に、リクエストに対応する応答時間が返されます。
 
-テストがレスポンス本文に対するアサーションを含み、タイムアウトの制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` というエラーが表示されます。
+テストにレスポンスボディに対するアサーションが含まれており、タイムアウト制限に達した場合、`Assertions on the body/response cannot be run beyond this limit` エラーが表示されます。
 
-### ロケーションを選択する
+### ロケーションの選択 {#select-locations}
 
-gRPC テストを実行する**ロケーション**を選択します。gRPC テストは、ネットワークの外部または内部のどちらからテストを実行するかの好みによって、管理ロケーションと[プライベートロケーション][2]の両方から実行できます。
+gRPC テストを実行する {{< ui >}}Locations{{< /ui >}} を選択します。gRPC テストは、ネットワークの外部と内部のどちらから実行するかに応じて、マネージドロケーションまたは[プライベートロケーション][2]から実行できます。
 
-{{% managed-locations %}} 
+{{% managed-locations %}}
 
-### テストの頻度を指定する
+### テスト頻度の指定 {#specify-test-frequency}
 
-gRPC テストは次の頻度で実行できます。
+gRPC テストは以下のように実行できます。
 
-* **On a schedule**: 最も重要なサービスにユーザーが常にアクセスできるようにします。Datadog で gRPC テストを実行する頻度を選択します。
-* [**Within your CI/CD pipelines**][3]: 欠陥のあるコードがカスタマーエクスペリエンスに影響を与える可能性があることを恐れずに出荷を開始します。
-* **On-demand**: チームにとって最も意味のあるときにいつでもテストを実行します。
+* **スケジュールに従って**実行し、重要なサービスをユーザーがいつでも利用できることを確認します。Datadog が gRPC テストを実行する頻度を選択します。
+* [**CI/CD パイプライン内**][3]で実行し、欠陥のあるコードが顧客の体験に影響することを心配せずにリリースできるようにします。
+* **オンデマンド**で、チームにとって最適なタイミングでテストを実行します。
 
 {{% synthetics-alerting-monitoring %}}
 
+{{% synthetics-downtimes %}}
+
 {{% synthetics-variables %}}
 
-### 変数を使用する
+### 変数の使用 {#use-variables}
 
-gRPC テストの URL、高度なオプション、アサーションで、[**Settings** ページで定義されたグローバル変数][9]を使用することができます。
+gRPC テストの URL、詳細オプション、アサーションで、[{{< ui >}}Settings{{< /ui >}} ページで定義されたグローバル変数][9]を使用できます。
 
-変数のリストを表示するには、目的のフィールドに `{{` と入力します。
+変数の一覧を表示するには、`{{` を目的のフィールドに入力します。
 
-## テストの失敗
+## テストの失敗 {#test-failure}
 
-テストが 1 つ以上のアサーションを満たさない場合、またはリクエストが時期尚早に失敗した場合、テストは `FAILED` と見なされます。場合によっては、エンドポイントに対してアサーションをテストすることなくテストが実際に失敗することがあります。
+テストは、1 つ以上のアサーションを満たさない場合、またはリクエストが途中で失敗した場合に `FAILED` とみなされます。場合によっては、エンドポイントに対してアサーションをテストすることなく、テストが失敗することがあります。
 
-これらの理由には以下が含まれます。
+gRPC エラーコードの完全なリストについては、[API Testing Errors][10]を参照してください。
 
-`gRPC specific errors`
-: gRPC には、特定のステータスコードのリストがあり、[gRPC 公式ドキュメント][10]に記載されています。
+## 権限 {#permissions}
 
-`CONNRESET`
-: 接続がリモートサーバーによって突然閉じられました。Web サーバーにエラーが発生した、応答中にシステムが停止した、Web サーバーへの接続が失われた、などの原因が考えられます。
+デフォルトでは、[Datadog Admin および Datadog Standard ロール][11]を持つユーザーのみが、Synthetic gRPC テストを作成、編集、削除できます。Synthetic gRPC テストの作成、編集、削除のアクセス権を取得するには、ユーザーをこれら 2 つの[デフォルトロール][11]のいずれかにアップグレードします。
 
-`DNS`
-: テスト URL に対応する DNS エントリが見つかりませんでした。テスト URL の構成の誤りまたは DNS エントリの構成の誤りの原因が考えられます。
+[カスタムロール機能][12]を使用している場合は、`synthetics_read` および `synthetics_write` 権限を含むカスタムロールにユーザーを追加します。
 
-`INVALID_REQUEST`
-: テストのコンフィギュレーションが無効です (URL に入力ミスがあるなど)。
+### アクセス制限 {#restrict-access}
 
-`SSL`
-: SSL 接続を実行できませんでした。[詳細については、個別のエラーページを参照してください][11]。
+{{% synthetics_grace_permissions %}}
 
-`TIMEOUT`
-: リクエストを一定時間内に完了できなかったことを示します。`TIMEOUT` には 2 種類あります。
-  - `TIMEOUT: The request couldn't be completed in a reasonable time.`  は、リクエストの持続時間がテスト定義のタイムアウト (デフォルトは 60 秒に設定されています) に当たったことを示します。
-  各リクエストについて、ネットワークウォーターフォールに表示されるのは、リクエストの完了したステージのみです。例えば、`Total response time` だけが表示されている場合、DNS の解決中にタイムアウトが発生したことになります。
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.`  は、テスト時間 (リクエストとアサーション) が最大時間 (60.5 秒) に達したことを示しています。
-
-## 権限
-
-デフォルトでは、[Datadog 管理者および Datadog 標準ロール][12]を持つユーザーのみが、Synthetic gRPC テストを作成、編集、削除できます。Synthetic gRPC テストの作成、編集、削除アクセスを取得するには、ユーザーをこれら 2 つの[デフォルトのロール][12]のいずれかにアップグレードします。
-
-[カスタムロール機能][13]を使用している場合は、`synthetics_read` および `synthetics_write` 権限を含むカスタムロールにユーザーを追加します。
-
-## アクセス制限
-
-アカウントに[カスタムロール][14]を使用しているお客様は、アクセス制限が利用可能です。
-
-組織内の役割に基づいて、ブラウザテストへのアクセスを制限することができます。ブラウザテストを作成する際に、(ユーザーのほかに) どのロールがテストの読み取りと書き込みを行えるかを選択します。
-
-{{< img src="synthetics/settings/restrict_access_1.png" alt="テストの権限の設定" style="width:70%;" >}}
-
-
-## その他の参考資料
+## 参考資料 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -229,8 +212,6 @@ gRPC テストの URL、高度なオプション、アサーションで、[**Se
 [7]: /ja/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
 [8]: /ja/synthetics/guide/synthetic-test-monitors
 [9]: /ja/synthetics/settings/#global-variables
-[10]: https://grpc.github.io/grpc/core/md_doc_statuscodes.html
-[11]: /ja/synthetics/api_tests/errors/#ssl-errors
-[12]: /ja/account_management/rbac/
-[13]: /ja/account_management/rbac#custom-roles
-[14]: /ja/account_management/rbac/#create-a-custom-role
+[10]: /ja/synthetics/api_tests/errors/#grpc-errors
+[11]: /ja/account_management/rbac/
+[12]: /ja/account_management/rbac#custom-roles
