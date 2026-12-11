@@ -1017,38 +1017,6 @@
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
   },
-  "CreateChangeRequest": {
-    "description": "Create a new change request.",
-    "summary": "Create a change request",
-    "request_description": "Change request payload.",
-    "request_schema_description": "Request object to create a change request."
-  },
-  "GetChangeRequest": {
-    "description": "Get the details of a change request by its ID.",
-    "summary": "Get a change request"
-  },
-  "UpdateChangeRequest": {
-    "description": "Update the properties of a change request.",
-    "summary": "Update a change request",
-    "request_description": "Change request update payload.",
-    "request_schema_description": "Request object to update a change request."
-  },
-  "CreateChangeRequestBranch": {
-    "description": "Create a new branch in a repository for a change request.",
-    "summary": "Create a change request branch",
-    "request_description": "Branch creation payload.",
-    "request_schema_description": "Request object to create a branch for a change request."
-  },
-  "DeleteChangeRequestDecision": {
-    "description": "Delete a decision from a change request.",
-    "summary": "Delete a change request decision"
-  },
-  "UpdateChangeRequestDecision": {
-    "description": "Update a decision on a change request, such as approving or declining it.",
-    "summary": "Update a change request decision",
-    "request_description": "Decision update payload.",
-    "request_schema_description": "Request object to update a change request decision."
-  },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
     "summary": "List GitHub CI Visibility status"
@@ -1439,10 +1407,16 @@
     "summary": "List Cloud Cost Management OCI configs"
   },
   "SearchCostRecommendations": {
-    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes. Multiply them by 30\nfor a monthly amount or by 365 for a yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
+    "description": "List cost recommendations matching a filter, with pagination and sorting.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request reads the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, returns the current recommendations. A longer range returns every generation in it:\neach recommendation appears once per generation, and each row's `timestamp` is the time of its\ngeneration. For example, to get a resource's recommendation history, filter on\n`@dd_resource_key:<key>`, set `from` to `now-30d`, and sort by `timestamp` in ascending order.\nLeave out `from` and `to` to get only the current recommendations.\n\nIn `filter`, `sort`, and `projection`, `@a.b` refers to the recommendation attribute `a.b`, which\n`projection` returns in `custom.a.b`, and a bare `a` refers to the tag `a`, which `projection`\nreturns in `tag.a`.\n\nSavings and costs are daily amounts in the organization's Cloud Cost Management display currency,\nthe same amounts as the `@potential_daily_savings` and `@daily_cost` attributes and the monetary\ncomputes of `AggregateCostRecommendations`. Multiply them by 30 for a monthly amount or by 365 for\na yearly amount.\n\nStatus is live when the time range holds only the latest generation, as the default range does:\nthe `status` attribute, `view`, and a projected `@status` include dismissals and work item\nchanges made in the last few minutes, which the `@status` attribute can take up to about\n3 minutes to reflect. Otherwise, for any range that includes an older generation (even one alone),\nevery row, including those of the latest generation, is returned as stored: `status`, a projected\n`@status`, and `view` use the stored status.\n\nTo get the next page, send the same request with `page[token]` set to `meta.page.next_page_token`.\nWith absolute `from` and `to`, the pages are stable. Without them, or with relative times such as\n`now-7d`, the time range moves with the current time, so a paging loop that runs while a\ngeneration enters or leaves the range can skip or repeat rows.",
     "summary": "Search cost recommendations",
     "request_description": "",
     "request_schema_description": "JSON:API request body for filtering cost recommendations."
+  },
+  "AggregateCostRecommendations": {
+    "description": "Compute counts, sums, and other aggregations over cost recommendations, grouped by fields and\noptionally over time. Use it for totals and breakdowns, and `SearchCostRecommendations` to list\nthe recommendations themselves.\n\nRecommendations are generated once a day for each organization. Each run, called a generation,\nis a complete snapshot of the organization's recommendations, and all of its events carry the\ntime of the run. The request aggregates the events with `from` <= timestamp < `to` (returned in\n`meta.window`). Any 24-hour range holds exactly one generation, so the default range, the last\n24 hours, aggregates the current recommendations. A compute without `type` is a `total`, one value\nper bucket, unless it sets `interval` or the range holds more than one generation; then it is a\n`timeseries`. With `interval: 1d`, the default, each point is one generation, and its `time` is\n00:00 UTC on the day of that generation. `interval` is a whole number of days, and a timeseries can have\nat most 100 points. A `type: total` compute over more than one generation aggregates every\ngeneration in the range, so `count` counts each recommendation once per generation it is in;\nuse `cardinality` of `@id` to count distinct recommendations.\n\n`@a.b` refers to the recommendation attribute `a.b` (`custom.a.b` in a search `projection`), and a\nbare `a` refers to the tag `a` (`tag.a` in a search `projection`). Group by `@cloud_provider`\nalong with `@resource_type`, because a resource type name isn't unique across cloud providers.\n\nSavings and costs are daily amounts, so a `sum` over one generation, such as the default range or a\npoint with `interval: 1d`, is a daily total: multiply it by 30 for a monthly amount or by 365 for a\nyearly amount. A `sum` over several generations adds up each generation's daily amount.\nAny compute on `@potential_daily_savings` or `@daily_cost`, except `count` and `cardinality`, is\nmonetary. Datadog never combines amounts in different currencies, so the response also groups the\nbuckets by currency and gives it in each bucket's `currency`. Computes on other money attributes\naren't grouped by currency; add their currency attribute to `group_by` yourself.\n\nBuckets use the status recorded with each recommendation, which can take up to about 3 minutes to\nreflect a dismissal or work item change. `meta.recently_changed` says how many matching\nrecommendations changed status in that time, so may be counted under their previous status.\n\nThe response isn't paginated: each `group_by` field returns at most its `limit` buckets. A request\nthat doesn't complete in time returns a 504 error; retry it later.",
+    "summary": "Aggregate cost recommendations",
+    "request_description": "",
+    "request_schema_description": "Request to aggregate cost recommendations."
   },
   "ListCostTagDescriptions": {
     "description": "List Cloud Cost Management tag key descriptions for the organization. Use `filter[cloud]` to scope the result to a single cloud provider; when omitted, both cross-cloud defaults and cloud-specific descriptions are returned.",
@@ -2433,6 +2407,16 @@
   "ExportFeatureFlagHistory": {
     "description": "Exports the organization's feature flag change events as a CSV file, newest first, without pagination.\nIt accepts the same filters as the List feature flag change history endpoint, and its columns match the CSV export on the flag history page:\nFlag Version, Flag Name, Flag Key, Flag UUID, Action, User Name, User Email, User Type, Environment, and Timestamp.\n\nIf an export fails before the file starts, the response is a JSON:API error. Large exports stream as they are read.\nIf an export fails after streaming starts, the connection closes before the file ends, so the download fails instead of\nreturning a file with missing rows. An export must finish within the 60-second request timeout. If an export times out,\nnarrow the date range.",
     "summary": "Export feature flag change history"
+  },
+  "ListSavedFilters": {
+    "description": "Returns a page of saved filters for the organization, each with the number of feature flags that reference it.\nPage size is fixed at 50; paginate by stepping `offset`. The `meta.total` field carries the full count.\nEach item includes `migration_metadata` when present, which lets a migration tool match filters against its\nsource system without fetching each one individually.",
+    "summary": "List saved filters"
+  },
+  "CreateSavedFilter": {
+    "description": "Creates a saved filter: a reusable set of targeting conditions that many feature flags can reference.\nDatadog generates the saved filter ID; use the `data.id` returned in the response to reference the filter\nfrom dependent operations.\nSupports both `RULES` and `LIST` filters. Must contain at least one targeting rule.\nFilter names are unique within an organization, so a name that is already in use returns `409 Conflict`.\nSaved filters cannot reference other saved filters; a condition carrying a saved filter reference returns\n`400 Bad Request`. A saved filter can be referenced from a feature flag's allocation targeting rules and\nfrom experiment protocol targeting rules.\nThe optional `migration_metadata` attribute is returned by this operation and by the list operation, which\nlets a migration tool recognize the filters it has already imported and make a re-run idempotent.",
+    "summary": "Create a saved filter",
+    "request_description": "",
+    "request_schema_description": "Request to create a saved filter."
   },
   "GetSavedFilter": {
     "description": "Returns a saved filter by ID, including its full targeting rules, conditions, and values.\nSupports both saved lists and saved rules. Targeting rules are combined with OR,\nand conditions within each rule are combined with AND.\nReturns the stored filter definition rather than evaluating it against users or organizations.\nArchived filters can be retrieved. Filters that are deleted or belong to another organization return a not found error.",
@@ -3723,6 +3707,12 @@
     "summary": "Validate AWS CCM config",
     "request_description": "Validate a Cloud Cost Management config for an AWS account integration config.",
     "request_schema_description": "AWS CCM config validation request body."
+  },
+  "ValidateAWSManagedPolicy": {
+    "description": "Check whether an AWS managed IAM policy, such as `SecurityAudit`, is attached to the IAM role\nor IAM user that Datadog uses for an AWS account integration. The check runs live against AWS\nand does not change the integration.\n\nA `status` of `VALIDATION_STATUS_CREDENTIAL_ERROR` or `VALIDATION_STATUS_PERMISSION_ERROR` means\nDatadog could not complete the check, not that the policy is missing.",
+    "summary": "Validate AWS managed policy",
+    "request_description": "The AWS account and the managed policy to check.",
+    "request_schema_description": "AWS managed policy validation request body."
   },
   "ListGCPSTSAccounts": {
     "description": "List all GCP STS-enabled service accounts configured in your Datadog account.",
@@ -5424,6 +5414,14 @@
   "GetScheduleOnCallResponders": {
     "description": "Retrieves the on-call responders for the specified schedule, grouped by position (previous, current, next), at a given time. Supports schedules with multiple concurrent on-call responders at a position, by returning a list of shifts per position.",
     "summary": "Get on-call responders for a schedule"
+  },
+  "ListOnCallTeams": {
+    "description": "List all teams in the organization that have On-Call configured.",
+    "summary": "List On-Call teams"
+  },
+  "GetOnCallTeam": {
+    "description": "Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.",
+    "summary": "Get On-Call team"
   },
   "GetTeamOnCallUsers": {
     "description": "Get a team's on-call users at a given time",
@@ -7318,7 +7316,7 @@
     "summary": "Search remediation groups"
   },
   "ListAssetsSBOMs": {
-    "description": "Get a list of assets SBOMs for an organization.\n\nThe `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).\nSubsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required\nfor paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunction`)\nwith code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.\n\n### Pagination\n\nPlease review the [Pagination section](#pagination) for the \"List Vulnerabilities\" endpoint.\n\n### Filtering\n\nPlease review the [Filtering section](#filtering) for the \"List Vulnerabilities\" endpoint.\n\n### Metadata\n\nPlease review the [Metadata section](#metadata) for the \"List Vulnerabilities\" endpoint.",
+    "description": "Get a list of assets SBOMs for an organization.\n\nThe `filter[asset_type]` parameter is required for initial requests (when no `page[token]` is provided).\nSubsequent pages encode the asset type in the pagination token, so `filter[asset_type]` is not required\nfor paginated requests. Mixing infrastructure asset types (`Host`, `HostImage`, `Image`, `ServerlessFunctionCode`)\nwith code asset types (`Repository`, `Service`) in the same request is not supported and returns a 400 error.\n\n### Pagination\n\nPlease review the [Pagination section](#pagination) for the \"List Vulnerabilities\" endpoint.\n\n### Filtering\n\nPlease review the [Filtering section](#filtering) for the \"List Vulnerabilities\" endpoint.\n\n### Metadata\n\nPlease review the [Metadata section](#metadata) for the \"List Vulnerabilities\" endpoint.",
     "summary": "List assets SBOMs"
   },
   "GetSBOM": {
@@ -8164,17 +8162,17 @@
     "request_schema_description": "Request body for retrieving service repository information."
   },
   "AggregateSpans": {
-    "description": "The API endpoint to aggregate spans into buckets and compute metrics and timeseries.\nThis endpoint is rate limited to `50` requests per minute per organization.\n\nA request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups\nincluding time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry\nto stay within these bounds. Requests over long time ranges or with many groups are more resource-intensive\nand can fail. To reduce load, narrow the time range or lower the `limit` on each `group_by` entry.",
+    "description": "The API endpoint to aggregate spans into buckets and compute metrics and timeseries.\nThis endpoint is rate limited to `300` requests per minute per organization.\n\nA request can generate at most 10,000 groups across all `group_by` entries, or 400,000 groups\nincluding time buckets when a `timeseries` compute is used. Set `limit` on each `group_by` entry\nto stay within these bounds. Requests over long time ranges or with many groups are more resource-intensive\nand can fail. To reduce load, narrow the time range or lower the `limit` on each `group_by` entry.",
     "summary": "Aggregate spans",
     "request_description": "",
     "request_schema_description": "The object sent with the request to retrieve a list of aggregated spans from your organization."
   },
   "ListSpansGet": {
-    "description": "List endpoint returns spans that match a span search query.\n[Results are paginated][1].\n\nUse this endpoint to see your latest spans.\nOmit `page[cursor]` for the first page. For subsequent pages, pass the response\n`meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.\nThis endpoint is rate limited to `50` requests per minute per organization.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api",
+    "description": "List endpoint returns spans that match a span search query.\n[Results are paginated][1].\n\nUse this endpoint to see your latest spans.\nOmit `page[cursor]` for the first page. For subsequent pages, pass the response\n`meta.page.after` as `page[cursor]` with the same filters and sort, until no cursor is returned.\nThis endpoint is rate limited to `300` requests per minute per organization.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api",
     "summary": "Get a list of spans"
   },
   "ListSpans": {
-    "description": "List endpoint returns spans that match a span search query.\n[Results are paginated][1].\n\nUse this endpoint to build complex spans filtering and search.\nSet `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).\nOmit `page.cursor` for the first page. For subsequent pages, pass the response\n`meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.\nThis endpoint is rate limited to `50` requests per minute per organization.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api",
+    "description": "List endpoint returns spans that match a span search query.\n[Results are paginated][1].\n\nUse this endpoint to build complex spans filtering and search.\nSet `sort` to `timestamp` (oldest first) or `-timestamp` (newest first).\nOmit `page.cursor` for the first page. For subsequent pages, pass the response\n`meta.page.after` as `page.cursor` with the same filters and sort, until no cursor is returned.\nThis endpoint is rate limited to `300` requests per minute per organization.\n\n[1]: /logs/guide/collect-multiple-logs-with-pagination?tab=v2api",
     "summary": "Search spans",
     "request_description": "",
     "request_schema_description": "The request for a spans list."
@@ -9192,12 +9190,6 @@
   "GetAWSCloudAuthIntakeMapping": {
     "description": "Get an AWS cloud authentication intake mapping by ID.",
     "summary": "Get an AWS cloud authentication intake mapping"
-  },
-  "UpdateAWSCloudAuthIntakeMapping": {
-    "description": "Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.",
-    "summary": "Update an AWS cloud authentication intake mapping",
-    "request_description": "",
-    "request_schema_description": "Request to update an AWS cloud authentication intake mapping."
   },
   "ListAWSCloudAuthPersonaMappings": {
     "description": "List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.",
