@@ -1,0 +1,76 @@
+---
+/**
+ * One item of the product nav and, when it's open, its sub-list. Recurses
+ * down to the deepest level Hugo renders.
+ */
+import styles from "./ProductSideNav.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import Self from "./ProductSideNavItem.astro";
+import type { DocsNavNode } from "@lib/componentUtils/docsNavMenu";
+import {
+  isSubMenuHidden,
+  MAX_RENDERED_LEVEL,
+  type ProductSideNavState,
+} from "@lib/componentUtils/productSideNavState";
+import { iconHtml } from "@lib/componentUtils/menuData";
+
+interface Props {
+  node: DocsNavNode;
+  level: number;
+  state: ProductSideNavState;
+  hrefFor: (href: string | null) => string;
+}
+
+const { node, level, state, hrefFor } = Astro.props;
+const cl = classListFactory(styles);
+
+const isOpen = state.openIds.has(node.identifier);
+const isActive = state.activeIds.has(node.identifier);
+const showsSubList =
+  isOpen &&
+  node.children.length > 0 &&
+  level < MAX_RENDERED_LEVEL &&
+  !isSubMenuHidden(node, level);
+// Hugo shows an icon only on level-1 items.
+const icon = level === 1 && node.icon ? iconHtml(node.icon) : "";
+---
+
+<li
+  class:list={[
+    cl("product-side-nav__item", `product-side-nav__item--level-${level}`),
+    isOpen && cl("product-side-nav__item--open"),
+  ]}
+>
+  <a
+    class:list={[
+      cl("product-side-nav__link", `product-side-nav__link--level-${level}`),
+      isActive && cl("product-side-nav__link--active"),
+    ]}
+    href={hrefFor(node.href)}
+  >
+    {
+      icon && (
+        <span
+          class={cl("product-side-nav__icon")}
+          aria-hidden="true"
+          set:html={icon}
+        />
+      )
+    }
+    <span class={cl("product-side-nav__label")}>{node.label}</span>
+  </a>
+  {
+    showsSubList && (
+      <ul class={cl("product-side-nav__sub-list")}>
+        {node.children.map((child) => (
+          <Self
+            node={child}
+            level={level + 1}
+            state={state}
+            hrefFor={hrefFor}
+          />
+        ))}
+      </ul>
+    )
+  }
+</li>

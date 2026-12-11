@@ -5,7 +5,11 @@
  * accessible, multiple-open) whose `<summary>` is the toggle; a leaf becomes a
  * plain link. Recurses into itself for arbitrary depth.
  */
-import type { DocsNavNode } from "@lib/componentUtils/docsNavMenu";
+import {
+  resolveDocsNavHref,
+  type DocsNavNode,
+} from "@lib/componentUtils/docsNavMenu";
+import { getAstroPagePaths } from "@lib/componentUtils/astroPagePaths";
 import styles from "./MobileNav.module.css";
 import { classListFactory } from "@lib/cssUtils/classListFactory";
 import Self from "./MobileNavSection.astro";
@@ -26,16 +30,14 @@ const hasChildren = node.children.length > 0;
 const isActivePage =
   activePageId !== undefined && node.identifier === activePageId;
 
-// Second-stage href resolution: `docsNavMenu.getDocsNavTree` already localizes
-// and root-relativizes each URL; here we choose the origin. API docs (/api/...)
-// are served by this Astro site, so they stay relative; all other links point
-// at the Hugo site.
+// `getDocsNavTree` localizes each URL; `resolveDocsNavHref` picks the origin.
+const astroPagePaths = await getAstroPagePaths();
 function resolveNavHref(href: string | null): string {
-  if (!href) return HUGO_ORIGIN + "/";
-  if (href.startsWith("/api/")) return href;
-  if (href.startsWith("http://") || href.startsWith("https://")) return href;
-  if (href.startsWith("#")) return href;
-  return HUGO_ORIGIN + href;
+  return resolveDocsNavHref(href, {
+    astroPagePaths,
+    site: Astro.site,
+    hugoOrigin: HUGO_ORIGIN,
+  });
 }
 ---
 

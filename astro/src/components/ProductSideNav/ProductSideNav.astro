@@ -1,0 +1,91 @@
+---
+/**
+ * The desktop left nav for product docs: a port of Hugo's main left nav
+ * (`layouts/partials/sidenav/main-sidenav.html` and `nav/left-nav.html`).
+ *
+ * Hugo opens the nav to the current page in the browser after load. This
+ * component renders that end state on the server (see `productSideNavState`),
+ * and renders only the lists that show, so it needs no client JS beyond search
+ * and the initial scroll.
+ */
+import styles from "./ProductSideNav.module.css";
+import { classListFactory } from "@lib/cssUtils/classListFactory";
+import ProductSideNavItem from "./ProductSideNavItem.astro";
+import SearchBar, {
+  type SearchBarLabels,
+} from "@components/SearchBar/SearchBar";
+import ScrollActiveIntoView from "@components/ScrollActiveIntoView/ScrollActiveIntoView.astro";
+import {
+  getDocsNavTree,
+  resolveDocsNavHref,
+} from "@lib/componentUtils/docsNavMenu";
+import { getAstroPagePaths } from "@lib/componentUtils/astroPagePaths";
+import { resolveProductSideNavState } from "@lib/componentUtils/productSideNavState";
+import { localePrefix, resolveLocale } from "@lib/i18n/locale";
+import { useTranslations } from "@lib/i18n/i18n";
+import { HUGO_ORIGIN } from "@config/origins";
+
+const cl = classListFactory(styles);
+const lang = resolveLocale(Astro.currentLocale);
+const translate = useTranslations(lang);
+
+const astroPagePaths = await getAstroPagePaths();
+function hrefFor(href: string | null): string {
+  return resolveDocsNavHref(href, {
+    astroPagePaths,
+    site: Astro.site,
+    hugoOrigin: HUGO_ORIGIN,
+  });
+}
+
+// Hugo skips sections with no children.
+const headings = getDocsNavTree(lang).filter(
+  (heading) => heading.children.length > 0,
+);
+const state = resolveProductSideNavState(headings, Astro.url.pathname);
+
+// MISSING_TRANSLATION_LABEL: replace hardcoded English with i18n() once authoritative translation
+// keys exist for these strings in the Hugo i18n bundle.
+const searchLabels: SearchBarLabels = {
+  Search: "Search",
+  "Search documentation": "Search documentation",
+  "Search documentation...": "Search documentation...",
+  "No results.": "No results.",
+};
+---
+
+<aside class={cl("product-side-nav")}>
+  <p class={cl("product-side-nav__title")}>
+    <a
+      class={cl("product-side-nav__title-link")}
+      href={hrefFor(`${localePrefix(lang)}/`)}>{translate("datadog_docs")}</a
+    >
+  </p>
+  <div class={cl("product-side-nav__search")}>
+    <SearchBar client:load labels={searchLabels} />
+  </div>
+  <nav class={cl("product-side-nav__nav")}>
+    {
+      headings.map((heading) => (
+        <>
+          <p class={cl("product-side-nav__heading")}>{heading.label}</p>
+          <ul class={cl("product-side-nav__list")}>
+            {heading.children.map((node) => (
+              <ProductSideNavItem
+                node={node}
+                level={1}
+                state={state}
+                hrefFor={hrefFor}
+              />
+            ))}
+          </ul>
+        </>
+      ))
+    }
+  </nav>
+  <ScrollActiveIntoView
+    containerSelector=".product-side-nav__nav"
+    activeSelector=".product-side-nav__item--open"
+    gap={110}
+  />
+</aside>

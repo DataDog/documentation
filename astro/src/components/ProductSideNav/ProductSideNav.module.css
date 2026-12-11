@@ -1,0 +1,40 @@
+/* Styles land in the next step, with the `--hugo-sidenav-*` tokens. Every
+   class is declared so `cl()` can map it. */
+.product-side-nav {
+}
+.product-side-nav__title {
+}
+.product-side-nav__title-link {
+}
+.product-side-nav__search {
+}
+.product-side-nav__nav {
+}
+.product-side-nav__heading {
+}
+.product-side-nav__list {
+}
+.product-side-nav__sub-list {
+}
+.product-side-nav__item {
+}
+.product-side-nav__item--level-1,
+.product-side-nav__item--level-2,
+.product-side-nav__item--level-3,
+.product-side-nav__item--level-4 {
+}
+.product-side-nav__item--open {
+}
+.product-side-nav__link {
+}
+.product-side-nav__link--level-1,
+.product-side-nav__link--level-2,
+.product-side-nav__link--level-3,
+.product-side-nav__link--level-4 {
+}
+.product-side-nav__link--active {
+}
+.product-side-nav__icon {
+}
+.product-side-nav__label {
+}

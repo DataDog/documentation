@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   getDocsNavTree,
   findActiveSectionIdentifier,
+  resolveDocsNavHref,
   type DocsNavNode,
 } from "./docsNavMenu";
 
@@ -159,5 +160,78 @@ describe("getDocsNavTree hrefs stay prefix-free under a preview branch", () => {
     for (const section of tree) {
       assertPrefixedOnce(section);
     }
+  });
+});
+
+describe("getDocsNavTree menu URLs and icons", () => {
+  const tree = getDocsNavTree();
+
+  it("keeps each entry's own localized URL, without the docs-home fallback", () => {
+    const essentials = findByIdentifier(tree, "essentials_heading");
+    expect(essentials?.menuUrl).toBeNull();
+    expect(findByIdentifier(tree, "log_explorer")?.menuUrl).toBe(
+      "/logs/explorer/",
+    );
+  });
+
+  it("carries the `pre` icon name", () => {
+    expect(findByIdentifier(tree, "workflows")?.icon).toBe("workflows");
+    expect(findByIdentifier(tree, "log_explorer")?.icon).toBeUndefined();
+  });
+
+  it("localizes menu URLs", () => {
+    const jaTree = getDocsNavTree("ja");
+    expect(findByIdentifier(jaTree, "log_explorer")?.menuUrl).toBe(
+      "/ja/logs/explorer/",
+    );
+  });
+});
+
+describe("resolveDocsNavHref", () => {
+  const options = {
+    astroPagePaths: new Set(["/dd_e2e/components/tabs/"]),
+    site: "https://docs-staging.datadoghq.com/some-branch",
+    hugoOrigin: "https://hugo.example",
+  };
+
+  it("sends pages Astro has to the Astro site, with its branch prefix", () => {
+    expect(resolveDocsNavHref("/dd_e2e/components/tabs/", options)).toBe(
+      "https://docs-staging.datadoghq.com/some-branch/dd_e2e/components/tabs/",
+    );
+  });
+
+  it("sends API docs to the Astro site", () => {
+    expect(resolveDocsNavHref("/api/latest/", options)).toBe(
+      "https://docs-staging.datadoghq.com/some-branch/api/latest/",
+    );
+  });
+
+  it("sends every other page to Hugo", () => {
+    expect(resolveDocsNavHref("/logs/explorer/", options)).toBe(
+      "https://hugo.example/logs/explorer/",
+    );
+  });
+
+  it("matches the path without its anchor, and keeps the anchor", () => {
+    expect(resolveDocsNavHref("/dd_e2e/components/tabs/#one", options)).toBe(
+      "https://docs-staging.datadoghq.com/some-branch/dd_e2e/components/tabs/#one",
+    );
+  });
+
+  it("leaves absolute and anchor-only hrefs alone", () => {
+    expect(resolveDocsNavHref("https://example.com/x", options)).toBe(
+      "https://example.com/x",
+    );
+    expect(resolveDocsNavHref("#top", options)).toBe("#top");
+  });
+
+  it("sends a missing href to the Hugo docs home", () => {
+    expect(resolveDocsNavHref(null, options)).toBe("https://hugo.example/");
+  });
+
+  it("keeps Astro links root-relative when there is no site", () => {
+    expect(
+      resolveDocsNavHref("/api/latest/", { ...options, site: undefined }),
+    ).toBe("/api/latest/");
   });
 });
