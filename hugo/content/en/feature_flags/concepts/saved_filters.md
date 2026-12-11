@@ -92,7 +92,7 @@ curl -X POST "https://api.{{< region-param key="dd_site" >}}/api/v2/feature-flag
 
 Use `"creation_type": "LIST"` to create a saved list instead of a saved rule. A successful request returns `201` with the new filter, including the `id` you reference from a flag's targeting rules.
 
-### Importing filters in bulk
+### Import filters in bulk
 
 When you script an import of many filters, plan for the following:
 
