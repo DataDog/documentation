@@ -20,13 +20,17 @@ further_reading:
       tag: 'Documentation'
       text: 'Collect your traces'
 algolia:
-  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses']
+  tags: ['network traffic', 'destinations', 'ports', 'data buffering', 'static IP addresses', 'post-quantum', 'ML-KEM']
 ---
 
 ## Overview
 
 <div class="alert alert-danger">
 Traffic is always initiated by the Agent to Datadog. No sessions are ever initiated from Datadog back to the Agent.
+</div>
+
+<div class="alert alert-warning">
+In Agent 7.88.0 and later, the Agent uses post-quantum TLS key exchange by default. Some firewalls and intrusion prevention systems block these connections, so the Agent cannot connect to Datadog. Before you upgrade, <a href="#post-quantum-tls-key-exchange">check whether your network is affected</a>.
 </div>
 
 All Agent traffic is sent over SSL. The destination is dependent on the Datadog service and site. To see destinations based on your [Datadog site][1], click the {{< ui >}}DATADOG SITE{{< /ui >}} selector on the right.
@@ -283,15 +287,17 @@ For a detailed configuration guide on proxy setup, see [Agent Proxy Configuratio
 
 ## Post-quantum TLS key exchange
 
-Agent 7.88.0 changes the default key exchange that the Agent uses for TLS connections to Datadog. In 7.88.0 and later, non-FIPS Agent flavors use hybrid post-quantum key exchange by default. It is based on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM).
+<div class="alert alert-warning">
+<strong>Check your network before you upgrade to Agent 7.88.0 or later.</strong> On networks with an affected firewall or intrusion prevention system, the upgraded Agent cannot connect to Datadog and stops sending data. It logs TLS handshake timeouts or connection resets. Run the <a href="#check-whether-your-network-is-affected">connectivity check</a> in each environment first. If the check fails, <a href="#update-your-firewall-rules">update your firewall rules</a> or <a href="#enable-or-disable-post-quantum-key-exchange">disable post-quantum key exchange</a> before you upgrade.
+</div>
+
+Agent 7.88.0 changes the default key exchange that the Agent uses for TLS connections to Datadog. In 7.88.0 and later, the Agent uses hybrid post-quantum key exchange by default. It is based on the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM).
 
 Hybrid key exchange protects the data that the Agent sends against later decryption by a quantum computer. For background, see the [NIST guidance on the transition to post-quantum cryptography][38].
 
 Hybrid key exchange makes the TLS ClientHello larger, so it can span several TCP segments. Some firewalls and intrusion prevention systems block these connections. This happens when a catch-all drop or reject rule, or a default drop action, applies to the first segment before the full ClientHello arrives. For an explanation from the Suricata maintainers, see [OISF issue #7476][35].
 
 Agent versions 7.62.0 to 7.63.2 also used post-quantum key exchange by default. Agent 7.63.3 disabled it after users reported that some firewalls, primarily Suricata-based ones such as AWS Network Firewall, blocked these connections. Versions 7.63.3 to 7.87 use classical key exchange by default. For details, see [GitHub issue #34323][37].
-
-On affected networks, the Agent cannot connect to Datadog and logs TLS handshake timeouts or connection resets. If you run an earlier version, check your network before you upgrade.
 
 ### Check whether your network is affected
 
