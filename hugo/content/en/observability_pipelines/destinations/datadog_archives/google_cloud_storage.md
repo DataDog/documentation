@@ -1,7 +1,12 @@
 ---
-title: Google Cloud Storage Destination
+title: Google Cloud Storage (Datadog Archives) Destination
 description: Learn how to send logs to a Google Cloud Storage bucket, optionally for archiving and rehydration in Datadog.
 disable_toc: false
+aliases:
+    - /observability_pipelines/destinations/google_cloud_storage/
+code_lang: google_cloud_storage
+type: multi-code-lang
+code_lang_weight: 3
 products:
 - name: Logs
   icon: logs
@@ -12,7 +17,7 @@ products:
 
 ## Overview
 
-<div class="alert alert-info">For Worker versions 2.7 and later, the Google Cloud destination supports <a href = "https://cloud.google.com/storage/docs/uniform-bucket-level-access">uniform bucket-level access</a>. Google <a href = "https://cloud.google.com/storage/docs/uniform-bucket-level-access#should-you-use">recommends</a> using uniform bucket-level access. <br>For Worker version older than 2.7, only <a href = "https://cloud.google.com/storage/docs/access-control/lists">Access Control Lists</a> is supported.</div>
+<div class="alert alert-info">For Worker versions 2.7 and later, the Datadog Archives - Google Cloud Storage destination supports <a href = "https://cloud.google.com/storage/docs/uniform-bucket-level-access">uniform bucket-level access</a>. Google <a href = "https://cloud.google.com/storage/docs/uniform-bucket-level-access#should-you-use">recommends</a> using uniform bucket-level access. <br>For Worker version older than 2.7, only <a href = "https://cloud.google.com/storage/docs/access-control/lists">Access Control Lists</a> is supported.</div>
 
 Use the Google Cloud Storage destination to send your logs to a Google Cloud Storage bucket. For [archiving][1] and [rehydration][2], see the [configure Log Archives](#configure-log-archives) section. To query those logs with [Archive Search][21], see the [Archive Search](#archive-search) section. Use Archive Search's {{< ui >}}Search & Rehydration{{< /ui >}} mode when you need to re-index results for full platform access.
 
@@ -39,7 +44,7 @@ You need to have Datadog's [Google Cloud Platform integration][3] installed to s
 
 1. Create a Google Cloud Storage [service account][17].
     - Grant the Service Account permissions to your bucket with `Storage Admin` and `Storage Object Admin` permissions.
-    - If you want to authenticate with a credentials file, download the service account key file and place it under `DD_OP_DATA_DIR/config`. You reference this file when you set up the [Google Cloud Storage destination](#set-up-the-destinations) later on.
+    - If you want to authenticate with a credentials file, download the service account key file and place it under `DD_OP_DATA_DIR/config`. You reference this file when you set up the [Datadog Archives - Google Cloud Storage destination](#set-up-the-destinations) later on.
 1. Follow these [instructions][18] to create a service account key. Choose `json` for the key type.
 
 ### Connect the storage bucket to Datadog Log Archives
@@ -63,9 +68,9 @@ See the [Log Archives documentation][1] for additional information.
 
 ## Set up the destination for your pipeline {#set-up-the-destinations}
 
-Configure the Google Cloud Storage destination when you [set up a pipeline][4]. You can set up a pipeline in the [UI][10], using the [API][11], or with [Terraform][12]. The steps in this section are configured in the UI.
+Configure the Datadog Archives - Google Cloud Storage destination when you [set up a pipeline][4]. You can set up a pipeline in the [UI][10], using the [API][11], or with [Terraform][12]. The steps in this section are configured in the UI.
 
-After you select the Google Cloud Storage destination in the pipeline UI:
+After you select the Datadog Archives - Google Cloud Storage destination in the pipeline UI:
 
 1. Enter the name of your Google Cloud storage bucket. If you configured Log Archives, it's the bucket you created earlier.
 1. If you have a credentials JSON file, enter the path to your credentials JSON file. If you configured Log Archives it's the credentials you downloaded [earlier](#create-a-service-account-to-allow-workers-to-write-to-the-bucket). The credentials file must be placed under `DD_OP_DATA_DIR/config`. Alternatively, you can use the `GOOGLE_APPLICATION_CREDENTIALS` environment variable to provide the credential path.
@@ -107,15 +112,15 @@ Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs w
 
 ## Using template syntax for dynamic partitioning
 
-When you set up Google Cloud Storage destination, you can use [template syntax][7] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive for the specific attribute value.
+When you set up the Datadog Archives - Google Cloud Storage destination, you can use [template syntax][7] in the {{< ui >}}Prefix{{< /ui >}} field. This routes logs to a specific partition based on a log attribute. For example, your logs might have a `service` attribute with one of these values: `requests`, `web-store`, and `orders-app`. Enter `{{service}}/` in the {{< ui >}}Prefix{{< /ui >}} field to route logs to the Log Archive for the specific attribute value.
 
-{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
+{{< img src="observability_pipelines/destinations/google_cloud_storage_prefix_template.png" alt="The Datadog Archives - Google Cloud Storage destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
 Because you can't [enable Archive Search](#archive-search) with a templated prefix, you must manually create a Datadog [Log Archive][19] for each attribute value. See [Connect the storage bucket to Datadog Log Archives](#connect-the-storage-bucket-to-datadog-log-archives) for instructions. Enter the attribute value in the {{< ui >}}Path{{< /ui >}} field, such as `/web-store/`, when you create the Log Archive.
 
 {{< img src="observability_pipelines/destinations/google_cloud_storage_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
 
-If the {{< ui >}}Prefix{{< /ui >}} field for the Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+If the {{< ui >}}Prefix{{< /ui >}} field for the Datadog Archive - Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
 
 ## Secret defaults
 
@@ -137,7 +142,7 @@ There are no secret identifiers to configure.
 
 ## Health metrics
 
-For [component metrics][13] and [destination buffer metrics][14] emitted by all destinations, see the [Pipelines Usage Metrics][15] documentation. To filter or group by Google Cloud Storage destination metrics, use the tag `component_type:datadog_archives_gcs`.
+For [component metrics][13] and [destination buffer metrics][14] emitted by all destinations, see the [Pipelines Usage Metrics][15] documentation. To filter or group by Datadog Archives - Google Cloud Storage destination metrics, use the tag `component_type:datadog_archives_gcs`.
 
 ## How the destination works
 
