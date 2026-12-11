@@ -1,6 +1,12 @@
 <!--
 ACA sidecar install methods (Datadog CLI, Terraform, Bicep, ARM template, Manual).
-Includes the shared serverless-init image reference. No content_filters required.
+Includes the shared serverless-init image reference.
+
+Pages using this partial must declare these filters:
+
+content_filters:
+  - trait_id: prog_lang
+    option_group_id: aca_runtime_options
 -->
 
 {% partial file="serverless/serverless-init-image.mdoc.md" /%}
@@ -9,43 +15,104 @@ Includes the shared serverless-init image reference. No content_filters required
 
 {% tab label="Datadog CLI" %}
 
-#### Locally
+Use the latest [Datadog CLI](https://github.com/DataDog/datadog-ci#how-to-install-the-cli) from a shell authenticated with Azure (such as [Azure Cloud Shell](https://portal.azure.com/#cloudshell/) or locally after running `az login` with the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli)).
 
-Install the Datadog CLI:
-
-```shell
-npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-container-app
-```
-
-Install the [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) and authenticate with `az login`.
-
-To set up the Datadog sidecar for your applications, configure the [Datadog site](/getting_started/site/) and Datadog API key, and run the `instrument` command *after* your normal deployment:
+{% if equals($prog_lang, "go") %}
+Run the command *after* your normal deployment to configure the sidecar container:
 
 ```shell
-export DD_SITE="<DATADOG_SITE>"
 export DD_API_KEY="<DATADOG_API_KEY>"
-datadog-ci container-app instrument -s <AZURE-SUBSCRIPTION-ID> -g <AZURE-RESOURCE-GROUP-NAME> -n <CONTAINER-APP-NAME>
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME>
 ```
-
-You can also instrument multiple applications using the full resource IDs:
-
+{% /if %}
+{% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
+Run the following command *after* your normal deployment to configure the sidecar container and install the Datadog SDK with Single Step Instrumentation (Preview):
+{% /if %}
+{% if equals($prog_lang, "python") %}
 ```shell
-datadog-ci container-app instrument \
-  --resource-id "/subscriptions/<subscription-id>/resourceGroups/<resource-group-name-1>/providers/Microsoft.App/containerApps/<container-app-name-1>" \
-  --resource-id "/subscriptions/<subscription-id>/resourceGroups/<resource-group-name-2>/providers/Microsoft.App/containerApps/<container-app-name-2>"
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language python
 ```
-
-##### Azure Cloud Shell
-
-To use the Datadog CLI in [Azure Cloud Shell](https://portal.azure.com/#cloudshell/), open a cloud shell, set your API key and site in the `DD_API_KEY` and `DD_SITE` environment variables, and use `npx` to run the CLI directly.
-
+{% /if %}
+{% if equals($prog_lang, "node_js") %}
 ```shell
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_SITE=<DATADOG_SITE>
-npx @datadog/datadog-ci container-app instrument -s <AZURE-SUBSCRIPTION-ID> -g <AZURE-RESOURCE-GROUP-NAME> -n <CONTAINER-APP-NAME>
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language nodejs
 ```
+{% /if %}
+{% if equals($prog_lang, "java") %}
+```shell
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language java
+```
+{% /if %}
+{% if equals($prog_lang, "dot_net") %}
+```shell
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language csharp
+```
+{% /if %}
+{% if equals($prog_lang, "ruby") %}
+```shell
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language ruby
+```
+{% /if %}
+{% if equals($prog_lang, "php") %}
+```shell
+export DD_API_KEY="<DATADOG_API_KEY>"
+export DD_SITE="<DATADOG_SITE>"
+npx -y @datadog/datadog-ci@latest container-app instrument \
+  -s <AZURE-SUBSCRIPTION-ID> \
+  -g <AZURE-RESOURCE-GROUP-NAME> \
+  -n <CONTAINER-APP-NAME> \
+  --tracing inject --language php
+```
+{% /if %}
 
-Additional parameters can be found in the [CLI documentation](https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-container-app#arguments).
+Set `DD_SITE` to {% region-param key="dd_site" code=true /%} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. To instrument multiple container apps, replace `-s`, `-g`, and `-n` with one `--resource-id` flag for each app and use the format `/subscriptions/<SUBSCRIPTION-ID>/resourceGroups/<RESOURCE-GROUP-NAME>/providers/Microsoft.App/containerApps/<CONTAINER-APP-NAME>`.
+
+{% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
+**Single Step Instrumentation (Preview)**: `--tracing inject` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
+
+- If your container app has more than one application container, add `--container-name <CONTAINER-NAME>` to select the container to instrument.
+- Include `--tracing inject` every time you run `instrument`. Without it, the CLI removes the injected SDK.
+
+To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, pass `--tracing manual` instead of `--tracing inject`, then install the SDK in the **Set up APM tracing** step.
+{% /if %}
+
+To stop sending data and remove all Datadog instrumentation, run `npx -y @datadog/datadog-ci@latest container-app uninstrument` with the same `-s`, `-g`, and `-n` flags.
+
+For all options, see the [CLI documentation](https://github.com/DataDog/datadog-ci/tree/master/packages/plugin-container-app#arguments).
 
 {% /tab %}
 
@@ -77,7 +144,7 @@ resource "azurerm_container_app_environment" "my_env" {
 
 module "my_container_app" {
   source  = "DataDog/container-app-datadog/azurerm"
-  version = "~> 1.0"
+  version = "~> 1.3"
 
   name                         = "my-container-app" // Replace with your container app name
   resource_group_name          = "my-resource-group" // Replace with your resource group name
@@ -110,7 +177,57 @@ module "my_container_app" {
 }
 ```
 
-Finally, run `terraform apply`, and follow any prompts.
+{% if includes($prog_lang, ["python", "node_js", "java", "dot_net", "ruby", "php"]) %}
+To install the Datadog SDK with Single Step Instrumentation (Preview), add `datadog_apm_instrumentation` to the module:
+{% if equals($prog_lang, "python") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "python"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "node_js") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "js"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "java") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "java"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "dot_net") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "dotnet"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "ruby") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "ruby"
+  }
+```
+{% /if %}
+{% if equals($prog_lang, "php") %}
+```tf
+  datadog_apm_instrumentation = {
+    language = "php"
+  }
+```
+{% /if %}
+
+**Single Step Instrumentation (Preview)**: `datadog_apm_instrumentation` installs the Datadog SDK automatically, so you can skip the **Set up APM tracing** step. See [Single Step Instrumentation compatibility](/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes) for supported runtimes.
+
+- If the template has more than one application container, set `container_name` in `datadog_apm_instrumentation` to the container to instrument.
+
+To avoid extra cold-start latency on scale-to-zero container apps, or to manage the SDK yourself, omit (or remove) `datadog_apm_instrumentation` and run `terraform apply`, then install the SDK in the **Set up APM tracing** step.
+{% /if %}
 
 The [Datadog Container App module](https://registry.terraform.io/modules/DataDog/container-app-datadog/azurerm/latest) only deploys the Container App resource, so you need to build and push your container separately.
 
