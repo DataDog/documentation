@@ -858,12 +858,12 @@ menu:
       parent: otel-setup-agent
       weight: 4041
     - name: Agent's Collector
-      url: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset
+      url: /opentelemetry/setup/agent/collector/
       identifier: otel-setup-ddot-install
       parent: otel-setup-agent
       weight: 4042
     - name: Add Components to the Agent's Collector
-      url: /opentelemetry/setup/ddot_collector/custom_components
+      url: /opentelemetry/setup/agent/custom_components
       identifier: otel-setup-ddot-custom
       parent: otel-setup-agent
       weight: 4043

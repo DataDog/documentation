@@ -375,7 +375,7 @@ features:
 [11]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /opentelemetry/setup/otlp_ingest/traces/
 [13]: /opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /opentelemetry/setup/ddot_collector/install/
+[14]: /opentelemetry/setup/agent/collector/
 [15]: /opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /opentelemetry/setup/otlp_ingest_in_the_agent/

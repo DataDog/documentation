@@ -1,10 +1,12 @@
 ---
 title: Set Up the Agent's Collector as a Gateway on Kubernetes
+aliases:
+- "/opentelemetry/setup/ddot_collector/install/kubernetes_gateway/"
 code_lang: kubernetes_gateway
 type: multi-code-lang
 code_lang_weight: 2
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 - link: "https://www.datadoghq.com/blog/ddot-gateway"
@@ -25,7 +27,7 @@ further_reading:
 ---
 
 <div class="alert alert-info">
-This guide assumes you know how to deploy the Agent's Collector, the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process, as a DaemonSet. For more information, see <a href="/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset">Set Up the Agent's Collector as a Kubernetes DaemonSet</a>.
+This guide assumes you know how to deploy the Agent's Collector, the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process, as a DaemonSet. For more information, see <a href="/opentelemetry/setup/agent/collector/kubernetes_daemonset">Set Up the Agent's Collector as a Kubernetes DaemonSet</a>.
 </div>
 
 ## Overview
@@ -1372,7 +1374,7 @@ To view your gateway pods:
 [2]: https://app.datadoghq.com/organization-settings/api-keys/
 [3]: https://helm.sh
 [4]: https://kubernetes.io/docs/tasks/tools/#kubectl
-[5]: /opentelemetry/setup/ddot_collector/custom_components
+[5]: /opentelemetry/setup/agent/custom_components
 [6]: https://opentelemetry.io/docs/collector/deployment/gateway/
 [7]: https://github.com/open-telemetry/opentelemetry-collector/tree/main/config/configtls
 [9]: http://github.com/kubernetes-sigs/metrics-server

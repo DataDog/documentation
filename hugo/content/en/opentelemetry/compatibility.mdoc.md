@@ -364,7 +364,7 @@ Follow these practices when using Datadog with OpenTelemetry:
 [40]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [41]: /opentelemetry/integrations/datadog_extension/
 [42]: /opentelemetry/setup/ddot_collector/#opentelemetry-collector-components
-[43]: /opentelemetry/setup/ddot_collector/custom_components
+[43]: /opentelemetry/setup/agent/custom_components
 [44]: /opentelemetry/guide/instrument_unsupported_runtimes
 [45]: https://opentelemetry.io/community/
 [46]: /tracing/trace_collection/custom_instrumentation/otel_instrumentation/

@@ -4,7 +4,7 @@ further_reading:
 - link: /opentelemetry/compatibility/
   tag: "Documentation"
   text: "Datadog and OpenTelemetry Compatibility"
-- link: /opentelemetry/setup/ddot_collector/custom_components
+- link: /opentelemetry/setup/agent/custom_components
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 - link: /opentelemetry/instrument/

@@ -3,11 +3,13 @@ title: Set Up the Agent's Collector as a Kubernetes DaemonSet
 aliases:
 - "/opentelemetry/agent/install_agent_with_collector"
 - "/opentelemetry/setup/ddot_collector/install/kubernetes"
+- "/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/"
+- "/opentelemetry/setup/ddot_collector/install/"
 code_lang: kubernetes_daemonset
 type: multi-code-lang
 code_lang_weight: 1
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 ---
@@ -17,7 +19,7 @@ further_reading:
 Deploy the Agent's Collector as a Kubernetes DaemonSet with Helm or the Datadog Operator. The Agent's Collector is the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process. To run the DDOT Collector without the Agent, see [Install the DDOT Collector on Kubernetes][59].
 
 <div class="alert alert-info">
-  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/ddot_collector/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
+  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/agent/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
 </div>
 
 ## Requirements
@@ -758,7 +760,7 @@ This deploys the Datadog Agent as a DaemonSet with the Agent's Collector. The Co
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
-[3]: /opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[3]: /opentelemetry/setup/agent/collector/kubernetes_gateway/
 {{% /tab %}}
 {{% tab "Helm" %}}
 To install or upgrade the Datadog Agent with OpenTelemetry Collector in your Kubernetes environment, use one of the following Helm commands:
@@ -784,7 +786,7 @@ This Helm chart deploys the Datadog Agent with OpenTelemetry Collector as a Daem
 
 [1]: https://opentelemetry.io/docs/collector/deployment/agent/
 [2]: https://opentelemetry.io/docs/collector/deployment/gateway/
-[3]: /opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[3]: /opentelemetry/setup/agent/collector/kubernetes_gateway/
 {{% /tab %}}
 {{< /tabs >}}
 

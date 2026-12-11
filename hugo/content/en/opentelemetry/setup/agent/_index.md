@@ -5,10 +5,10 @@ further_reading:
 - link: "/opentelemetry/setup/otlp_ingest_in_the_agent"
   tag: "Documentation"
   text: "Set Up the Agent's OTLP Endpoint"
-- link: "/opentelemetry/setup/ddot_collector/install/"
+- link: "/opentelemetry/setup/agent/collector/"
   tag: "Documentation"
   text: "Set Up the Agent's Collector"
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 - link: "/opentelemetry/migrate/ddot_collector"
@@ -54,8 +54,8 @@ Remote Configuration for the Agent's Collector is <strong>in Preview</strong>. U
 **Best for**: Teams that want to control their OpenTelemetry pipelines, or send OTLP to other destinations as well as Datadog.
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Set up the Agent's Collector{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Add components to the Agent's Collector{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/agent/collector/" >}}Set up the Agent's Collector{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/agent/custom_components" >}}Add components to the Agent's Collector{{< /nextlink >}}
     {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Migrate to the Agent's Collector{{< /nextlink >}}
 {{< /whatsnext >}}
 
