@@ -144049,10 +144049,6 @@ components:
           description: The client ID of the App Registration.
           example: 66666666-7777-8888-9999-000000000000
           type: string
-        display_name:
-          description: The display name of the App Registration, if known.
-          example: prod-entra-reader
-          type: string
         error_count:
           description: The number of errors encountered while crawling resources for this App Registration.
           example: 0
@@ -203360,6 +203356,12 @@ paths:
         [Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).
 
         Use this endpoint to build complex events filtering and search.
+
+        To find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range
+        with `filter.from` and `filter.to`. A value of `renotify` in
+        `data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.
+        When present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for
+        the event. Confirm delivery separately.
       operationId: SearchEvents
       requestBody:
         content:
@@ -203375,6 +203377,16 @@ paths:
                     timezone: GMT
                   page:
                     cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
+                    limit: 25
+                  sort: timestamp
+              monitor_events:
+                summary: Find alert, recovery, and re-notification events for a monitor
+                value:
+                  filter:
+                    from: now-2h
+                    query: "@monitor.id:123456"
+                    to: now
+                  page:
                     limit: 25
                   sort: timestamp
             schema:
@@ -283908,7 +283920,6 @@ paths:
                       attributes:
                         azure_app_registrations:
                           - client_id: 66666666-7777-8888-9999-000000000000
-                            display_name: prod-entra-reader
                             error_count: 0
                             resource_collection_enabled: true
                             subscription_count: 3
