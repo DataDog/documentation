@@ -120,7 +120,6 @@ Select your environment to see compatibility requirements and limitations:
 
 - **Unsupported workloads**: Windows tasks or apps, 1st gen Cloud Functions, Cloud Run jobs, containerized Azure Web Apps, and Azure Function Apps are not supported.
 - **Platform runtime constraints**: .NET is not supported on ECS Fargate `arm64`. Ruby is not supported on Azure App Service (Linux Code).
-- **Cold-start overhead**: On container platforms, copying the SDK at startup adds cold-start latency (and memory overhead on Cloud Run).
 
 [1]: /tracing/trace_collection/single-step-apm/serverless/
 [2]: https://learn.microsoft.com/en-us/azure/app-service/resources-kudu
