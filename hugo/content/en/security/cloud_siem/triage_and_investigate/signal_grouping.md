@@ -29,6 +29,19 @@ Signal grouping has two parts:
 
 For example, a detection rule grouped by `@usr.id` fires three times in one hour for the same user. Without grouping, you get three cases. With grouping, you get one case with three signals associated with it.
 
+### Permissions
+
+Before you begin, ensure you have the required permissions for modifying grouping strategies:
+
+| Action                                                | Required permissions                        |
+|-------------------------------------------------------|---------------------------------------------|
+| View grouping strategies                              | `Security Signals Read`                     |
+| Create or update grouping strategies                  | `Security Signal Grouping Strategies Write` |
+| View the strategies used by automatic case creation   | `Cases Read` and `Security Signals Read`    |
+| Select the strategies used by automatic case creation | `Cases Write` and `Security Signals Write`  |
+
+See [Role Based Access Control][3] for more information.
+
 ## Grouping strategies
 
 A grouping strategy defines when signals are related to the same activity.
@@ -41,7 +54,9 @@ By default, Datadog provides the repeated detection strategy, which groups signa
 - Rule version
 - Group-by values (for example, the same `@usr.id` or `@network.client.ip`)
 
-Datadog looks for related signals in a time window, called the lookback, before the new signal. You can set the lookback to 1, 6, 24, or 48 hours. The default is 24 hours.
+Datadog looks for related signals in a time window, called the lookback, before the new signal. To edit the lookback for the repeated detection strategy:
+1. In Datadog, go to {{< ui >}}Security{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Grouping Strategies{{< /ui >}}][5].
+1. Open {{< ui >}}Repeated detection{{< /ui >}} and select a lookback period.
 
 <div class="alert alert-info">
   <ul>
@@ -50,34 +65,37 @@ Datadog looks for related signals in a time window, called the lookback, before 
   </ul>
 </div>
 
+### Create a grouping strategy
+
+1. In Datadog, go to {{< ui >}}Security{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > [{{< ui >}}Grouping Strategies{{< /ui >}}][5].
+1. Click {{< ui >}}Create Grouping Strategy{{< /ui >}}. The New strategy page opens.
+1. Under {{< ui >}}Name your strategy{{< /ui >}}, enter a {{< ui >}}Name{{< /ui >}} and, optionally, a {{< ui >}}Description{{< /ui >}} for your strategy.
+1. Under {{< ui >}}Filter signals that trigger this strategy{{< /ui >}}, write a query for signals you want the strategy to look at. If you leave it blank, the strategy looks at all signals.
+1. Under {{< ui >}}Choose values to compare{{< /ui >}}:
+   1. Choose one or more values from each signal that you want the strategy to compare. The values you can choose from are:
+      - Hostname
+      - IP Address
+      - User Name
+      - Email Address
+      - URL String
+      - Endpoint
+   1. For each value, a default list of attributes where the strategy should look for that value appears. The strategy uses the first attribute it can find a value for. If required, add or modify the default attributes, up to a maximum of five per value.
+1. Under {{< ui >}}Define when signals are related{{< /ui >}}, choose the values from the previous step that must match for the strategy to determine that the signals are related. Optionally, define criteria to further filter down signals. Additionally, you can define a custom lookback period between 1 hour and 7 days, over which the strategy looks for additional related signals.
+1. Under {{< ui >}}Preview{{< /ui >}}, click a sample signal to see the related signals from your strategy.
+1. Click {{< ui >}}Save Strategy{{< /ui >}}. The New strategy page closes, and your updated list of strategies appears.
+
 ## Turn on signal grouping
 
-### Permissions
+You must enable grouping strategies to use them for automatic case creation.
 
-| Action                                                | Required permissions                       |
-|-------------------------------------------------------|--------------------------------------------|
-| View grouping strategies                              | `Security Signals Read`                    |
-| Change the configuration of a grouping strategy       | `Signal Grouping Strategies Write`         |
-| View the strategies used by automatic case creation   | `Cases Read` and `Security Signals Read`   |
-| Select the strategies used by automatic case creation | `Cases Write` and `Security Signals Write` |
-
-See [Role Based Access Control][3] for more information.
-
-### Configure a grouping strategy
-
-1. In Datadog, go to {{< ui >}}Security{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Grouping Strategies{{< /ui >}}.
-1. Open {{< ui >}}Repeated detection{{< /ui >}} and select the lookback you want.
-
-### Select strategies for automatic case creation
-
-1. In Datadog, go to the Cloud SIEM [Security cases settings][2] page.
-1. Select the grouping strategies that automatic case creation uses, and click {{< ui >}}Save{{< /ui >}}.
+1. In Datadog, go to {{< ui >}}Security{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Cloud SIEM{{< /ui >}} > [{{< ui >}}Security Cases{{< /ui >}}][2].
+1. Under {{< ui >}}Group related signals into cases{{< /ui >}}, toggle on the grouping strategies for automatic case creation to use, and click {{< ui >}}Save Changes{{< /ui >}}.
 
 <div class="alert alert-info">
   <ul>
-    <li>If you don't have a grouping strategy selected, automatic case creation creates one case for each signal.</li>
+    <li>If you don't have any grouping strategies toggled on, automatic case creation creates one case for each signal.</li>
     <li>The selected strategies apply to all case projects in your organization.</li>
-    <li>Changes only apply to new signals. Existing cases don't change.</li>
+    <li>Changes apply only to new signals. Existing cases don't change.</li>
   </ul>
 </div>
 
@@ -106,9 +124,11 @@ Datadog follows these rules:
 
 | Limit | Value |
 | --- | --- |
-| Lookback for repeated detection | 1, 6, 24, or 48 hours. |
+| Lookback for repeated detection | Between 1 hour and 2 days. |
+| Lookback for custom grouping strategies | Between 1 hour and 7 days. |
 | Related signals per strategy | Each strategy keeps the 100 most recent related signals it finds in the lookback. |
 | Signals per case | Signal grouping adds up to 100 signals to a case. When a case is full, Datadog creates a new rollover case for the remaining related signals. |
+| Grouping strategies | Up to 30 enabled strategies per Datadog organization. |
 
 The limit of signals per case only applies to signal grouping. You can still add more signals to the case in other ways.
 
@@ -121,7 +141,7 @@ The result is one of the following:
 | Result | Meaning |
 | --- | --- |
 | No grouping strategy selected | Datadog created one case for the signal. |
-| Strategy does not apply | The signal is missing a value the strategy needs, such as group-by values or a rule version. Datadog created a new case. |
+| Strategy does not apply | The signal is missing a value the strategy needs, such as a compared value, group-by values, or a rule version. Datadog created a new case. |
 | No related signals found | No related signal was found in the lookback. Datadog created a new case. |
 | New case with related signals | Related signals were found, but none were in an eligible case. Datadog created a new case and added them. |
 | Existing case updated | A related signal was in an eligible case. Datadog added the signal to that case. |
@@ -135,3 +155,4 @@ The result is one of the following:
 [2]: https://app.datadoghq.com/security/configuration/siem/case-management
 [3]: /account_management/rbac/
 [4]: /security/cloud_siem/triage_and_investigate/investigate_security_signals/#manage-default-behavior-for-signals-and-security-cases
+[5]: https://app.datadoghq.com/security/configuration/signal-grouping-strategies
