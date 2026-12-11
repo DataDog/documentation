@@ -46,6 +46,8 @@ The OpenTelemetry Operator only sets up the workloads. Independently of it, the 
 
 See [OpenTelemetry Architecture][18].
 
+Datadog recommends setting up automatic injection with your coding agent and the `dd-apm` skill. See [Install or adapt with your coding agent](#install-or-adapt-with-your-coding-agent-recommended).
+
 ## Prerequisites
 
 - A Kubernetes cluster, and `kubectl` access to it with permissions to install cluster-wide components.
@@ -55,18 +57,36 @@ See [OpenTelemetry Architecture][18].
 
 The OpenTelemetry Kube Stack installer installs the other components: the OpenTelemetry Operator and the OpenTelemetry Collectors. When you install DDOT, it also installs, by default, a Datadog Agent for the DDOT SDK add-ons. Datadog recommends it to use the add-ons, but it's optional: without it (`DD_AGENT_ENABLED=false`), the DDOT SDKs still send their traces, metrics, and logs to the OpenTelemetry Collector. The upstream installation doesn't install a Datadog Agent. To use components already installed in your cluster, see [Set up the OpenTelemetry Operator yourself](#set-up-the-opentelemetry-operator-yourself).
 
-## Install with the OpenTelemetry Kube Stack installer (recommended)
+## Install or adapt with your coding agent (recommended)
 
+<span id="install-or-adapt-with-a-coding-agent"></span>
+<span id="adapt-an-existing-setup"></span>
+<span id="adapt-to-ddot-with-a-coding-agent"></span>
+
+A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT: applications with no instrumentation, with upstream OpenTelemetry SDKs, with Datadog SDKs, or a mix. It keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate an existing setup][19].
+
+Datadog recommends this path, for new setups and migrations. The `dd-apm` skill is the same skill that guides the Datadog APM setup with Single Step Instrumentation. On a cluster with no OpenTelemetry setup, it runs the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer). Otherwise, it adapts the existing setup with the rules of Datadog's [coding agent guide][7] for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. Then it verifies the setup and troubleshoots failures. It works with coding agents such as Claude Code, Codex, or Cursor:
+
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
+## Install with the OpenTelemetry Kube Stack installer
+
+<span id="install-with-the-opentelemetry-kube-stack-installer-recommended"></span>
 <span id="install-the-components"></span>
 
-Datadog recommends its OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and sets up two things in one installation:
+To install the components yourself, use Datadog's OpenTelemetry Kube Stack installer, built on the [OpenTelemetry Kube Stack Helm chart][16]. It supports DDOT and upstream components, and sets up two things in one installation:
 
 - **Automatic instrumentation of your workloads**: the OpenTelemetry Operator with an `Instrumentation` resource, and a `daemon` OpenTelemetry Collector, a DaemonSet that receives the telemetry of the pods and enriches it with their Kubernetes and host metadata.
 - **OpenTelemetry-based Kubernetes monitoring**: the `daemon` OpenTelemetry Collector also collects the host and kubelet metrics and the container logs of each node, and a `cluster` OpenTelemetry Collector collects the cluster-level metrics and the Kubernetes events.
 
 It also installs cert-manager, if it isn't installed yet.
 
-To set it up from the Datadog UI, [install OpenTelemetry on Kubernetes][24]: Datadog generates the commands for your cluster. To set it up with your coding agent instead, see [Install or adapt with a coding agent](#install-or-adapt-with-a-coding-agent).
+To set it up from the Datadog UI, [install OpenTelemetry on Kubernetes][24]: Datadog generates the commands for your cluster.
 
 To run the installer yourself, set your Datadog API key, your Datadog site, and your Kubernetes platform, then run the script:
 
@@ -114,24 +134,6 @@ export K8S_CLUSTER_TYPE=eks
 {{< /tabs >}}
 
 Then [annotate your workloads](#annotate-your-workloads). For the options, the verification steps, and the uninstallation, see the [installer's README][6].
-
-## Install or adapt with a coding agent
-
-<span id="adapt-an-existing-setup"></span>
-<span id="adapt-to-ddot-with-a-coding-agent"></span>
-
-A coding agent can install DDOT on your cluster, or adapt an existing setup to DDOT: applications with no instrumentation, with upstream OpenTelemetry SDKs, with Datadog SDKs, or a mix. The [coding agent guide][7] gives coding agents the rules for the OpenTelemetry Collectors, the `Instrumentation` resource, and the DDOT SDK configuration. It keeps the OpenTelemetry SDKs and OpenTelemetry Collectors already in use unless you want to change them. See also [Migrate an existing setup][19].
-
-Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
-
-```text
-Install or adapt DDOT for this repository's applications and telemetry configuration, following
-https://raw.githubusercontent.com/DataDog/opentelemetry-examples/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
-Inspect existing instrumentation first. Prefer OpenTelemetry APIs and standard configuration.
-Preserve intentional disables and exporters, and report conflicts before changing them.
-Verify each enabled signal through the OpenTelemetry Collector and in Datadog.
-Report blocked or untested checks explicitly.
-```
 
 ## Set up the OpenTelemetry Operator yourself
 

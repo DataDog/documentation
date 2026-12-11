@@ -26,6 +26,24 @@ The OpenTelemetry SDK sends traces, metrics, and logs over OTLP to an OpenTeleme
 
 Run one OpenTelemetry SDK per application process to avoid duplicate instrumentation.
 
+## Set up with your coding agent (recommended)
+
+Datadog recommends setting up OpenTelemetry with your coding agent, such as Claude Code, Codex, or Cursor, and the `dd-apm` skill: the same agentic onboarding as Datadog APM with Single Step Instrumentation. It covers new setups and existing ones, with no instrumentation, upstream OpenTelemetry SDKs, Datadog SDKs, or a mix:
+
+- **On Kubernetes**, the skill installs DDOT with the OpenTelemetry Operator, or adapts your existing setup and keeps the OpenTelemetry instrumentation already in place. Then it verifies each signal in Datadog and troubleshoots failures.
+- **On hosts and VMs**, the skill adapts your applications by following Datadog's [coding agent guide][15].
+
+Install the skill, then run your coding agent from the repository that owns the applications and their deployment configuration, and ask it to set up Datadog APM with OpenTelemetry:
+
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
+
+Review the coding agent's changes before you deploy them. To migrate an existing setup, see also [Migrate an existing setup][12]. To set up OpenTelemetry yourself, choose a setup method and an OpenTelemetry SDK below.
+
 ## Choose a setup method
 
 ### Automatic injection with the OpenTelemetry Operator (recommended on Kubernetes)
@@ -112,3 +130,4 @@ For missing telemetry, duplicated spans, injection problems, and other instrumen
 [12]: /opentelemetry/instrument/migrate/
 [13]: /opentelemetry/instrument/mixed_instrumentation/
 [14]: /opentelemetry/architecture/
+[15]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md

@@ -21,7 +21,7 @@ This page covers the move of existing instrumentation to OpenTelemetry, from the
 
 For a new setup, see [Instrument Your Applications][1].
 
-<div class="alert alert-info"><strong>Datadog strongly recommends migrating to DDOT with your coding agent</strong> and the <a href="#migrate-to-ddot-with-your-coding-agent-recommended">DDOT adapt-existing-configuration guide</a>. A migration touches the SDKs, the OpenTelemetry Collectors, the OpenTelemetry Operator, the Datadog Agent, and the monitors and dashboards, and the right changes depend on your environment. The steps on this page summarize the main changes; the guide covers the options for each setup.</div>
+<div class="alert alert-info"><strong>Datadog strongly recommends migrating to DDOT with your coding agent</strong> and the <a href="#migrate-to-ddot-with-your-coding-agent-recommended"><code>dd-apm</code> skill</a>, which applies the DDOT adapt-existing-configuration guide. A migration touches the SDKs, the OpenTelemetry Collectors, the OpenTelemetry Operator, the Datadog Agent, and the monitors and dashboards, and the right changes depend on your environment. The steps on this page summarize the main changes; the guide covers the options for each setup.</div>
 
 ## Migration principles
 
@@ -41,16 +41,16 @@ Datadog strongly recommends this approach for every migration to DDOT components
 
 A coding agent inspects your repositories and, if it has access, your clusters, and applies the rules that match what it finds.
 
-Datadog's [adapt-existing-configuration guide][2] is specific to DDOT: it gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below. Run your coding agent from the repository that owns the applications and their deployment configuration, and give it this prompt:
+Datadog's [adapt-existing-configuration guide][2] is specific to DDOT: it gives coding agents, such as Claude Code, Codex, or Cursor, the rules to adapt an existing setup: the OpenTelemetry Collectors, the `Instrumentation` resource of the OpenTelemetry Operator, the DDOT SDK configuration, and the Datadog Agent. It covers every starting point on this page that ends with DDOT components. To stay on upstream OpenTelemetry components, or to move from DDOT back to them, follow the steps in the sections below.
 
-```text
-Adapt this repository's applications and telemetry configuration to DDOT, following
-https://raw.githubusercontent.com/DataDog/opentelemetry-examples/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
-Inspect existing instrumentation first. Prefer OpenTelemetry APIs and standard configuration.
-Preserve intentional disables and exporters, and report conflicts before changing them.
-Verify each enabled signal through the OpenTelemetry Collector and in Datadog.
-Report blocked or untested checks explicitly.
-```
+Datadog recommends the `dd-apm` skill, the same skill that guides the Datadog APM setup with Single Step Instrumentation. It applies the rules of the guide. On Kubernetes, it also verifies the setup and troubleshoots failures. Install it in your coding agent, then run your coding agent from the repository that owns the applications and their deployment configuration, and ask it to adapt them to DDOT:
+
+{{< skill-callout
+    title="Set up OpenTelemetry with your coding agent (recommended)"
+    text="Install the `dd-apm` skill in your AI coding agent for guided OpenTelemetry setup, for new setups and migrations."
+    action_name="copy_dd_apm_skill_install_cmd" >}}
+npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
+{{< /skill-callout >}}
 
 The coding agent reports the conflicts and the checks it couldn't run. Review its changes before you deploy them.
 

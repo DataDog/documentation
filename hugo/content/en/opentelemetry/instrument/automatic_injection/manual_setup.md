@@ -180,7 +180,7 @@ To switch between the two, change the images and the DDOT SDK variables. The cor
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /opentelemetry/instrument/automatic_injection/#install-with-the-opentelemetry-kube-stack-installer-recommended
+[1]: /opentelemetry/instrument/automatic_injection/#install-with-the-opentelemetry-kube-stack-installer
 [2]: /opentelemetry/instrument/automatic_injection/#annotate-your-workloads
 [3]: https://opentelemetry.io/docs/platforms/kubernetes/operator/
 [4]: /opentelemetry/setup/ddot_collector/kubernetes/#install-the-opentelemetry-operator
