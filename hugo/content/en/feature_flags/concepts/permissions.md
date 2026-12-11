@@ -25,8 +25,8 @@ Control access at the organization level with the following permissions:
 |------------|-------------|
 | **Feature Flag Config Read** | View feature flag configuration |
 | **Feature Flag Config Write** | Create, clone, and modify feature flag configuration |
-| **Feature Flag Environment Config Read** | View environment configuration |
-| **Feature Flag Environment Config Write** | Create and modify environments |
+| **Feature Flag Environment Read** | View environment configuration |
+| **Feature Flag Environment Write** | Create and modify environments |
 | **Feature Flag Approvals Override** | Disable approvals on existing flags and override the approvals workflow |
 
 Assign these permissions through [Datadog roles][1].
