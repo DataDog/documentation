@@ -16,21 +16,11 @@ further_reading:
 
 ## Access investigations through the API
 
-{{< callout url="#" btn_hidden="true" header="false" >}}
-The Bits Security Analyst API is in Preview.
-{{< /callout >}}
-
-Use the [Bits Security Analyst API][1] to:
-
-- List investigations.
-- Look up the investigations of a signal.
-- Get an investigation's verdict, conclusion, evidence, and suggested next steps.
-
-<!-- TK: Add any endpoints released since, and whether the API can trigger an investigation. -->
+Use the [Bits Security Analyst API][1] to retrieve investigations and their results, and to manage user outreach settings.
 
 ## MCP
 
-AI agents connected to the [Datadog MCP Server][2] can use the Bits Security Analyst API through [code execution][3]. For example, you can ask your coding agent or AI assistant to summarize the suspicious investigations from the last 24 hours, or to pull the evidence for a specific signal.
+AI agents connected to the [Datadog MCP Server][2] can use the Bits Security Analyst API through [code execution][3].
 
 <!-- TK: Confirm whether there are dedicated MCP tools for Bits Security Analyst beyond code execution, and list them here if so. -->
 
