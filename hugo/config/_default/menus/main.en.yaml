@@ -4560,6 +4560,11 @@ menu:
       parent: cloud_cost_setup
       identifier: cloud_cost_custom
       weight: 209
+    - name: Agent in Cloud Cost Only Mode
+      url: cloud_cost_management/setup/agent_cloud_cost_only_mode/
+      parent: cloud_cost_setup
+      identifier: cloud_cost_agent_cloud_cost_only_mode
+      weight: 210
     - name: Tags
       url: cloud_cost_management/tags
       parent: cloud_cost
