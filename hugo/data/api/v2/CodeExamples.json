@@ -2481,7 +2481,7 @@
       "description": "Update a RUM application with Product Scales returns \"OK\" response"
     }
   ],
-  "UpdateRumConfig": [
+  "UpdateRUMConfig": [
     {
       "group": "rum_config",
       "suffix": "",
@@ -2500,6 +2500,20 @@
       "group": "rum_insights",
       "suffix": "",
       "description": "Query aggregated waterfall returns \"Successful response\" response"
+    }
+  ],
+  "CreateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Create a RUM-based metric returns \"Created\" response"
+    }
+  ],
+  "UpdateRUMMetric": [
+    {
+      "group": "rum_metrics",
+      "suffix": "",
+      "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
   "CreateRUMOperationStrongLink": [
@@ -2542,69 +2556,6 @@
       "group": "rum_recovery",
       "suffix": "",
       "description": "Search archived sessions returns \"OK\" response"
-    }
-  ],
-  "UpdateRestrictionPolicy": [
-    {
-      "group": "restriction_policies",
-      "suffix": "",
-      "description": "Update a restriction policy returns \"OK\" response"
-    }
-  ],
-  "AddUserToRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Add a user to a role returns \"OK\" response"
-    }
-  ],
-  "CloneRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Create a new role by cloning an existing role returns \"OK\" response"
-    }
-  ],
-  "CreateRole": [
-    {
-      "group": "roles",
-      "suffix": "_3862893229",
-      "description": "Create role with a permission returns \"OK\" response"
-    }
-  ],
-  "AddPermissionToRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Grant permission to a role returns \"OK\" response"
-    }
-  ],
-  "RemoveUserFromRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Remove a user from a role returns \"OK\" response"
-    }
-  ],
-  "RemovePermissionFromRole": [
-    {
-      "group": "roles",
-      "suffix": "",
-      "description": "Revoke permission returns \"OK\" response"
-    }
-  ],
-  "CreateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Create a RUM-based metric returns \"Created\" response"
-    }
-  ],
-  "UpdateRumMetric": [
-    {
-      "group": "rum_metrics",
-      "suffix": "",
-      "description": "Update a RUM-based metric returns \"OK\" response"
     }
   ],
   "CreateExclusionFilter": [
@@ -2661,6 +2612,55 @@
       "group": "rum_teams_ownership",
       "suffix": "",
       "description": "Create a teams ownership mapping returns \"Created\" response"
+    }
+  ],
+  "UpdateRestrictionPolicy": [
+    {
+      "group": "restriction_policies",
+      "suffix": "",
+      "description": "Update a restriction policy returns \"OK\" response"
+    }
+  ],
+  "AddUserToRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Add a user to a role returns \"OK\" response"
+    }
+  ],
+  "CloneRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Create a new role by cloning an existing role returns \"OK\" response"
+    }
+  ],
+  "CreateRole": [
+    {
+      "group": "roles",
+      "suffix": "_3862893229",
+      "description": "Create role with a permission returns \"OK\" response"
+    }
+  ],
+  "AddPermissionToRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Grant permission to a role returns \"OK\" response"
+    }
+  ],
+  "RemoveUserFromRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Remove a user from a role returns \"OK\" response"
+    }
+  ],
+  "RemovePermissionFromRole": [
+    {
+      "group": "roles",
+      "suffix": "",
+      "description": "Revoke permission returns \"OK\" response"
     }
   ],
   "CreateScorecardRule": [
