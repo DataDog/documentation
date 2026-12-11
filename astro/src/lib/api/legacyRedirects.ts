@@ -42,10 +42,6 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
     to: "/api/latest/delivery-performance/",
   },
   { from: "/api/latest/ai-impact", to: "/api/latest/delivery-performance/" },
-  {
-    from: "/api/latest/change-management",
-    to: "/api/latest/case-management/",
-  },
 ];
 
 export interface LegacyRedirectStaticPath {
