@@ -78,6 +78,17 @@ If you haven't already, set up the [Datadog-Azure integration][3]. You can verif
 </div>
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and installs the Datadog site extension, which brings the Datadog SDK. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Locally

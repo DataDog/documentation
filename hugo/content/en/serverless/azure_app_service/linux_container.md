@@ -200,6 +200,17 @@ To set up logging in your application, see [PHP Log Collection][603]. To set up 
 Instrumentation is done using a sidecar container. This sidecar container collects traces, enhanced metrics, custom metrics, and logs from your main application container and sends them to Datadog. [Enhanced metrics][5] are distinguished with the `azure.app_services.enhanced.*` namespace.
 
 {{< tabs >}}
+{{% tab "Agent skill" %}}
+
+Paste this prompt into your coding assistant, such as Claude Code, Cursor, or Codex, from your project directory:
+
+{{< code-block lang="text" >}}
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-instrument-azure-serverless/SKILL.md, set up Datadog Serverless Monitoring for my Azure App Service web apps.
+{{< /code-block >}}
+
+The skill detects how your web app is deployed (Terraform, Bicep or ARM, or the Datadog CLI) and adds `serverless-init`, as a sidecar or in your image, and the Datadog SDK. It edits your code and configuration but doesn't deploy, and it asks before the Datadog CLI changes live resources. Because the skill installs the SDK, skip the **Tracing** steps in [Application](#application). The **Metrics** and **Logs** steps still apply.
+
+{{% /tab %}}
 {{% tab "Datadog CLI" %}}
 
 #### Locally
