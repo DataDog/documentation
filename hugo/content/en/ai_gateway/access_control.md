@@ -41,6 +41,22 @@ Adding a resource to another access policy does not remove access granted by the
 
 Access to a routing rule follows that rule's targets, so a change to the targets changes what its runners can reach. A routing rule that routes to another routing rule needs its own access. A request to `<PROVIDER_SLUG>/<MODEL_ID>` and a request to `router/<RULE_SLUG>` can be allowed or denied separately. Test both with the user or service account that sends them.
 
+## Inspect model access
+
+If your organization has access to the inspector, open [{{< ui >}}AI Gateway > Policies > Model access{{< /ui >}}][8] and select {{< ui >}}Access inspector{{< /ui >}}. You need the `ai_gateway_config_read`, `user_access_read`, and `teams_read` permissions.
+
+### Which models can a person or team use?
+
+1. Search for a user, service account, or team and select the matching result.
+2. Filter the table by model or provider account. For a user or service account, the table shows effective access, including access through teams and roles. For a team, the table shows grants to the team and the organization from policies you can view. Members can have additional access through other grants.
+3. Select a result to see the granting policies you can view. Close the side panel to return to your results.
+
+### Who can use a model or provider?
+
+1. Search for a model, provider, or provider account. Select a model to see grants that apply to it directly or through its provider account. The account column distinguishes the same model on different accounts.
+2. Select a provider or provider account to see grants covering an entire account. Individual model grants appear when you search for the model.
+3. Select a row to see its granting policies. Organization-wide grants appear as {{< ui >}}Everyone{{< /ui >}}. Teams appear as a single grant. The table includes grants from policies you can view.
+
 ## Recommended setup
 
 For tighter control over who can call models:
