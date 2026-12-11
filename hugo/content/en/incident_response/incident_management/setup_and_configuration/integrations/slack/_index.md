@@ -28,6 +28,7 @@ With the integration, you can:
 - Respond faster by declaring Datadog incidents directly from Slack.
 - Automatically create Slack channels for collaboration when Datadog incidents are declared.
 - Execute your incident response in Slack. For example, page on-call teams, assign responder roles, or update severity.
+- Publish and update Datadog Status Pages notices from the incident channel.
 
 The Slack integration documentation is organized around the typical lifecycle of using Slack with Incident Management:
 
@@ -127,6 +128,21 @@ For a full list of Slack commands, see [Slack commands](#slack-commands).
 
 If the Datadog Transcriber leaves a linked meeting, a prompt to re-invite it can appear in the meeting-card thread. Select **Yes** to re-invite the transcriber or **No** to dismiss the prompt. For requirements and other ways to re-invite the transcriber, see [Re-invite the Datadog Transcriber][8].
 
+### Status Pages notices
+
+{{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
+You can publish, update, and view [Datadog Status Pages][9] notices from an incident Slack channel. Before you start, create your status pages in Status Pages in Datadog. You can't create status pages from Slack. Optionally, set up [notice templates][10] in Status Pages to prefill a notice's title, message, and impacted components.
+
+To use this, turn on **Enable Status Pages notice creation** for the incident type in Incident Management settings. You also need the **Status Pages Notice Write** permission and at least Responder access to the status page.
+
+To publish a notice, run `/datadog statuspage` (or `/dd sp`) in the incident channel, or click **Publish Notice** in the action tray. To update a notice, run `/datadog statuspage update` or click **Update Notice**. To see all of the incident's notices, run `/datadog statuspage list` or click **View Notices**. In the notice message, you can use the `{{date}}` and `{{components_impacted}}` variables, the same as in notice templates.
+
+When a notice is published or updated, from Slack or from Datadog, Datadog posts a message in the incident channel with the notice's status, message, and impacted components, and adds the notice to the channel bookmarks. To pin the latest update from a notice, enable **Pin status page messages in the incident channel**.
+{{< /site-region >}}
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">Status Pages notices in Slack are not available for your selected Datadog site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 ### Other incident channel configuration options
 
 Access all configuration options for Slack in Incident Management through the [**Incidents** > **Settings** > **Integrations**][3] page.
@@ -141,6 +157,7 @@ Access all configuration options for Slack in Incident Management through the [*
 | **Activate Bits AI in incident Slack channels**           | Enable AI features that use incident context from Datadog.<br><br>Applies to all incident types in the selected Slack workspace.                |
 | **Automatically archive Slack channels after resolution** | Archive incident Slack channels once the incident is resolved.<br><br>Helps reduce channel clutter.                                             |
 | **Customize incident Slack actions**                       | Customize which actions appear in the incident action tray for each status.<br><br>Increases visibility of common actions.                      |
+| **Pin status page messages in the incident channel**      | Pin the message Datadog posts when a status page notice is published or updated.<br><br>Keeps the latest notice update visible in the channel. |
 
 ## Global channel for incident updates
 
@@ -158,7 +175,7 @@ Under the hood, this feature is a built-in, hidden [incident notification rule][
 
 You can view the full list of available Slack commands at any time by typing `/datadog` (or `/dd`) in Slack to open the command modal to browse and execute any Datadog actions, or `/dd help` to view those options as a list instead. To open the action tray for common incident management actions, type `/dd shortcuts`.
 
-Across the following commands, you can use `inc` as shorthand for `incident`.
+Across the following commands, you can use `inc` as shorthand for `incident` and `sp` as shorthand for `statuspage`.
 
 ### Global commands (run anywhere)
 
@@ -184,6 +201,9 @@ Across the following commands, you can use `inc` as shorthand for `incident`.
 | `/datadog followup` | Create a follow-up for the incident. |
 | `/datadog followup list` | View and manage existing follow-ups for the incident. |
 | `/datadog incident summary` | Get an AI-generated summary of the incident that is visible only to you. |
+| `/datadog statuspage` | Publish a status page notice for the incident. |
+| `/datadog statuspage update` | Update one of the incident's status page notices. |
+| `/datadog statuspage list` | View the incident's status page notices. |
 {{< /site-region >}}
 {{< site-region region="gov,gov2" >}}
 | Command | Description |
@@ -210,7 +230,7 @@ The following buttons are available in the action tray. Incident types are initi
 |--------------------------------------|---------------------------------------------------------------------------|:---:|:---:|:---:|
 | ⚙️ **Edit Incident**                | Update status, severity, impact, and all other attributes                 | {{< X >}} | {{< X >}} |   |
 | 🧑‍🚒 **Edit Responders**             | Assign roles and add teammates to the incident                            | {{< X >}} |   |   |
-| 🔍 **View All Actions**             | Open the full list of available Slack actions for this incident           | {{< X >}} | {{< X >}} | {{< X >}} |
+| 🔍 **View All Actions**             | Open the full list of available Slack actions for the incident            | {{< X >}} | {{< X >}} | {{< X >}} |
 | 🏠 **View Web App**                 | Open the incident in Datadog Incident Management                          | {{< X >}} | {{< X >}} | {{< X >}} |
 | ☎️ **Page On-Call**                 | Page a team about the ongoing incident using your preferred service       | {{< X >}} |   |   |
 | 🔔 **Notify**                       | Notify stakeholders about an incident through email, push, or services    |   | {{< X >}} | {{< X >}} |
@@ -223,6 +243,13 @@ The following buttons are available in the action tray. Incident types are initi
 | 📋 **Create Follow-Up**             | Create follow-up tasks identified during the incident response            |   | {{< X >}} | {{< X >}} |
 | 📋 **List Follow-Ups**              | View and track follow-up tasks for the incident                           |   |   | {{< X >}} |
 | 📝 **Create/View Postmortem**       | Create or view the postmortem for the incident                            |   |   | {{< X >}} |
+| 📣 **Publish Notice**               | Publish a status page notice for the incident                             | {{< X >}} |   |   |
+| ✏️ **Update Notice**                | Update the incident's status page notices                                 |   |   |   |
+| 📋 **View Notices**                 | View the incident's status page notices                                   |   |   |   |
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-info">Status Pages buttons are not available for your selected Datadog site ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 ## Further reading
 
@@ -236,3 +263,5 @@ The following buttons are available in the action tray. Incident types are initi
 [6]: /integrations/slack/?tab=datadogforslack#permissions
 [7]: /incident_response/incident_management/setup_and_configuration/variables/#variables-available-only-in-channel-name-templates
 [8]: /incident_response/incident_management/investigate/meeting_summaries_and_transcripts/#re-invite-the-datadog-transcriber
+[9]: /incident_response/status_pages/
+[10]: /incident_response/status_pages/templates/
