@@ -116074,6 +116074,75 @@ components:
       required:
         - onCallShiftChangeTrigger
       type: object
+    OnCallTeamAttributes:
+      description: Attributes of a team that has On-Call configured.
+      properties:
+        avatar:
+          description: The team's avatar. Empty if the team has no avatar.
+          example: "🚀"
+          type: string
+        description:
+          description: The team's description. Empty if the team has no description.
+          example: Team responsible for the payments platform.
+          type: string
+        handle:
+          description: The team's handle.
+          example: payments
+          type: string
+        name:
+          description: The team's name.
+          example: Payments
+          type: string
+      required:
+        - avatar
+        - description
+        - handle
+        - name
+      type: object
+    OnCallTeamData:
+      description: A team that has On-Call configured.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OnCallTeamAttributes"
+        id:
+          description: The team's unique identifier.
+          example: 27590dae-47be-4a7d-9abf-8f4e45124020
+          type: string
+        type:
+          $ref: "#/components/schemas/OnCallTeamDataType"
+      required:
+        - attributes
+        - id
+        - type
+      type: object
+    OnCallTeamDataType:
+      default: teams
+      description: On-Call team resource type.
+      enum:
+        - teams
+      example: teams
+      type: string
+      x-enum-varnames:
+        - TEAMS
+    OnCallTeamResponse:
+      description: Response containing a single team that has On-Call configured.
+      properties:
+        data:
+          $ref: "#/components/schemas/OnCallTeamData"
+      required:
+        - data
+      type: object
+    OnCallTeamsResponse:
+      description: Response containing the teams that have On-Call configured.
+      properties:
+        data:
+          description: The teams that have On-Call configured.
+          items:
+            $ref: "#/components/schemas/OnCallTeamData"
+          type: array
+      required:
+        - data
+      type: object
     OnCallTrigger:
       description: "Trigger a workflow from an On-Call Page or On-Call Handover. For automatic triggering a handle must be configured and the workflow must be published."
       properties:
@@ -158414,6 +158483,8 @@ components:
     SyntheticsDowntimeTimeSlotRecurrenceResponse:
       description: Recurrence settings returned in a Synthetics downtime time slot response.
       properties:
+        end:
+          $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
         frequency:
           $ref: "#/components/schemas/SyntheticsDowntimeFrequency"
         interval:
@@ -158423,6 +158494,7 @@ components:
           type: integer
         until:
           $ref: "#/components/schemas/SyntheticsDowntimeTimeSlotDate"
+          deprecated: true
         weekdayPositions:
           $ref: "#/components/schemas/SyntheticsDowntimeWeekdayPositions"
         weekdays:
@@ -251288,7 +251360,7 @@ paths:
       summary: List On-Call Pages
       tags:
         - On-Call
-      x-menu-order: 28
+      x-menu-order: 30
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -251516,7 +251588,7 @@ paths:
       summary: Get On-Call Page
       tags:
         - On-Call
-      x-menu-order: 29
+      x-menu-order: 31
       "x-permission":
         operator: AND
         permissions:
@@ -251680,7 +251752,7 @@ paths:
       summary: Create On-Call Page comment
       tags:
         - On-Call
-      x-menu-order: 30
+      x-menu-order: 32
       "x-permission":
         operator: AND
         permissions:
@@ -252095,7 +252167,7 @@ paths:
       summary: List On-Call schedules
       tags:
         - On-Call
-      x-menu-order: 24
+      x-menu-order: 26
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -252545,7 +252617,7 @@ paths:
       summary: List On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 25
+      x-menu-order: 27
       x-pagination:
         limitParam: page[size]
         pageParam: page[number]
@@ -252632,7 +252704,7 @@ paths:
       summary: Create On-Call schedule overrides
       tags:
         - On-Call
-      x-menu-order: 26
+      x-menu-order: 28
       "x-permission":
         operator: OR
         permissions:
@@ -252677,7 +252749,7 @@ paths:
       summary: Delete On-Call schedule override
       tags:
         - On-Call
-      x-menu-order: 27
+      x-menu-order: 29
       "x-permission":
         operator: OR
         permissions:
@@ -252773,7 +252845,107 @@ paths:
       summary: Get on-call responders for a schedule
       tags:
         - On-Call
-      x-menu-order: 23
+      x-menu-order: 25
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams:
+    get:
+      description: List all teams in the organization that have On-Call configured.
+      operationId: ListOnCallTeams
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          avatar: "🚀"
+                          description: Team responsible for the payments platform.
+                          handle: payments
+                          name: Payments
+                        id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                        type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamsResponse"
+          description: OK
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List On-Call teams
+      tags:
+        - On-Call
+      x-menu-order: 14
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+  /api/v2/on-call/teams/{team_id}:
+    get:
+      description: Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.
+      operationId: GetOnCallTeam
+      parameters:
+        - description: The team ID
+          in: path
+          name: team_id
+          required: true
+          schema:
+            example: 27590dae-47be-4a7d-9abf-8f4e45124020
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        avatar: "🚀"
+                        description: Team responsible for the payments platform.
+                        handle: payments
+                        name: Payments
+                      id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                      type: teams
+              schema:
+                $ref: "#/components/schemas/OnCallTeamResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get On-Call team
+      tags:
+        - On-Call
+      x-menu-order: 15
       "x-permission":
         operator: AND
         permissions:
@@ -253011,7 +253183,7 @@ paths:
       summary: List On-Call notification channels for a user
       tags:
         - On-Call
-      x-menu-order: 16
+      x-menu-order: 18
       "x-permission":
         operator: AND
         permissions:
@@ -253080,7 +253252,7 @@ paths:
       summary: Create an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 17
+      x-menu-order: 19
       "x-permission":
         operator: AND
         permissions:
@@ -253124,7 +253296,7 @@ paths:
       summary: Delete an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 14
+      x-menu-order: 16
       "x-permission":
         operator: AND
         permissions:
@@ -253183,7 +253355,7 @@ paths:
       summary: Get an On-Call notification channel for a user
       tags:
         - On-Call
-      x-menu-order: 15
+      x-menu-order: 17
       "x-permission":
         operator: AND
         permissions:
@@ -253241,7 +253413,7 @@ paths:
       summary: List On-Call notification rules for a user
       tags:
         - On-Call
-      x-menu-order: 19
+      x-menu-order: 21
       "x-permission":
         operator: AND
         permissions:
@@ -253320,7 +253492,7 @@ paths:
       summary: Create an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 18
+      x-menu-order: 20
       "x-permission":
         operator: AND
         permissions:
@@ -253364,7 +253536,7 @@ paths:
       summary: Delete an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 20
+      x-menu-order: 22
       "x-permission":
         operator: OR
         permissions:
@@ -253433,7 +253605,7 @@ paths:
       summary: Get an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 21
+      x-menu-order: 23
       "x-permission":
         operator: OR
         permissions:
@@ -253525,7 +253697,7 @@ paths:
       summary: Update an On-Call notification rule for a user
       tags:
         - On-Call
-      x-menu-order: 22
+      x-menu-order: 24
       "x-permission":
         operator: OR
         permissions:
