@@ -43,7 +43,7 @@ You can click on any resource that has findings to open a mini panel, then click
 
 **Note**: Viewing sensitive data is available for AWS accounts only.
 
-You can view sensitive data matches for your S3 buckets. Click a bucket with matches to open a mini panel with its number of matches, then click {{< ui >}}View Full Details{{< /ui >}} to open a side panel that lists the bucket's files with sensitive data matches. Hover over a filename and click its {{< ui >}}Inspect in AWS{{< /ui >}} button.
+You can view sensitive data matches for your S3 buckets. Click a bucket with matches to open a mini panel with its match count, then click {{< ui >}}View Full Details{{< /ui >}} to open a side panel that lists the bucket's files with sensitive data matches. Hover over a filename and click its {{< ui >}}Inspect in AWS{{< /ui >}} button.
 
 {{< img src="datadog_cloudcraft/overlays/cloudcraft_security_overlay_sensitive_data_4.png" alt="Security overlay in Cloudcraft with Sensitive Data selected and an S3 bucket's side panel open, highlighting the Sensitive Data tab and the Inspect in AWS button." style="width:100%;" >}}
 
