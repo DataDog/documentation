@@ -6,6 +6,11 @@ aliases:
     - /observability_pipelines/install_the_worker/
     - /observability_pipelines/install_the_worker/set_up_the_worker_in_ecs_fargate/
     - /observability_pipelines/guide/set_up_the_worker_in_ecs_fargate/
+alias_filters:
+  /observability_pipelines/install_the_worker/set_up_the_worker_in_ecs_fargate/:
+    platform: ecs_fargate
+  /observability_pipelines/guide/set_up_the_worker_in_ecs_fargate/:
+    platform: ecs_fargate
 further_reading:
 - link: "https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/"
   tag: "Architecture Center"
