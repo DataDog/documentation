@@ -2213,7 +2213,7 @@ components:
         format: uuid
         type: string
     RUMTimeseriesTimeseriesNameParameter:
-      description: Name of the `object-v2` timeseries to query.
+      description: Performance signal to query.
       in: query
       name: timeseries_name
       required: true
@@ -128947,7 +128947,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Stored timeseries schema (`object-v2`).
+          description: Timeseries schema.
           example: object-v2
           type: string
       required:
@@ -128974,6 +128974,20 @@ components:
       type: object
     RUMTimeseriesAggregateResponse:
       description: JSON:API response for the session timeseries query.
+      example:
+        data:
+          attributes:
+            aggregations:
+              cpu_usage:
+                avg: 15.375
+                max: 18.25
+                min: 12.5
+                sum: 30.75
+            count: 2
+            name: cpu
+            schema: object-v2
+          id: 3563bd5c34379654
+          type: timeseries_aggregate
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesAggregateResource"
@@ -129026,7 +129040,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Stored timeseries schema (`object-v2`).
+          description: Timeseries schema.
           example: object-v2
           type: string
       required:
@@ -129071,6 +129085,21 @@ components:
       type: object
     RUMTimeseriesResponse:
       description: JSON:API response for the session timeseries query.
+      example:
+        data:
+          attributes:
+            data:
+              timestamps:
+                - "1785924000000000000"
+                - "1785924001000000000"
+              values:
+                cpu_usage:
+                  - 12.5
+                  - 18.25
+            name: cpu
+            schema: object-v2
+          id: 43ee4d82e15353d0
+          type: timeseries
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesResource"
@@ -270374,7 +270403,14 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/query/timeseries:
     get:
-      description: Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      description: |-
+        Return samples for the requested RUM Performance Timeseries signal from one RUM application and session
+        within an inclusive time window.
+
+        The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve
+        browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid
+        events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy
+        string errors in the `errors` array.
       operationId: QueryRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
@@ -270441,7 +270477,14 @@ paths:
           - rum_apps_read
   /api/v2/rum/query/timeseries/aggregate:
     get:
-      description: Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      description: |-
+        Compute min, max, avg, and sum over samples for the requested RUM Performance Timeseries signal from one
+        RUM application and session within an inclusive time window.
+
+        The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored
+        events and batches with incompatible value columns are skipped. If no valid events match, the result is
+        empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors`
+        array.
       operationId: AggregateRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
