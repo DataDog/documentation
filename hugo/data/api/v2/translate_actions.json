@@ -5447,6 +5447,14 @@
     "description": "Retrieves the on-call responders for the specified schedule, grouped by position (previous, current, next), at a given time. Supports schedules with multiple concurrent on-call responders at a position, by returning a list of shifts per position.",
     "summary": "Get on-call responders for a schedule"
   },
+  "ListOnCallTeams": {
+    "description": "List all teams in the organization that have On-Call configured.",
+    "summary": "List On-Call teams"
+  },
+  "GetOnCallTeam": {
+    "description": "Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.",
+    "summary": "Get On-Call team"
+  },
   "GetTeamOnCallUsers": {
     "description": "Get a team's on-call users at a given time",
     "summary": "Get team on-call users"
