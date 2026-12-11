@@ -446,6 +446,69 @@ Both options default to `true` and apply only to the client that you build with 
 - Each client fetches its own assignments. Set the same evaluation context on both clients so that they return the same variant. If assignments change between the two fetches, the clients can return different variants.
 - Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default client, the subject is missing from the results. Use the second client only for evaluations that come before an evaluation that records the exposure.
 
+## Authorize assignment downloads
+
+Use subject authorization to restrict assignment downloads to authenticated users or accounts. Follow [Subject Authorization][6] to register an OIDC provider and configure the environment.
+
+Subject authorization requires `dd-sdk-android-flags` version `3.17.0` or later. Use the same version of `dd-sdk-android-flags-openfeature` for the OpenFeature setup below.
+
+After initializing Datadog and enabling Flags, pass a JWT from your backend as a `Value.String` in the reserved `dd_assignment_token` evaluation context attribute. The token must be a nonempty string of printable ASCII characters without whitespace. Other values are omitted from assignment requests.
+
+{{< code-block lang="kotlin" >}}
+import com.datadog.android.flags.FlagsClient
+import com.datadog.android.flags.openfeature.asOpenFeatureProvider
+import dev.openfeature.kotlin.sdk.ImmutableContext
+import dev.openfeature.kotlin.sdk.OpenFeatureAPI
+import dev.openfeature.kotlin.sdk.Value
+
+// Obtain this token from your authenticated backend session.
+val assignmentToken = "<SUBJECT_JWT>"
+val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
+
+OpenFeatureAPI.setProviderAndWait(
+    provider,
+    initialContext = ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String(assignmentToken)
+        )
+    )
+)
+{{< /code-block >}}
+
+Run `setProviderAndWait` from a coroutine. The token's `sub` must match `targetingKey`, and its `environment_id` must identify the environment selected by `env` in `Configuration.Builder`. The SDK sends the token in the `DD-Assignment-Token` request header. It does not parse JWT claims or refresh tokens automatically.
+
+For [direct FlagsClient integrations](#direct-flagsclient-integration-advanced), include the token as a plain string in the `EvaluationContext.attributes` map passed to `flagsClient.setEvaluationContext`, such as `"dd_assignment_token" to assignmentToken`.
+
+### Refresh tokens and change subjects
+
+Obtain a replacement token from your backend before expiration. Call `setEvaluationContext` again with the complete context, including the targeting key and targeting attributes:
+
+{{< code-block lang="kotlin" >}}
+OpenFeatureAPI.setEvaluationContext(
+    ImmutableContext(
+        targetingKey = "user-123",
+        attributes = mapOf(
+            "country" to Value.String("US"),
+            "dd_assignment_token" to Value.String("<REPLACEMENT_SUBJECT_JWT>")
+        )
+    )
+)
+{{< /code-block >}}
+
+For a different subject, update `targetingKey` and supply a token issued for that subject in the same context update. Each token update triggers an assignment download. Omitting `dd_assignment_token` or setting it to an empty string removes the credential. With OpenFeature, `Value.Null` also removes it. Removing a token does not disable authorization on the environment. Token expiration or removal does not clear assignments already downloaded by the SDK.
+
+If an assignment request returns `401 ASSIGNMENT_AUTHORIZATION_FAILED`, see [Troubleshoot assignment downloads][7] for token and provider checks. With the direct `FlagsClient` API, `EvaluationContextCallback.onFailure` receives `FlagsAssignmentAuthorizationException`. To observe OpenFeature provider state, see [Observe provider events](#observe-provider-events).
+
+### Token handling and proxies
+
+The SDK excludes `dd_assignment_token` from targeting attributes, persisted assignment context, and Datadog telemetry. Keep tokens out of application logs and keep the signing private key on your backend.
+
+OpenFeature hooks can still read the original evaluation context. Do not log or forward `dd_assignment_token` from hooks.
+
+If you use a [proxy][8], forward `DD-Assignment-Token`. Set the credential through the evaluation context.
+
 ## Advanced configuration
 
 ### Global configuration
@@ -753,3 +816,6 @@ class CheckoutFlagsTest {
 
 [4]: /feature_flags/concepts/opt_out/
 [5]: /feature_flags/guide/record_exposures_in_your_own_data_store/
+[6]: /feature_flags/concepts/subject_authorization/
+[7]: /feature_flags/concepts/subject_authorization/#troubleshoot-assignment-downloads
+[8]: /feature_flags/guide/proxy_sdk_traffic/
