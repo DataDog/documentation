@@ -98,7 +98,7 @@ Databricks uses an account of the [Databricks integration][providers-10], the sa
 - **OAuth service principal** (recommended): a client ID and secret. For Azure Databricks workspaces that authenticate through Microsoft Entra ID, also set the tenant ID.
 - **Personal access token**: accounts that already store one keep working. New accounts use OAuth.
 
-AI Gateway cannot use accounts whose credentials stay on a Private Action Runner, or accounts connected with partner OAuth. The account selector lists them as not supported.
+AI Gateway cannot use accounts set up with **Private Link**, whose credentials stay on a Private Action Runner in your cloud, or with **Authorize Databricks** (partner OAuth). The account selector lists them as not supported.
 
 Grant the service principal **Can Query** on each serving endpoint that callers should reach. **Can View**, which is enough for monitoring, does not allow inference: discovery skips endpoints the service principal can only view.
 
