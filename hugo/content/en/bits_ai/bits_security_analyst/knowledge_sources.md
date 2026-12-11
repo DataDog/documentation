@@ -64,7 +64,7 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
    - With no tags, Bits can consider the skill for any signal.
 1. Click **Add Skill**.
 
-To add a skill from an existing document, click **Import File** instead. <!-- TK: Supported file types and size, and whether import creates one skill or several. -->
+**Import File** supports Markdown, PDF, or DOCX files. <!-- TK: Maximum file size, and whether import creates one skill or several. -->
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
 
