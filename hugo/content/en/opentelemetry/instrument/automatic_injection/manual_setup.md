@@ -1,5 +1,5 @@
 ---
-title: Set Up the OpenTelemetry Operator Yourself
+title: Use Your Own OpenTelemetry Operator
 description: Set up automatic injection on Kubernetes with an OpenTelemetry Operator and OpenTelemetry Collectors that you install and manage yourself, instead of with the OpenTelemetry Kube Stack installer.
 further_reading:
     - link: '/opentelemetry/instrument/automatic_injection/'

@@ -115,7 +115,7 @@ For the installer's options, verification steps, and uninstallation, see the [in
 
 To use an OpenTelemetry Operator and OpenTelemetry Collectors already installed in your cluster, or to install them without the OpenTelemetry Kube Stack installer:
 
-1. Follow [Set up the OpenTelemetry Operator yourself][22]. That page covers the OpenTelemetry Collector DaemonSet, the Datadog Agent for the DDOT SDK add-ons, and the `Instrumentation` resource.
+1. Follow the steps in [Use your own OpenTelemetry Operator][22]. That page covers the OpenTelemetry Collector DaemonSet, the Datadog Agent for the DDOT SDK add-ons, and the `Instrumentation` resource.
 2. [Annotate your workloads](#annotate-your-workloads).
 
 ## Annotate your workloads

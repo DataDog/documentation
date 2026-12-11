@@ -747,7 +747,7 @@ menu:
       identifier: otel-instrumentation
       parent: opentelemetry_top_level
       weight: 4
-    - name: Automatic Injection
+    - name: Inject with the OpenTelemetry Operator
       url: /opentelemetry/instrument/automatic_injection/
       identifier: otel_automatic_injection
       parent: otel-instrumentation

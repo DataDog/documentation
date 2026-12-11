@@ -15,20 +15,20 @@ further_reading:
       tag: 'Documentation'
 ---
 
-Upstream OpenTelemetry SDKs are maintained and supported by the OpenTelemetry community, and export telemetry with OTLP. Datadog supports their traces, metrics, and logs. Use upstream OpenTelemetry SDKs if your organization's policy allows only upstream OpenTelemetry components, or for languages that DDOT SDKs don't cover yet.
+Upstream OpenTelemetry SDKs are maintained and supported by the OpenTelemetry community, and export telemetry with OTLP. Datadog supports their traces, metrics, and logs. Use upstream OpenTelemetry SDKs if your organization's policy allows only upstream OpenTelemetry components, or for languages that DDOT SDKs don't cover.
 
 <div class="alert alert-info">Traces, metrics, and logs from upstream OpenTelemetry SDKs work in Datadog. Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and SQL query-level Database Monitoring, require <a href="/opentelemetry/instrument/ddot_sdks/">DDOT SDKs</a>. See <a href="/opentelemetry/compatibility/">Feature Compatibility</a> for details.</div>
 
 ## Deployment methods
 
-An existing upstream OpenTelemetry SDK can send telemetry to Datadog without being replaced. For a new installation, follow the OpenTelemetry documentation for your environment and language.
+An existing upstream OpenTelemetry SDK can send telemetry to Datadog without being replaced. For a new installation, choose a setup method below and follow its upstream OpenTelemetry tab. For languages that the setup pages don't cover, follow the [OpenTelemetry documentation for your language][4].
 
 To add Datadog-specific capabilities later, replace the upstream SDK with its [DDOT SDK][14] equivalent. Your OpenTelemetry API instrumentation and configuration stay the same.
 
 | Environment | Method | Best for |
 |---|---|---|
-| Kubernetes | [OpenTelemetry Operator][3] | Centrally managed auto-instrumentation and configuration through Kubernetes resources and workload annotations. |
-| Kubernetes, other containers, hosts, or serverless | [Language-specific SDK installation][4] | Installing the SDK or auto-instrumentation in the application build or deployment. |
+| Kubernetes | [Inject with the OpenTelemetry Operator][3] | Centrally managed auto-instrumentation and configuration through Kubernetes resources and workload annotations. |
+| Kubernetes, other containers, hosts, or serverless | [Manually managed SDKs][16] | Installing the SDK or auto-instrumentation in the application build or deployment. |
 
 ## Send telemetry to Datadog
 
@@ -42,7 +42,7 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[3]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
+[3]: /opentelemetry/instrument/automatic_injection/
 [4]: https://opentelemetry.io/docs/languages/
 [7]: /opentelemetry/setup/
 [10]: /tracing/trace_explorer/
@@ -51,3 +51,4 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 [13]: /opentelemetry/troubleshooting/
 [14]: /opentelemetry/instrument/ddot_sdks/
 [15]: /opentelemetry/setup/collector_exporter/
+[16]: /opentelemetry/instrument/manually_managed_sdks/
