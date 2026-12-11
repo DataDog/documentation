@@ -42,7 +42,7 @@ The {{< ui >}}Serverless{{< /ui >}} view shows key metrics for your Step Functio
 ###  Visualize AWS Step Function Traces on a State Machine Map
 When [Step Function tracing is enabled][1], you can use a visual representation of an AWS Step Function execution through a state machine map. Get an at-a-glance-view of whether a successful or failed execution took the expected path through the state machine. Drill into any anomalous executions to identify what states are problematic or have a high latency.
 
-{{< img src="serverless/step_functions/traceview_725.png" alt="An AWS Step Function span displayed in a flame graph visualization." style="width:100%;" >}}
+{{< img src="serverless/step_functions/traceview_725.png" alt="An AWS Step Function span displayed in a flame chart visualization." style="width:100%;" >}}
 
 
 ### Reduce Step Function debugging time with detailed execution traces

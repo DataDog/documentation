@@ -279,13 +279,13 @@ For the environment variables and endpoint settings, see [Export runtime metrics
 After setup is complete, you can view runtime metrics in:
 
 - The instrumented service's details page
-- The flame graph {{< ui >}}Metrics{{< /ui >}} tab
+- The flame chart {{< ui >}}Metrics{{< /ui >}} tab
 - Default runtime dashboards
 
 {{< img src="tracing/runtime_metrics/jvm_runtime_trace.png" alt="JVM Runtime Trace" >}}
 
 ## Troubleshooting
-- To associate runtime metrics within flame graphs, ensure the `env` tag (case-sensitive) is set and matching across your environment.
+- To associate runtime metrics within flame charts, ensure the `env` tag (case-sensitive) is set and matching across your environment.
 - For runtime metrics to appear on the service page when using Fargate, ensure that `DD_DOGSTATSD_TAGS` is set on your Agent task, and that the configured `env` tag matches the `env` of the instrumented service.
 
 ## Data collected

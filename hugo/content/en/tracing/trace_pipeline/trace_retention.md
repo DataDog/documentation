@@ -140,7 +140,7 @@ When you index a span using a retention filter:
 
 - **Searchability**: The indexed span can be found in Trace Explorer, dashboards, and monitored for 15 days.
 
-- **Visualization context**: When you click on any indexed span in the Trace Explorer, you always see its complete trace context (all parent and child spans) in flame graph or waterfall view, regardless of whether those other spans were indexed.
+- **Visualization context**: When you click on any indexed span in the Trace Explorer, you always see its complete trace context (all parent and child spans) in flame chart or waterfall view, regardless of whether those other spans were indexed.
 
 - **Search context**: Although you can visualize a complete trace, only the spans that were specifically indexed by retention filters will be searchable in the Trace Explorer.
 

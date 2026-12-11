@@ -25,7 +25,7 @@ To take action on a Step Function in Datadog:
 5. Click the {{< ui >}}Redrive{{< /ui >}} button.
 
 ## Tracing redrives
-When monitoring redriven executions, use the {{< ui >}}Waterfall{{< /ui >}} view, as the large gap between the original execution and redrive can make the {{< ui >}}Flame Graph{{< /ui >}} view imperceptible.
+When monitoring redriven executions, use the {{< ui >}}Waterfall{{< /ui >}} view, as the large gap between the original execution and redrive can make the {{< ui >}}Flame Chart{{< /ui >}} view imperceptible.
 
 ### Troubleshooting missing redrive traces
 A redrive may not always share the same sampling decision as the original execution. To ensure that the redriven execution is also sampled, you can reference the `@redrive:true` span tag in a retention query.

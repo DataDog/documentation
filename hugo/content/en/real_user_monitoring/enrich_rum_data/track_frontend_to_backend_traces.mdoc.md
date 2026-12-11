@@ -107,7 +107,7 @@ Use frontend data from RUM, as well as backend, infrastructure, and log informat
 
 To view traces from the RUM Explorer, navigate to your [list of sessions][2] and click a session that has traces available. You can also query for resources with traces by using `@_dd.trace_id:*`.
 
-When you select a session, the session panel appears with a request duration breakdown, a flame graph for each span, and a {% ui %}View Trace in APM{% /ui %} link.
+When you select a session, the session panel appears with a request duration breakdown, a flame chart for each span, and a {% ui %}View Trace in APM{% /ui %} link.
 
 ## Traces to the RUM Explorer
 

@@ -262,7 +262,7 @@ It guides you through a workflow for identifying potential memory leaks and show
 {{< img src="profiler/apm_service_page_memory_leaks.png" alt="Memory Leaks" style="width:90%;">}}
 
 ### Traces
-View the list of traces associated with the service in the traces tab, which is already filtered on your service, environment, and operation name. Drill down to problematic spans using core [facets][16] such as status, resource, and error type. For more information, click a span to view a flame graph of its trace and more details.
+View the list of traces associated with the service in the traces tab, which is already filtered on your service, environment, and operation name. Drill down to problematic spans using core [facets][16] such as status, resource, and error type. For more information, click a span to view a flame chart of its trace and more details.
 
 {{< img src="tracing/visualization/service/traces_1.png" alt="Traces" style="width:90%;">}}
 

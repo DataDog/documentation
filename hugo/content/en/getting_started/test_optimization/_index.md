@@ -142,7 +142,7 @@ Navigate to [{{< ui >}}Software Delivery{{< /ui >}} > {{< ui >}}Test Optimizatio
 
 Use [facets][9] to customize the search query and identify changes in time spent on each level of your test run.
 
-Once you click on a test on the {{< ui >}}Test List{{< /ui >}} page, you can see a flame graph or a list of spans on the {{< ui >}}Trace{{< /ui >}} tab. 
+Once you click on a test on the {{< ui >}}Test List{{< /ui >}} page, you can see a flame chart or a list of spans on the {{< ui >}}Trace{{< /ui >}} tab. 
 
 {{< img src="/getting_started/test_visibility/failed_test_trace.png" alt="A stack trace of a failed test run on the Test List page" style="width:100%" >}}
 

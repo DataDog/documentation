@@ -148,7 +148,7 @@ After your application is sending traces, you can see the correlation in the APM
 
 1. Navigate to [{{< ui >}}APM{{< /ui >}} > {{< ui >}}Traces{{< /ui >}}][3].
 2. Find and click on a trace from your instrumented service.
-3. In the trace's flame graph, select a database span (for example, a span with `span.type: sql`)
+3. In the trace's flame chart, select a database span (for example, a span with `span.type: sql`)
 4. In the details panel, click the {{< ui >}}SQL Queries{{< /ui >}} tab. You should see performance metrics and execution plans for the query.
 
 ## Correlation levels

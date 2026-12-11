@@ -64,11 +64,11 @@ You can use [this guide][11] to identify the CI jobs on the critical path to hel
 
 ### Explore connections to services, resources, and network events
 
-Click one of the executions to open the pipeline execution view and see the flame graph or span list for the pipeline and its stages. The {{< ui >}}Executions (n){{< /ui >}} list on the left side gives you quick access to the data for each retry of the pipeline for the same commit.
+Click one of the executions to open the pipeline execution view and see the flame chart or span list for the pipeline and its stages. The {{< ui >}}Executions (n){{< /ui >}} list on the left side gives you quick access to the data for each retry of the pipeline for the same commit.
 
 Click the CI provider link (`gitlab-ci gitlab.pipeline > documentation` in the following image) to investigate the Resource, Service, or Analytics page for the pipeline, stage, or job specifically. You can also find complete tags information and links to network monitoring events.
 
-{{< img src="ci/ci-pipeline-execution.png" alt="Pipeline execution view with trace info and flamegraph display" style="width:100%;">}}
+{{< img src="ci/ci-pipeline-execution.png" alt="Pipeline execution view with trace info and flame chart display" style="width:100%;">}}
 
 ### Explore connections to logs
 

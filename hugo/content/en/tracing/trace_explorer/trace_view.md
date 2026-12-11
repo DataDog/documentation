@@ -1,6 +1,6 @@
 ---
 title: Trace View
-description: Visualize and analyze individual traces using flame graphs, span lists, waterfalls, and maps with detailed span information.
+description: Visualize and analyze individual traces using flame charts, span lists, waterfalls, and maps with detailed span information.
 aliases:
 - /tracing/visualization/trace/
 further_reading:
@@ -26,11 +26,11 @@ algolia:
   tags: ['trace view']
 ---
 
-{{< img src="tracing/trace_view/trace_view.png" alt="Trace View" style="width:90%;">}}
+{{< img src="tracing/trace_view/trace-view-flame-chart.png" alt="Trace View side panel showing the trace header, the Flame Chart tab with its legend, and the selected span's details" style="width:90%;">}}
 
 ## Overview
 
-View an individual [trace][1] to see all of its [spans][2] and associated metadata. Each trace can be visualized as either a Flame Graph, Span List, Waterfall, or Map.
+View an individual [trace][1] to see all of its [spans][2] and associated metadata. Each trace can be visualized as either a Flame Chart, Span List, Waterfall, or Map.
 
 The trace header displays critical trace information, including the root span's service name, resource name, trace ID, end-to-end trace duration, and the trace start time. To get a permalink to the trace, click {{< ui >}}Open Full Page{{< /ui >}} and save the URL.
 
@@ -40,15 +40,15 @@ The trace header displays critical trace information, including the root span's 
 ## Trace visualizations
 
 {{< tabs >}}
-{{% tab "Flame Graph" %}}
+{{% tab "Flame Chart" %}}
 
-{{< img src="tracing/trace_view/flamegraph.png" alt="Flame Graph" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart.png" alt="Flame Chart tab showing color-coded spans on a timeline, a minimap, and a legend of services by percentage of execution time" style="width:90%;">}}
 
-The Flame Graph is the default visualization that displays all the color-coded spans from a trace on a timeline. This is useful for understanding the execution path of a request and where time was spent over a trace.
+The Flame Chart is the default visualization that displays all the color-coded spans from a trace on a timeline. This is useful for understanding the execution path of a request and where time was spent over a trace.
 
 To navigate the graph, scroll to zoom, click and drag to move around, and use the minimap to zoom into the selected span or zoom out to the full trace.
 
-The legend details the color coding of the flame graph. Group spans by either {{< ui >}}Service{{< /ui >}} (default), {{< ui >}}[Base service][1]{{< /ui >}} (service from which the span is emitted), {{< ui >}}Host{{< /ui >}}, or {{< ui >}}Container{{< /ui >}}. Choose to display either the percentage of trace execution time ({{< ui >}}% Exec Time{{< /ui >}}) or span count ({{< ui >}}Spans{{< /ui >}}) by group. If errors exist on spans in the trace, highlight them in the flame graph by selecting the {{< ui >}}Errors{{< /ui >}} checkbox under {{< ui >}}Filter Spans{{< /ui >}}.
+The legend details the color coding of the flame chart. Use the {{< ui >}}Color by{{< /ui >}} dropdown to color spans by {{< ui >}}Service{{< /ui >}} (default), {{< ui >}}[Base Service][1]{{< /ui >}} (service from which the span is emitted), {{< ui >}}Host{{< /ui >}}, {{< ui >}}Entity Type{{< /ui >}}, {{< ui >}}Service Override{{< /ui >}}, or {{< ui >}}Container{{< /ui >}}. In the legend, choose to display either the percentage of trace execution time ({{< ui >}}% Exec Time{{< /ui >}}) or span count ({{< ui >}}Spans{{< /ui >}}) by group. If errors exist on spans in the trace, highlight them in the flame chart by selecting the {{< ui >}}Errors{{< /ui >}} checkbox next to the span filter.
 
 {{< site-region region="ap1,ap2,us3,us5,eu,us,uk1" >}}
 Spans from [inferred services][2] are represented with a dashed outline.
@@ -56,7 +56,7 @@ Spans from [inferred services][2] are represented with a dashed outline.
 [2]: /tracing/services/inferred_services
 {{< /site-region >}}
 
-{{< img src="tracing/trace_view/flamegraph_legend.mp4" alt="Flame Graph legend" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-legend.mp4" alt="Changing the Color by option and switching the legend between % Exec Time and Spans" video="true" style="width:90%;">}}
 
 [1]: /tracing/guide/service_overrides#base-service
 {{% /tab %}}
@@ -118,11 +118,11 @@ To view additional information about the service entry spans for each node, hove
 {{< /tabs >}}
 
 ### Focus on a span
-In the waterfall and flame graph visualizations, you can focus on a span to narrow the view to that span and its children. This is useful for large traces, where focusing lets you isolate and investigate a specific group of operations without the rest of the trace adding noise.
+In the waterfall and flame chart visualizations, you can focus on a span to narrow the view to that span and its children. This is useful for large traces, where focusing lets you isolate and investigate a specific group of operations without the rest of the trace adding noise.
 
-In the flame graph, select a span, then click the focus icon next to the minimap. In the waterfall, hover over a span and click the focus icon on its right side. The visualization rescales with the selected span as the new root, and its descendants fill the timeline. To return to the full trace, reset the focus.
+In the flame chart, select a span, then click the focus icon next to the minimap. In the waterfall, hover over a span and click the focus icon on its right side. The visualization rescales with the selected span as the new root, and its descendants fill the timeline. To return to the full trace, reset the focus.
 
-{{< img src="/tracing/trace_view/flamegraph-focus-on-span.mp4" alt="Flamegraph focus on span" video="true" style="width:90%;">}}
+{{< img src="tracing/trace_view/flame-chart-focus-on-span.mp4" alt="Selecting a span in the flame chart and clicking the focus icon to rescale the view to that span and its children" video="true" style="width:90%;">}}
 {{< img src="tracing/trace_view/waterfall-focus-on-spans.mp4" alt="Waterfall focus on span" video="true" style="width:90%;">}}
 
 <div class="alert alert-info">Focusing only changes what is displayed. It does not filter spans out of search results or alter the underlying trace.</div>
@@ -141,7 +141,7 @@ The available visualization options for large traces are limited to the Waterfal
 
 ## Span search
 
-In the Waterfall and Flamegraph visualizations, the search option allows you to find the spans that meet specific queries. Spans that match the search query are highlighted in the trace view and you can navigate between these matches using the arrows next to the search bar.
+In the Waterfall and Flame Chart visualizations, the search option allows you to find the spans that meet specific queries. Spans that match the search query are highlighted in the trace view and you can navigate between these matches using the arrows next to the search bar.
 
 <img src="https://github.com/user-attachments/assets/4c6fc35a-65b7-42ee-bc24-fcb9adb9d0b8" alt="Search bar" style="width:90%;">
 
@@ -223,7 +223,7 @@ See associated tags, as well as critical host/container metrics graphs including
 {{% /tab %}}
 {{% tab "Logs" %}}
 
-See logs related to your service at the time of the trace. When you hover over a log, a line showing its timestamp is displayed on the trace flame graph. Clicking on the log brings you to the [Log Explorer search][1].
+See logs related to your service at the time of the trace. When you hover over a log, a line showing its timestamp is displayed on the trace flame chart. Clicking on the log brings you to the [Log Explorer search][1].
 
 {{< img src="tracing/connect_logs_and_traces/logs-trace-correlation.png" alt="Logs in Traces" style="width:100%;">}}
 
@@ -275,7 +275,7 @@ View [Profiles][1] to identify lines of code related to performance issues. The 
 
 [Span links][4] correlate one or more spans together that are causally related but don't have a typical parent-child relationship.
 
-Click a span in the flame graph to display spans connected with span links:
+Click a span in the flame chart to display spans connected with span links:
 
 {{< img src="tracing/span_links/span_links_tab_2.png" alt="Span Links tab" style="width:90%;">}}
 
