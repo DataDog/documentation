@@ -40,3 +40,11 @@ entries:
       - GetRestrictionPolicy
       - UpdateRestrictionPolicy
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42796
+    operations:
+      - DeleteRestrictionPolicy
+      - GetRestrictionPolicy
+      - UpdateRestrictionPolicy
+    title: Add AI Gateway budget restriction policies and private usage
