@@ -40,15 +40,15 @@ To create a Network Path monitor in Datadog, use the main navigation: [{{< ui >}
    {{< img src="monitors/monitor_types/network_path/measure_network_path_query.png" alt="Example configuration for monitoring over a measure" style="width:100%;" >}}
 4. (Optional) Group Network Path events by multiple dimensions:
 
-   All Network Path events matching the query are aggregated into groups based on the values of up to four facets. When grouping by multiple dimensions, Datadog determines the top values for the first dimension, then the second within those top values, and so on. The per-facet limit depends on the number of dimensions:
-   * **1 facet**: 1,000 top values
+   All Network Path events matching the query are aggregated into groups based on the values of up to four facets. When grouping by multiple dimensions, Datadog determines the top values for the first dimension, then the top values for the second dimension within those top values of the first dimension, and so on. The per-facet limit depends on the number of dimensions:
+   * **1 facet**: 1000 top values
    * **2 facets**: 30 top values per facet (at most 900 groups)
-   * **3 facets**: 10 top values per facet (at most 1,000 groups)
+   * **3 facets**: 10 top values per facet (at most 1000 groups)
    * **4 facets**: 5 top values per facet (at most 625 groups)
 
    When a Network Path monitor uses multiple queries or formulas, you can customize the number of top or bottom values for each dimension.
 
-   The total limit is 1,000 combinations, regardless of the number of facets. If increasing a dimension's limit pushes the total above 1,000, Datadog adjusts the other dimensions to keep combinations within 1,000. By default, each of the first three dimensions uses 10 top values, and the fourth uses 5 top values.
+   The total limit is 1000 combinations, regardless of the number of facets. If increasing a dimension's limit pushes the total above 1000, Datadog adjusts the other dimensions to keep combinations within 1000. By default, each of the first three dimensions uses 10 top values, and the fourth uses 5 top values.
 
    For example, a Network Path monitor with four groupings on the search query could have:
    * **First facet**: 10 top values
