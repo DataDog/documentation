@@ -301,7 +301,9 @@ curl -X POST \
 
 ### Pass data in the API request body
 
-When you trigger the workflow with a POST request, format the request body in one of the following ways:
+The request body must be a JSON object. Any other request body, such as plain text, XML, or form-encoded data, is rejected with a `400` error, and the workflow doesn't run.
+
+How you structure the JSON object depends on how you want to use the data in your workflow:
 
 - **Pass input parameters**: If the workflow includes [input parameters][5], pass their values in the `meta.payload` object of the request body. Datadog maps the fields in `meta.payload` to the workflow's input parameters. The following example uses two input parameters, `example_input1` and `example_input2`:
 
@@ -317,9 +319,9 @@ curl -X POST \
   https://api.datadoghq.com/api/v2/workflows/32866005-d275-4553-be86-9f1b13066d84/instances
   {{< /code-block >}}
 
-- **Send a request body in a different format**: If you can't control the format of the request body, such as when another tool sends the request, you can instead send any body and parse it in the workflow.
+- **Send a JSON object with a different structure**: If the request body doesn't use `meta.payload`, such as when another tool sends the request, Datadog doesn't map its fields to input parameters. Instead, parse the body in the workflow.
 
-In any workflow step that runs after the trigger, use `Source.api.requestBody` to reference the body of the incoming API request. `Source.api.requestBody` contains the raw request body as a string, regardless of the body's format, including requests that use `meta.payload`. If the request body is JSON, parse it with `JSON.parse()` before accessing individual fields. For example, use `${JSON.parse(Source.api.requestBody).my_field}` instead of `Source.api.requestBody.my_field`.
+In any workflow step that runs after the trigger, use `Source.api.requestBody` to reference the body of the incoming API request. `Source.api.requestBody` contains the raw JSON request body as a string, including requests that use `meta.payload`. Parse it with `JSON.parse()` before accessing individual fields. For example, use `${JSON.parse(Source.api.requestBody).my_field}` instead of `Source.api.requestBody.my_field`.
 
 ## Scheduled triggers
 
