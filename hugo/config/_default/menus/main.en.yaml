@@ -1764,6 +1764,31 @@ menu:
       identifier: bits_ai_bits_security_analyst
       parent: bits_ai
       weight: 10
+    - name: Setup
+      url: bits_ai/bits_security_analyst/configure
+      identifier: bits_security_analyst_configure
+      parent: bits_ai_bits_security_analyst
+      weight: 1001
+    - name: Investigate Signals
+      url: bits_ai/bits_security_analyst/investigate_signals
+      identifier: bits_security_analyst_investigate_signals
+      parent: bits_ai_bits_security_analyst
+      weight: 1002
+    - name: Knowledge Sources
+      url: bits_ai/bits_security_analyst/knowledge_sources
+      identifier: bits_security_analyst_knowledge_sources
+      parent: bits_ai_bits_security_analyst
+      weight: 1003
+    - name: Respond
+      url: bits_ai/bits_security_analyst/respond
+      identifier: bits_security_analyst_respond
+      parent: bits_ai_bits_security_analyst
+      weight: 1004
+    - name: API and MCP
+      url: bits_ai/bits_security_analyst/mcp_api
+      identifier: bits_security_analyst_mcp_api
+      parent: bits_ai_bits_security_analyst
+      weight: 1005
     - name: Bits AI Settings
       url: bits_ai/bits_settings
       identifier: bits_ai_settings
@@ -8655,6 +8680,36 @@ menu:
       parent: cloud_siem_respond_and_report
       identifier: siem_security_operational_metrics
       weight: 401
+    - name: Bits Security Analyst
+      url: bits_ai/bits_security_analyst
+      parent: cloud_siem
+      identifier: siem_bits_security_analyst
+      weight: 5
+    - name: Setup
+      url: bits_ai/bits_security_analyst/configure
+      parent: siem_bits_security_analyst
+      identifier: siem_bits_security_analyst_configure
+      weight: 501
+    - name: Investigate Signals
+      url: bits_ai/bits_security_analyst/investigate_signals
+      parent: siem_bits_security_analyst
+      identifier: siem_bits_security_analyst_investigate_signals
+      weight: 502
+    - name: Knowledge Sources
+      url: bits_ai/bits_security_analyst/knowledge_sources
+      parent: siem_bits_security_analyst
+      identifier: siem_bits_security_analyst_knowledge_sources
+      weight: 503
+    - name: Respond
+      url: bits_ai/bits_security_analyst/respond
+      parent: siem_bits_security_analyst
+      identifier: siem_bits_security_analyst_respond
+      weight: 504
+    - name: API and MCP
+      url: bits_ai/bits_security_analyst/mcp_api
+      parent: siem_bits_security_analyst
+      identifier: siem_bits_security_analyst_mcp_api
+      weight: 505
     - name: Guides
       url: security/cloud_siem/guide/
       parent: cloud_siem

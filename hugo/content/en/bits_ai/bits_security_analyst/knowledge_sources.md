@@ -1,0 +1,90 @@
+---
+title: Knowledge Sources
+description: Give Bits Security Analyst context about your organization, specific situations, and how your team handles investigations.
+further_reading:
+- link: "/bits_ai/bits_security_analyst/investigate_signals"
+  tag: "Documentation"
+  text: "Investigate with Bits Security Analyst"
+---
+
+{{< site-region region="gov" >}}
+<div class="alert alert-danger">This product is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
+## Overview
+
+Knowledge sources give Bits Security Analyst context it can't infer from your logs, such as your authorization rules, policies, environment, and the procedures your team follows. Bits applies this context during investigations, so its verdicts reflect how your organization works.
+
+## Add knowledge sources
+
+To manage knowledge sources, go to **Security** > **Settings** > **Bits Security Analyst** > [**Knowledge Sources**][1]. General org context and situational context are on the **Context** tab, and skills are on the **Skills** tab.
+
+### Types of knowledge
+
+| Type | Applies to | Use it for | Example |
+| ---- | ---------- | ---------- | ------- |
+| [General org context (bits.md)](#general-org-context-bitsmd) | Every investigation | Standing facts and rules about your organization | "Datadog is a SaaS observability and security company with offices in New York and Paris. Engineers access production through the corporate VPN." |
+| [Situational context](#situational-context) | Investigations where the fact is relevant | Specific, often temporary, facts | "The red team is running a penetration test against the staging AWS account until March 31." |
+| [Skills](#skills) | Investigations where the procedure is relevant, optionally limited by signal tags | How your team investigates a type of signal | Your team's procedure for triaging a reported phishing email. |
+
+### General org context (bits.md)
+
+General org context is organization-level instructions that Bits applies to all investigations. General org context can be up to 10,000 characters. If you're adding investigation steps from your SOPs or playbooks and approaching the limit, add them as [skills](#skills) instead.
+
+1. On the [**Knowledge Sources**][1] page, go to the **Context** tab and find **General Org Context (Bits.md)**.
+1. Click **Edit** to make the field editable, then make your changes.
+1. Click **Save**.
+
+### Situational context
+
+Situational context is investigation-specific facts that Bits applies in specific situations. Each entry can be up to 1,000 characters.
+
+1. On the [**Knowledge Sources**][1] page, go to the **Context** tab and click **Create Context Entry**. In the window that opens, enter:
+   - **Title**: A short title for your entry.
+   - **Context description**: The information you want Bits to take into account.
+   - **Status**: Choose to enable this piece of context, or to save it without enabling it.
+   - **Expiration date** (optional): A date for Bits to stop taking this piece of context into account.
+1. Click **Create Entry**.
+
+### Skills
+
+A skill tells Bits how your team investigates a type of signal, such as the standard operating procedures (SOPs) and playbooks your analysts already follow. Bits considers relevant skills during an investigation to decide what to check. Each skill can be up to 30,000 characters.
+
+<!-- TK: The UI still says "Guidance". Update the tab, button, and modal names below to the final strings once the rename ships. -->
+
+#### Add a skill
+
+1. On the [**Knowledge Sources**][1] page, go to the **Skills** tab and click **New Skill**.
+1. Enter:
+   - **Name**: A short name for the skill.
+   - **Procedure**: How to investigate this type of signal. You can paste it into the text box or import it from a file.
+1. (Optional) Under **Signal tags**, add key and value tags to limit when Bits can consider this skill. Select a **Key**, select a **Value**, then click **Add Tag**. For example, `source:cloudtrail` limits the skill to CloudTrail signals.
+   - Use `*` as the value to match every value of a key.
+   - You can add up to 20 tags.
+   - With no tags, Bits can consider the skill for any signal.
+1. Click **Add Skill**.
+
+**Import File** supports Markdown, PDF, or DOCX files. <!-- TK: Maximum file size, and whether import creates one skill or several. -->
+
+To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
+
+## View when Bits uses knowledge in an investigation
+
+When Bits applies situational context or skills to an investigation, they appear in an **Organization context** section at the top of the investigation's **Investigative steps**.
+
+Click **See Details** on an entry to view its content, who last edited it and when, and links to:
+
+- **Edit Context Entry**: Update the entry directly from the investigation.
+- **View in Knowledge Sources**: Opens the Knowledge Sources page in a new tab.
+
+<!-- TK: Update the skill label once the "Guidance" rename ships. -->
+
+{{< img src="bits_ai/bits_security_analyst_knowledge_applied.png" alt="The Organization context section of an investigation, listing one situational context entry and three skills applied during the investigation" style="width:100%;" >}}
+
+Knowledge that Bits relies on to reach its verdict also appears as key evidence in the investigation's **Conclusion**.
+
+## Further reading
+
+{{< partial name="whats-next/whats-next.html" >}}
+
+[1]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/knowledge-sources
