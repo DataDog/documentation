@@ -47,3 +47,24 @@ entries:
     operations:
       - DeleteApplicationSecurityWafPolicy
     title: Document 400 on the WAF policy DELETE for Datadog-managed policies
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42377
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Document Application Security WAF custom rules, exclusion filters and
+      policies as served

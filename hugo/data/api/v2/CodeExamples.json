@@ -2533,15 +2533,15 @@
   "GetRUMRecoverySessionCount": [
     {
       "group": "rum_recovery",
-      "suffix": "",
-      "description": "Estimate recoverable sessions returns \"OK\" response"
+      "suffix": "_4221178610",
+      "description": "Count recoverable sessions accepts exactly 180 days"
     }
   ],
   "SearchRUMArchiveSessions": [
     {
       "group": "rum_recovery",
-      "suffix": "",
-      "description": "Search archived sessions returns \"OK\" response"
+      "suffix": "_3394116303",
+      "description": "Search archived sessions returns canonical data and first-page metadata"
     }
   ],
   "UpdateRestrictionPolicy": [
