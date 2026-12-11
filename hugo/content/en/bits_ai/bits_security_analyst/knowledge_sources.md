@@ -68,7 +68,7 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
 
-## See which knowledge Bits used
+## View when Bits uses knowledge in an investigation
 
 When Bits applies situational context or skills to an investigation, they appear in an **Organization context** section at the top of the investigation's **Investigative steps**. The section header summarizes what was applied, for example, how many skills Bits applied during planning and how many situational context entries it applied.
 
@@ -80,6 +80,8 @@ Each applied entry is labeled with its type, such as **Situational Context** or 
 <!-- TK: Update the skill label once the "Guidance" rename ships. -->
 
 {{< img src="bits_ai/bits_security_analyst_knowledge_applied.png" alt="The Organization context section of an investigation, listing one situational context entry and four skills applied during the investigation" style="width:100%;" >}}
+
+Knowledge that Bits relies on to reach its verdict also appears as key evidence in the investigation's **Conclusion**.
 
 ## Further reading
 
