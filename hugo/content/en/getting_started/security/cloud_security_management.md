@@ -61,7 +61,7 @@ With Cloud Security, Security and DevOps teams can act on the shared context of 
 
 1. Assess your organization's posture by reviewing [compliance reports][21].
 2. Use out-of-the-box dashboards or [create your own][22] for faster investigations, reporting, and monitoring.
-3. Subscribe to the weekly [security digest][31] reports to begin investigation and remediation of the most important new security issues discovered in the last seven days. 
+3. [Schedule reports][31] on the Cloud Security dashboards to receive a recurring summary of your most important security issues. To replace the deprecated Weekly Security Digest, see [Migrate from the Weekly Security Digest to Scheduled Reports][35].
 
 ## Disable Cloud Security
 
@@ -95,7 +95,8 @@ For information on disabling Cloud Security, see the following:
 [28]: /security/cloud_security_management/identity_risks/
 [29]: https://app.datadoghq.com/security/identities
 [30]: https://app.datadoghq.com/security/infra-vulnerability
-[31]: https://app.datadoghq.com/security/configuration/reports
+[31]: /dashboards/sharing/scheduled_reports/
 [32]: /security/cloud_security_management/troubleshooting/vulnerabilities/#disable-cloud-security-vulnerabilities
 [33]: /security/workload_protection/troubleshooting/threats/#disable-workload-protection
 [34]: /security/cloud_security_management/setup/cloud_integrations
+[35]: /security/guide/weekly_digest_to_scheduled_reports/
