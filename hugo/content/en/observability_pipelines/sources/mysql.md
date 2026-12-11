@@ -22,21 +22,11 @@ The MySQL source is in Preview. Contact your account manager to request access.
 
 ### When to use this source
 
-You can use this source to:
-
-- Periodically extract transaction or access records stored in MySQL for audit and compliance reporting.
-- Analyze, alert, and build dashboards on event data stored in MySQL. For example:
-  - Application logs: Many legacy, regulated, or IoT devices write records to MySQL tables. These events often contain session activity, device information, and custom application logs. The MySQL source lets you extract the data you want and ingest it as logs for downstream alerting and investigation.
-  - Operational events and business-critical records: Many organizations store operational events in MySQL as a system of record. These databases contain data like ERP, billing, order, inventory, ticketing, and fulfillment info. Teams often query tables for dashboards, scheduled alerts, and investigations.
-  - Edge device telemetry: Some smaller devices write events, such as diagnostics, maintenance, and errors, into SQL tables. For example, a pacemaker syncs periodically and saves the records in MySQL, which a DevOps team then uses in their logging tool.
-- Pull user or product information stored in MySQL to assist in troubleshooting issues or investigating threats.
+{{% observability_pipelines/database_source/when_to_use source="MySQL" %}}
 
 ## How the Worker runs queries
 
-The Worker can run two kinds of queries:
-
-- **Batch queries**: The Worker executes the same database query each time and returns all the results specified. This option does not keep track of the rows you queried previously. An example use case is if you wanted to pull the same table of monthly financial statements from a database.
-- **Incremental queries**: The Worker tracks which rows of data have already been pulled. The Worker uses an [incremental column](#incremental-columns) and the [checkpoint value](#checkpoint-values) to determine the latest set of data to pull.
+{{% observability_pipelines/database_source/query_types %}}
 
 ### Incremental queries
 

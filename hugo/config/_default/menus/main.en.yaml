@@ -7462,21 +7462,26 @@ menu:
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_splunk_tcp
       weight: 222
+    - name: SQL Server
+      url: observability_pipelines/sources/sql_server/
+      parent: observability_pipelines_sources
+      identifier: observability_pipelines_sources_sql_server
+      weight: 223
     - name: Sumo Logic Hosted Collector
       url: observability_pipelines/sources/sumo_logic/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_sumo_logic
-      weight: 223
+      weight: 224
     - name: Syslog
       url: observability_pipelines/sources/syslog/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_syslog
-      weight: 224
+      weight: 225
     - name: WebSocket
       url: observability_pipelines/sources/websocket/
       parent: observability_pipelines_sources
       identifier: observability_pipelines_sources_websocket
-      weight: 225
+      weight: 226
     - name: Processors
       url: observability_pipelines/processors/
       parent: observability_pipelines
