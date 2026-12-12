@@ -35,6 +35,7 @@ The account selector offers the providers available to the organization. Provide
 | Amazon Bedrock | AWS integration account enabled for Bedrock. Select the **Region** used for inference. |
 | Vertex AI | Google Cloud integration account with Vertex AI access. Select the **Project** and **Location** used for inference. |
 | Azure AI Foundry | Azure integration app registration and a **Foundry resource ID**. See the [Azure AI Foundry](#azure-ai-foundry) section. |
+| Databricks | Databricks integration account, preferably an OAuth service principal, with **Can Query** on the serving endpoints. See the [Databricks](#databricks) section. |
 | Baseten | Baseten integration account with an API key permitted to call Baseten Model APIs. A metrics-only key is insufficient. |
 | Fireworks AI | Fireworks AI integration account and API key. |
 | Together AI | Together AI integration account and API key. |
@@ -50,6 +51,7 @@ Some accounts use a separate integration page:
 - **Vertex AI** opens the [Google Cloud integration][providers-3], where you configure a service account with Vertex AI access.
 - **Baseten** opens the Baseten integration, where you configure a key permitted to call Model APIs.
 - **Azure AI Foundry** offers {{< ui >}}+ Set up the Azure integration{{< /ui >}}. Complete [Azure integration setup][providers-4], return to the form, and select the app registration.
+- **Databricks** offers {{< ui >}}+ Set up the Databricks integration{{< /ui >}}, which opens the [Databricks integration][providers-10] in a new tab. Save the workspace account there, return to the form, and select it.
 
 Integration credentials remain separate from the Datadog credential the application uses to call AI Gateway. Rotate upstream credentials in the integration settings.
 
@@ -86,6 +88,34 @@ In the Azure portal, open the Foundry resource, then **Overview > JSON View > Re
 Use the parent resource ID, without a trailing `/projects/<PROJECT_NAME>` path. Hub-based project IDs under `Microsoft.MachineLearningServices/workspaces` are not supported.
 
 The form generates Azure CLI role-assignment commands for the selected account and resource. Run them with an Azure identity authorized to assign those roles. Role changes can take a few minutes to apply. Verify both discovery and inference after they take effect.
+
+<!-- vale Datadog.headings = NO -->
+### Databricks
+<!-- vale Datadog.headings = YES -->
+
+Databricks uses an account of the [Databricks integration][providers-10], the same account Data Jobs Monitoring and Cloud Cost Management use. AI Gateway authenticates with its credentials:
+
+- **OAuth service principal** (recommended): a client ID and secret. For Azure Databricks workspaces that authenticate through Microsoft Entra ID, also set the tenant ID.
+- **Personal access token**: accounts that already store one keep working. New accounts use OAuth.
+
+AI Gateway cannot use accounts set up with **Private Link** or **Authorize Databricks** (partner OAuth). Private Link credentials stay on a Private Action Runner in your cloud. The account selector lists these accounts as not supported.
+
+Grant the service principal **Can Query** on each serving endpoint that callers should reach. **Can View**, which is enough for monitoring, does not allow inference: discovery skips endpoints the service principal can only view.
+
+Discovery lists two kinds of models:
+
+- **Model Serving endpoints** that are ready and serve chat, completions, or embeddings, such as `databricks-meta-llama-3-3-70b-instruct`. Discovery skips route-optimized endpoints.
+- **Unity AI Gateway models** in `system.ai` and `workspace.model_service`, such as `system.ai.databricks-gpt-5-5`. Databricks releases some new foundation models only there.
+
+The same model can appear under both names. Each model's supported operations follow what Databricks serves:
+
+- Chat Completions for chat models.
+- The OpenAI Responses API for OpenAI GPT models.
+- Anthropic Messages for Claude models.
+
+Messages is not available on endpoints with Databricks AI Gateway guardrails enabled.
+
+AI Gateway detects prices for pay-per-token foundation models. Provisioned throughput, external models, and endpoints that split traffic across models are not priced automatically. AI Gateway still records their usage, and you can set a [custom model price](#add-a-provider) in the Model catalog.
 
 ### Custom endpoints
 
@@ -312,7 +342,7 @@ The slug, provider type, integration account, and connection configuration canno
 |---|---|
 | The account is missing or unavailable. | Check that it is saved in the same Datadog organization, enabled for the integration, and available to this workload. |
 | Model discovery fails. | Open the provider's status details. Review the upstream status and suggested fix, then use {{< ui >}}Open integration{{< /ui >}} to update credentials when available. |
-| Discovery works, but inference fails. | Check upstream invocation permissions, model approvals, deployment configuration, region, and project. For Foundry, confirm both Azure roles. |
+| Discovery works, but inference fails. | Check upstream invocation permissions, model approvals, deployment configuration, region, and project. For Foundry, confirm both Azure roles. For Databricks, confirm the service principal has **Can Query** on the endpoint. |
 | The wrong model is requested. | Compare the AI Gateway Model ID with the upstream Provider model ID or Vertex resource path. |
 | AI Gateway returns HTTP `401` or `403`. | Check `ai_gateway_usage`, credential scope, and the access policy for the requested model or route. |
 | A request format fails. | Check the model's supported operations and the upstream endpoint's capabilities. |
@@ -332,6 +362,7 @@ Provider status updates after model synchronization or AI Gateway requests. Revi
 [providers-7]: /ai_gateway/access_control/
 [providers-8]: /getting_started/site/
 [providers-9]: /account_management/rbac/permissions/#integrations
+[providers-10]: /integrations/databricks/
 [subscription-1]: /account_management/personal-access-tokens/
 [subscription-2]: https://app.datadoghq.com/llm/gateway/providers
 [subscription-3]: https://app.datadoghq.com/llm/gateway
