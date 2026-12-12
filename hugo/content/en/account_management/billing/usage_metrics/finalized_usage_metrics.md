@@ -67,51 +67,141 @@ Finalized usage metrics for the following products are available within 4-12 hou
 
 - Agent Observability
 - AI Credits
+- AI Guard Tokens
+- APM Edge Device Monitoring
+- APM Ingest
+- App and API Protection (Hosts)
 - App Builder Published Apps
 - Audit Trail
+- Audit Trail Event Forwarding
+- Bits AI SRE Investigations
+- CI Pipeline Visibility
+- CI Pipeline Visibility Indexed Spans
+- Cloud Network Hosts
+- Cloud SIEM - Analyzed Logs (Add-On)
+- Cloud SIEM Retention
+- Code Coverage
 - Custom Events
+- Data Observability: Jobs Monitoring (Clusters)
+- Data Observability: Jobs Monitoring (Orchestrators)
+- Data Observability: Quality Monitoring
+- Data Stream Monitoring
 - DBM Hosts
+- DEM Experiments
+- DSM Kafka Console Brokers
+- Enterprise Incident Response Seats
+- Error Tracking
+- Event Management
+- Export Pipelines
 - Fargate APM
+- Fargate APM (+ Profiler add-on)
+- Feature Flags
+- Flex Logs Compute (Extra Large)
+- Flex Logs Compute (Extra Small)
+- Flex Logs Compute (Large)
+- Flex Logs Compute (Medium)
+- Flex Logs Compute (Small)
+- Flex Logs Compute Extra Small Plus Instances
+- Flex Logs Stored
+- Flex Logs Stored (Starter)
+- GPU Monitoring
+- IaC Security
 - Incident Management
+- Indexed Spans
+- Infra Storage Management
 - Ingested Logs
+- Ingested Spans
+- Kubernetes Autoscaling vCPUs
+- Logs Archive Search GB Scanned
 - Logs Forwarding
 - Mobile App Testing and Monitoring
 - NDM Wireless Access Points
 - NetFlow Records
 - Network Devices
+- Network Path
+- On-Call
+- Online Archives
 - Parallel Testing Slots
 - Product Analytics
+- RUM Investigate
+- RUM Managed Archive (180 Day Retention)
+- RUM Managed Archive (30 Day Retention)
+- RUM Managed Archive (90 Day Retention)
+- RUM Measure
+- RUM Profiling
+- Runtime Code Analysis (IAST)
+- Secret Scanning
+- Security Analyzed and Indexed Logs
+- Sensitive Data Scanner
+- Session Replay
+- Software Composition Analysis (SCA)
+- Static Code Analysis (SAST)
+- Static Software Composition Analysis (SCA)
 - Synthetics API Test Runs
 - Synthetics Browser Test Runs
-- Test Optimization
+- Test Optimization Committers
+- Test Optimization Spans
 - Workflow Executions
+- Workload Protection Hosts
 
 ### Next Day latency
 
 Finalized usage metrics for the following products are available within 16-24 hours:
 
+- Advanced Code Security Bundle
 - APM
-- CI Pipeline Visibility
+- APM DevSecOps
+- APM Ephemeral
+- App and API Protection (Fargate Tasks)
+- App and API Protection (Serverless)
+- Cloud Cost Management
+- Cloud Cost Management Spend Monitored
+- Cloud Security Management Containers
+- Cloud Security Management Hosts
+- Cloud Security Posture Management Containers
+- Cloud Security Posture Management Hosts
+- Cloud SIEM
 - Containers
+- Core Code Security Bundle
 - Custom Metrics
-- Error Tracking
-- Event Management
-- Flex Logs Compute
-- Flex Logs Stored
-- Incident Response
+- Data Observability: Jobs Monitoring (Databricks Serverless) DBU
+- Fargate Tasks
 - Indexed Logs
 - Indexed Points
-- Indexed Spans
+- Infra Basic Ephemeral
+- Infra Basic Hosts
+- Infra DevSecOps Enterprise Containers
+- Infra DevSecOps Hosts
+- Infra DevSecOps Pro Containers
+- Infra Edge Device Monitoring
+- Infra Ephemeral
 - Infra Hosts
 - Infra vCPU
-- Ingest Points
+- Ingested Custom Metrics
 - Ingested Points
-- Ingested Spans
+- IoT Devices
 - Metric Names
+- Observability Pipelines
+- Pro Code Security Bundle
+- Profiled Containers
+- Profiled Fargate Tasks
+- Profiled Hosts
 - RUM
-- Session Replay
-- Static Code Analysis (SAST)
-- Static Software Composition Analysis (SCA)
+- RUM with Session Replay
+- RUM without Session Replay
+- Serverless APM (Functions)
+- Serverless APM (Managed Apps)
+- Serverless Apps DSM Fargate
+- Serverless Functions
+- Serverless Invocations
+- Serverless Monitoring (Functions)
+- Serverless Monitoring (Managed Apps)
+- Software Composition Analysis (SCA) Fargate
+- Standard Metrics
+- USM Hosts
+- USM on Infra Hosts
+- Workload Protection Containers
+- Workload Protection Fargate
 
 ## Further reading
 
