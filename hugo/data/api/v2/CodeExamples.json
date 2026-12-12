@@ -2502,6 +2502,13 @@
       "description": "Query aggregated waterfall returns \"Successful response\" response"
     }
   ],
+  "UpdateRUMArchiveConfig": [
+    {
+      "group": "rum_managed_archives",
+      "suffix": "",
+      "description": "Create or update an archive configuration returns \"OK\" response"
+    }
+  ],
   "CreateRUMMetric": [
     {
       "group": "rum_metrics",
@@ -2598,6 +2605,13 @@
       "group": "rum_retention_filters",
       "suffix": "",
       "description": "Update a permanent RUM retention filter returns \"Updated\" response"
+    }
+  ],
+  "UpsertRUMQuotaConfig": [
+    {
+      "group": "rum_retention_quotas",
+      "suffix": "",
+      "description": "Create or update a RUM retention quota config returns \"OK\" response"
     }
   ],
   "CreateTeamsOwnershipMappingsBatch": [
