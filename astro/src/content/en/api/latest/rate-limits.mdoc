@@ -5,7 +5,7 @@ description: "API rate limit policy, headers, and usage metrics."
 
 Many API endpoints are rate limited. Once you exceed a certain number of requests in a specific period, Datadog returns an error.
 
-If you are rate limited, you can see a 429 in the response code. You can either wait the designated time by the `X-RateLimit-Period` before making calls again, or switch to making calls at a frequency slightly longer than the `X-RateLimit-Limit` or `X-RateLimit-Period`.
+When a request is rate limited, the response code is 429. Wait for the number of seconds in the `X-RateLimit-Reset` header before you retry, or slow your requests to stay under the `X-RateLimit-Limit` for each `X-RateLimit-Period`.
 
 Rate limits can be increased from the defaults by [contacting the Datadog support team][1].
 
@@ -15,6 +15,7 @@ Regarding the API rate limit policy:
 - The API for sending logs is not rate limited.
 - The rate limit for event submission is `250,000` events per minute per organization.
 - The rate limits for endpoints vary and are included in the headers detailed below. These can be extended on demand.
+- Rate limits apply per organization unless the response headers name a narrower scope.
 
 
 {% alert level="danger" %}
@@ -138,8 +139,6 @@ When you view metrics from a child organization, its own metrics use `org_scope:
 The configured-limit gauges include the `limit_name`, `org_scope`, and `limit_period` tags, plus `child_org_name` on root-organization copies. They don't include `user_uuid`, `app_key_id`, or `limit_count`. The gauge value is the configured request limit. Aggregate it with `max`, not `sum`.
 
 The `limit_count` and `limit_period` tags reflect the configuration in effect when each point was emitted, so a configuration change can produce different tag values within the same time range. The rate limit period is independent of a chart's rollup interval.
-
-These tags aren't backfilled. Points emitted before the tags were available don't have them, so filtering on either tag excludes those points.
 
 ##### Query examples
 
