@@ -38747,7 +38747,9 @@ paths:
           - monitors_write
           - monitors_draft_write
     get:
-      description: Get details about the specified monitor from your organization.
+      description: |-
+        Get a monitor’s configuration and current status. To see when it alerted, recovered, or recorded a
+        re-notification, use the Search events endpoint and filter by `@monitor.id`.
       operationId: GetMonitor
       parameters:
         - description: The ID of the monitor
