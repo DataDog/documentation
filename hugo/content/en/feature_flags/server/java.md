@@ -227,7 +227,7 @@ For programmatic configuration, use `new Provider.Options().enableEvaluationTele
 
 Use `future_experiments_only` or `ExperimentationOptOutMode.FUTURE_EXPERIMENTS_ONLY` to retain allocations activated strictly before the timestamp. Invalid subject timestamps return the default with `INVALID_CONTEXT` in either enabled mode. Invalid activation metadata returns `PARSE_ERROR` for the affected flag when an opted-out subject uses future-experiments-only mode.
 
-Telemetry opt-out suppresses new evaluation events and counts, evaluation metrics, and automatic flag span annotations. Exposures remain enabled for eligible allocations. Do not update the global context for individual requests. To resume telemetry, supply Boolean `false` or remove the attribute. To permit experimentation again, remove the timestamp. See [Configure server SDKs][25] for how inherited context values apply.
+Telemetry opt-out suppresses new evaluation events and counts and automatic flag span annotations. It does not suppress the separate aggregate `feature_flag.evaluations` OpenTelemetry metric, which omits subject and evaluation-context attributes and trace/span exemplars for opted-out evaluations. Exposures remain enabled for eligible allocations. Do not update the global context for individual requests. To resume telemetry, supply Boolean `false` or remove the attribute. To permit experimentation again, remove the timestamp. See [Configure server SDKs][25] for how inherited context values apply.
 
 ## Evaluate flags
 

@@ -376,7 +376,7 @@ OpenFeatureAPI.setProviderAndWait(
 
 Run `setProviderAndWait` from a coroutine. Configure the client at its original creation site; do not create another client with the same name to change these options.
 
-When enabled, flag evaluation opt-out suppresses new evaluation events, aggregated counts, and automatic RUM flag annotations. Use `Value.Boolean(true)`, not the string `"true"`. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
+When enabled, flag evaluation opt-out suppresses new evaluation events, Datadog aggregated evaluation-event counts, and automatic RUM flag annotations. Use `Value.Boolean(true)`, not the string `"true"`. It does not change flag values or suppress experiment exposures, and it does not delete previously recorded telemetry.
 
 ### Choose an experimentation policy
 
