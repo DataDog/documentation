@@ -40,6 +40,8 @@ To create a Synthetic Monitoring Test Suite:
 2. Click {{< ui >}}New Test Suite{{< /ui >}}.
 3. Optionally, navigate to the [Synthetic Monitoring tests][1] page, and click {{< ui >}}\+ New Suite{{< /ui >}}.
 
+To create suites that Datadog recommends based on your existing tests, see [Create test suites from recommendations](#create-test-suites-from-recommendations).
+
 To have Bits Testing group your existing tests into suites for you, see [Create test suites with Bits Testing](#create-test-suites-with-bits-testing).
 
 ## Test suite configuration
@@ -72,6 +74,66 @@ To have Bits Testing group your existing tests into suites for you, see [Create 
 7. Click {{< ui >}}Save Suite{{< /ui >}} when finished.
 
 {{< img src="synthetics/test_suites/test_suite_creation_2.png" alt="Synthetic Monitoring Test Suite creation page" style="width:80%;">}}
+
+## Create test suites from recommendations
+
+{{% site-region region="gov,gov2" %}}
+<div class="alert alert-warning">Test suite recommendations are not supported for this <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{% /site-region %}}
+
+Datadog analyzes your existing Synthetic tests using test names and `team` and `env` tags to recommend how to group them into suites. When you create a recommended suite, you get suite-level alerting and an automatically generated [service level objective (SLO)](#service-level-objectives). Recommendations are powered by [Bits Testing][4].
+
+### Requirements
+
+- Your organization must have more than 10 Synthetic tests.
+- To create suites from recommendations, you need the [Synthetics Write permission][5].
+- You see only recommended suites made of tests you have access to.
+
+### Create suites from a recommended grouping
+
+A recommended grouping is a set of suites that organize your tests one way, for example one suite for each team.
+
+1. Navigate to [{{< ui >}}Test Suites{{< /ui >}}][6] and select the {{< ui >}}List{{< /ui >}} tab. When Datadog has recommendations for your tests, a banner shows the share of your tests that are in suites, and the recommended groupings.
+
+   {{< img src="synthetics/test_suites/test_suite_recommendations_banner.png" alt="The Test Suites List tab with a banner showing that 14% of tests are in suites, two recommended groupings named By naming pattern and By team and environment, and a Create Suites button." style="width:100%;" >}}
+
+2. In the banner, click {{< ui >}}Create Suites{{< /ui >}}. A panel lists each recommended grouping with its number of suites and tests. For example, groupings can include {{< ui >}}By naming pattern{{< /ui >}} and {{< ui >}}By team and environment{{< /ui >}}.
+
+   {{< img src="synthetics/test_suites/test_suite_recommendations_groupings.png" alt="The recommended groupings panel listing By naming pattern with 45 suites and By team and environment with 48 suites, each with Review Suites and Create Suites buttons, and an Ask Bits Testing option at the bottom." style="width:100%;" >}}
+
+3. For a grouping, do one of the following:
+   - To see the names of its suites, expand the list (for example, {{< ui >}}Show 45 suites{{< /ui >}}).
+   - To create all its suites at once, click the create button (for example, {{< ui >}}Create 45 Suites{{< /ui >}}).
+   - To review its suites first, click {{< ui >}}Review Suites{{< /ui >}}.
+4. If you review the suites, select each suite in the list to see a description of what it covers and its tests. For each suite, you can:
+   - Select tests and click {{< ui >}}Remove From Suite{{< /ui >}} to remove them.
+   - Set each test's {{< ui >}}Suite Alerting{{< /ui >}} value. By default, all tests are marked as {{< ui >}}Critical{{< /ui >}}. For details, see [Test suite configuration](#test-suite-configuration).
+
+   {{< img src="synthetics/test_suites/test_suite_recommendations_review.png" alt="The Create suites by team review page with a list of suggested suites, the selected Error Tracking Test Suite with its About this suite description, and its tests with Suite Alerting set to Critical." style="width:100%;" >}}
+
+5. Click the create button (for example, {{< ui >}}Create 48 Suites{{< /ui >}}).
+6. Open each suite and add notification recipients in its [monitor settings][2], then save the suite. Suites created from recommendations don't include notification recipients.
+
+To get more insights on your test suites, click {{< ui >}}Ask Bits Testing{{< /ui >}} at the bottom of the recommended groupings panel. See [Create test suites with Bits Testing](#create-test-suites-with-bits-testing).
+
+### Recommendations for a test or a suite
+
+Datadog also recommends suites and tests on these pages:
+
+- **A test's details page**: The {{< ui >}}Track reliability across related tests{{< /ui >}} panel suggests a suite for the test. Click {{< ui >}}Review Test Suite{{< /ui >}} to review and create the suite. If more suites are suggested, expand {{< ui >}}Other suggestions{{< /ui >}}.
+
+  {{< img src="synthetics/test_suites/test_suite_recommendations_test_details.png" alt="A test's Activity tab with the Track reliability across related tests panel, which suggests a Checkout Feature Tests suite with 7 tests, a Review Test Suite button, and Other suggestions." style="width:100%;" >}}
+
+- **An existing suite**: When Datadog finds other tests that could belong in a suite, they appear on the suite's {{< ui >}}Tests In Suite{{< /ui >}} tab. Click {{< ui >}}Include test{{< /ui >}} to add a test to the suite.
+
+<!-- TODO: Add a screenshot of the Tests In Suite recommendations after the feature flag is available. -->
+
+### Improve recommendations
+
+Recommendations depend on how your tests are named and tagged. To get more useful recommendations:
+
+- Add `team` and `env` tags to your tests.
+- Use a consistent name prefix for tests that belong to the same user journey or feature, for example `[Checkout] Add to cart`.
 
 ## Create test suites with Bits Testing
 
@@ -226,3 +288,5 @@ If execution results look incomplete:
 [2]: /synthetics/notifications/
 [3]: /synthetics/platform/downtime/
 [4]: /synthetics/bits_testing/
+[5]: /account_management/rbac/permissions/#synthetic-monitoring
+[6]: https://app.datadoghq.com/synthetics/suites/
