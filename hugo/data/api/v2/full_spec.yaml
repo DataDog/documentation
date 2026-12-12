@@ -52750,7 +52750,11 @@ components:
         status:
           $ref: "#/components/schemas/EventStatusType"
         tags:
-          description: An array of tags associated with the event.
+          description: |-
+            An array of tags associated with the event.
+            The event's source is in this list as `source:<name>`, the same value the query syntax
+            `source:` matches. An event can carry more than one `source:` tag, and a `source:` query
+            matches any of them.
           example: ["team:A"]
           items:
             description: The tag associated with the event.
@@ -53120,7 +53124,10 @@ components:
           type: string
       type: object
     EventsSort:
-      description: The sort parameters when querying events.
+      description: |-
+        The sort parameters when querying events.
+        The default is `-timestamp` (newest first). With `timestamp`, results start at `filter.from`,
+        so one page may not reach the end of the time range.
       enum:
         - timestamp
         - -timestamp
