@@ -17,10 +17,11 @@ Compliance frameworks define the controls that your organization must show to an
 
 Each guide in this section explains which Datadog security products support a framework, and which requirements each product supports.
 
-<div class="alert alert-info">These guides describe how Datadog products support your compliance program. They do not replace an assessment by a qualified auditor. Your organization is responsible for its own compliance.</div>
+**Note**: These guides describe how Datadog products support your compliance program. They do not replace an assessment by a qualified auditor. Your organization is responsible for its own compliance.
 
 {{< whatsnext desc="Framework guides:" >}}
     {{< nextlink href="/security/guide/compliance/pci_dss" >}}PCI DSS Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/soc_2" >}}SOC 2 Compliance Guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
