@@ -22,6 +22,9 @@ Each guide in this section explains which Datadog security products support a fr
 {{< whatsnext desc="Framework guides:" >}}
     {{< nextlink href="/security/guide/compliance/pci_dss" >}}PCI DSS Compliance Guide{{< /nextlink >}}
     {{< nextlink href="/security/guide/compliance/soc_2" >}}SOC 2 Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/iso_27001" >}}ISO 27001 Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/hipaa" >}}HIPAA Compliance Guide{{< /nextlink >}}
+    {{< nextlink href="/security/guide/compliance/cis_aws" >}}CIS AWS Foundations Benchmark Compliance Guide{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Further reading
