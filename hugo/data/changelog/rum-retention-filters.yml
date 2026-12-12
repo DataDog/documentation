@@ -85,3 +85,22 @@ entries:
       - UpdatePermanentRetentionFilter
       - UpdateRetentionFilter
     title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41965
+    operations:
+      - CreateExclusionFilter
+      - CreateRetentionFilter
+      - DeleteExclusionFilter
+      - DeleteRetentionFilter
+      - GetExclusionFilter
+      - GetPermanentRetentionFilter
+      - GetRetentionFilter
+      - ListExclusionFilters
+      - ListPermanentRetentionFilters
+      - ListRetentionFilters
+      - OrderRetentionFilters
+      - UpdateExclusionFilter
+      - UpdatePermanentRetentionFilter
+      - UpdateRetentionFilter
+    title: Uppercase RUM acronym in tags, operationIds and schemas

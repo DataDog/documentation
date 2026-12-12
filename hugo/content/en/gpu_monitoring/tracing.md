@@ -41,7 +41,7 @@ If you haven't already, [set up GPU Monitoring][1] on your GPU hosts. GPU tracin
 
 ### 2. Configure GPU tracing
 
-In both configurations, the `ddTraceVersions.c` setting installs the Datadog C SDK, the native SDK that GPU tracing uses to capture CUDA and NCCL activity.
+In both configurations, the `ddTraceVersions.c` setting installs the Datadog C SDK, the native SDK that GPU tracing uses to capture CUDA and NCCL activity. GPU tracing requires C SDK version 0.36.0 or later; `c: "0"` installs the latest 0.x version.
 
 **Datadog Operator**: Merge the following configuration into the existing `DatadogAgent` resource:
 
@@ -62,8 +62,8 @@ spec:
             ddTraceConfigs:
               - name: DD_INJECT_NATIVE
                 value: "always"
-              - name: DD_TRACE_HOOK_MODULES
-                value: "gpu"
+              - name: DD_GPU_ENABLED
+                value: "true"
 ```
 
 Apply the configuration and wait for the `DatadogAgent` rollout to complete.
@@ -85,8 +85,8 @@ datadog:
           ddTraceConfigs:
             - name: DD_INJECT_NATIVE
               value: "always"
-            - name: DD_TRACE_HOOK_MODULES
-              value: "gpu"
+            - name: DD_GPU_ENABLED
+              value: "true"
 ```
 
 Upgrade your Helm release and wait for the rollout to complete:
@@ -118,7 +118,7 @@ kubectl get pod <NEW_GPU_POD> -n <GPU_WORKLOAD_NAMESPACE> \
 
 # Confirm the GPU tracing settings
 kubectl exec <NEW_GPU_POD> -n <GPU_WORKLOAD_NAMESPACE> -- sh -c \
-  'env | grep -E "^(DD_INJECT_NATIVE|DD_TRACE_HOOK_MODULES|DD_SERVICE|DD_ENV)="'
+  'env | grep -E "^(DD_INJECT_NATIVE|DD_GPU_ENABLED|DD_SERVICE|DD_ENV)="'
 ```
 
 **No setup containers?** Confirm the label is on the pod template, the pod is new, and the workload is outside the Agent namespace. Then check the Cluster Agent logs.
@@ -167,7 +167,7 @@ Add the following environment variables to your `sbatch` script:
 export DD_SERVICE=${DD_SERVICE:-slurm-training}
 export DD_ENV=${DD_ENV:-dev}
 export DD_INJECT_NATIVE=always
-export DD_TRACE_HOOK_MODULES=gpu
+export DD_GPU_ENABLED=true
 ```
 
 `DD_SERVICE` and `DD_ENV` default to `slurm-training` and `dev`. To use different values, set these variables before you submit the job, or change the defaults in the script.
@@ -183,7 +183,7 @@ For example:
 export DD_SERVICE=${DD_SERVICE:-slurm-training}
 export DD_ENV=${DD_ENV:-dev}
 export DD_INJECT_NATIVE=always
-export DD_TRACE_HOOK_MODULES=gpu
+export DD_GPU_ENABLED=true
 
 srun python train.py
 ```
@@ -250,8 +250,8 @@ For traces, add `DD_TRAINING_RUN_ID` and `DD_TRAINING_GROUP_ID` to the `ddTraceC
 ddTraceConfigs:
   - name: DD_INJECT_NATIVE
     value: "always"
-  - name: DD_TRACE_HOOK_MODULES
-    value: "gpu"
+  - name: DD_GPU_ENABLED
+    value: "true"
   - name: DD_TRAINING_RUN_ID
     valueFrom:
       fieldRef:

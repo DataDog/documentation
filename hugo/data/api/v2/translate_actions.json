@@ -27,24 +27,6 @@
     "description": "Retrieve a paginated list of all fleet tracers.\n\nThis endpoint returns telemetry-derived service names from the SDK telemetry pipeline.\nThese names may differ from span-derived names in APM and are useful for querying\nservice library configurations.\nUse the `page_number` and `page_size` query parameters to paginate through results.",
     "summary": "List all fleet tracers"
   },
-  "ListLLMObsCustomEvalConfigs": {
-    "description": "List all custom Agent Observability evaluator configurations for the organization.",
-    "summary": "List custom evaluator configurations"
-  },
-  "DeleteLLMObsCustomEvalConfig": {
-    "description": "Delete a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Delete a custom evaluator configuration"
-  },
-  "GetLLMObsCustomEvalConfig": {
-    "description": "Retrieve a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Get a custom evaluator configuration"
-  },
-  "UpdateLLMObsCustomEvalConfig": {
-    "description": "Create or update a custom Agent Observability evaluator configuration by its name.",
-    "summary": "Create or update a custom evaluator configuration",
-    "request_description": "Custom evaluator configuration payload.",
-    "request_schema_description": "Request to create or update a custom Agent Observability evaluator configuration."
-  },
   "ListDatastores": {
     "description": "Lists all datastores for the organization.",
     "summary": "List datastores"
@@ -4343,6 +4325,24 @@
     "request_description": "Update label schema payload.",
     "request_schema_description": "Request to update the label schema of an annotation queue."
   },
+  "ListLLMObsCustomEvalConfigs": {
+    "description": "List all custom Agent Observability evaluator configurations for the organization.",
+    "summary": "List custom evaluator configurations"
+  },
+  "DeleteLLMObsCustomEvalConfig": {
+    "description": "Delete a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Delete a custom evaluator configuration"
+  },
+  "GetLLMObsCustomEvalConfig": {
+    "description": "Retrieve a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Get a custom evaluator configuration"
+  },
+  "UpdateLLMObsCustomEvalConfig": {
+    "description": "Create or update a custom Agent Observability evaluator configuration by its name.",
+    "summary": "Create or update a custom evaluator configuration",
+    "request_description": "Custom evaluator configuration payload.",
+    "request_schema_description": "Request to create or update a custom Agent Observability evaluator configuration."
+  },
   "AggregateLLMObsExperimentation": {
     "description": "Execute an analytics aggregation over Agent Observability experimentation data.\nUse this endpoint to compute metrics (for example average eval scores) grouped by fields such as `span_id` or `experiment_id`.\n\nAt least one `compute` definition and one `index` must be provided.",
     "summary": "Aggregate Agent Observability experimentation",
@@ -5447,6 +5447,14 @@
     "description": "Retrieves the on-call responders for the specified schedule, grouped by position (previous, current, next), at a given time. Supports schedules with multiple concurrent on-call responders at a position, by returning a list of shifts per position.",
     "summary": "Get on-call responders for a schedule"
   },
+  "ListOnCallTeams": {
+    "description": "List all teams in the organization that have On-Call configured.",
+    "summary": "List On-Call teams"
+  },
+  "GetOnCallTeam": {
+    "description": "Get a team that has On-Call configured. Returns `404` if the team doesn't exist or doesn't have On-Call configured.",
+    "summary": "Get On-Call team"
+  },
   "GetTeamOnCallUsers": {
     "description": "Get a team's on-call users at a given time",
     "summary": "Get team on-call users"
@@ -6130,7 +6138,7 @@
     "summary": "List all WAF custom rules"
   },
   "CreateApplicationSecurityWafCustomRule": {
-    "description": "Create a new WAF custom rule with the given parameters.",
+    "description": "Create a new WAF custom rule with the given parameters.\nThe server generates the rule ID; any `id` sent in the request is ignored.\nIf another rule has the same name, the new rule is renamed to `<name> - N`.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Create a WAF custom rule",
     "request_description": "The definition of the new WAF Custom Rule.",
     "request_schema_description": "Request object that includes the custom rule to create."
@@ -6144,7 +6152,7 @@
     "summary": "Get a WAF custom rule"
   },
   "UpdateApplicationSecurityWafCustomRule": {
-    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.",
+    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Update a WAF Custom Rule",
     "request_description": "New definition of the WAF Custom Rule.",
     "request_schema_description": "Request object that includes the Custom Rule to update."
@@ -6154,7 +6162,7 @@
     "summary": "List all WAF exclusion filters"
   },
   "CreateApplicationSecurityWafExclusionFilter": {
-    "description": "Create a new WAF exclusion filter with the given parameters.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
+    "description": "Create a new WAF exclusion filter with the given parameters.\nThe server generates the exclusion filter ID; any `id` sent in the request is ignored.\n\nA request matched by an exclusion filter will be ignored by the Application Security WAF product.\nGo to https://app.datadoghq.com/security/appsec/passlist to review existing exclusion filters (also called passlist entries).",
     "summary": "Create a WAF exclusion filter",
     "request_description": "The definition of the new WAF exclusion filter.",
     "request_schema_description": "Request object for creating a single WAF exclusion filter."
@@ -6178,7 +6186,7 @@
     "summary": "List all WAF policies"
   },
   "CreateApplicationSecurityWafPolicy": {
-    "description": "Create a new WAF policy.",
+    "description": "Create a new WAF policy. The server generates the policy ID; any `id` sent in the request is ignored.\nSet `basedOn` to clone an existing policy.",
     "summary": "Create a WAF Policy",
     "request_description": "The new WAF policy.",
     "request_schema_description": "Request object that includes the policy to create."
@@ -6249,11 +6257,11 @@
     "request_description": "New definition of the Agent policy",
     "request_schema_description": "Request object that includes the Agent policy with the attributes to update"
   },
-  "GetRumSdkConfig": {
+  "GetRUMSdkConfig": {
     "description": "Retrieve a RUM SDK configuration by its identifier.",
     "summary": "Get a RUM SDK configuration"
   },
-  "UpdateRumSdkConfig": {
+  "UpdateRUMSdkConfig": {
     "description": "Update an existing RUM SDK configuration by its identifier.\nReturns the updated configuration when successful.",
     "summary": "Update a RUM SDK configuration",
     "request_description": "The RUM SDK configuration update.",
@@ -6525,17 +6533,17 @@
     "request_description": "",
     "request_schema_description": "RUM application update request."
   },
-  "GetRumConfig": {
+  "GetRUMConfig": {
     "description": "Get the RUM configuration for your organization.",
     "summary": "Get the RUM configuration"
   },
-  "UpdateRumConfig": {
+  "UpdateRUMConfig": {
     "description": "Update the RUM configuration for your organization.\nReturns the RUM configuration object from the request body when the request is successful.",
     "summary": "Update the RUM configuration",
     "request_description": "New definition of the RUM configuration.",
     "request_schema_description": "Request body for updating the RUM configuration."
   },
-  "CreateRumConfig": {
+  "CreateRUMConfig": {
     "description": "Create the RUM configuration for your organization.\nReturns the RUM configuration object from the request body when the request is successful.",
     "summary": "Create the RUM configuration",
     "request_description": "The definition of the RUM configuration to create.",
@@ -6559,39 +6567,39 @@
     "request_description": "JSON:API request body.",
     "request_schema_description": "JSON:API document."
   },
-  "ListRumMetrics": {
-    "description": "Get the list of all RUM-based metrics configured for your organization, with their definitions.\nThe list is not paginated.\nMetrics whose stored definition cannot be converted to the RUM format are omitted from the list.\nTo retrieve a single metric, use `GetRumMetric`.",
+  "ListRUMMetrics": {
+    "description": "Get the list of all RUM-based metrics configured for your organization, with their definitions.\nThe list is not paginated.\nMetrics whose stored definition cannot be converted to the RUM format are omitted from the list.\nTo retrieve a single metric, use `GetRUMMetric`.",
     "summary": "Get all RUM-based metrics"
   },
-  "CreateRumMetric": {
-    "description": "Create a metric based on your organization's RUM data.\nThe metric name is set in `data.id`, is unique within your organization, and cannot be changed after creation.\nThe `event_type`, `compute`, and `uniqueness` settings cannot be changed after creation either. Only `filter`, `group_by`, and `compute.include_percentiles` can be changed with `UpdateRumMetric`.\n`uniqueness` is required when `event_type` is `session` or `view`, and must be omitted for any other event type.\nWhen `aggregation_type` is `distribution`, `include_percentiles` is required. When it is `count`, `include_percentiles` and `path` must be omitted.\nReturns the created RUM-based metric when the request is successful.\nThe request returns a `409 Conflict` error if a metric with the same name already exists.",
+  "CreateRUMMetric": {
+    "description": "Create a metric based on your organization's RUM data.\nThe metric name is set in `data.id`, is unique within your organization, and cannot be changed after creation.\nThe `event_type`, `compute`, and `uniqueness` settings cannot be changed after creation either. Only `filter`, `group_by`, and `compute.include_percentiles` can be changed with `UpdateRUMMetric`.\n`uniqueness` is required when `event_type` is `session` or `view`, and must be omitted for any other event type.\nWhen `aggregation_type` is `distribution`, `include_percentiles` is required. When it is `count`, `include_percentiles` and `path` must be omitted.\nReturns the created RUM-based metric when the request is successful.\nThe request returns a `409 Conflict` error if a metric with the same name already exists.",
     "summary": "Create a RUM-based metric",
     "request_description": "The definition of the new RUM-based metric.",
     "request_schema_description": "The new RUM-based metric body."
   },
-  "DeleteRumMetric": {
+  "DeleteRUMMetric": {
     "description": "Delete a specific RUM-based metric from your organization.\nMetric data that was already generated is not deleted. Deleting a metric cannot be undone.",
     "summary": "Delete a RUM-based metric"
   },
-  "GetRumMetric": {
-    "description": "Get a specific RUM-based metric from your organization.\nThe `metric_id` is the metric name returned in `data.id` by `ListRumMetrics` and `CreateRumMetric`.",
+  "GetRUMMetric": {
+    "description": "Get a specific RUM-based metric from your organization.\nThe `metric_id` is the metric name returned in `data.id` by `ListRUMMetrics` and `CreateRUMMetric`.",
     "summary": "Get a RUM-based metric"
   },
-  "UpdateRumMetric": {
+  "UpdateRUMMetric": {
     "description": "Update a specific RUM-based metric from your organization.\nOnly `filter`, `group_by`, and `compute.include_percentiles` can be updated. `event_type`, `uniqueness`, `compute.aggregation_type`, `compute.path`, and the metric name are immutable. To change them, delete the metric and create a new one.\nOmitted attributes keep their current value. When provided, `filter.query` replaces the whole filter query (an empty query is ignored) and `group_by` replaces the whole list of group by rules.\n`data.id` is required and must match the `metric_id` path parameter, otherwise the request returns a `409 Conflict` error.\nThe request also returns a `409 Conflict` error when `compute.include_percentiles` is set on a metric whose `aggregation_type` is not `distribution`.\nReturns the updated RUM-based metric when the request is successful.",
     "summary": "Update a RUM-based metric",
     "request_description": "New definition of the RUM-based metric.",
     "request_schema_description": "The RUM-based metric update body."
   },
-  "DeleteRumQuotaConfig": {
+  "DeleteRUMQuotaConfig": {
     "description": "Delete the RUM retention quota configuration for a given scope.",
     "summary": "Delete a RUM retention quota configuration"
   },
-  "GetRumQuotaConfig": {
+  "GetRUMQuotaConfig": {
     "description": "Get the RUM retention quota configuration for a given scope.",
     "summary": "Get a RUM retention quota configuration"
   },
-  "UpsertRumQuotaConfig": {
+  "UpsertRUMQuotaConfig": {
     "description": "Create or update the RUM retention quota configuration for a given scope.\nReturns the retention quota configuration object when the request is successful.",
     "summary": "Create or update a RUM retention quota config",
     "request_description": "The definition of the RUM retention quota configuration to create or update.",
@@ -6735,45 +6743,45 @@
     "request_description": "JSON:API request body.",
     "request_schema_description": "JSON:API document."
   },
-  "ListRumReplayPlaylists": {
+  "ListRUMReplayPlaylists": {
     "description": "List playlists.",
     "summary": "List RUM replay playlists"
   },
-  "CreateRumReplayPlaylist": {
+  "CreateRUMReplayPlaylist": {
     "description": "Create a playlist.",
     "summary": "Create RUM replay playlist",
     "request_description": "",
     "request_schema_description": "A single RUM replay playlist resource returned by create, update, or get operations."
   },
-  "DeleteRumReplayPlaylist": {
+  "DeleteRUMReplayPlaylist": {
     "description": "Delete a playlist.",
     "summary": "Delete RUM replay playlist"
   },
-  "GetRumReplayPlaylist": {
+  "GetRUMReplayPlaylist": {
     "description": "Get a playlist.",
     "summary": "Get RUM replay playlist"
   },
-  "UpdateRumReplayPlaylist": {
+  "UpdateRUMReplayPlaylist": {
     "description": "Update a playlist.",
     "summary": "Update RUM replay playlist",
     "request_description": "",
     "request_schema_description": "A single RUM replay playlist resource returned by create, update, or get operations."
   },
-  "BulkRemoveRumReplayPlaylistSessions": {
+  "BulkRemoveRUMReplayPlaylistSessions": {
     "description": "Remove sessions from a playlist.",
     "summary": "Bulk remove RUM replay playlist sessions",
     "request_description": "",
     "request_schema_description": "A collection of session identifiers used for bulk add or remove operations on a playlist."
   },
-  "ListRumReplayPlaylistSessions": {
+  "ListRUMReplayPlaylistSessions": {
     "description": "List sessions in a playlist.",
     "summary": "List RUM replay playlist sessions"
   },
-  "RemoveRumReplaySessionFromPlaylist": {
+  "RemoveRUMReplaySessionFromPlaylist": {
     "description": "Remove a session from a playlist.",
     "summary": "Remove RUM replay session from playlist"
   },
-  "AddRumReplaySessionToPlaylist": {
+  "AddRUMReplaySessionToPlaylist": {
     "description": "Add a session to a playlist.",
     "summary": "Add RUM replay session to playlist"
   },
@@ -6781,21 +6789,21 @@
     "description": "Get segments for a view.",
     "summary": "Get segments"
   },
-  "ListRumReplaySessionWatchers": {
+  "ListRUMReplaySessionWatchers": {
     "description": "List session watchers.",
     "summary": "List RUM replay session watchers"
   },
-  "DeleteRumReplaySessionWatch": {
+  "DeleteRUMReplaySessionWatch": {
     "description": "Delete session watch history.",
     "summary": "Delete RUM replay session watch"
   },
-  "CreateRumReplaySessionWatch": {
+  "CreateRUMReplaySessionWatch": {
     "description": "Record a session watch.",
     "summary": "Create RUM replay session watch",
     "request_description": "",
     "request_schema_description": "A single RUM replay session watch resource returned by create operations."
   },
-  "ListRumReplayViewershipHistorySessions": {
+  "ListRUMReplayViewershipHistorySessions": {
     "description": "List watched sessions.",
     "summary": "List RUM replay viewership history sessions"
   },
