@@ -3,6 +3,14 @@
 declare const __CI_ENV__: string;
 
 /**
+ * What this branch changed in `.mdoc` content, or `null` when diff highlights
+ * are off. Set by `astro.config.mjs`; read it through
+ * `src/lib/diffHighlights/fileDiffs.ts`.
+ */
+declare const __DIFF_HIGHLIGHTS__:
+  import("./lib/diffHighlights/parseUnifiedDiff").FileDiffsByPath | null;
+
+/**
  * Telemetry's build-time constants, republished under Astro's `PUBLIC_` prefix
  * by `astro.config.mjs`, which assigns every one of them unconditionally and
  * documents what each carries. Empty string when CI did not provide the
@@ -13,6 +21,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_CI_COMMIT_REF_NAME: string;
   readonly PUBLIC_CI_COMMIT_SHORT_SHA: string;
   readonly PUBLIC_IA_SUBDOMAIN: string;
+  /** "true" when this build marks changed content; see `__DIFF_HIGHLIGHTS__`. */
+  readonly PUBLIC_DIFF_HIGHLIGHTS: string;
 }
 
 /**
