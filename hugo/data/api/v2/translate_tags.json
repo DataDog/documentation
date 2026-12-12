@@ -81,7 +81,7 @@
   },
   "bits-security-analyst": {
     "name": "Bits Security Analyst",
-    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations."
+    "description": "Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their\ninvestigations, read an investigation's verdict and findings, and count investigations. Manage the\norganization context Bits Security Analyst reads in every investigation."
   },
   "ci-visibility-github-accounts": {
     "name": "CI Visibility GitHub Accounts",

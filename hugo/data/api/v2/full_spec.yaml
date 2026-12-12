@@ -2330,7 +2330,7 @@ components:
         type: string
     ResourceID:
       description: |-
-        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `network-path-config`.
+        Identifier, formatted as `type:id`. Supported types: `ai-gateway-provider`, `ai-gateway-route`, `ai-gateway-capture-override`, `dashboard`, `integration-service`, `integration-webhook`, `notebook`, `powerpack`, `reference-table`, `security-rule`, `slo`, `synthetics-global-variable`, `synthetics-test`, `synthetics-private-location`, `monitor`, `workflow`, `app-builder-app`, `connection`, `connection-group`, `rum-application`, `cross-org-connection`, `spreadsheet`, `on-call-schedule`, `on-call-escalation-policy`, `on-call-team-routing-rules`, `logs-pipeline`, `case-management-project`, `monitor-notification-rule`, `status-page`, `feature-flag`, `feature-flag-environment`, `network-path-config`.
       example: "dashboard:abc-def-ghi"
       in: path
       name: resource_id
@@ -5013,8 +5013,11 @@ components:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         par_enrollment_enabled:
-          description: Whether the mapping allows Private Action Runner enrollment. This attribute may be omitted when enrollment is disabled. Enrollment permission is managed separately from the ARN pattern.
+          deprecated: true
+          description: Deprecated. Use `capabilities` instead. Whether Private Action Runner enrollment is enabled for this mapping.
           example: true
           readOnly: true
           type: boolean
@@ -5027,8 +5030,11 @@ components:
         arn_pattern:
           description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
           example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
           minLength: 1
           type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
       required:
         - arn_pattern
       type: object
@@ -5083,6 +5089,43 @@ components:
       type: string
       x-enum-varnames:
         - AWS_CLOUD_AUTH_INTAKE_MAPPING
+    AWSCloudAuthIntakeMappingUpdateAttributes:
+      additionalProperties: false
+      description: Attributes to update on an AWS cloud authentication intake mapping. At least one attribute must be provided.
+      minProperties: 1
+      properties:
+        arn_pattern:
+          description: AWS caller ARN pattern allowed to authenticate for telemetry submission. ARN syntax and AWS integration membership are validated by the server. For an assumed role, use the STS assumed-role ARN with a trailing /* wildcard to match its sessions.
+          example: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+          maxLength: 2048
+          minLength: 1
+          type: string
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
+      type: object
+    AWSCloudAuthIntakeMappingUpdateData:
+      description: AWS intake mapping update data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateAttributes"
+        id:
+          description: Optional unique identifier of the intake mapping. When provided, it must match the `intake_mapping_id` path parameter; a mismatch returns `400 Bad Request`.
+          example: c5c758c6-18c2-4484-ae3f-46b84128404a
+          type: string
+        type:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingType"
+      required:
+        - type
+        - attributes
+      type: object
+    AWSCloudAuthIntakeMappingUpdateRequest:
+      description: Request to update an AWS cloud authentication intake mapping.
+      properties:
+        data:
+          $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateData"
+      required:
+        - data
+      type: object
     AWSCloudAuthIntakeMappingsData:
       description: List of AWS cloud authentication intake mappings.
       items:
@@ -8475,6 +8518,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -8483,6 +8536,8 @@ components:
           description: Optional Datadog Team scope.
           format: uuid
           type: string
+        track_existing_status:
+          $ref: "#/components/schemas/AiGatewayBudgetTrackExistingStatus"
         updated_at:
           description: Time when the resource was last updated.
           example: "2026-08-24T12:00:00Z"
@@ -8539,7 +8594,10 @@ components:
           type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Initialize current-period spend from historical priced LLM Observability spans. For a template budget,
+            each per-value counter is initialized from its own historical spend. Defaults to false. Failures can be
+            retried with an update.
           type: boolean
         user_id:
           description: Optional user scope.
@@ -9011,6 +9069,16 @@ components:
           description: Whether provider or model scope metadata was withheld. Omit unchanged scope fields on an unrelated update to preserve their saved values.
           example: false
           type: boolean
+        scope_updated_at:
+          description: |-
+            Time when the budget's scope (its user, Team, tags, or selector values) last changed. Null if the scope
+            has not changed since the budget was created. Send it back as `expected_scope_updated_at`, or send an empty
+            string when it is null; the comparison uses millisecond precision, so a value that round-trips through a
+            date type with millisecond precision still matches.
+          example: "2026-08-27T12:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
         selector:
           $ref: "#/components/schemas/AiGatewayBudgetSelector"
         tags:
@@ -9265,6 +9333,19 @@ components:
       example:
         model: gpt-5.2-codex
       type: object
+    AiGatewayBudgetTrackExistingStatus:
+      description: |-
+        Result of the `track_existing` recount. Present on update responses only when the request sets
+        `track_existing` to `true`. A failed recount leaves the other changes, including a scope change, saved.
+        Retry it with another update.
+      enum:
+        - succeeded
+        - failed
+      example: succeeded
+      type: string
+      x-enum-varnames:
+        - SUCCEEDED
+        - FAILED
     AiGatewayBudgetType:
       description: AI Gateway budget resource type.
       enum:
@@ -9274,7 +9355,7 @@ components:
       x-enum-varnames:
         - BUDGETS
     AiGatewayBudgetUpdateAttributes:
-      description: Mutable attributes of an AI Gateway budget.
+      description: Mutable attributes of an AI Gateway budget. Only the attributes sent are changed.
       properties:
         apply_to_current_period:
           default: false
@@ -9292,6 +9373,16 @@ components:
           type: boolean
         enforcement:
           $ref: "#/components/schemas/AiGatewayBudgetEnforcement"
+        expected_scope_updated_at:
+          description: |-
+            The `scope_updated_at` value the client last read, in RFC 3339 format, or an empty string if the scope has
+            never changed. Omit to skip the check. The comparison uses millisecond precision, so a value that
+            round-trips through a date type with millisecond precision still matches. When the update sends a scope
+            attribute or sets `track_existing` to `true`, and the saved scope has changed since, the update returns 409.
+            The check detects only scope changes whose timestamps differ at millisecond precision.
+          maxLength: 64
+          pattern: '^(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$'
+          type: string
         name:
           description: Human-readable resource name.
           example: Coding agents
@@ -9302,10 +9393,38 @@ components:
           example: Temporary capacity increase approved for an incident
           maxLength: 1024
           type: string
+        selector:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateSelector"
+        tags:
+          $ref: "#/components/schemas/AiGatewayBudgetUpdateTags"
+        team_id:
+          description: |-
+            Replaces the Datadog Team scope with a Team UUID. An empty string clears it. Omit to keep the current
+            Team scope. Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         track_existing:
           default: false
-          description: Initialize current-period spend from historical priced LLM Observability spans. Defaults to false. Unsupported for template budgets; failures can be retried with an update.
+          description: |-
+            Recount current-period spend from historical priced LLM Observability spans. Each counter is adjusted by
+            the difference between the spend that matches the budget's current scope this period and the spend already
+            charged to the budget, and never goes below zero. Charges recorded after the recount starts are kept. After
+            a scope change, the recount adds earlier spend that now matches and removes spend that no longer matches,
+            down to zero when the new scope has none. For a template budget, each counter is recounted. Defaults to
+            false. When false, spend already counted in the current period is kept. The response's
+            `track_existing_status` reports whether the recount succeeded. To retry a failed recount, including one that
+            followed a scope change, send an update with `track_existing` set to `true` and the `scope_updated_at` from
+            the failed recount's response as `expected_scope_updated_at`, so the retry recounts the same scope. A 409
+            means the scope changed since; read the budget again before retrying.
           type: boolean
+        user_id:
+          description: |-
+            Replaces the user scope with a user UUID. An empty string clears it. Omit to keep the current user scope.
+            Applies only to budgets without a selector.
+          maxLength: 36
+          pattern: '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})?$'
+          type: string
         warning_threshold:
           description: Fraction of capacity at which to issue a warning.
           example: 0.8
@@ -9339,6 +9458,31 @@ components:
           $ref: "#/components/schemas/AiGatewayBudgetUpdateData"
       required:
         - data
+      type: object
+    AiGatewayBudgetUpdateSelector:
+      description: |-
+        Replaces the selector of a template budget. Applies only to budgets with a selector. Send the same
+        dimensions with the same `per_value` flags as the saved selector; only the `values` of each entry can
+        change. An entry with `per_value` set to `true` can switch between a list and any value (`values`
+        omitted), and its list must keep at least two values. An entry with `per_value` set to `false` that lists
+        values must keep a list. Omit to keep the current selector.
+      example:
+        - dim: user_id
+          per_value: true
+          values:
+            - 11111111-1111-1111-1111-111111111111
+            - 33333333-3333-3333-3333-333333333333
+      items:
+        $ref: "#/components/schemas/AiGatewayBudgetSelectorEntry"
+      minItems: 1
+      type: array
+    AiGatewayBudgetUpdateTags:
+      additionalProperties:
+        maxLength: 256
+        type: string
+      description: |-
+        Replaces all scope tags of a budget without a selector. An empty object clears them. Omit to keep the
+        current tags. Keys must be nonempty and at most 256 characters, and reserved metadata keys are rejected.
       type: object
     AiGatewayBudgetWindowPolicy:
       description: UTC accounting period for a budget.
@@ -107620,6 +107764,8 @@ components:
     OIDCCloudAuthIntakeMappingAttributesResponse:
       description: Stored Custom OIDC intake mapping attributes.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: Claim conditions that a token must match. A mapping uses either `claim_matchers` or `identity_pattern`.
           items:
@@ -107660,6 +107806,8 @@ components:
     OIDCCloudAuthIntakeMappingCreateAttributes:
       description: Attributes for creating a Custom OIDC intake mapping.
       properties:
+        capabilities:
+          $ref: "#/components/schemas/WorkloadIdentityFederationCapabilities"
         claim_matchers:
           description: |-
             Claim conditions that a token must match. Every condition must match. Provide `claim_matchers`
@@ -141153,6 +141301,98 @@ components:
         - SYSTEM
         - LIGHT
         - DARK
+    SecurityAgentGlobalKnowledgeAttributes:
+      description: Attributes of the global knowledge, shown as General Org Context in Datadog.
+      properties:
+        author_uuid:
+          description: The UUID of the user who saved this version. `null` when the organization never saved one.
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+          nullable: true
+          type: string
+        content:
+          description: The document Bits Security Analyst reads. Empty when the organization never saved one.
+          example: Our production AWS accounts are 123456789012 and 210987654321.
+          type: string
+        modified_at:
+          description: When this version was saved. `null` when the organization never saved one.
+          example: "2026-12-10T09:00:00Z"
+          format: date-time
+          nullable: true
+          type: string
+        version:
+          description: The version of the document, incremented by each change. `0` when the organization never saved one.
+          example: 4
+          format: int64
+          type: integer
+      required:
+        - content
+        - version
+        - author_uuid
+        - modified_at
+      type: object
+    SecurityAgentGlobalKnowledgeData:
+      description: The global knowledge resource, shown as General Org Context in Datadog.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeAttributes"
+        id:
+          description: The organization ID.
+          example: "1234567"
+          type: string
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeResponse:
+      description: Response containing the global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeData"
+      required:
+        - data
+      type: object
+    SecurityAgentGlobalKnowledgeType:
+      default: global_knowledge
+      description: Type of the global knowledge resource.
+      enum:
+        - global_knowledge
+      example: global_knowledge
+      type: string
+      x-enum-varnames:
+        - GLOBAL_KNOWLEDGE
+    SecurityAgentGlobalKnowledgeUpdateAttributes:
+      description: Attributes to replace the global knowledge, shown as General Org Context in Datadog.
+      properties:
+        content:
+          description: The new document, at most 10000 characters. An empty string clears it.
+          example: Our production AWS accounts are 123456789012 and 210987654321.
+          maxLength: 10000
+          type: string
+      required:
+        - content
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateData:
+      description: The global knowledge to save.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateAttributes"
+        type:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeType"
+      required:
+        - type
+        - attributes
+      type: object
+    SecurityAgentGlobalKnowledgeUpdateRequest:
+      description: Request to replace the global knowledge.
+      properties:
+        data:
+          $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateData"
+      required:
+        - data
+      type: object
     SecurityAgentInvestigationAttributes:
       description: |-
         Attributes of an investigation. When `fields[investigations]` is set, only listed attributes are returned.
@@ -175806,6 +176046,17 @@ components:
           description: The id of the instance.
           type: string
       type: object
+    WorkloadIdentityFederationCapabilities:
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      example:
+        - par_enrollment
+      items:
+        maxLength: 64
+        minLength: 1
+        pattern: "^[a-z0-9_]+$"
+        type: string
+      type: array
+      uniqueItems: true
     XRayServicesIncludeAll:
       description: Include all services.
       properties:
@@ -175888,6 +176139,7 @@ components:
             bits_dev_write: Create and interact with Bits Code sessions.
             bits_investigations_read: View Bits AI investigations.
             bits_investigations_write: Create and manage Bits AI investigations.
+            bits_security_analyst_config_write: Edit Bits AI Security Analyst settings.
             bits_security_analyst_write: Create and manage Bits AI Security Analyst investigations.
             cases_read: View Cases.
             cases_shared_settings_write: Update shared case management settings.
@@ -183187,14 +183439,56 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
     patch:
       description: |-
-        Update a budget's mutable definition. Capacity changes apply to future accounting periods
-        unless `apply_to_current_period` is true.
+        Update a budget's mutable definition. Only the attributes sent are changed. Capacity changes apply to future
+        accounting periods unless `apply_to_current_period` is true.
+
+        You can change the budget's scope (the requests it covers): `user_id`, `team_id`, and `tags` on a budget
+        without a selector, or the `values` of each `selector` entry on a template budget. New requests match the
+        new scope shortly after the update. Spend already counted in the current period is kept unless
+        `track_existing` is true, which recounts the period with the new scope. If the scope change is saved but its
+        recount fails (`track_existing_status` is `failed`), finish it with an update that sets `track_existing` to
+        `true` and passes the `scope_updated_at` from that response as `expected_scope_updated_at`, so the retry
+        recounts the same scope. The window policy and a template budget's dimensions and `per_value` splits cannot change. To
+        change them, create a new budget.
+
+        Returns 400 when a scope attribute does not apply to the budget or a selector change alters its dimensions
+        or `per_value` flags or breaks the list rules described on `selector`. If the request sends a scope
+        attribute, returns 403 when the current or new scope names a provider or model you cannot view. Returns 409
+        when the new scope duplicates another budget or the scope changed concurrently, including when
+        `expected_scope_updated_at` no longer matches. That check detects only scope changes whose timestamps differ
+        at millisecond precision.
       operationId: UpdateAiGatewayBudget
       parameters:
         - $ref: "#/components/parameters/AiGatewayBudgetID"
       requestBody:
         content:
           application/json:
+            examples:
+              fixed_scope_tags:
+                summary: Change the tags of a budget without a selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: "2026-08-27T12:00:00Z"
+                      tags:
+                        model: gpt-5.2-codex
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
+              template_values:
+                summary: Add a user to a template budget's selector
+                value:
+                  data:
+                    attributes:
+                      expected_scope_updated_at: ""
+                      selector:
+                        - dim: user_id
+                          per_value: true
+                          values:
+                            - 11111111-1111-1111-1111-111111111111
+                            - 33333333-3333-3333-3333-333333333333
+                      track_existing: true
+                    id: 11111111-1111-1111-1111-111111111111
+                    type: budgets
             schema:
               $ref: "#/components/schemas/AiGatewayBudgetUpdateRequest"
         required: true
@@ -183214,9 +183508,37 @@ paths:
                         enforcement: BLOCK
                         monitor_id: 12345678
                         name: Coding agents
+                        scope_updated_at:
                         tags: {}
                         updated_at: "2026-08-27T12:00:00Z"
                         warning_threshold: 0.8
+                        window_policy: MONTHLY
+                      id: 11111111-1111-1111-1111-111111111111
+                      type: budgets
+                scope_change:
+                  summary: Template budget with a user added to its selector
+                  value:
+                    data:
+                      attributes:
+                        capacity_microcents: 100000000
+                        created_at: "2026-08-24T12:00:00Z"
+                        created_by: admin@example.com
+                        enabled: true
+                        enforcement: BLOCK
+                        monitor_id: 12345678
+                        name: Coding agents
+                        scope_restricted: false
+                        scope_updated_at: "2026-08-27T12:00:00Z"
+                        selector:
+                          - dim: user_id
+                            per_value: true
+                            values:
+                              - 11111111-1111-1111-1111-111111111111
+                              - 33333333-3333-3333-3333-333333333333
+                        tags: {}
+                        track_existing_status: succeeded
+                        updated_at: "2026-08-27T12:00:00Z"
+                        warning_threshold: 0.9
                         window_policy: MONTHLY
                       id: 11111111-1111-1111-1111-111111111111
                       type: budgets
@@ -183225,8 +183547,12 @@ paths:
           description: OK
         "400":
           $ref: "#/components/responses/BadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
         "404":
           $ref: "#/components/responses/NotFoundResponse"
+        "409":
+          $ref: "#/components/responses/ConflictResponse"
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       security:
@@ -203095,6 +203421,12 @@ paths:
         [Results are paginated similarly to logs](https://docs.datadoghq.com/logs/guide/collect-multiple-logs-with-pagination).
 
         Use this endpoint to build complex events filtering and search.
+
+        To find a monitor’s events, set `filter.query` to `@monitor.id:<monitor_id>` and specify the time range
+        with `filter.from` and `filter.to`. A value of `renotify` in
+        `data[].attributes.attributes.monitor.transition.transition_type` identifies a re-notification event.
+        When present, `data[].attributes.attributes.monitor_notifications` lists the destinations recorded for
+        the event. Confirm delivery separately.
       operationId: SearchEvents
       requestBody:
         content:
@@ -203110,6 +203442,16 @@ paths:
                     timezone: GMT
                   page:
                     cursor: eyJzdGFydEF0IjoiQVFBQUFYS2tMS3pPbm40NGV3QUFBQUJCV0V0clRFdDZVbG8zY3pCRmNsbHJiVmxDWlEifQ==
+                    limit: 25
+                  sort: timestamp
+              monitor_events:
+                summary: Find alert, recovery, and re-notification events for a monitor
+                value:
+                  filter:
+                    from: now-2h
+                    query: "@monitor.id:123456"
+                    to: now
+                  page:
                     limit: 25
                   sort: timestamp
             schema:
@@ -203615,7 +203957,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Authenticated caller lacks the product_analytics_experiments_write permission.
+          description: >-
+            Authenticated caller lacks the product_analytics_experiments_write permission, or lacks Contributor or Editor access to the requested environment.
         "404":
           content:
             application/json:
@@ -203938,7 +204281,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request sets `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or Contributor or Editor access to the flag and environment.
         "409":
           content:
             application/json:
@@ -204007,7 +204350,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204301,7 +204644,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the request changes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions or edit access to the flag and environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, the request includes `datadog_flag_configuration` or `variants` without feature flag and environment read permissions, or the caller lacks Contributor or Editor access to an environment of the bandit's allocation or to the environment the request moves it to. A request that writes any attribute, including only `name` or `tags`, also needs Contributor or Editor access to the bandit's flag, if it has one, and to a flag the request attaches or moves it to.
         "404":
           content:
             application/json:
@@ -204376,7 +204719,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204627,7 +204970,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204831,7 +205174,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204899,7 +205242,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits or bandit starts are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -204982,7 +205325,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks edit access to the bandit's flag or environment.
+            Bandits are not enabled for the organization, the caller lacks the product_analytics_experiments_write permission, or the caller lacks Contributor or Editor access to the bandit's flag or environment.
         "404":
           content:
             application/json:
@@ -208493,7 +208836,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on a feature flag owning one of its allocations.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on a feature flag owning one of its allocations, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -208862,7 +209205,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks feature-flag and environment read permissions for a Datadog-backed configuration.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks feature-flag and environment read permissions for a Datadog-backed configuration, or lacks Contributor or Editor access to the requested environment or to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209156,7 +209499,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -209235,7 +209578,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -210365,7 +210708,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: >-
-            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, or lacks contribute permission on the feature flag owning its allocation.
+            Authenticated caller lacks the product_analytics_experiments_write permission, lacks permission to edit this experiment, lacks contribute permission on the feature flag owning its allocation, or lacks Contributor or Editor access to an environment of the experiment's allocations.
         "404":
           content:
             application/json:
@@ -210978,7 +211321,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -211126,7 +211469,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the `feature_flag_environment_config_write` permission or Editor access to the environment.
         "404":
           content:
             application/json:
@@ -211195,7 +211538,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211264,7 +211607,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211333,7 +211676,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -211402,7 +211745,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment of the schedule's allocation.
         "404":
           content:
             application/json:
@@ -212030,7 +212373,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PatchSavedFilterForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, when `targeting_rules` is supplied, cannot edit a feature flag that uses the saved filter or lacks Editor access to an environment where the saved filter is used.
         "404":
           content:
             application/json:
@@ -212082,7 +212425,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes. Without Editor access to the flag and to those environments, the caller can withdraw only their own suggestions.
         "404":
           content:
             application/json:
@@ -212241,7 +212584,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212337,7 +212680,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, approves their own suggestion without the `feature_flag_approvals_override` permission, or, without that permission, lacks Editor access to the feature flag or to an environment the suggestion changes. Even with that permission, applying an experiment or bandit action, which approval does unless `apply` is false, requires the `product_analytics_experiments_write` permission, Contributor or Editor access to the feature flag and environment, and, for an experiment action, Editor access to the experiment.
         "404":
           content:
             application/json:
@@ -212429,7 +212772,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or, without the `feature_flag_approvals_override` permission, lacks Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -212771,7 +213114,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -212896,7 +213239,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213016,7 +213359,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213080,7 +213423,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213145,7 +213488,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to the environment.
         "404":
           content:
             application/json:
@@ -213352,7 +213695,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeatureFlagForbiddenResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to an environment the suggestion changes.
         "404":
           content:
             application/json:
@@ -213445,7 +213788,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213534,7 +213877,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213591,7 +213934,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -213662,7 +214005,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden
+          description: Forbidden - The caller lacks the required permissions, or lacks Contributor or Editor access to the feature flag or to one or more environments in the organization (this change applies to the flag in every environment).
         "404":
           content:
             application/json:
@@ -244213,9 +244556,10 @@ paths:
       description: |-
         Get metadata for up to 50 metrics in one request: type, description, units, StatsD interval, percentile and
         historical metrics settings, how the metric is ingested, and the product that reports it.
-        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`.
-        The request doesn't fail, and no not-found entry is returned. To find missing metrics, compare the returned `id`
-        values with the names you requested.
+        Results are returned in the order the metrics were requested. Metrics that don't exist are left out of `data`,
+        and no not-found entry is returned. To find missing metrics, compare the returned `id` values with the names you
+        requested. If the service can't check which of the requested metrics belong to your organization, the whole
+        request fails with a server error instead of leaving metrics out; retry the request.
       operationId: ListMetricMetadata
       parameters:
         - description: |-
@@ -244331,18 +244675,6 @@ paths:
               schema:
                 format: int64
                 type: integer
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Internal Server Error. A backend read failed; the response never omits fields instead.
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Service Unavailable. The check of which requested metrics belong to your organization couldn't run. Retry the request.
       security:
         - apiKeyAuth: []
           appKeyAuth: []
@@ -257673,7 +258005,9 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/powerpacks:
     get:
-      description: Get a list of all powerpacks.
+      description: |-
+        Get a paginated list of powerpacks in the organization. If you already have a `powerpack_id`
+        from a dashboard widget, fetch it directly with the Get a powerpack endpoint.
       operationId: ListPowerpacks
       parameters:
         - description: Maximum number of powerpacks in the response.
@@ -257858,7 +258192,9 @@ paths:
         permissions:
           - dashboards_write
     get:
-      description: Get a powerpack.
+      description: |-
+        Get a powerpack definition by ID. Dashboard powerpack widgets already include their
+        `powerpack_id`, so you can fetch a referenced powerpack directly without listing all powerpacks.
       operationId: GetPowerpack
       parameters:
         - description: ID of the powerpack.
@@ -265331,6 +265667,7 @@ paths:
         - Monitor Notification Rules: `monitor-notification-rule`
         - Status Pages: `status-page`
         - Feature Flags: `feature-flag`
+        - Feature Flag Environments: `feature-flag-environment`
         - Network Path Configs: `network-path-config`
 
         AI Gateway provider policies control configuration and inherited model/catalog/pricing visibility. Route policies control route configuration and identifying nested references.
@@ -265374,6 +265711,7 @@ paths:
         Monitor Notification Rules  | `viewer`, `editor`
         Status Pages                | `viewer`, `responder`, `manager`
         Feature Flags               | `viewer`, `contributor`, `editor`
+        Feature Flag Environments   | `viewer`, `contributor`, `editor`
         Network Path Configs        | `viewer`, `editor`
       operationId: UpdateRestrictionPolicy
       parameters:
@@ -287853,6 +288191,132 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security_monitoring/security_agent/global_knowledge:
+    get:
+      description: |-
+        Get the organization's global knowledge, shown as General Org Context in Datadog: one free-text document that
+        Bits Security Analyst reads in every investigation. An organization that never saved one gets `version` `0` and
+        empty `content`.
+      operationId: GetSecurityAgentGlobalKnowledge
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The organization's global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: Our production AWS accounts are 123456789012 and 210987654321.
+                        modified_at: "2026-12-10T09:00:00Z"
+                        version: 4
+                      id: "1234567"
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_signals_read
+      summary: Get the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 10
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
+    put:
+      description: |-
+        Replace the whole global knowledge document, shown as General Org Context in Datadog. To change part of it, get
+        it first and send the full new text. An empty `content` clears the document. Saving content equal to the current
+        content writes nothing and returns the current version. Returns `409` when the content matches any other org
+        context entry in the organization, including entries awaiting review in Datadog.
+      operationId: UpdateSecurityAgentGlobalKnowledge
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      content: Our production AWS accounts are 123456789012 and 210987654321.
+                    type: global_knowledge
+            schema:
+              $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeUpdateRequest"
+        description: The new global knowledge.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The saved global knowledge
+                  value:
+                    data:
+                      attributes:
+                        author_uuid: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+                        content: Our production AWS accounts are 123456789012 and 210987654321.
+                        modified_at: "2026-12-10T09:30:00Z"
+                        version: 5
+                      id: "1234567"
+                      type: global_knowledge
+              schema:
+                $ref: "#/components/schemas/SecurityAgentGlobalKnowledgeResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - bits_security_analyst_config_write
+      summary: Update the global knowledge
+      tags:
+        - Bits Security Analyst
+      x-menu-order: 11
+      "x-permission":
+        operator: OR
+        permissions:
+          - bits_security_analyst_config_write
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        To request access, contact [Datadog support](https://docs.datadoghq.com/help/) or your Customer Success Manager.
   /api/v2/security_monitoring/security_agent/investigations:
     get:
       description: |-
@@ -308557,6 +309021,83 @@ paths:
         - Cloud Authentication
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
+    patch:
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
+      operationId: UpdateAWSCloudAuthIntakeMapping
+      parameters:
+        - $ref: "#/components/parameters/IntakeMappingID"
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      capabilities:
+                        - par_enrollment
+                    type: aws_cloud_auth_intake_mapping
+            schema:
+              $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
+                        capabilities:
+                          - par_enrollment
+                      id: c5c758c6-18c2-4484-ae3f-46b84128404a
+                      type: aws_cloud_auth_intake_mapping
+              schema:
+                $ref: "#/components/schemas/AWSCloudAuthIntakeMappingResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Conflict
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - workload_identity_federation_write
+      summary: Update an AWS cloud authentication intake mapping
+      tags:
+        - Cloud Authentication
+      x-codegen-request-body-name: body
+      x-menu-order: 17
+      x-permission:
+        operator: OR
+        permissions:
+          - workload_identity_federation_write
+      x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
   /api/v2/wif/aws/persona_mapping:
     get:
       description: List all AWS cloud authentication persona mappings. This endpoint retrieves all configured persona mappings that associate AWS IAM principals with Datadog users.
@@ -309159,7 +309700,7 @@ paths:
       summary: List all Custom OIDC intake mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 29
+      x-menu-order: 30
       x-permission:
         operator: OR
         permissions:
@@ -309240,7 +309781,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 31
+      x-menu-order: 32
       x-permission:
         operator: OR
         permissions:
@@ -309291,7 +309832,7 @@ paths:
       summary: Delete a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 32
+      x-menu-order: 33
       x-permission:
         operator: OR
         permissions:
@@ -309358,7 +309899,7 @@ paths:
       summary: Get a Custom OIDC intake mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 30
+      x-menu-order: 31
       x-permission:
         operator: OR
         permissions:
@@ -309413,7 +309954,7 @@ paths:
       summary: List all Custom OIDC persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 21
+      x-menu-order: 22
       x-permission:
         operator: OR
         permissions:
@@ -309493,7 +310034,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 23
+      x-menu-order: 24
       x-permission:
         operator: OR
         permissions:
@@ -309544,7 +310085,7 @@ paths:
       summary: Delete a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 24
+      x-menu-order: 25
       x-permission:
         operator: OR
         permissions:
@@ -309612,7 +310153,7 @@ paths:
       summary: Get a Custom OIDC persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 22
+      x-menu-order: 23
       x-permission:
         operator: OR
         permissions:
@@ -309666,7 +310207,7 @@ paths:
       summary: List all Custom OIDC providers
       tags:
         - Cloud Authentication
-      x-menu-order: 17
+      x-menu-order: 18
       x-permission:
         operator: OR
         permissions:
@@ -309744,7 +310285,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 19
+      x-menu-order: 20
       x-permission:
         operator: OR
         permissions:
@@ -309801,7 +310342,7 @@ paths:
       summary: Delete a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 20
+      x-menu-order: 21
       x-permission:
         operator: OR
         permissions:
@@ -309868,7 +310409,7 @@ paths:
       summary: Get a Custom OIDC provider
       tags:
         - Cloud Authentication
-      x-menu-order: 18
+      x-menu-order: 19
       x-permission:
         operator: OR
         permissions:
@@ -309921,7 +310462,7 @@ paths:
       summary: List HCP Terraform persona mappings
       tags:
         - Cloud Authentication
-      x-menu-order: 25
+      x-menu-order: 26
       x-permission:
         operator: OR
         permissions:
@@ -309998,7 +310539,7 @@ paths:
       tags:
         - Cloud Authentication
       x-codegen-request-body-name: body
-      x-menu-order: 27
+      x-menu-order: 28
       x-permission:
         operator: OR
         permissions:
@@ -310043,7 +310584,7 @@ paths:
       summary: Delete an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 28
+      x-menu-order: 29
       x-permission:
         operator: OR
         permissions:
@@ -310103,7 +310644,7 @@ paths:
       summary: Get an HCP Terraform persona mapping
       tags:
         - Cloud Authentication
-      x-menu-order: 26
+      x-menu-order: 27
       x-permission:
         operator: OR
         permissions:
@@ -310878,7 +311419,8 @@ tags:
     name: Bits AI
   - description: |-
       Use the Bits Security Analyst endpoints to start investigations of your Cloud SIEM signals, find their
-      investigations, read an investigation's verdict and findings, and count investigations.
+      investigations, read an investigation's verdict and findings, and count investigations. Manage the
+      organization context Bits Security Analyst reads in every investigation.
     name: Bits Security Analyst
   - description: |-
       Manage CI Visibility opt-in status for your GitHub accounts and repositories. See the
