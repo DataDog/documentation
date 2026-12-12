@@ -111,6 +111,8 @@ Use the `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable to set how lon
 
 **Note**: The `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` environment variable is available for Worker versions 2.19.0 and later.
 
+On Kubernetes, if you use the Helm chart, set `terminationGracePeriodSeconds` instead. The chart sets `DD_OP_GRACEFUL_SHUTDOWN_LIMIT_SECS` to 10 seconds less than that value. See [Set the shutdown time limit][15] for more information.
+
 ## Enable the health check endpoint and the liveness and readiness probes
 
 Configure your load balancer's health check with the `/health` endpoint to check that the Worker is up and running. See [Load balancer configurations][13] for more recommendations on setting up a load balancer in front of the Worker.
@@ -143,3 +145,4 @@ api:
 [12]: /observability_pipelines/configuration/secrets_management/
 [13]: /observability_pipelines/scaling_and_performance/best_practices_for_scaling_observability_pipelines/#load-balancer-configurations
 [14]: /observability_pipelines/scaling_and_performance/buffering_and_backpressure/#graceful-shutdown-and-draining
+[15]: /observability_pipelines/guide/configure_durable_disk_buffers_on_kubernetes/#set-the-shutdown-time-limit
