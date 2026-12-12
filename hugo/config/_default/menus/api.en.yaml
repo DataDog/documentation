@@ -11123,6 +11123,71 @@ menu:
       url: /api/latest/bits-security-analyst/
       identifier: bits-security-analyst
       generated: true
+    - name: Update a situational knowledge entry
+      url: /api/latest/bits-security-analyst/update-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-update-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 13
+    - name: Get a situational knowledge entry
+      url: /api/latest/bits-security-analyst/get-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-get-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 12
+    - name: Delete a situational knowledge entry
+      url: /api/latest/bits-security-analyst/delete-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-delete-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 14
+    - name: Create a situational knowledge entry
+      url: /api/latest/bits-security-analyst/create-a-situational-knowledge-entry/
+      identifier: bits-security-analyst-create-a-situational-knowledge-entry
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 11
+    - name: List situational knowledge
+      url: /api/latest/bits-security-analyst/list-situational-knowledge/
+      identifier: bits-security-analyst-list-situational-knowledge
+      parent: bits-security-analyst
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListSecurityAgentSituationalKnowledge
+        unstable:
+          - v2
+        order: 10
     - name: Update outreach policy rules
       url: /api/latest/bits-security-analyst/update-outreach-policy-rules/
       identifier: bits-security-analyst-update-outreach-policy-rules
@@ -13004,7 +13069,7 @@ menu:
           - GetTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 26
+        order: 27
     - name: Delete an HCP Terraform persona mapping
       url: /api/latest/cloud-authentication/delete-an-hcp-terraform-persona-mapping/
       identifier: cloud-authentication-delete-an-hcp-terraform-persona-mapping
@@ -13017,7 +13082,7 @@ menu:
           - DeleteTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 28
+        order: 29
     - name: Create an HCP Terraform persona mapping
       url: /api/latest/cloud-authentication/create-an-hcp-terraform-persona-mapping/
       identifier: cloud-authentication-create-an-hcp-terraform-persona-mapping
@@ -13030,7 +13095,7 @@ menu:
           - CreateTerraformCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 27
+        order: 28
     - name: List HCP Terraform persona mappings
       url: /api/latest/cloud-authentication/list-hcp-terraform-persona-mappings/
       identifier: cloud-authentication-list-hcp-terraform-persona-mappings
@@ -13043,7 +13108,7 @@ menu:
           - ListTerraformCloudAuthPersonaMappings
         unstable:
           - v2
-        order: 25
+        order: 26
     - name: Get a Custom OIDC provider
       url: /api/latest/cloud-authentication/get-a-custom-oidc-provider/
       identifier: cloud-authentication-get-a-custom-oidc-provider
@@ -13056,7 +13121,7 @@ menu:
           - GetOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 18
+        order: 19
     - name: Delete a Custom OIDC provider
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-provider/
       identifier: cloud-authentication-delete-a-custom-oidc-provider
@@ -13069,7 +13134,7 @@ menu:
           - DeleteOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 20
+        order: 21
     - name: Create a Custom OIDC provider
       url: /api/latest/cloud-authentication/create-a-custom-oidc-provider/
       identifier: cloud-authentication-create-a-custom-oidc-provider
@@ -13082,7 +13147,7 @@ menu:
           - CreateOIDCCloudAuthProvider
         unstable:
           - v2
-        order: 19
+        order: 20
     - name: List all Custom OIDC providers
       url: /api/latest/cloud-authentication/list-all-custom-oidc-providers/
       identifier: cloud-authentication-list-all-custom-oidc-providers
@@ -13095,7 +13160,7 @@ menu:
           - ListOIDCCloudAuthProviders
         unstable:
           - v2
-        order: 17
+        order: 18
     - name: Get a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/get-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-get-a-custom-oidc-persona-mapping
@@ -13108,7 +13173,7 @@ menu:
           - GetOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 22
+        order: 23
     - name: Delete a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-delete-a-custom-oidc-persona-mapping
@@ -13121,7 +13186,7 @@ menu:
           - DeleteOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 24
+        order: 25
     - name: Create a Custom OIDC persona mapping
       url: /api/latest/cloud-authentication/create-a-custom-oidc-persona-mapping/
       identifier: cloud-authentication-create-a-custom-oidc-persona-mapping
@@ -13134,7 +13199,7 @@ menu:
           - CreateOIDCCloudAuthPersonaMapping
         unstable:
           - v2
-        order: 23
+        order: 24
     - name: List all Custom OIDC persona mappings
       url: /api/latest/cloud-authentication/list-all-custom-oidc-persona-mappings/
       identifier: cloud-authentication-list-all-custom-oidc-persona-mappings
@@ -13147,7 +13212,7 @@ menu:
           - ListOIDCCloudAuthPersonaMappings
         unstable:
           - v2
-        order: 21
+        order: 22
     - name: Get a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/get-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-get-a-custom-oidc-intake-mapping
@@ -13160,7 +13225,7 @@ menu:
           - GetOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 30
+        order: 31
     - name: Delete a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/delete-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-delete-a-custom-oidc-intake-mapping
@@ -13173,7 +13238,7 @@ menu:
           - DeleteOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 32
+        order: 33
     - name: Create a Custom OIDC intake mapping
       url: /api/latest/cloud-authentication/create-a-custom-oidc-intake-mapping/
       identifier: cloud-authentication-create-a-custom-oidc-intake-mapping
@@ -13186,7 +13251,7 @@ menu:
           - CreateOIDCCloudAuthIntakeMapping
         unstable:
           - v2
-        order: 31
+        order: 32
     - name: List all Custom OIDC intake mappings
       url: /api/latest/cloud-authentication/list-all-custom-oidc-intake-mappings/
       identifier: cloud-authentication-list-all-custom-oidc-intake-mappings
@@ -13199,7 +13264,7 @@ menu:
           - ListOIDCCloudAuthIntakeMappings
         unstable:
           - v2
-        order: 29
+        order: 30
     - name: Get a GitHub cloud authentication persona mapping
       url: /api/latest/cloud-authentication/get-a-github-cloud-authentication-persona-mapping/
       identifier: cloud-authentication-get-a-github-cloud-authentication-persona-mapping
@@ -13356,6 +13421,19 @@ menu:
         unstable:
           - v2
         order: 1
+    - name: Update an AWS cloud authentication intake mapping
+      url: /api/latest/cloud-authentication/update-an-aws-cloud-authentication-intake-mapping/
+      identifier: cloud-authentication-update-an-aws-cloud-authentication-intake-mapping
+      parent: cloud-authentication
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateAWSCloudAuthIntakeMapping
+        unstable:
+          - v2
+        order: 17
     - name: Get an AWS cloud authentication intake mapping
       url: /api/latest/cloud-authentication/get-an-aws-cloud-authentication-intake-mapping/
       identifier: cloud-authentication-get-an-aws-cloud-authentication-intake-mapping
