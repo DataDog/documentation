@@ -150332,6 +150332,18 @@ components:
             $ref: "#/components/schemas/SensitiveDataScannerGroupItem"
           type: array
       type: object
+    SensitiveDataScannerGroupManagementMode:
+      description: |-
+        How the rules of the scanning group are managed. A `managed` group includes every library rule
+        with one of its subscribed rule labels. A `user` group only includes the rules added to it.
+      enum:
+        - managed
+        - user
+      example: user
+      type: string
+      x-enum-varnames:
+        - MANAGED
+        - USER
     SensitiveDataScannerGroupRelationships:
       description: Relationships of the group.
       properties:
@@ -150362,15 +150374,17 @@ components:
         - type
       type: object
     SensitiveDataScannerGroupTargetType:
-      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard.
+      description: Type of target whose scanning groups are served by the target-scoped group routes. `llm_observability` is Agent Observability, `ai_guard` is AI Guard, `code` is Code Security secret scanning.
       enum:
         - llm_observability
         - ai_guard
+        - code
       example: llm_observability
       type: string
       x-enum-varnames:
         - LLM_OBSERVABILITY
         - AI_GUARD
+        - CODE
     SensitiveDataScannerGroupType:
       default: sensitive_data_scanner_group
       description: Sensitive Data Scanner group type.
@@ -150975,10 +150989,18 @@ components:
           description: Whether or not the group is enabled.
           example: true
           type: boolean
+        management_mode:
+          $ref: "#/components/schemas/SensitiveDataScannerGroupManagementMode"
         name:
           description: Name of the group.
           example: Agent Observability Span Scanning
           type: string
+        subscribed_rule_labels:
+          description: Labels of the library rules included in a managed group. Empty for a user group.
+          example: ["domain:secret"]
+          items:
+            type: string
+          type: array
         targets:
           description: Targets the scanning group applies to. A scanning group has a single target for now.
           items:
@@ -290341,8 +290363,8 @@ paths:
   /api/v2/sensitive-data-scanner/groups:
     get:
       description: |-
-        List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.
-        The list always includes the default scanning group of the target.
+        List the scanning groups of a target, such as Agent Observability, AI Guard, or Code Security, with their rules included.
+        The list always includes the default scanning groups of the target.
         Scanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.
       operationId: ListTargetScanningGroups
       parameters:
@@ -290435,7 +290457,7 @@ paths:
   /api/v2/sensitive-data-scanner/groups/{group_id}:
     get:
       description: |-
-        Get an Agent Observability or AI Guard scanning group, with its rules included.
+        Get an Agent Observability, AI Guard, or Code Security scanning group, with its rules included.
         Scanning groups of logs, RUM, events, and APM are reported as not found.
       operationId: GetScanningGroup
       parameters:
