@@ -78,3 +78,13 @@ entries:
     operations:
       - GetSecurityAgentInvestigation
     title: Add new attributes to Bits Security Analyst investigations
+  - change_type: added
+    date: '2026-12-12'
+    link: https://github.com/DataDog/documentation/pull/42719
+    operations:
+      - CreateSecurityAgentProceduralKnowledge
+      - DeleteSecurityAgentProceduralKnowledge
+      - GetSecurityAgentProceduralKnowledge
+      - ListSecurityAgentProceduralKnowledge
+      - UpdateSecurityAgentProceduralKnowledge
+    title: Publish the Bits Security Analyst procedural knowledge API
