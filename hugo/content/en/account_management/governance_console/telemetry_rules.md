@@ -16,13 +16,17 @@ further_reading:
   text: 'Tag Indexing Rules'
 ---
 
+{{< site-region region="gov" >}}
+<div class="alert alert-warning">Telemetry rules are not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
+
 ## Overview
 
 Use telemetry rules in the Governance Console to govern the tags, indexing, and volume of metrics, logs, spans, events, and RUM data. Telemetry rules help standardize tagging, manage ingested and indexed volume, and reduce costs from unused or redundant telemetry.
 
 ## Prerequisites
 
-You need the `governance_console_read` permission to view telemetry rules. To create, edit, or delete rules, you need the `telemetry_rules_write` permission or the Datadog Admin role. To enable filtering on a rule, you need the `telemetry_rules_enforcement_write` permission.
+You need the `telemetry_rules_read` permission to view telemetry rules. To create, edit, or delete rules, you need the `telemetry_rules_create` permission. To enable filtering on a rule, or to edit or delete a rule with filtering enabled, you also need the `telemetry_rules_activate` permission.
 
 ## Telemetry rule types
 
