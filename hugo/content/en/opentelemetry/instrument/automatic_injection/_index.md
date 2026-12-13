@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-On Kubernetes, the [OpenTelemetry Operator][1] instruments your applications without changes to their code or images. You annotate your workloads, and the OpenTelemetry Operator injects the OpenTelemetry SDK when their pods start. You manage the configuration in one place: the `Instrumentation` resource.
+On Kubernetes, the [OpenTelemetry Operator][1] instruments your applications without changes to their code or images. You annotate your workloads, and the OpenTelemetry Operator injects the OpenTelemetry SDK when their pods start. You manage the configuration in one place: an `Instrumentation` custom resource, a Kubernetes resource type that the OpenTelemetry Operator defines.
 
 The `Instrumentation` resource also sets which OpenTelemetry SDK the OpenTelemetry Operator injects: a DDOT SDK or an upstream OpenTelemetry SDK. Both follow the OpenTelemetry Semantic Conventions, send their telemetry over OTLP, and use the standard OpenTelemetry configuration:
 
@@ -62,12 +62,7 @@ Install the OpenTelemetry Operator and the OpenTelemetry Collectors, in one of t
 <span id="adapt-an-existing-setup"></span>
 <span id="adapt-to-ddot-with-a-coding-agent"></span>
 
-Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill. Your applications can have no instrumentation, OpenTelemetry SDKs, Datadog SDKs, or a mix. The skill keeps the OpenTelemetry instrumentation already in place. See also [Migrate existing instrumentation][19].
-
-- **On a cluster with no OpenTelemetry setup**: The skill runs the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer), which installs the OpenTelemetry SDKs, through the OpenTelemetry Operator, and the OpenTelemetry Collectors.
-- **On a cluster with an existing setup**: The skill adapts the OpenTelemetry Collectors, the `Instrumentation` resource, and the OpenTelemetry SDK configuration.
-
-Then the skill verifies the setup and troubleshoots failures.
+Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill, for a new setup or a migration.
 
 <div class="alert alert-info">The <code>dd-apm</code> skill sets up only DDOT components, such as DDOT SDKs and the DDOT Collector. For an upstream setup, use the <a href="#install-with-the-opentelemetry-kube-stack-installer">OpenTelemetry Kube Stack installer</a> with the upstream components.</div>
 
@@ -90,6 +85,13 @@ Set up Datadog APM with OpenTelemetry on my Kubernetes cluster for the applicati
 
 The same prompt works for a new setup and for a migration. The skill inspects the repository and the cluster first, and asks you to approve each change.
 
+Your applications can have no instrumentation, OpenTelemetry SDKs, Datadog SDKs, or a mix. The skill keeps the OpenTelemetry instrumentation already in place. See also [Migrate existing instrumentation][19].
+
+- **On a cluster with no OpenTelemetry setup**: The skill runs the [OpenTelemetry Kube Stack installer](#install-with-the-opentelemetry-kube-stack-installer), which installs the OpenTelemetry SDKs, through the OpenTelemetry Operator, and the OpenTelemetry Collectors.
+- **On a cluster with an existing setup**: The skill adapts the OpenTelemetry Collectors, the `Instrumentation` resource, and the OpenTelemetry SDK configuration.
+
+Then the skill verifies the setup and troubleshoots failures.
+
 ### With the OpenTelemetry Kube Stack installer
 
 <span id="install-with-the-opentelemetry-kube-stack-installer"></span>
@@ -98,7 +100,7 @@ The same prompt works for a new setup and for a migration. The skill inspects th
 To install the components yourself, use Datadog's OpenTelemetry Kube Stack installer, which is built on the [OpenTelemetry Kube Stack Helm chart][16]. The installer supports DDOT and upstream components. One installation sets up two things:
 
 - **Automatic instrumentation of your workloads**: The installer deploys the OpenTelemetry Operator with an `Instrumentation` resource, and a `daemon` OpenTelemetry Collector. This DaemonSet receives the telemetry of the pods and enriches it with their Kubernetes and host metadata.
-- **OpenTelemetry-based Kubernetes monitoring**: The `daemon` OpenTelemetry Collector also collects the host and kubelet metrics and the container logs of each node. A `cluster` OpenTelemetry Collector collects the cluster-level metrics and the Kubernetes events.
+- **Kubernetes monitoring**: The OpenTelemetry Collectors also monitor your cluster. The `daemon` OpenTelemetry Collector collects the host and kubelet metrics and the container logs of each node. A `cluster` OpenTelemetry Collector collects the cluster-level metrics and the Kubernetes events.
 
 The installer also installs cert-manager if your cluster doesn't have it. For DDOT, it also installs a Datadog Agent for the DDOT SDK add-ons by default. Datadog recommends this Datadog Agent for the add-ons, but it's optional. Without it (`DD_AGENT_ENABLED=false`), the DDOT SDKs still send their traces, metrics, and logs to the OpenTelemetry Collector. The upstream installation doesn't install a Datadog Agent.
 
