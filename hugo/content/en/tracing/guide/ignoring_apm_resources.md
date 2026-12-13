@@ -440,7 +440,7 @@ Some language tracers can drop traces before they are sent to the Datadog Agent.
 2. Filtering traces this way removes these requests from <a href="/tracing/guide/metrics_namespace/">trace metrics</a>. For information on how to reduce ingestion without affecting the trace metrics, see <a href="/tracing/trace_ingestion/ingestion_controls">ingestion controls</a>.</div>
 
 
-{{< programming-lang-wrapper langs="ruby,python,nodeJS,java" >}}
+{{< programming-lang-wrapper langs="ruby,python,nodeJS,java,go" >}}
 
 {{< programming-lang lang="ruby" >}}
 
@@ -543,6 +543,21 @@ public class GreetingController {
 ```
 
 [1]: /tracing/trace_collection/custom_instrumentation/java/#extending-tracers
+{{< /programming-lang >}}
+
+{{< programming-lang lang="go" >}}
+
+Starting in `dd-trace-go` v2.12.0, the Echo v4 integration supports the `DD_TRACE_ECHO_IGNORED_ROUTES` environment variable to skip tracing for specific routes:
+
+```shell
+DD_TRACE_ECHO_IGNORED_ROUTES="GET /ready,POST /health"
+```
+
+Specify comma-separated entries in the form `METHOD /pattern`. The middleware matches each entry against the request method and the route pattern registered by Echo, not the request URL. For parameterized routes, use the registered pattern (for example, `GET /users/:id` instead of `GET /users/123`).
+
+Malformed entries are logged and ignored. Matching routes skip the Echo middleware span and any AppSec monitoring performed by that middleware, matching the [`WithIgnoreRequest`][1] option behavior.
+
+[1]: https://pkg.go.dev/github.com/DataDog/dd-trace-go/contrib/labstack/echo.v4/v2#WithIgnoreRequest
 {{< /programming-lang >}}
 {{< /programming-lang-wrapper >}}
 
