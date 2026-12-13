@@ -25,14 +25,14 @@ The `Instrumentation` resource also sets which OpenTelemetry SDK the OpenTelemet
 For each workload, the OpenTelemetry Operator injects one of the following:
 
 - **The OpenTelemetry SDK and its configuration**: Use the `instrumentation.opentelemetry.io/inject-<language>` annotation for Java, .NET, Node.js, and Python applications.
-- **Only the OpenTelemetry SDK configuration**: Use the `instrumentation.opentelemetry.io/inject-sdk` annotation for workloads that already include their OpenTelemetry SDK. This covers applications with a [manually managed OpenTelemetry SDK][15], including all Go applications, which are built with their OpenTelemetry SDK (see the [Go page][2]). These workloads get the same configuration from the `Instrumentation` resource as the injected ones.
+- **Only the OpenTelemetry SDK configuration**: Use the `instrumentation.opentelemetry.io/inject-sdk` annotation for workloads that already include their OpenTelemetry SDK. This covers applications with a [manually managed OpenTelemetry SDK][15], and applications built with their OpenTelemetry SDK at compile time, such as Go applications (see the [Go page][2]). These workloads get only the common configuration of the `Instrumentation` resource, such as `spec.env` and `spec.exporter`.
 
 {{< tabs >}}
 {{% tab "DDOT" %}}
 
 {{< img src="/opentelemetry/architecture/otel-architecture-ddot-and-datadog-agent.png" alt="The OpenTelemetry Operator injects the DDOT SDK, Datadog's version of the OpenTelemetry SDKs, or only its configuration, into your applications. The DDOT SDK sends traces, metrics, and logs over OTLP to the DDOT Collector, which sends them to Datadog, and optionally to other OTLP backends. A Datadog Agent for the add-ons, which collects no core OpenTelemetry telemetry, proxies Remote Configuration for the DDOT SDKs and sends the add-on data to Datadog." style="width:100%;" >}}
 
-The OpenTelemetry Operator only sets up the workloads. The DDOT SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector. They also connect to a [Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons).
+The OpenTelemetry Operator only sets up the workloads. The DDOT SDKs send their traces, metrics, and logs over OTLP to the OpenTelemetry Collector. To use the add-ons, Datadog recommends that they also connect to a [Datadog Agent for the add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), which proxies Remote Configuration and transports the add-ons' data, such as Live Debugger snapshots and Continuous Profiler profiles, but no core OpenTelemetry telemetry.
 
 {{% /tab %}}
 {{% tab "Upstream OpenTelemetry" %}}
@@ -53,7 +53,7 @@ The OpenTelemetry Operator only sets up the workloads. The upstream OpenTelemetr
 
 ## Install the components
 
-Install the OpenTelemetry Operator, the OpenTelemetry Collectors, and, with DDOT SDKs, a Datadog Agent for the DDOT SDK add-ons, in one of three ways. If some of them are already installed in your cluster, Datadog recommends that the coding agent adapts them. To adapt them yourself, see [With your own OpenTelemetry Operator](#with-your-own-opentelemetry-operator).
+Install the OpenTelemetry Operator and the OpenTelemetry Collectors, in one of three ways. With DDOT SDKs, Datadog also recommends a Datadog Agent for their add-ons. If some of these components are already installed in your cluster, Datadog recommends that the coding agent adapts them. To adapt them yourself, see [With your own OpenTelemetry Operator](#with-your-own-opentelemetry-operator).
 
 ### With a coding agent (recommended)
 
