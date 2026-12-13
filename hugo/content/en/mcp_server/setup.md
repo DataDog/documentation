@@ -51,7 +51,7 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 1. Sign in to Datadog:
    1. In {{< ui >}}Plugins{{< /ui >}}, select the Datadog plugin on the {{< ui >}}Installed{{< /ui >}} tab.
-   1. On the plugin's {{< ui >}}Accounts{{< /ui >}} tab, click **Sign in**.
+   1. On the plugin's {{< ui >}}Accounts{{< /ui >}} tab, click {{< ui >}}Sign in{{< /ui >}}.
    1. Log in to Datadog in your browser and approve the access request. When sign-in succeeds, the account shows a {{< ui >}}CONNECTED{{< /ui >}} badge.
 
 1. Run `/ddtoolsets` to enable or disable groups of [product-specific MCP tools](#toolsets).
