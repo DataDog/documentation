@@ -41,7 +41,7 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin from the Antigravity marketplace:
-   - **App or IDE**: In the sidebar, click {{< ui >}}Plugins{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and sign in to the Datadog MCP Server in the following steps.
+   - **App or IDE**: In the sidebar, click {{< ui >}}Plugins{{< /ui >}}. On the {{< ui >}}Marketplace{{< /ui >}} tab, search for `Datadog`, then click the **Add** button (**+**) to add the plugin. The plugin's {{< ui >}}Accounts{{< /ui >}} tab shows an MCP error until you select your site and sign in to Datadog in the following steps.
    - **CLI**: Run the following command:
      <pre><code>agy plugin install datadog@antigravity-plugins-partners</code></pre>
 
