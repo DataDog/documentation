@@ -37,7 +37,7 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 **Note**: If you previously installed the Datadog MCP Server manually (for example, a `datadog` entry in your `mcp_config.json` file), remove or disable it. Otherwise, the agent might call that server instead of the plugin's `datadog-antigravity` server.
 
 [1]: https://github.com/datadog-labs/antigravity-plugin
-[3]: https://github.com/datadog-labs/antigravity-plugin/blob/main/docs/plugin-installation.md
+[3]: https://github.com/datadog-labs/antigravity-plugin/wiki/Installation-instructions
 
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
 1. Install the Datadog plugin from the Antigravity marketplace:
