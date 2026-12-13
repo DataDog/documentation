@@ -60,7 +60,7 @@ Install the Datadog plugin from the Antigravity marketplace. The plugin packages
 
 <div class="alert alert-info">
 <ul>
-  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> again.</li>
+  <li>Plugin updates reset the plugin's configuration, including your Datadog site. After an update, run <code>/ddsetup</code> and sign in again.</li>
   <li>To change your site, or to troubleshoot a server that stopped responding, run <code>/ddconfig</code>. After changing your site, sign in again.</li>
   <li>To switch to another organization on the same site, click {{< ui >}}Sign out{{< /ui >}} on the plugin's {{< ui >}}Accounts{{< /ui >}} tab, then click {{< ui >}}Sign in{{< /ui >}} and choose the organization in your browser.</li>
   <li>See the <a href="https://github.com/datadog-labs/antigravity-plugin/blob/main/README.md">plugin repository</a> for all available slash commands and configuration options.</li>
