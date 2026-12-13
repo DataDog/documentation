@@ -307,7 +307,53 @@ For all configuration options and details, including multi-region and multi-acco
 {{< /tabs >}}
 
 
-After your Forwarder deployment is done, [set up triggers][2].
+After your Forwarder deployment is done, don't forget to [set up triggers][2].
+
+The Forwarder's own execution role is granted the following permissions, and may get additional ones based on your [configuration](#configuration):
+
+```json
+[
+  {
+    "Effect": "Allow",
+    "Action": [
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+      "s3:GetObject",
+      "kms:Decrypt",
+      "sqs:ReceiveMessage",
+      "sqs:DeleteMessage",
+      "sqs:GetQueueAttributes"
+    ],
+    "Resource": "*"
+  },
+  {
+    "Effect": "Allow",
+    "Action": "secretsmanager:GetSecretValue",
+    "Resource": "<ARN of the auto-created Datadog API key secret>"
+  },
+  {
+    "Effect": "Allow",
+    "Action": [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject"
+    ],
+    "Resource": "<ARN of the failed-event storage bucket>/*"
+  },
+  {
+    "Effect": "Allow",
+    "Action": "s3:ListBucket",
+    "Resource": "<ARN of the failed-event storage bucket>",
+    "Condition": {
+      "StringLike": {
+        "s3:prefix": "failed_events/*"
+      }
+    }
+  }
+]
+```
+
 ## Upgrade
 
 ### Upgrade to a new version
@@ -635,20 +681,7 @@ Control which logs the Forwarder sends to Datadog by matching their messages. Th
 
 ### Failed event storage
 
-By default, when the Forwarder can't deliver a batch of logs to Datadog, it stores the batch instead of dropping it. Failed batches are stored in a dedicated S3 bucket we create ourselves unless you provide own. Furthermore, we also create an EventBridge Scheduler rule that invokes the Forwarder every 6 hours to resend batches in the storage with the following permission:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Action": "lambda:InvokeFunction",
-      "Resource": "<ARN of the Datadog Forwarder Lambda function>"
-    }
-  ]
-}
-```
+By default, when the Forwarder can't deliver a batch of logs to Datadog, it stores the batch instead of dropping it. Failed batches are stored in a dedicated S3 bucket we create ourselves unless you provide own. Furthermore, we also create an EventBridge Scheduler rule that invokes the Forwarder every 6 hours to resend batches in the storage.
 
 Stored objects expire automatically after 30 days by default. If you supply your own bucket, you manage retention yourself.
 
@@ -685,7 +718,7 @@ If your Datadog site doesn't support AWS PrivateLink, you can send logs through 
 | `DdNoProxy` | `dd_no_proxy` | `NO_PROXY` | Comma-separated list of domains to exclude from the proxy. |
 | `DdNoSsl` | `dd_no_ssl` | `DD_NO_SSL` | Connects to the proxy over HTTP. |
 | `DdSkipSslValidation` | `dd_skip_ssl_validation` | `DD_SKIP_SSL_VALIDATION` | Skips server certificate validation when connecting to the proxy over HTTPS with a self-signed certificate. |
-| `DdCompressionLevel` | `dd_compression_level` | `DD_COMPRESSION_LEVEL` | Compression level from `0` (disabled) to `9` (best compression) for data sent through the proxy. |
+| `DdCompressionLevel` | `dd_compression_level` | `DD_COMPRESSION_LEVEL` | Compression level from `0` (disabled) to `9` (best compression). Useful when sending logs through a proxy. |
 
 ### FIPS
 
