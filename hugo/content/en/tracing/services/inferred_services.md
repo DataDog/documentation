@@ -88,9 +88,11 @@ If you are using Helm, include these environment variables in your `values.yaml`
 {{% /tab %}}
 {{% tab "OpenTelemetry Collector" %}}
 
-For new OpenTelemetry Collector configurations, use the recommended [`span_metrics` connector configuration][6]. Its dimensions include the peer-service attributes Datadog uses for inference. The set differs from the `peer_tags` list below, so inferred entities can differ between the two configurations.
+Starting from `opentelemetry-collector-contrib` [v0.116.0][3], no manual configuration is needed when using the Datadog Connector. The `compute_stats_by_span_kind` and `peer_tags_aggregation` settings are enabled by default, and the default peer tags listed below are included automatically (`peer_tags` only adds tags beyond the defaults).
 
-If your configuration uses the Datadog Connector, use `opentelemetry-collector-contrib` [v0.95.0][1] or later and update this configuration:
+For new OpenTelemetry Collector configurations, Datadog recommends the [`span_metrics` connector configuration][6]. Its dimensions include the peer-service attributes Datadog uses for inference. The set differs from the `peer_tags` list below, so inferred entities can differ between the two configurations.
+
+If your configuration uses the Datadog Connector on `opentelemetry-collector-contrib` [v0.95.0][1] through [v0.115.0][4] (or if you need to add `peer_tags` beyond the defaults), update this configuration:
 
 {{< code-block lang="yaml"  collapsible="true" >}}
 
@@ -120,6 +122,8 @@ exporters:
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.95.0
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml#L375-L395
+[3]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.116.0
+[4]: https://github.com/open-telemetry/opentelemetry-collector-contrib/releases/tag/v0.115.0
 [6]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
 {{% /tab %}}
 {{< /tabs >}}
