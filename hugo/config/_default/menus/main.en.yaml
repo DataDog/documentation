@@ -8746,7 +8746,7 @@ menu:
       identifier: sec_supply_chain_firewall
       url: /security/code_security/supply_chain_firewall/
       parent: code_security
-      weight: 3
+      weight: 6
     - name: Protect CI Pipelines
       identifier: sec_supply_chain_firewall_github_action
       url: /security/code_security/supply_chain_firewall/github_action/
@@ -8761,7 +8761,7 @@ menu:
       identifier: sec_secret_scanning
       url: /security/code_security/secret_scanning/
       parent: code_security
-      weight: 4
+      weight: 3
     - name: GitHub Actions
       identifier: sec_secret_scanning_github_actions
       url: /security/code_security/secret_scanning/github_actions/
@@ -8786,7 +8786,7 @@ menu:
       identifier: sec_iast
       url: /security/code_security/iast/
       parent: code_security
-      weight: 5
+      weight: 4
     - name: Setup
       identifier: sec_iast_setup
       url: /security/code_security/iast/setup/
@@ -8801,7 +8801,7 @@ menu:
       identifier: code_security_iac_security
       url: /security/code_security/iac_security/
       parent: code_security
-      weight: 6
+      weight: 5
     - name: Setup
       identifier: code_security_iac_security_setup
       url: /security/code_security/iac_security/setup/

@@ -73,7 +73,16 @@ steps:
 
 ### Control how SCFW handles warnings
 
-In CI, SCFW can't prompt for confirmation, so it blocks warning-level findings by default. To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4].
+In CI, SCFW can't prompt for confirmation, so it blocks warning-level findings by default. To change this for a workflow, set the `SCFW_ON_WARNING` environment variable to `allow` or `block` on the step that runs the package manager command:
+
+```yaml
+steps:
+  - run: npm install
+    env:
+      SCFW_ON_WARNING: allow
+```
+
+To change this for your organization, set `behaviours.non_interactive_block_on_warning` in your [organization policy][4]. In non-interactive environments, the organization policy takes precedence over `SCFW_ON_WARNING`.
 
 ## How it works
 
