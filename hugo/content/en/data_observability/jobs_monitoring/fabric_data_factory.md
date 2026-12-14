@@ -66,20 +66,17 @@ Reading a pipeline's definition requires the Contributor role on its workspace. 
 
 To see the lineage for a pipeline, open [Lineage][5] and anchor on the pipeline. The graph shows the tables the pipeline reads upstream and the tables it writes downstream. Tables in Lakehouses and Warehouses that Datadog monitors show their metadata and monitors in the graph. See [Microsoft Fabric Lakehouse][6] and [Microsoft Fabric Warehouse][7].
 
-{{< img src="data_observability/fabric/TODO-pipeline-lineage.png" alt="The Lineage graph anchored on a Fabric Data Factory pipeline, with the tables it reads on the left and the tables it writes on the right." style="width:100%;" >}}
-<!-- TODO screenshot: Lineage graph anchored on a Fabric pipeline, showing upstream and downstream Lakehouse or Warehouse tables. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-pipeline-lineage.png with alt text "The Lineage graph anchored on a Fabric Data Factory pipeline, with the tables it reads on the left and the tables it writes on the right." and an img shortcode. Capture: Lineage graph anchored on a Fabric pipeline, showing upstream and downstream Lakehouse or Warehouse tables. -->
 
 ## Validate
 
 Open [Data Observability: Jobs Monitoring][1] and select the {{< ui >}}Fabric{{< /ui >}} technology. Your pipelines appear with their run counts, failure rates, and durations, tagged with the name of their workspace.
 
-{{< img src="data_observability/fabric/TODO-jobs-list-fabric.png" alt="Data Observability Jobs Monitoring filtered to the Fabric technology, listing pipelines with their last status, duration, and failure rate." style="width:100%;" >}}
-<!-- TODO screenshot: Jobs Monitoring overview with the Fabric technology selected, listing a few pipelines (and notebooks) with status, duration, and failure rate. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-jobs-list-fabric.png with alt text "Data Observability Jobs Monitoring filtered to the Fabric technology, listing pipelines with their last status, duration, and failure rate." and an img shortcode. Capture: Jobs Monitoring overview with the Fabric technology selected, listing a few pipelines (and notebooks) with status, duration, and failure rate. -->
 
 Click a pipeline to open its page. The {{< ui >}}Pipeline Runs{{< /ui >}} tab lists each run with its status, start time, duration, trigger, and error. Expand a run to see its activities, or click a run to open its trace, which shows the pipeline run with each of its activities nested underneath.
 
-{{< img src="data_observability/fabric/TODO-pipeline-runs.png" alt="The Pipeline Runs tab of a Fabric pipeline, with one run expanded to show its activities." style="width:100%;" >}}
-<!-- TODO screenshot: a Fabric pipeline's page, Pipeline Runs tab, with one run expanded to show the activities table (Activity, Type, Status, Started, Duration, Queued, Error). -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-pipeline-runs.png with alt text "The Pipeline Runs tab of a Fabric pipeline, with one run expanded to show its activities." and an img shortcode. Capture: a Fabric pipeline's page, Pipeline Runs tab, with one run expanded to show the activities table (Activity, Type, Status, Started, Duration, Queued, Error). -->
 
 ## Troubleshooting
 

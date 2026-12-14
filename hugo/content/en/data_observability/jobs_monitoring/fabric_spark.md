@@ -71,8 +71,7 @@ To see the tables each run reads and writes, configure your notebooks and Spark 
 
    Replace `<DATADOG_API_KEY>` with your Datadog API key.
 
-   {{< img src="data_observability/fabric/TODO-environment-spark-properties.png" alt="The Spark properties of a Fabric environment, with the OpenLineage properties for Datadog." style="width:100%;" >}}
-   <!-- TODO screenshot: a Fabric environment's Spark compute > Spark properties page with the OpenLineage properties above filled in (API key masked). -->
+   <!-- TODO screenshot: add data_observability/fabric/TODO-environment-spark-properties.png with alt text "The Spark properties of a Fabric environment, with the OpenLineage properties for Datadog." and an img shortcode. Capture: a Fabric environment's Spark compute > Spark properties page with the OpenLineage properties above filled in (API key masked). -->
 
 5. Click {{< ui >}}Save{{< /ui >}}, then click {{< ui >}}Publish{{< /ui >}}.
 6. Attach the environment to your notebooks and Spark Job Definitions, or set it as the workspace default environment under {{< ui >}}Workspace settings{{< /ui >}} > {{< ui >}}Data Engineering/Science{{< /ui >}} > {{< ui >}}Spark settings{{< /ui >}} > {{< ui >}}Environment{{< /ui >}}.
@@ -91,8 +90,7 @@ Datadog maps the datasets in OpenLineage events to your Fabric items:
 
 To see the lineage for a notebook or Spark Job Definition, open [Lineage][10] and anchor on it.
 
-{{< img src="data_observability/fabric/TODO-spark-lineage.png" alt="The Lineage graph anchored on a Fabric notebook, with the Lakehouse tables it reads and writes." style="width:100%;" >}}
-<!-- TODO screenshot: Lineage graph anchored on a Fabric notebook, showing upstream and downstream Lakehouse (and, if possible, Warehouse) tables. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-spark-lineage.png with alt text "The Lineage graph anchored on a Fabric notebook, with the Lakehouse tables it reads and writes." and an img shortcode. Capture: Lineage graph anchored on a Fabric notebook, showing upstream and downstream Lakehouse (and, if possible, Warehouse) tables. -->
 
 ## Validate
 
@@ -100,8 +98,7 @@ Open [Data Observability: Jobs Monitoring][1] and select the {{< ui >}}Fabric{{<
 
 Click a notebook or Spark Job Definition, then click a run to open it. With OpenLineage configured, the run's flame graph shows `spark.application` and `spark.sql_job` spans nested under the Fabric run.
 
-{{< img src="data_observability/fabric/TODO-spark-run-trace.png" alt="Flame graph for a Fabric notebook run, with the Spark application and its Spark SQL jobs nested underneath." style="width:100%;" >}}
-<!-- TODO screenshot: a Fabric notebook run's flame graph, with spark.application and spark.sql_job spans nested under the Fabric run span. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-spark-run-trace.png with alt text "Flame graph for a Fabric notebook run, with the Spark application and its Spark SQL jobs nested underneath." and an img shortcode. Capture: a Fabric notebook run's flame graph, with spark.application and spark.sql_job spans nested under the Fabric run span. -->
 
 ## Troubleshooting
 

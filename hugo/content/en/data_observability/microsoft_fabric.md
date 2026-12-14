@@ -80,8 +80,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 1. In Datadog, go to {{< ui >}}Data Observability{{< /ui >}} > [{{< ui >}}Settings{{< /ui >}}][8].
 2. In the {{< ui >}}Microsoft Fabric{{< /ui >}} section, click {{< ui >}}Configure{{< /ui >}}.
 
-   {{< img src="data_observability/fabric/TODO-settings-fabric-tile.png" alt="The Microsoft Fabric section on the Data Observability Settings page, with a Configure button." style="width:100%;" >}}
-   <!-- TODO screenshot: Data Observability > Settings > Integrations, the Microsoft Fabric tile with the Configure button. -->
+   <!-- TODO screenshot: add data_observability/fabric/TODO-settings-fabric-tile.png with alt text "The Microsoft Fabric section on the Data Observability Settings page, with a Configure button." and an img shortcode. Capture: Data Observability > Settings > Integrations, the Microsoft Fabric tile with the Configure button. -->
 
    If the section shows {{< ui >}}Install Azure integration{{< /ui >}}, configure the [Datadog Azure integration][1] with an app registration first.
 
@@ -101,8 +100,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 
 5. Optionally, add [{{< ui >}}Filters{{< /ui >}}](#filter-what-datadog-monitors) to limit what Datadog monitors.
 
-   {{< img src="data_observability/fabric/TODO-configure-fabric.png" alt="The Configure Microsoft Fabric for Data Observability page, with toggles for Warehouses, query history, Spark job runs, pipeline runs, and Lakehouses, and a Filters field." style="width:100%;" >}}
-   <!-- TODO screenshot: the full Configure Microsoft Fabric for Data Observability page with every section visible (Warehouse monitoring, Query history, Spark jobs, Pipelines, Lakehouse, Filters). -->
+   <!-- TODO screenshot: add data_observability/fabric/TODO-configure-fabric.png with alt text "The Configure Microsoft Fabric for Data Observability page, with toggles for Warehouses, query history, Spark job runs, pipeline runs, and Lakehouses, and a Filters field." and an img shortcode. Capture: the full Configure Microsoft Fabric for Data Observability page with every section visible (Warehouse monitoring, Query history, Spark jobs, Pipelines, Lakehouse, Filters). -->
 
 6. Click {{< ui >}}Save{{< /ui >}}.
 
@@ -149,8 +147,7 @@ The Microsoft Fabric account card on the [Data Observability Settings page][8] s
 - Click {{< ui >}}View sync history{{< /ui >}} to see past syncs and their errors or warnings.
 - Click {{< ui >}}Refresh{{< /ui >}} to start a sync.
 
-{{< img src="data_observability/fabric/TODO-account-card.png" alt="The Microsoft Fabric account card on the Data Observability Settings page, with a sync status for each collection." style="width:100%;" >}}
-<!-- TODO screenshot: the Microsoft Fabric account card with its Schema, Metrics, and Spark and pipeline runs rows, each with View sync history and Refresh. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-account-card.png with alt text "The Microsoft Fabric account card on the Data Observability Settings page, with a sync status for each collection." and an img shortcode. Capture: the Microsoft Fabric account card with its Schema, Metrics, and Spark and pipeline runs rows, each with View sync history and Refresh. -->
 
 ## Troubleshooting
 

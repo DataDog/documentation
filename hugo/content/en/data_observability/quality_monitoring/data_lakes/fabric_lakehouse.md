@@ -47,11 +47,9 @@ Allow up to an hour for the first sync.
 
 In the [Data Observability Catalog][3], Lakehouses and their tables appear under {{< ui >}}Microsoft Fabric{{< /ui >}} as {{< ui >}}Lakehouses{{< /ui >}} and {{< ui >}}Lakehouse tables{{< /ui >}}.
 
-{{< img src="data_observability/fabric/TODO-catalog-lakehouse-tables.png" alt="The Data Observability Catalog filtered to Microsoft Fabric Lakehouse tables." style="width:100%;" >}}
-<!-- TODO screenshot: Data Observability Catalog, Microsoft Fabric selected in the sidebar with "Lakehouse tables" chosen, showing the table list. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-catalog-lakehouse-tables.png with alt text "The Data Observability Catalog filtered to Microsoft Fabric Lakehouse tables." and an img shortcode. Capture: Data Observability Catalog, Microsoft Fabric selected in the sidebar with "Lakehouse tables" chosen, showing the table list. -->
 
-{{< img src="data_observability/fabric/TODO-lakehouse-table-page.png" alt="A Fabric Lakehouse table's page in the Data Observability Catalog, showing its type, columns, row count, and freshness." style="width:100%;" >}}
-<!-- TODO screenshot: the entity page of one Lakehouse table, with the Type row reading "Lakehouse Table" and the row count and freshness values visible. -->
+<!-- TODO screenshot: add data_observability/fabric/TODO-lakehouse-table-page.png with alt text "A Fabric Lakehouse table's page in the Data Observability Catalog, showing its type, columns, row count, and freshness." and an img shortcode. Capture: the entity page of one Lakehouse table, with the Type row reading "Lakehouse Table" and the row count and freshness values visible. -->
 
 ### Tables Datadog skips
 
