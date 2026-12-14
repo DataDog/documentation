@@ -46,7 +46,7 @@ AI Guard sits in the critical path of your agent's model calls, so AI Guard can 
    - In the default {{< ui >}}Monitor only{{< /ui >}} mode, AI Guard reports the action without blocking the request.
    - In {{< ui >}}Block unsafe{{< /ui >}} mode, AI Guard blocks the request. Integrations stop the call, and the SDK raises an error that your code handles.
 
-1. The Datadog SDK records the evaluation as an AI Guard span. With a retention filter, Datadog keeps every AI Guard span.
+1. The Datadog SDK records the evaluation as an AI Guard span. Datadog keeps every AI Guard span for 30 days, and the spans are not billed as indexed spans.
 
 1. Detection rules watch evaluation outcomes and create a security signal when a rule is triggered.
 
@@ -196,7 +196,7 @@ In Python applications that use automatic or manual integrations, [skip evaluati
 
 AI Guard processes all evaluations in the US, regardless of your Datadog site.
 
-Indexed AI Guard spans follow your organization's [APM retention][14] settings. By default, Datadog keeps indexed spans for 15 days. To restrict which users can view AI Guard spans, see [Limit access to AI Guard spans][12].
+Datadog keeps AI Guard spans for 30 days, and they are not billed as indexed spans. To restrict which users can view AI Guard spans, see [Limit access to AI Guard spans][12].
 
 External model providers that AI Guard uses for evaluation operate under zero data retention. Datadog doesn't train models on your data. AI Guard encrypts data in transit with TLS.
 
@@ -215,7 +215,6 @@ External model providers that AI Guard uses for evaluation operate under zero da
 [11]: /security/ai_guard/setup/sdk/
 [12]: /security/ai_guard/setup/#limit-access
 [13]: /help/
-[14]: /tracing/trace_pipeline/trace_retention/
 [15]: /security/ai_guard/setup/http_api/
 [16]: /security/ai_guard/middleware/
 [17]: /security/ai_guard/middleware/#skip-evaluations-for-trusted-traffic
