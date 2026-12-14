@@ -2550,8 +2550,12 @@ The `llmobs.annotationContext()` method accepts the following options on the fir
 {{% collapse-content title="Options" level="h4" expanded=false id="annotating-autoinstrumented-span-arguments" %}}
 
 `name`
-: optional - _str_
+: optional - _string_
 <br />Name that overrides the span name for any auto-instrumented spans that are started within the annotation context.
+
+`prompt`
+: optional - _object_
+<br />Prompt metadata for LLM spans created inside the callback. See [Prompt tracking](#prompt-tracking) for the supported properties.
 
 `tags`
 : optional - _object_
@@ -2569,19 +2573,19 @@ The `llmobs.annotationContext()` method accepts the following options on the fir
 const { llmobs } = require('dd-trace');
 
 function ragWorkflow(userQuestion) {
-    const contextStr = retrieveDocuments(userQuestion).join(" ");
+  const context = retrieveDocuments(userQuestion).join(" ");
 
-    const completion = await llmobs.annotationContext({
-      tags: {
-        retrieval_strategy: "semantic_similarity"
-      },
-      name: "augmented_generation"
-    }, async () => {
-      const completion = await openai_client.chat.completions.create(...);
-      return completion.choices[0].message.content;
+  return llmobs.annotationContext({
+    tags: { retrieval_strategy: "semantic_similarity" },
+    name: "augmented_generation"
+  }, async () => {
+    const completion = await openaiClient.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: `Context: ${context}\nQuestion: ${userQuestion}` }]
     });
+    return completion.choices[0].message.content;
+  });
 }
-
 {{< /code-block >}}
 
 {{% /tab %}}
@@ -2675,35 +2679,32 @@ Supported properties:
 - `id` (string): Logical identifier for this prompt. Should be unique per `ml_app`. Defaults to `{ml_app}-unnamed_prompt`
 - `version` (string): Version tag for the prompt (for example, "1.0.0"). See [version tracking](#version-tracking) for more details.
 - `variables` (Record<string, string>): Variables used to populate the template placeholders.
-- `template` (string | List[Message]): Template string with placeholders (for example, `"Translate {{text}} to {{lang}}"`). Alternatively, a list of `{ "role": "<role>", "content": "<template string with placeholders>" }` objects.
+- `template` (string or array of messages): Use a string for a text template or an array of `{ "role": "<role>", "content": "<template string with placeholders>" }` objects for a chat template.
 - `tags` (Record<string, string>): Tags to attach to the prompt run.
 - `contextVariables` (string[]): Variable keys that contain ground-truth/context content. Used for [hallucination detection](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
 - `queryVariables` (string[]): Variable keys that contain the user query. Used for [hallucination detection](/llm_observability/investigate/evaluations/llm_as_a_judge_evaluations/template_evaluations#hallucination).
 
 {{% /collapse-content %}}
 
-#### Example: single-template prompt
+#### Example: chat message template
 
 {{< code-block lang="javascript" >}}
 const { llmobs } = require('dd-trace');
 
 function answerQuestion(text) {
-    // Attach prompt metadata to the upcoming LLM span using LLMObs.annotation_context()
-    return llmobs.annotationContext({
-      prompt: {
-        id: "translation-template",
-        version: "1.0.0",
-        chat_template: [{"role": "user", "content": "Translate to {{lang}}: {{text}}"}],
-        variables: {"lang": "fr", "text": text},
-        tags: {"team": "nlp"}
-      }
-    }, () => {
-      // Example provider call (replace with your client)
-      return openaiClient.chat.completions.create({
-          model: "gpt-4o",
-          messages: [{"role": "user", "content": f"Translate to fr: {text}"}]
-        });
-    });
+  const lang = "fr";
+  return llmobs.annotationContext({
+    prompt: {
+      id: "translation-template",
+      version: "1.0.0",
+      template: [{ role: "user", content: "Translate to {{lang}}: {{text}}" }],
+      variables: { lang, text },
+      tags: { team: "nlp" }
+    }
+  }, () => openaiClient.chat.completions.create({
+    model: "gpt-4o",
+    messages: [{ role: "user", content: `Translate to ${lang}: ${text}` }]
+  }));
 }
 {{< /code-block >}}
 
