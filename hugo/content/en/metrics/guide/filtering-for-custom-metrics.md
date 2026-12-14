@@ -44,7 +44,7 @@ Creating and updating filtering rules requires the [`metric_tags_write`][1] RBAC
 
 - Upgrade to Datadog Agent v7.67.0 or higher.
     - Using v7.70.0 or higher is recommended to filter DogStatsD metrics.
-    - Using v7.74.0 or higher is required for Agent integration metrics.
+    - Using v7.74.0 or higher is required to filter Agent integration metrics.
 - With [`org_management`][2] permissions, enable [Remote Configuration][3] for your organization.
 - With [`api_keys_write`][4] permissions, enable the [Remote Configuration capability on the API keys][5] used by your Agents. After enabling Remote Configuration on an API key, restart your Agents for the change to take effect.
 
@@ -73,17 +73,17 @@ Agent-side rule updates are deployed to Agents in 1-2 minutes.
 
 1. Click {{< ui >}}Actions{{< /ui >}}.
 2. Click {{< ui >}}Manage Metric Name Filtering Rules{{< /ui >}}.
-3. Open the rule dropdown and click {{< ui >}}New Rule{{< /ui >}}. Enter a name for the rule.
+3. Open the {{< ui >}}Choose rule{{< /ui >}} dropdown and click {{< ui >}}New Rule{{< /ui >}}. Enter a name for the rule.
 4. Select the metrics to filter from the {{< ui >}}Metrics to Filter{{< /ui >}} dropdown. To add metrics from a CSV file instead, click {{< ui >}}Upload CSV{{< /ui >}}, select the file, and click {{< ui >}}Open{{< /ui >}}. You can upload multiple CSV files.
 5. Click {{< ui >}}Create Rules{{< /ui >}}.
 6. Review the confirmation dialog and click {{< ui >}}Create Rules{{< /ui >}} again.
 
 ### How Datadog creates Agent-side and server-side rules
 
-Depending on your environment, Datadog creates one or two rules:
+Depending on your environment, Datadog creates either one or two rules:
 
-- **Two rules**: An Agent-side rule and a server-side rule, which share the same name. The server-side rule includes all of the metric names you selected. The Agent-side rule includes the selected metric names up to the Agent-side limit of 10,000 names. Metrics beyond that limit are filtered only server-side.
 - **One rule**: A server-side rule only. Datadog creates one rule when your environment doesn't have Remote Configuration enabled or doesn't run the Datadog Agent.
+- **Two rules**: An Agent-side rule and a server-side rule, which share the same name. The server-side rule includes all of the metric names you selected. The Agent-side rule includes the selected metric names up to the Agent-side limit of 10,000 names. Metrics beyond that limit are filtered only server-side.
 
 For example, if you select 20,000 metric names:
 
@@ -116,7 +116,7 @@ You can edit a metric filtering rule from the [Metrics Settings page][6]. Editin
 2. Click the rule to edit.
 3. Click {{< ui >}}Edit{{< /ui >}} in the upper-right corner.
 4. Add metrics from the {{< ui >}}Metrics to Filter{{< /ui >}} dropdown. To add metrics from a CSV file instead, click {{< ui >}}Upload CSV{{< /ui >}}, select the file, and click {{< ui >}}Open{{< /ui >}}. Remove any metrics you no longer want the rule to filter.
-5. Click {{< ui >}}Edit Rule{{< /ui >}}.
+5. Click {{< ui >}}Save{{< /ui >}}.
 6. Review the confirmation dialog and click {{< ui >}}Filter Metrics{{< /ui >}}.
 
 ## View all rules and filtered metrics
@@ -141,9 +141,9 @@ Click a rule in the {{< ui >}}Attached Rules{{< /ui >}} column to edit or delete
 
 You can delete metric filtering rules from the [Metrics Settings page][6].
 
-**Note**: Deleting a rule doesn't stop filtering a metric if another rule also filters it. To stop filtering a metric, check all of its attached rules, both Agent-side and server-side, in the [View all filtered metrics](#view-all-filtered-metrics) section. If Datadog created an Agent-side rule and a server-side rule with the same name, delete both to stop filtering those metrics.
+**Note**: Deleting a rule doesn't stop filtering a metric if another rule also filters it. To stop filtering a metric, delete all of its attached rules, both Agent-side and server-side. To find a metric's attached rules, see [View all filtered metrics](#view-all-filtered-metrics).
 
-1. Click the rule to delete. Agent-side rules are under {{< ui >}}Ingestion Controls{{< /ui >}}, and server-side rules are under {{< ui >}}Indexing Controls{{< /ui >}}.
+1. Click the rule you want to delete. Agent-side rules are under {{< ui >}}Ingestion Controls{{< /ui >}}, and server-side rules are under {{< ui >}}Indexing Controls{{< /ui >}}.
 2. In the upper-right corner, open the dropdown next to {{< ui >}}Edit{{< /ui >}} and click {{< ui >}}Delete rule{{< /ui >}}.
 3. In the confirmation dialog, click {{< ui >}}Confirm{{< /ui >}}.
 
@@ -157,11 +157,11 @@ These endpoints manage Agent-side filtering only. The API doesn't support server
 
 These endpoints require a valid Datadog API key and application key. See [Getting started][8] in the API Reference for more information.
 
-### Create a filtered metric policy
-
 The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
 
-Substitute `<BASE_URL>` in the example below with the base URL.
+In the following endpoints, substitute `<BASE_URL>` with the base URL.
+
+### Create a filtered metric policy
 
 **POST** `<BASE_URL>/api/unstable/remote_config/products/metric_control/filtered_metrics/policies`
 
@@ -183,10 +183,6 @@ Substitute `<BASE_URL>` in the example below with the base URL.
 {{< /code-block >}}
 
 ### Update a filtered metric rule (partial update)
-
-The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
-
-Substitute `<BASE_URL>` in the example below with the base URL.
 
 **PATCH** `<BASE_URL>/api/unstable/remote_config/products/metric_control/rules/{rule-id}`
 
@@ -228,10 +224,6 @@ Use `metrics_to_add` and `metrics_to_remove` to change a rule's metric list with
 
 ### Update a filtered metric policy (full replace)
 
-The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
-
-Substitute `<BASE_URL>` in the example below with the base URL.
-
 **PUT** `<BASE_URL>/api/unstable/remote_config/products/metric_control/filtered_metrics/policies/{policy-id}`
 
 #### Example body
@@ -253,17 +245,9 @@ Substitute `<BASE_URL>` in the example below with the base URL.
 
 ### Delete a policy
 
-The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
-
-Substitute `<BASE_URL>` in the example below with the base URL.
-
 **DELETE** `<BASE_URL>/api/unstable/remote_config/products/metric_control/filtered_metrics/policies/{policy-id}`
 
 ### Get a filtered metric policy
-
-The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
-
-Substitute `<BASE_URL>` in the example below with the base URL.
 
 **GET** `<BASE_URL>/api/unstable/remote_config/products/metric_control/filtered_metrics/policies/{policy-id}`
 
@@ -314,10 +298,6 @@ Substitute `<BASE_URL>` in the example below with the base URL.
 {{< /code-block >}}
 
 ### List filtered metric policies
-
-The base URL for your selected [Datadog site][9] is: {{<region-param key="dd_api" code="true">}}
-
-Substitute `<BASE_URL>` in the example below with the base URL.
 
 **GET** `<BASE_URL>/api/unstable/remote_config/products/metric_control/filtered_metrics/policies`
 
