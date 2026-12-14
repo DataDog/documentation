@@ -91870,6 +91870,9 @@ components:
           description: Source type of the evaluation.
           example: "managed"
           type: string
+        higher_is_better:
+          description: Whether a higher numeric score is better. Absent when the metric has no score direction.
+          type: boolean
         id:
           description: Unique identifier of the evaluation metric event.
           example: "00000000-0000-0000-0000-000000000001"
@@ -92019,6 +92022,10 @@ components:
           type: string
         error:
           $ref: "#/components/schemas/LLMObsExperimentMetricError"
+        higher_is_better:
+          description: >-
+            Whether a higher numeric score is better. Set to `false` when a lower score is better. Only valid when `metric_type` is `score`. If omitted, the comparison uses the boolean value of `metadata.higher_is_better` when present, or the default direction otherwise.
+          type: boolean
         json_value:
           additionalProperties: {}
           description: JSON value. Used when `metric_type` is `json`.
@@ -92029,7 +92036,8 @@ components:
           type: string
         metadata:
           additionalProperties: {}
-          description: Arbitrary metadata associated with the metric.
+          description: >-
+            Arbitrary metadata associated with the metric. For a numeric score, clients can set `higher_is_better` here when they cannot send the top-level field.
           type: object
         metric_type:
           $ref: "#/components/schemas/LLMObsMetricScoreType"
@@ -95643,6 +95651,9 @@ components:
         eval_version:
           description: Version of the custom evaluator configuration that produced this result.
           type: string
+        higher_is_better:
+          description: Whether a higher numeric score is better. Absent when the metric has no score direction.
+          type: boolean
         llm_output:
           description: Raw output from the LLM call used to determine the evaluation result.
           type: string
@@ -117162,6 +117173,229 @@ components:
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
+    OpenAIAuditLogsAuditLogsIntegrationDataflowRequest:
+      additionalProperties: false
+      description: >-
+        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data. Events older than 18 hours are not imported.
+      properties:
+        enabled:
+          description: >-
+            Whether Datadog collects this data. Required on create. Set to `true` to collect audit logs or `false` to stop collection.
+          example: true
+          type: boolean
+      required:
+        - enabled
+      type: object
+    OpenAIAuditLogsAuditLogsIntegrationDataflowResponse:
+      description: >-
+        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data.
+      properties:
+        enabled:
+          description: Whether Datadog collects this data.
+          example: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
+      type: object
+    OpenAIAuditLogsIntegrationAccountAuthenticationRequest:
+      description: Authentication for creating the OpenAI Audit Logs integration account. Exactly one method is set.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest"
+    OpenAIAuditLogsIntegrationAccountAuthenticationResponse:
+      description: Authentication configured on the OpenAI Audit Logs integration account.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse"
+    OpenAIAuditLogsIntegrationAccountAuthenticationUpdate:
+      description: Authentication for updating the OpenAI Audit Logs integration account. Exactly one method is set.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate"
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest:
+      additionalProperties: false
+      description: Bearer token authentication.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+        - token
+      type: object
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse:
+      description: The bearer token authentication method configured on the account.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+      required:
+        - auth_type
+      type: object
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthType:
+      default: bearer_token
+      description: The authentication method type.
+      enum:
+        - bearer_token
+      example: bearer_token
+      type: string
+      x-enum-varnames:
+        - BEARER_TOKEN
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Only the provided fields are changed. To keep the stored token, omit `token`.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateAttributes:
+      description: Writable attributes used to create an OpenAI Audit Logs integration account.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationRequest"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      required:
+        - name
+        - authentication
+        - dataflows
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateData:
+      description: Data envelope for creating an OpenAI Audit Logs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateAttributes"
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - type
+        - attributes
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateRequest:
+      description: Request payload to create an OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponse:
+      description: Response payload for a single OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponseAttributes:
+      description: Attributes of an OpenAI Audit Logs integration account returned in responses.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationResponse"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsResponse"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      required:
+        - name
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponseData:
+      description: Data envelope of an OpenAI Audit Logs integration account, including server-assigned identity.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseAttributes"
+        id:
+          description: Server-generated unique identifier of the OpenAI Audit Logs integration account.
+          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateAttributes:
+      description: >-
+        Writable attributes used to update an OpenAI Audit Logs integration account. Every field is optional. Only the provided fields are changed. When `dataflows` is provided, only the dataflow IDs in the request are modified.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationUpdate"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateData:
+      description: Data envelope for updating an OpenAI Audit Logs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateAttributes"
+        id:
+          description: Unique identifier of the OpenAI Audit Logs integration account to update.
+          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateRequest:
+      description: Request payload to update an OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountsResponse:
+      description: Response payload for a list of OpenAI Audit Logs integration accounts.
+      properties:
+        data:
+          description: List of OpenAI Audit Logs integration accounts.
+          items:
+            $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
+          type: array
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationDataflowsRequest:
+      additionalProperties: false
+      description: >-
+        Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID. Set `enabled` to start or stop a dataflow. Creating an account requires `openai-audit-logs` with `enabled` set explicitly. On update, omitted fields keep their current values. Every dataflow requires audit logging to be enabled in your OpenAI organization. If you enable a dataflow without it, Datadog stores the setting but collects no data.
+      properties:
+        openai-audit-logs:
+          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowRequest"
+      required:
+        - openai-audit-logs
+      type: object
+    OpenAIAuditLogsIntegrationDataflowsResponse:
+      description: Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID.
+      properties:
+        openai-audit-logs:
+          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowResponse"
+      type: object
     OpenAICodexDoraIntegrationDataflowRequest:
       additionalProperties: false
       description: >-
@@ -176406,9 +176640,10 @@ components:
           type: string
       type: object
     WorkloadIdentityFederationCapabilities:
-      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      description: Workload capabilities enabled on the intake mapping. Supported values are `par_enrollment` (Private Action Runner enrollment; adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; adding or removing it requires the permission to edit the mapping only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. Removing a capability stops new workload token issuance for that capability once observed, while already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes). If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
       example:
         - par_enrollment
+        - remote_config
       items:
         maxLength: 64
         minLength: 1
@@ -228208,6 +228443,237 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-audit-logs/accounts:
+    get:
+      description: List OpenAI Audit Logs integration accounts.
+      operationId: ListOpenAIAuditLogsIntegrationAccounts
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          authentication:
+                            auth_type: bearer_token
+                          dataflows:
+                            openai-audit-logs:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-12-14T08:30:50Z"
+                          name: openai-audit-logs-acme
+                        id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                        type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List OpenAI Audit Logs integration accounts
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create an OpenAI Audit Logs integration account.
+      operationId: CreateOpenAIAuditLogsIntegrationAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-audit-logs/accounts/{account_id}:
+    delete:
+      description: Delete an OpenAI Audit Logs integration account.
+      operationId: DeleteOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an OpenAI Audit Logs integration account.
+      operationId: GetOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update an OpenAI Audit Logs integration account. Only the fields provided are changed.
+      operationId: UpdateOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/integration-interfaces/openai-codex/accounts:
     get:
       description: List OpenAI Codex integration accounts.
@@ -237456,8 +237922,10 @@ paths:
                     attributes:
                       metrics:
                         - assessment: pass
-                          label: faithfulness
+                          higher_is_better: false
+                          label: false_findings
                           metric_type: score
+                          score_value: 0
                           span_id: span-7a1b2c3d
                           timestamp_ms: 1705314600000
                       spans:
@@ -309783,7 +310251,8 @@ paths:
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     patch:
-      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Supported capabilities are `par_enrollment` (Private Action Runner enrollment; adding or removing it, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; requires mapping write permission only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Removing a capability stops new workload token issuance for that capability once observed; already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes), and this 
+        operation does not revoke previously enrolled runners.
       operationId: UpdateAWSCloudAuthIntakeMapping
       parameters:
         - $ref: "#/components/parameters/IntakeMappingID"
@@ -309797,6 +310266,7 @@ paths:
                     attributes:
                       capabilities:
                         - par_enrollment
+                        - remote_config
                     type: aws_cloud_auth_intake_mapping
             schema:
               $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
@@ -309813,6 +310283,7 @@ paths:
                         arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
                         capabilities:
                           - par_enrollment
+                          - remote_config
                       id: c5c758c6-18c2-4484-ae3f-46b84128404a
                       type: aws_cloud_auth_intake_mapping
               schema:
@@ -312665,6 +313136,15 @@ tags:
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
+  - description: |-
+      Manage your Datadog OpenAI Audit Logs integration accounts and account resources
+      directly through the Datadog API. See the
+      [OpenAI Audit Logs integration page](https://docs.datadoghq.com/integrations/openai-audit-logs/) for
+      more information.
+    externalDocs:
+      description: OpenAI Audit Logs integration.
+      url: https://docs.datadoghq.com/integrations/openai-audit-logs/
+    name: OpenAI Audit Logs Integration
   - description: |-
       Manage your Datadog OpenAI Codex integration accounts and account resources
       directly through the Datadog API. See the
