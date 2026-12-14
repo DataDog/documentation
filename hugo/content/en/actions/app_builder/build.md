@@ -1,6 +1,6 @@
 ---
 title: Build Apps
-description: Create custom apps from blueprints or scratch using drag-and-drop UI components, queries, and JavaScript expressions.
+description: Create custom apps from blueprints or scratch using drag-and-drop UI components, queries, and JavaScript expressions. To build a new app as code, use Datadog Apps.
 aliases:
   - /app_builder/build
   - /service_management/app_builder/build
@@ -25,6 +25,8 @@ On the App Builder page, you can access and filter your apps. Hover over an app 
 {{< img src="actions/app_builder/app-builder-my-apps-2025-11-19.png" alt="The App Builder page, filtered to show only 'My apps'" style="width:100%;" >}}
 
 ## Create an app
+
+<div class="alert alert-info">To build a new app, use <a href="/actions/datadog_apps/#scaffold-an-app">Datadog Apps</a> instead: run <code>npm create @datadog/apps@latest</code>, or have your AI coding agent install the <a href="https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app"><code>datadog-app</code> skill</a>. The steps on this page create low-code App Builder apps.</div>
 
 When creating a new app, you can use [AI][22], [a blueprint][18], [a layout][19], or [an action][20] to get started. Alternatively, you can [start from scratch][21] or use the [App Playground][23] to learn more about App Builder.
 
