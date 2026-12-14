@@ -14,7 +14,7 @@ further_reading:
 ---
 
 {{< callout url="https://www.datadoghq.com/product-preview/fleet-automation-configuration-policies/" header="Join the Preview!" >}}
-Managing Datadog Agent tags with Fleet Automation is in Preview. If you're interested in this feature, complete the form to request access.
+Configuration policies are in Preview. If you're interested in this feature, complete the form to request access.
 {{< /callout >}}
 
 Define a desired Agent configuration once and apply it to all Agents or to a subset that you filter by host information or tags. Fleet Automation re-applies the policy on a schedule and reports Agents that drift from it.
