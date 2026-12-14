@@ -27,13 +27,35 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 - **Warn**: Reports non-critical findings and prompts you to confirm whether to proceed.
 - **Block**: Reports a critical finding, generally indicating that a package is known to be malicious, and blocks the installation with an actionable message explaining why.
 
+## How it works
+
+1. You run a package manager command, such as `npm install react`, directly or through a shell alias.
+1. SCFW collects the packages the command would install. In [wrapper mode](#wrapper-mode), SCFW resolves them before the package manager runs. In [proxy mode](#proxy-mode), SCFW evaluates each package as the package manager downloads it.
+1. SCFW evaluates the packages and reports Allow, Warn, or Block.
+1. If the outcome is Allow, or you confirm a Warn, the installation proceeds. If the outcome is Block, no changes are made.
+1. If your CLI is connected to Datadog, SCFW reports the outcome to the [SCFW Explorer](#investigate-installation-outcomes). SCFW sends only package metadata (ecosystem, name, version, and artifact source) and the command that ran, never package source code.
+
+SCFW evaluates packages in one of two evaluation modes, which are separate from wrapper and proxy mode:
+
+- **Datadog**: Used when your Datadog API and application keys are available. SCFW evaluates packages with Datadog, including the Datadog Security Research threat intelligence feed and your organization policy, and reports outcomes to Datadog.
+- **Local**: Used when no Datadog keys are available. SCFW evaluates packages against public data sources, including the [malicious packages dataset][1] and OSV.dev, and doesn't report to Datadog. Organization policies and the SCFW Explorer are not available.
+
+To select a mode explicitly, set the `SCFW_MODE` environment variable to `datadog` or `local`.
+
+## Prerequisites
+
+- macOS or a common Linux distribution. Windows is not supported.
+- For Datadog evaluation mode, a Datadog API key and application key. See [Configure your environment](#configure-your-environment).
+- Package manager versions listed in [Compatibility](#compatibility).
+- SCFW 4.0.0 or later. Proxy mode requires SCFW 4.2.0 or later, and pnpm, Yarn, and Bun require SCFW 4.2.1 or later.
+
 ## Capabilities
 
 SCFW includes the following capabilities:
 
 {{< card-grid card_width="220px" >}}
   {{< image-card href="#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
-  {{< image-card href="#organization-policies" title="Control recently published packages" subtitle="Block, warn about, or allow package versions published within a set time window." >}}
+  {{< image-card href="#policy-schema" title="Control recently published packages" subtitle="Block, warn about, or allow package versions published within a set time window." >}}
   {{< image-card href="#organization-policies" title="Set allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
   {{< image-card href="#install-the-cli" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
   {{< image-card href="/security/code_security/dev_tool_int/scfw_github_action/" title="Protect CI pipelines" subtitle="Inspect package installs on CI runners with the GitHub Action." >}}
@@ -54,6 +76,17 @@ SCFW inspects installation commands for the following package managers:
   {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="Bun" title="Bun" subtitle="1.2 and later (proxy mode)" image_width="50" >}}
 {{< /card-grid >}}
 
+## Quick start
+
+Block your first malicious package in four steps:
+
+1. [Install the CLI](#install-the-cli).
+1. Run `scfw configure --alias-npm --alias-pip --alias-poetry` and restart your shell. To add Datadog credentials, see [Configure your environment](#configure-your-environment).
+1. Run `scfw doctor` to confirm your setup.
+1. Run `npm install <PACKAGE_NAME>`, `pip install <PACKAGE_NAME>`, or `poetry add <PACKAGE_NAME>`. SCFW inspects the command and blocks it if the package is known to be malicious.
+
+To inspect uv, pnpm, Yarn, or Bun commands, also enable [proxy mode](#proxy-mode).
+
 ## Install the CLI
 
 Install the SCFW CLI locally so package manager commands can be inspected before packages are installed. 
@@ -66,13 +99,15 @@ To inspect package manager commands in CI instead of locally, see the [Supply Ch
 
 ### Install with Go
 
-Use `go install` if you have Go 1.26 and you want the fastest path to a working CLI.
+Use `go install` if you have Go 1.26.5 or later and you want the fastest path to a working CLI.
 
 ```bash
-go install github.com/DataDog/supply-chain-firewall/scfw@latest
+go install github.com/DataDog/supply-chain-firewall/v4/scfw@latest
 ```
 
 This installs the `scfw` binary to `$(go env GOPATH)/bin`. Add that directory to your `PATH` if it isn't already there.
+
+To confirm the installation, run `scfw --help`.
 
 ### Install with a GitHub release
 
@@ -127,6 +162,8 @@ scfw configure \
     --alias-pip \
     --alias-poetry
 ```
+
+The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](#how-it-works). The example enables aliases for npm, pip, and poetry. To inspect uv, pnpm, Yarn, or Bun, set `SCFW_PROXY_ENABLED` to `1` and add `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, or `--alias-bun`. See [Proxy mode](#proxy-mode).
 
 The configuration command performs several distinct steps:
 
@@ -258,9 +295,14 @@ SCFW inspects package manager commands in one of two modes. Wrapper mode is the 
 
 ### Wrapper mode
 
-After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](#compatibility) before the package manager runs them. Other subcommands run without inspection.
+After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](#compatibility) before the package manager runs them. Subcommands that don't install packages run without inspection.
 
-Wrapper mode does not inspect uv, pnpm, Yarn, or Bun commands. To inspect those, use [proxy mode](#proxy-mode).
+Wrapper mode fails closed for commands it can't inspect. Without proxy mode, SCFW refuses to run these commands and prints a message that proxy mode is required:
+
+- npm commands that fetch packages other than `install`, such as `npm ci`, `npm update`, and `npm exec`, and `npx`.
+- uv, pnpm, Yarn, and Bun package operations.
+
+To inspect those commands, use [proxy mode](#proxy-mode).
 
 To inspect a command manually instead, prepend `scfw run --`:
 
@@ -271,7 +313,7 @@ scfw run -- pip install -r requirements.txt
 
 ### Proxy mode
 
-In proxy mode, SCFW starts a proxy that exists only for the duration of the command and evaluates each package as the package manager downloads it. Proxy mode is required to inspect uv, pnpm, Yarn, and Bun commands. For npm, pip, and poetry, it also inspects downloads that wrapper mode doesn't cover, such as those made during `poetry lock`.
+In proxy mode, SCFW starts a proxy that exists only for the duration of the command and evaluates each package as the package manager downloads it. Proxy mode requires SCFW 4.2.0 or later (4.2.1 or later for pnpm, Yarn, and Bun). Proxy mode is required to inspect uv, pnpm, Yarn, and Bun commands, and npm commands other than `install`, such as `npx`. For npm, pip, and poetry, it also inspects downloads that wrapper mode doesn't cover, such as those made during `poetry lock`.
 
 To enable proxy mode, set the `SCFW_PROXY_ENABLED` environment variable to `1`:
 
@@ -317,6 +359,23 @@ The `SCFW_ON_WARNING` environment variable (`allow` or `block`) has the same eff
 
 For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](#policy-schema) section.
 
+## Protect CI pipelines
+
+To inspect package manager commands in CI, use the [Supply Chain Firewall GitHub Action][3]. The action installs SCFW on Linux and macOS runners and routes later `npm`, `pip`, and `poetry` commands in the job through SCFW. To include uv, which requires SCFW 4.2.0 or later, add it to the action's `package-managers` input. The action requires your Datadog API and application keys, stored as repository secrets.
+
+```yaml
+steps:
+  - uses: DataDog/supply-chain-firewall-action@main
+    with:
+      package-managers: npm,pip
+      dd-api-key: ${{ secrets.DD_API_KEY }}
+      dd-app-key: ${{ secrets.DD_APP_KEY }}
+
+  - run: npm install
+```
+
+In non-interactive environments such as CI, SCFW can't prompt for confirmation. See [Command options](#command-options) for how SCFW handles warnings.
+
 ## Investigate installation outcomes
 
 SCFW might block a package your team needs, or allow a package you expected SCFW to block. The SCFW Explorer shows which Datadog checks and organization policy rules decided each outcome.
@@ -349,9 +408,25 @@ SCFW supports these package manager versions and subcommands:
 
 The inspected subcommands for npm, pip, and poetry apply in wrapper mode. See [Inspect a package during install](#inspect-a-package-during-install) for the differences between wrapper mode and proxy mode.
 
-Subcommands other than those specified always run without inspection.
+Subcommands that don't install packages always run without inspection. Without proxy mode, SCFW refuses to run commands that fetch packages but that it can't inspect. See [Wrapper mode](#wrapper-mode).
 
 If a package manager version is below its minimum supported version, SCFW refuses to run inspected subcommands for it, rather than allowing them to run uninspected. This fail-closed behavior is intended to block known-malicious installs. Upgrade to a supported version to inspect commands normally.
+
+## Troubleshoot
+
+| Symptom | Resolution |
+|---------|------------|
+| Package manager commands aren't inspected. | Run `scfw doctor` to check your credentials and aliases. Restart your shell, or source your shell profile, after running `scfw configure`. To inspect one command, prepend `scfw run --`. |
+| An error says a command requires proxy mode. | Set `SCFW_PROXY_ENABLED` to `1` in the environment where you run the command. See [Proxy mode](#proxy-mode). |
+| SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](#compatibility). Upgrade the package manager. |
+| SCFW reports that it is verifying packages locally. | SCFW found no Datadog API and application keys. To use organization policies and the SCFW Explorer, run `scfw configure` with `--dd-api-key`, `--dd-app-key`, and `--dd-site`, or set `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE`. |
+| A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Command options](#command-options) and the `behaviours.non_interactive_block_on_warning` [policy field](#policy-schema). |
+| Aliases stop applying inside a Python virtual environment. | Activating a virtual environment can shadow the aliases. Use `scfw run -- pip install ...`. |
+| A package SCFW blocked is one your team needs. | Review the outcome in the [SCFW Explorer](#investigate-installation-outcomes), then add an allow rule to your [organization policy](#organization-policies). |
+
+## Upgrade SCFW
+
+To upgrade, install the latest version with the method you used originally: run the `go install` command again, or download the binary from the [latest GitHub release][2] and verify its checksum. Then run `scfw doctor` to confirm your configuration.
 
 ## Uninstall SCFW
 
