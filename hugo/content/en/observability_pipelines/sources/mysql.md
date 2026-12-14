@@ -221,7 +221,9 @@ For each database source, enter a different identifier in the URI connection str
 ### Manage credentials and IAM externally
 
 - Database users, roles, and permissions must be created and managed outside of Datadog.
-- Connection strings should reference environment variables for secrets.
+### Manage credentials and IAM externally
+
+Database users, roles, and permissions must be created and managed outside of Datadog.
 
 ## Health metrics
 
