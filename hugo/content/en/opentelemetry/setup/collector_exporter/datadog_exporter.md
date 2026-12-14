@@ -274,13 +274,13 @@ spec:
 
 The Datadog Exporter sends all telemetry to the Datadog site set in `api.site`. If you don't set `api.site`, the exporter uses `datadoghq.com` (US1). To send data to another site, set `api.site` to that site's parameter, such as `datadoghq.eu`, and use an API key from an organization on that site. For the list of sites and their parameters, see [Getting Started with Datadog Sites][39].
 
-The exporter also accepts per-signal `endpoint` settings under `metrics`, `traces`, and `logs`. If you set one of these, it overrides `api.site` for that signal. To keep all signals on one site, leave the `endpoint` settings unset.
+A per-signal `endpoint` setting under `metrics`, `traces`, or `logs` overrides `api.site` for that signal. To keep all signals on one site, leave the `endpoint` settings unset.
 
 ## Send data to more than one Datadog site
 
 <div class="alert alert-warning">Dual shipping can impact billing if you are sending data to multiple Datadog organizations. For more information about the impact of this configuration, contact <a href="/help/">Datadog Support</a>.</div>
 
-To send the same telemetry to more than one Datadog organization or site, define one named Datadog Exporter for each destination. Then list every exporter in each pipeline that should send to it. The Collector sends a copy of the pipeline's data to each exporter in the list.
+To send the same telemetry to more than one Datadog organization or site, define one named Datadog Exporter for each destination. Then add each exporter to every pipeline that should send to it. The Collector sends a copy of the pipeline's data to each exporter in the list.
 
 The following example sends traces, metrics, and logs to an organization on US1 and an organization on EU1:
 
@@ -329,10 +329,10 @@ service:
 
 In this configuration:
 
-- Each exporter uses its own API key, so set `DD_API_KEY_US1` and `DD_API_KEY_EU1` to keys from the matching organizations.
+- Set `DD_API_KEY_US1` and `DD_API_KEY_EU1` to API keys from the matching organizations. Each exporter uses its own key.
 - The Datadog Connector computes trace metrics one time. The metrics pipeline sends them to both exporters, so both organizations receive the same trace metrics.
 - Each exporter has its own `sending_queue` and `retry_on_failure` settings. Configure them for each destination.
-- The Collector sends [host metadata][40] through only one of the Datadog Exporters, so only one organization receives it. Traces, metrics, and logs reach both organizations.
+- The Collector sends [host metadata][40] through only one of the Datadog Exporters, so only one organization receives it.
 - To send only some signals to a second site, add the second exporter only to those pipelines.
 
 ## Datadog Exporter examples
