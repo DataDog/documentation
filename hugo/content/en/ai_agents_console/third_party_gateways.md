@@ -136,7 +136,7 @@ Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions do
 
 4. Enable the [Key Authentication plugin][302] on your AI routes. Create a [consumer][303] for each developer with their email address as its `username`, and give each consumer its own key. Each developer uses their key as the API key in their coding agent.
 
-5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.access`. The function adds the authenticated consumer to the model call span that Kong exports:
+5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.log`. The function adds the authenticated consumer to the model call span that Kong exports:
 
    ```lua
    local consumer = kong.client.get_consumer()
