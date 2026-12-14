@@ -203,7 +203,8 @@ Finalized usage metrics for each product have either **Same Day** (4-12 hours) o
 | Cloud Security Posture Management Hosts | Next Day |
 | Cloud SIEM | Next Day |
 | Cloud SIEM - Analyzed Logs (Add-On) | Same Day |
-| Cloud SIEM Retention | Same Day |
+| Cloud SIEM 12 Month Retention | Same Day |
+| Cloud SIEM 6 Month Retention | Same Day |
 | Core Code Security Bundle | Next Day |
 | IaC Security | Same Day |
 | Pro Code Security Bundle | Next Day |
