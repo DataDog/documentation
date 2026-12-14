@@ -4192,6 +4192,9 @@ components:
           description: Name of the API key.
           example: "API Key for submitting metrics"
           type: string
+        private_action_runner_enroll_enabled:
+          description: Whether the API key can enroll a Private Action Runner.
+          type: boolean
         remote_config_read_enabled:
           description: The APIKeyCreateAttributes remote_config_read_enabled.
           type: boolean
@@ -4251,6 +4254,9 @@ components:
           description: Name of the API key.
           example: "API Key for submitting metrics"
           type: string
+        private_action_runner_enroll_enabled:
+          description: Whether the API key can enroll a Private Action Runner.
+          type: boolean
         remote_config_read_enabled:
           description: The APIKeyUpdateAttributes remote_config_read_enabled.
           type: boolean
@@ -25164,6 +25170,9 @@ components:
           nullable: true
           readOnly: true
           type: string
+        assigned_agent_id:
+          description: Identifier of the agent assigned to the work item. Omitted when no agent is assigned.
+          type: string
         attributes:
           $ref: "#/components/schemas/CaseObjectAttributes"
         closed_at:
@@ -25177,6 +25186,10 @@ components:
           format: date-time
           readOnly: true
           type: string
+        creation_source:
+          description: How the work item was created, for example `MANUAL` or `MCP_DATADOG`.
+          example: MANUAL
+          type: string
         custom_attributes:
           additionalProperties:
             $ref: "#/components/schemas/CustomAttributeValue"
@@ -25184,6 +25197,13 @@ components:
           type: object
         description:
           description: Description
+          type: string
+        due_date:
+          description: Due date of the work item in `YYYY-MM-DD` format. Omitted when no due date is set.
+          example: "2026-01-31"
+          type: string
+        incident_id:
+          description: Identifier of the incident linked to the work item. Omitted when no incident is linked.
           type: string
         insights:
           description: Insights attached to the work item.
@@ -25196,6 +25216,12 @@ components:
           description: Key
           example: "CASEM-4523"
           type: string
+        linear_issue:
+          $ref: "#/components/schemas/LinearIssue"
+        merge_status:
+          description: Merge status of the work item, for example `NOT_MERGED`.
+          example: NOT_MERGED
+          type: string
         modified_at:
           description: Timestamp of when the work item was last modified
           format: date-time
@@ -25204,7 +25230,19 @@ components:
           type: string
         priority:
           $ref: "#/components/schemas/CasePriority"
+        public_id:
+          description: Deprecated numeric identifier of the work item, as a string.
+          example: "4523"
+          type: string
+        security_resolved_reason:
+          description: >-
+            Reason a security work item was resolved. Only returned for security work items that have a resolution reason.
+          type: string
         service_now_ticket:
+          $ref: "#/components/schemas/ServiceNowTicket"
+          deprecated: true
+          description: Deprecated, always empty. Use `servicenow_ticket` instead.
+        servicenow_ticket:
           $ref: "#/components/schemas/ServiceNowTicket"
         status:
           $ref: "#/components/schemas/CaseStatus"
@@ -25508,6 +25546,37 @@ components:
           $ref: "#/components/schemas/CaseEmpty"
       required:
         - data
+      type: object
+    CaseIncludedUser:
+      description: A user referenced by the `assignee`, `created_by` or `modified_by` relationships of a work item.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/CaseIncludedUserAttributes"
+        id:
+          description: The UUID of the user.
+          example: "00000000-0000-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/UserResourceType"
+      required:
+        - id
+        - type
+      type: object
+    CaseIncludedUserAttributes:
+      description: Attributes of a user referenced by a work item.
+      properties:
+        active:
+          description: Whether the user is active.
+          type: boolean
+        email:
+          description: The email address of the user.
+          type: string
+        handle:
+          description: The Datadog handle of the user.
+          type: string
+        name:
+          description: The display name of the user.
+          type: string
       type: object
     CaseInsight:
       description: |-
@@ -26041,6 +26110,12 @@ components:
       properties:
         data:
           $ref: "#/components/schemas/Case"
+        included:
+          description: >-
+            Users referenced by the `assignee`, `created_by` and `modified_by` relationships of the work item, with their name, email and handle.
+          items:
+            $ref: "#/components/schemas/CaseIncludedUser"
+          type: array
       type: object
     CaseSortableField:
       description: Work item field that can be sorted on
@@ -26672,6 +26747,12 @@ components:
           description: Work items response data
           items:
             $ref: "#/components/schemas/Case"
+          type: array
+        included:
+          description: >-
+            Users referenced by the `assignee`, `created_by` and `modified_by` relationships of the work items, with their name, email and handle.
+          items:
+            $ref: "#/components/schemas/CaseIncludedUser"
           type: array
         meta:
           $ref: "#/components/schemas/CasesResponseMeta"
@@ -78160,6 +78241,18 @@ components:
         meta:
           $ref: "#/components/schemas/HourlyUsageMetadata"
       type: object
+    HourlyUsageType:
+      description: Usage type that is being measured.
+      enum:
+        - app_sec_host_count
+        - observability_pipelines_bytes_processed
+        - lambda_traced_invocations_count
+      example: observability_pipelines_bytes_processed
+      type: string
+      x-enum-varnames:
+        - APP_SEC_HOST_COUNT
+        - OBSERVABILITY_PIPELINES_BYTES_PROCESSSED
+        - LAMBDA_TRACED_INVOCATIONS_COUNT
     ID:
       description: The ID of a notification rule.
       example: aaa-bbb-ccc
@@ -96500,6 +96593,40 @@ components:
       type: string
       x-enum-varnames:
         - LICENSEREQUEST
+    LinearIssue:
+      description: Linear issue attached to work item.
+      nullable: true
+      properties:
+        error_message:
+          description: Error message returned when Linear rejected the issue creation request.
+          type: string
+        result:
+          $ref: "#/components/schemas/LinearIssueResult"
+        status:
+          description: >-
+            Status of the workflow that created the Linear issue, for example `IN_PROGRESS`, `COMPLETED` or `FAILED`. A plain string, so new values do not break SDK parsing.
+          type: string
+      readOnly: true
+      type: object
+    LinearIssueResult:
+      description: Linear issue information.
+      properties:
+        account_id:
+          description: Linear account ID.
+          type: string
+        issue_id:
+          description: Linear issue ID.
+          type: string
+        issue_key:
+          description: Linear issue key.
+          type: string
+        issue_url:
+          description: Linear issue URL.
+          type: string
+        team_id:
+          description: Linear team ID.
+          type: string
+      type: object
     LinearIssuesDataType:
       default: linear_issues
       description: Linear issues resource type.
@@ -152073,6 +152200,7 @@ components:
           description: Expiration date of the access token. Optional for service account tokens.
           example: "2025-12-31T23:59:59+00:00"
           format: date-time
+          nullable: true
           type: string
         name:
           description: Name of the access token.
@@ -169184,15 +169312,125 @@ components:
       x-enum-varnames:
         - USER
     TimelineCellContent:
-      description: The content payload of a timeline cell, varying by cell type.
+      description: >-
+        The content payload of a timeline cell, varying by cell type. Cell types without a typed payload do not match any of these schemas, so strictly typed clients receive their `cell_content` unparsed.
       oneOf:
         - $ref: "#/components/schemas/TimelineCellContentComment"
+        - $ref: "#/components/schemas/TimelineCellContentCaseCreated"
+        - $ref: "#/components/schemas/TimelineCellContentLifecycle"
+        - $ref: "#/components/schemas/TimelineCellContentAttributeUpdate"
+        - $ref: "#/components/schemas/TimelineCellContentCustomAttributeUpdate"
+    TimelineCellContentAttributeChange:
+      description: A change to one field of a work item.
+      properties:
+        current:
+          description: The value of the field after the change.
+          example: P1
+        field:
+          description: The name of the field that changed.
+          example: priority
+          type: string
+        previous:
+          description: The value of the field before the change.
+          example: P3
+      type: object
+    TimelineCellContentAttributeUpdate:
+      description: The content of an `ATTRIBUTE_UPDATE` timeline cell.
+      properties:
+        attributes:
+          description: The fields that changed.
+          items:
+            $ref: "#/components/schemas/TimelineCellContentAttributeChange"
+          type: array
+      required:
+        - attributes
+      type: object
+    TimelineCellContentCaseCreated:
+      description: The content of a `CASE_CREATED` timeline cell, with the initial fields of the work item.
+      properties:
+        assignee:
+          description: The UUID of the user the work item was assigned to at creation.
+          type: string
+        attributes:
+          $ref: "#/components/schemas/CaseObjectAttributes"
+          description: The attributes of the work item at creation, as lists of values keyed by attribute name.
+        case_key:
+          description: The key of the work item.
+          example: CASEM-4523
+          type: string
+        notebook_id:
+          description: The ID of the investigation notebook linked at creation.
+          format: int64
+          type: integer
+        priority:
+          description: The priority of the work item at creation.
+          type: string
+        split_from_case_id:
+          description: The ID of the work item this one was split from.
+          type: string
+        split_reason:
+          description: The reason the work item was split from another.
+          type: string
+        status_name:
+          description: The status of the work item at creation.
+          type: string
+        title:
+          description: The title of the work item at creation.
+          type: string
+        type:
+          description: The work item type at creation.
+          type: string
+      required:
+        - case_key
+      type: object
     TimelineCellContentComment:
       description: The content of a comment timeline cell.
       properties:
         message:
           description: The text content of the comment. Supports Markdown formatting.
+          example: This is a comment
           type: string
+      required:
+        - message
+      type: object
+    TimelineCellContentCustomAttributeUpdate:
+      description: The content of a `CUSTOM_ATTRIBUTE_UPDATED` timeline cell.
+      properties:
+        current:
+          description: The value of the custom attribute after the change.
+        display_name:
+          description: The display name of the custom attribute that changed.
+          example: Customer impact
+          type: string
+        is_multi:
+          description: Whether the custom attribute holds multiple values.
+          type: boolean
+        previous:
+          description: The value of the custom attribute before the change.
+        type:
+          description: >-
+            The type of the custom attribute, for example `TEXT`, `NUMBER`, `SELECT`, `USER`, `URL` or `DATE`.
+          example: TEXT
+          type: string
+      required:
+        - display_name
+      type: object
+    TimelineCellContentLifecycle:
+      description: The content of a `CASE_LIFECYCLE` timeline cell. A `field` of `status_name` is a status change.
+      properties:
+        field:
+          description: The lifecycle field that changed, for example `status_name`.
+          example: status_name
+          type: string
+        maintenance_window_name:
+          description: The name of the maintenance window that caused the change, if any.
+          type: string
+        value:
+          description: The new value of the field.
+          example: In Progress
+      required:
+        - field
+        - value
       type: object
     TimelineCellResource:
       description: A timeline cell resource representing a single entry in a work item's activity timeline.
@@ -169220,13 +169458,52 @@ components:
       x-enum-varnames:
         - TIMELINE_CELL
     TimelineCellType:
-      description: The type of content in the timeline cell. Currently only `COMMENT` is supported in this endpoint.
+      description: >-
+        The type of the timeline event. `COMMENT` cells carry a comment message, `CASE_CREATED` the work item's initial fields, `CASE_LIFECYCLE` a status change, `ATTRIBUTE_UPDATE` and `CUSTOM_ATTRIBUTE_UPDATED` a field change. The other types have no typed content, so strictly typed clients receive their `cell_content` unparsed.
       enum:
         - COMMENT
+        - ATTRIBUTE_UPDATE
+        - CASE_LIFECYCLE
+        - CASE_CREATED
+        - INTEGRATION
+        - NOTEBOOK_ADDED
+        - AUTO_CLOSED
+        - PROJECT_UPDATED
+        - EC_SIGNALS_DELETED
+        - CUSTOM
+        - RECOMMENDATION_ERROR_TRACKING_FIX
+        - CASE_LINK_AFFECTED
+        - CASE_MERGED
+        - CUSTOM_ATTRIBUTE_UPDATED
+        - ATTACHMENT
+        - REVIEW_DECISIONS_REQUESTED
+        - REVIEW_DECISION_RESOLVED
+        - REVIEW_DELETED
+        - REVIEW_UPDATED
+        - AGENT_SESSION_STARTED
       example: COMMENT
       type: string
       x-enum-varnames:
         - COMMENT
+        - ATTRIBUTE_UPDATE
+        - CASE_LIFECYCLE
+        - CASE_CREATED
+        - INTEGRATION
+        - NOTEBOOK_ADDED
+        - AUTO_CLOSED
+        - PROJECT_UPDATED
+        - EC_SIGNALS_DELETED
+        - CUSTOM
+        - RECOMMENDATION_ERROR_TRACKING_FIX
+        - CASE_LINK_AFFECTED
+        - CASE_MERGED
+        - CUSTOM_ATTRIBUTE_UPDATED
+        - ATTACHMENT
+        - REVIEW_DECISIONS_REQUESTED
+        - REVIEW_DECISION_RESOLVED
+        - REVIEW_DELETED
+        - REVIEW_UPDATED
+        - AGENT_SESSION_STARTED
     TimelineResponse:
       description: Response containing the chronological list of timeline cells for a work item.
       properties:
@@ -173262,6 +173539,38 @@ components:
       required:
         - name
       type: object
+    UsageApplicationSecurityMonitoringResponse:
+      description: Application Security Monitoring usage response.
+      properties:
+        data:
+          description: Response containing Application Security Monitoring usage.
+          items:
+            $ref: "#/components/schemas/UsageDataObject"
+          type: array
+      type: object
+    UsageAttributesObject:
+      description: Usage attributes data.
+      properties:
+        org_name:
+          description: The organization name.
+          type: string
+        product_family:
+          description: The product for which usage is being reported.
+          type: string
+        public_id:
+          description: The organization public ID.
+          type: string
+        region:
+          description: The region of the Datadog instance that the organization belongs to.
+          type: string
+        timeseries:
+          description: List of usage data reported for each requested hour.
+          items:
+            $ref: "#/components/schemas/UsageTimeSeriesObject"
+          type: array
+        usage_type:
+          $ref: "#/components/schemas/HourlyUsageType"
+      type: object
     UsageAttributionTypesAttributes:
       description: List of usage attribution types.
       properties:
@@ -173298,6 +173607,35 @@ components:
       type: string
       x-enum-varnames:
         - USAGE_ATTRIBUTION_TYPES
+    UsageDataObject:
+      description: Usage data.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/UsageAttributesObject"
+        id:
+          description: Unique ID of the response.
+          type: string
+        type:
+          $ref: "#/components/schemas/UsageTimeSeriesType"
+      type: object
+    UsageLambdaTracedInvocationsResponse:
+      description: Lambda Traced Invocations usage response.
+      properties:
+        data:
+          description: Response containing Lambda Traced Invocations usage.
+          items:
+            $ref: "#/components/schemas/UsageDataObject"
+          type: array
+      type: object
+    UsageObservabilityPipelinesResponse:
+      description: Observability Pipelines usage response.
+      properties:
+        data:
+          description: Response containing Observability Pipelines usage.
+          items:
+            $ref: "#/components/schemas/UsageDataObject"
+          type: array
+      type: object
     UsageQuotaBulkResultAttributes:
       description: Attributes of a usage quota bulk write result. On success, quota fields are present as applicable, and pending fields are present only when a change is scheduled. On failure, only `error` is present and the other fields are omitted.
       properties:
@@ -173644,6 +173982,19 @@ components:
       type: string
       x-enum-varnames:
         - USAGE_SUMMARY_AVAILABLE_FIELDS
+    UsageTimeSeriesObject:
+      description: Usage timeseries data.
+      properties:
+        timestamp:
+          description: Datetime in ISO-8601 format, UTC. The hour for the usage.
+          format: date-time
+          type: string
+        value:
+          description: Contains the number measured for the given usage_type during the hour.
+          format: int64
+          nullable: true
+          type: integer
+      type: object
     UsageTimeSeriesType:
       default: usage_timeseries
       description: Type of usage data.
@@ -176563,10 +176914,9 @@ components:
           type: string
       type: object
     WorkloadIdentityFederationCapabilities:
-      description: Workload capabilities enabled on the intake mapping. Supported values are `par_enrollment` (Private Action Runner enrollment; adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; adding or removing it requires the permission to edit the mapping only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. Removing a capability stops new workload token issuance for that capability once observed, while already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes). If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
       example:
         - par_enrollment
-        - remote_config
       items:
         maxLength: 64
         minLength: 1
@@ -182926,7 +183276,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -182938,7 +183288,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -182969,7 +183319,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -183009,7 +183359,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -183021,7 +183371,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -183077,7 +183427,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -183089,7 +183439,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -187947,6 +188297,14 @@ paths:
                           created_at: "2024-01-01T00:00:00+00:00"
                           type: COMMENT
                         id: 00000000-0000-0000-0000-000000000001
+                        type: timeline_cell
+                      - attributes:
+                          cell_content:
+                            field: status_name
+                            value: In Progress
+                          created_at: "2024-01-01T00:05:00+00:00"
+                          type: CASE_LIFECYCLE
+                        id: 00000000-0000-0000-0000-000000000002
                         type: timeline_cell
               schema:
                 $ref: "#/components/schemas/TimelineResponse"
@@ -197458,7 +197816,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -197470,7 +197828,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197561,7 +197919,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197607,7 +197965,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197665,7 +198023,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -197677,7 +198035,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258132,7 +258490,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258196,7 +258554,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258234,7 +258592,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258283,7 +258641,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258342,7 +258700,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258354,7 +258712,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -262175,7 +262533,7 @@ paths:
         to keep rendering large traces in the UI practical.
         A `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means
         no trace with this ID is available, such as when the trace is outside the retention period.
-        This endpoint is rate limited to `60` requests per minute per organization.
+        This endpoint is rate limited to `200` requests per minute per organization.
       operationId: GetPrunedTraceByID
       parameters:
         - $ref: "#/components/parameters/TraceIDPathParameter"
@@ -292335,7 +292693,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292347,7 +292705,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292405,7 +292763,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292417,7 +292775,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292450,7 +292808,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292499,7 +292857,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292558,7 +292916,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292570,7 +292928,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292615,7 +292973,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292627,7 +292985,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292681,7 +293039,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292720,7 +293078,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292764,7 +293122,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292820,7 +293178,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292832,7 +293190,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -306028,7 +306386,7 @@ paths:
         Traces are returned from live storage when available and fall back to longer-term storage.
         A `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means
         no trace with this ID is available, such as when the trace is outside the retention period.
-        This endpoint is rate limited to `60` requests per minute per organization.
+        This endpoint is rate limited to `200` requests per minute per organization.
         For very large traces, use Get a pruned trace by ID, or set `include_fields` to keep only the tags you need.
       operationId: GetTraceByID
       parameters:
@@ -306487,6 +306845,72 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/usage/application_security:
+    get:
+      deprecated: true
+      description: |-
+        Get hourly usage for application security .
+        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
+      operationId: GetUsageApplicationSecurityMonitoring
+      parameters:
+        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
+          in: query
+          name: start_hr
+          required: true
+          schema:
+            format: date-time
+            type: string
+        - description: |-
+            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
+            **before** this hour.
+          in: query
+          name: end_hr
+          required: false
+          schema:
+            format: date-time
+            type: string
+      responses:
+        "200":
+          content:
+            application/json;datetime-format=rfc3339:
+              examples:
+                default:
+                  value:
+                    data: []
+              schema:
+                $ref: "#/components/schemas/UsageApplicationSecurityMonitoringResponse"
+          description: OK
+        "400":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden - User is not authorized
+        "429":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Too many requests
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - usage_read
+      summary: Get hourly usage for application security
+      tags:
+        - Usage Metering
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - usage_read
   /api/v2/usage/billing_dimension_mapping:
     get:
       description: |-
@@ -306931,6 +307355,72 @@ paths:
         operator: OR
         permissions:
           - usage_read
+  /api/v2/usage/lambda_traced_invocations:
+    get:
+      deprecated: true
+      description: |-
+        Get hourly usage for Lambda traced invocations.
+        **Note:** This endpoint has been deprecated.. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
+      operationId: GetUsageLambdaTracedInvocations
+      parameters:
+        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
+          in: query
+          name: start_hr
+          required: true
+          schema:
+            format: date-time
+            type: string
+        - description: |-
+            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
+            **before** this hour.
+          in: query
+          name: end_hr
+          required: false
+          schema:
+            format: date-time
+            type: string
+      responses:
+        "200":
+          content:
+            application/json;datetime-format=rfc3339:
+              examples:
+                default:
+                  value:
+                    data: []
+              schema:
+                $ref: "#/components/schemas/UsageLambdaTracedInvocationsResponse"
+          description: OK
+        "400":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden - User is not authorized
+        "429":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Too many requests
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - usage_read
+      summary: Get hourly usage for Lambda traced invocations
+      tags:
+        - Usage Metering
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - usage_read
   /api/v2/usage/monthly_resources:
     get:
       description: |-
@@ -307086,6 +307576,72 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 28
+      "x-permission":
+        operator: OR
+        permissions:
+          - usage_read
+  /api/v2/usage/observability_pipelines:
+    get:
+      deprecated: true
+      description: |-
+        Get hourly usage for observability pipelines.
+        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
+      operationId: GetUsageObservabilityPipelines
+      parameters:
+        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
+          in: query
+          name: start_hr
+          required: true
+          schema:
+            format: date-time
+            type: string
+        - description: |-
+            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
+            **before** this hour.
+          in: query
+          name: end_hr
+          required: false
+          schema:
+            format: date-time
+            type: string
+      responses:
+        "200":
+          content:
+            application/json;datetime-format=rfc3339:
+              examples:
+                default:
+                  value:
+                    data: []
+              schema:
+                $ref: "#/components/schemas/UsageObservabilityPipelinesResponse"
+          description: OK
+        "400":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden - User is not authorized
+        "429":
+          content:
+            application/json;datetime-format=rfc3339:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Too many requests
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - usage_read
+      summary: Get hourly usage for observability pipelines
+      tags:
+        - Usage Metering
+      x-menu-order: 3
       "x-permission":
         operator: OR
         permissions:
@@ -309978,8 +310534,7 @@ paths:
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     patch:
-      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Supported capabilities are `par_enrollment` (Private Action Runner enrollment; adding or removing it, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; requires mapping write permission only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Removing a capability stops new workload token issuance for that capability once observed; already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes), and this 
-        operation does not revoke previously enrolled runners.
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
       operationId: UpdateAWSCloudAuthIntakeMapping
       parameters:
         - $ref: "#/components/parameters/IntakeMappingID"
@@ -309993,7 +310548,6 @@ paths:
                     attributes:
                       capabilities:
                         - par_enrollment
-                        - remote_config
                     type: aws_cloud_auth_intake_mapping
             schema:
               $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
@@ -310010,7 +310564,6 @@ paths:
                         arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
                         capabilities:
                           - par_enrollment
-                          - remote_config
                       id: c5c758c6-18c2-4484-ae3f-46b84128404a
                       type: aws_cloud_auth_intake_mapping
               schema:
