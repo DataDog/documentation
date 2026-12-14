@@ -42,17 +42,13 @@ CI Visibility, Code Security, and Bits Code reach your Git server through the So
 ## Requirements
 
 {{< site-region region="us3,us5,eu,ap1,ap2,uk1,gov,gov2" >}}
-<div class="alert alert-warning">Private connectivity is not available for your selected site. Contact your Datadog representative to express interest in this capability.</div>
+<div class="alert alert-warning">Private connectivity is not available for your selected site ({{< region-param key="dd_site_name" >}}). Contact your Datadog representative to express interest in this capability.</div>
 {{< /site-region >}}
 
 - **Cloud**: AWS only.
 - **AWS regions**: `us-east-1`, `us-east-2`, `us-west-2`, `eu-west-1`, and `ap-northeast-2`. If your endpoint service is in another AWS region, Datadog may be able to connect through cross-region PrivateLink, where AWS and your provider support it. [Contact Datadog support][4].
 - **Protocol**: Any TCP service. Use TLS end to end, so traffic stays encrypted between the Datadog product and your service.
 - **AWS permissions**: Permissions to create a Network Load Balancer (NLB) and a VPC endpoint service.
-
-{{< site-region region="us3,us5,eu,ap1,ap2,gov,gov2" >}}
-<div class="alert alert-danger">Private connectivity is not supported on your selected site ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
 
 <!-- optional How it Works section here -->
 
