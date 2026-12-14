@@ -579,7 +579,7 @@ logger.info("Flag: {} | Value: {} | Variant: {} | Reason: {}",
 
 ## Load a subset of flags
 
-Use `flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `dd-openfeature` X.Y.Z or later. <!-- TODO: minimum version once released --> Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+Use `flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires `dd-openfeature` 1.70.0 or later. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
 
 Pass a `FlagSelection` to `Provider.Options` when you create the provider. `FlagSelection` has two optional lists, set with `tags()` and `keyPatterns()`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
 
