@@ -301,6 +301,12 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
        detectors: [system, env]
      k8sattributes:
        passthrough: true
+     transform:
+       trace_statements:
+         - context: resource
+           statements:
+             - set(attributes["datadog.host.use_as_metadata"], true)
+     batch:
 
    exporters:
      otlp:
@@ -318,23 +324,42 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
 
    ```yaml
    processors:
+     # Size the memory limiter for your deployment
+     memory_limiter:
+       check_interval: 1s
+       limit_percentage: 80
+       spike_limit_percentage: 15
      k8sattributes:
        extract:
-         metadata: [node.name, k8s.node.name]
+         metadata: [k8s.node.name]
+     batch:
+
+   connectors:
+     datadog/connector:
 
    exporters:
      datadog:
        api:
-         key: ${DD_API_KEY}
-       hostname_source: resource_attribute
+         site: <DD_SITE>
+         key: ${env:DD_API_KEY}
 
    service:
      pipelines:
        traces:
          receivers: [otlp]
-         processors: [k8sattributes, batch]
+         processors: [memory_limiter, k8sattributes, batch]
+         exporters: [datadog/connector, datadog]
+       metrics:
+         receivers: [otlp, datadog/connector]
+         processors: [memory_limiter, k8sattributes, batch]
          exporters: [datadog]
    ```
+
+1. Follow these practices in the gateway Collector configuration:
+
+   - **Memory limiter**: Place `memory_limiter` first in each pipeline so that it applies backpressure before other processors allocate memory. For sizing, see [Collector Memory Limits][15].
+   - **Datadog Connector**: Add the Datadog Connector to the gateway's traces pipeline so that it computes trace metrics for Datadog APM. If you sample traces in the gateway, place the connector before any sampling processor, as described in the [Datadog Connector documentation][16]. This keeps trace metrics based on all spans, not only sampled spans.
+   - **Tail sampling with more than one gateway replica**: Tail sampling needs all spans of a trace on the same Collector. Use the load balancing exporter in the agent Collectors to route spans by trace ID. For an example, see [Tail sampling with the load balancing exporter][17].
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/k8s-chart
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/k8s-chart/daemonset.yaml#L33-L38
@@ -350,6 +375,9 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
 [12]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/k8s-chart/configmap.yaml#L69
 [13]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor#as-a-gateway
 [14]: /opentelemetry/schema_semantics/host_metadata/
+[15]: /opentelemetry/config/collector_batch_memory/
+[16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/connector/datadogconnector#description
+[17]: /opentelemetry/setup/agent/collector/kubernetes_gateway/#tail-sampling-with-the-load-balancing-exporter
 
 {{% /tab %}}
 {{% tab "Operator" %}}
