@@ -177,7 +177,7 @@ exporter = OTLPMetricExporter(
 If you build OTLP payloads yourself instead of using an OpenTelemetry SDK, send them as JSON with the `Content-Type: application/json` header. The payload must follow the [OTLP JSON encoding][9]:
 
 - Put each data point's timestamp in the `timeUnixNano` field, as Unix epoch time in nanoseconds. Encode the value as a decimal string, such as `"1789403520000000000"`. Don't use ISO 8601 strings or epoch seconds.
-- Use the lowerCamelCase field names from the OTLP specification. OTLP receivers ignore fields with other names, such as `timestamp`.
+- Use the lowerCamelCase field names from the OTLP specification. OTLP receivers ignore fields with unknown names, such as `timestamp`.
 - Encode enum fields as integers. For example, set `aggregationTemporality` to `1` for delta temporality.
 
 The following `metrics.json` payload contains a gauge and a delta monotonic sum. Replace each `timeUnixNano` value with the time of the measurement:
@@ -352,7 +352,7 @@ If you notice missing datapoints or lower than expected metric values, it may be
 
 **Solution**: Ensure that your datapoints of a given metric at one timestamp are uniquely tagged. For example, if you send multiple datapoints for a metric simultaneously from multiple AWS Lambda invocations, make sure to include unique identifiers (such as the Lambda ARN) as resource attributes in your metrics. Use the `resource_attributes_as_tags` option to add these resource attributes as metric tags.
 
-Datadog also doesn't ingest metric points with timestamps more than one hour older than the submission time, unless [Historical Metrics Ingestion][10] is enabled for the metric. If you build OTLP JSON payloads yourself, check that each data point's `timeUnixNano` is the measurement time in nanoseconds. For the encoding, see [HTTP JSON without an SDK](#http-json-without-an-sdk).
+Datadog also doesn't accept [metric timestamps][10] more than one hour in the past. If you build OTLP JSON payloads yourself, check that each data point's `timeUnixNano` is the measurement time in nanoseconds. For the encoding, see [HTTP JSON without an SDK](#http-json-without-an-sdk).
 
 ## Further reading
 
@@ -366,4 +366,4 @@ Datadog also doesn't ingest metric points with timestamps more than one hour old
 [7]: https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables
 [8]: https://aws-otel.github.io/docs/getting-started/lambda
 [9]: https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding
-[10]: /metrics/custom_metrics/historical_metrics/
+[10]: /metrics/custom_metrics/#custom-metrics-properties
