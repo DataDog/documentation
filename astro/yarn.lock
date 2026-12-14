@@ -3244,7 +3244,7 @@ __metadata:
     prettier-plugin-astro: "npm:^0.14.1"
     rollup-plugin-visualizer: "npm:^7.0.1"
     shiki: "npm:^4.3.1"
-    tar: "npm:^7.5.4"
+    tar: "npm:^8.1.7"
     typescript: "npm:^5.9.3"
     typesense: "npm:^3.0.6"
     vitest: "npm:^4.1.10"
@@ -6635,6 +6635,13 @@ __metadata:
     minizlib: "npm:^3.1.0"
     yallist: "npm:^5.0.0"
   checksum: 10/129606384b3c895f422aaca48bf316357be6dc7aa35c1066c3f06c28acfff0be5b356e1b0a0be7c53a7a8945534ac06cec6d8e296d170d8a09c8bff67b29300e
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.1.7":
+  version: 8.1.7
+  resolution: "tar@npm:8.1.7"
+  checksum: 10/52b9bb313ac434d18c765ca0af53210d50dbb58f893c9124e228c69bfd9590413f4aea4d0282c82b9d1745b93d86a4927cec024f036a9d3e6b2eb5194e100b01
   languageName: node
   linkType: hard
 
