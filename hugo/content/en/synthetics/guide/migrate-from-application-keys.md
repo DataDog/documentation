@@ -1,5 +1,5 @@
 ---
-title: Migrate Synthetic Monitoring Automation from Application Keys to Access Tokens
+title: Migrate from Application Keys to Access Tokens
 description: "Replace application keys with Service Access Tokens, Personal Access Tokens, or Workload Identity Federation to create, edit, and run Synthetic tests with the API, Terraform, and datadog-ci."
 algolia:
   tags: ['synthetics application key', 'synthetics access token', 'access_token_required', 'service access token', 'personal access token']
@@ -25,15 +25,9 @@ further_reading:
 
 <div class="alert alert-warning">Starting <strong>January 18, 2027</strong>, Datadog accepts only access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
 
-Starting January 18, 2027, Datadog accepts only [access tokens](#choose-a-credential) or [Workload Identity Federation][1] (WIF) for creating, editing, or running Synthetic tests and test suites with the API. This includes [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients.
+This applies to [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients. Interactive login to the Datadog web app and OAuth-based clients are not affected by this change.
 
-Interactive login to the Datadog web app and OAuth-based clients are not affected by this change.
-
-Switch to the credential that best fits your setup:
-
-- **Automation running on a cloud platform supported by Workload Identity Federation**: Use [WIF][1]. Datadog trusts your platform's identity directly, so there is no secret to store or rotate.
-- **Service automation (CI/CD pipelines, Terraform, scheduled jobs)**: Use a [Service Access Token][2] (SAT). It belongs to a service account rather than a person, so it keeps working when people change teams or leave.
-- **Personal scripts and one-off API calls**: Use a [Personal Access Token][3] (PAT) or the [Datadog Pup CLI][4].
+Access tokens work with all Synthetics API operations, so you can migrate before the enforcement date. To pick a replacement, see [Choose a credential](#choose-a-credential).
 
 ### Are you affected?
 
@@ -111,11 +105,6 @@ curl -X POST "https://api.{{< region-param key="dd_site" >}}/api/v1/synthetics/t
 ```
 
 If your scripts or API clients already send the `DD-APPLICATION-KEY` header, you can pass the access token in that header instead. When a valid access token is in the `DD-APPLICATION-KEY` header, Datadog authenticates with the token only and does not evaluate the `DD-API-KEY` header.
-
-## Timeline
-
-- **Before January 18, 2027**: Service Access Tokens and Personal Access Tokens are supported for all Synthetics API operations. Complete your migration to access tokens or, where supported, Workload Identity Federation before the enforcement date.
-- **January 18, 2027**: Datadog stops accepting application keys for creating, editing, or running Synthetic tests and test suites. Requests that rely on application keys for these operations fail with a `403 access_token_required` error.
 
 ## Troubleshooting
 

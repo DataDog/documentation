@@ -29,7 +29,7 @@ further_reading:
 
 <div class="alert alert-info">This page is about running Continuous Testing tests in your continuous integration (CI) and continuous delivery (CD) pipelines. If you want to bring your CI/CD metrics and data into Datadog dashboards, see the <a href="/continuous_integration/" target="_blank">CI Visibility</a> section.</div>
 
-<div class="alert alert-warning">Starting January 18, 2027, Datadog accepts only access tokens or Workload Identity Federation for running Synthetic tests from CI/CD pipelines with <code>datadog-ci</code> or the API. Application keys are no longer accepted for these operations. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 ## Overview
 

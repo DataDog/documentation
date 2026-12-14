@@ -27,7 +27,7 @@ To get started:
 
 The examples on this page use the `--accessToken` flag, which requires `datadog-ci` v5.29.0 or later. With earlier versions, pass the access token in place of the application key with `--appKey`.
 
-<div class="alert alert-warning">Starting January 18, 2027, application keys are no longer accepted for running Synthetic tests. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 For more information, see [CI/CD Integrations Configuration][4].
 

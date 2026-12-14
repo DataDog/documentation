@@ -31,7 +31,7 @@ You can store environment variables directly within the global configuration fil
 
 The examples on this page read a [Service Access Token][6] from a Jenkins credential named `datadog-access-token` and expose it as the `DD_ACCESS_TOKEN` environment variable. This requires `datadog-ci` v5.29.0 or later. With earlier versions, set the access token in `DATADOG_APP_KEY` instead.
 
-<div class="alert alert-warning">Starting January 18, 2027, application keys are no longer accepted for running Synthetic tests. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 ### Run the `@datadog/datadog-ci` package
 

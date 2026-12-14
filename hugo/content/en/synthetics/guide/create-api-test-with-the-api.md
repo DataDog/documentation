@@ -15,7 +15,7 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">Starting January 18, 2027, application keys are no longer accepted for creating, editing, or running Synthetic tests with the API or Terraform. Use an access token or Workload Identity Federation instead. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+{{< partial name="synthetics/access-token-enforcement.html" >}}
 
 This guide contains examples of configuration files and links to [Terraform][2] resources you can use to create API tests, as well as associated synthetics resources such as global variables.
 
