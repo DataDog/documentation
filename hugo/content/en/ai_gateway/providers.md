@@ -50,8 +50,8 @@ Some accounts use a separate integration page:
 
 - **Vertex AI** opens the [Google Cloud integration][providers-3], where you configure a service account with Vertex AI access.
 - **Baseten** opens the Baseten integration, where you configure a key permitted to call Model APIs.
-- **Azure AI Foundry** offers {{< ui >}}+ Set up the Azure integration{{< /ui >}}. Complete [Azure integration setup][providers-4], return to the form, and select the app registration.
-- **Databricks** offers {{< ui >}}+ Set up the Databricks integration{{< /ui >}}, which opens the [Databricks integration][providers-10] in a new tab. Save the workspace account there, return to the form, and select it.
+- **Azure AI Foundry** offers {{< ui >}}\+ Set up the Azure integration{{< /ui >}}. Complete [Azure integration setup][providers-4], return to the form, and select the app registration.
+- **Databricks** offers {{< ui >}}\+ Set up the Databricks integration{{< /ui >}}, which opens the [Databricks integration][providers-10] in a new tab. Save the workspace account there, return to the form, and select it.
 
 Integration credentials remain separate from the Datadog credential the application uses to call AI Gateway. Rotate upstream credentials in the integration settings.
 
@@ -89,9 +89,7 @@ Use the parent resource ID, without a trailing `/projects/<PROJECT_NAME>` path. 
 
 The form generates Azure CLI role-assignment commands for the selected account and resource. Run them with an Azure identity authorized to assign those roles. Role changes can take a few minutes to apply. Verify both discovery and inference after they take effect.
 
-<!-- vale Datadog.headings = NO -->
 ### Databricks
-<!-- vale Datadog.headings = YES -->
 
 Databricks uses an account of the [Databricks integration][providers-10], the same account Data Jobs Monitoring and Cloud Cost Management use. AI Gateway authenticates with its credentials:
 
