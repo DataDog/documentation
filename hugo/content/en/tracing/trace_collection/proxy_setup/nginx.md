@@ -99,6 +99,8 @@ http {
 
 ## Ingress-NGINX Controller for Kubernetes
 
+<div class="alert alert-info">The Kubernetes project retired Ingress-NGINX in March 2026. Existing controller images and Helm charts remain available, but they receive no further releases, including security fixes. For details, see <a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">Ingress NGINX Retirement</a>.</div>
+
 Datadog offers support for monitoring the Ingress-NGINX controller in Kubernetes.
 Choose from the following instrumentation methods based on your controller version and requirements:
 
@@ -195,9 +197,8 @@ To customize the Ingress-NGINX Helm chart and load the required Datadog module, 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
   config:
+    enable-opentelemetry: "false"
     main-snippet: "load_module /modules_mount/ngx_http_datadog_module.so;"
-  opentelemetry:
-    enabled: false
   extraModules:
     - name: nginx-datadog
       image:
@@ -273,13 +274,12 @@ data:
 Ensure that your Datadog Agent has [gRPC OTLP Ingestion enabled][1] to act as an OpenTelemetry Collector.
 
 **2. Overriding Helm chart values**<br>
-To customize the Ingress-NGINX Helm chart and load the required Datadog module, create a YAML file or modify an existing one with the following configuration:
+To customize the Ingress-NGINX Helm chart and enable OpenTelemetry instrumentation, create a YAML file or modify an existing one with the following configuration. The `enable-opentelemetry` key in `controller.config` turns on the controller's built-in OpenTelemetry module:
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
-  opentelemetry:
-    enabled: true
   config:
+    enable-opentelemetry: "true"
     otel-service-name: "nginx"
     otel-sampler: AlwaysOn
     otel-sampler-ratio: 0.01
