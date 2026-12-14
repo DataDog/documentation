@@ -46,12 +46,15 @@ Enable [automatic instrumentation][3] to capture media from the following librar
 | ----------- | -------------- | ------------------- |
 | OpenAI chat completions | Input `input_audio` content and output audio, including the model's audio transcript | >= 4.12.0 |
 | OpenAI Realtime API | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.13.0 |
+| OpenAI GPT Live (primary WebSocket) | Input and output audio, transcripts, and speech markers for conversation playback | >= 4.19.0 |
 | Amazon Nova 2 Sonic (`aws-sdk-bedrock-runtime`) | Per-turn input and output audio, transcripts, token usage, and tool calls | >= 4.17.0 |
 | ElevenLabs Agents (WebSocket) | Conversation input and output audio, transcripts, and client tool calls | >= 4.17.0 |
 | LiteLLM | Input and output audio, through the OpenAI chat completions format | >= 4.12.0 |
 | OpenAI chat completions and Responses API | Inline base64-encoded images | >= 4.15.0 |
 | OpenAI Agents | Inline base64-encoded images | >= 4.15.0 |
 | Anthropic | Inline base64-encoded images | >= 4.15.0 |
+
+For GPT Live, install `openai[realtime]` with an OpenAI Python SDK version that supports `client.live`.
 
 Nova 2 Sonic and ElevenLabs require `ddtrace` 4.17 or later. Nova 2 Sonic also requires Python 3.12+ and `aws-sdk-bedrock-runtime` 0.11.0+; ElevenLabs requires `elevenlabs` 2.70.0+.
 
@@ -262,7 +265,7 @@ Audio appears as a player, with the message text shown alongside it. For a voice
 
 Images render when the MIME type is one of `image/png`, `image/jpeg`, `image/webp`, or `image/gif`, and the declared MIME type matches the encoded bytes. SVG images do not render. The trace view makes no outbound requests, so an image referenced by a remote URL is shown as text rather than fetched.
 
-Audio plays through the browser's native audio player. Supported containers include `audio/wav`, `audio/mpeg`, `audio/ogg`, and `audio/webm`. Raw formats such as `pcm16`, `g711_ulaw`, and `g711_alaw` do not play. Convert raw audio to WAV before attaching it. The automatic OpenAI Realtime API, Nova 2 Sonic, and ElevenLabs integrations convert supported raw audio to WAV.
+Audio plays through the browser's native audio player. Supported containers include `audio/wav`, `audio/mpeg`, `audio/ogg`, and `audio/webm`. Raw formats such as `pcm16`, `g711_ulaw`, and `g711_alaw` do not play. Convert raw audio to WAV before attaching it. The automatic OpenAI Realtime API, OpenAI GPT Live, Nova 2 Sonic, and ElevenLabs integrations convert supported raw audio to WAV.
 
 ## Limits and behavior
 
