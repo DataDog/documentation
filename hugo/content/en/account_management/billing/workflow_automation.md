@@ -2,15 +2,13 @@
 title: Workflow Automation
 ---
 
-<a id="definition-of-workflow-execution"></a>
-
 ## Pricing model
 
 Datadog [Workflow Automation][8] is billed per run. A run is one full pass of a published workflow, regardless of how many steps, actions, iterations, or retries it includes. A run can be triggered manually through a Datadog interface, programmatically with the API, or automatically through event-based triggers.
 
 Workflow Automation billing is recorded one time when a run starts. All published runs are billed after they successfully start, regardless of success or failure. For information about runs that are not billed, see the [Workflow runs exempt from billing](#workflow-runs-exempt-from-billing) section.
 
-### Committed and on-demand runs {#billing-metrics}
+### Committed and on-demand runs
 You're billed per committed run or on-demand run, depending on your billing plan. Committed runs are purchased in advance and cost less than on-demand runs, which are billed as they occur. For pricing, see the [Workflow Automation pricing page][13].
 
 ### Workflow runs exempt from billing
