@@ -46,10 +46,10 @@ Content moderation evaluates only the **last message** in the conversation, not 
 
 ### Detection and blocking
 
-Each content moderation category has two thresholds:
+Each enabled content moderation category has a single threshold (by default, every category is enabled at the classifier's default threshold):
 
-- **Detect and report**: When a message meets or exceeds a category's detection threshold, AI Guard reports that category on the AI Guard span without changing the evaluation action. Content moderation runs in detect-and-report mode when you have no blocking categories selected.
-- **Block selected categories**: When a message meets or exceeds a category's blocking threshold and that category is in the policy's blocking list, AI Guard returns `DENY` with blocking enabled (`is_blocking_enabled: true`) and a reason naming the blocked categories (`content moderation: <categories>`).
+- **Detect and report**: When a message meets or exceeds a category's threshold, AI Guard reports that category on the AI Guard span without changing the evaluation action. Content moderation runs in detect-and-report mode when you have no blocking categories selected.
+- **Block selected categories**: When a detected category is also in the policy's blocking list, AI Guard returns `DENY` with blocking enabled (`is_blocking_enabled: true`) and a reason naming the blocked categories (`content moderation: <categories>`).
 
 AI Guard's content moderation and threat evaluations interact as follows:
 
@@ -57,8 +57,8 @@ AI Guard's content moderation and threat evaluations interact as follows:
 | --- | --- | --- |
 | `ALLOW` | No category detected | `ALLOW` |
 | `ALLOW` | Categories detected, none in the blocking list | `ALLOW`; detected categories are reported on the span |
-| `ALLOW` | At least one category in the blocking list meets the blocking threshold | `DENY` with blocking enabled; categories are reported on the span |
-| `DENY` | Categories detected | `DENY`; both attack categories and content moderation categories are reported on the span. If a category in the blocking list meets the blocking threshold, blocking is enabled. |
+| `ALLOW` | At least one detected category is in the blocking list | `DENY` with blocking enabled; categories are reported on the span |
+| `DENY` | Categories detected | `DENY`; both attack categories and content moderation categories are reported on the span. If a detected category is in the blocking list, blocking is enabled. |
 | Any | Error or timeout | Content moderation is skipped and doesn't block the request; AI Guard returns the threat evaluation result without content moderation categories |
 
 <div class="alert alert-info">Before you add categories to the blocking list, update every agent in the policy scope to handle blocked requests. Otherwise, a blocked request can make the agent fail or let the request through. See <a href="/security/ai_guard/policies/#handle-blocked-requests">Handle blocked requests</a>.</div>

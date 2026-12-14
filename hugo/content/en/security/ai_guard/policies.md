@@ -162,7 +162,7 @@ Content moderation screens user prompts and assistant responses without tool cal
 Content moderation is off by default. When you enable content moderation in a policy:
 
 - With no blocking categories selected, AI Guard detects and reports harmful categories on the AI Guard span without blocking requests.
-- With one or more blocking categories selected, AI Guard returns `DENY` with blocking enabled when a message matches a selected category at its blocking threshold.
+- With one or more blocking categories selected, AI Guard returns `DENY` with blocking enabled when a message matches a selected category.
 
 For the full list of categories, evaluation behavior, and span attributes, see [Content Moderation][9].
 
