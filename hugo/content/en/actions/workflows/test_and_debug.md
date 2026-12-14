@@ -45,7 +45,7 @@ To test a workflow step:
 1. Click {{< ui >}}Test{{< /ui >}} to test the action.
 1. When you're finished testing the step, click {{< ui >}}Use in configuration{{< /ui >}} to use your new configuration in the workflow, or close the screen to return to the workflow without saving your test configuration.
 
-Testing is not available for branching and logic actions. To test a JavaScript function or expression action that uses output variables from a previous step, comment out the variables in your code and replace them with test data. For more information, see [Test expressions and functions][6].
+Testing is not available for branching and logic actions. For JavaScript steps that use outputs from a previous step, see [Test expressions and functions][6].
 
 
 ## Debug a failed step
@@ -78,6 +78,6 @@ If the failed step triggers another workflow, Bits Chat can trace the failure in
 
 <br>Do you have questions or feedback? Join the **#workflows** channel on the [Datadog Community Slack][10].
 
-[6]: /actions/workflows/expressions/
+[6]: /actions/workflows/expressions/javascript/#test-expressions-and-functions
 [7]: /bits_ai/bits_chat/
 [10]: https://chat.datadoghq.com/
