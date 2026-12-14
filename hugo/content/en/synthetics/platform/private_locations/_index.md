@@ -155,9 +155,13 @@ If the traffic between your private location and Datadog has to go through a pro
 
 #### Blocking reserved IPs
 
-New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). To disable the block, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file.
+New private locations block the reserved IP ranges by default ([IPv4 address registry][6] and [IPv6 address registry][7]). Tests can't reach endpoints in these ranges unless you allow them.
+
+<div class="alert alert-info">In worker version 1.76.0 and later, the worker blocks reserved IP ranges by default for all private locations, not only new ones. This default applies if no configuration file, environment variable, or command-line option sets <code>enableDefaultBlockedIpRanges</code>.</div>
 
 Some of the endpoints you want to test might be in the blocked reserved IP ranges. To allow access to them, add their IPs, CIDRs, or domain names. This adds the associated `allowedIPRanges` parameters to your generated configuration file. You can also enter domain names in the {{< ui >}}Allowed domain names{{< /ui >}} input to add the associated `allowedDomainNames` parameter. Domain names match the full hostname and support the `*` wildcard (for example, `*.example.com`). Requests to an allowed domain name bypass the reserved IP block.
+
+To disable the block entirely, turn off {{< ui >}}Block reserved IPs{{< /ui >}} or set `enableDefaultBlockedIpRanges` to `false` in your configuration file. Datadog doesn't recommend this, because tests can then reach all reserved IP ranges. Instead, allow only the addresses that your tests need.
 
 For recommended egress settings and examples, see [Private Location Network Security Hardening][35].
 
@@ -291,6 +295,13 @@ For OpenShift, run the private location with the `anyuid` SCC. This is required 
 
 {{% tab "Helm Chart" %}}
 
+The [Datadog Synthetic Monitoring Private Location Helm chart][2] supports two deployment modes:
+
+- **Standard (single-container)**: Runs all worker processes in one container and uses `iptables` (`NET_ADMIN`) for reserved IP blocking.
+- **Non-root (multi-container)**: Runs separate non-root containers in one pod without `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. Firewall rules are enforced with a Kubernetes NetworkPolicy.
+
+#### Standard (single-container)
+
 You can set environment variables in your configuration parameters that point to secrets you have already configured. To create environment variables with secrets, see the [Kubernetes documentation][3].
 
 Alternatively:
@@ -308,13 +319,28 @@ Alternatively:
     helm install <RELEASE_NAME> datadog/synthetics-private-location --set-file configFile=<MY_WORKER_CONFIG_FILE_NAME>.json
     ```
 
-**Note**: Configuration files generated for new private locations block reserved IPs by default. When reserved IP blocking is enabled, add the NET_ADMIN [Linux capabilities][26] to your private location container.
+**Note**: Configuration files generated for new private locations block reserved IPs by default. In single-container mode, add the `NET_ADMIN` [Linux capability][26] to your private location container when reserved IP blocking is enabled.
 
-In multi-container mode, the Helm chart creates a Kubernetes NetworkPolicy by default. To disable it, set `multiContainer.networkPolicy.create` to `false`.
+#### Non-root (multi-container)
+
+Set `multiContainer.enabled=true` to run `worker`, `deno-executor`, `browser-pool`, and `traceroute-server` as separate containers in one pod. None of these containers use `sudo`, `NET_ADMIN`, or `allowPrivilegeEscalation`. This mode works on clusters that enforce `allowPrivilegeEscalation: false` and `readOnlyRootFilesystem: true`.
+
+This mode requires private location worker image version 1.75.0 or later and Helm chart version 1.1.0 or later.
+
+For setup instructions and configuration details, see the Helm chart README:
+
+- [Multi-container deployment][36]: Installation steps, browser-pool Secret setup, and `restricted` Pod Security Standard configuration.
+- [Firewall changes][37]: Kubernetes NetworkPolicy behavior and YAML examples.
+- [OpenShift][38]: SecurityContextConstraints (SCC), fixed non-root UIDs, and OpenShift DNS port `5353` configuration.
+- [Chart values][39]: Full Helm chart values reference.
 
 [2]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location
 [3]: https://kubernetes.io/docs/tasks/inject-data-application/distribute-credentials-secure/#define-container-environment-variables-using-secret-data
 [26]: https://docs.docker.com/engine/containers/run/#runtime-privilege-and-linux-capabilities
+[36]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#multi-container-deployment
+[37]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#firewall-changes
+[38]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#openshift
+[39]: https://github.com/DataDog/helm-charts/tree/main/charts/synthetics-private-location#values
 
 {{< /tab >}}
 

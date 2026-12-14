@@ -74,7 +74,6 @@ Datadog は、あなたやクライアントが重要なアラートをユーザ
 - 以下などのインテグレーション
   - [Slack][24]
   - [PagerDuty][25]
-  - [Flowdock][26]
   - [ServiceNow][27]
   - [Google Chat][28]
   - [Microsoft Teams][29]
@@ -168,7 +167,6 @@ Watchdog が新たな不正を検出したときに通知を受け取ること�
 [23]: /ja/monitors/guide/prevent-alerts-from-monitors-that-were-in-downtime/
 [24]: /ja/integrations/slack/?tab=slackapplication
 [25]: /ja/integrations/pagerduty/
-[26]: /ja/integrations/flowdock/
 [27]: /ja/integrations/servicenow/
 [28]: /ja/integrations/google_hangouts_chat/
 [29]: /ja/integrations/microsoft_teams/

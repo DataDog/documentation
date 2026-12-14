@@ -4,7 +4,7 @@ further_reading:
 - link: /opentelemetry/compatibility/
   tag: "Documentation"
   text: "Datadog and OpenTelemetry Compatibility"
-- link: /opentelemetry/setup/ddot_collector/custom_components
+- link: /opentelemetry/setup/agent/custom_components
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 - link: /opentelemetry/instrument/
@@ -21,7 +21,7 @@ This guide walks through instrumenting a [Bun][2] application as an example. Bun
 ## Support level
 
 <div class="alert alert-info">
-This guide falls under the <strong>Custom Components</strong> <a href="/opentelemetry/compatibility/#support-levels">support level</a>. Datadog provides this documentation as a starting point, but does not directly support the runtime's functionality or the OpenTelemetry SDK's behavior within it. For runtime-specific issues, engage with the <a href="https://opentelemetry.io/community/">OpenTelemetry community</a> or the runtime maintainers.
+This guide falls under the <strong>Custom</strong> <a href="/opentelemetry/compatibility/#support-levels">support level</a>. Datadog provides this documentation as a starting point, but does not directly support the runtime's functionality or the OpenTelemetry SDK's behavior within it. For runtime-specific issues, engage with the <a href="https://opentelemetry.io/community/">OpenTelemetry community</a> or the runtime maintainers.
 </div>
 
 ## Prerequisites

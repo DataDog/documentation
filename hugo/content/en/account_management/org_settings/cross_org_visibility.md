@@ -48,7 +48,7 @@ To browse connections, navigate to the [cross-organization visibility page][6] i
 
 ### Create a connection
 
-Creating a cross-organization connection allows you to query metrics from the source organization in the destination organization.
+Creating a cross-organization connection allows you to query data from the source organization in the destination organization.
 
 <div class="alert alert-info">Datadog recommends using a <a href="/account_management/org_settings/service_accounts/">service account</a> to create and manage cross-organization connections. Connections are tied to their creator's account: if the creator's account is deactivated, the connection is deleted, which can interrupt data flow. Service accounts are not tied to individual users and avoid this operational risk. Service account application keys can also be used with the <a href="/account_management/org_settings/cross_org_visibility_api/">Cross-Org Connections API</a> to create and manage connections programmatically.</div>
 
@@ -69,7 +69,7 @@ Updating an existing cross-organization connection allows you to change the data
 
 ### Delete a connection
 
-Deleting a connection disables cross-organization querying from the destination organization of the source organization's metrics.
+Deleting a connection stops the destination organization from querying the source organization's data.
 
 1. Navigate to the [cross-organization visibility page][6] in Organization Settings.
 1. Hover over the connection you wish to delete. A trash can ({{< ui >}}Delete{{< /ui >}}) icon appears on the right.
@@ -93,7 +93,7 @@ Dashboard and Notebook widgets allow you to create cross-organization queries wh
 - You have cross-organization visibility enabled in your organization
 - At least one connection exists where the current organization is the destination
 
-If the previous conditions are true, an organization drop-down selector appears between the drop-down menus for data type and metric name. Use the organization drop-down selector to chose a source organization for your query.
+If the previous conditions are true, an organization drop-down selector appears between the drop-down menus for data type and metric name. Use the organization drop-down selector to choose a source organization for your query.
 
 The following screenshot shows an example of a cross-organization formula query. The widget graphs the number of ingested events per service. To get the total number of events, the cross-organization formula query sums the data from organization A (in the query **a**) and organization B (in the query **b**).
 
@@ -153,7 +153,7 @@ The `cross_org_uuids` parameter is optional. If you omit `cross_org_uuids`, the 
 
 Note the `cross_org_uuids` parameter in the JSON widget definition payload.
 - This parameter is optional. If omitted, the query runs on the organization on which the widget is defined.
-- Use the organization identifier, which you can recover from the [Organizations endpoint][9], to identify the organization on which the query runs.
+- Use the UUID of the organization on which the query runs. To find it, call the [List your managed organizations][9] endpoint and use the organization's `id` value from the `included` array. Don't use the `public_id` value.
 - Though this parameter accepts an array, the array must contain only one element. Adding multiple elements to the `cross_org_uuids` array results in a 400 error.
 
 ## Permissions

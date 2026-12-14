@@ -3,13 +3,13 @@ aliases:
 - /ja/security/misconfigurations/supported_frameworks
 - /ja/security/misconfigurations/frameworks_and_benchmarks/supported_frameworks
 further_reading:
-- link: security/cspm/setup
+- link: security/cloud_security_management/setup
   tag: ドキュメント
   text: Cloud Security Misconfigurations の概要
 - link: security/default_rules
   tag: ドキュメント
   text: デフォルトの Cloud Security Misconfigurations クラウド構成コンプライアンスルールを調べる
-- link: security/cspm/findings
+- link: security/cloud_security_management/misconfigurations/findings
   tag: ドキュメント
   text: 誤構成の検索と調査
 - link: https://www.datadoghq.com/blog/datadog-security-google-cloud/
@@ -29,24 +29,24 @@ Cloud Security Misconfigurations には、クラウドリソースの構成を�
 | [AWS Foundational Security Best Practices][13]  | v1.0.0                         | `aws-fsbp`                          | Cloud                    |
 | [Brazil LGPD][44]                               | 2018                           | `lgpd`                              | Cloud                    |
 | [California CCPA/CPRA][38]                      | Nov 2022                       | `ccpa`                              | Cloud                    |
-| [CIS AlmaLinux 9][16]                           | v3.0.0                         | `cis-almalinux9`                    | インフラストラクチャー           |
+| [CIS AlmaLinux 9][16]                           | v3.0.0                         | `cis-almalinux9`                    | Infrastructure           |
 | [CIS Amazon Linux 2023][25]                     | v1.0.0                         | `cis-al2023`                        | インフラストラクチャー           |
-| [CIS Amazon Linux 2][25]                        | v4.0.0                         | `cis-amzn2`                         | インフラストラクチャー           |
+| [CIS Amazon Linux 2][25]                        | v4.0.0                         | `cis-amzn2`                         | Infrastructure           |
 | [CIS AWS Foundations Benchmark*][2]             | v5.0.0、v4.0.0、v3.0.0、v1.5.0 | `cis-aws`                           | Cloud                    |
 | [CIS Azure Foundations Benchmark][3]            | v4.0.0、v2.0.0                 | `cis-azure`                         | Cloud                    |
-| [CIS Docker Benchmark][4]                       | v1.9.0                         | `cis-docker`                        | インフラストラクチャー           |
+| [CIS Docker Benchmark][4]                       | v1.9.0                         | `cis-docker`                        | Infrastructure           |
 | [CIS GCP Foundations Benchmark][22]             | v3.0.0                         | `cis-gcp`                           | Cloud                    |
 | [CIS GKE][34]                                   | v1.6.0                         | `cis-gke`                           | Cloud                    |
 | [CIS Kubernetes (AKS) Benchmark**][5]           | v1.4.0                         | `cis-aks`                           | Cloud およびインフラストラクチャー |
 | [CIS Kubernetes (EKS) Benchmark**][5]           | v1.7.0、v1.4.0                 | `cis-eks`                           | Cloud およびインフラストラクチャー |
 | [CIS Kubernetes Benchmark**][5]                 | v1.9.0                         | `cis-kubernetes`                    | インフラストラクチャー           |
-| [CIS Red Hat Linux 7][24]                       | v4.0.0                         | `cis-rhel7`                         | インフラストラクチャー           |
-| [CIS Red Hat Linux 8][24]                       | v4.0.0                         | `cis-rhel8`                         | インフラストラクチャー           |
-| [CIS Red Hat Linux 9][24]                       | v3.0.0                         | `cis-rhel9`                         | インフラストラクチャー           |
-| [CIS Red Hat Linux 10][24]                      | v1.0.1                         | `cis-rhel10`                        | インフラストラクチャー           |
-| [CIS Ubuntu 20.04][23]                          | v3.0.0                         | `cis-ubuntu2004`                    | インフラストラクチャー           |
-| [CIS Ubuntu 22.04][23]                          | v3.0.0                         | `cis-ubuntu2204`                    | インフラストラクチャー           |
-| [CIS Ubuntu 24.04][23]                          | v2.0.0                         | `cis-ubuntu2404`                    | インフラストラクチャー           |
+| [CIS Red Hat Linux 7][24]                       | v4.0.0                         | `cis-rhel7`                         | Infrastructure           |
+| [CIS Red Hat Linux 8][24]                       | v4.0.0                         | `cis-rhel8`                         | Infrastructure           |
+| [CIS Red Hat Linux 9][24]                       | v3.0.0                         | `cis-rhel9`                         | Infrastructure           |
+| [CIS Red Hat Linux 10][24]                      | v1.0.1                         | `cis-rhel10`                        | Infrastructure           |
+| [CIS Ubuntu 20.04][23]                          | v3.0.0                         | `cis-ubuntu2004`                    | Infrastructure           |
+| [CIS Ubuntu 22.04][23]                          | v3.0.0                         | `cis-ubuntu2204`                    | Infrastructure           |
+| [CIS Ubuntu 24.04][23]                          | v2.0.0                         | `cis-ubuntu2404`                    | Infrastructure           |
 | [CMMC][37]                                      | v2.0                           | `cmmc-level-2`                      | Cloud                    |
 | [Digital Operational Resilience Act (DORA)][35] | C(2024) 1532                   | `dora`                              | Cloud                    |
 | [Essential Cloud Security Controls][33]         | v2                             | `essential-cloud-security-controls` | Cloud                    |
@@ -78,7 +78,7 @@ Cloud Security Misconfigurations には、クラウドリソースの構成を�
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /ja/security_monitoring/default_rules/
+[1]: /ja/security/default_rules/
 [2]: https://www.cisecurity.org/benchmark/amazon_web_services/
 [3]: https://www.cisecurity.org/benchmark/azure
 [4]: https://www.cisecurity.org/benchmark/docker

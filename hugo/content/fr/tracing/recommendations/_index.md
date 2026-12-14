@@ -115,8 +115,8 @@ APM Recommendations vous aident à améliorer les performances et la fiabilité 
 
 {{< img src="/tracing/recommendations/apm_recommendations-3.png" alt="APM Recommendations page avec des cartes récapitulatives pour les problèmes de fiabilité et de performance et une liste de recommandations à examiner" style="width:100%;" >}}
 
-{{< callout url="https://www.datadoghq.com/product-preview/apm-ai-recommendations/" header="Rejoignez l'AI Recommendations Preview !" >}}
-Des types de recommandations basés sur l'IA sont désormais disponibles, élargissant l'ensemble des [opportunités d'optimisation](?recommendation_prerequisite=APM+%2B+AI+Recs+%28Preview%29#supported-recommendations) que Datadog peut détecter.
+{{< callout url="https://www.datadoghq.com/product-preview/apm-recommendations-code-aware/" header="Rejoignez la version préliminaire de Code Aware !" >}}
+Code Aware valide les recommandations par rapport à votre code source, afin que vous ne voyiez que les recommandations qui s'appliquent à vos services.
 {{< /callout >}}
 
 ## Prérequis {#prerequisites}
@@ -124,6 +124,8 @@ Des types de recommandations basés sur l'IA sont désormais disponibles, élarg
 Certaines recommandations reposent sur des produits Datadog spécifiques. Utilisez le menu déroulant {{< ui >}}Recommendation Prerequisite{{< /ui >}} pour filtrer les recommandations par produits Datadog dans votre configuration.
 
 Si vous prévoyez d'utiliser [Bits Code][3] pour mettre en œuvre les recommandations, complétez sa configuration en suivant [les instructions][4].
+
+Pour utiliser Code Aware (version préliminaire), vous devez avoir configuré [Source Code Integration][6] pour vos services.
 
 ## Fonctionnement {#how-it-works}
 
@@ -136,6 +138,8 @@ Les recommandations sont basées sur des données collectées à partir de diff�
 Datadog corrèle ces sources pour identifier les opportunités d'améliorer les performances, la fiabilité et l'expérience utilisateur.
 
 Datadog classe les recommandations en calculant un score de priorité qui pondère l'impact potentiel d'un problème par rapport aux signaux de télémétrie, tels que le volume relatif des requêtes et les tendances de performance. Les informations les plus critiques pour améliorer la fiabilité et les performances du service apparaissent en premier.
+
+Avec Code Aware (version préliminaire), Datadog valide les recommandations par rapport à votre code source. Datadog masque les recommandations qui ne s'appliquent pas à votre code et marque les autres avec un badge {{< ui >}}Validated{{< /ui >}}.
 
 ## Utilisation des recommandations {#using-recommendations}
 
@@ -150,7 +154,7 @@ Pour examiner les recommandations qui nécessitent votre attention :
 
 Après avoir examiné la recommandation, vous pouvez utiliser le menu déroulant {{< ui >}}FOR REVIEW{{< /ui >}} pour changer le statut de la recommandation en {{< ui >}}REVIEWED{{< /ui >}}, {{< ui >}}IGNORED{{< /ui >}} ou {{< ui >}}RESOLVED{{< /ui >}}.
 
-**Remarque** : Sur l'[APM Home page][5], les sections {{< ui >}}Watchdog{{< /ui >}} et {{< ui >}}Error Tracking{{< /ui >}} respectent également le filtre de service sélectionné (ou vos services personnalisés lorsqu'aucun filtre n'est défini), correspondant à la manière dont les recommandations sont délimitées. Lorsqu'un service est sélectionné et qu'aucune alerte ou aucun problème ne correspond, la section affiche un état vide avec un bouton {{< ui >}}Clear filter{{< /ui >}}, et le lien Error Tracking {{< ui >}}View all{{< /ui >}} est pré-filtré sur ce service.
+**Remarque** : Sur l'[APM Home page][5], les sections {{< ui >}}Watchdog{{< /ui >}} et {{< ui >}}Error Tracking{{< /ui >}} respectent également le filtre de service sélectionné (ou vos services personnalisés lorsqu'aucun filtre n'est défini), correspondant à la manière dont les recommandations sont délimitées. Lorsqu'un service est sélectionné et qu'aucune alerte ou aucun problème ne correspond, la section affiche un état vide avec un bouton {{< ui >}}Clear filter{{< /ui >}}, et le lien Error Tracking {{< ui >}}View all{{< /ui >}} est pré-filtré sur ce service.
 
 ## Affichage des recommandations sur un dashboard {#viewing-recommendations-on-a-dashboard}
 
@@ -168,7 +172,7 @@ Ajoutez un widget Liste avec APM Recommendations comme source de données pour e
 
 {{< multifilter-search >}}
 
-**Remarque** : Si vous utilisez à la fois APM et Database Monitoring (DBM), vous pourriez voir moins de recommandations Missing Index ici que sur la [page DBM Recommendations][2]. APM Recommendations n'affichent que les Missing Index issues que Datadog peut associer à un service d'application instrumenté. Les recommandations Missing Index qui ne peuvent être associées à un service spécifique n'apparaissent que dans DBM.
+**Remarque** : Si vous utilisez à la fois APM et Database Monitoring (DBM), vous pourriez voir moins de recommandations Missing Index ici que sur la [page DBM Recommendations][2]. APM Recommendations n'affichent que les Missing Index issues que Datadog peut associer à un service d'application instrumenté. Les recommandations Missing Index qui ne peuvent être associées à un service spécifique n'apparaissent que dans DBM.
 
 ## Pour aller plus loin {#further-reading}
 
@@ -179,3 +183,4 @@ Ajoutez un widget Liste avec APM Recommendations comme source de données pour e
 [3]: /fr/bits_ai/bits_code/
 [4]: /fr/bits_ai/bits_code/setup/
 [5]: https://app.datadoghq.com/apm/home
+[6]: /fr/source_code/

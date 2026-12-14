@@ -81,11 +81,11 @@ RUM without Limits를 사용하면 시작 규모, 전환 규모 및 전환율은
 
 <div class="alert alert-info">이 섹션의 데이터는 RUM without Limits&trade;에 대한 활성 체험판 또는 유료 구독이 있는 경우에만 사용할 수 있습니다.</div>
 
-{{< img src="journey_monitoring/journey-monitoring-details-report-real-user-monitoring.png" alt="특정 여정의 RUM 작업과 프런트엔드 문제의 시계열을 보여주는 Journey Monitoring 세부 정보 보고서 섹션입니다." style="width:100%;" >}}
+{{< img src="journey_monitoring/journey-monitoring-details-report-real-user-monitoring.png" alt="특정 여정의 작업과 프런트엔드 문제의 시계열을 보여주는 Journey Monitoring 세부 정보 보고서 섹션입니다." style="width:100%;" >}}
 
 ### 작업 {#operations}
 
-[작업][7] 표에는 연결된 RUM 작업과 연결되지 않은 RUM 작업이 포함됩니다. 이 표는 [서비스 수준 목표(SLO)][19] 상태별로 작업을 그룹화합니다.
+[작업][7] 표에는 연결된 작업과 연결되지 않은 작업이 포함됩니다. 이 표는 [서비스 수준 목표(SLO)][19] 상태별로 작업을 그룹화합니다.
 
 - **Critical**: 여정에 연결된 작업 중, 소진율이 높은 SLO가 하나 이상 있는 작업입니다.
 - **OK**: 여정에 연결된 작업 중, SLO가 하나 이상 있고 모든 SLO가 OK 상태인 작업입니다.
@@ -99,7 +99,7 @@ RUM without Limits를 사용하면 시작 규모, 전환 규모 및 전환율은
 
 각 작업 행에는 `rum.measure.operation` 메트릭을 사용하여 계산된 실행 횟수와 성공률, 그리고 `rum.measure.operation.duration` 메트릭을 사용하여 계산된 p75 지연 시간이 표시됩니다.
 
-<div class="alert alert-tip">조직에서 Bits AI가 활성화된 경우, 작업에서 <a href="/real_user_monitoring/ai_investigations/operation_ai_investigation/">Bits Investigation</a>을 시작하여 실패 또는 지연 시간 회귀 문제를 해결하세요.</div>
+<div class="alert alert-tip">조직에서 Bits AI가 활성화된 경우, 작업에서 <a href="/real_user_monitoring/bits_ai/optimize_performance/#operations-monitoring">Bits Investigation</a>을 시작하여 실패 또는 지연 시간 회귀 문제를 해결합니다.</div>
 
 작업을 클릭하여 성능 사이드 패널을 여세요. 패널에는 다음이 표시됩니다.
 - 작업에 대해 구성된 SLO 및 모니터 목록
@@ -157,7 +157,7 @@ Synthetic 테스트 표에는 여정의 테스트 모음에 속한 테스트와 
 [12]: /ko/product_analytics/charts/journey_paths/
 [13]: /ko/synthetics/test_suites/#service-level-objectives
 [14]: /ko/journey_monitoring/configuring_journeys/#review-matching-operations
-[15]: /ko/journey_monitoring/status/#rum-operation-slos
+[15]: /ko/journey_monitoring/status/#critical-operations-slos
 [18]: /ko/real_user_monitoring/rum_without_limits/
 [19]: /ko/service_level_objectives/
 [20]: /ko/journey_monitoring/configuring_journeys/#step-3-add-synthetic-test-coverage

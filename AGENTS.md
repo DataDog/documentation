@@ -6,7 +6,7 @@ This file guides AI coding agents, such as Claude Code, Codex, and Cursor, when 
 
 This is the Datadog Documentation repository, built using Hugo (static site generator) and published to docs.datadoghq.com. The codebase consists of markdown content, Hugo themes, Node.js build scripts, and Python automation tools.
 
-The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise. For background, see `REPO_REORG.md`.
+The repository is a monorepo that supports more than one site. All Hugo site files live in the `hugo/` directory, not at the repository root. Paths in this document are relative to the repository root unless noted otherwise.
 
 The `astro/` directory contains the Astro site, which renders the live API docs (any docs with `/api/` in their URL). All other docs in `astro/` are in development and are not live yet.
 
@@ -99,6 +99,8 @@ CRITICAL: Always use format `<name>/<description>` with forward slash. Without t
 Use the Jira ticket key in square brackets: `[DOCS-XXXXX] Brief description`
 
 ### PR Description Template
+
+For code changes in the `astro/` directory, use `.github/PULL_REQUEST_TEMPLATE/astro.md` instead (`gh pr create --template astro.md`). For all other PRs, use this template:
 
 ```
 <!-- *Note: Please remember to review the Datadog Documentation [Contribution Guidelines](https://github.com/DataDog/documentation/blob/master/CONTRIBUTING.md) if you have not yet done so.* -->

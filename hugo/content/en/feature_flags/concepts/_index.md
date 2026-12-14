@@ -7,6 +7,7 @@ Learn how Datadog Feature Flags work and how to configure flags, environments, t
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/feature_flags/concepts/approvals" >}}Approvals{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/cloning" >}}Cloning Feature Flags{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/configuration_sources" >}}Configuration Sources for Server SDKs{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/distribution_channels" >}}Distribution Channels{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/environments" >}}Environments{{< /nextlink >}}
@@ -23,6 +24,7 @@ Learn how Datadog Feature Flags work and how to configure flags, environments, t
     {{< nextlink href="/feature_flags/concepts/saved_filters" >}}Saved Filters{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/scheduled_rollouts" >}}Scheduled Rollouts{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/stale_flags" >}}Stale Flags{{< /nextlink >}}
+    {{< nextlink href="/feature_flags/concepts/subject_authorization" >}}Subject Authorization{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_attributes" >}}Targeting Attributes{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/targeting_rules" >}}Targeting Rules and Filters{{< /nextlink >}}
     {{< nextlink href="/feature_flags/concepts/traffic_splitting" >}}Traffic Splitting and Randomization{{< /nextlink >}}

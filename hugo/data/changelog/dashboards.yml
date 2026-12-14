@@ -83,3 +83,32 @@ entries:
       - UpdateDashboard
       - UpdatePublicDashboard
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-11-20'
+    link: https://github.com/DataDog/documentation/pull/41954
+    operations:
+      - CreateDashboard
+      - GetDashboard
+      - UpdateDashboard
+    title: Add optional color palette to scatterplot widget definition
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateDashboard
+      - CreatePublicDashboard
+      - DeleteDashboard
+      - DeleteDashboards
+      - DeletePublicDashboard
+      - DeletePublicDashboardInvitation
+      - GetDashboard
+      - GetDashboardUsage
+      - GetPublicDashboard
+      - GetPublicDashboardInvitations
+      - ListDashboards
+      - ListDashboardsUsage
+      - RestoreDashboards
+      - SendPublicDashboardInvitation
+      - UpdateDashboard
+      - UpdatePublicDashboard
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

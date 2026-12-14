@@ -20,7 +20,7 @@ further_reading:
 
 Datadog APM uses trace metrics, which measure request rate, errors, and duration (RED), to power the Catalog, Service Page, Resource Page, and anything built on `trace.*` metrics.
 
-This page covers setups that send OTLP data to Datadog, such as the [upstream OpenTelemetry Collector][1]. If you use the [DDOT Collector][4] or the [Datadog Exporter and Connector][6], the Datadog Connector computes trace metrics. For DDOT SDKs, see [trace metric extrapolation setup and minimum versions][3].
+This page covers setups that send OTLP data to Datadog, such as the [upstream OpenTelemetry Collector][1]. If you use the [DDOT Collector][12], the [Agent's Collector][4], or the [Datadog Exporter and Connector][6], the Datadog Connector computes trace metrics. For DDOT SDKs, see [trace metric extrapolation setup and minimum versions][3].
 
 ## Choose a source
 
@@ -81,7 +81,7 @@ For full working example files, see the [`opentelemetry-examples` repository][5]
 [1]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
 [2]: /tracing/metrics/metrics_namespace/
 [3]: /opentelemetry/ingestion_sampling/#trace-metric-extrapolation-for-datadog-sdks
-[4]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/#datadog-connector
+[4]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/#datadog-connector
 [5]: https://github.com/DataDog/opentelemetry-examples/tree/be842bc1447337c32f2d6265612232932a6cdbfd/configurations/opentelemetry-collector
 [6]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [7]: /metrics/custom_metrics/
@@ -89,3 +89,4 @@ For full working example files, see the [`opentelemetry-examples` repository][5]
 [9]: https://opentelemetry.io/docs/specs/semconv/http/http-metrics/
 [10]: /opentelemetry/setup/collector_exporter/#dd-otel-metric-config-header
 [11]: /opentelemetry/setup/otlp_ingest/traces/
+[12]: /opentelemetry/setup/ddot_collector/

@@ -48,7 +48,7 @@ Datadog expose les endpoints AWS PrivateLink dans **{{< region-param key="aws_re
 
 1. Connectez la console de gestion AWS à la région de votre choix.
 1. Depuis le dashboard VPC, sous {{< ui >}}PrivateLink and Lattice{{< /ui >}}, sélectionnez {{< ui >}}Endpoints{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Create Endpoint{{< /ui >}} :
+1. Cliquez sur {{< ui >}}Create Endpoint{{< /ui >}} :
    {{< img src="agent/guide/private-link-vpc.png" alt="La page des endpoints sur le dashboard VPC" style="width:90%;" >}}
 1. Sélectionnez {{< ui >}}Find service by name{{< /ui >}}.
 1. Remplissez la zone de texte _Service Name_ en fonction du service pour lequel vous souhaitez établir AWS PrivateLink :
@@ -56,18 +56,7 @@ Datadog expose les endpoints AWS PrivateLink dans **{{< region-param key="aws_re
     {{< img src="agent/guide/private_link/vpc_service_name.png" alt="Nom du service VPC" style="width:70%;" >}}
 
 {{% site-region region="ap1" %}}
-| Datadog | Nom du service PrivateLink | Nom DNS privé |
-|---------------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| Logs (Agent HTTP intake)  | {{< region-param key="aws_private_link_logs_agent_service_name" code="true" >}}        | {{< region-param key="agent_http_endpoint_private_link" code="true" >}} |
-| Logs (User HTTP intake)   | {{< region-param key="aws_private_link_logs_user_service_name" code="true" >}}         | {{< region-param key="http_endpoint_private_link" code="true" >}}       |
-| API                       | {{< region-param key="aws_private_link_api_service_name" code="true" >}}               | {{< region-param key="api_endpoint_private_link" code="true" >}}        |
-| Metrics                   | {{< region-param key="aws_private_link_metrics_service_name" code="true" >}}           | {{< region-param key="metrics_endpoint_private_link" code="true" >}}    |
-| Containers                | {{< region-param key="aws_private_link_containers_service_name" code="true" >}}        | {{< region-param key="containers_endpoint_private_link" code="true" >}} |
-| Process                   | {{< region-param key="aws_private_link_process_service_name" code="true" >}}           | {{< region-param key="process_endpoint_private_link" code="true" >}}    |
-| Profiling                 | {{< region-param key="aws_private_link_profiling_service_name" code="true" >}}         | {{< region-param key="profiling_endpoint_private_link" code="true" >}}  |
-| Traces                    | {{< region-param key="aws_private_link_traces_service_name" code="true" >}}            | {{< region-param key="traces_endpoint_private_link" code="true" >}}     |
-| Database Monitoring       | {{< region-param key="aws_private_link_dbm_service_name" code="true" >}}               | {{< region-param key="dbm_endpoint_private_link" code="true" >}}        |
-| Remote Configuration      | {{< region-param key="aws_private_link_remote_config_service_name" code="true" >}}     | {{< region-param key="remote_config_endpoint_private_link" code="true" >}}     |
+Pour la liste complète des enregistrements DNS et des endpoints de service VPC AP1, consultez [ID des services d'endpoint VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Pour la liste complète des enregistrements DNS et des endpoints de service VPC US1, consultez [ID des endpoints de service VPC](#vpc-endpoint-service-ids).
@@ -88,9 +77,9 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 
 7. Choisissez le groupe de sécurité de votre choix pour contrôler ce qui peut envoyer du trafic vers cet endpoint VPC.
 
-    **Remarque** : **Le groupe de sécurité doit accepter le trafic entrant sur le port TCP `443`**.
+    **Remarque** : **Le groupe de sécurité doit accepter le trafic entrant sur le port TCP `443`**.
 
-8. Cliquez sur {{< ui >}}Create endpoint{{< /ui >}} en bas de l'écran. Si l'opération réussit, ce qui suit s'affiche :
+8. Cliquez sur {{< ui >}}Create endpoint{{< /ui >}} en bas de l'écran. Si l'opération réussit, ce qui suit s'affiche :
 
    {{< img src="agent/guide/private_link/vpc_endpoint_created.png" alt="Endpoint VPC créé" style="width:60%;" >}}
 
@@ -99,7 +88,7 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 
     {{< img src="agent/guide/private_link/vpc_status.png" alt="État du VPC" style="width:60%;" >}}
 
-11. Si vous exécutez une version du Datadog Agent antérieure à la v6.19 ou v7.19, pour collecter des données de logs, assurez-vous que votre Agent est configuré pour envoyer les logs via HTTPS. Si les données ne s'y trouvent pas déjà, ajoutez ce qui suit au [fichier de configuration de l'Agent `datadog.yaml`][15] :
+11. Si vous exécutez une version du Datadog Agent antérieure à la v6.19 ou v7.19, pour collecter des données de logs, assurez-vous que votre Agent est configuré pour envoyer les logs via HTTPS. Si les données ne s'y trouvent pas déjà, ajoutez ce qui suit au [fichier de configuration de l'Agent `datadog.yaml`][15] :
 
     ```yaml
     logs_config:
@@ -124,7 +113,7 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 {{% tab "Endpoints PrivateLink inter-régions" %}}
 1. Connectez la console de gestion AWS à la région de votre choix.
 1. Depuis le dashboard VPC, sous {{< ui >}}PrivateLink and Lattice{{< /ui >}}, sélectionnez {{< ui >}}Endpoints{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Create Endpoint{{< /ui >}} :
+1. Cliquez sur {{< ui >}}Create Endpoint{{< /ui >}} :
    {{< img src="agent/guide/private-link-vpc.png" alt="La page des endpoints sur le dashboard VPC" style="width:90%;" >}}
 1. Configurez les paramètres de l'endpoint d'interface VPC
    1. Optionnellement, remplissez le {{< ui >}}Name tag{{< /ui >}}.
@@ -133,13 +122,13 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
    1. Sous {{< ui >}}Service name{{< /ui >}}, remplissez le nom du service avec un nom de service PrivateLink valide provenant du [tableau](#privatelink-service-names) ci-dessous.
    1. Sous {{< ui >}}Service region{{< /ui >}}, cliquez sur {{< ui >}}Enable Cross Region endpoint{{< /ui >}} et sélectionnez **{{< region-param key="aws_private_link_cross_region" >}}**.
    1. Cliquez sur {{< ui >}}Verify service{{< /ui >}} et attendez une notification _Service name verified_.
-      **Remarque :** Si vous ne parvenez pas à vérifier le service après avoir suivi les étapes ci-dessus, contactez le [support Datadog][1].
+      **Remarque :** Si vous ne parvenez pas à vérifier le service après avoir suivi les étapes ci-dessus, contactez le [support Datadog][1].
 1. Sous {{< ui >}}Network Settings{{< /ui >}}, sélectionnez un VPC pour déployer l'endpoint d'interface VPC.
 1. Assurez-vous que l'option {{< ui >}}Enable DNS name{{< /ui >}} est cochée.
 1. Sous {{< ui >}}Subnets{{< /ui >}}, sélectionnez un ou plusieurs sous-réseaux dans votre VPC pour l'endpoint d'interface.
 1. Sous {{< ui >}}Security Groups{{< /ui >}}, sélectionnez un groupe de sécurité pour contrôler ce qui peut envoyer du trafic vers l'endpoint VPC.
 
-   **Remarque** : Le groupe de sécurité doit accepter le trafic entrant sur le port TCP 443.
+   **Remarque** : Le groupe de sécurité doit accepter le trafic entrant sur le port TCP 443.
 1. Optionnellement, fournissez un {{< ui >}}Name tag{{< /ui >}} et cliquez sur {{< ui >}}Create endpoint{{< /ui >}}.
 1. Attendez quelques minutes que le statut de l'endpoint passe de {{< ui >}}Pending{{< /ui >}} à {{< ui >}}Available{{< /ui >}}. Cela peut prendre jusqu'à 10 minutes. Si cela prend plus de temps que prévu, contactez le [support Datadog][1].
 
@@ -148,18 +137,7 @@ Une fois le statut de l'endpoint mis à jour sur {{< ui >}}Available{{< /ui >}},
 ## Noms de service PrivateLink {#privatelink-service-names}
 
 {{% site-region region="ap1" %}}
-| Datadog | Nom du service PrivateLink | Nom DNS privé |
-|---------------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| Logs (Agent HTTP intake)  | {{< region-param key="aws_private_link_logs_agent_service_name" code="true" >}}        | {{< region-param key="agent_http_endpoint_private_link" code="true" >}} |
-| Logs (User HTTP intake)   | {{< region-param key="aws_private_link_logs_user_service_name" code="true" >}}         | {{< region-param key="http_endpoint_private_link" code="true" >}}       |
-| API                       | {{< region-param key="aws_private_link_api_service_name" code="true" >}}               | {{< region-param key="api_endpoint_private_link" code="true" >}}        |
-| Metrics                   | {{< region-param key="aws_private_link_metrics_service_name" code="true" >}}           | {{< region-param key="metrics_endpoint_private_link" code="true" >}}    |
-| Containers                | {{< region-param key="aws_private_link_containers_service_name" code="true" >}}        | {{< region-param key="containers_endpoint_private_link" code="true" >}} |
-| Process                   | {{< region-param key="aws_private_link_process_service_name" code="true" >}}           | {{< region-param key="process_endpoint_private_link" code="true" >}}    |
-| Profiling                 | {{< region-param key="aws_private_link_profiling_service_name" code="true" >}}         | {{< region-param key="profiling_endpoint_private_link" code="true" >}}  |
-| Traces                    | {{< region-param key="aws_private_link_traces_service_name" code="true" >}}            | {{< region-param key="traces_endpoint_private_link" code="true" >}}     |
-| Database Monitoring       | {{< region-param key="aws_private_link_dbm_service_name" code="true" >}}               | {{< region-param key="dbm_endpoint_private_link" code="true" >}}        |
-| Remote Configuration      | {{< region-param key="aws_private_link_remote_config_service_name" code="true" >}}     | {{< region-param key="remote_config_endpoint_private_link" code="true" >}}     |
+Pour la liste complète des enregistrements DNS et des endpoints de service VPC AP1, consultez [ID des services d'endpoint VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="ap2" %}}
 Pour la liste complète des enregistrements DNS et des endpoints de service VPC AP2, consultez [ID des endpoints de service VPC](#vpc-endpoint-service-ids).
@@ -172,7 +150,7 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 Pour la liste complète des enregistrements DNS et des endpoints de service VPC UK1, consultez [ID des endpoints de service VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 
-**Remarque** : Le PrivateLink interrégional n'émet pas de métriques CloudWatch. Consultez [Métriques CloudWatch pour AWS PrivateLink][2] pour plus d'informations.
+**Remarque** : Le PrivateLink interrégional n'émet pas de métriques CloudWatch. Consultez [Métriques CloudWatch pour AWS PrivateLink][2] pour plus d'informations.
 
 [1]: /fr/help/
 [2]: https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-cloudwatch-metrics.html
@@ -189,18 +167,7 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 {{< img src="agent/guide/private_link/vpc_service_name.png" alt="Nom du service VPC" style="width:90%;" >}}
 
 {{% site-region region="ap1" %}}
-| Datadog                   | Nom du service PrivateLink                                                               |
-|---------------------------|----------------------------------------------------------------------------------------|
-| Logs (Agent HTTP intake)  | {{< region-param key="aws_private_link_logs_agent_service_name" code="true" >}}        |
-| Logs (User HTTP intake)   | {{< region-param key="aws_private_link_logs_user_service_name" code="true" >}}         |
-| API                       | {{< region-param key="aws_private_link_api_service_name" code="true" >}}               |
-| Metrics                   | {{< region-param key="aws_private_link_metrics_service_name" code="true" >}}           |
-| Containers                | {{< region-param key="aws_private_link_containers_service_name" code="true" >}}        |
-| Process                   | {{< region-param key="aws_private_link_process_service_name" code="true" >}}           |
-| Profiling                 | {{< region-param key="aws_private_link_profiling_service_name" code="true" >}}         |
-| Traces                    | {{< region-param key="aws_private_link_traces_service_name" code="true" >}}            |
-| Database Monitoring       | {{< region-param key="aws_private_link_dbm_service_name" code="true" >}}               |
-| Remote Configuration      | {{< region-param key="aws_private_link_remote_config_service_name" code="true" >}}     |
+Pour la liste complète des enregistrements DNS et des endpoints de service VPC AP1, consultez [ID des services d'endpoint VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Pour la liste complète des enregistrements DNS et des endpoints de service VPC US1, consultez [ID des endpoints de service VPC](#vpc-endpoint-service-ids).
@@ -219,9 +186,9 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 
 6. Choisissez le groupe de sécurité de votre choix pour contrôler ce qui peut envoyer du trafic vers cet endpoint VPC.
 
-    **Remarque** : **Le groupe de sécurité doit accepter le trafic entrant sur le port TCP `443`**.
+    **Remarque** : **Le groupe de sécurité doit accepter le trafic entrant sur le port TCP `443`**.
 
-7. Cliquez sur {{< ui >}}Create endpoint{{< /ui >}} en bas de l'écran. Si l'opération réussit, ce qui suit s'affiche :
+7. Cliquez sur {{< ui >}}Create endpoint{{< /ui >}} en bas de l'écran. Si l'opération réussit, ce qui suit s'affiche :
 
 {{< img src="agent/guide/private_link/vpc_endpoint_created.png" alt="Endpoint VPC créé" style="width:80%;" >}}
 
@@ -237,21 +204,10 @@ Pour la liste complète des enregistrements DNS et des endpoints de service VPC 
 
 {{< img src="agent/guide/private_link/create-a-route53-private-hosted-zone.png" alt="Créez une zone hébergée privée Route53" style="width:80%;" >}}
 
-La liste ci-dessous vous permet de mapper les noms de services et de DNS à différents composants de Datadog :
+La liste ci-dessous vous permet de mapper les noms de services et de DNS à différents composants de Datadog :
 
 {{% site-region region="ap1" %}}
-  | Datadog | Nom du service PrivateLink | Nom DNS privé |
-  |---------------------------|----------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-  | Logs (Agent HTTP intake)  | {{< region-param key="aws_private_link_logs_agent_service_name" code="true" >}}        | {{< region-param key="agent_http_endpoint_private_link" code="true" >}} |
-  | Logs (User HTTP intake)   | {{< region-param key="aws_private_link_logs_user_service_name" code="true" >}}         | {{< region-param key="http_endpoint_private_link" code="true" >}}       |
-  | API                       | {{< region-param key="aws_private_link_api_service_name" code="true" >}}               | {{< region-param key="api_endpoint_private_link" code="true" >}}        |
-  | Metrics                   | {{< region-param key="aws_private_link_metrics_service_name" code="true" >}}           | {{< region-param key="metrics_endpoint_private_link" code="true" >}}    |
-  | Containers                | {{< region-param key="aws_private_link_containers_service_name" code="true" >}}        | {{< region-param key="containers_endpoint_private_link" code="true" >}} |
-  | Process                   | {{< region-param key="aws_private_link_process_service_name" code="true" >}}           | {{< region-param key="process_endpoint_private_link" code="true" >}}    |
-  | Profiling                 | {{< region-param key="aws_private_link_profiling_service_name" code="true" >}}         | {{< region-param key="profiling_endpoint_private_link" code="true" >}}  |
-  | Traces                    | {{< region-param key="aws_private_link_traces_service_name" code="true" >}}            | {{< region-param key="traces_endpoint_private_link" code="true" >}}     |
-  | Database Monitoring       | {{< region-param key="aws_private_link_dbm_service_name" code="true" >}}               | {{< region-param key="dbm_endpoint_private_link" code="true" >}}        |
-  | Remote Configuration      | {{< region-param key="aws_private_link_remote_config_service_name" code="true" >}}     | {{< region-param key="remote_config_endpoint_private_link" code="true" >}}     |
+Pour la liste complète des enregistrements DNS et des endpoints de service VPC AP1, consultez [ID des services d'endpoint VPC](#vpc-endpoint-service-ids).
 {{% /site-region %}}
 {{% site-region region="us" %}}
 Pour la liste complète des enregistrements DNS et des endpoints de service VPC US1, consultez [ID des endpoints de service VPC](#vpc-endpoint-service-ids).
@@ -312,7 +268,7 @@ Les VPC auxquels la zone hébergée privée (PHZ) est attachée doivent avoir qu
 
 ### Datadog Agent {#datadog-agent}
 
-1. Si vous collectez des données de logs, assurez-vous que votre Agent est configuré pour envoyer les logs via HTTPS. Si les données n'y figurent pas déjà, ajoutez ce qui suit au [fichier de configuration de l'Agent `datadog.yaml`][8] :
+1. Si vous collectez des données de logs, assurez-vous que votre Agent est configuré pour envoyer les logs via HTTPS. Si les données n'y figurent pas déjà, ajoutez ce qui suit au [fichier de configuration de l'Agent `datadog.yaml`][8] :
 
     ```yaml
     logs_config:
@@ -353,17 +309,19 @@ Les VPC auxquels la zone hébergée privée (PHZ) est attachée doivent avoir qu
 [17]: https://docs.aws.amazon.com/secretsmanager/latest/userguide/vpc-endpoint-overview.html
 
 {{% site-region region="us" %}}
-## ID des endpoints de service VPC {#vpc-endpoint-service-ids}
+## ID des services d'endpoint VPC {#vpc-endpoint-service-ids}
 
-US1 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS orienté client est mappé à une adresse d'endpoint VPC `color.intake.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
+US1 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS destiné aux clients correspond à une adresse d'endpoint VPC `color.intake.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
 
 Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les entrées génériques correspondent à tout sous-domaine non listé par ailleurs.
 
-**Remarque** : dans le tableau ci-dessous, `---` indique un endpoint de service VPC direct sans adresse d'ancrage intermédiaire.
+**Remarque** : dans le tableau ci-dessous, `---` indique un endpoint de service VPC direct sans adresse d'ancrage intermédiaire.
 | Nom | Ancre | ID d'endpoint de service VPC |
 |---|---|---|
 | `webhook-intake.datadoghq.com` | `azure.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-02bee2072b5c3c226` |
 | `webhooks-http-intake.logs.datadoghq.com` | `azure.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-02bee2072b5c3c226` |
+| `metrics.agent.datadoghq.com` | `beige.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0df08d4bc4daa83d4` |
+| `process.datadoghq.com` | `bisque.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-092ee1696115128a7` |
 | `*.integrations.otlp.datadoghq.com` | `brown.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-00192e92115cbcc75` |
 | `opamp.datadoghq.com` | `brown.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-00192e92115cbcc75` |
 | `otlp.datadoghq.com` | `brown.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-00192e92115cbcc75` |
@@ -395,35 +353,38 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 | `sentry-intake.datadoghq.com` | `cyan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0b3292e3efce2a445` |
 | `snmp-traps-intake.datadoghq.com` | `cyan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0b3292e3efce2a445` |
 | `softinv-intake.datadoghq.com` | `cyan.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0b3292e3efce2a445` |
+| `http-intake.logs.datadoghq.com` | `gold.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0771479c6e0a3e78c` |
+| `lambda-http-intake.logs.datadoghq.com` | `gold.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0771479c6e0a3e78c` |
+| `obpipeline-intake.datadoghq.com` | `gold.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0771479c6e0a3e78c` |
 | `iam-rum-intake.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum-http-intake.logs.datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `rum.browser-intake-datadoghq.com` | `gray.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0a3b2d86676122d8d` |
 | `data-obs-intake.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
 | `trace.agent.datadoghq.com` | `lime.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ee865cd1c0a7ba32` |
+| `orchestrator.datadoghq.com` | `linen.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0fdf3a096bf56cc3c` |
 | `network-devices.datadoghq.com` | `olive.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-05e3bfec4501e714d` |
 | `*.datadoghq.com` | `orange.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0b67fd56f90bd3c41` |
 | `*.api.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `*.synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `api.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `intake.synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
+| `quota.browser-intake-datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
 | `synthetics.datadoghq.com` | `orchid.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07895350fd0109264` |
+| `sourcemap-intake.datadoghq.com` | `plum.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-064ac68ae9d8cd604` |
+| `config.datadoghq.com` | `violet.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-07e4b660e69dd78e3` |
+| `dbm-metrics-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
+| `dbquery-intake.datadoghq.com` | `white.intake.datadoghq.com` | `com.amazonaws.vpce.us-east-1.vpce-svc-0453781fcd06eb283` |
 | `agent-http-intake.logs.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-025a56b9187ac1f63` |
-| `http-intake.logs.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-0e36256cb6172439d` |
-| `metrics.agent.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-09a8006e245d1e7b8` |
-| `orchestrator.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ad5fb9e71f85fe99` |
-| `process.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ed1f789ac6b0bde1` |
 | `intake.profile.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-022ae36a7b2472029` |
-| `dbm-metrics-intake.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-0ce70d55ec4af8501` |
-| `config.datadoghq.com` | `---` | `com.amazonaws.vpce.us-east-1.vpce-svc-01f21309e507e3b1d` |
 
 {{% /site-region %}}
 
 {{% site-region region="ap2" %}}
-## ID des endpoints de service VPC {#vpc-endpoint-service-ids-1}
+## ID des services d'endpoint VPC {#vpc-endpoint-service-ids-1}
 
-AP2 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS orienté client est mappé à une adresse d'endpoint VPC `color.intake.ap2.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
+AP2 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS destiné aux clients correspond à une adresse d'endpoint VPC `color.intake.ap2.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
 
-Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les entrées génériques ; par exemple, `trace.agent.ap2.datadoghq.com` se résout en `lime.intake.ap2.datadoghq.com` même si `*.agent.ap2.datadoghq.com` pointe vers `beige.intake.ap2.datadoghq.com`.
+Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les caractères génériques ; par exemple, `trace.agent.ap2.datadoghq.com` se résout en `lime.intake.ap2.datadoghq.com` même si `*.agent.ap2.datadoghq.com` pointe vers `beige.intake.ap2.datadoghq.com`.
 
 | Nom | Ancre | ID d'endpoint de service VPC |
 |---|---|---|
@@ -471,7 +432,6 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 | `lambda-http-intake.logs.ap2.datadoghq.com` | `gold.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-06460db30a7cfdace` |
 | `obpipeline-intake.ap2.datadoghq.com` | `gold.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-06460db30a7cfdace` |
 | `runtime-security-http-intake.logs.ap2.datadoghq.com` | `gold.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-06460db30a7cfdace` |
-| `live.logs.ap2.datadoghq.com` | `indigo.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-0545109555aa68e7e` |
 | `data-obs-intake.ap2.datadoghq.com` | `lime.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-0f3e01f4180b2ae09` |
 | `trace.agent.ap2.datadoghq.com` | `lime.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-0f3e01f4180b2ae09` |
 | `orchestrator.ap2.datadoghq.com` | `linen.intake.ap2.datadoghq.com` | `com.amazonaws.vpce.ap-southeast-2.vpce-svc-031da3ffac78ef902` |
@@ -488,12 +448,79 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 
 {{% /site-region %}}
 
-{{% site-region region="uk1" %}}
+{{% site-region region="ap1" %}}
 ## ID des endpoints de service VPC {#vpc-endpoint-service-ids-2}
+
+AP1 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS destiné aux clients correspond à une adresse d'endpoint VPC `color.intake.ap1.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
+
+Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les caractères génériques ; par exemple, `trace.agent.ap1.datadoghq.com` se résout en `lime.intake.ap1.datadoghq.com` même si `*.agent.ap1.datadoghq.com` pointe vers `beige.intake.ap1.datadoghq.com`.
+
+| Nom | Ancre | ID d'endpoint de service VPC |
+|---|---|---|
+| `gcp-intake.logs.ap1.datadoghq.com` | `aqua.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-09f7e6da6e5ec2113` |
+| `*.agent.ap1.datadoghq.com` | `beige.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-05e201c57e0c97bcc` |
+| `agent.ap1.datadoghq.com` | `beige.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-05e201c57e0c97bcc` |
+| `process.ap1.datadoghq.com` | `bisque.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-03d339b15a9b93f40` |
+| `*.integrations.otlp.ap1.datadoghq.com` | `brown.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-05640166b98113e6f` |
+| `opamp.ap1.datadoghq.com` | `brown.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-05640166b98113e6f` |
+| `otlp.ap1.datadoghq.com` | `brown.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-05640166b98113e6f` |
+| `agenthealth-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `awsmetrics-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `ci-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `cicodescan-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `cireport-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `citestcov-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `citestcycle-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `cloudplatform-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `contimage-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `contlcycle-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `cspm-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `cws-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `debugger-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `error-tracking-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `event-management-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `instrumentation-telemetry-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `intake.profile.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `kubeops-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `llmobs-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `ndm-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `ndmflow-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `netpath-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `ocimetrics-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `resources-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `sbom-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `sds-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `sentry-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `snmp-traps-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `softinv-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `webhook-intake.ap1.datadoghq.com` | `cyan.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0bd6602ff16778f3d` |
+| `agent-http-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `aws-kinesis-http-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `eventbridge-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `http-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `lambda-http-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `obpipeline-intake.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `runtime-security-http-intake.logs.ap1.datadoghq.com` | `gold.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0b5c8477c05c8bbdb` |
+| `data-obs-intake.ap1.datadoghq.com` | `lime.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0126c3bb53b5655bb` |
+| `trace.agent.ap1.datadoghq.com` | `lime.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0126c3bb53b5655bb` |
+| `orchestrator.ap1.datadoghq.com` | `linen.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0ef5fc837fc1ca22b` |
+| `*.ap1.datadoghq.com` | `orange.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0526180aeb5173dcb` |
+| `*.synthetics.ap1.datadoghq.com` | `orchid.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0e847a2951a0d615d` |
+| `api.ap1.datadoghq.com` | `orchid.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0e847a2951a0d615d` |
+| `quota.browser-intake-ap1-datadoghq.com` | `orchid.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0e847a2951a0d615d` |
+| `synthetics.ap1.datadoghq.com` | `orchid.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-0e847a2951a0d615d` |
+| `sourcemap-intake.ap1.datadoghq.com` | `plum.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-076c5c7eb3510acb8` |
+| `config.ap1.datadoghq.com` | `violet.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-00b64297ce9465d1e` |
+| `dbm-metrics-intake.ap1.datadoghq.com` | `white.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-00f42cb7530f78bdf` |
+| `dbquery-intake.ap1.datadoghq.com` | `white.intake.ap1.datadoghq.com` | `com.amazonaws.vpce.ap-northeast-1.vpce-svc-00f42cb7530f78bdf` |
+{{% /site-region %}}
+
+{{% site-region region="uk1" %}}
+## ID des services d'endpoint VPC {#vpc-endpoint-service-ids-3}
 
 UK1 utilise une architecture DNS à deux niveaux pour PrivateLink. Chaque enregistrement DNS orienté client est mappé à une adresse d'endpoint VPC `color.intake.uk1.datadoghq.com` dédiée. La configuration d'un endpoint VPC pour une adresse d'ancrage donnée couvre tous les enregistrements orientés client qui y sont mappés.
 
-Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les entrées génériques ; par exemple, `trace.agent.uk1.datadoghq.com` se résout en `lime.intake.uk1.datadoghq.com` même si `*.agent.uk1.datadoghq.com` pointe vers `beige.intake.uk1.datadoghq.com`.
+Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour les fonctionnalités Datadog que vous utilisez. Les enregistrements DNS plus spécifiques prévalent sur les entrées génériques ; par exemple, `trace.agent.uk1.datadoghq.com` se résout en `lime.intake.uk1.datadoghq.com` même si `*.agent.uk1.datadoghq.com` pointe vers `beige.intake.uk1.datadoghq.com`.
 
 | Nom | Ancre | ID d'endpoint de service VPC |
 |---|---|---|
@@ -561,13 +588,13 @@ Utilisez le tableau suivant pour identifier les endpoints VPC à configurer pour
 
 ## Vérifiez que les données sont envoyées via PrivateLink {#verify-that-data-is-being-sent-using-privatelink}
 
-Après avoir configuré PrivateLink, pour vérifier que les données sont bien envoyées via PrivateLink, exécutez la commande `dig` sur une machine située sur ce VPC. Par exemple, exécutez cette commande si vous avez configuré un PrivateLink pour l'endpoint `http-intake.logs.datadoghq.com` :
+Après avoir configuré PrivateLink, pour vérifier que les données sont bien envoyées via PrivateLink, exécutez la commande `dig` sur une machine située sur ce VPC. Par exemple, exécutez cette commande si vous avez configuré un PrivateLink pour l'endpoint `http-intake.logs.datadoghq.com` :
 
 ```
 dig http-intake.logs.datadoghq.com
 ```
 
-Si les logs sont envoyés via PrivateLink, la section `ANSWER Section` de la sortie affiche `http-intake.logs.datadoghq.com` comme dans l'exemple suivant. **Remarque** : Les adresses IP que vous obtenez doivent se trouver dans l'[espace IP privé][1].
+Si les logs sont envoyés via PrivateLink, la section `ANSWER Section` de la sortie affiche `http-intake.logs.datadoghq.com` comme dans l'exemple suivant. **Remarque** : Les adresses IP que vous obtenez doivent se trouver dans l'[espace IP privé][1].
 
 ```
 ;; ANSWER SECTION:
