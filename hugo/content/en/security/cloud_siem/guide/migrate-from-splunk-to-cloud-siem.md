@@ -138,13 +138,13 @@ Detection parity
 Dashboard, reporting, and visibility parity
 : Compliance and executive reports are produced from Datadog.
 
-Record a baseline before you migrate: legacy alert volume, false positive rate, mean time to detect (MTTD), and mean time to respond (MTTR). Use them only as no-regression guardrails at cutover.
+Record a baseline before you migrate: legacy alert volume, false positive rate, mean time to detect (MTTD), and mean time to respond (MTTR). Use them as no-regression guardrails at cutover, not as improvement targets.
 
 **Output**: Completion metrics and a baseline.
 
 ### 1.6 Agree on cutover and retirement criteria {#agree-on-cutover-and-retirement-criteria}
 
-- **Cutover criteria**: Operational readiness, the maximum side-by-side time frame, and the no-regression guardrails.
+- **Cutover criteria**: Operational readiness, the maximum overlap per wave, and the no-regression guardrails.
 - **Retirement prerequisites**: Retention obligations met, open cases closed or exported, an agreed read-only access period, and the license end date.
 
 **Output**: Signed-off cutover criteria for each wave, used again when you [cut over](#cut-over-each-wave).
@@ -188,7 +188,7 @@ Skip this step if you chose a direct cutover. To route the wave's logs to both S
 
 Record the date when this wave's legacy destination is switched off.
 
-<div class="alert alert-warning">Don't cut data sources or heavily retune rules during the overlap: you need full data to compare results.</div>
+<div class="alert alert-warning">Don't remove data sources or heavily retune rules during the overlap: you need full data to compare results.</div>
 
 **How Datadog helps**: Observability Pipelines filters and routes logs in one place, so the switch-off at cutover is a configuration change.
 
@@ -311,7 +311,7 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 | Dual shipping without an end date. | Set a maximum overlap per wave and align it with license dates. See the [Choose a migration approach](#choose-a-migration-approach) section. |
 | Both SIEMs page analysts during the overlap. | Decide which SIEM handles triage during the overlap. See the [Choose a migration approach](#choose-a-migration-approach) section. |
 | Installing an integration without activating its Content Pack. | Activate the Content Pack, or add a filter, so that Cloud SIEM analyzes the source. See the [Onboard integrations and activate Content Packs](#onboard-integrations-and-activate-content-packs) section. |
-| Cutting data sources or retuning rules during the overlap. | Keep full data until the wave reaches parity. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section. |
+| Removing data sources or retuning rules during the overlap. | Keep full data until the wave reaches parity. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section. |
 | Converting rules before their logs and lookups are in Datadog. | Onboard sources and move lookups first. See the [Prepare rule dependencies](#prepare-rule-dependencies) section. |
 | Migrating operational alerts as detection rules. | Convert alerts on operational data into monitors with Migration Tools. See the [Migrate suppressions and remaining content](#migrate-remaining-content) section. |
 | Forgetting suppressions. | Inventory and migrate them separately from rules. See the [Migrate suppressions and remaining content](#migrate-remaining-content) section. |
