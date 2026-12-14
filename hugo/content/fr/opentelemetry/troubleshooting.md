@@ -7,19 +7,25 @@ title: Dépannage
 ---
 Si vous rencontrez un comportement inattendu lors de l'utilisation d'OpenTelemetry avec Datadog, ce guide peut vous aider à résoudre le problème. Si vous continuez à rencontrer des difficultés, contactez le [support Datadog][1] pour obtenir de l'aide.
 
-## Noms d'hôte incorrects ou inattendus {#incorrect-or-unexpected-hostnames}
+## Configuration du SDK DDOT {#ddot-sdk-configuration}
 
-Lors de l'utilisation d'OpenTelemetry avec Datadog, vous pourriez rencontrer divers problèmes liés au nom d'hôte. Les sections suivantes couvrent les scénarios courants et leurs solutions.
+Les logs de démarrage du SDK DDOT indiquent les valeurs effectives des paramètres de configuration OpenTelemetry importants. Utilisez ces informations pour vérifier si le SDK a appliqué la configuration souhaitée lorsque vous recherchez la cause d'une absence de télémétrie ou d'un comportement inattendu. Les paramètres indiqués dépendent du langage et de la version du SDK. Un log de configuration ne confirme pas que la télémétrie a bien été transmise.
 
-### Différence entre le nom d'hôte Kubernetes et le nom du nœud {#different-kubernetes-hostname-and-node-name}
+Pour savoir comment activer et retrouver ces logs, consultez [Logs de démarrage du traceur][18].
 
-**Symptôme** : Lors du déploiement dans Kubernetes, le nom d'hôte signalé par Datadog ne correspond pas au nom de nœud attendu.
+## Noms du host incorrects ou inattendus {#incorrect-or-unexpected-hostnames}
 
-**Cause** : Ceci est généralement le résultat de balises `k8s.node.name` (et éventuellement `k8s.cluster.name`) manquantes.
+Lors de l'utilisation d'OpenTelemetry avec Datadog, vous pourriez rencontrer divers problèmes liés au nom du host. Les sections suivantes couvrent les scénarios courants et leurs solutions.
 
-**Résolution** :
+### Différence entre le nom du host Kubernetes et le nom du nœud {#different-kubernetes-hostname-and-node-name}
 
-1. Configurez l'attribut `k8s.pod.ip` pour votre déploiement d'application : 
+**Symptôme** : Lors du déploiement dans Kubernetes, le nom du host signalé par Datadog ne correspond pas au nom de nœud attendu.
+
+**Cause** : Ceci est généralement le résultat de tags `k8s.node.name` (et éventuellement `k8s.cluster.name`) manquants.
+
+**Résolution** :
+
+1. Configurez l'attribut `k8s.pod.ip` pour votre déploiement d'application : 
 
    ```yaml
    env:
@@ -32,7 +38,7 @@ Lors de l'utilisation d'OpenTelemetry avec Datadog, vous pourriez rencontrer div
        value: k8s.pod.ip=$(MY_POD_IP)
    ```
 
-2. Activez le processeur `k8sattributes` dans votre collecteur :
+2. Activez le processeur `k8sattributes` dans votre collecteur :
 
    ```yaml
    k8sattributes:
@@ -41,7 +47,7 @@ Lors de l'utilisation d'OpenTelemetry avec Datadog, vous pourriez rencontrer div
      - k8sattributes
    ```
 
-Alternativement, vous pouvez remplacer le nom d'hôte en utilisant l'attribut `datadog.host.name` :
+Alternativement, vous pouvez remplacer le nom du host en utilisant l'attribut `datadog.host.name` :
 
    ```yaml
    processors:
@@ -52,17 +58,17 @@ Alternativement, vous pouvez remplacer le nom d'hôte en utilisant l'attribut `d
              - set(attributes["datadog.host.name"], "${NODE_NAME}")
    ```
 
-Pour plus d'informations sur les attributs d'identification d'hôte, consultez [Mapping OpenTelemetry Semantic Conventions to Hostnames][2]. Pour la configuration de nom d'hôte recommandée pour votre installation, consultez [Hostname and Tagging][9].
+Pour plus d'informations sur les attributs d'identification du host, consultez [Mapping OpenTelemetry Semantic Conventions to Hostnames][2]. Pour la configuration de nom du host recommandée pour votre installation, consultez [Hostname and Tagging][9].
 
-### Noms d'hôte inattendus avec un déploiement AWS Fargate {#unexpected-hostnames-with-aws-fargate-deployment}
+### Noms du host inattendus avec un déploiement AWS Fargate {#unexpected-hostnames-with-aws-fargate-deployment}
 
-**Symptôme** : Dans les environnements AWS Fargate, un nom d'hôte incorrect peut être signalé pour les traces.
+**Symptôme** : Dans les environnements AWS Fargate, un nom du host incorrect peut être signalé pour les traces.
 
-**Cause** : Dans les environnements Fargate, la détection de ressource par défaut peut ne pas identifier correctement les métadonnées ECS, ce qui conduit à une attribution de nom d'hôte incorrecte.
+**Cause** : Dans les environnements Fargate, la détection de ressource par défaut peut ne pas identifier correctement les métadonnées ECS, ce qui conduit à une attribution de nom du host incorrecte.
 
-**Résolution** :
+**Résolution** :
 
-Configurez le processeur `resourcedetection` dans la configuration de votre collecteur et activez le détecteur `ecs` :
+Configurez le processeur `resourcedetection` dans la configuration de votre collecteur et activez le détecteur `ecs` :
 
 ```yaml
 processors:
@@ -72,15 +78,15 @@ processors:
     override: false
 ```
 
-### Le collecteur de passerelle ne transfère pas les métadonnées de l'hôte {#gateway-collector-not-forwarding-host-metadata}
+### Le collecteur de passerelle ne transfère pas les métadonnées du host {#gateway-collector-not-forwarding-host-metadata}
 
-**Symptôme** : Dans un déploiement de passerelle, la télémétrie provenant de plusieurs hôtes semble provenir d'un seul hôte, ou les métadonnées de l'hôte ne sont pas correctement transférées.
+**Symptôme** : Dans un déploiement de passerelle, la télémétrie provenant de plusieurs hosts semble provenir d'un seul host, ou les métadonnées du host ne sont pas correctement transférées.
 
-**Cause** : Cela se produit lorsque la configuration du collecteur de passerelle ne préserve pas ou ne transfère pas correctement les attributs de métadonnées de l'hôte provenant des collecteurs d'agent.
+**Cause** : Cela se produit lorsque la configuration du collecteur de passerelle ne préserve pas ou ne transfère pas correctement les attributs de métadonnées du host provenant des collecteurs d'agent.
 
-**Résolution** :
+**Résolution** :
 
-1. Configurez les collecteurs d'agent pour collecter et transférer les métadonnées de l'hôte :
+1. Configurez les collecteurs d'agent pour collecter et transférer les métadonnées du host :
 
    ```yaml
    processors:
@@ -90,7 +96,7 @@ processors:
        passthrough: true
    ```
 
-2. Configurez le collecteur de passerelle pour extraire et transférer les métadonnées nécessaires :
+2. Configurez le collecteur de passerelle pour extraire et transférer les métadonnées nécessaires :
 
    ```yaml
    processors:
@@ -110,16 +116,16 @@ processors:
 
 Pour plus d'informations, consultez [Mapping OpenTelemetry Semantic Conventions to Infrastructure List Host Information][3].
 
-### Le même hôte apparaît plusieurs fois sous des noms différents {#the-same-host-shows-up-multiple-times-under-different-names}
+### Le même host apparaît plusieurs fois sous des noms différents {#the-same-host-shows-up-multiple-times-under-different-names}
 
-**Symptôme** : Un seul hôte apparaît sous plusieurs noms dans Datadog. Par exemple, vous pourriez voir une entrée provenant du Collecteur OpenTelemetry (avec le logo OTel) et une autre provenant de Datadog Agent.
+**Symptôme** : Un seul host apparaît sous plusieurs noms dans Datadog. Par exemple, vous pourriez voir une entrée provenant du Collecteur OpenTelemetry (avec le logo OTel) et une autre provenant de Datadog Agent.
 
-**Cause** : Lorsqu'un hôte est surveillé via plusieurs méthodes d'ingestion (par exemple, OTLP + Datadog Agent, ou DogStatsD + OTLP) sans s'aligner sur un attribut de ressource de nom d'hôte unique, Datadog traite chaque chemin comme un hôte distinct.
+**Cause** : Lorsqu'un host est surveillé via plusieurs méthodes d'ingestion (par exemple, OTLP + Datadog Agent, ou DogStatsD + OTLP) sans s'aligner sur un attribut de ressource de nom de host unique, Datadog traite chaque chemin comme un host distinct.
 
-**Résolution** :
+**Résolution** :
 1. Identifiez tous les chemins d'ingestion de télémétrie actifs envoyant des données de la même machine vers Datadog.
-2. Choisissez une source de nom d'hôte unique et décidez si vous souhaitez vous appuyer sur le nom d'hôte du Datadog Agent ou sur un attribut de ressource spécifique (par exemple, `k8s.node.name`).
-3. Configurez chaque chemin (Agent, Collecteur, etc.) afin qu'ils signalent un nom d'hôte cohérent. Par exemple, si vous définissez le nom d'hôte avec des attributs OTLP, configurez votre processeur de transformation :
+2. Choisissez une source de nom du host unique et décidez si vous souhaitez vous appuyer sur le nom du host du Datadog Agent ou sur un attribut de ressource spécifique (par exemple, `k8s.node.name`).
+3. Configurez chaque chemin (Agent, Collecteur, etc.) afin qu'ils signalent un nom du host cohérent. Par exemple, si vous définissez le nom du host avec des attributs OTLP, configurez votre processeur de transformation :
     ```yaml
     processors:
       transform:
@@ -128,24 +134,24 @@ Pour plus d'informations, consultez [Mapping OpenTelemetry Semantic Conventions 
             statements:
               - set(attributes["datadog.host.name"], "shared-hostname")
     ```
-4. Validez dans Datadog (Liste d'infrastructure, carte des hôtes, etc.) pour confirmer que l'hôte apparaît désormais sous un nom unique.
+4. Validez dans Datadog (Liste d'infrastructure, carte des hosts, etc.) pour confirmer que le host apparaît désormais sous un nom unique.
 
-## Retards des tags d'hôte après le démarrage {#host-tag-delays-after-startup}
+## Retards des tags du host après le démarrage {#host-tag-delays-after-startup}
 
-**Symptôme** : Vous pouvez constater un délai dans l'apparition des tags d'hôte sur vos données de télémétrie après le démarrage du Datadog Agent ou de l'OpenTelemetry Collector. Ce délai dure généralement moins de 10 minutes, mais peut s'étendre jusqu'à 40-50 minutes dans certains cas.
+**Symptôme** : Vous pouvez constater un délai dans l'apparition des tags du host sur vos données de télémétrie après le démarrage du Datadog Agent ou de l'OpenTelemetry Collector. Ce délai dure généralement moins de 10 minutes, mais peut s'étendre jusqu'à 40-50 minutes dans certains cas.
 
-**Cause** : Ce délai survient car les métadonnées de l'hôte doivent être traitées et indexées par le backend de Datadog avant que les tags puissent être associés aux données de télémétrie.
+**Cause** : Ce délai survient car les métadonnées du host doivent être traitées et indexées par le backend de Datadog avant que les tags puissent être associés aux données de télémétrie.
 
-**Résolution** :
+**Résolution** :
 
-Les tags d'hôte configurés soit dans la configuration de l'exportateur Datadog (`host_metadata::tags`), soit dans la section `tags` du Datadog Agent ne sont pas immédiatement appliqués aux données de télémétrie. Les tags apparaissent finalement après que le backend a résolu les métadonnées de l'hôte.
+Les tags du host configurés soit dans la configuration de l'exportateur Datadog (`host_metadata::tags`), soit dans la section `tags` du Datadog Agent ne sont pas immédiatement appliqués aux données de télémétrie. Les tags apparaissent finalement après que le backend a résolu les métadonnées du host.
 
-Choisissez votre configuration pour des instructions spécifiques :
+Choisissez votre configuration pour des instructions spécifiques :
 
 {{< tabs >}}
 {{% tab "Ingestion OTLP du Datadog Agent" %}}
 
-Configurez `expected_tags_duration` dans `datadog.yaml` pour combler l'écart jusqu'à ce que les tags d'hôte soient résolus :
+Configurez `expected_tags_duration` dans `datadog.yaml` pour combler l'écart jusqu'à ce que les tags du host soient résolus :
 
 ```yaml
 expected_tags_duration: "15m"
@@ -157,7 +163,7 @@ Cette configuration ajoute les tags attendus à toute la télémétrie pour la d
 
 {{% tab "Collector OpenTelemetry" %}}
 
-Utilisez le processeur `transform` pour définir vos tags d'hôte en tant qu'attributs OTLP. Par exemple, pour ajouter des tags d'environnement et d'équipe :
+Utilisez le processeur `transform` pour définir vos tags du host en tant qu'attributs OTLP. Par exemple, pour ajouter des tags d'environnement et d'équipe :
 
 ```yaml
 processors:
@@ -172,7 +178,7 @@ processors:
 ...
 ```
 
-Cette approche combine les conventions sémantiques OpenTelemetry avec les tags d'hôte spécifiques à Datadog pour assurer un fonctionnement correct dans les environnements OpenTelemetry et Datadog.
+Cette approche combine les conventions sémantiques OpenTelemetry avec les tags du host spécifiques à Datadog pour assurer un fonctionnement correct dans les environnements OpenTelemetry et Datadog.
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -193,13 +199,13 @@ Si l'attribut de ressource `container.id` n'est pas présent sur l'entrée, le p
 
 Si votre télémétrie ne fournit pas d'attributs pour l'une de ces méthodes de détection, le processeur ne peut pas rechercher les métadonnées Kubernetes correspondantes.
 
-**Résolution** :
+**Résolution** :
 
-Assurez-vous que votre télémétrie inclut les attributs requis en suivant ces étapes dans l'ordre :
+Assurez-vous que votre télémétrie inclut les attributs requis en suivant ces étapes dans l'ordre :
 
-1.  **Utilisez l'auto-instrumentation du SDK (préféré)** : passez à une version récente de l'auto-instrumentation OpenTelemetry de votre langage. Il s'agit de la première étape privilégiée, car elle permet souvent d'obtenir `container.id` ou `process.pid` automatiquement. Si ces attributs ne sont pas ajoutés automatiquement, consultez la documentation de votre SDK. Certains SDK (comme Go) fournissent un paramètre spécifique (tel que [resource.WithContainerID][8]) pour activer cette fonctionnalité.
+1.  **Utilisez l'auto-instrumentation du SDK (préféré)** : passez à une version récente de l'auto-instrumentation OpenTelemetry de votre langage. Il s'agit de la première étape privilégiée, car elle permet souvent d'obtenir `container.id` ou `process.pid` automatiquement. Si ces attributs ne sont pas ajoutés automatiquement, consultez la documentation de votre SDK. Certains SDK (comme Go) fournissent un paramètre spécifique (tel que [resource.WithContainerID][8]) pour activer cette fonctionnalité.
 
-2.  **Définissez manuellement les attributs de ressource** : si l'instrumentation automatique n'ajoute pas les attributs nécessaires, définissez-les manuellement à l'aide de `OTEL_RESOURCE_ATTRIBUTES`. Cela permet au processeur d'utiliser les méthodes de détection `k8s.pod.uid` et `k8s.container.name`. Exemple :
+2.  **Définissez manuellement les attributs de ressource** : si l'instrumentation automatique n'ajoute pas les attributs nécessaires, définissez-les manuellement à l'aide de `OTEL_RESOURCE_ATTRIBUTES`. Cela permet au processeur d'utiliser les méthodes de détection `k8s.pod.uid` et `k8s.container.name`. Par exemple :
     ```yaml
     env:
       - name: OTEL_SERVICE_NAME
@@ -247,7 +253,7 @@ Pour plus de détails sur les attributs utilisés par ce processeur, consultez l
 
 **Cause** : Cela se produit parce que les attributs de ressource OpenTelemetry nécessitent un mappage explicite vers le format de tag de Datadog en utilisant l'attribut `ddtags`.
 
-**Résolution** :
+**Résolution** :
 
 Utilisez le processeur de transformation du collecteur OpenTelemetry pour mapper l'attribut de ressource d'équipe à l'attribut `ddtags` :
 
@@ -274,31 +280,46 @@ Pour vérifier la configuration :
 
 1. Redémarrez le collecteur OpenTelemetry pour appliquer les modifications.
 2. Générez des logs et des traces de test.
-3. Vérifiez si la balise d'équipe apparaît dans vos logs et traces Datadog.
-4. Vérifiez que la balise d'équipe fonctionne comme prévu dans le filtrage et les dashboards.
+3. Vérifiez si le tag d'équipe apparaît dans vos logs et traces Datadog.
+4. Vérifiez que le tag d'équipe fonctionne comme prévu dans le filtrage et les dashboards.
 
-## Les balises de conteneur n'apparaissent pas sur la page Conteneurs {#container-tags-not-appearing-on-containers-page}
+## Les tags de conteneur n'apparaissent pas sur la page Conteneurs {#container-tags-not-appearing-on-containers-page}
 
-**Symptôme** : Les balises de conteneur n'apparaissent pas sur la page Containers dans Datadog, ce qui affecte les capacités de surveillance et de gestion des conteneurs.
+**Symptôme** : Les tags de conteneur n'apparaissent pas sur la page Containers dans Datadog, ce qui affecte les capacités de surveillance et de gestion des conteneurs.
 
-**Cause** : Cela se produit lorsque les attributs de ressource de conteneur ne sont pas correctement mappés au format de métadonnées de conteneur attendu par Datadog.
+**Cause** : Cela se produit lorsque les attributs de ressource de conteneur ne sont pas correctement mappés au format de métadonnées de conteneur attendu par Datadog.
 
-**Résolution** :
+**Résolution** :
 
-Lors de l'utilisation de l'ingestion OTLP dans Datadog Agent, vous devez définir des attributs de ressource spécifiques pour garantir une association correcte des métadonnées de conteneur. Pour plus d'informations, consultez [Mappage des attributs de ressource][4].
+Lorsque vous utilisez l'endpoint OTLP de l'Agent, vous devez définir des attributs de ressource spécifiques pour garantir une association correcte des métadonnées de conteneur. Pour plus d'informations, consultez [Mappage des attributs de ressource][4].
 
 Pour vérifier la configuration :
 
-1. Vérifiez les données de trace brutes pour confirmer que les ID et les balises de conteneur sont correctement traduits au format Datadog (par exemple, `container.id` devrait devenir `container_id`).
+1. Vérifiez les données de trace brutes pour confirmer que les ID et les tags de conteneur sont correctement traduits au format Datadog (par exemple, `container.id` devrait devenir `container_id`).
 2. Vérifiez que les métadonnées de conteneur apparaissent sur la page Containers.
+
+## Les services ou les métriques de trace sont manquants dans APM {#services-or-trace-metrics-are-missing-in-apm}
+
+**Symptôme** : Les traces arrivent dans Datadog, mais les services n'apparaissent pas dans Catalog ou sur les pages de service, ou les métriques de trace telles que le taux de requêtes, les erreurs et la latence sont manquantes.
+
+**Cause** : Datadog n'a pas reçu les métriques de trace pour les traces, ou les traces n'identifient pas leur service et leur environnement.
+
+**Résolution** : Vérifiez l'élément qui correspond à votre configuration :
+
+- **Collecteur en amont avec l'exportateur HTTP OTLP** : Ajoutez le connecteur `span_metrics`. Il génère les métriques de trace qui alimentent Catalog et les pages de service. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans un pipeline de métriques qui exporte vers Datadog. Il doit également recevoir les spans avant tout échantillonnage, afin de compter tous les spans. Consultez [Connecteur de métriques de span][10] et [Connecteur de transfert de traces][15].
+- **Collecteur en amont avec l'exportateur Datadog** : Ajoutez le connecteur Datadog pour calculer les métriques de trace. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans votre pipeline de métriques. Consultez [Exportateur et connecteur Datadog][11].
+- **Collector DDOT ou Collector de l'Agent** : Conservez le connecteur Datadog dans votre configuration. Il doit s'agir d'un exportateur dans votre pipeline de traces et d'un récepteur dans votre pipeline de métriques. Consultez [Installer le Collector DDOT sur Kubernetes][16] ou [Configurer le Collector de l'Agent][14].
+- **Endpoint OTLP de l'Agent** : L'Agent calcule les métriques de trace par défaut. Vérifiez que l'APM est activé dans l'Agent. Vérifiez également que votre SDK ne définit pas l'attribut de ressource `_dd.stats_computed`, qui indique à l'Agent de ne pas effectuer le calcul. Consultez [Endpoint OTLP de l'Agent][17].
+- **SDK envoyant directement vers l'ingestion OTLP, sans Collector** : Datadog ne calcule pas les métriques de trace par défaut pour les traces envoyées vers l'endpoint d'ingestion de traces OTLP. Ajoutez l'en-tête `compute_stats=true` à la configuration de votre exportateur. L'ingestion calcule les métriques de trace uniquement à partir des spans qu'elle reçoit ; l'échantillonnage effectué avant l'ingestion réduit donc ces métriques. Ne combinez pas cet en-tête avec le connecteur `span_metrics` dans un Collector. Consultez [Endpoint des traces][12].
+- **Toutes les configurations** : Définissez les attributs de ressource `service.name` et `deployment.environment.name`. Sans `service.name`, les SDK OpenTelemetry rapportent un nom par défaut tel que `unknown_service`. Consultez [Tagging unifié des services][13].
 
 ## Métriques manquantes dans le Catalogue et les dashboards {#missing-metrics-in-catalog-and-dashboards}
 
-**Symptôme** : Les métriques n'apparaissent pas dans le Catalogue et les dashboards bien qu'elles soient correctement collectées.
+**Symptôme** : Les métriques n'apparaissent pas dans le Catalogue et les dashboards bien qu'elles soient correctement collectées.
 
-**Cause** : Cela se produit généralement en raison de conventions sémantiques incorrectes ou mal mappées.
+**Cause** : Cela se produit généralement en raison de conventions sémantiques incorrectes ou mal mappées.
 
-**Résolution** :
+**Résolution** :
 
 Pour vérifier la configuration :
 
@@ -310,13 +331,13 @@ Pour vérifier la configuration :
 
 ## Erreurs de liaison de port et échecs de connexion {#port-binding-errors-and-connection-failures}
 
-**Symptôme** : Vous rencontrez des conflits de port ou des problèmes de liaison lors du déploiement du collecteur DDOT, ou les applications ne parviennent pas à se connecter au collecteur DDOT.
+**Symptôme** : Vous rencontrez des conflits de port ou des problèmes de liaison lors du déploiement du Collector de l'Agent, ou les applications ne parviennent pas à se connecter au Collector de l'Agent.
 
-**Cause** : Cela se produit généralement en raison de conflits de nommage de port, de configurations de port incorrectes ou lorsque plusieurs services tentent d'utiliser les mêmes ports.
+**Cause** : Cela se produit généralement en raison de conflits de nommage de port, de configurations de port incorrectes ou lorsque plusieurs services tentent d'utiliser les mêmes ports.
 
-**Résolution** :
+**Résolution** :
 
-Datadog Operator lie automatiquement le collecteur OpenTelemetry aux ports `4317` (nommés `otel-grpc`) et `4318` (nommés `otel-http`) par défaut.
+Par défaut, Datadog Operator lie automatiquement le Collector de l'Agent aux ports `4317` (nommés `otel-grpc`) et `4318` (nommés `otel-http`).
 
 Pour remplacer explicitement les ports par défaut, utilisez le paramètre `features.otelCollector.ports` :
 
@@ -349,3 +370,12 @@ features:
 [7]: https://github.com/DataDog/datadog-agent/tree/main/comp/otelcol/otlp/components/processor/infraattributesprocessor#readme
 [8]: https://pkg.go.dev/go.opentelemetry.io/otel/sdk/resource#WithContainerID
 [9]: /fr/opentelemetry/config/hostname_tagging/#hostname-recommendations
+[10]: /fr/opentelemetry/setup/collector_exporter/#span-metrics-connector
+[11]: /fr/opentelemetry/setup/collector_exporter/datadog_exporter/
+[12]: /fr/opentelemetry/setup/otlp_ingest/traces/
+[13]: /fr/opentelemetry/correlate/#prerequisite-unified-service-tagging
+[14]: /fr/opentelemetry/setup/ddot_collector/install/
+[15]: /fr/opentelemetry/setup/collector_exporter/#trace-forward-connector
+[16]: /fr/opentelemetry/setup/ddot_collector/kubernetes/
+[17]: /fr/opentelemetry/setup/otlp_ingest_in_the_agent/
+[18]: /fr/tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration

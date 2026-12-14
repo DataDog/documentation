@@ -72,3 +72,11 @@ entries:
       - UpdateDeploymentGate
       - UpdateDeploymentRule
     title: Mark Deployment Gates API endpoints as stable
+  - change_type: modified
+    date: '2026-12-02'
+    link: https://github.com/DataDog/documentation/pull/42371
+    operations:
+      - GetDeploymentGatesEvaluationResult
+      - ListDeploymentRuleEvaluations
+    title: Document Deployment Gates rule evidence fields and ignore internal 
+      request fields

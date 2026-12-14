@@ -15,7 +15,7 @@ further_reading:
   text: En savoir plus sur l'intégration GitHub
 - link: /integrations/guide/source-code-integration
   tag: Documentation
-  text: En savoir plus sur l'intégration du code source
+  text: En savoir plus sur la Source Code Integration
 - link: /incident_response/work_management
   tag: Documentation
   text: En savoir plus sur Work Management.
@@ -40,14 +40,14 @@ Datadog Test Optimization s'intègre à GitHub pour afficher des résumés des r
 
 Grâce à ces informations, les développeurs obtiennent un retour instantané sur les résultats de leurs tests et peuvent déboguer tout test ayant échoué ou instable sans quitter la vue de la pull request.
 
-<div class="alert alert-info">Cette intégration est uniquement disponible pour les services de test hébergés sur `github.com`.</div>
+<div class="alert alert-info">Cette intégration est uniquement disponible pour les services de test hébergés sur <code>github.com</code>.</div>
 
 ## Activer les résumés de tests {#enable-test-summaries}
 
-Pour activer les résumés des tests dans les pull requests, suivez ces étapes :
+Pour activer les résumés des tests dans les pull requests, suivez ces étapes :
 
 1. Installez l'[intégration GitHub][4] :
-   1. Accédez à l'onglet {{< ui >}}Configuration{{< /ui >}} sur la [tuile d'intégration GitHub][6] et cliquez sur {{< ui >}}+ Create GitHub App{{< /ui >}}.
+   1. Accédez à l'onglet {{< ui >}}Configuration{{< /ui >}} sur la [tuile d'intégration GitHub][6] et cliquez sur {{< ui >}}\+ Create GitHub App{{< /ui >}}.
    1. Donnez à l'application des autorisations de lecture et d'écriture pour les pull requests.
 1. Ouvrez [{{< ui >}}CI/CD Optimization{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Repositories{{< /ui >}}][3].
 1. Choisissez où appliquer le paramètre :
@@ -67,7 +67,7 @@ Avec Datadog Test Optimization, vous pouvez créer et ouvrir des GitHub issues p
 
 Vous pouvez créer des GitHub issues pré-remplies à partir de trois zones dans Datadog Test Optimization :
 
-- [Page Commit Overview (depuis le tableau {{< ui >}}Commits{{< /ui >}})](#commit-overview) 
+- [Page Commit Overview (depuis le {{< ui >}}Commits{{< /ui >}}tableau )](#commit-overview) 
 - [Page Branch Overview](#branch-overview)
 - [Panneau latéral Test Details](#test-details-view)
 
@@ -113,7 +113,7 @@ Après avoir [configuré l'intégration Jira][7], vous pouvez créer des éléme
 
 Vous pouvez créer manuellement une Jira issue à partir d'un élément de travail dans [Work Management][9] en cliquant sur `Shift + J`.
 
-### Commit Overview{#commit-overview-1}
+### Commit Overview {#commit-overview-1}
 
 Vous pouvez accéder à la page d'aperçu d'un commit depuis n'importe quelle branche ou n'importe quel test spécifique. 
 
@@ -129,7 +129,7 @@ Pour plus d'informations sur la configuration de l'intégration Jira, consultez 
 
 ## Ouvrir des tests dans GitHub et votre IDE {#open-tests-in-github-and-your-ide}
 
-### Points d’entrée dans l’application {#in-app-entry-points-2}
+### Points d'entrée dans l'application {#in-app-entry-points-2}
 
 Lorsque vous détectez un test ayant échoué ou un test irrégulier dans Datadog, vous avez la possibilité de l'ouvrir dans GitHub ou votre IDE pour le corriger immédiatement.
 
@@ -155,9 +155,9 @@ Dans la section {{< ui >}}Source Code{{< /ui >}} de l'onglet {{< ui >}}Overview{
 Des plugins et extensions pour IDE sont requis pour afficher votre test dans votre IDE. 
 
 - Si vous n'avez pas installé l'extension VS Code, cliquez sur {{< ui >}}View in VS Code{{< /ui >}} pour ouvrir l'extension directement dans VS Code pour l'installation.
-- Si vous n'avez pas installé l'extension IntelliJ, cliquez sur {{< ui >}}View in IntelliJ{{< /ui >}} pour installer l’extension. Les versions compatibles de Datadog sont disponibles sur la [Plugin Versions page][2].
+- Si vous n'avez pas installé l'extension IntelliJ, cliquez sur {{< ui >}}View in IntelliJ{{< /ui >}} pour installer l'extension. Les versions compatibles de Datadog sont disponibles sur la [Plugin Versions page][2].
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

@@ -1,6 +1,6 @@
 ---
 title: Version History for Notebooks
-description: "Track, preview, and restore previous versions of your notebooks with automatic change tracking and 30-90 day retention."
+description: "View, restore, and clone previous versions of notebooks and individual widgets, with 30-90 day retention."
 disable_toc: false
 further_reading:
 - link: "/notebooks/"
@@ -15,17 +15,17 @@ further_reading:
 ---
 
 ## Overview
-Version History automatically tracks changes made to your notebooks and saves previous versions so you can see exactly what was changed and by whom. You can view previous versions, restore your notebook to any saved version, or clone a version to create a new notebook.
+Version History automatically tracks changes to your notebooks and saves previous versions so you can see what changed and who made each change. Preview, restore, or clone a previous notebook version, or use [widget version history](#widget-version-history) to work with an individual widget.
 
 ## Prerequisites
-All notebooks have a default 30 days retention of version history. In order to see any previous versions, an edit must be made within the last 30 days. 
+Notebooks retain version history for 30 days by default. To view previous versions, the notebook must have edits within the retention period.
 
-With [Audit Trail][1] enabled, the version history is extended from 30 days to 90 days. After enabling Audit Trail, you are able to see any edits made between 30 to 90 days ago on all existing notebooks. 
+With [Audit Trail][1] enabled, version history extends to 90 days, including edits made before Audit Trail was enabled.
 
 ## View versions
-From a notebook, click the {{< ui >}}Configure{{< /ui >}} icon and click {{< ui >}}Version History{{< /ui >}} to open the Version History side panel. If there are no edits within the retention period, the Version History option is disabled.
+From a notebook, click the {{< ui >}}Version History{{< /ui >}} button (<i class="icon-clock-historical-wui"></i>) on the right side of the notebook. Alternatively, open the three-dot ellipsis menu in the upper right and select {{< ui >}}Version History{{< /ui >}}.
 
-{{< img src="/notebooks/guide/version_history/disabled_version_history.png" alt="Disabled version history option in a notebook" style="width:100%;" >}}
+{{< img src="/notebooks/guide/version_history/open_version_history.png" alt="Notebook menu with Version History selected." style="width:100%;" >}}
 
 In the Version History side panel, for each version you can see:
 - Which Datadog user made the change
@@ -33,24 +33,50 @@ In the Version History side panel, for each version you can see:
 - A summary of the change and a detailed change description of the version to its predecessor
 
 ## Preview a version
-From the Version History side panel, click on a version to preview what your notebook would look like if you choose to restore to that version. Click on any version to scroll to the location of the change and highlight any widgets or cells that were changed.
+Select a version in the Version History side panel to preview the notebook at that point. The preview highlights changed widgets and cells.
 
-**Note**: Clicking on a version to preview it does not save any changes or impact what other users see until you actively choose to restore to that version.
+**Note**: Previewing a version does not save changes or affect other users. Changes take effect only after you restore a version.
 
 ## Restore a version
-There are two ways you can restore your notebook to a previous version.
+To restore a previous version, you need edit access to the notebook.
 
-{{< img src="/notebooks/guide/version_history/version_history_options.png" alt="Example notebooks showing version history options" style="width:100%;" >}}
+1. Open version history and select the version to restore.
+1. Open the three-dot ellipsis menu for that version and select {{< ui >}}Restore this version{{< /ui >}}.
+1. Confirm the restore in the dialog.
 
-- From the Version History side panel, after you choose the version to restore, click the kebab menu to the right of a user profile and select {{< ui >}}Restore this version{{< /ui >}}.
-- When the Version History side panel opens up, a button appears at the top of the page to {{< ui >}}Restore this version{{< /ui >}}.
+You can also select a version and click {{< ui >}}Restore this version{{< /ui >}} at the top of the notebook.
 
-Restoring a version updates the notebook to that version for all users and a new entry is added to the version history showing the restore. This does not overwrite the history of your changes, so you are still able preview and restore to any versions within your retention period. 
+{{< img src="/notebooks/guide/version_history/notebook_version_history.png" alt="Notebook version history showing a selected version and the Restore this version and Clone notebook actions." style="width:100%;" >}}
+
+Restoring a notebook replaces its contents for all users. To restore one widget, use [widget version history](#widget-version-history).
+
+A restore adds an entry to version history and preserves previous versions within the retention period.
 
 ## Clone a version
-If you do not want to change your current notebook but you'd like to create a copy of a previous version, you can create a clone from any version in your version history. From the Version History side panel after you choose the version you want to make a copy of, click the kebab menu to the right of a user profile and select {{< ui >}}Clone{{< /ui >}}.
+To create a separate notebook from a previous version, open the three-dot ellipsis menu for that version and select {{< ui >}}Clone notebook{{< /ui >}}. Cloning does not change the original notebook.
 
-## Version History retention
+## Widget version history
+
+View changes to an individual widget without browsing the full notebook history:
+
+1. Hover over a widget and open its three-dot ellipsis menu.
+1. Select {{< ui >}}Widget history{{< /ui >}}.
+1. Review the saved versions, including who made each change and when. Click {{< ui >}}Load older history{{< /ui >}} to view additional versions when available. Click {{< ui >}}Full notebook version history{{< /ui >}} to open the notebook's history.
+
+{{< img src="/notebooks/guide/version_history/widget_history_menu.png" alt="Widget menu with Widget history selected." style="width:100%;" >}}
+
+To work with a saved widget version, open the three-dot ellipsis menu for that version:
+
+- {{< ui >}}Restore version{{< /ui >}} replaces the widget with the selected version. Other notebook content stays unchanged.
+- {{< ui >}}Clone widget{{< /ui >}} inserts a copy of the selected version below the widget.
+
+{{< img src="/notebooks/guide/version_history/widget_version_history.png" alt="Widget version history showing the Restore version and Clone widget actions." style="width:100%;" >}}
+
+You need edit access to restore or clone a widget. You can't restore or clone a widget while previewing a notebook version. Widget history is not available for rich text.
+
+Widget version history includes only changes made on or after October 14, 2026. It follows the notebook's [retention period](#version-history-retention).
+
+## Version history retention
 
 |                          | Retention Period    |
 | -----------------------  | ------- |

@@ -163,6 +163,10 @@
     "name": "Code Coverage",
     "description": "Retrieve and analyze code coverage data from Code Coverage. See the [Code Coverage page](https://docs.datadoghq.com/code_coverage/) for more information."
   },
+  "code-security": {
+    "name": "Code Security",
+    "description": "Manage the configuration of Code Security, such as custom IaC (Infrastructure as Code) rules written in Rego.\nSee [Code Security](https://docs.datadoghq.com/security/code_security/) for more information."
+  },
   "compliance": {
     "name": "Compliance",
     "description": "Datadog Cloud Security Misconfigurations provides aggregated views of\ncompliance rules and findings across your cloud resources, helping you assess\nposture against industry frameworks (such as HIPAA, SOC 2, ISO 27001) and custom\nframeworks. Learn more at https://docs.datadoghq.com/security/cloud_security_management/misconfigurations/#maintain-compliance-with-industry-frameworks-and-benchmarks."

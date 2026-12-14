@@ -49,12 +49,12 @@ Si falta una fuente de telemetría para un tipo de señal y Datadog no puede com
 | Campos confidenciales en registros | Sensitive Data Scanner en registros | Un servicio con números de tarjeta de crédito, correos electrónicos o credenciales detectados en registros |
 | Nombres de columnas confidenciales | Sensitive Data Scanner en APM | Una base de datos con columnas llamadas `password`, `ssn`, `email`, etc. |
 | Datos confidenciales en reposo | Agentless Scanning + Sensitive Data Scanner | Un bucket de S3 que contiene PII, credenciales u otro contenido confidencial |
-| Fan-in de dependencia de servicio | Mapa de servicios de APM | Un servicio con alto fan-in y una amplia dependencia tiene un gran radio de impacto si se ve comprometido |
+| Fan-in de dependencias de servicios | APM service map | Un servicio con un alto fan-in y una amplia red de dependencias tiene un gran radio de impacto si se ve comprometido |
 | Datos confidenciales en el tráfico de API | App and API Protection | Un servicio que expone puntos de conexión con datos confidenciales como PII |
 
 ## Utilice la lista para filtrar los hallazgos {#use-the-list-to-filter-findings}
 
-Cada hallazgo en la lista de Crown Jewels está etiquetado con `@risk.is_crown_jewel:true`. La etiqueta se propaga a los hallazgos asociados con ese recurso a través del modelo de datos de seguridad de Datadog. Todo lo siguiente se marcaría como hallazgos de Crown Jewels:
+El modelo de datos de seguridad de Datadog propaga la etiqueta `@risk.is_crown_jewel:true` a cada hallazgo vinculado a un recurso en la lista de Joyas de la Corona. Todos los siguientes son hallazgos de joyas de la corona:
 
 - Una configuración errónea en una máquina virtual conectada a un servicio Crown Jewels
 - Una vulnerabilidad en una imagen de contenedor utilizada por un servicio Crown Jewels

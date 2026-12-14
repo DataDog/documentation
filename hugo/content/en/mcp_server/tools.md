@@ -1026,27 +1026,41 @@ Designs infrastructure that does not exist yet, either from scratch or on top of
 
 ## Code Execution
 
-Tools for running agent-authored JavaScript in a Datadog-managed sandbox with direct access to Datadog APIs, for multi-signal investigation and ad-hoc data exploration in one call. See [Code Execution with the MCP Server][77] for more information on how this toolset works and when to use it.
+Tools for running agent-authored JavaScript in a Datadog-managed sandbox with direct access to Datadog APIs. Investigate findings, explore data, or modify supported resources in one call. See [Code Execution with the MCP Server][77] for more information on how this toolset works and when to use it.
 
 Code executed by this toolset runs against your Datadog APIs using your own user identity. The sandbox applies your existing [role permissions][56] to every API call, so an agent can only read or modify data that you can already access in Datadog.
 
 ### `execute_code`
 *Toolsets: **core**, **code-exec***\
 *Permissions Required: Any product-specific role permissions needed to access the underlying Datadog resources the executed code interacts with (for example, `Logs Read` to read logs).*\
-Executes AI agent-authored JavaScript in a Datadog-managed sandbox. The code receives a `dd.*` namespace with helpers for querying logs, metrics, traces, services, change events, incidents, monitors, dashboards, and other Datadog APIs, and returns a structured value back to the agent. This can reduce the number of round-trips needed for multi-signal investigations and ad-hoc data exploration.
+Executes JavaScript authored by an AI agent in a Datadog-managed sandbox with read-only access to Datadog APIs. The code receives a `dd.*` namespace for querying logs, metrics, traces, services, change events, incidents, monitors, dashboards, and other Datadog APIs. It returns a structured value to the agent. Combining queries in one script reduces tool calls for investigations and data exploration.
 
 - For the `checkout-api` service in the last two hours, pull error logs, latency metrics, and recent deployments together and tell me which deployment lines up with the error spike.
 - Compare error-span counts, monitor alerts, and config changes for the `payments` service over the last day, and identify anything that moved at the same time.
 - For `auth-service`, correlate the top error patterns in logs with CPU and memory metrics from the last hour to see whether errors track resource pressure.
 
+### `execute_code_write`
+*Toolsets: **core**, **code-exec***\
+*Permissions Required: `mcp_write` and product-specific permissions for resources the script modifies (for example, `Monitors Write` to create a monitor).*\
+Executes JavaScript authored by an AI agent in a Datadog-managed sandbox to create, update, or delete supported resources. The tool is also included in `toolsets=all`. Reauthorize the MCP connection in your AI client if it connected before your role had `mcp_write`.
+
+Teams access is read-only. To create or update dashboards and notebooks, use `upsert_datadog_dashboard` and the notebook tools. Code execution supports reading and deleting those resources. See [What the sandbox can access][150] for details.
+
+The AI client's normal approval behavior applies. The MCP Server does not add a separate confirmation step. Scripts are not transactions, and completed writes remain if a later operation fails. See [Review and retry write operations safely][149] before retrying a script.
+
+- Create a monitor for `checkout-api` that alerts when its error rate exceeds 5% over 5 minutes. Return the monitor ID and verify its query and notification message.
+- Find monitors owned by `payments-team` that have not notified in 90 days. Show the proposed changes, then mute only approved monitors.
+- Create a case for the current incident, assign it to the on-call team, and include links to the relevant traces and logs.
+
 ### `search_datadog_sdk`
 *Toolsets: **core**, **code-exec***\
 *Permissions Required: None*\
-Looks up the SDK functions, types, and API methods available for writing `execute_code` scripts. Call this before writing a script to confirm which methods exist and their signatures.
+Looks up SDK operations, request types, and response types for `execute_code` and `execute_code_write` scripts. Call this before writing a script to confirm which methods exist and their signatures. Set `target: "execute_code_write"` to look up supported write operations. The write catalog describes supported operations; execution checks your permissions separately.
 
 - What SDK methods are available for querying logs in a script?
 - Show me the available methods for aggregating spans.
 - What does the `dd.time` namespace provide?
+- Look up the operation and request and response types for creating a monitor.
 
 ## Dashboards
 
@@ -1765,6 +1779,96 @@ Checks if a feature flag is implemented in code.
 Syncs feature flag allocations for a specific environment. This replaces all existing allocations for the flag in that environment. Confirm the change before applying.
 
 - Sync the allocations for flag `new-checkout-flow` in production.
+
+## Fleet Automation
+
+Tools for monitoring and managing Datadog Agent deployments, upgrade schedules, and Agent and package versions across an organization's fleet of hosts with [Fleet Automation][116].
+
+<div class="alert alert-info">The <code>fleet-automation</code> toolset is in Preview. <a href="https://www.datadoghq.com/product-preview/fleet-automation-mcp-toolset/">Sign up for access.</a></div>
+
+### `search_fleet_agents`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Lists Datadog Agents monitored by Fleet Automation, filterable by environment, operating system, cloud provider, remote management status, and other attributes.
+
+- Which Agents in `env:prod` do not have remote management enabled?
+
+### `get_fleet_agent`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Retrieves detailed information on one Agent, including metadata, integration status, and optional raw configuration files.
+
+- Show me the integrations and configuration files for the Agent on host `web-01`.
+
+### `list_fleet_agent_versions`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Lists the Datadog Agent versions available to deploy through Fleet Automation.
+
+- Which Agent versions can I upgrade to through Fleet Automation?
+
+### `search_fleet_deployments`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Lists Agent upgrade and configuration deployments, filterable by status, update type, and date.
+
+- Show me Agent deployments that failed in the last 7 days.
+
+### `get_fleet_deployment`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Retrieves one deployment's status, update type, and per-host details.
+
+- Which hosts failed in deployment `<deployment_id>`, and why?
+
+### `list_fleet_packages`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Lists the language and APM package versions available to deploy through Fleet Automation.
+
+- Which Python APM SDK versions are available to deploy?
+
+### `list_fleet_schedules`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Lists all recurring upgrade schedules, including maintenance window, host targeting query, and status.
+
+- List my Agent upgrade schedules and their maintenance windows.
+
+### `get_fleet_schedule`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Retrieves one upgrade schedule by ID.
+
+- Show me the details of upgrade schedule `<schedule_id>`.
+
+### `get_fleet_integration_schema`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read`*\
+Describes the configuration options a Datadog Agent integration accepts, including each config file and its options (name, type, required, allowed values, default, example, and nested options).
+
+- What configuration options does the Postgres integration accept?
+
+### `upgrade_fleet_agents`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read` and `Agent Upgrade` and `Agent Configuration Management`*\
+Upgrades the Datadog Agent to a target version across hosts that match a scope query. The tool requires `confirm:true`.
+
+- Upgrade all Agents tagged `env:staging` to the latest Agent version.
+
+### `configure_fleet_agents`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read` and `Agent Upgrade` and `Agent Configuration Management`*\
+Pushes configuration changes, and optionally installs or pins packages, across hosts that match a scope query. The tool supports `dry_run` and requires `confirm:true` for a real deployment.
+
+- Enable log collection on Agents tagged `service:checkout`, and do a dry run first.
+
+### `cancel_fleet_deployment`
+*Toolset: **fleet-automation***\
+*Permissions Required: `Hosts Read` and `Agent Upgrade` and `Agent Configuration Management`*\
+Cancels an active (running or pending) deployment. The cancellation is irreversible and requires `confirm:true`.
+
+- Cancel the Agent upgrade deployment that is running right now.
 
 ## Forms
 
@@ -3000,8 +3104,6 @@ Creates a new reference table. Supports two modes: `LOCAL_FILE` creates an empty
 - Set up a new GCS-backed reference table called `customer_tiers` with automatic sync enabled.
 
 ## Remote Actions
-
-<div class="alert alert-info">The <code>remote-actions</code> toolset is in Preview. <a href="https://www.datadoghq.com/product-preview/datadog-agent-mcp/">Sign up for access.</a></div>
 
 Tools for running read-only diagnostics on hosts instrumented with the Datadog Agent. Commands reach the host through the Private Action Runner (PAR) using a [restricted shell interpreter][63]. All commands run as safe Go builtins with no write access, no external binary execution, and no network egress. The allowed command list is controlled per Agent version from the Datadog backend.
 
@@ -4264,7 +4366,10 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [113]: /tracing/trace_collection/runtime_config/
 [114]: /tracing/trace_pipeline/adaptive_sampling/
 [115]: /tracing/trace_pipeline/trace_retention/#retention-filters
+[116]: /agent/fleet_automation/
 [142]: /cloudcraft/
+[149]: /mcp_server/code_execution/#review-and-retry-write-operations-safely
+[150]: /mcp_server/code_execution/#what-the-sandbox-can-access
 
 ## Further reading
 

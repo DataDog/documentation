@@ -29,7 +29,7 @@ title: 태그 사용
 
 여러 태그 중 하나 이상과 일치하는 항목을 검색하려면 각 태그를 OR로 구분하세요(예: `tags:(service:coffee-house OR host:coffeehouseprod)`). 여러 태그와 모두 일치하는 항목을 검색하려면 각 태그를 AND로 구분하세요(예: `tags:(service:coffee-house AND host:coffeehouseprod)`).
 
-## 대시보드 {#dashboards}
+## Dashboards {#dashboards}
 
 {{< tabs >}}
 {{% tab "할당" %}}
@@ -92,7 +92,7 @@ title: 태그 사용
 
 ## 인프라 {#infrastructure}
 
-[호스트 맵][4], [인프라 목록][5], [컨테이너][6] 및 [프로세스][7]를 필터링하려면 페이지 상단의 {{< ui >}}Filter by{{< /ui >}} 텍스트 상자에 태그를 입력하세요. 호스트와 컨테이너는 {{< ui >}}Group by{{< /ui >}} 텍스트 상자를 사용하여 태그 키별로 그룹화할 수 있습니다. 그룹 상자에 `service`를 입력하면 각 서비스가 그룹 제목으로 표시됩니다.
+[Host Map][4], [Infrastructure List][5], [Containers][6] 및 [Processes][7]를 필터링하려면 페이지 상단의 {{< ui >}}Filter by{{< /ui >}} 텍스트 상자에 태그를 입력하세요. 호스트와 컨테이너는 {{< ui >}}Group by{{< /ui >}} 텍스트 상자를 사용하여 태그 키별로 그룹화할 수 있습니다. 그룹 상자에 `service`를 입력하면 각 서비스가 그룹 제목으로 표시됩니다.
 
 {{< tabs >}}
 {{% tab "호스트 맵" %}}
@@ -113,7 +113,7 @@ title: 태그 사용
 {{< img src="tagging/using_tags/infrastructuretags.png" alt="인프라 목록의 태그" style="width:80%;">}}
 {{% /tab %}}
 
-{{% tab "컨테이너" %}}
+{{% tab "Containers" %}}
 
 Live Containers 페이지의 텍스트 상자로 사용할 수 있는 필터링과 그룹화는 다음과 같습니다.
 
@@ -147,9 +147,9 @@ Live Processes 페이지의 텍스트 상자로 사용할 수 있는 필터링�
 
 {{< img src="tagging/using_tags/metrics_explorer.png" alt="개별 태그로 범위가 지정된 메트릭 그래프" style="width:80%;">}}
 
-## 통합 {#integrations}
+## Integrations {#integrations}
 
-필요시 일부 통합에서는 메트릭의 태그 사용을 제한할 수 있습니다.
+필요시 일부 통합에서는 태그를 사용하여 메트릭을 제한할 수 있습니다.
 
 {{< tabs >}}
 {{% tab "AWS" %}}
@@ -236,7 +236,7 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 
 {{< /tabs >}}
 
-## 노트북 {#notebooks}
+## Notebooks {#notebooks}
 
 [노트북][9] 그래프를 생성할 때 {{< ui >}}from{{< /ui >}} 텍스트 상자에서 태그를 사용하여 메트릭을 제한할 수 있습니다. 또한 {{< ui >}}avg by{{< /ui >}} 텍스트 상자에서 태그를 사용하여 메트릭을 그룹화할 수도 있습니다. 아래 예시에서 메트릭은 `service:coffee-house`로 제한되고 `host`로 그룹화됩니다.
 
@@ -246,7 +246,7 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 
 {{< img src="tagging/using_tags/notebooktagsexclude.mp4" alt="노트북 제외 태그" video="true" width="80%">}}
 
-## 로그 {#logs}
+## Logs {#logs}
 
 로그 [검색][10], [분석][11], [패턴][12] 및 [Live Tail][13]의 경우 검색 창이나 패싯 확인란을 사용하여 태그로 로그를 필터링하세요. 검색 창 형식은 `<KEY>:<VALUE>`이며, 예시는 `service:coffee-house`입니다. 고급 검색에 대한 자세한 내용은 [로그 검색][10]을 참조하세요.
 
@@ -265,9 +265,9 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 {{< tabs >}}
 {{% tab "Synthetic 테스트" %}}
 
-[Synthetic 테스트][1] 페이지는 Synthetic 테스트의 목록을 보여줍니다.
+[Synthetic Tests][1] 페이지는 Synthetic 테스트의 목록을 보여줍니다.
 
-태그별로 테스트를 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예시는 `tag:mini-website`입니다. 고급 검색에 대한 자세한 내용은 [Synthetic 테스트 검색 및 관리][2]를 참조하세요.
+태그별로 테스트를 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예: `tag:mini-website`. 고급 검색에 대한 자세한 내용은 [Synthetic 테스트 검색 및 관리][2]를 참조하세요.
 
 {{< img src="tagging/using_tags/syntheticstags.png" alt="Synthetics 태그" style="width:80%;">}}
 
@@ -279,7 +279,7 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 
 [Synthetic Monitoring & Testing Results Explorer][1]에는 [CI 파이프라인][2]에서 실행된 테스트와 테스트 실행 배치가 표시됩니다.
 
-태그별로 테스트 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예시는 `@ci.provider.name:github`입니다. 고급 검색에 대한 자세한 내용은 [테스트 배치 검색][3]을 참조하세요.
+태그별로 테스트 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예: `@ci.provider.name:github`. 고급 검색에 대한 자세한 내용은 [테스트 배치 검색][3]을 참조하세요.
 
 {{< img src="tagging/using_tags/syntheticscitags.png" alt="Synthetics 및 CI 태그" style="width:80%;">}}
 
@@ -331,7 +331,7 @@ SLO 태그는 SLO의 기초 메트릭이나 모니터에 사용된 메트릭 또
 
 [CI Visibility Explorer][101]에는 CI 파이프라인에서 실행된 테스트가 표시됩니다.
 
-태그별로 테스트 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예시는 `@test.status:failed`입니다. 고급 검색에 대한 자세한 내용은 [Test Optimization Explorer 검색 구문][102]을 참조하세요.
+태그별로 테스트 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예: `@test.status:failed`. 고급 검색에 대한 자세한 내용은 [Test Optimization Explorer 검색 구문][102]을 참조하세요.
 
 {{< img src="/continuous_integration/test_runs.png" alt="CI Visibility Explorer의 테스트 실행" style="width:80%;">}}
 
@@ -343,7 +343,7 @@ SLO 태그는 SLO의 기초 메트릭이나 모니터에 사용된 메트릭 또
 
 [CI Visibility Explorer][101]에는 CI 파이프라인 실행이 표시됩니다.
 
-태그별로 파이프라인 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예시는 `@ci.provider.name:gitlab`입니다. 고급 검색에 대한 자세한 내용은 [CI 파이프라인 검색 및 관리][102]를 참조하세요.
+태그별로 파이프라인 실행을 필터링하려면 검색 창이나 패싯 확인란을 사용하세요. 검색 창 형식은 `<KEY>:<VALUE>`입니다. 예: `@ci.provider.name:gitlab` 고급 검색에 대한 자세한 내용은 [CI 파이프라인 검색 및 관리][102]를 참조하세요.
 
 {{< img src="/continuous_integration/pipeline_executions.png" alt="CI Visibility Explorer의 파이프라인 실행" style="width:80%;">}}
 
@@ -406,7 +406,7 @@ SLO 태그는 SLO의 기초 메트릭이나 모니터에 사용된 메트릭 또
 [20]: /ko/api/v1/hosts/
 [21]: /ko/api/v1/aws-integration/
 [22]: /ko/api/v1/gcp-integration/
-[23]: /ko/api/v1/metrics/#query-timeseries-points
+[23]: /ko/api/latest/metrics/#query-timeseries-points
 [24]: /ko/api/v1/monitors/#get-all-monitor-details
 [25]: /ko/api/v1/monitors/#mute-a-monitor
 [26]: /ko/api/v1/dashboards/#create-a-new-dashboard

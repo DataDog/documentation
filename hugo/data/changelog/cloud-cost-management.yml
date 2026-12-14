@@ -215,3 +215,11 @@ entries:
       - GetCommitmentsUtilizationScalar
       - GetCommitmentsUtilizationTimeseries
     title: Fix Cloud Cost Management commitments response schemas
+  - change_type: modified
+    date: '2026-11-30'
+    link: https://github.com/DataDog/documentation/pull/42288
+    operations:
+      - GetBudget
+      - ListBudgets
+      - UpsertBudget
+    title: CCM Align budget identifiers and nested anomaly validation
