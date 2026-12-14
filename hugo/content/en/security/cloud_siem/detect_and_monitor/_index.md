@@ -92,7 +92,7 @@ See [Custom Detection Rules][2] for more information.
 
 Translate detection rules from a third-party SIEM, such as Splunk, into Cloud SIEM detection rules. Translate a single rule in the rule editor, or migrate rules in bulk and review a proposal for each one before you publish it.
 
-See [Migrate Detection Rules to Datadog][9] for more information. To plan the whole SIEM migration, see [Migrate from Splunk to Cloud SIEM][10].
+See [Migrate Detection Rules to Datadog][9] for more information. To plan a full SIEM migration, see [Migrate from Splunk to Cloud SIEM][10].
 
 ### Rule deprecation
 
