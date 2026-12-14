@@ -66,7 +66,7 @@ Reading a pipeline's definition requires the Contributor role on its workspace. 
 
 To see the lineage for a pipeline, open [Lineage][5] and anchor on the pipeline. The graph shows the tables the pipeline reads upstream and the tables it writes downstream. Tables in Lakehouses and Warehouses that Datadog monitors show their metadata and monitors in the graph. See [Microsoft Fabric Lakehouse][6] and [Microsoft Fabric Warehouse][7].
 
-<!-- TODO screenshot: add data_observability/fabric/TODO-pipeline-lineage.png with alt text "The Lineage graph anchored on a Fabric Data Factory pipeline, with the tables it reads on the left and the tables it writes on the right." and an img shortcode. Capture: Lineage graph anchored on a Fabric pipeline, showing upstream and downstream Lakehouse or Warehouse tables. -->
+{{< img src="data_observability/fabric/data_obs_fabric_pipeline_lineage.png" alt="The Lineage graph anchored on a Fabric Data Factory pipeline, with the tables it reads on the left and the tables it writes on the right." style="width:100%;" >}}
 
 ## Validate
 
@@ -76,7 +76,7 @@ Open [Data Observability: Jobs Monitoring][1] and select the {{< ui >}}Fabric{{<
 
 Click a pipeline to open its page. The {{< ui >}}Pipeline Runs{{< /ui >}} tab lists each run with its status, start time, duration, trigger, and error. Expand a run to see its activities, or click a run to open its trace, which shows the pipeline run with each of its activities nested underneath.
 
-<!-- TODO screenshot: add data_observability/fabric/TODO-pipeline-runs.png with alt text "The Pipeline Runs tab of a Fabric pipeline, with one run expanded to show its activities." and an img shortcode. Capture: a Fabric pipeline's page, Pipeline Runs tab, with one run expanded to show the activities table (Activity, Type, Status, Started, Duration, Queued, Error). -->
+{{< img src="data_observability/fabric/data_obs_fabric_pipeline_runs.png" alt="The Pipeline Runs tab of a Fabric pipeline, with one run expanded to show its activities." style="width:100%;" >}}
 
 ## Troubleshooting
 

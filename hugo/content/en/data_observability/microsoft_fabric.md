@@ -80,7 +80,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 1. In Datadog, go to {{< ui >}}Data Observability{{< /ui >}} > [{{< ui >}}Settings{{< /ui >}}][8].
 2. In the {{< ui >}}Microsoft Fabric{{< /ui >}} section, click {{< ui >}}Configure{{< /ui >}}.
 
-   <!-- TODO screenshot: add data_observability/fabric/TODO-settings-fabric-tile.png with alt text "The Microsoft Fabric section on the Data Observability Settings page, with a Configure button." and an img shortcode. Capture: Data Observability > Settings > Integrations, the Microsoft Fabric tile with the Configure button. -->
+   {{< img src="data_observability/fabric/data_obs_fabric_settings_tile.png" alt="The Data Observability Settings page filtered to Microsoft Fabric, with a Configure button on the Microsoft Fabric row." style="width:100%;" >}}
 
    If the section shows {{< ui >}}Install Azure integration{{< /ui >}}, configure the [Datadog Azure integration][1] with an app registration first.
 
@@ -100,7 +100,7 @@ You can also assign the role to a Microsoft Entra security group that contains t
 
 5. Optionally, add [{{< ui >}}Filters{{< /ui >}}](#filter-what-datadog-monitors) to limit what Datadog monitors.
 
-   <!-- TODO screenshot: add data_observability/fabric/TODO-configure-fabric.png with alt text "The Configure Microsoft Fabric for Data Observability page, with toggles for Warehouses, query history, Spark job runs, pipeline runs, and Lakehouses, and a Filters field." and an img shortcode. Capture: the full Configure Microsoft Fabric for Data Observability page with every section visible (Warehouse monitoring, Query history, Spark jobs, Pipelines, Lakehouse, Filters). -->
+   {{< img src="data_observability/fabric/data_obs_fabric_configure.png" alt="The Configure Microsoft Fabric for Data Observability page, with toggles for Warehouses, query history, Spark job runs, pipeline runs, and Lakehouses, and a Filters field." style="width:100%;" >}}
 
 6. Click {{< ui >}}Save{{< /ui >}}.
 
@@ -142,12 +142,12 @@ Data quality monitors run on their own schedules.
 
 ## Check the sync status
 
-The Microsoft Fabric account card on the [Data Observability Settings page][8] shows the number of issues on the account and the status of each sync, such as {{< ui >}}Pending{{< /ui >}}, {{< ui >}}Syncing...{{< /ui >}}, or {{< ui >}}Connected{{< /ui >}}. On each row:
+In the [Data Observability Catalog][9], select {{< ui >}}Microsoft Fabric{{< /ui >}}. The account card on the {{< ui >}}Overview{{< /ui >}} tab shows the number of issues on the account and the status of each sync, such as {{< ui >}}Pending{{< /ui >}}, {{< ui >}}Syncing...{{< /ui >}}, or {{< ui >}}Connected{{< /ui >}}. On each row:
 
 - Click {{< ui >}}View sync history{{< /ui >}} to see past syncs and their errors or warnings.
 - Click {{< ui >}}Refresh{{< /ui >}} to start a sync.
 
-<!-- TODO screenshot: add data_observability/fabric/TODO-account-card.png with alt text "The Microsoft Fabric account card on the Data Observability Settings page, with a sync status for each collection." and an img shortcode. Capture: the Microsoft Fabric account card with its Schema, Metrics, and Spark and pipeline runs rows, each with View sync history and Refresh. -->
+{{< img src="data_observability/fabric/data_obs_fabric_account_card.png" alt="The Microsoft Fabric account card on the Catalog Overview tab, with the status of the Schema, Metrics, and Pipeline runs syncs." style="width:100%;" >}}
 
 ## Troubleshooting
 
@@ -197,3 +197,4 @@ Fabric limits how many requests an identity can make, and rejects requests when 
 [6]: https://learn.microsoft.com/fabric/admin/about-tenant-settings#how-to-get-to-the-tenant-settings
 [7]: https://learn.microsoft.com/fabric/data-warehouse/query-insights
 [8]: https://app.datadoghq.com/data-obs/settings/integrations
+[9]: https://app.datadoghq.com/data-obs/catalog

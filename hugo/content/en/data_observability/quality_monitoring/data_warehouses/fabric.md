@@ -45,9 +45,9 @@ Every hour, Datadog syncs the following from each Warehouse:
 - Schemas, tables, and views.
 - Columns, with their data type and nullability.
 
-Allow up to an hour for the first sync. In the [Data Observability Catalog][4], Warehouses and their tables appear under {{< ui >}}Microsoft Fabric{{< /ui >}} as {{< ui >}}Warehouses{{< /ui >}} and {{< ui >}}Warehouse tables{{< /ui >}}.
+Allow up to an hour for the first sync. In the [Data Observability Catalog][4], Warehouses and their tables appear under {{< ui >}}Microsoft Fabric{{< /ui >}} on the {{< ui >}}Warehouses{{< /ui >}} and {{< ui >}}Tables{{< /ui >}} tabs. To list only Warehouse tables, filter the {{< ui >}}Tables{{< /ui >}} tab by `item_type:warehouse`.
 
-<!-- TODO screenshot: add data_observability/fabric/TODO-catalog-warehouse-tables.png with alt text "The Data Observability Catalog filtered to Microsoft Fabric Warehouse tables." and an img shortcode. Capture: Data Observability Catalog, Microsoft Fabric selected in the sidebar with "Warehouse tables" chosen, showing the table list. -->
+{{< img src="data_observability/fabric/data_obs_fabric_warehouse_tables.png" alt="The Tables tab of Microsoft Fabric in the Data Observability Catalog, filtered to Warehouse tables." style="width:100%;" >}}
 
 ### Query history
 
