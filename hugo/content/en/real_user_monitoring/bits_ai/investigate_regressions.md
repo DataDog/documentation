@@ -36,7 +36,7 @@ Bits Investigation supports [RUM monitors][1]. Include RUM monitors in an Autono
 
 To set up automatic investigations for RUM monitors, [create an Autonomous Ops scope][2]. Choose **Watch monitor alerts** and enter a tag or query that matches the RUM monitors you want Bits to watch.
 
-Manage monitors already enrolled individually in automatic investigations in [Legacy Monitor Investigations][4].
+<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 You can also start an investigation manually from an individual RUM monitor alert. For all the available entry points and the conditions that trigger automatic investigations, see [Investigate issues][3].
 
@@ -47,4 +47,3 @@ You can also start an investigation manually from an individual RUM monitor aler
 [1]: /monitors/types/real_user_monitoring/
 [2]: /bits_ai/bits_autonomous_operations/#create-a-scope
 [3]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
-[4]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations

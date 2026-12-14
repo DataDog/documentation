@@ -24,11 +24,13 @@ Autonomous Ops connects [Bits Detection][1], [Bits Investigation][2], and [Bits 
 
 You can work with Autonomous Ops in Datadog, in Slack, or through the [Datadog MCP Server][4]. 
 
-## Workflow
+## Autonomous Ops workflow
+
+The following diagram demonstrates how Bits Autonomous Ops handles a production alert, from triage and investigation through human review of the proposed fix:
 
 {{< img src="bits_ai/autonomous_ops_workflow.svg" alt="Bits triages production alerts, investigates issues that need attention, and recommends next steps. A human can approve an action for Bits to run within guardrails, or defer or decline it." style="width:100%;" >}}
 
-Bits triages production alerts and chooses an outcome:
+In the triage stage, Bits evaluates each production alert and assigns it one of the following outcomes, which determine what Bits does next:
 
 - **Combine**: Attach the alert to an existing run.
 - **Dismiss**: No action is needed.
@@ -36,7 +38,9 @@ Bits triages production alerts and chooses an outcome:
 - **Inconclusive**: Request human input.
 - **Watch**: Reassess as conditions change.
 
-The diagram shows human-reviewed remediation. When you approve a supported action, Bits runs it within configured guardrails. If you defer or decline, Bits does not execute the action. For other remediation modes, including autonomous remediation in Preview, see [Remediation modes](/bits_ai/bits_remediation/#remediation-modes).
+In the investigation stage, Bits uses [Bits Investigation][2] to form hypotheses about the likely cause and test them against your telemetry, such as metrics, traces, logs, and recent changes. Bits then reports a conclusion with the root cause, impact, and supporting evidence. Finally, Bits recommends next steps, such as a code fix or an infrastructure action.
+
+In the remediation stage, Bits handles a proposed fix based on your remediation mode and guardrails. The diagram shows a human-reviewed remediation where Bits runs a supported action within its configured guardrails only after you approve the action. For more information about the different remediation modes that Bits supports, see [Remediation modes](/bits_ai/bits_remediation/#remediation-modes).
 
 ## Prerequisites
 
@@ -83,12 +87,12 @@ To create a scope:
    | {{< ui >}}Watch&nbsp;a&nbsp;Slack&nbsp;channel{{< /ui >}} | Select the Slack channel for Bits to join. Optionally, exclude monitors by tag. |
 
 1. Describe in natural language which alerts are most important to your team. You can also add specific runbook steps for Bits to follow.
-1. Configure Bits to post to one or more Slack channels when Bits runs in this scope.
+1. Configure Bits to post to one or more Slack channels when Bits starts a run in this scope.
 1. Click {{< ui >}}Create Scope{{< /ui >}}.
 
    After you create a scope, Bits watches the monitors or Slack channel in the scope for issues. Bits triages and investigates issues, then creates a remediation plan. Bits can apply the remediation plan within the [guardrails][18] that you set.
 
-For information about how to add a quote for AI credit usage to your scopes, see the [Manage credit usage](#manage-credit-usage) section.
+For information about how to add a quota for AI credit usage to your scopes, see the [Manage credit usage](#manage-credit-usage) section.
 
 ### View and manage scopes
 
@@ -151,7 +155,7 @@ Yes. You can use investigations and recommendations without enabling one-click i
 
 ### How does this differ from automatic investigations on individual monitors?
 
-[Scopes](#scopes) let you manage automated work across resources, monitor queries, or Slack channels, with shared guidance for the scope. Define coverage around your team's operational responsibilities. To manage monitors already enrolled individually in automatic investigations, use [Legacy Monitor Investigations][28] in Bits AI Settings.
+[Scopes](#scopes) let you manage automated work across resources, monitor queries, or Slack channels, with shared guidance for the scope. Define coverage around your team's operational responsibilities. To manage monitors enrolled individually in automatic investigations outside of Autonomous Ops, use [Legacy Monitor Investigations][28] in Bits AI Settings.
 
 ### What happens when a scope reaches its credit limit?
 

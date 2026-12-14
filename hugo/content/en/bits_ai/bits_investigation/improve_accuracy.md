@@ -70,9 +70,11 @@ Both positive feedback and corrections become **memories**, which Bits selective
 - Use `priority:p1` (or `p2`) for monitors most likely to represent a real incident.
 - Use `notification:*` for monitors that already page a person or channel.
 
-For query syntax, see [Search Monitors][9]. Add scope guidance about important alerts and runbooks. Starting with a focused scope helps you keep monitor messages, `bits.md` rules, and feedback relevant as you expand coverage.
+For query syntax, see [Search Monitors][9]. In the scope guidance, describe which alerts matter most and which runbooks Bits should follow.
 
-Manage monitors already enrolled in automatic investigations in [Legacy Monitor Investigations][10].
+A smaller scope is easier to keep accurate. You can keep monitor messages, `bits.md` rules, and feedback up to date for a few critical monitors, then expand coverage. For more rollout guidance, see [Adoption best practices][10].
+
+<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 ## Connect external tools and documentation
 
@@ -115,6 +117,6 @@ After chat reflects the change, re-run a known investigation to confirm the conc
 [7]: /bits_ai/bits_investigation/configure/#integrate-with-third-party-observability-and-scm-platforms
 [8]: https://app.datadoghq.com/bits/settings/memories
 [9]: /monitors/manage/search/
-[10]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
+[10]: /bits_ai/bits_autonomous_operations/#adoption-best-practices
 [12]: /bits_ai/bits_investigation/configure/#send-investigation-findings-to-itsm-and-collaboration-platforms
 [13]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations

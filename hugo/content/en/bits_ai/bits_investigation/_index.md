@@ -26,9 +26,11 @@ Bits Investigation is part of [Bits Autonomous Operations][1] and investigates p
 
 ## Get started
 
-To set up automatic investigations, create a scope in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][2]. Scopes define the resources, monitor alerts, or Slack channels that Bits watches. For instructions, see [Create a scope][3].
+Bits can investigate issues automatically, or you can start an investigation yourself:
 
-Review investigations in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][4]. To manage monitors already enrolled in automatic investigations, use [Legacy Monitor Investigations][5] in Bits AI Settings.
+- **Automatic investigations**: Create an Autonomous Ops scope, and Bits triages alerts in the scope and investigates the issues that need attention. See [Automatic investigations][2].
+
+- **Manual investigations**: Start an investigation from a monitor alert, a Synthetic test, Real User Monitoring, Error Tracking, or Bits Chat. See [Start a Bits investigation][3].
 
 ## Features
 
@@ -46,7 +48,5 @@ Review investigations in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Op
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: /bits_ai/bits_autonomous_operations/
-[2]: https://app.datadoghq.com/bits/autonomous-ops/scopes
-[3]: /bits_ai/bits_autonomous_operations/#create-a-scope
-[4]: https://app.datadoghq.com/bits/autonomous-ops/activity
-[5]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
+[2]: /bits_ai/bits_investigation/investigate_issues/#enable-automatic-investigations
+[3]: /bits_ai/bits_investigation/investigate_issues/#start-a-bits-investigation

@@ -13,36 +13,56 @@ further_reading:
 
 ## Start a Bits investigation
 
-You can launch a Bits investigation from several entry points in the Datadog UI:
+You can set up Bits to investigate issues automatically by creating an Autonomous Ops scope. For details, see [Automatic investigations](#enable-automatic-investigations).
 
-- Monitor alerts, which you can trigger in two ways:
-  - [**Manual**](#manual-monitor-alerts): Start from an individual monitor alert
-  - [**Automatic**](#enable-automatic-investigations): Create an Autonomous Ops scope to triage and investigate alerts
-- [Synthetic test details page](#from-the-synthetic-test-details-page)
+You can also start an investigation manually from the following places:
+
+- [Monitor alerts](#manual-monitor-alerts)
+- [Synthetic tests](#synthetic-tests)
 - [Real User Monitoring](#real-user-monitoring)
 - [Error Tracking](#error-tracking)
-- [General prompt](#general-prompt)
+- [Bits Chat](#general-prompt)
 
-You can also use Bits Investigation from AI assistants, applications, and the command line. For more information, see the [MCP, API, CLI](/bits_ai/bits_investigation/mcp_api_cli/) page.
+To start investigations from AI assistants, applications, or the command line, see [MCP, API, CLI](/bits_ai/bits_investigation/mcp_api_cli/).
+
+### Automatic investigations {#enable-automatic-investigations}
+
+Set up automatic investigations with an [Autonomous Ops][25] scope. A scope defines the resources, monitor alerts, or Slack channels that Bits watches, along with guidance for triaging and investigating issues.
+
+1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][5] and click {{< ui >}}Create scope{{< /ui >}}.
+1. Choose the scope type and configure its coverage. For monitor-based coverage, select {{< ui >}}Watch monitor alerts{{< /ui >}} and enter a tag or query for the monitors that Bits should watch.
+1. Add guidance and configure Slack notifications, then click {{< ui >}}Create Scope{{< /ui >}}.
+
+For all scope types and configuration options, see [Create a scope][24]. Bits triages alerts in the scope and investigates issues that need attention. Review the results in [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][26].
+
+<div class="alert alert-info">If you have monitors enrolled individually in automatic investigations outside of Autonomous Ops, see <a href="/bits_ai/bits_settings/#legacy-monitor-investigations">Legacy monitor investigations</a>.</div>
 
 ### Monitor alerts {#manual-monitor-alerts}
 
-You can invoke Bits on an individual monitor alert or warn event from several entry points:
+You can start an investigation on an individual monitor alert or warn event from the following places:
 
-#### Option 1: Monitor status page {#monitor-list}
-Navigate to the monitor status page of a [Bits Investigation-supported monitor](#supported-monitors) and click {{< ui >}}Investigate with Bits Investigation{{< /ui >}} in the top-right corner.
+- **Monitor status page**: On the status page of a [supported monitor](#supported-monitors), click {{< ui >}}Investigate with Bits Investigation{{< /ui >}} in the top-right corner.
+- **Monitor event side panel**: In the event side panel of a supported monitor, click {{< ui >}}Investigate with Bits Investigation{{< /ui >}}.
+- **Slack**: Reply to a monitor notification with `@Datadog Investigate this alert`. This requires you to [connect your Slack workspace to Bits Investigation][8].
 
-#### Option 2: Monitor event side panel
-In the monitor event side panel of a [Bits Investigation-supported monitor](#supported-monitors), click {{< ui >}}Investigate with Bits Investigation{{< /ui >}}.
+<div class="alert alert-info">To receive investigation findings in Microsoft Teams, <a href="/bits_ai/bits_investigation/configure/#microsoft-teams">send monitor notifications to a Microsoft Teams channel</a>.</div>
 
-#### Option 3: Slack
-To use the Slack integration, [connect your Slack workspace to Bits Investigation][8].
+#### Supported monitors
 
-In Slack, reply to a monitor notification with `@Datadog Investigate this alert`.
-
-#### Option 4: receive findings
-
-To receive investigation findings in Microsoft Teams, [send monitor notifications to a Microsoft Teams channel][22].
+Bits is able to run investigations on the following monitor types:
+  - Metric
+  - Anomaly
+  - Forecast
+  - Integration
+  - Outlier
+  - Logs
+  - APM (`APM Metrics` type only; `Trace Analytics` is not supported)
+  - Composites. For automatic investigations:
+    - At least one child monitor must be a supported type.
+    - Metric and log child monitors count only if the child monitor has a `service` tag, or its query filters or groups by `service`.
+  - SLOs
+  - Synthetics API and Browser tests
+  - RUM
 
 ### Synthetic tests
 
@@ -58,7 +78,7 @@ The investigation opens in a new page, and you can also view it from the test de
 
 #### From a Synthetic monitor
 
-Synthetic monitors support the same monitor-based entry points as other supported monitor types. See [Monitor alerts](#manual-monitor-alerts) for the available options, or include Synthetic monitors in an Autonomous Ops scope to triage and investigate their alerts automatically. For details, see [Enable automatic investigations](#enable-automatic-investigations).
+Synthetic monitors support the same monitor-based entry points as other supported monitor types. See [Monitor alerts](#manual-monitor-alerts) for the available options, or include Synthetic monitors in an Autonomous Ops scope to triage and investigate their alerts automatically. For details, see [Automatic investigations](#enable-automatic-investigations).
 
 ### Real User Monitoring
 
@@ -76,7 +96,7 @@ Bits Investigation in Error Tracking is in Preview.
 
 You can launch a Bits investigation from an Error Tracking issue. To start an investigation, click {{< ui >}}Investigate this issue{{< /ui >}} on the {{< ui >}}Review{{< /ui >}} tab of the issue panel. Bits analyzes the error, its stack trace, and related telemetry. If you set up [Source Code Integration][17], Bits also analyzes your source code. It then summarizes the root cause and impact in the issue panel. For details, see [Investigate Errors with Bits AI][21].
 
-### General prompt
+### Bits Chat {#general-prompt}
 
 In [Bits Chat][16], ask Bits to investigate the issue you want to troubleshoot. Include as much relevant context as possible:
 - Observed symptoms (e.g., errors, latency) including any links to Datadog telemetry that indicate this
@@ -93,42 +113,6 @@ Bad example:
 - App is slow. What’s wrong?
 
 You can also trigger an investigation from Slack.  Mention Datadog in a message: `@Datadog Investigate high CPU in ai-gateway in prod over the last 30 minutes`. If invoked within a Slack thread, Bits Investigation automatically uses the entire thread as investigation context.
-
-
-### Enable automatic investigations
-
-Set up automatic investigations with an [Autonomous Ops scope][24]. A scope defines the resources, monitor alerts, or Slack channels that Bits watches, along with guidance for triaging and investigating issues.
-
-1. Go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Scopes{{< /ui >}}][5] and click {{< ui >}}Create scope{{< /ui >}}.
-1. Choose the scope type and configure its coverage. For monitor-based coverage, select {{< ui >}}Watch monitor alerts{{< /ui >}} and enter a tag or query for the monitors that Bits should watch.
-1. Add guidance and configure Slack notifications, then click {{< ui >}}Create Scope{{< /ui >}}.
-
-For all scope types and configuration options, see [Create a scope][24]. Bits triages alerts in the scope and investigates issues that need attention. Review the results in [{{< ui >}}Autonomous Ops{{< /ui >}} > {{< ui >}}Runs{{< /ui >}}][26].
-
-#### Manage existing automatic monitor investigations
-
-To manage monitors already enrolled in automatic investigations, go to [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Legacy Monitor Investigations{{< /ui >}}][25]. Use scopes to set up new automatic investigations.
-
-For existing monitor enrollments, automatic investigations start when a monitor transitions to the alert state. Transitions to the warn or no data state, [renotifications](/monitors/notify/#renotify), and test notifications do not trigger automatic investigations.
-
-To trigger an individual investigation programmatically, see [MCP, API, CLI](/bits_ai/bits_investigation/mcp_api_cli/).
-
-### Supported monitors
-
-Bits is able to run investigations on the following monitor types:
-  - Metric
-  - Anomaly
-  - Forecast
-  - Integration
-  - Outlier
-  - Logs
-  - APM (`APM Metrics` type only; `Trace Analytics` is not supported)
-  - Composites. For automatic investigations:
-    - At least one child monitor must be a supported type.
-    - Metric and log child monitors count only if the child monitor has a `service` tag, or its query filters or groups by `service`.
-  - SLOs
-  - Synthetics API and Browser tests
-  - RUM
 
 ## How Bits investigates
 When Bits investigates an issue, it operates in a continuous loop of observation, reasoning, and action. It begins by forming hypotheses about the potential root cause, then uses its tools to query telemetry data to validate or invalidate those hypotheses. Each step builds on prior findings. As new evidence emerges, Bits updates its understanding, refines its reasoning, and chains together additional investigative steps—adapting and course-correcting until it converges on the most likely root cause.
@@ -198,10 +182,9 @@ Investigation reports enable you to track the number of investigations run over 
 [19]: /real_user_monitoring/bits_ai/optimize_performance/
 [20]: /real_user_monitoring/bits_ai/investigate_regressions/
 [21]: /error_tracking/bits_investigation/
-[22]: /bits_ai/bits_investigation/configure/#microsoft-teams
 [23]: /bits_ai/bits_remediation/
 [24]: /bits_ai/bits_autonomous_operations/#create-a-scope
-[25]: https://app.datadoghq.com/bits/settings/legacy-monitor-investigations
+[25]: /bits_ai/bits_autonomous_operations/
 [26]: https://app.datadoghq.com/bits/autonomous-ops/activity
 
 ## Further reading

@@ -83,7 +83,9 @@ To get notified before users reach a limit, create a metric monitor on the AI Cr
 
 ### Legacy monitor investigations
 
-Manage monitors already enrolled in automatic investigations in [{{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19]. To set up new automatic investigations, [create an Autonomous Ops scope][20].
+Manage monitors enrolled individually in automatic investigations outside of Autonomous Ops in [{{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19]. To set up new automatic investigations, [create an Autonomous Ops scope][20].
+
+For these monitors, an automatic investigation starts when a monitor transitions to the alert state. Transitions to the warn or no data state, [renotifications](/monitors/notify/#renotify), and test notifications do not trigger automatic investigations.
 
 ### Advanced
 

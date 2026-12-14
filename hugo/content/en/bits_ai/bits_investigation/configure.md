@@ -119,7 +119,7 @@ To prevent users from viewing, running, or configuring investigations, an admin 
 
 Removing these permissions doesn't stop automatic investigations that are already configured. To stop automatic investigations:
 - For scope-based investigations, [manage your Autonomous Ops scopes][22] and update or remove the scopes that trigger investigations.
-- For monitors already enrolled individually, turn off automatic investigations in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19].
+- For monitors enrolled individually outside of Autonomous Ops, turn off automatic investigations in [{{< ui >}}Bits AI{{< /ui >}} > {{< ui >}}Settings{{< /ui >}} > {{< ui >}}Legacy Monitor Investigations{{< /ui >}}][19].
 
 To disable all AI products billable through AI Credits, use the org-level toggle in {{< ui >}}Plan & Usage{{< /ui >}} > [{{< ui >}}AI Credits{{< /ui >}}][16]. For details, see [Admin controls for AI Credits][17].
 
