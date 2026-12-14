@@ -4192,6 +4192,9 @@ components:
           description: Name of the API key.
           example: "API Key for submitting metrics"
           type: string
+        private_action_runner_enroll_enabled:
+          description: Whether the API key can enroll a Private Action Runner.
+          type: boolean
         remote_config_read_enabled:
           description: The APIKeyCreateAttributes remote_config_read_enabled.
           type: boolean
@@ -4251,6 +4254,9 @@ components:
           description: Name of the API key.
           example: "API Key for submitting metrics"
           type: string
+        private_action_runner_enroll_enabled:
+          description: Whether the API key can enroll a Private Action Runner.
+          type: boolean
         remote_config_read_enabled:
           description: The APIKeyUpdateAttributes remote_config_read_enabled.
           type: boolean
@@ -152073,6 +152079,7 @@ components:
           description: Expiration date of the access token. Optional for service account tokens.
           example: "2025-12-31T23:59:59+00:00"
           format: date-time
+          nullable: true
           type: string
         name:
           description: Name of the access token.
@@ -176563,10 +176570,9 @@ components:
           type: string
       type: object
     WorkloadIdentityFederationCapabilities:
-      description: Workload capabilities enabled on the intake mapping. Supported values are `par_enrollment` (Private Action Runner enrollment; adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; adding or removing it requires the permission to edit the mapping only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. Removing a capability stops new workload token issuance for that capability once observed, while already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes). If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
+      description: Workload capabilities enabled on the intake mapping. The only supported value is `par_enrollment`, which allows Private Action Runner enrollment through this mapping. Adding or removing it requires the `on_prem_runner_write` permission in addition to the permission to edit the mapping. If you omit this field when you create a mapping, no capabilities are enabled. The API rejects unknown and duplicate values.
       example:
         - par_enrollment
-        - remote_config
       items:
         maxLength: 64
         minLength: 1
@@ -181733,7 +181739,16 @@ paths:
         permissions:
           - apps_run
     post:
-      description: Create a new app, returning the app ID. This API requires a [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key). Alternatively, you can configure these permissions [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).
+      description: |-
+        Create a low-code or classic App Builder app, returning the app ID. To build a new code-based app, use
+        [Datadog Apps](https://docs.datadoghq.com/actions/datadog_apps/) instead. Scaffold one with
+        `npm create @datadog/apps@latest`. If you use an AI coding agent, install the
+        [`datadog-app` skill](https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app).
+
+        This API requires a
+        [registered application key](https://docs.datadoghq.com/api/latest/action-connection/#register-a-new-app-key).
+        Alternatively, you can configure these permissions
+        [in the UI](https://docs.datadoghq.com/account_management/api-app-keys/#actions-api-access).
       operationId: CreateApp
       requestBody:
         content:
@@ -182926,7 +182941,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -182938,7 +182953,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -182969,7 +182984,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -183009,7 +183024,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -183021,7 +183036,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -183077,7 +183092,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -183089,7 +183104,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197458,7 +197473,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -197470,7 +197485,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197561,7 +197576,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197607,7 +197622,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -197665,7 +197680,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -197677,7 +197692,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258132,7 +258147,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258196,7 +258211,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258234,7 +258249,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258283,7 +258298,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -258342,7 +258357,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -258354,7 +258369,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -262175,7 +262190,7 @@ paths:
         to keep rendering large traces in the UI practical.
         A `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means
         no trace with this ID is available, such as when the trace is outside the retention period.
-        This endpoint is rate limited to `60` requests per minute per organization.
+        This endpoint is rate limited to `200` requests per minute per organization.
       operationId: GetPrunedTraceByID
       parameters:
         - $ref: "#/components/parameters/TraceIDPathParameter"
@@ -292335,7 +292350,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292347,7 +292362,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292405,7 +292420,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292417,7 +292432,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292450,7 +292465,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292499,7 +292514,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292558,7 +292573,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292570,7 +292585,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292615,7 +292630,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292627,7 +292642,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292681,7 +292696,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292720,7 +292735,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292764,7 +292779,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -292820,7 +292835,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Bad Request
         "403":
           content:
@@ -292832,7 +292847,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/APIErrorResponse"
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
           description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
@@ -306028,7 +306043,7 @@ paths:
         Traces are returned from live storage when available and fall back to longer-term storage.
         A `400 Bad Request` response means the trace ID is malformed. A `404 Not Found` response means
         no trace with this ID is available, such as when the trace is outside the retention period.
-        This endpoint is rate limited to `60` requests per minute per organization.
+        This endpoint is rate limited to `200` requests per minute per organization.
         For very large traces, use Get a pruned trace by ID, or set `include_fields` to keep only the tags you need.
       operationId: GetTraceByID
       parameters:
@@ -309978,8 +309993,7 @@ paths:
       x-menu-order: 14
       x-unstable: "**Note**: This endpoint is in public beta and is subject to change.\nIf you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/)."
     patch:
-      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Supported capabilities are `par_enrollment` (Private Action Runner enrollment; adding or removing it, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission) and `remote_config` (ordinary Agent Remote Configuration, distinct from Remote Configuration Secrets; requires mapping write permission only). Private Action Runner requires Remote Configuration, so include `remote_config` when enabling `par_enrollment`. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Removing a capability stops new workload token issuance for that capability once observed; already-issued workload tokens for that capability remain valid until expiry (up to 5 minutes), and this 
-        operation does not revoke previously enrolled runners.
+      description: Update an existing AWS cloud authentication intake mapping. Supports updating `arn_pattern` and replacing the `capabilities` array; an empty list disables all workload capabilities. Adding or removing `par_enrollment`, or changing `arn_pattern` while `par_enrollment` is enabled, additionally requires the `on_prem_runner_write` permission. If `data.id` is provided, it must match the `intake_mapping_id` path parameter (a mismatch returns `400 Bad Request`). Issued credentials may remain valid until expiry, and this operation does not revoke previously enrolled runners.
       operationId: UpdateAWSCloudAuthIntakeMapping
       parameters:
         - $ref: "#/components/parameters/IntakeMappingID"
@@ -309993,7 +310007,6 @@ paths:
                     attributes:
                       capabilities:
                         - par_enrollment
-                        - remote_config
                     type: aws_cloud_auth_intake_mapping
             schema:
               $ref: "#/components/schemas/AWSCloudAuthIntakeMappingUpdateRequest"
@@ -310010,7 +310023,6 @@ paths:
                         arn_pattern: arn:aws:sts::123456789012:assumed-role/DatadogAgentRole/*
                         capabilities:
                           - par_enrollment
-                          - remote_config
                       id: c5c758c6-18c2-4484-ae3f-46b84128404a
                       type: aws_cloud_auth_intake_mapping
               schema:
@@ -312352,7 +312364,12 @@ tags:
       url: https://docs.datadoghq.com/integrations/anthropic-usage-and-costs/
     name: Anthropic Usage And Costs Integration
   - description: |-
-      Datadog App Builder provides a low-code solution to rapidly develop and integrate secure, customized applications into your monitoring stack that are built to accelerate remediation at scale. These API endpoints allow you to create, read, update, delete, and publish apps.
+      Use these endpoints to create, read, update, delete, and publish low-code or classic App Builder apps. To build
+      a new code-based app, use [Datadog Apps](https://docs.datadoghq.com/actions/datadog_apps/) instead.
+
+      Datadog Apps are built as code with React and TypeScript, stored in source control, and deployed from the
+      command line. Scaffold a new app with `npm create @datadog/apps@latest`. If you use an AI coding agent,
+      install the [`datadog-app` skill](https://github.com/datadog-labs/agent-skills/tree/main/dd-apps/datadog-app).
     name: App Builder
   - description: |-
       [Datadog Application Security](https://docs.datadoghq.com/security/application_security/) provides protection against
