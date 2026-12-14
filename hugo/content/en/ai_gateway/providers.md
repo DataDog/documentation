@@ -171,7 +171,7 @@ Subscription providers support the following coding agents:
 |---|---|---|
 | Claude Code | Anthropic | Claude Pro, Max, Team, or Enterprise |
 | Codex | OpenAI | A ChatGPT plan that includes Codex |
-| Gemini CLI | Google | Google AI Pro or Ultra, or Gemini Code Assist Standard or Enterprise |
+| Gemini CLI | Google | Gemini Code Assist Standard or Enterprise |
 | Antigravity | Google | Google AI Pro or Ultra, or Gemini Code Assist Standard or Enterprise |
 
 **Note**: Anthropic Console API credentials do not provide access to a Claude subscription. Requests sent with an Anthropic API key are billed per token. A Google subscription provider refuses requests sent with a Google API key, because Google bills those requests per token. Google API keys start with `AIza` and are often set in `GEMINI_API_KEY` or `GOOGLE_API_KEY`.
@@ -249,14 +249,17 @@ Add AI Gateway as a model provider in Codex, then sign in with your ChatGPT acco
 
 ### Set up Gemini CLI
 
+Gemini CLI requires a Gemini Code Assist Standard or Enterprise license and a Google Cloud project set up for Gemini Code Assist. For setup steps, see Google's [Set up Gemini Code Assist][subscription-7]. Since June 18, 2026, Google no longer serves Gemini CLI for Gemini Code Assist for individuals, Google AI Pro, or Google AI Ultra. For details, see Google's [consumer accounts notice][subscription-6]. Users on those plans can [set up Antigravity](#set-up-antigravity) instead.
+
 Point Gemini CLI to AI Gateway, then sign in with your Google account:
 
 <div class="alert alert-warning">Before you start Gemini CLI, unset <code>GEMINI_API_KEY</code> and <code>GOOGLE_API_KEY</code> in your environment. A Google subscription provider accepts only a Google sign-in, and refuses requests sent with a Google API key, which Google bills per token.</div>
 
 1. Set the `DD_PAT` environment variable to your Datadog [personal access token][subscription-1].
-2. Run the following commands. Replace `<PROVIDER_SLUG>` with the slug of the Google subscription provider.
+2. Run the following commands. Replace `<GOOGLE_CLOUD_PROJECT_ID>` with the ID of the Google Cloud project that your Gemini Code Assist license uses, and `<PROVIDER_SLUG>` with the slug of the Google subscription provider.
 
    ```shell
+   export GOOGLE_CLOUD_PROJECT="<GOOGLE_CLOUD_PROJECT_ID>"
    export CODE_ASSIST_ENDPOINT="https://ai-gateway.{{< region-param key="dd_site" code="true" >}}/ai/code-assist/<PROVIDER_SLUG>"
    export GEMINI_CLI_CUSTOM_HEADERS="dd-application-key: $DD_PAT"
    gemini
@@ -264,7 +267,7 @@ Point Gemini CLI to AI Gateway, then sign in with your Google account:
 
    `CODE_ASSIST_ENDPOINT` sends Gemini CLI requests to the provider's Code Assist endpoint, which includes the provider slug in its path. Gemini CLI sends your personal access token in the `dd-application-key` header, and AI Gateway removes the token before it forwards the request to Google. For more about these headers, see the [Authenticate requests](/ai_gateway/requests/#authenticate-requests) section.
 
-3. When Gemini CLI asks how to authenticate, select {{< ui >}}Sign in with Google{{< /ui >}} and sign in with the Google account that has the subscription.
+3. When Gemini CLI asks how to authenticate, select {{< ui >}}Sign in with Google{{< /ui >}} and sign in with the Google account that has the Gemini Code Assist license.
 
 ### Set up Antigravity
 
@@ -313,7 +316,7 @@ Antigravity can change its endpoint, but it can't add request headers. To send y
 - **Request formats**: An Anthropic subscription provider serves only Anthropic Messages, including token counting. An OpenAI subscription provider serves only OpenAI Responses, and sends requests to ChatGPT, not to the OpenAI API. A request in another format returns HTTP `400` with the `unsupported_operation` error code. AI Gateway never sends a subscription sign-in to another vendor. A Google subscription provider serves only the Code Assist requests that Gemini CLI and Antigravity send to `/ai/code-assist/<PROVIDER_SLUG>`.
 - **Google requests**: AI Gateway applies access policies, rate limits, AI Guard [guardrails](/ai_gateway/security/#apply-guardrails), and [reasoning limits](/ai_gateway/access_control/#reasoning-effort-and-fast-mode) to generation requests (`generateContent` and `streamGenerateContent`) from Gemini CLI and Antigravity, and records them like other subscription traffic. Setup, settings, and telemetry calls that these agents make pass through to Google after access checks, and AI Gateway does not meter them.
 - **Credentials**: AI Gateway does not check which vendor credential a client sends to an Anthropic or OpenAI subscription provider. If a client sends an API key, such as `ANTHROPIC_API_KEY`, the vendor bills that key per token. A Google subscription provider accepts only a single Google OAuth access token as the sign-in, and refuses requests sent with a Google API key.
-- **Zero data retention**: Subscription providers can't be marked as eligible for zero data retention. Organizations that require zero data retention can't use Google subscription providers.
+- **Zero data retention**: Subscription providers can't be marked as eligible for zero data retention. When AI Gateway enforces zero data retention, organizations that require it can't use Google subscription providers.
 - **Activity**: On the [{{< ui >}}Overview{{< /ui >}}][subscription-3] page, subscription traffic appears with all other traffic. Filter by the subscription provider to see it separately. A vendor `401` or `429` response, such as for an expired sign-in or an exceeded plan limit, counts as a provider error.
 
 ### Limitations of Google subscription providers
@@ -397,3 +400,5 @@ Provider status updates after model synchronization or AI Gateway requests. Revi
 [subscription-3]: https://app.datadoghq.com/llm/gateway
 [subscription-4]: https://app.datadoghq.com/llm/gateway/access
 [subscription-5]: https://app.datadoghq.com/llm/gateway/governance/general
+[subscription-6]: https://developers.google.com/gemini-code-assist/docs/deprecations/code-assist-individuals
+[subscription-7]: https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini
