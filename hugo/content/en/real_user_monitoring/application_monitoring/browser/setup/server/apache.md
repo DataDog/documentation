@@ -42,7 +42,7 @@ When you run the Agent installation with RUM enabled, Datadog:
 
 1. Go to the [**Agent Installation**][102] page.
 2. Select your platform (for example, Linux).
-3. In the **Customize your observability coverage** section, enable **Real User Monitoring** under **Application Observability**.
+3. In the **Customize your Agent coverage** section, enable **Real User Monitoring** under **Core Observability**.
 
    A RUM application is automatically created for you when you enable this option.
 
