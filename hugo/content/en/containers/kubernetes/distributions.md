@@ -69,7 +69,7 @@ spec:
 **Note**: On Bottlerocket 1.58.0 and later, the node Agent triggers continuous SELinux denials in the node journal unless it runs in the host PID namespace (some features, such as Cloud Network Monitoring, enable this automatically). The denials look like the following:
 
 ```text
-avc:  denied  { search } for  comm="agent" name="<PID>" dev="proc" scontext=system_u:system_r:container_t:s0:... tcontext=system_u:system_r:runtime_t:s0:c0.c1023 tclass=dir permissive=0
+AVC avc:  denied  { search } for  pid=<AGENT_PID> comm="agent" name="<PID>" dev="proc"
 ```
 
 To avoid this, include `override.nodeAgent.hostPID: true` in your DatadogAgent manifest:
