@@ -5,6 +5,12 @@ further_reading:
 - link: "/incident_response/status_pages/"
   tag: "Documentation"
   text: "Datadog Status Pages"
+- link: "/events/"
+  tag: "Documentation"
+  text: "Event Management"
+- link: "/incident_response/on-call/"
+  tag: "Documentation"
+  text: "Datadog On-Call"
 ---
 
 Status page visitors can subscribe to updates by email, Slack, Microsoft Teams, webhook, or an RSS or Atom feed. Each subscription type is turned on or off independently for each status page. When a notice or scheduled maintenance is published with **Notify subscribers** enabled, email, Slack, Microsoft Teams, and webhook subscribers receive updates for the components they follow.
@@ -165,7 +171,7 @@ A subscription is **Active** while Datadog delivers updates to it. If Datadog ca
 
 ## Webhook subscriptions
 
-Visitors can subscribe an HTTPS endpoint to status page updates, for example, to feed them into their own tools. Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
+Visitors can subscribe an HTTPS endpoint to status page updates, for example, to feed them into their own tools or into [Datadog Event Management](#send-updates-to-datadog). Datadog sends a JSON `POST` request to the endpoint for each update to the components it follows.
 
 ### Enable webhook subscriptions
 
@@ -184,6 +190,40 @@ From a published page with webhook subscriptions enabled:
 1. Click **Subscribe**, then click the confirmation link sent to the email address. Updates start after the subscription is confirmed.
 
 A URL can be subscribed to a page only once. Microsoft Teams workflow URLs aren't accepted. Use [Microsoft Teams subscriptions](#microsoft-teams-subscriptions) instead. On **internal** status pages, users must be logged in to the same Datadog organization to subscribe.
+
+### Send updates to Datadog
+
+To track a status page's degradations and maintenance in [Event Management][4], next to your monitors and incidents, subscribe with a webhook using your organization's Event Management intake URL. This works for any status page with webhook subscriptions enabled, including status pages hosted by other organizations. Events go to the organization that owns the API key in the URL.
+
+Use this URL as the **Webhook URL**:
+
+```text
+https://event-management-intake.<DATADOG_SITE>/api/v2/events/webhook?dd-api-key=<DATADOG_API_KEY>&integration_id=status-pages
+```
+
+- `<DATADOG_SITE>`: Your [Datadog site][5], for example `datadoghq.com`.
+- `<DATADOG_API_KEY>`: An [API key][6] from the Datadog organization that receives the events. If the key is revoked, deliveries fail.
+
+To page a [Datadog On-Call][7] team, add `&oncall_team=<TEAM_HANDLE>` to the URL, where `<TEAM_HANDLE>` is the team's handle. Every event from the subscription is routed to that team, so select **Subscribe to specific services** to limit it to the components the team owns.
+
+Events with `source:status_pages` appear in the [Event Explorer][8] within a few minutes of each update. To check the setup on a status page you own, publish a test notice with **Notify subscribers** enabled.
+
+Each event:
+
+- Uses the notice title as its title and the update message as its message.
+- Links to the notice on the status page.
+- Is tagged with `status_page_id`, `status_page_notice_id`, `status_page_notice_type`, and `status_page_component:<name>` for each affected component.
+- Shares an aggregation key with the other events for the same notice, so a resolved degradation closes the alert it opened.
+
+The event status depends on the update:
+
+| Update | Event status |
+| ------ | ------------ |
+| Degradation with a component in `partial_outage` or `major_outage` | `error` |
+| Degradation update where all listed components are `operational` | `ok` |
+| Any other open degradation, including a new one with no component in outage | `warn` |
+| Resolved degradation | `ok` |
+| Scheduled maintenance, at any stage | `ok` |
 
 ### Webhook payload
 
@@ -278,3 +318,8 @@ Each feed entry corresponds to a notice published on the page and includes the n
 [1]: /account_management/org_settings/smtp_configuration
 [2]: /incident_response/status_pages/#publish-your-status-page
 [3]: /incident_response/status_pages/#set-a-custom-domain
+[4]: /events/
+[5]: /getting_started/site/
+[6]: https://app.datadoghq.com/organization-settings/api-keys
+[7]: /incident_response/on-call/
+[8]: https://app.datadoghq.com/event/explorer?query=source%3Astatus_pages
