@@ -1064,7 +1064,9 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 
 - **Work Management, Jira, and Linear**: Track a recommendation, or a selection of recommendations, with a Datadog Work Management work item, a Jira issue, or a Linear issue. See [Track recommendations in Work Management](#track-recommendations-in-work-management).
 
-  <!-- TODO confirm: do these Jira filter queries still match issues added through Work Management? -->
+  To find recommendations by linked Jira issue, filter on `@actions.ccm_work_item.jira_issue.issue_key` (or `@actions.ccm_work_item.parent.jira_issue.issue_key` for issues added in bulk).
+
+  <!-- TODO before publishing: confirm a facet exists in-app for @actions.ccm_work_item.jira_issue.issue_key, and confirm the timeline for retiring the legacy @jira_issues queries below (CCR-3889). Don't document the removal until then. -->
   To filter recommendations by Jira status, use the following query options:
   - `@jira_issues.issue_key:*` - Show only recommendations with a Jira issue
   - `-@jira_issues.issue_key:*` - Show only recommendations without a Jira issue
@@ -1082,14 +1084,16 @@ You can act on recommendations to save money and optimize costs. Cloud Cost Reco
 Publish preconditions (remove this comment before merging):
 - The Work Management tracking actions for Cloud Cost Recommendations are generally available in all sites.
 - Linear tracking is generally available. If not, remove the Linear mentions in this section and in "Recommendation action-taking".
+- A facet for @actions.ccm_work_item.jira_issue.issue_key exists in-app.
 - Not documented yet (in development): ServiceNow incidents as a tracking system, and a public API to create recommendation work items. Add them when they ship.
 -->
 ## Track recommendations in Work Management
 
 Track recommendations in [Datadog Work Management][21] to assign remediation work and follow it to completion. Each tracked recommendation has its own work item. From the work item, you can also create or link a Jira or Linear issue, so teams can work in the tool they already use.
 
-A tracked recommendation's status is stored on its work item. When you change the status of a recommendation or dismiss it, Datadog updates the work item. When the work item's status changes in Work Management, the recommendation's status updates to match.
-<!-- TODO confirm: the mapping between work item statuses (Open, In Progress, Closed) and recommendation statuses (Open, In Progress, Completed, Dismissed), and whether status changes on a synced Jira or Linear issue flow back to the recommendation. -->
+A recommendation's status always matches its work item's status: {{< ui >}}Open{{< /ui >}}, {{< ui >}}In Progress{{< /ui >}}, {{< ui >}}Completed{{< /ui >}}, or {{< ui >}}Dismissed{{< /ui >}}. {{< ui >}}Completed{{< /ui >}} and {{< ui >}}Dismissed{{< /ui >}} are both Closed statuses in Work Management. When a work item is linked to a Jira or Linear issue whose project has two-way syncing with bidirectional status mapping in Data Sync Settings, status changes in Jira or Linear update the work item and the recommendation. For setup, see [Jira configuration][25] and [Linear configuration][26].
+
+**Note**: Two-way syncing with Jira requires Jira Cloud.
 
 ### Prerequisites
 
@@ -1156,3 +1160,5 @@ Datadog creates a parent work item that groups the selection, with one child wor
 [22]: /integrations/jira/
 [23]: /integrations/linear/
 [24]: /incident_response/work_management/notifications_integrations/#third-party-tickets
+[25]: /incident_response/work_management/notifications_integrations/#jira
+[26]: /incident_response/work_management/notifications_integrations/#linear
