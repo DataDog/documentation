@@ -298,8 +298,8 @@ For each database source, enter a different identifier in the connection string 
 - **Environment variables**: Set an environment variable for each connection string. The environment variable is the identifier you entered prepended with `DD_OP_`. For example, if you entered `SQLSERVER_ORDERS_CONNECTION_STRING` and `SQLSERVER_BILLING_CONNECTION_STRING` as the identifiers, set these environment variables:
 
   ```
-  DD_OP_SQLSERVER_ORDERS_CONNECTION_STRING=Server=${ORDERS_DB_HOST};Database=orders;User Id=${DB_USERNAME};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=False;
-  DD_OP_SQLSERVER_BILLING_CONNECTION_STRING=Server=${BILLING_DB_HOST};Database=billing;User Id=${DB_USERNAME};Password=${DB_PASSWORD};Encrypt=True;TrustServerCertificate=False;
+  DD_OP_SQLSERVER_ORDERS_CONNECTION_STRING=Server=orders-db.example.com;Database=orders;User Id=myUsername;Password=myPassword;Encrypt=True;TrustServerCertificate=False;
+  DD_OP_SQLSERVER_BILLING_CONNECTION_STRING=Server=billing-db.example.com;Database=billing;User Id=myUsername;Password=myPassword;Encrypt=True;TrustServerCertificate=False;
   ```
 
 If your SQL Server sources use different Microsoft Entra ID credentials, also use a unique identifier for each source's client secret or certificate password. Otherwise, the sources use the same client secret or certificate password.
