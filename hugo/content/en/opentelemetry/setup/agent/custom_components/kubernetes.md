@@ -1,10 +1,13 @@
 ---
 title: Add Components to the Agent's Collector on Kubernetes
+aliases:
+- "/opentelemetry/setup/ddot_collector/custom_components/kubernetes/"
+- "/opentelemetry/setup/ddot_collector/custom_components/"
 code_lang: kubernetes
 type: multi-code-lang
 code_lang_weight: 1
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/install/kubernetes_daemonset"
+- link: "/opentelemetry/setup/agent/collector/kubernetes_daemonset"
   tag: "Documentation"
   text: "Set Up the Agent's Collector as a Kubernetes DaemonSet"
 ---
@@ -267,5 +270,5 @@ docker system prune -a
 [6]: https://docs.docker.com/build/building/multi-stage/
 [7]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/metricstransformprocessor/README.md
 [8]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/jmxreceiver/README.md
-[9]: /opentelemetry/setup/ddot_collector/install/
+[9]: /opentelemetry/setup/agent/collector/
 [10]: https://semver.org/

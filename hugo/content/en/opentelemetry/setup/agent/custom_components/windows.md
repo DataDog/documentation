@@ -1,21 +1,23 @@
 ---
-title: Add Components to the Agent's Collector on Linux
-code_lang: linux
+title: Add Components to the Agent's Collector on Windows
+aliases:
+- "/opentelemetry/setup/ddot_collector/custom_components/windows/"
+code_lang: windows
 type: multi-code-lang
-code_lang_weight: 2
+code_lang_weight: 3
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/install/linux"
+- link: "/opentelemetry/setup/agent/collector/windows"
   tag: "Documentation"
-  text: "Set Up the Agent's Collector on Linux"
+  text: "Set Up the Agent's Collector on Windows"
 ---
 
-This guide explains how to build an OCI package of the Agent's Collector with OpenTelemetry components that it doesn't include by default, for Linux bare-metal hosts. To see the components it includes, see [Included components][1].
+This guide explains how to build an OCI package of the Agent's Collector with OpenTelemetry components that it doesn't include by default, for Windows bare-metal hosts. To see the components it includes, see [Included components][1].
 
 ## Prerequisites
 
 To complete this guide, you need the following:
 
-- [Docker][2]
+- [Docker][2] (running on Linux or macOS—the cross-compilation runs inside the build container)
 - GitHub and access to the [Datadog Agent][3] source code that contains the Agent's Collector.
 - A private OCI-compatible container registry to host your custom package.
 - The OpenTelemetry components you plan to include must be compatible with the Agent's Collector version.
@@ -50,8 +52,8 @@ The Dockerfile:
 - Uses Ubuntu 24.04 as the build environment (controlled by the `UBUNTU_VERSION` build argument).
 - Installs Go and necessary dependencies.
 - Downloads and unpacks the Agent's Collector source code.
-- Builds the Agent's Collector (the `otel-agent` binary).
-- Builds the [`build-ddot-byoc`][6] tool, which replaces the `otel-agent` binary inside the source OCI package (`AGENT_OCI`) and pushes the result to `OUTPUT_OCI`.
+- Cross-compiles the Agent's Collector (the `otel-agent` binary) for Windows.
+- Builds the [`build-ddot-byoc`][6] tool, which replaces the `otel-agent.exe` binary inside the source OCI package (`AGENT_OCI`) and pushes the result to `OUTPUT_OCI`.
 
 ## Create an OpenTelemetry Collector Builder manifest
 
@@ -103,7 +105,7 @@ replaces:
 
 ## Build and push the Agent's Collector package {#build-and-push-the-ddot-collector-agent-package}
 
-The build process replaces the `otel-agent` binary inside the Datadog Agent OCI package and pushes the result directly to your registry using the `build-ddot-byoc` tool. This process must be repeated each time you update the Agent version to maintain compatibility with new Agent releases.
+The build process cross-compiles the `otel-agent.exe` binary and replaces it inside the Datadog Agent OCI package, then pushes the result directly to your registry using the `build-ddot-byoc` tool. This process must be repeated each time you update the Agent version to maintain compatibility with new Agent releases.
 
 The build requires:
 - `AGENT_OCI`: the source Datadog Agent OCI package URL (for example, `install.datadoghq.com/agent-package:{{% version key="ddot_version" %}}-1`)
@@ -119,7 +121,7 @@ docker build . \
   --target builder \
   --secret id=dockerconfig,src=$HOME/.docker/config.json \
   --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
-  --build-arg PACKAGE_TYPE=linux \
+  --build-arg PACKAGE_TYPE=windows \
   --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
   --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1
 ```
@@ -129,7 +131,7 @@ docker build . \
 docker build . \
   --target builder \
   --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
-  --build-arg PACKAGE_TYPE=linux \
+  --build-arg PACKAGE_TYPE=windows \
   --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
   --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1 \
   --build-arg REGISTRY_AUTH=gcr
@@ -146,37 +148,40 @@ docker build . \
   --secret id=registry_username,env=REGISTRY_USERNAME \
   --secret id=registry_password,env=REGISTRY_PASSWORD \
   --build-arg AGENT_VERSION=$DD_AGENT_VERSION \
-  --build-arg PACKAGE_TYPE=linux \
+  --build-arg PACKAGE_TYPE=windows \
   --build-arg AGENT_OCI=install.datadoghq.com/agent-package:${DD_AGENT_VERSION}-1 \
   --build-arg OUTPUT_OCI=<YOUR-REGISTRY>/agent-package:${DD_AGENT_VERSION}-1
 ```
 
-The tool replaces the `otel-agent` binary inside the OCI package and pushes the result directly to `OUTPUT_OCI`. No separate `docker push` step is needed.
+The tool cross-compiles the Windows binary, replaces the `otel-agent.exe` binary inside the OCI package, and pushes the result directly to `OUTPUT_OCI`. No separate `docker push` step is needed.
 
 ## Install the Agent's Collector package {#install-the-ddot-collector-agent-package}
 
-After the build completes, verify the custom `otel-agent` binary includes your additional components by installing the custom Collector package.
+After the build completes, verify the custom `otel-agent.exe` binary includes your additional components by installing the custom Collector package. Run all commands from an **elevated PowerShell session**.
 
 1. Prepare the host:
    - If the Datadog Agent is **not** installed, install the Datadog Agent first:
-     ```shell
-     DD_API_KEY=<DATADOG_API_KEY> DD_SITE="{{< region-param key="dd_site" >}}" DD_AGENT_MAJOR_VERSION=7 bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
+     ```powershell
+     $p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<DATADOG_API_KEY>" SITE="{{< region-param key="dd_site" >}}"'
+     if ($p.ExitCode -ne 0) {
+       Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
+     }
      ```
    - If the Agent's Collector is **already** installed, remove the existing package before proceeding:
-     ```shell
-     sudo datadog-agent otel remove
+     ```powershell
+     & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel remove
      ```
 
 2. Install the custom Collector package:
-   ```shell
-   sudo datadog-agent otel install --registry <YOUR-REGISTRY>
+   ```powershell
+   & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel install --registry <YOUR-REGISTRY>
    ```
-   If your registry requires authentication, set `DD_INSTALLER_REGISTRY_AUTH` inline to the appropriate value for your registry. Supported values:
+   If your registry requires authentication, set `DD_INSTALLER_REGISTRY_AUTH` to the appropriate value for your registry. Supported values:
    - `gcr`: Google Cloud (GCR / Artifact Registry)
    - `password`: Username and password (also set `DD_INSTALLER_REGISTRY_USERNAME` and `DD_INSTALLER_REGISTRY_PASSWORD`)
    - `dockerconfig`: Docker config file (default, uses `~/.docker/config.json`)
 
-3. Edit the OpenTelemetry configuration file at `/etc/datadog-agent/otel-config.yaml` to include the additional components.
+3. Edit the OpenTelemetry configuration file at `C:\ProgramData\Datadog\otel-config.yaml` to include the additional components.
    The following example configures an additional [metrics transform processor][7]:
    ```yaml
    receivers:
@@ -235,8 +240,8 @@ After the build completes, verify the custom `otel-agent` binary includes your a
    ```
 
 4. Restart the Datadog Agent to apply the configuration:
-   ```shell
-   sudo systemctl restart datadog-agent
+   ```powershell
+   & "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" restart-service
    ```
 
 5. If the Agent's Collector starts, then the build process was successful.
@@ -256,24 +261,6 @@ This section discusses some common issues you might encounter while building you
 ```
 
 **Solution**: Remove `awscontainerinsightreceiver` from the `manifest.yaml` file. This receiver has incompatible libraries and cannot be included in the build.
-
-### glibc compatibility on Amazon Linux 2 and other older distributions
-
-**Problem**: The `otel-agent` binary fails to run on Amazon Linux 2 or other Linux distributions with glibc older than 2.34, with an error such as:
-```text
-/lib/x86_64-linux-gnu/libc.so.6: version 'GLIBC_2.34' not found
-```
-
-This happens when the Dockerfile builder image uses Ubuntu 22.04 or later, which causes the compiled binary to require glibc 2.34 at runtime.
-
-**Solution**: Use Ubuntu 20.04 (glibc 2.31) as the builder image:
-```shell
-docker build . \
-  ... \
-  --build-arg UBUNTU_VERSION=20.04
-```
-
-The resulting binary only depends on glibc symbols available since glibc 2.17, making it compatible with Amazon Linux 2 (glibc 2.26), CentOS 7, and similar older distributions.
 
 ### Insufficient disk space
 
@@ -298,4 +285,4 @@ docker system prune -a
 [5]: https://github.com/open-telemetry/opentelemetry-collector/blob/main/cmd/builder/README.md
 [6]: https://github.com/DataDog/datadog-agent/tree/main/tools/build-ddot-byoc
 [7]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/metricstransformprocessor/README.md
-[8]: /opentelemetry/setup/ddot_collector/install/linux#installation
+[8]: /opentelemetry/setup/agent/collector/windows#installation
