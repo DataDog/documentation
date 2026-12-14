@@ -596,9 +596,9 @@ Provider provider = new Provider(new Provider.Options()
 OpenFeatureAPI.getInstance().setProviderAndWait(provider);
 {{< /code-block >}}
 
-No environment variable or system property sets the selection. The provider captures the selection when you create it, so later changes to the `FlagSelection` or `Provider.Options` objects have no effect. All Datadog providers in a class loader share one selection: the first provider to initialize sets it. To use a different selection, shut down every Datadog provider, then create a provider with the new selection.
+No environment variable or system property sets the selection. The provider captures the selection when you create it, so later changes to the `FlagSelection` or `Provider.Options` objects have no effect. All Datadog providers in a class loader share one selection: the first provider to initialize sets it. If that provider has no selection, every flag stays loaded. To use a different selection, shut down every Datadog provider, then create a provider with the new selection.
 
-The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `flagSelection` as the option name, through your application's SLF4J backend.
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `flagSelection` as the option name, through your application's SLF4J backend. If your application has no SLF4J backend, SLF4J discards these messages.
 
 ## Evaluation events and privacy
 
