@@ -455,19 +455,13 @@ Hover over the archive to view the error details and the actions to take to reso
 
 ## Observability Pipelines archives
 
-When you enable Archive Search on an Observability Pipelines archive destination and deploy the pipeline from the UI, Datadog creates a Log Archive for it. For setup instructions, see the [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21], or [Azure Storage][22] destination documentation. These archives are listed in the {{< ui >}}Observability Pipelines Archives{{< /ui >}} tab on the [Log Archiving & Forwarding page][3].
+When you enable Archive Search on an Observability Pipelines archive destination, Datadog creates a Log Archive for it. For setup instructions, see the [Datadog Archives (Amazon S3)][20], [Google Cloud Storage][21], or [Azure Storage][22] destination documentation. These archives are listed in the {{< ui >}}Observability Pipelines Archives{{< /ui >}} tab on the [Log Archiving & Forwarding page][3].
 
 Manage the bucket configuration for these archives in Observability Pipelines. In Datadog, you can edit their permissions, tags, and [maximum scan size](#define-maximum-scan-size).
 
-### Synchronize Observability Pipelines archives
+### Enable Archive Search for Observability Pipelines archives
 
-1. Open the pipeline in Observability Pipelines.
-1. For each archive destination you want to search, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and select the cloud integration Datadog uses to read the archive.
-1. Deploy the pipeline from the Observability Pipelines UI.
-
-Datadog creates the archive after a successful deployment. If you change the destination's archive settings later, redeploy from the UI to apply them.
-
-If a Log Archive already exists for the same bucket and path, Datadog creates a new archive for the pipeline and leaves the existing one as is.
+On the configuration tab of an archive destination, toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to make the destination searchable with Archive Search. Datadog creates the archive after you deploy the pipeline from the Observability Pipelines UI. If you change the destination's archive settings later, redeploy from the UI to apply them.
 
 ## Multiple archives
 

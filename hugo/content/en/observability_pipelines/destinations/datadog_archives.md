@@ -148,7 +148,7 @@ Select an AWS authentication option. If you are only using the [user or role you
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI. See [Synchronize Observability Pipelines archives][20].
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI. See [Enable Archive Search for Observability Pipelines archives][20].
 
 **Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
@@ -175,7 +175,7 @@ When you set up the Datadog Archives destination (Amazon S3), you can use [templ
 
 {{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
-If your organization has Archive Search enabled for template prefixes, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. Datadog creates one archive for the destination instead of one per folder. See [Search archives with dynamic paths][21].
+If your organization has Archive Search enabled for template prefixes, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. See [Search archives with dynamic paths][21].
 
 ## Secret defaults
 
@@ -243,5 +243,5 @@ A batch of events is flushed when one of these parameters is met. See [Destinati
 [17]: https://app.datadoghq.com/logs/pipelines/log-forwarding
 [18]: /logs/log_configuration/archives/?tab=awss3#advanced-settings
 [19]: /logs/explorer/archive_search/?tab=amazons3#cloud-specific-permissions
-[20]: /logs/log_configuration/archives/#synchronize-observability-pipelines-archives
+[20]: /logs/log_configuration/archives/#enable-archive-search-for-observability-pipelines-archives
 [21]: /logs/explorer/archive_search/#search-observability-pipelines-archives-with-dynamic-paths
