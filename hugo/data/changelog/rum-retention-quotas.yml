@@ -23,3 +23,25 @@ entries:
       - GetRumQuotaConfig
       - UpsertRumQuotaConfig
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/41965
+    operations:
+      - DeleteRUMQuotaConfig
+      - GetRUMQuotaConfig
+      - UpsertRUMQuotaConfig
+    title: Uppercase RUM acronym in tags, operationIds and schemas
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42260
+    operations:
+      - DeleteRUMQuotaConfig
+      - GetRUMQuotaConfig
+      - UpsertRUMQuotaConfig
+    title: Enable RUM managed archives and retention quotas BDD scenarios
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42817
+    operations:
+      - GetRUMQuotaConfig
+    title: Document 404 response of GetRumQuotaConfig
