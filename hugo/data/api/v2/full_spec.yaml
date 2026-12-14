@@ -2278,7 +2278,7 @@ components:
         format: uuid
         type: string
     RUMTimeseriesTimeseriesNameParameter:
-      description: Name of the `object-v2` timeseries to query.
+      description: Performance signal to query.
       in: query
       name: timeseries_name
       required: true
@@ -7387,6 +7387,42 @@ components:
       items:
         $ref: "#/components/schemas/AgentHealthRemediationStep"
       type: array
+    AgentTarget:
+      description: >-
+        Relationship reference to an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+      type: object
+    AgentTargetAttributes:
+      description: >-
+        Attributes of an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        display_name:
+          description: >-
+            Server-defined display name of the agent target, currently `Bits Investigation`. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "Bits Investigation"
+          type: string
+      required:
+        - display_name
+      type: object
+    AgentTargetType:
+      description: >-
+        Indicates that the resource is an `agent` target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      enum:
+        - agent
+      example: agent
+      type: string
+      x-enum-varnames:
+        - AGENT
     AgentTrigger:
       description: "Trigger a workflow from an agent via the MCP execute tool. Workflow can be executed from Bits Chat, Bits Agent Builder, Claude Code, Codex, Cursor, and any other coding agent using the Datadog MCP."
       properties:
@@ -16631,7 +16667,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0` means the latest release. Responses never return a negative version.
           example: 0
           format: int64
           type: integer
@@ -16684,7 +16721,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0`, the default, uses the latest release. A negative value returns a `400` error.
           example: 0
           format: int64
           type: integer
@@ -16818,7 +16856,7 @@ components:
           example: false
           type: boolean
         enabled:
-          description: When false, this ruleset will not match any traffic.
+          description: When false, this ruleset will not match any traffic. Responses always return `true`.
           example: true
           type: boolean
         id:
@@ -16834,7 +16872,8 @@ components:
       description: The scope of the WAF policy.
       properties:
         env:
-          description: The environment scope for the WAF policy.
+          description: >-
+            The environment scope for the WAF policy. Responses return `none` for a scope entry without an environment.
           example: "prod"
           type: string
         service:
@@ -16896,7 +16935,8 @@ components:
           type: array
         version:
           default: 0
-          description: Version of the WAF ruleset maintained by Datadog used by this policy. 0 is the default value.
+          description: >-
+            Version of the WAF ruleset maintained by Datadog used by this policy. `0`, the default, uses the latest release. A negative value returns a `400` error.
           example: 0
           format: int64
           type: integer
@@ -17250,6 +17290,11 @@ components:
     ApplicationSecurityWafCustomRuleActionParameters:
       description: The parameters of the action. Required when the action is `block_request` or `redirect_request`.
       properties:
+        grpc_status_code:
+          description: >-
+            The gRPC status code to return when the WAF custom rule blocks a gRPC request. Used only with `block_request`.
+          format: int64
+          type: integer
         location:
           description: |-
             The location to redirect to when the WAF custom rule triggers. Used only with `redirect_request`,
@@ -17264,6 +17309,11 @@ components:
           example: 403
           format: int64
           type: integer
+        type:
+          description: |-
+            The type of the blocking response body. Used only with `block_request`. Tracers support `auto`,
+            `html`, and `json`.
+          type: string
       type: object
     ApplicationSecurityWafCustomRuleAttributes:
       description: "A WAF custom rule."
@@ -17736,7 +17786,8 @@ components:
           example: true
           type: boolean
         policy_id:
-          description: The identifier of an existing WAF policy.
+          description: >-
+            The identifier of an existing WAF policy. Creating a WAF custom rule with an unknown identifier returns a `404` error. Updating an existing WAF custom rule does not check the identifier.
           example: recommended
           type: string
       required:
@@ -18212,7 +18263,8 @@ components:
           $ref: "#/components/schemas/ApplicationSecurityWafExclusionFilterResource"
       type: object
     ApplicationSecurityWafExclusionFilterRulesTarget:
-      description: Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored.
+      description: >-
+        Target WAF rules based either on an identifier or tags. When `rule_id` is set, `tags` is ignored. An item with neither `rule_id` nor `tags` returns a `400` error.
       properties:
         rule_id:
           description: Target a single WAF rule based on its identifier.
@@ -25387,8 +25439,6 @@ components:
     CaseCreateAttributes:
       description: Work item creation attributes
       properties:
-        attributes:
-          $ref: "#/components/schemas/CaseObjectAttributes"
         custom_attributes:
           additionalProperties:
             $ref: "#/components/schemas/CustomAttributeValue"
@@ -25477,12 +25527,9 @@ components:
           type: string
         resource_id:
           description: |-
-            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue UUID
-            (required to be a UUID for `ERROR_TRACKING`), or a monitor ID.
-            For `EXTERNAL_URL` or `DD_DEFAULT` insights without a separate product ID, pass the URL or path from `ref`.
-            When removing an insight, use its stored `resource_id`.
-            Products that link their resources back to the work item find it through this ID, and `type` + `resource_id`
-            identify the insight for deduplication and removal.
+            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue ID,
+            or a monitor ID.
+            Products that link their resources back to the work item find it through this ID.
           example: "AQAAAYvzExampleSignalId"
           type: string
         type:
@@ -25493,8 +25540,7 @@ components:
         - resource_id
       type: object
     CaseInsightType:
-      description: >-
-        The type of Datadog resource linked to the work item as contextual evidence. Each type corresponds to a different Datadog product signal (for example, a security finding, a monitor alert, or an incident). Use `DD_DEFAULT` for general Datadog resource links. `SCM_URL` and `RUM_RECOMMENDATION` are deprecated and retained for compatibility with existing work items.
+      description: The type of Datadog resource linked to the work item as contextual evidence. Each type corresponds to a different Datadog product signal (for example, a security finding, a monitor alert, or an incident).
       enum:
         - SECURITY_SIGNAL
         - MONITOR
@@ -25513,10 +25559,6 @@ components:
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
         - EXTERNAL_URL
-        - GOVERNANCE
-        - DD_DEFAULT
-        - REMEDIATION_GROUP
-        - RUM_RECOMMENDATION
       example: SECURITY_SIGNAL
       type: string
       x-enum-varnames:
@@ -25537,10 +25579,6 @@ components:
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
         - EXTERNAL_URL
-        - GOVERNANCE
-        - DD_DEFAULT
-        - REMEDIATION_GROUP
-        - RUM_RECOMMENDATION
     CaseInsightsAttributes:
       description: Attributes for adding or removing insights from a work item.
       properties:
@@ -38939,8 +38977,7 @@ components:
         - meta
       type: object
     CustomAttributeConfig:
-      description: >-
-        A custom attribute configuration that defines an organization-specific metadata field on work items. Custom attributes are scoped to a work item type and can hold text, URLs, numbers, predefined select options, or a user UUID.
+      description: "A custom attribute configuration that defines an organization-specific metadata field on work items. Custom attributes are scoped to a work item type and can hold text, URLs, numbers, or predefined select options."
       properties:
         attributes:
           $ref: "#/components/schemas/CustomAttributeConfigResourceAttributes"
@@ -39118,18 +39155,15 @@ components:
         - value
       type: object
     CustomAttributeStringValue:
-      description: >-
-        A string value for a TEXT, URL, SELECT, or USER-type custom attribute. For `USER`, provide the user's UUID with `is_multi: false`.
+      description: A string value for a TEXT, URL, or SELECT-type custom attribute.
       type: string
     CustomAttributeType:
-      description: >-
-        The data type of the custom attribute, which determines the allowed values and UI input control. `USER` attributes accept a single user UUID (`is_multi: false`).
+      description: "The data type of the custom attribute, which determines the allowed values and UI input control."
       enum:
         - URL
         - TEXT
         - NUMBER
         - SELECT
-        - USER
       example: NUMBER
       type: string
       x-enum-varnames:
@@ -39137,7 +39171,6 @@ components:
         - TEXT
         - NUMBER
         - SELECT
-        - USER
     CustomAttributeTypeData:
       description: "Type-specific configuration for the custom attribute. For SELECT-type attributes, this contains the list of allowed options."
       properties:
@@ -52304,6 +52337,24 @@ components:
             $ref: "#/components/schemas/EscalationPolicyIncluded"
           type: array
       type: object
+    EscalationPolicyAgent:
+      description: >-
+        Included resource for an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AgentTargetAttributes"
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
     EscalationPolicyCreateRequest:
       description: "Represents a request to create a new escalation policy, including the policy data."
       example:
@@ -52524,6 +52575,7 @@ components:
         - $ref: "#/components/schemas/ScheduleData"
         - $ref: "#/components/schemas/ConfiguredSchedule"
         - $ref: "#/components/schemas/TeamReference"
+        - $ref: "#/components/schemas/EscalationPolicyAgent"
     EscalationPolicyListItem:
       description: "Represents an escalation policy returned in a list, including its attributes, ID, relationships, and resource type."
       properties:
@@ -52582,7 +52634,8 @@ components:
           $ref: "#/components/schemas/EscalationTargets"
       type: object
     EscalationPolicyStepTarget:
-      description: "Defines a single escalation target within a step for an escalation policy creation request. Contains `id`, `type`, and optional `config`."
+      description: >-
+        Defines a single escalation target within a step for an escalation policy creation or update request. Contains `id`, `type`, and optional `config`. For preview agent targets, `id` can be omitted; the server generates an identifier. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       properties:
         config:
           $ref: "#/components/schemas/EscalationPolicyStepTargetConfig"
@@ -52606,17 +52659,20 @@ components:
           $ref: "#/components/schemas/ScheduleTargetPosition"
       type: object
     EscalationPolicyStepTargetType:
-      description: "Specifies the type of escalation target (example `users`, `schedules`, or `teams`)."
+      description: >-
+        Specifies the type of escalation target: `users`, `schedules`, `teams`, or `agent`. The `agent` target is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access. An agent must be the only target in the first step and must be followed by a human escalation step.
       enum:
         - users
         - schedules
         - teams
+        - agent
       example: "users"
       type: string
       x-enum-varnames:
         - USERS
         - SCHEDULES
         - TEAMS
+        - AGENT
     EscalationPolicyStepType:
       default: steps
       description: "Indicates that the resource is of type `steps`."
@@ -52820,12 +52876,14 @@ components:
       x-enum-varnames:
         - USERS
     EscalationTarget:
-      description: "Represents an escalation target, which can be a team, user, schedule, or configured schedule target."
+      description: >-
+        Represents an escalation target, which can be a team, user, schedule, configured schedule target, or agent target. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       oneOf:
         - $ref: "#/components/schemas/TeamTarget"
         - $ref: "#/components/schemas/UserTarget"
         - $ref: "#/components/schemas/ScheduleTarget"
         - $ref: "#/components/schemas/ConfiguredScheduleTarget"
+        - $ref: "#/components/schemas/AgentTarget"
     EscalationTargets:
       description: "A list of escalation targets for a step"
       properties:
@@ -71789,6 +71847,19 @@ components:
       type: string
       x-enum-varnames:
         - GET_MULTIPLE_RULESETS_RESPONSE
+    GetRemediationGroupResponse:
+      description: A remediation group.
+      properties:
+        data:
+          $ref: "#/components/schemas/RemediationGroupData"
+        included:
+          description: The group's case, when the group has one.
+          items:
+            $ref: "#/components/schemas/FindingCaseResponseData"
+          type: array
+      required:
+        - data
+      type: object
     GetResourceEvaluationFiltersResponse:
       description: The definition of `GetResourceEvaluationFiltersResponse` object.
       properties:
@@ -78075,18 +78146,6 @@ components:
         meta:
           $ref: "#/components/schemas/HourlyUsageMetadata"
       type: object
-    HourlyUsageType:
-      description: Usage type that is being measured.
-      enum:
-        - app_sec_host_count
-        - observability_pipelines_bytes_processed
-        - lambda_traced_invocations_count
-      example: observability_pipelines_bytes_processed
-      type: string
-      x-enum-varnames:
-        - APP_SEC_HOST_COUNT
-        - OBSERVABILITY_PIPELINES_BYTES_PROCESSSED
-        - LAMBDA_TRACED_INVOCATIONS_COUNT
     ID:
       description: The ID of a notification rule.
       example: aaa-bbb-ccc
@@ -117083,229 +117142,6 @@ components:
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
-    OpenAIAuditLogsAuditLogsIntegrationDataflowRequest:
-      additionalProperties: false
-      description: >-
-        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data. Events older than 18 hours are not imported.
-      properties:
-        enabled:
-          description: >-
-            Whether Datadog collects this data. Required on create. Set to `true` to collect audit logs or `false` to stop collection.
-          example: true
-          type: boolean
-      required:
-        - enabled
-      type: object
-    OpenAIAuditLogsAuditLogsIntegrationDataflowResponse:
-      description: >-
-        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data.
-      properties:
-        enabled:
-          description: Whether Datadog collects this data.
-          example: true
-          type: boolean
-        status:
-          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
-      type: object
-    OpenAIAuditLogsIntegrationAccountAuthenticationRequest:
-      description: Authentication for creating the OpenAI Audit Logs integration account. Exactly one method is set.
-      oneOf:
-        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest"
-    OpenAIAuditLogsIntegrationAccountAuthenticationResponse:
-      description: Authentication configured on the OpenAI Audit Logs integration account.
-      oneOf:
-        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse"
-    OpenAIAuditLogsIntegrationAccountAuthenticationUpdate:
-      description: Authentication for updating the OpenAI Audit Logs integration account. Exactly one method is set.
-      oneOf:
-        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate"
-    OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest:
-      additionalProperties: false
-      description: Bearer token authentication.
-      properties:
-        auth_type:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
-        token:
-          description: >-
-            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
-          example: your-token
-          type: string
-          writeOnly: true
-      required:
-        - auth_type
-        - token
-      type: object
-    OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse:
-      description: The bearer token authentication method configured on the account.
-      properties:
-        auth_type:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
-      required:
-        - auth_type
-      type: object
-    OpenAIAuditLogsIntegrationAccountBearerTokenAuthType:
-      default: bearer_token
-      description: The authentication method type.
-      enum:
-        - bearer_token
-      example: bearer_token
-      type: string
-      x-enum-varnames:
-        - BEARER_TOKEN
-    OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate:
-      additionalProperties: false
-      description: >-
-        Bearer token authentication. Only the provided fields are changed. To keep the stored token, omit `token`.
-      properties:
-        auth_type:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
-        token:
-          description: >-
-            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
-          example: your-token
-          type: string
-          writeOnly: true
-      required:
-        - auth_type
-      type: object
-    OpenAIAuditLogsIntegrationAccountCreateAttributes:
-      description: Writable attributes used to create an OpenAI Audit Logs integration account.
-      properties:
-        authentication:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationRequest"
-        dataflows:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
-        name:
-          description: Human-readable name of the OpenAI Audit Logs integration account.
-          example: openai-audit-logs-acme
-          type: string
-      required:
-        - name
-        - authentication
-        - dataflows
-      type: object
-    OpenAIAuditLogsIntegrationAccountCreateData:
-      description: Data envelope for creating an OpenAI Audit Logs integration account.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateAttributes"
-        type:
-          $ref: "#/components/schemas/IntegrationAccountType"
-      required:
-        - type
-        - attributes
-      type: object
-    OpenAIAuditLogsIntegrationAccountCreateRequest:
-      description: Request payload to create an OpenAI Audit Logs integration account.
-      properties:
-        data:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateData"
-      required:
-        - data
-      type: object
-    OpenAIAuditLogsIntegrationAccountResponse:
-      description: Response payload for a single OpenAI Audit Logs integration account.
-      properties:
-        data:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
-      required:
-        - data
-      type: object
-    OpenAIAuditLogsIntegrationAccountResponseAttributes:
-      description: Attributes of an OpenAI Audit Logs integration account returned in responses.
-      properties:
-        authentication:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationResponse"
-        dataflows:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsResponse"
-        name:
-          description: Human-readable name of the OpenAI Audit Logs integration account.
-          example: openai-audit-logs-acme
-          type: string
-      required:
-        - name
-      type: object
-    OpenAIAuditLogsIntegrationAccountResponseData:
-      description: Data envelope of an OpenAI Audit Logs integration account, including server-assigned identity.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseAttributes"
-        id:
-          description: Server-generated unique identifier of the OpenAI Audit Logs integration account.
-          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-          readOnly: true
-          type: string
-        type:
-          $ref: "#/components/schemas/IntegrationAccountType"
-      required:
-        - id
-        - attributes
-        - type
-      type: object
-    OpenAIAuditLogsIntegrationAccountUpdateAttributes:
-      description: >-
-        Writable attributes used to update an OpenAI Audit Logs integration account. Every field is optional. Only the provided fields are changed. When `dataflows` is provided, only the dataflow IDs in the request are modified.
-      properties:
-        authentication:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationUpdate"
-        dataflows:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
-        name:
-          description: Human-readable name of the OpenAI Audit Logs integration account.
-          example: openai-audit-logs-acme
-          type: string
-      type: object
-    OpenAIAuditLogsIntegrationAccountUpdateData:
-      description: Data envelope for updating an OpenAI Audit Logs integration account.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateAttributes"
-        id:
-          description: Unique identifier of the OpenAI Audit Logs integration account to update.
-          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-          type: string
-        type:
-          $ref: "#/components/schemas/IntegrationAccountType"
-      required:
-        - id
-        - type
-        - attributes
-      type: object
-    OpenAIAuditLogsIntegrationAccountUpdateRequest:
-      description: Request payload to update an OpenAI Audit Logs integration account.
-      properties:
-        data:
-          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateData"
-      required:
-        - data
-      type: object
-    OpenAIAuditLogsIntegrationAccountsResponse:
-      description: Response payload for a list of OpenAI Audit Logs integration accounts.
-      properties:
-        data:
-          description: List of OpenAI Audit Logs integration accounts.
-          items:
-            $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
-          type: array
-      required:
-        - data
-      type: object
-    OpenAIAuditLogsIntegrationDataflowsRequest:
-      additionalProperties: false
-      description: >-
-        Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID. Set `enabled` to start or stop a dataflow. Creating an account requires `openai-audit-logs` with `enabled` set explicitly. On update, omitted fields keep their current values. Every dataflow requires audit logging to be enabled in your OpenAI organization. If you enable a dataflow without it, Datadog stores the setting but collects no data.
-      properties:
-        openai-audit-logs:
-          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowRequest"
-      required:
-        - openai-audit-logs
-      type: object
-    OpenAIAuditLogsIntegrationDataflowsResponse:
-      description: Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID.
-      properties:
-        openai-audit-logs:
-          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowResponse"
-      type: object
     OpenAICodexDoraIntegrationDataflowRequest:
       additionalProperties: false
       description: >-
@@ -132089,7 +131925,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Stored timeseries schema (`object-v2`).
+          description: Timeseries schema.
           example: object-v2
           type: string
       required:
@@ -132116,6 +131952,20 @@ components:
       type: object
     RUMTimeseriesAggregateResponse:
       description: JSON:API response for the session timeseries query.
+      example:
+        data:
+          attributes:
+            aggregations:
+              cpu_usage:
+                avg: 15.375
+                max: 18.25
+                min: 12.5
+                sum: 30.75
+            count: 2
+            name: cpu
+            schema: object-v2
+          id: 3563bd5c34379654
+          type: timeseries_aggregate
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesAggregateResource"
@@ -132168,7 +132018,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Stored timeseries schema (`object-v2`).
+          description: Timeseries schema.
           example: object-v2
           type: string
       required:
@@ -132213,6 +132063,21 @@ components:
       type: object
     RUMTimeseriesResponse:
       description: JSON:API response for the session timeseries query.
+      example:
+        data:
+          attributes:
+            data:
+              timestamps:
+                - "1785924000000000000"
+                - "1785924001000000000"
+              values:
+                cpu_usage:
+                  - 12.5
+                  - 18.25
+            name: cpu
+            schema: object-v2
+          id: 43ee4d82e15353d0
+          type: timeseries
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesResource"
@@ -134197,12 +134062,12 @@ components:
         - CASE
     RemediationGroupOwnerList:
       description: |-
-        Owners of the group's open findings. `items` lists at most 5 owners, the owners of the most findings first,
-        then by name. `total` counts every distinct owner, so the list is cut when `total` is larger than the number
-        of items.
+        Owners of the group's open findings. `items` lists at most 5 owners in a search and at most 100 when you get
+        one group, the owners of the most findings first, then by name. `total` counts every distinct owner, so the
+        list is cut when `total` is larger than the number of items.
       properties:
         items:
-          description: Owners of the most findings in the group, at most 5.
+          description: Owners of the most findings in the group, at most 5 in a search and 100 in a get.
           example:
             - "@acme/payments"
             - "@acme/platform"
@@ -173146,38 +173011,6 @@ components:
       required:
         - name
       type: object
-    UsageApplicationSecurityMonitoringResponse:
-      description: Application Security Monitoring usage response.
-      properties:
-        data:
-          description: Response containing Application Security Monitoring usage.
-          items:
-            $ref: "#/components/schemas/UsageDataObject"
-          type: array
-      type: object
-    UsageAttributesObject:
-      description: Usage attributes data.
-      properties:
-        org_name:
-          description: The organization name.
-          type: string
-        product_family:
-          description: The product for which usage is being reported.
-          type: string
-        public_id:
-          description: The organization public ID.
-          type: string
-        region:
-          description: The region of the Datadog instance that the organization belongs to.
-          type: string
-        timeseries:
-          description: List of usage data reported for each requested hour.
-          items:
-            $ref: "#/components/schemas/UsageTimeSeriesObject"
-          type: array
-        usage_type:
-          $ref: "#/components/schemas/HourlyUsageType"
-      type: object
     UsageAttributionTypesAttributes:
       description: List of usage attribution types.
       properties:
@@ -173214,35 +173047,6 @@ components:
       type: string
       x-enum-varnames:
         - USAGE_ATTRIBUTION_TYPES
-    UsageDataObject:
-      description: Usage data.
-      properties:
-        attributes:
-          $ref: "#/components/schemas/UsageAttributesObject"
-        id:
-          description: Unique ID of the response.
-          type: string
-        type:
-          $ref: "#/components/schemas/UsageTimeSeriesType"
-      type: object
-    UsageLambdaTracedInvocationsResponse:
-      description: Lambda Traced Invocations usage response.
-      properties:
-        data:
-          description: Response containing Lambda Traced Invocations usage.
-          items:
-            $ref: "#/components/schemas/UsageDataObject"
-          type: array
-      type: object
-    UsageObservabilityPipelinesResponse:
-      description: Observability Pipelines usage response.
-      properties:
-        data:
-          description: Response containing Observability Pipelines usage.
-          items:
-            $ref: "#/components/schemas/UsageDataObject"
-          type: array
-      type: object
     UsageQuotaBulkResultAttributes:
       description: Attributes of a usage quota bulk write result. On success, quota fields are present as applicable, and pending fields are present only when a change is scheduled. On failure, only `error` is present and the other fields are omitted.
       properties:
@@ -173589,19 +173393,6 @@ components:
       type: string
       x-enum-varnames:
         - USAGE_SUMMARY_AVAILABLE_FIELDS
-    UsageTimeSeriesObject:
-      description: Usage timeseries data.
-      properties:
-        timestamp:
-          description: Datetime in ISO-8601 format, UTC. The hour for the usage.
-          format: date-time
-          type: string
-        value:
-          description: Contains the number measured for the given usage_type during the hour.
-          format: int64
-          nullable: true
-          type: integer
-      type: object
     UsageTimeSeriesType:
       default: usage_timeseries
       description: Type of usage data.
@@ -212874,6 +212665,61 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_write
+  /api/v2/feature-flags/saved-filters/{saved_filter_id}/archive:
+    post:
+      description: |-
+        Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.
+        Feature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.
+
+        Archiving an already archived saved filter succeeds without changing its original archive timestamp.
+        Saved filters that are deleted or belong to another organization return a not found error.
+        No request body is required. A successful request returns no response body.
+      operationId: ArchiveSavedFilter
+      parameters:
+        - description: The ID of the saved filter to archive.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          in: path
+          name: saved_filter_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Archive a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 36
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/suggestions/{suggestion_id}:
     delete:
       description: |-
@@ -228268,237 +228114,6 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/integration-interfaces/openai-audit-logs/accounts:
-    get:
-      description: List OpenAI Audit Logs integration accounts.
-      operationId: ListOpenAIAuditLogsIntegrationAccounts
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      - attributes:
-                          authentication:
-                            auth_type: bearer_token
-                          dataflows:
-                            openai-audit-logs:
-                              enabled: true
-                              status:
-                                health: DATAFLOW_HEALTH_OK
-                                updated_at: "2026-12-14T08:30:50Z"
-                          name: openai-audit-logs-acme
-                        id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-                        type: integration-account
-              schema:
-                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountsResponse"
-          description: OK
-        "400":
-          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "404":
-          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: List OpenAI Audit Logs integration accounts
-      tags:
-        - OpenAI Audit Logs Integration
-      x-menu-order: 1
-      "x-permission":
-        operator: OR
-        permissions:
-          - integrations_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    post:
-      description: Create an OpenAI Audit Logs integration account.
-      operationId: CreateOpenAIAuditLogsIntegrationAccount
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateRequest"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        authentication:
-                          auth_type: bearer_token
-                        dataflows:
-                          openai-audit-logs:
-                            enabled: true
-                            status:
-                              health: DATAFLOW_HEALTH_OK
-                              updated_at: "2026-12-14T08:30:50Z"
-                        name: openai-audit-logs-acme
-                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-                      type: integration-account
-              schema:
-                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
-          description: Created
-        "400":
-          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "404":
-          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntityResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Create an OpenAI Audit Logs integration account
-      tags:
-        - OpenAI Audit Logs Integration
-      x-codegen-request-body-name: body
-      x-menu-order: 2
-      "x-permission":
-        operator: OR
-        permissions:
-          - manage_integrations
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/integration-interfaces/openai-audit-logs/accounts/{account_id}:
-    delete:
-      description: Delete an OpenAI Audit Logs integration account.
-      operationId: DeleteOpenAIAuditLogsIntegrationAccount
-      parameters:
-        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
-      responses:
-        "200":
-          description: OK
-        "400":
-          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "404":
-          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Delete an OpenAI Audit Logs integration account
-      tags:
-        - OpenAI Audit Logs Integration
-      x-menu-order: 5
-      "x-permission":
-        operator: OR
-        permissions:
-          - manage_integrations
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    get:
-      description: Get an OpenAI Audit Logs integration account.
-      operationId: GetOpenAIAuditLogsIntegrationAccount
-      parameters:
-        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        authentication:
-                          auth_type: bearer_token
-                        dataflows:
-                          openai-audit-logs:
-                            enabled: true
-                            status:
-                              health: DATAFLOW_HEALTH_OK
-                              updated_at: "2026-12-14T08:30:50Z"
-                        name: openai-audit-logs-acme
-                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-                      type: integration-account
-              schema:
-                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
-          description: OK
-        "400":
-          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "404":
-          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Get an OpenAI Audit Logs integration account
-      tags:
-        - OpenAI Audit Logs Integration
-      x-menu-order: 3
-      "x-permission":
-        operator: OR
-        permissions:
-          - integrations_read
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-    patch:
-      description: Update an OpenAI Audit Logs integration account. Only the fields provided are changed.
-      operationId: UpdateOpenAIAuditLogsIntegrationAccount
-      parameters:
-        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              examples:
-                default:
-                  value:
-                    data:
-                      attributes:
-                        authentication:
-                          auth_type: bearer_token
-                        dataflows:
-                          openai-audit-logs:
-                            enabled: true
-                            status:
-                              health: DATAFLOW_HEALTH_OK
-                              updated_at: "2026-12-14T08:30:50Z"
-                        name: openai-audit-logs-acme
-                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
-                      type: integration-account
-              schema:
-                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
-          description: OK
-        "400":
-          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
-        "403":
-          $ref: "#/components/responses/ForbiddenResponse"
-        "404":
-          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
-        "422":
-          $ref: "#/components/responses/UnprocessableEntityResponse"
-        "429":
-          $ref: "#/components/responses/TooManyRequestsResponse"
-      summary: Update an OpenAI Audit Logs integration account
-      tags:
-        - OpenAI Audit Logs Integration
-      x-codegen-request-body-name: body
-      x-menu-order: 4
-      "x-permission":
-        operator: OR
-        permissions:
-          - manage_integrations
-      x-unstable: |-
-        **Note**: This endpoint is in Preview and is subject to change.
-        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/integration-interfaces/openai-codex/accounts:
     get:
       description: List OpenAI Codex integration accounts.
@@ -239039,7 +238654,8 @@ paths:
           - feature_flag_environment_config_read
   /api/v2/llm-obs/v1/spans/events:
     get:
-      description: List Agent Observability spans matching the specified filters.
+      description: >-
+        List Agent Observability spans matching the specified filters. To count, sum, rank, or join spans across many traces, avoid paging through this list when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets.
       operationId: ListLLMObsSpans
       parameters:
         - description: Start of the time range. Accepts ISO 8601 or relative format (e.g., `now-15m`). Defaults to `now-15m`.
@@ -239189,7 +238805,8 @@ paths:
       x-menu-order: 34
   /api/v2/llm-obs/v1/spans/events/search:
     post:
-      description: Search Agent Observability spans using structured filters in the request body.
+      description: >-
+        Search Agent Observability spans using structured filters in the request body. Use it to read specific spans or traces. To count, sum, rank, or join spans across many traces (for example, conversations with a failed tool call and what they cost), avoid paging through results when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets. Queryable text fields, including those DDSQL reads, are truncated at 25,600 characters; this endpoint returns the full input and output.
       operationId: SearchLLMObsSpans
       requestBody:
         content:
@@ -263705,6 +263322,12 @@ paths:
           description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
           content:
             application/json:
@@ -263815,6 +263438,7 @@ paths:
         Update a specific WAF custom Rule.
         Returns the Custom Rule object when the request is successful.
         If no custom rule has the given ID, the rule is created with that ID.
+        Creating it this way with an unknown policy identifier returns a 404.
         Making a `business_logic` rule blocking returns a 403.
       operationId: UpdateApplicationSecurityWafCustomRule
       parameters:
@@ -263892,6 +263516,12 @@ paths:
           description: Bad Request
         "403":
           $ref: "#/components/responses/NotAuthorizedResponse"
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
         "409":
           content:
             application/json:
@@ -264115,6 +263745,8 @@ paths:
     put:
       description: |-
         Update a specific WAF exclusion filter using its identifier.
+        The request body replaces the whole exclusion filter: attributes left out are cleared, and the identifier
+        in the path is used instead of `data.id`. The creation metadata is kept.
         Returns the exclusion filter object when the request is successful.
       operationId: UpdateApplicationSecurityWafExclusionFilter
       parameters:
@@ -264425,7 +264057,7 @@ paths:
                         rules: []
                         rulesets: []
                         scope: []
-                        version: -1
+                        version: 0
                       id: cc3e574d-9b5a-4310-b7f4-5560483f84b1
                       meta:
                         added_at: "2026-04-16T10:25:20Z"
@@ -271166,7 +270798,14 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/query/timeseries:
     get:
-      description: Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      description: |-
+        Return samples for the requested RUM Performance Timeseries signal from one RUM application and session
+        within an inclusive time window.
+
+        The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve
+        browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid
+        events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy
+        string errors in the `errors` array.
       operationId: QueryRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
@@ -271233,7 +270872,14 @@ paths:
           - rum_apps_read
   /api/v2/rum/query/timeseries/aggregate:
     get:
-      description: Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
+      description: |-
+        Compute min, max, avg, and sum over samples for the requested RUM Performance Timeseries signal from one
+        RUM application and session within an inclusive time window.
+
+        The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored
+        events and batches with incompatible value columns are skipped. If no valid events match, the result is
+        empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors`
+        array.
       operationId: AggregateRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
@@ -281422,6 +281068,262 @@ paths:
         pageParam: page[number]
         pageStart: 1
         resultsPath: data
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_findings_read
+          - appsec_vm_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/remediation_groups/{remediation_group_id}:
+    get:
+      description: |-
+        Get a remediation group of your organization. A remediation group gathers the security findings that one
+        change fixes, such as updating a package in a repository or upgrading an image.
+
+        The group has the same attributes as in a search, with these differences:
+
+        - The group's case is always added to `included`.
+        - Its owner lists list up to 100 owners instead of 5.
+        - When the group has no open findings left, its counts and its kind object cover its auto-closed findings.
+        - When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.
+          Its kind object has zero counts and no `target_version`.
+        - When the group has neither findings nor a case, the request returns 404.
+
+        This endpoint requires the `cases_read` permission and one of the permissions listed below.
+      operationId: GetRemediationGroup
+      parameters:
+        - description: |-
+            ID of the remediation group, the `id` that the search remediation groups endpoint returns in `data[].id`.
+            Treat it as an opaque string.
+          example: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+          in: path
+          name: remediation_group_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                closed_group_without_findings:
+                  summary: A closed group with no findings left, with its closed case
+                  value:
+                    data:
+                      attributes:
+                        findings:
+                          by_severity:
+                            critical: 0
+                            high: 0
+                            info: 0
+                            low: 0
+                            medium: 0
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:auto_closed @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/web" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"axios"
+                          total: 0
+                        grouping_definition_id: sca.package_update
+                        owners:
+                          codeowners:
+                            items: []
+                            total: 0
+                          teams:
+                            items: []
+                            total: 0
+                        package_update:
+                          advisory_count: 0
+                          ecosystem: npm
+                          exploitable_cve_count: 0
+                          file_count: 0
+                          package_name: axios
+                          repository_id: github.com/acme/web
+                        status: closed
+                        title: Update axios in github.com/acme/web
+                      id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                      relationships:
+                        case:
+                          data:
+                            id: d2345678-9abc-def0-1234-56789abcdef0
+                            type: cases
+                      type: remediation_groups
+                    included:
+                      - attributes:
+                          created_at: "2026-06-10T08:00:00.000Z"
+                          creation_source: CS_SECURITY_REMEDIATION
+                          insights:
+                            - ref: /security/issues?si-tab=remediation&remediation=sca.package_update%3AeyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                              resource_id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                              type: REMEDIATION_GROUP
+                          key: SECREM-87
+                          modified_at: "2026-07-01T16:45:00.000Z"
+                          priority: P3
+                          status: CLOSED
+                          status_group: SG_CLOSED
+                          status_name: Closed
+                          title: Update axios to 1.7.4 in github.com/acme/web
+                          type: SECURITY_REMEDIATION
+                        id: d2345678-9abc-def0-1234-56789abcdef0
+                        type: cases
+                cloud_vm_group_without_case:
+                  summary: A host and container vulnerability group with no case yet
+                  value:
+                    data:
+                      attributes:
+                        findings:
+                          by_severity:
+                            critical: 1
+                            high: 9
+                            info: 0
+                            low: 10
+                            medium: 20
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @status:open @remediation.is_available:true @risk.is_production:true @risk.is_image_running:true @resource_type:image @finding_type:(host_and_container_vulnerability) @git.repository_id:"github.com/acme/api" (@code_location.filename:"Dockerfile" OR (-@code_location.filename:* @container_image.repository:"Dockerfile")) @remediation.container_image.latest_major.name:"alpine"
+                          total: 40
+                        grouping_definition_id: cloudvm.image_update
+                        image_update:
+                          action: alpine
+                          advisory_count: 25
+                          exploitable_cve_count: 2
+                          file_count: 1
+                          grouping_location: Dockerfile
+                          location_is_filename: true
+                          remediation_kind: image_update
+                          repository_id: github.com/acme/api
+                          target_version: 3.20.3
+                        owners:
+                          codeowners:
+                            items:
+                              - "@acme/platform"
+                            total: 1
+                          teams:
+                            items:
+                              - platform
+                            total: 1
+                        status: triage
+                        title: Upgrade alpine to 3.20.3
+                      id: cloudvm.image_update:eyJhY3Rpb24iOiJhbHBpbmUiLCJncm91cGluZ19sb2NhdGlvbiI6IkRvY2tlcmZpbGUiLCJyZW1lZGlhdGlvbl9raW5kIjoiaW1hZ2VfdXBkYXRlIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                      relationships:
+                        case:
+                          data:
+                      type: remediation_groups
+                default:
+                  summary: A library vulnerability group with its case
+                  value:
+                    data:
+                      attributes:
+                        assignee_id: 6a1f0c3e-8b2d-4e5f-9a7c-1d2e3f4a5b6c
+                        findings:
+                          by_severity:
+                            critical: 2
+                            high: 5
+                            info: 0
+                            low: 1
+                            medium: 4
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
+                          total: 12
+                        grouping_definition_id: sca.package_update
+                        owners:
+                          codeowners:
+                            items:
+                              - "@acme/payments"
+                              - "@acme/platform"
+                            total: 2
+                          teams:
+                            items:
+                              - payments
+                            total: 1
+                        package_update:
+                          advisory_count: 3
+                          ecosystem: npm
+                          exploitable_cve_count: 1
+                          file_count: 2
+                          package_name: lodash
+                          repository_id: github.com/acme/api
+                          target_version: 4.17.21
+                        status: in_progress
+                        title: Update lodash to 4.17.21 in github.com/acme/api
+                      id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                      relationships:
+                        case:
+                          data:
+                            id: c1234567-89ab-cdef-0123-456789abcdef
+                            type: cases
+                      type: remediation_groups
+                    included:
+                      - attributes:
+                          created_at: "2026-11-02T09:00:00.000Z"
+                          creation_source: CS_SECURITY_REMEDIATION
+                          insights:
+                            - ref: /security/issues?si-tab=remediation&remediation=sca.package_update%3AeyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                              resource_id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                              type: REMEDIATION_GROUP
+                          key: SECREM-123
+                          modified_at: "2026-11-16T14:30:00.000Z"
+                          priority: P2
+                          status: IN_PROGRESS
+                          status_group: SG_IN_PROGRESS
+                          status_name: In Progress
+                          title: Update lodash to 4.17.21 in github.com/acme/api
+                          type: SECURITY_REMEDIATION
+                        id: c1234567-89ab-cdef-0123-456789abcdef
+                        type: cases
+              schema:
+                $ref: "#/components/schemas/GetRemediationGroupResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The remediation group ID is malformed
+                  value:
+                    errors:
+                      - detail: invalid remediation key format
+                        status: "400"
+                        title: Bad Request
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - detail: remediation group not found
+                        status: "404"
+                        title: Not Found
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_findings_read
+            - cases_read
+        - AuthZ:
+            - appsec_vm_read
+            - cases_read
+      summary: Get a remediation group
+      tags:
+        - "Security Monitoring"
+      x-menu-order: 198
       "x-permission":
         operator: OR
         permissions:
@@ -306100,72 +306002,6 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
-  /api/v2/usage/application_security:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for application security .
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
-      operationId: GetUsageApplicationSecurityMonitoring
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data: []
-              schema:
-                $ref: "#/components/schemas/UsageApplicationSecurityMonitoringResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for application security
-      tags:
-        - Usage Metering
-      x-menu-order: 2
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
   /api/v2/usage/billing_dimension_mapping:
     get:
       description: |-
@@ -306610,72 +306446,6 @@ paths:
         operator: OR
         permissions:
           - usage_read
-  /api/v2/usage/lambda_traced_invocations:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for Lambda traced invocations.
-        **Note:** This endpoint has been deprecated.. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
-      operationId: GetUsageLambdaTracedInvocations
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data: []
-              schema:
-                $ref: "#/components/schemas/UsageLambdaTracedInvocationsResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for Lambda traced invocations
-      tags:
-        - Usage Metering
-      x-menu-order: 1
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
   /api/v2/usage/monthly_resources:
     get:
       description: |-
@@ -306831,72 +306601,6 @@ paths:
       tags:
         - Usage Metering
       x-menu-order: 28
-      "x-permission":
-        operator: OR
-        permissions:
-          - usage_read
-  /api/v2/usage/observability_pipelines:
-    get:
-      deprecated: true
-      description: |-
-        Get hourly usage for observability pipelines.
-        **Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family)
-      operationId: GetUsageObservabilityPipelines
-      parameters:
-        - description: "Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage beginning at this hour."
-          in: query
-          name: start_hr
-          required: true
-          schema:
-            format: date-time
-            type: string
-        - description: |-
-            Datetime in ISO-8601 format, UTC, precise to hour: `[YYYY-MM-DDThh]` for usage ending
-            **before** this hour.
-          in: query
-          name: end_hr
-          required: false
-          schema:
-            format: date-time
-            type: string
-      responses:
-        "200":
-          content:
-            application/json;datetime-format=rfc3339:
-              examples:
-                default:
-                  value:
-                    data: []
-              schema:
-                $ref: "#/components/schemas/UsageObservabilityPipelinesResponse"
-          description: OK
-        "400":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Bad Request
-        "403":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/APIErrorResponse"
-          description: Forbidden - User is not authorized
-        "429":
-          content:
-            application/json;datetime-format=rfc3339:
-              schema:
-                $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Too many requests
-      security:
-        - apiKeyAuth: []
-          appKeyAuth: []
-        - AuthZ:
-            - usage_read
-      summary: Get hourly usage for observability pipelines
-      tags:
-        - Usage Metering
-      x-menu-order: 3
       "x-permission":
         operator: OR
         permissions:
@@ -312671,15 +312375,6 @@ tags:
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
-  - description: |-
-      Manage your Datadog OpenAI Audit Logs integration accounts and account resources
-      directly through the Datadog API. See the
-      [OpenAI Audit Logs integration page](https://docs.datadoghq.com/integrations/openai-audit-logs/) for
-      more information.
-    externalDocs:
-      description: OpenAI Audit Logs integration.
-      url: https://docs.datadoghq.com/integrations/openai-audit-logs/
-    name: OpenAI Audit Logs Integration
   - description: |-
       Manage your Datadog OpenAI Codex integration accounts and account resources
       directly through the Datadog API. See the
