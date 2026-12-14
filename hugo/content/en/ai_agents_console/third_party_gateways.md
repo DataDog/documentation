@@ -37,10 +37,23 @@ Calls that the gateway can't attribute to a user still appear in Agent Console, 
 ## Prerequisites
 
 - A [Datadog API key][2].
-- An OpenTelemetry trace export from your gateway that reaches the Datadog OTLP traces endpoint, `{{< region-param key="otlp_trace_endpoint" code="true" >}}`. Send traces directly, or through an [OpenTelemetry Collector][3] that exports OTLP to Datadog.
+- An OpenTelemetry trace export from your gateway to the Datadog OTLP traces endpoint, `{{< region-param key="otlp_trace_endpoint" code="true" >}}`, with the `dd-otlp-source: llmobs` header.
 - An [identity mapping table][1] uploaded in Agent Console.
 
-Send the `dd-otlp-source=llmobs` header with each trace export. With this header, Datadog keeps the full prompt and response of large requests. Agent Console uses them to identify each call's coding agent, session, and cached tokens.
+With the `dd-otlp-source: llmobs` header, Datadog keeps the full prompt and response of large requests. Agent Console uses them to group calls into turns and classify tasks. The setup for each gateway below exports directly to Datadog.
+
+If your gateway already sends traces to an [OpenTelemetry Collector][3], export them from the Collector with the `otlphttp` exporter, the Datadog OTLP traces endpoint, and the same headers:
+
+```yaml
+exporters:
+  otlphttp/datadog:
+    traces_endpoint: {{< region-param key="otlp_trace_endpoint" >}}
+    headers:
+      dd-api-key: ${env:DD_API_KEY}
+      dd-otlp-source: llmobs
+```
+
+Traces sent through the Datadog Exporter, the Datadog Agent, or without the header still report cost and usage by user and model, but Datadog shortens long prompts, so Agent Console can't group those calls into turns or classify them.
 
 ## Setup
 
