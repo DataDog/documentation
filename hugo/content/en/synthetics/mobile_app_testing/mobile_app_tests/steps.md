@@ -4,6 +4,7 @@ description: Learn how to automatically record and manually set steps in a mobil
 aliases:
 - /mobile_testing/mobile_app_tests/steps
 - /mobile_app_testing/mobile_app_tests/steps
+- /synthetics/mobile_app_testing/mobile_app_tests/webview/
 further_reading:
 - link: "/synthetics/mobile_app_testing/"
   tag: "Documentation"
@@ -34,6 +35,23 @@ Click the green {{< ui >}}Device Connection Notification{{< /ui >}} button in th
 After you click {{< ui >}}Start Recording{{< /ui >}}, Datadog automatically records any interactions you have with your device and displays them in the step list on the left.
 
 To stop recording, click {{< ui >}}Stop Recording{{< /ui >}}.
+
+### Record steps inside webviews
+
+Some mobile apps embed web content in webviews, such as in-app checkouts, login pages, or help centers. Use webview mode to record interactions with, and assert on, elements inside these webviews, in addition to native UI elements.
+
+On devices running iOS 16.4 and later, the recorder detects webviews consistently only if the app sets `isInspectable = true` on its webviews. For more information, see Apple's documentation on [enabling inspection of content in your apps][14].
+
+To record steps in a webview:
+
+1. Start recording a test for an app that contains webview pages.
+2. When the recorder detects a webview, a toggle appears. Click {{< ui >}}Webview mode{{< /ui >}}.
+3. Record steps the same way you would for a browser test.
+4. When you finish recording webview steps, click {{< ui >}}Native mode{{< /ui >}}.
+
+Steps recorded in webview mode display a {{< ui >}}WebView{{< /ui >}} tag in the step list.
+
+{{< img src="mobile_app_testing/test_steps/webview.mp4" alt="Mobile app recording where the user opens a webview, switches to webview mode, and records steps inside it." video=true >}}
 
 ## Manually added steps
 
@@ -355,3 +373,4 @@ To edit a mobile recording after it's saved:
 [11]: https://restfulapi.net/json-jsonpath/
 [12]: https://www.w3schools.com/xml/xpath_syntax.asp
 [13]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
+[14]: https://developer.apple.com/documentation/safari-developer-tools/enabling-inspecting-content-in-your-apps
