@@ -1971,6 +1971,8 @@ Lists open Agent Health issues for your organization. Filter by severity, catego
 - Show high-severity Agent Health issues for host `prod-web-01`.
 - Break down open Agent Health issues by issue type.
 
+<div class="alert alert-info"><code>list_agent_health_issues</code> is deprecated. Use <a href="/mcp_server/code_execution/">code execution</a> instead, which queries Agent Health issues through the <a href="/api/latest/agent-health/">Agent Health API</a>.</div>
+
 ## Forms
 
 Tools for creating, publishing, and managing [forms][72], including reading form definitions and submitted responses.
