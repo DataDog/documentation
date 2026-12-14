@@ -28,7 +28,7 @@ Error: unexpected response code '403': {"errors":["Forbidden"]}
   15: resource "restapi_object" "datadog_tenancy_integration" {
 ```
 
-With Terraform, the credential generated during setup may be a [Personal Access Token (PAT)][12], which expires after 24 hours.
+With Terraform, the credential generated during setup is a [Personal Access Token (PAT)][12], which expires after 24 hours.
 
 To remediate this, generate new credentials and update your integration deployment:
 
