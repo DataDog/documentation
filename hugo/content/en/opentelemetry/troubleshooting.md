@@ -369,13 +369,13 @@ features:
   Error: Get "https://localhost:7777": dial tcp [::1]:7777: connect: connection refused
 ```
 
-**Cause**: The Agent configuration enables the Agent's Collector (`otelcollector.enabled: true`), but no Agent's Collector process listens on port `7777`. The Agent reads the Collector's status from the Collector's `ddflare` extension, which listens on `localhost:7777` by default. This error appears when the Agent's Collector is not installed, has not started, or exited because of an error such as an invalid configuration.
+**Cause**: The Agent configuration enables the Agent's Collector (`otelcollector.enabled: true`), but no Agent's Collector process listens on port `7777`. The Agent reads the Collector's status from the Collector's `ddflare` extension, which listens on `localhost:7777` by default. This error appears when the Agent's Collector isn't installed, hasn't started, or exited because of an error such as an invalid configuration.
 
 **Resolution**:
 
 1. Check that the Agent's Collector is installed and running:
-   - **Kubernetes**: Check that the Agent pod has an `otel-agent` container and that the container is running. With Datadog Operator v1.22.0 or later, and with the Helm chart default `datadog.otelCollector.useStandaloneImage: true`, this container uses the `ddot-collector` image, which requires Agent v7.67.0 or later. If you set `datadog.otelCollector.useStandaloneImage: false` in Helm, also set `agents.image.tagSuffix: full`.
-   - **Docker and AWS Fargate**: Use the `-full` Agent image. The standard Agent image does not include the Agent's Collector.
+   - **Kubernetes**: Check that the Agent pod has a running `otel-agent` container. With Datadog Operator v1.22.0 or later, and with the Helm chart default `datadog.otelCollector.useStandaloneImage: true`, this container uses the `ddot-collector` image. The `ddot-collector` image requires Agent v7.67.0 or later. If you set `datadog.otelCollector.useStandaloneImage: false` in Helm, also set `agents.image.tagSuffix: full`.
+   - **Docker and AWS Fargate**: Use the `-full` Agent image. The standard Agent image doesn't include the Agent's Collector.
    - **Linux**: Check that the `datadog-agent-ddot` service is running, for example with `sudo systemctl status datadog-agent-ddot`. If the service doesn't exist, install the Agent's Collector as described in [Install the Agent's Collector on Linux][21].
 2. Check the Agent's Collector logs for startup errors. On Kubernetes, run `kubectl logs <AGENT_POD_NAME> -c otel-agent`.
 3. If your Collector configuration sets a custom endpoint for the `ddflare` extension, set `otelcollector.extension_url` in `datadog.yaml` to the same address.
