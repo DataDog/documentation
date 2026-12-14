@@ -369,6 +369,13 @@ describe("mega-menu category CTA", () => {
     );
   });
 
+  it("exposes a 2-stop hover gradient", () => {
+    expect(category("digital-experience")?.ctaHoverGradient).toEqual([
+      "#00B765",
+      "#008DCA",
+    ]);
+  });
+
   it("exposes the optional 3-stop hover gradient", () => {
     expect(category("security")?.ctaHoverGradient).toEqual([
       "#0060FF",

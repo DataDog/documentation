@@ -286,6 +286,21 @@ describe("ProductMegaMenu — category banner link", () => {
     );
   });
 
+  it("spreads a 2-stop hover gradient evenly", () => {
+    renderMenu({
+      categories: categories.map((category) =>
+        category.identifier === "security"
+          ? { ...category, ctaHoverGradient: ["#555", "#666"] }
+          : category,
+      ),
+    });
+    const style = banner("security").getAttribute("style") ?? "";
+
+    expect(style).toContain(
+      "--cta-bg-hover: linear-gradient(90deg, #555 0%, #666 100%)",
+    );
+  });
+
   it("keeps the banner a plain block when the category has no CTA", () => {
     renderMenu();
     const observabilityBanner = banner("observability");

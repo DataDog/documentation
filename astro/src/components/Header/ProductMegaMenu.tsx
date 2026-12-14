@@ -210,9 +210,21 @@ function CategoryDetail({
 }
 
 /**
+ * Joins colors into evenly spaced gradient stops: 2 colors give 0%/100%,
+ * 3 give 0%/50%/100%. Mirrors upstream's `main-nav.html`, including its
+ * integer percentages.
+ */
+function evenlySpacedStops(colors: string[]): string {
+  const lastIndex = colors.length - 1;
+  return colors
+    .map((color, index) => `${color} ${Math.floor((index * 100) / lastIndex)}%`)
+    .join(", ");
+}
+
+/**
  * The gradient banner at the top of a category. It becomes a link
  * with a "Learn more" label when the category has a `cta_url`, and can swap to
- * a 3-stop gradient on hover. Both gradients go through CSS variables so the
+ * a multi-stop gradient on hover. Both gradients go through CSS variables so the
  * stylesheet owns the hover state.
  */
 function CategoryBanner({
@@ -224,9 +236,8 @@ function CategoryBanner({
     "--cta-bg": `linear-gradient(90deg, ${cat.gradient[0]} 0%, ${cat.gradient[1]} 100%)`,
   };
   if (cat.ctaHoverGradient) {
-    const [start, middle, end] = cat.ctaHoverGradient;
     bannerStyle["--cta-bg-hover"] =
-      `linear-gradient(90deg, ${start} 0%, ${middle} 50%, ${end} 100%)`;
+      `linear-gradient(90deg, ${evenlySpacedStops(cat.ctaHoverGradient)})`;
   }
 
   const content = (
