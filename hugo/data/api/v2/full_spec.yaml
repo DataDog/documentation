@@ -11119,11 +11119,6 @@ components:
           description: Model release date.
           pattern: '^\d{4}-\d{2}(-\d{2})?$'
           type: string
-        retirement_date:
-          description: Day, in UTC, the serving provider says it stops serving the model. Present only when the provider's own API publishes one.
-          example: "2027-03-31"
-          pattern: '^\d{4}-\d{2}-\d{2}$'
-          type: string
         source:
           $ref: "#/components/schemas/AiGatewayModelMetadataSource"
         status:
@@ -28221,31 +28216,6 @@ components:
         - HOST
         - HOST_IMAGE
         - IMAGE
-    CloudConfigurationComplianceFramework:
-      additionalProperties: {}
-      description: Compliance framework requirement that a `cloud_configuration` rule maps to.
-      properties:
-        control:
-          description: Control of the compliance framework requirement.
-          type: string
-        framework:
-          description: Identifier of the compliance framework.
-          example: cis-aws
-          type: string
-        is_default:
-          description: Whether the mapping comes from the default rule rather than from a custom framework.
-          type: boolean
-        message:
-          description: Message describing how the rule maps to the compliance framework requirement.
-          type: string
-        requirement:
-          description: Requirement of the compliance framework.
-          type: string
-        version:
-          description: Version of the compliance framework.
-          example: "1.5.0"
-          type: string
-      type: object
     CloudConfigurationComplianceRuleOptions:
       additionalProperties: {}
       description: "Options for cloud_configuration rules.\nFields `resourceType` and `regoRule` are mandatory when managing custom `cloud_configuration` rules."
@@ -28253,11 +28223,6 @@ components:
         complexRule:
           description: "Whether the rule is a complex one.\nMust be set to true if `regoRule.resourceTypes` contains more than one item. Defaults to false."
           type: boolean
-        complianceFrameworks:
-          description: Compliance framework requirements the rule maps to.
-          items:
-            $ref: "#/components/schemas/CloudConfigurationComplianceFramework"
-          type: array
         regoRule:
           $ref: "#/components/schemas/CloudConfigurationRegoRule"
         resourceType:
@@ -71541,6 +71506,19 @@ components:
       type: string
       x-enum-varnames:
         - GET_MULTIPLE_RULESETS_RESPONSE
+    GetRemediationGroupResponse:
+      description: A remediation group.
+      properties:
+        data:
+          $ref: "#/components/schemas/RemediationGroupData"
+        included:
+          description: The group's case, when the group has one.
+          items:
+            $ref: "#/components/schemas/FindingCaseResponseData"
+          type: array
+      required:
+        - data
+      type: object
     GetResourceEvaluationFiltersResponse:
       description: The definition of `GetResourceEvaluationFiltersResponse` object.
       properties:
@@ -133715,12 +133693,12 @@ components:
         - CASE
     RemediationGroupOwnerList:
       description: |-
-        Owners of the group's open findings. `items` lists at most 5 owners, the owners of the most findings first,
-        then by name. `total` counts every distinct owner, so the list is cut when `total` is larger than the number
-        of items.
+        Owners of the group's open findings. `items` lists at most 5 owners in a search and at most 100 when you get
+        one group, the owners of the most findings first, then by name. `total` counts every distinct owner, so the
+        list is cut when `total` is larger than the number of items.
       properties:
         items:
-          description: Owners of the most findings in the group, at most 5.
+          description: Owners of the most findings in the group, at most 5 in a search and 100 in a get.
           example:
             - "@acme/payments"
             - "@acme/platform"
@@ -147526,14 +147504,6 @@ components:
           $ref: "#/components/schemas/SecurityMonitoringRuleMaxSignalDuration"
         newValueOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleNewValueOptions"
-        relatedSignalsFields:
-          description: Fields that Datadog uses to find signals related to the signals the rule generated.
-          example:
-            - "@usr.id"
-          items:
-            description: Field.
-            type: string
-          type: array
         sequenceDetectionOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleSequenceDetectionOptions"
         thirdPartyRuleOptions:
@@ -148565,14 +148535,6 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
-        defaultTags:
-          description: Default tags for default rules, also included in `tags`.
-          example:
-            - security:attacks
-          items:
-            description: Default Tag.
-            type: string
-          type: array
         deprecationDate:
           description: When the rule will be deprecated, timestamp in milliseconds.
           format: int64
@@ -148622,10 +148584,6 @@ components:
           description: User ID of the user who updated the rule.
           format: int64
           type: integer
-        updatedAt:
-          description: The date the rule was last updated, in milliseconds.
-          format: int64
-          type: integer
         version:
           description: The version of the rule.
           format: int64
@@ -148663,10 +148621,6 @@ components:
             description: Field.
             type: string
           type: array
-        hasOptionalGroupByFields:
-          description: When `false`, the rule ignores events without a group-by value. When `true`, the rule processes events with missing group-by fields and replaces the missing values with `N/A`.
-          example: false
-          type: boolean
         metrics:
           description: Group of target fields to aggregate over.
           items:
@@ -149445,24 +149399,12 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
-        defaultRuleId:
-          description: ID of the default rule this rule is based on.
-          example: d3f-ru1-e1d
-          type: string
         defaultTags:
-          description: Default tags for default rules, also included in `tags`.
+          description: Default Tags for default rules (included in tags)
           example:
             - security:attacks
           items:
             description: Default Tag.
-            type: string
-          type: array
-        dependencies:
-          description: Features or event types the rule depends on to generate signals.
-          example:
-            - business_logic.users.signup
-          items:
-            description: Dependency.
             type: string
           type: array
         deprecationDate:
@@ -149474,10 +149416,6 @@ components:
           items:
             $ref: "#/components/schemas/SecurityMonitoringFilter"
           type: array
-        findingType:
-          description: Type of finding that the rule generated.
-          example: misconfiguration
-          type: string
         groupSignalsBy:
           description: Additional grouping to perform on top of the existing groups in the query section. Must be a subset of the existing groups.
           example:
@@ -149492,9 +149430,6 @@ components:
         id:
           description: The ID of the rule.
           type: string
-        isBitsSecurityAnalystEnabled:
-          description: Whether Bits AI Security Analyst investigates the signals that the rule generated.
-          type: boolean
         isDefault:
           description: Whether the rule is included by default.
           type: boolean
@@ -268906,10 +268841,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: |-
-            Not Found
-
-            No retention quota configuration exists for this scope. The scope ID is not checked, so an unknown application ID also returns this response.
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a RUM retention quota configuration
@@ -280721,6 +280653,262 @@ paths:
         pageParam: page[number]
         pageStart: 1
         resultsPath: data
+      "x-permission":
+        operator: OR
+        permissions:
+          - security_monitoring_findings_read
+          - appsec_vm_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/security/remediation_groups/{remediation_group_id}:
+    get:
+      description: |-
+        Get a remediation group of your organization. A remediation group gathers the security findings that one
+        change fixes, such as updating a package in a repository or upgrading an image.
+
+        The group has the same attributes as in a search, with these differences:
+
+        - The group's case is always added to `included`.
+        - Its owner lists list up to 100 owners instead of 5.
+        - When the group has no open findings left, its counts and its kind object cover its auto-closed findings.
+        - When the group has no findings left, open or auto-closed, but has a case, it is returned with zero counts.
+          Its kind object has zero counts and no `target_version`.
+        - When the group has neither findings nor a case, the request returns 404.
+
+        This endpoint requires the `cases_read` permission and one of the permissions listed below.
+      operationId: GetRemediationGroup
+      parameters:
+        - description: |-
+            ID of the remediation group, the `id` that the search remediation groups endpoint returns in `data[].id`.
+            Treat it as an opaque string.
+          example: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+          in: path
+          name: remediation_group_id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                closed_group_without_findings:
+                  summary: A closed group with no findings left, with its closed case
+                  value:
+                    data:
+                      attributes:
+                        findings:
+                          by_severity:
+                            critical: 0
+                            high: 0
+                            info: 0
+                            low: 0
+                            medium: 0
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:auto_closed @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/web" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"axios"
+                          total: 0
+                        grouping_definition_id: sca.package_update
+                        owners:
+                          codeowners:
+                            items: []
+                            total: 0
+                          teams:
+                            items: []
+                            total: 0
+                        package_update:
+                          advisory_count: 0
+                          ecosystem: npm
+                          exploitable_cve_count: 0
+                          file_count: 0
+                          package_name: axios
+                          repository_id: github.com/acme/web
+                        status: closed
+                        title: Update axios in github.com/acme/web
+                      id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                      relationships:
+                        case:
+                          data:
+                            id: d2345678-9abc-def0-1234-56789abcdef0
+                            type: cases
+                      type: remediation_groups
+                    included:
+                      - attributes:
+                          created_at: "2026-06-10T08:00:00.000Z"
+                          creation_source: CS_SECURITY_REMEDIATION
+                          insights:
+                            - ref: /security/issues?si-tab=remediation&remediation=sca.package_update%3AeyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                              resource_id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoiYXhpb3MiLCJyZXBvc2l0b3J5X2lkIjoiZ2l0aHViLmNvbS9hY21lL3dlYiJ9
+                              type: REMEDIATION_GROUP
+                          key: SECREM-87
+                          modified_at: "2026-07-01T16:45:00.000Z"
+                          priority: P3
+                          status: CLOSED
+                          status_group: SG_CLOSED
+                          status_name: Closed
+                          title: Update axios to 1.7.4 in github.com/acme/web
+                          type: SECURITY_REMEDIATION
+                        id: d2345678-9abc-def0-1234-56789abcdef0
+                        type: cases
+                cloud_vm_group_without_case:
+                  summary: A host and container vulnerability group with no case yet
+                  value:
+                    data:
+                      attributes:
+                        findings:
+                          by_severity:
+                            critical: 1
+                            high: 9
+                            info: 0
+                            low: 10
+                            medium: 20
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @status:open @remediation.is_available:true @risk.is_production:true @risk.is_image_running:true @resource_type:image @finding_type:(host_and_container_vulnerability) @git.repository_id:"github.com/acme/api" (@code_location.filename:"Dockerfile" OR (-@code_location.filename:* @container_image.repository:"Dockerfile")) @remediation.container_image.latest_major.name:"alpine"
+                          total: 40
+                        grouping_definition_id: cloudvm.image_update
+                        image_update:
+                          action: alpine
+                          advisory_count: 25
+                          exploitable_cve_count: 2
+                          file_count: 1
+                          grouping_location: Dockerfile
+                          location_is_filename: true
+                          remediation_kind: image_update
+                          repository_id: github.com/acme/api
+                          target_version: 3.20.3
+                        owners:
+                          codeowners:
+                            items:
+                              - "@acme/platform"
+                            total: 1
+                          teams:
+                            items:
+                              - platform
+                            total: 1
+                        status: triage
+                        title: Upgrade alpine to 3.20.3
+                      id: cloudvm.image_update:eyJhY3Rpb24iOiJhbHBpbmUiLCJncm91cGluZ19sb2NhdGlvbiI6IkRvY2tlcmZpbGUiLCJyZW1lZGlhdGlvbl9raW5kIjoiaW1hZ2VfdXBkYXRlIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                      relationships:
+                        case:
+                          data:
+                      type: remediation_groups
+                default:
+                  summary: A library vulnerability group with its case
+                  value:
+                    data:
+                      attributes:
+                        assignee_id: 6a1f0c3e-8b2d-4e5f-9a7c-1d2e3f4a5b6c
+                        findings:
+                          by_severity:
+                            critical: 2
+                            high: 5
+                            info: 0
+                            low: 1
+                            medium: 4
+                            none: 0
+                            unknown: 0
+                          query: >-
+                            @package.dependency_type:direct @remediation.is_available:true @advisory.type:component_with_known_vulnerability -@git.is_default_branch:false @status:open @git.repository_id:* @remediation.recommended.name:* @package.declaration.block.filename:* @finding_type:(library_vulnerability) @git.repository_id:"github.com/acme/api" @vulnerability.stack.ecosystem:"npm" @remediation.recommended.name:"lodash"
+                          total: 12
+                        grouping_definition_id: sca.package_update
+                        owners:
+                          codeowners:
+                            items:
+                              - "@acme/payments"
+                              - "@acme/platform"
+                            total: 2
+                          teams:
+                            items:
+                              - payments
+                            total: 1
+                        package_update:
+                          advisory_count: 3
+                          ecosystem: npm
+                          exploitable_cve_count: 1
+                          file_count: 2
+                          package_name: lodash
+                          repository_id: github.com/acme/api
+                          target_version: 4.17.21
+                        status: in_progress
+                        title: Update lodash to 4.17.21 in github.com/acme/api
+                      id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                      relationships:
+                        case:
+                          data:
+                            id: c1234567-89ab-cdef-0123-456789abcdef
+                            type: cases
+                      type: remediation_groups
+                    included:
+                      - attributes:
+                          created_at: "2026-11-02T09:00:00.000Z"
+                          creation_source: CS_SECURITY_REMEDIATION
+                          insights:
+                            - ref: /security/issues?si-tab=remediation&remediation=sca.package_update%3AeyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                              resource_id: sca.package_update:eyJlY29zeXN0ZW0iOiJucG0iLCJyZWNvbW1lbmRlZF9uYW1lIjoibG9kYXNoIiwicmVwb3NpdG9yeV9pZCI6ImdpdGh1Yi5jb20vYWNtZS9hcGkifQ
+                              type: REMEDIATION_GROUP
+                          key: SECREM-123
+                          modified_at: "2026-11-16T14:30:00.000Z"
+                          priority: P2
+                          status: IN_PROGRESS
+                          status_group: SG_IN_PROGRESS
+                          status_name: In Progress
+                          title: Update lodash to 4.17.21 in github.com/acme/api
+                          type: SECURITY_REMEDIATION
+                        id: c1234567-89ab-cdef-0123-456789abcdef
+                        type: cases
+              schema:
+                $ref: "#/components/schemas/GetRemediationGroupResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              examples:
+                default:
+                  summary: The remediation group ID is malformed
+                  value:
+                    errors:
+                      - detail: invalid remediation key format
+                        status: "400"
+                        title: Bad Request
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    errors:
+                      - detail: remediation group not found
+                        status: "404"
+                        title: Not Found
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - security_monitoring_findings_read
+            - cases_read
+        - AuthZ:
+            - appsec_vm_read
+            - cases_read
+      summary: Get a remediation group
+      tags:
+        - "Security Monitoring"
+      x-menu-order: 198
       "x-permission":
         operator: OR
         permissions:
