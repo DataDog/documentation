@@ -196,7 +196,7 @@ In Python applications that use automatic or manual integrations, [skip evaluati
 
 AI Guard processes all evaluations in the US, regardless of your Datadog site.
 
-Datadog keeps AI Guard spans for 30 days, and they are not billed as indexed spans. To restrict which users can view AI Guard spans, see [Limit access to AI Guard spans][12].
+The `AI Guard Default` retention filter keeps AI Guard spans for 30 days, and they are not billed as indexed spans. To restrict which users can view AI Guard spans, see [Limit access to AI Guard spans][12].
 
 External model providers that AI Guard uses for evaluation operate under zero data retention. Datadog doesn't train models on your data. AI Guard encrypts data in transit with TLS.
 

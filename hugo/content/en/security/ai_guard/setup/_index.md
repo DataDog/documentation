@@ -145,7 +145,7 @@ If AI Guard spans for the agent don't appear, check these causes in order:
    - Manual integrations and Python SDK calls still evaluate, but AI Guard spans don't include the evaluated messages.
 1. **The keys are invalid or missing the scope.** If evaluation calls fail with a 401 error, confirm that the API key and application key are valid. If evaluation calls fail with a 403 error, confirm that the application key has the `ai_guard_evaluate` scope.
 1. **The Agent isn't reachable.** Confirm the Datadog Agent is running and that your application can connect to it.
-1. **The default retention filter is disabled.** AI Guard spans are kept by the `AI Guard Default` retention filter, which Datadog creates for every organization. If the filter was disabled, AI Guard spans don't appear. See [Default retention filters][11].
+1. **The default retention filter is disabled.** The `AI Guard Default` retention filter keeps AI Guard spans. If the filter is disabled, AI Guard spans don't appear. Re-enable the filter. For details, see the [Default retention filters][11] section of the trace retention page.
 1. **The service or environment isn't set.** Confirm `DD_SERVICE` and `DD_ENV` are set, so AI Guard can match the agent to its policy and show it in Discover.
 
 To confirm the Datadog SDK reaches AI Guard, check the `datadog.ai_guard.evaluations` metric for your service. If the metric is above zero but spans don't appear, the cause is span retention, not AI Guard.
