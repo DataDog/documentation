@@ -33,7 +33,7 @@ With Terraform, the credential generated during setup is a [Personal Access Toke
 To remediate this, generate new credentials and update your integration deployment:
 
 1. Go to [API Keys][6] in your Datadog organization settings and generate a new API key.
-2. Go to [Application Keys][8] in your Datadog organization settings and generate a new application key.
+2. Generate a new credential for the integration: if you set it up with Terraform, generate a new [PAT][12] (or a [Service Access Token (SAT)][13] if you re-apply regularly); otherwise, generate a new application key on the [Application Keys page][9].
 3. Update your integration deployment with the new keys and reapply it.
 
 {{< tabs >}}
@@ -49,7 +49,7 @@ To remediate this, generate new credentials and update your integration deployme
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials. To re-apply Terraform later, generate a new [PAT][12] and update `datadog_app_key`, If you plan to re-apply this regularly, use a long-lived [Service Access Token (SAT)][13] as `datadog_app_key` instead.
+1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials. To re-apply Terraform later, generate a new [PAT][12]. If you plan to re-apply this regularly, use a long-lived [Service Access Token (SAT)][13] as `datadog_app_key` instead.
 2. Run `terraform apply` to apply the updated configuration.
 
 {{% /tab %}}
