@@ -73,7 +73,7 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 {{% tab "Go" %}}
 
-  - **Enabled By Default**: No
+  - **Enabled By Default**: Yes, in v2.2.2+. No, in earlier versions.
   - **Library Version**: 1.18.0+
   - **Runtimes**: All supported Go versions
 
@@ -223,7 +223,9 @@ end
 
 {{% tab "Go" %}}
 
-You can enable runtime metrics with [environment variables](#environment-variables) or in code:
+In v2.2.2+, the Go tracer sends runtime metrics by default. To turn them off, set `DD_RUNTIME_METRICS_V2_ENABLED=false`.
+
+In earlier versions, enable runtime metrics with [environment variables](#environment-variables) or in code:
 
 ```go
 // Basic configuration
