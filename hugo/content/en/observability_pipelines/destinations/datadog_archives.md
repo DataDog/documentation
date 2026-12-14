@@ -84,7 +84,7 @@ If you already have Datadog Log Archives configured, skip to [Set up the destina
 
 ### Connect the S3 bucket to Datadog Log Archives
 
-If you enable Archive Search on the destination and deploy the pipeline successfully from the Observability Pipelines UI, skip this section. This also applies to eligible [dynamic prefixes](#using-template-syntax-for-dynamic-partitioning) when dynamic-path Archive Search is enabled for your organization. Otherwise, complete the manual setup below for each resolved path you want to search.
+If you enable Archive Search on the destination and deploy the pipeline from the Observability Pipelines UI, skip this section.
 
 1. Navigate to Datadog [Log Forwarding][17].
 1. Click **New archive**.
@@ -148,9 +148,9 @@ Select an AWS authentication option. If you are only using the [user or role you
 
 #### Archive Search
 
-Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16]. Then select the AWS account Datadog uses to [read the bucket][19]. Deploy the pipeline successfully from the Observability Pipelines UI to synchronize the destination with a Log Archive. Deployments through Terraform or the API do not trigger synchronization. See [Synchronize Observability Pipelines archives][20].
+Toggle on {{< ui >}}Enable for Archive Search{{< /ui >}} to search stored logs with [Archive Search][16], then select the AWS account Datadog uses to [read the bucket][19]. Datadog creates the Log Archive when you deploy the pipeline from the Observability Pipelines UI. See [Synchronize Observability Pipelines archives][20].
 
-**Note**: Synchronizing prefixes that use [template syntax](#using-template-syntax-for-dynamic-partitioning) requires dynamic-path Archive Search to be enabled for your organization. Use top-level log fields in the template. Nested fields such as `{{attributes.team}}` and custom date tokens such as `%Y` are not supported for synchronization.
+**Note**: [Template prefixes](#using-template-syntax-for-dynamic-partitioning) must use top-level log fields.
 
 ### Example destination and log archive setup
 
@@ -175,13 +175,7 @@ When you set up the Datadog Archives destination (Amazon S3), you can use [templ
 
 {{< img src="observability_pipelines/destinations/datadog_archives_prefix_template.png" alt="The Datadog Archives destination with the Prefix field set to {{service}}/." style="width:60%;" >}}
 
-If dynamic-path Archive Search is enabled for your organization, turn on {{< ui >}}Enable for Archive Search{{< /ui >}}. Deploy the pipeline from the UI to synchronize one archive for the destination. You do not need a separate archive for each resolved path.
-
-To search a prefix such as `logs/{{team}}/{{service}}/`, enter one exact value for each path field in Archive Search, for example `@team:payments service:checkout`. This selects `logs/payments/checkout/`. Use `@` for custom attributes such as `team` and the standard query syntax for reserved attributes such as `service`. Additional filters narrow the matching logs within that folder.
-
-See [Search archives with dynamic paths][21] for query requirements and limitations.
-
-If dynamic-path Archive Search is not enabled for your organization, manually create a Datadog [Log Archive][17] for each resolved path you want to search. See [Connect the S3 bucket to Datadog Log Archives](#connect-the-s3-bucket-to-datadog-log-archives). For a prefix of `{{service}}/`, enter a static path such as `/web-store/` when you create the Log Archive.
+If your organization has Archive Search enabled for template prefixes, turn on {{< ui >}}Enable for Archive Search{{< /ui >}} and deploy the pipeline from the UI. Datadog creates one archive for the destination instead of one per folder. See [Search archives with dynamic paths][21].
 
 ## Secret defaults
 
