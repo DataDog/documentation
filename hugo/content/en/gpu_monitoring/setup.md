@@ -217,6 +217,8 @@ Enable the GPU check in the core Agent to collect standard NVIDIA GPU metrics on
 
 3. In [Metrics Explorer][16], filter to the host and confirm that a standard GPU metric, such as `gpu.device.total`, has recent datapoints.
 
+[16]: /metrics/explorer/
+
 {{% /tab %}}
 
 {{< /tabs >}}
@@ -521,4 +523,3 @@ To set up GPU Monitoring on a mixed cluster with Helm, create two Helm deploymen
 [13]: /infrastructure/process?tab=linuxwindows#installation
 [14]: /containers/datadog_operator/providers/
 [15]: /gpu_monitoring/dra/
-[16]: /metrics/explorer/
