@@ -50,9 +50,11 @@ Flags.enable(
         .build()
 )
 
-// 4. Create and set up the OpenFeature provider
+// 4. Create and set up the OpenFeature provider.
+//    setProvider returns immediately. To wait until flags are loaded, call the
+//    suspend function setProviderAndWait from a coroutine instead.
 val provider = FlagsClient.Builder().build().asOpenFeatureProvider()
-OpenFeatureAPI.setProviderAndWait(provider)
+OpenFeatureAPI.setProvider(provider)
 
 // 5. Set evaluation context (who is the user)
 OpenFeatureAPI.setEvaluationContext(
@@ -488,20 +490,21 @@ The timeout applies only to the first `setEvaluationContext` call. That call con
 `flagSelection(tags, keyPatterns)`
 : Loads only the flags that match a set of tags or key patterns. See [Load a subset of flags](#load-a-subset-of-flags).
 
-### Per-provider configuration
+### Custom endpoints
 
-You can configure individual providers with custom endpoints before creating them:
+Custom endpoints apply to every provider and `FlagsClient`. Set them on `FlagsConfiguration.Builder` before you call `Flags.enable()`:
 
 {{< code-block lang="kotlin" >}}
-val provider = FlagsClient.Builder()
+val config = FlagsConfiguration.Builder()
     .useCustomFlagEndpoint("https://your-proxy.example.com/flags")
     .useCustomExposureEndpoint("https://your-proxy.example.com/exposure")
     .useCustomEvaluationEndpoint("https://your-proxy.example.com/evaluations")
     .build()
-    .asOpenFeatureProvider()
 
-OpenFeatureAPI.setProviderAndWait(provider)
+Flags.enable(config)
 {{< /code-block >}}
+
+`FlagsClient.Builder` does not accept custom endpoints, so you can't set them for a single provider.
 
 ### Load a subset of flags
 
@@ -595,7 +598,7 @@ The SDK logs these errors:
 
 The SDK writes these errors to Logcat with the `Datadog` tag. To print them, call `Datadog.setVerbosity(Log.ERROR)`, or a lower level such as `Log.WARN` or `Log.DEBUG`, before you call `Flags.enable()`.
 
-If you route flag configuration requests through a proxy with `useCustomFlagEndpoint`, your proxy must return the `DD-Flag-Selection-Ignored` response header to the app unchanged. If your proxy drops the header, the full configuration still loads, but the SDK cannot report that the selection was ignored. For more information about proxies, see [Proxy Feature Flag SDK Traffic][6].
+If you route flag configuration requests through a proxy with [`useCustomFlagEndpoint`](#custom-endpoints), your proxy must return the `DD-Flag-Selection-Ignored` response header to the app unchanged. If your proxy drops the header, the full configuration still loads, but the SDK cannot report that the selection was ignored. For more information about proxies, see [Proxy Feature Flag SDK Traffic][6].
 
 #### Evaluate flags outside the selection
 
@@ -609,8 +612,8 @@ val details = client.getBooleanDetails(
     defaultValue = false
 )
 
-print(details.value)      // false (the supplied default)
-print(details.errorCode)  // FLAG_NOT_FOUND
+println(details.value)      // false (the supplied default)
+println(details.errorCode)  // FLAG_NOT_FOUND
 {{< /code-block >}}
 
 If you use [`FlagsClient` directly](#direct-flagsclient-integration-advanced), `resolve()` also returns the default value you supply for these flags, with `ErrorCode.FLAG_NOT_FOUND`.
