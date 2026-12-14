@@ -214,7 +214,7 @@ kubectl describe pod springfront{{< /code-block >}}
     - `datadog-lib-java-init` copies the Datadog Java SDK into a shared volume.
     - `datadog-init-apm-inject` copies the Datadog APM injector into the same volume.
 
-    The Admission Controller also mounts the injector and SDK files into the application container, and sets the `LD_PRELOAD` environment variable to load the injector. The Admission Controller doesn't set `JAVA_TOOL_OPTIONS` in the pod spec. Instead, when the Java process starts, the injector adds the `-javaagent` flag to `JAVA_TOOL_OPTIONS` in the process environment. Datadog-specific environment variables are also added to the container:
+    The Admission Controller mounts the injector and SDK files into the application container and sets the `LD_PRELOAD` environment variable to load the injector. It doesn't set `JAVA_TOOL_OPTIONS` in the pod spec. Instead, the injector adds the `-javaagent` flag to `JAVA_TOOL_OPTIONS` in the process environment when the Java process starts. The Admission Controller also adds Datadog-specific environment variables to the container:
 
     ```
     Environment:
@@ -241,7 +241,7 @@ kubectl describe pod springfront{{< /code-block >}}
     /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qvmtk (ro)
     ```
 
-    **Note**: If the Datadog CSI driver is installed in your cluster, the Cluster Agent can mount the injector and SDK files with the CSI driver instead, and the pod has no Datadog init containers. For details, see [Configure injection modes][15].
+    **Note**: If your cluster has the Datadog CSI driver installed, the Cluster Agent can mount the injector and SDK files with the CSI driver instead. In that case, the pod has no Datadog init containers. For details, see [Configure injection modes][15].
 
 9. Verify that the Datadog SDK is injected into the pod by checking the pod logs. For example:
    {{< code-block lang="shell" >}}
