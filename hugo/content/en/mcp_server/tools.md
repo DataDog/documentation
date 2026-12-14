@@ -2235,7 +2235,7 @@ Searches Datadog's Catalog for service identity, ownership and upstream and down
 
 ## Investigations
 
-Tools for triggering, searching, and steering [Bits Investigation][76] investigations for monitor alerts, incidents, and general troubleshooting, and for managing [Bits Detection][111] scopes that triage and investigate alerts automatically.
+Tools for triggering, searching, and steering [Bits Investigation][76] investigations for monitor alerts, incidents, and general troubleshooting. Search and retrieve [Bits Autonomous Operations][153] runs, and manage [Bits Detection][111] scopes that triage and investigate alerts automatically.
 
 ### `trigger_bits_ai_investigation`
 *Toolset: **investigator***\
@@ -2292,6 +2292,28 @@ Sends a steering message to a running Bits AI investigation to correct, redirect
 
 - Tell the running investigation to focus on the database layer instead.
 - Redirect investigation `abc-123-def` to also check recent deployments.
+
+### `search_bits_autonomous_ops_runs`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Searches Autonomous Ops runs containing triage, investigation, and remediation agent runs. Supports free-text queries, filters such as service, monitor ID, scope ID, and status, and a creation-time range. Returns run summaries, newest first, with IDs, statuses, tags, timestamps, and summaries of the contained agent runs. Use `get_bits_autonomous_ops_run` with a result's `id` to retrieve additional run metadata and artifact IDs.
+
+- Show Autonomous Ops runs for `service:checkout` from the past 24 hours.
+- Find Autonomous Ops runs with `status:needs_review`.
+- Find Autonomous Ops runs containing an investigation for monitor `12345`.
+
+### `get_bits_autonomous_ops_run`
+*Toolset: **investigator***\
+*Permissions Required: `Bits Investigations Read`*\
+Retrieves an Autonomous Ops run's status, active agent run, timestamps, tags, and contained triage, investigation, and remediation agent runs. Provide the run's UUID as `autonomous_ops_run_id`.
+
+This tool returns run metadata and summaries. For detailed investigation or remediation results, call `get_bits_ai_investigation` with `investigation_id` set to the corresponding agent run's `artifact_id`. Use the artifact ID rather than the Autonomous Ops run ID or a triage run ID.
+
+The `resolved` and `required_no_action` statuses indicate that all contained agent runs have finished, including failed or canceled runs. These statuses do not establish that the underlying issue has recovered.
+
+- Show the status and agent runs for Autonomous Ops run `<AUTONOMOUS_OPS_RUN_ID>`.
+- Which agent is active in this Autonomous Ops run?
+- Retrieve the investigation findings for this Autonomous Ops run.
 
 ### `list_bits_detection_scopes`
 *Toolset: **investigator***\
@@ -4587,6 +4609,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
 [151]: /data_streams/
 [152]: /internal_developer_portal/
+[153]: /bits_ai/bits_autonomous_operations/
 
 ## Further reading
 
