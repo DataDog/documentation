@@ -32,8 +32,8 @@ You need the `telemetry_rules_read` permission to view telemetry rules. To creat
 
 | Rule type | Telemetry type(s) | Applied at | Description |
 |---|---|---|---|
-| [Tag Visibility][1] | Metrics, logs, spans, events, RUM | Ingest | Determines whether telemetry tags and values are compliant. |
-| [Tag Enforcement][2] | Metrics, logs, spans, events | Ingest | Drops telemetry that doesn't comply with a tag visibility rule at ingest. |
+| [Tag Visibility](#tag-visibility-rules) | Metrics, logs, spans, events, RUM | Ingest | Determines whether telemetry tags and values are compliant. |
+| [Tag Enforcement](#tag-enforcement-rules) | Metrics, logs, spans, events | Ingest | Drops telemetry that doesn't comply with a tag visibility rule at ingest. |
 | [Tag Indexing][3] | Metrics | Ingest | Determines custom metric tags that should be indexed for a given metric. |
 | Metric Name Filtering | Metrics | Ingest | Drops custom metrics of a given name at ingest, before they are indexed. |
 
