@@ -74,7 +74,7 @@ cascade:
 
 ## What is Real User Monitoring?
 
-{{< img src="real_user_monitoring/performance-summary-browser.png" alt="RUM Dashboard" >}}
+{{< img src="real_user_monitoring/performance-summary-browser-1.png" alt="RUM Dashboard" >}}
 
 Datadog's *Real User Monitoring (RUM)* gives you end-to-end visibility into the real-time activity and experience of individual users. RUM solves four types of use cases for monitoring web and mobile applications:
 
@@ -193,7 +193,7 @@ Access RUM by navigating to [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}
 
 Select an application from the top navigation, or follow the setup instructions for [browser][15] or [mobile][16] to add your first application.
 
-{{< img src="real_user_monitoring/rum-performance-application-selector.png" alt="Select a RUM application" >}}
+{{< img src="real_user_monitoring/rum-performance-application-selector-1.png" alt="Select a RUM application" >}}
 
 **Tip**: To open RUM from Datadog's global search, press <kbd>Cmd</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> and search for `real user monitoring`.
 
@@ -201,7 +201,7 @@ Select an application from the top navigation, or follow the setup instructions 
 
 | Browser Performance Summary | Mobile Performance Summary |
 |---------|---------|
-| {{< img src="real_user_monitoring/performance-summary-browser.png" alt="RUM Performance Monitoring summary page for a browser application" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-2.png" alt="RUM Performance Monitoring summary page for a mobile application" >}} | 
+| {{< img src="real_user_monitoring/performance-summary-browser-2.png" alt="RUM Performance Monitoring summary page for a browser application" >}} | {{< img src="real_user_monitoring/performance-summary-mobile-3.png" alt="RUM Performance Monitoring summary page for a mobile application" >}} | 
 
 The [RUM Performance Monitoring summary][1] page provides relevant and actionable insights for both web and mobile applications. You have a tailored experience for each platform that helps you:
 
@@ -217,7 +217,7 @@ For **mobile apps**, review recent crashes at the bottom of the page and use the
 
 Analyze information about your user sessions, performance, mobile applications, frustration signals, network resources, and errors collected automatically with [out-of-the-box RUM dashboards][2].
 
-{{< img src="real_user_monitoring/rum-out-of-the-box-dashboard.png" alt="RUM dashboard" >}}
+{{< img src="real_user_monitoring/rum-out-of-the-box-dashboard-1.png" alt="RUM dashboard" >}}
 
 ### RUM Explorer and visualizations
 
