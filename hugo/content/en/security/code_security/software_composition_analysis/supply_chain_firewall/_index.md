@@ -74,9 +74,26 @@ SCFW inspects installation commands for the following package managers:
   {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="Bun" title="Bun" subtitle="1.2 and later (proxy mode)" image_width="50" >}}
 {{< /card-grid >}}
 
-## Quick start
+## Protect CI pipelines
 
-Block your first malicious package in four steps:
+To inspect package manager commands in CI, use the [Supply Chain Firewall GitHub Action][3]. The action installs SCFW on Linux and macOS runners and routes later `npm`, `pip`, and `poetry` commands in the job through SCFW. To include uv, which requires SCFW 4.2.0 or later, add it to the action's `package-managers` input. The action requires your Datadog API and application keys, stored as repository secrets.
+
+```yaml
+steps:
+  - uses: DataDog/supply-chain-firewall-action@main
+    with:
+      package-managers: npm,pip
+      dd-api-key: ${{ secrets.DD_API_KEY }}
+      dd-app-key: ${{ secrets.DD_APP_KEY }}
+
+  - run: npm install
+```
+
+In non-interactive environments such as CI, SCFW can't prompt for confirmation. See [Command options](#command-options) for how SCFW handles warnings.
+
+## Quick start on a developer machine
+
+To protect a developer workstation, block your first malicious package in four steps:
 
 1. [Install the CLI](#install-the-cli).
 1. Run `scfw configure --alias-npm --alias-pip --alias-poetry` and restart your shell. To add Datadog credentials, see [Configure your environment](#configure-your-environment).
@@ -92,8 +109,6 @@ Install the SCFW CLI locally so package manager commands can be inspected before
 SCFW is distributed as a single Go binary with no runtime dependencies, and runs on macOS and common Linux distributions. Windows is not supported.
 
 You can install SCFW 4.0.0 and later with Go or with a GitHub release. 
-
-To inspect package manager commands in CI instead of locally, see the [Supply Chain Firewall GitHub Action][3].
 
 ### Install with Go
 
@@ -356,23 +371,6 @@ The `scfw run` command supports these options:
 The `SCFW_ON_WARNING` environment variable (`allow` or `block`) has the same effect as `--allow-on-warning` or `--block-on-warning`, and takes precedence when set. An environment variable is useful for enforcing a consistent policy across a CI environment without changing every invocation. In non-interactive contexts with no terminal, SCFW can't prompt for confirmation, so it blocks warning-level results by default unless `--allow-on-warning`, `--block-on-warning`, or `SCFW_ON_WARNING` is set.
 
 For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](#policy-schema) section.
-
-## Protect CI pipelines
-
-To inspect package manager commands in CI, use the [Supply Chain Firewall GitHub Action][3]. The action installs SCFW on Linux and macOS runners and routes later `npm`, `pip`, and `poetry` commands in the job through SCFW. To include uv, which requires SCFW 4.2.0 or later, add it to the action's `package-managers` input. The action requires your Datadog API and application keys, stored as repository secrets.
-
-```yaml
-steps:
-  - uses: DataDog/supply-chain-firewall-action@main
-    with:
-      package-managers: npm,pip
-      dd-api-key: ${{ secrets.DD_API_KEY }}
-      dd-app-key: ${{ secrets.DD_APP_KEY }}
-
-  - run: npm install
-```
-
-In non-interactive environments such as CI, SCFW can't prompt for confirmation. See [Command options](#command-options) for how SCFW handles warnings.
 
 ## Investigate installation outcomes
 
