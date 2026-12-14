@@ -27,10 +27,10 @@ Each gateway identifies users differently, so the setup required to attribute sp
 
 | Gateway | How Agent Console identifies the user | What you configure |
 |---------|---------------------------------------|--------------------|
-| [LiteLLM](#litellm) | The email of the user who owns the LiteLLM virtual key | Give each developer a virtual key that belongs to a LiteLLM user with an email address. |
-| [OpenRouter](#openrouter) | The OpenRouter API key | Give each developer their own API key, and map each key name to an email in your identity mapping table. |
-| [Kong AI Gateway](#kong-ai-gateway) | The Kong consumer | Give each developer their own consumer and key, and add a function that adds the consumer to the gateway's traces. |
-| [Cloudflare AI Gateway](#cloudflare-ai-gateway) | Metadata that each client sends | Configure each developer's coding agent to send their email in the `cf-aig-metadata` header. |
+| [LiteLLM](/ai_agents_console/third_party_gateways/?tab=litellm#setup) | The email of the user who owns the LiteLLM virtual key | Give each developer a virtual key that belongs to a LiteLLM user with an email address. |
+| [OpenRouter](/ai_agents_console/third_party_gateways/?tab=openrouter#setup) | The OpenRouter API key | Give each developer their own API key, and map each key name to an email in your identity mapping table. |
+| [Kong AI Gateway](/ai_agents_console/third_party_gateways/?tab=kongaigateway#setup) | The Kong consumer | Give each developer their own consumer and key, and add a function that adds the consumer to the gateway's traces. |
+| [Cloudflare AI Gateway](/ai_agents_console/third_party_gateways/?tab=cloudflareaigateway#setup) | Metadata that each client sends | Configure each developer's coding agent to send their email in the `cf-aig-metadata` header. |
 
 Calls that the gateway can't attribute to a user still appear in Agent Console, without a user.
 
@@ -42,7 +42,11 @@ Calls that the gateway can't attribute to a user still appear in Agent Console, 
 
 Send the `dd-otlp-source=llmobs` header with each trace export. With this header, Datadog keeps the full prompt and response of large requests. Agent Console uses them to identify each call's coding agent, session, and cached tokens.
 
-## LiteLLM
+## Setup
+
+{{< tabs >}}
+
+{{% tab "LiteLLM" %}}
 
 1. Enable the OpenTelemetry callback in your LiteLLM proxy configuration:
 
@@ -62,13 +66,17 @@ Send the `dd-otlp-source=llmobs` header with each trace export. With this header
 
    Replace `<DATADOG_API_KEY>` with your Datadog API key.
 
-3. Make sure that each developer's [virtual key][4] belongs to a LiteLLM user with an email address. For example, create users through LiteLLM SSO or with a `user_email`. Calls made with a key that has no user, or a user without an email, appear in Agent Console without a user.
+3. Make sure that each developer's [virtual key][101] belongs to a LiteLLM user with an email address. For example, create users through LiteLLM SSO or with a `user_email`. Calls made with a key that has no user, or a user without an email, appear in Agent Console without a user.
 4. Keep message logging on (`turn_off_message_logging` unset or `false`). Agent Console reads each call's input to group calls into turns.
 5. Restart the LiteLLM proxy.
 
-## OpenRouter
+[101]: https://docs.litellm.ai/docs/proxy/virtual_keys
 
-1. In OpenRouter, go to [**Settings** > **Observability**][5] and turn on **Enable Broadcast**. You must be an OpenRouter organization admin.
+{{% /tab %}}
+
+{{% tab "OpenRouter" %}}
+
+1. In OpenRouter, go to [**Settings** > **Observability**][201] and turn on **Enable Broadcast**. You must be an OpenRouter organization admin.
 2. Click the edit icon next to **OpenTelemetry Collector**, and enter the following:
 
    | Field | Value |
@@ -79,11 +87,16 @@ Send the `dd-otlp-source=llmobs` header with each trace export. With this header
    Replace `<DATADOG_API_KEY>` with your Datadog API key. Use the **OpenTelemetry Collector** destination, not the **Datadog** destination, which sends traces to LLM Observability.
 3. Click **Test Connection**, and save the destination.
 4. Give each developer their own OpenRouter API key, and name each key so that you can identify its owner. To limit the export to coding agent traffic, select those keys in the destination's API key filter.
-5. In your [identity mapping table][1], add an `openrouter_api_key_name` column, and enter the name of each developer's key on their row. Separate multiple key names with semicolons. Then upload the table again.
+5. In your [identity mapping table][202], add an `openrouter_api_key_name` column, and enter the name of each developer's key on their row. Separate multiple key names with semicolons. Then upload the table again.
 
 With Privacy Mode on for the destination, Agent Console reports each call's cost and usage, but can't classify the call into a task.
 
-## Kong AI Gateway
+[201]: https://openrouter.ai/settings/observability
+[202]: /ai_agents_console/setup/#map-identities
+
+{{% /tab %}}
+
+{{% tab "Kong AI Gateway" %}}
 
 Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions don't report token usage for streamed responses, which coding agents use.
 
@@ -109,7 +122,7 @@ Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions do
 
    `log_statistics` adds token usage to Kong's traces. `log_payloads` adds the request and response bodies that Agent Console uses to identify the coding agent. A `max_request_body_size` of `0` removes the plugin's limit; the NGINX body size limit still applies. A route that serves the OpenAI Responses API, which Codex uses, also needs `strip_path: true`.
 
-3. Add the [OpenTelemetry plugin][6] with the following configuration:
+3. Add the [OpenTelemetry plugin][301] with the following configuration:
 
    ```yaml
    config:
@@ -121,9 +134,9 @@ Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions do
 
    Replace `<DATADOG_API_KEY>` with your Datadog API key.
 
-4. Enable the [Key Authentication plugin][7] on your AI routes. Create a [consumer][8] for each developer with their email address as its `username`, and give each consumer its own key. Each developer uses their key as the API key in their coding agent.
+4. Enable the [Key Authentication plugin][302] on your AI routes. Create a [consumer][303] for each developer with their email address as its `username`, and give each consumer its own key. Each developer uses their key as the API key in their coding agent.
 
-5. Add a [Pre-Function plugin][9] to your AI routes with the following Lua code in `config.access`. The function adds the authenticated consumer to the model call span that Kong exports:
+5. Add a [Pre-Function plugin][304] to your AI routes with the following Lua code in `config.access`. The function adds the authenticated consumer to the model call span that Kong exports:
 
    ```lua
    local consumer = kong.client.get_consumer()
@@ -138,9 +151,16 @@ Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions do
 
 Kong doesn't report a session for each call, so Agent Console reports Kong traffic as cost and usage only, without turns or task classification.
 
-## Cloudflare AI Gateway
+[301]: https://developer.konghq.com/plugins/opentelemetry/
+[302]: https://developer.konghq.com/plugins/key-auth/
+[303]: https://developer.konghq.com/gateway/entities/consumer/
+[304]: https://developer.konghq.com/plugins/pre-function/
 
-Cloudflare AI Gateway doesn't report which API key or token made a call. To attribute calls to users, each developer's coding agent must send the developer's email in the [`cf-aig-metadata`][10] header.
+{{% /tab %}}
+
+{{% tab "Cloudflare AI Gateway" %}}
+
+Cloudflare AI Gateway doesn't report which API key or token made a call. To attribute calls to users, each developer's coding agent must send the developer's email in the [`cf-aig-metadata`][401] header.
 
 1. In the Cloudflare dashboard, go to your AI Gateway, then the **Settings** tab, and add an OpenTelemetry exporter with the following:
 
@@ -160,12 +180,9 @@ Cloudflare AI Gateway doesn't report which API key or token made a call. To attr
 
    Replace `<USER_EMAIL>` with the developer's email. Agent Console attributes each call to the email that the client sends.
 
-3. Distribute the header to every developer with your Mobile Device Management (MDM) system or [Claude Code server-managed settings][11]. For example:
+3. Distribute the header to every developer with your Mobile Device Management (MDM) system or [Claude Code server-managed settings][402]. For example:
 
-{{< tabs >}}
-{{% tab "Claude Code" %}}
-
-In the Claude Code settings file (for example, `~/.claude/settings.json`):
+**Claude Code**: in the Claude Code settings file (for example, `~/.claude/settings.json`):
 
 ```json
 {
@@ -175,17 +192,18 @@ In the Claude Code settings file (for example, `~/.claude/settings.json`):
 }
 ```
 
-{{% /tab %}}
-{{% tab "Codex" %}}
-
-In the Codex configuration file (`~/.codex/config.toml`), on the model provider that points at your gateway:
+**Codex**: in the Codex configuration file (`~/.codex/config.toml`), on the model provider that points at your gateway:
 
 ```toml
 [model_providers.<PROVIDER>.http_headers]
 "cf-aig-metadata" = "{\"user\": \"<USER_EMAIL>\"}"
 ```
 
+[401]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
+[402]: https://code.claude.com/docs/en/server-managed-settings
+
 {{% /tab %}}
+
 {{< /tabs >}}
 
 ## Sessions and coding agents
@@ -194,7 +212,7 @@ Agent Console groups a gateway's calls into turns by the session that each codin
 
 ## Validate your data
 
-After you send traffic through the gateway, open [Agent Console][12]. Cost and usage for the gateway's users, models, and coding agents appear within a few minutes.
+After you send traffic through the gateway, open [Agent Console][4]. Cost and usage for the gateway's users, models, and coding agents appear within a few minutes.
 
 ## Further reading
 
@@ -203,12 +221,4 @@ After you send traffic through the gateway, open [Agent Console][12]. Cost and u
 [1]: /ai_agents_console/setup/#map-identities
 [2]: https://app.datadoghq.com/organization-settings/api-keys
 [3]: /opentelemetry/setup/collector_exporter/
-[4]: https://docs.litellm.ai/docs/proxy/virtual_keys
-[5]: https://openrouter.ai/settings/observability
-[6]: https://developer.konghq.com/plugins/opentelemetry/
-[7]: https://developer.konghq.com/plugins/key-auth/
-[8]: https://developer.konghq.com/gateway/entities/consumer/
-[9]: https://developer.konghq.com/plugins/pre-function/
-[10]: https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/
-[11]: https://code.claude.com/docs/en/server-managed-settings
-[12]: https://app.datadoghq.com/llm/ai-agents-console
+[4]: https://app.datadoghq.com/llm/ai-agents-console
