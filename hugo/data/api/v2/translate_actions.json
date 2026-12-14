@@ -3526,6 +3526,30 @@
     "request_description": "",
     "request_schema_description": "Request payload to update a Nebius Cloud integration account."
   },
+  "ListOpenAIAuditLogsIntegrationAccounts": {
+    "description": "List OpenAI Audit Logs integration accounts.",
+    "summary": "List OpenAI Audit Logs integration accounts"
+  },
+  "CreateOpenAIAuditLogsIntegrationAccount": {
+    "description": "Create an OpenAI Audit Logs integration account.",
+    "summary": "Create an OpenAI Audit Logs integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to create an OpenAI Audit Logs integration account."
+  },
+  "DeleteOpenAIAuditLogsIntegrationAccount": {
+    "description": "Delete an OpenAI Audit Logs integration account.",
+    "summary": "Delete an OpenAI Audit Logs integration account"
+  },
+  "GetOpenAIAuditLogsIntegrationAccount": {
+    "description": "Get an OpenAI Audit Logs integration account.",
+    "summary": "Get an OpenAI Audit Logs integration account"
+  },
+  "UpdateOpenAIAuditLogsIntegrationAccount": {
+    "description": "Update an OpenAI Audit Logs integration account. Only the fields provided are changed.",
+    "summary": "Update an OpenAI Audit Logs integration account",
+    "request_description": "",
+    "request_schema_description": "Request payload to update an OpenAI Audit Logs integration account."
+  },
   "ListOpenAICodexIntegrationAccounts": {
     "description": "List OpenAI Codex integration accounts.",
     "summary": "List OpenAI Codex integration accounts"

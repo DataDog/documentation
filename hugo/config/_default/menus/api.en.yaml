@@ -21726,6 +21726,75 @@ menu:
           - AcknowledgeOnCallPage
         unstable: []
         order: 2
+    - name: OpenAI Audit Logs Integration
+      url: /api/latest/openai-audit-logs-integration/
+      identifier: openai-audit-logs-integration
+      generated: true
+    - name: Update an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/update-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-update-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - UpdateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 4
+    - name: Get an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/get-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-get-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 3
+    - name: Delete an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/delete-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-delete-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - DeleteOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 5
+    - name: Create an OpenAI Audit Logs integration account
+      url: /api/latest/openai-audit-logs-integration/create-an-openai-audit-logs-integration-account/
+      identifier: openai-audit-logs-integration-create-an-openai-audit-logs-integration-account
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - CreateOpenAIAuditLogsIntegrationAccount
+        unstable:
+          - v2
+        order: 2
+    - name: List OpenAI Audit Logs integration accounts
+      url: /api/latest/openai-audit-logs-integration/list-openai-audit-logs-integration-accounts/
+      identifier: openai-audit-logs-integration-list-openai-audit-logs-integration-accounts
+      parent: openai-audit-logs-integration
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ListOpenAIAuditLogsIntegrationAccounts
+        unstable:
+          - v2
+        order: 1
     - name: OpenAI Codex Integration
       url: /api/latest/openai-codex-integration/
       identifier: openai-codex-integration
