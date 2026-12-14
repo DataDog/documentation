@@ -44,7 +44,7 @@ You can edit OOTB detection rules and do the following:
 
 #### Assess rule health
 
-Rules may become less effective as your business needs change over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you may need to address. Queries written in SQL are not supported.
+Rules may become less effective over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you may need to address. Queries written in SQL are not supported.
 
 In the [Detection Rules explorer][8], you can use the {{< ui >}}Health Status{{< /ui >}} facet or search for `healthStatus:needs_attention` to filter for rules that Cloud SIEM has detected potential issues with.
 
