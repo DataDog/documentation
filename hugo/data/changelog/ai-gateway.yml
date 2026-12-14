@@ -248,3 +248,87 @@ entries:
       - UpdateAiGatewayModel
     title: Add AI Gateway model update and delete endpoints that take the 
       canonical ID as a query parameter
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - BulkCreateAiGatewayModels
+      - CreateAiGatewayBudget
+      - CreateAiGatewayDataCaptureOverride
+      - CreateAiGatewayModel
+      - CreateAiGatewayModelGroup
+      - CreateAiGatewayProvider
+      - CreateAiGatewayRateLimit
+      - CreateAiGatewayRoutingRule
+      - DeleteAIGatewayModelByCanonical
+      - DeleteAIGatewayModelPricingByCanonical
+      - DeleteAiGatewayBudget
+      - DeleteAiGatewayDataCaptureOverride
+      - DeleteAiGatewayModel
+      - DeleteAiGatewayModelGroup
+      - DeleteAiGatewayModelPricing
+      - DeleteAiGatewayPolicy
+      - DeleteAiGatewayProvider
+      - DeleteAiGatewayRateLimit
+      - DeleteAiGatewayRoutingRule
+      - GetAIGatewayModelPricingByCanonical
+      - GetAiGatewayBudget
+      - GetAiGatewayBudgetCurrentPeriod
+      - GetAiGatewayBudgetInstancesSummary
+      - GetAiGatewayDataCaptureConfiguration
+      - GetAiGatewayGovernance
+      - GetAiGatewayModelGroup
+      - GetAiGatewayModelPricing
+      - GetAiGatewayPolicy
+      - GetAiGatewayProvider
+      - GetAiGatewayRateLimit
+      - GetAiGatewayRateLimitInstancesSummary
+      - GetAiGatewayRateLimitUsage
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayBudgetInstanceDimensions
+      - ListAiGatewayBudgetInstances
+      - ListAiGatewayBudgets
+      - ListAiGatewayModelGroups
+      - ListAiGatewayModels
+      - ListAiGatewayModelsByCanonical
+      - ListAiGatewayPolicies
+      - ListAiGatewayProviderModels
+      - ListAiGatewayProviders
+      - ListAiGatewayRateLimitInstances
+      - ListAiGatewayRateLimitInstancesSummaries
+      - ListAiGatewayRateLimits
+      - ListAiGatewayRoutingRules
+      - OverrideAiGatewayBudgetInstanceCapacity
+      - ResetAiGatewayBudgetInstanceSpend
+      - UpdateAIGatewayModelByCanonical
+      - UpdateAIGatewayModelPricingByCanonical
+      - UpdateAiGatewayBudget
+      - UpdateAiGatewayDataCaptureOverride
+      - UpdateAiGatewayGovernance
+      - UpdateAiGatewayModel
+      - UpdateAiGatewayModelGroup
+      - UpdateAiGatewayModelPricing
+      - UpdateAiGatewayProvider
+      - UpdateAiGatewayRateLimit
+      - UpdateAiGatewayRoutingRule
+      - UpsertAiGatewayPolicy
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42696
+    operations:
+      - CreateAiGatewayRoutingRule
+      - DeleteAiGatewayRoutingRule
+      - GetAiGatewayRoutingRule
+      - ListAiGatewayRoutingRules
+      - UpdateAiGatewayRoutingRule
+    title: Add fallback status codes to AI Gateway routing rules
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42778
+    operations:
+      - CreateAiGatewayBudget
+      - GetAiGatewayBudget
+      - ListAiGatewayBudgets
+      - UpdateAiGatewayBudget
+    title: Allow changing an AI Gateway budget's scope

@@ -110,3 +110,48 @@ entries:
       - ValidateMonitor
       - ValidateMonitorUserTemplate
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CheckCanDeleteMonitor
+      - CreateMonitor
+      - CreateMonitorConfigPolicy
+      - CreateMonitorNotificationRule
+      - CreateMonitorUserTemplate
+      - DeleteMonitor
+      - DeleteMonitorConfigPolicy
+      - DeleteMonitorNotificationRule
+      - DeleteMonitorUserTemplate
+      - GetMonitor
+      - GetMonitorConfigPolicy
+      - GetMonitorNotificationRule
+      - GetMonitorNotificationRules
+      - GetMonitorUserTemplate
+      - ListMonitorConfigPolicies
+      - ListMonitorUserTemplates
+      - ListMonitors
+      - MuteAllMonitors
+      - MuteMonitor
+      - SearchMonitorGroups
+      - SearchMonitors
+      - UnmuteAllMonitors
+      - UnmuteMonitor
+      - UpdateMonitor
+      - UpdateMonitorConfigPolicy
+      - UpdateMonitorNotificationRule
+      - UpdateMonitorUserTemplate
+      - ValidateExistingMonitor
+      - ValidateExistingMonitorUserTemplate
+      - ValidateMonitor
+      - ValidateMonitorUserTemplate
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42509
+    operations:
+      - CreateMonitorNotificationRule
+      - GetMonitorNotificationRule
+      - GetMonitorNotificationRules
+      - UpdateMonitorNotificationRule
+    title: Add bundle_config.enabled to Monitor Notification Rule

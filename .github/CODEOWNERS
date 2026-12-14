@@ -73,6 +73,7 @@ hugo/data/                                                                      
 hugo/config/_default/menus/                                                                  @DataDog/documentation
 hugo/config/_default/params.yaml                                                             @DataDog/documentation
 hugo/config/_default/params.*.yaml                                                           @DataDog/documentation
+shared/site_support.yaml                                                                     @DataDog/documentation
 hugo/layouts/shortcodes/**/*.md                                                              @DataDog/documentation
 
 hugo/data/reference/                                                                         @DataDog/WebOps-Platform @DataDog/documentation @DataDog/docs-dev

@@ -14,6 +14,9 @@ further_reading:
     - link: '/opentelemetry/setup/ddot_collector/'
       text: 'DDOT Collector'
       tag: 'Documentation'
+    - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+      tag: "Blog"
+      text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
     - link: 'https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/'
       text: 'OpenTelemetry Operator automatic instrumentation'
       tag: 'External Site'

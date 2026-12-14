@@ -4,6 +4,9 @@ further_reading:
 - link: "/opentelemetry/schema_semantics/metrics_mapping/"
   tag: "Documentation"
   text: "OpenTelemetry Metrics Mapping"
+- link: "https://www.datadoghq.com/blog/opentelemetry-native-database-metrics/"
+  tag: "Blog"
+  text: "How OTel users can monitor databases natively in Datadog"
 ---
 
 This page covers Datadog-supported OpenTelemetry (OTel) integrations. These integrations allow you to collect and monitor your observability data using OpenTelemetry in Datadog.

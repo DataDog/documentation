@@ -23,7 +23,7 @@ A journey can include assets from [Product Analytics][2], [Real User Monitoring 
 |--------|-----------------|
 | Create or edit a journey | Journey Monitoring write |
 | Create a journey's [Synthetic test suite][5] | Journey Monitoring write and Synthetic Monitoring write |
-| Link or edit [RUM operations][6] | Journey Monitoring write and RUM write |
+| Link or edit [Critical Operations][6] | Journey Monitoring write and RUM write |
 
 Journey Monitoring write access is sufficient to create a journey. Datadog creates its Synthetic test suite only if you also have Synthetic Monitoring write access. Otherwise, Datadog creates the journey without a test suite. Add a test suite later with the required access.
 
@@ -34,7 +34,7 @@ Journey Monitoring write access is sufficient to create a journey. Datadog creat
 | View an event-based journey and its details | Journey Monitoring read and RUM read on the journey's RUM application |
 | View a Synthetics-only journey | Journey Monitoring read |
 | View a test suite, its tests, and [uptime SLO][7] | Synthetic Monitoring read and a read restriction policy on the suite |
-| View linked RUM operations | Journey Monitoring read and RUM read |
+| View linked operations | Journey Monitoring read and RUM read |
 | View an operation's SLO | SLO read |
 | View journey [Session Replays][8] | RUM read, subject to RUM data access controls |
 
@@ -47,6 +47,6 @@ Journey Monitoring write access is sufficient to create a journey. Datadog creat
 [3]: /real_user_monitoring/
 [4]: /synthetics/
 [5]: /synthetics/test_suites/
-[6]: /real_user_monitoring/operations_monitoring/
+[6]: /real_user_monitoring/track_critical_operations/
 [7]: /synthetics/test_suites/#service-level-objectives
 [8]: /session_replay/

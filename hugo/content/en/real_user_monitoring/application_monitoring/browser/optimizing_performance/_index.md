@@ -42,7 +42,7 @@ To optimize your application, ensure you are using:
 
 ## Selecting a vital
 
-Navigate to the [Optimization page][5], found under the [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Performance Monitoring{{< /ui >}}][6] tab.
+Navigate to the [Vitals page][5] at {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}} > {{< ui >}}Investigate{{< /ui >}} > {{< ui >}}Vitals{{< /ui >}}.
 
 {{< img src="real_user_monitoring/browser/optimizing_performance/page-selectors.png" alt="You can check the Optimization page for the top most visited pages or specific pages." style="width:100%;" >}}
 
@@ -135,7 +135,7 @@ You can enable Lighthouse audits from a RUM application or from Synthetic Monito
 
 ### View Lighthouse results
 
-After the test runs, Lighthouse results appear in two places under [{{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Performance Monitoring{{< /ui >}}][6]. The Lighthouse panel and table are scoped only by application, view, and time frame. Other page filters, such as browser, country, or team, do not apply.
+After the test runs, Lighthouse results appear in two places under {{< ui >}}Digital Experience{{< /ui >}} > {{< ui >}}Real User Monitoring{{< /ui >}}. You can find them on the Optimization page and on the [{{< ui >}}Summary{{< /ui >}}][6] page. The Lighthouse panel and table are scoped only by application, view, and time frame. Other page filters, such as browser, country, or team, do not apply.
 
 On the **Optimization page**, when a single view is selected, the {{< ui >}}Lighthouse{{< /ui >}} panel shows the view's most recent audit in the selected time frame:
 
@@ -149,7 +149,7 @@ From the panel, you can open the report in the Lighthouse viewer, download it as
 
 {{< img src="real_user_monitoring/browser/optimizing_performance/lighthouse-panel.png" alt="The Lighthouse panel showing category scores, lab metrics, audit results, and a score trend over time." style="width:100%;" >}}
 
-On the **Performance Monitoring summary page**, the {{< ui >}}Lighthouse{{< /ui >}} section shows the **Lighthouse scores by view** table, which compares scores across views. Use the percentile selector (p75 by default) to choose which percentile of audit scores in the selected time frame the table shows, and select a row to open the Optimization page for that view.
+On the **Summary** page, the {{< ui >}}Lighthouse{{< /ui >}} section, under {{< ui >}}Profiling{{< /ui >}} in the left rail, shows the **Lighthouse scores by view** table, which compares scores across views. Use the percentile selector (p75 by default) to choose which percentile of audit scores in the selected time frame the table shows, and select a row to open the Optimization page for that view.
 
 {{< img src="real_user_monitoring/browser/optimizing_performance/lighthouse-scores-by-view.png" alt="The Lighthouse scores by view table comparing category scores across RUM views, with a percentile selector." style="width:100%;" >}}
 
@@ -171,20 +171,20 @@ The Lighthouse score metrics are tagged with `application.id` and `view.name`.
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#event-timings-and-core-web-vitals
-[2]: /real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#how-loading-time-is-calculated
-[3]: /real_user_monitoring/application_monitoring/browser/setup/
+[1]: /real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#event-timings-and-core-web-vitals
+[2]: /real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#how-loading-time-is-calculated
+[3]: /real_user_monitoring/setup/install/?platform=browser
 [4]: /session_replay/
-[5]: https://app.datadoghq.com/rum/vitals
+[5]: https://app.datadoghq.com/rum/optimization
 [6]: https://app.datadoghq.com/rum/performance-monitoring
 [8]: https://web.dev/articles/lcp/
 [9]: https://web.dev/articles/fcp
 [10]: https://web.dev/articles/cls/
 [11]: https://web.dev/articles/inp/
-[12]: /real_user_monitoring/correlate_with_other_telemetry/profiling
+[12]: /real_user_monitoring/enrich_rum_data/collect_frontend_profiles/
 [13]: /real_user_monitoring/guide/browser-sdk-upgrade/#collect-long-animation-frames-as-long-tasks
-[14]: /real_user_monitoring/application_monitoring/browser/monitoring_page_performance/#diagnose-core-web-vitals-with-subparts
+[14]: /real_user_monitoring/setup/enable_rum/track_ui_latency/?platform=browser#diagnose-core-web-vitals-with-subparts
 [7]: /synthetics/browser_tests/
 [15]: https://developer.chrome.com/docs/lighthouse/overview/
 [16]: /synthetics/guide/explore-rum-through-synthetics/
-[17]: /real_user_monitoring/explorer/
+[17]: /real_user_monitoring/investigate_problems/explore_retained_data/

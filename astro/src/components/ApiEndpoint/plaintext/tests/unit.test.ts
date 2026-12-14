@@ -66,15 +66,22 @@ describe("apiEndpointNodes", () => {
     expect(out).not.toMatch(/^#\s+Get a thing/m);
   });
 
-  it("renders the unstable alert on a deprecated endpoint, as Hugo does", () => {
+  it("renders the deprecation alert on a deprecated endpoint", () => {
+    const out = render({ ...baseEndpoint, deprecated: true });
+    expect(out).toMatch(
+      /\{% alert level="warning" %\}\nThis endpoint is deprecated\.\n\{% \/alert %\}/,
+    );
+  });
+
+  it("renders the unstable alert on an unstable endpoint", () => {
     const out = render({
       ...baseEndpoint,
-      deprecated: true,
       unstable: true,
       unstableMessage: "Subject to change.",
     });
     expect(out).toContain("{% alert");
     expect(out).toContain("Subject to change.");
+    expect(out).not.toContain("This endpoint is deprecated.");
   });
 
   it("puts the description under an Overview heading after the region table", () => {
