@@ -120,7 +120,7 @@ Because you can't [enable Archive Search](#archive-search) with a templated pref
 
 {{< img src="observability_pipelines/destinations/google_cloud_storage_path_template.png" alt="The Configure Bucket page with the Path field set to /web-store/." style="width:60%;" >}}
 
-If the {{< ui >}}Prefix{{< /ui >}} field for the Datadog Archive - Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
+If the {{< ui >}}Prefix{{< /ui >}} field for the Datadog Archives - Google Cloud Storage destination is `{{service}}/` and the Log Archive {{< ui >}}Path{{< /ui >}} is `/web-store/`, the archived log files are stored as `/web-store/<date>/<hour>/<filename>`.
 
 ## Secret defaults
 
