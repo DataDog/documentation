@@ -103,7 +103,7 @@ On managed services such as Azure Kubernetes Service (AKS) and Google Kubernetes
 
 If traces from your application pods have host and span tags but no container or pod tags, such as `container_id` or `pod_name`, the Agent can't identify which container sent the traces. This can happen on nodes that use cgroup v2. On these nodes, `/proc/self/cgroup` inside the container may not include the container ID, so the SDK can't send it to the Agent.
 
-To resolve this, configure your application pods to send traces to the Agent over Unix Domain Socket (UDS). With UDS, the Agent identifies the process that sent the traces and resolves its container, even on cgroup v2 nodes. This requires:
+Configure your application pods to send traces to the Agent over Unix Domain Socket (UDS). With UDS, the Agent identifies the process that sent the traces and resolves its container, even on cgroup v2 nodes. This requires:
 
 - Agent v7.49.1 or later.
 - The Agent running in the host PID namespace, so it can look up the sending process. The Datadog Helm chart does this by default (`datadog.useHostPID: true`). With the Datadog Operator, set `spec.override.nodeAgent.hostPID: true` in your `DatadogAgent` resource.
