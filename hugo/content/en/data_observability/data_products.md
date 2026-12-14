@@ -38,59 +38,61 @@ To create a data product:
 1. Go to {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Data products{{< /ui >}} and click {{< ui >}}Create data product{{< /ui >}}.
 2. Enter a name. Optionally, add a Markdown description, a domain, and owners (users or teams).
 3. Click {{< ui >}}Create Data Product{{< /ui >}}.
-4. On the product's page, click {{< ui >}}Add Assets{{< /ui >}} and select the assets that make up the product.
+4. On the data product's page, click {{< ui >}}Add Assets{{< /ui >}} and select the assets that make up the data product.
 
-Adding an asset to a product doesn't move or change it, and an asset can be in more than one product. An asset's catalog page lists the products it's in, and those products' domains.
+Adding an asset to a data product doesn't move or change it, and an asset can be in more than one data product. An asset's catalog page lists the data products it's in, and those data products' domains.
 
 ### Public assets
 
-Most of a product's assets are intermediate steps. Mark the ones people should use outside the product, such as the final tables analysts query, as **public**. On the product's {{< ui >}}Assets{{< /ui >}} tab, turn on {{< ui >}}Public{{< /ui >}} for each one. You can also set it for each asset in {{< ui >}}Edit assets{{< /ui >}}.
+A data product's **public** assets are the ones people outside the data product should use, such as the final tables analysts query. Its other assets, such as staging tables and the jobs that build them, are how the data product gets made. Marking assets public tells consumers which ones to depend on.
+
+Public assets are listed on the data product's {{< ui >}}Summary{{< /ui >}} and labeled {{< ui >}}Public{{< /ui >}} in its lineage.
+
+To mark an asset public, turn on {{< ui >}}Public{{< /ui >}} for it on the data product's {{< ui >}}Assets{{< /ui >}} tab. You can also set it for each asset in {{< ui >}}Edit assets{{< /ui >}}. Turning off {{< ui >}}Public{{< /ui >}}, or removing the asset from the data product, unmarks it.
 
 {{< img src="data_observability/data_products/public-assets.png" alt="A data product's Assets tab, with the Public toggle turned on for two Snowflake tables" style="width:100%;" >}}
 
-Public assets are listed on the product's {{< ui >}}Summary{{< /ui >}} and labeled {{< ui >}}Public{{< /ui >}} in its lineage. Turning off {{< ui >}}Public{{< /ui >}}, or removing the asset from the product, unmarks it.
+### The data product page
 
-### The product page
+The data product's {{< ui >}}Summary{{< /ui >}} tab shows:
 
-The product's {{< ui >}}Summary{{< /ui >}} tab shows:
-
-- The monitors that cover the product, its owners, and its details and description.
+- The monitors that cover the data product, its owners, and its details and description.
 - Its public assets.
-- Its health, with a lineage summary of what feeds the product, its assets, and what reads from them. Each group shows its worst monitor status. Click {{< ui >}}View lineage{{< /ui >}} for the full graph.
+- Its health, with a lineage summary of what feeds the data product, its assets, and what reads from them. Each group shows its worst monitor status. Click {{< ui >}}View lineage{{< /ui >}} for the full graph.
 
 {{< img src="data_observability/data_products/data-product-summary.png" alt="A data product's Summary tab, showing its monitors, owners, details, public assets, and a lineage summary with its health status" style="width:100%;" >}}
 
 The health status is one of:
 
 {{< ui >}}ALERT{{< /ui >}}
-: A monitor on one of the product's assets is in Alert or Warn.
+: A monitor on one of the data product's assets is in Alert or Warn.
 
 {{< ui >}}AT RISK{{< /ui >}}
-: Only something upstream of the product has a monitor in Alert or Warn.
+: Only something upstream of the data product has a monitor in Alert or Warn.
 
 {{< ui >}}OK{{< /ui >}}
-: No monitors in Alert or Warn on the product's assets or anything upstream of them.
+: No monitors in Alert or Warn on the data product's assets or anything upstream of them.
 
-Other tabs list the product's {{< ui >}}Assets{{< /ui >}} and show its {{< ui >}}Lineage{{< /ui >}} and {{< ui >}}Monitors{{< /ui >}}. For products that contain tables, {{< ui >}}Queries{{< /ui >}} and {{< ui >}}Schema Changes{{< /ui >}} tabs cover those tables.
+Other tabs list the data product's {{< ui >}}Assets{{< /ui >}} and show its {{< ui >}}Lineage{{< /ui >}} and {{< ui >}}Monitors{{< /ui >}}. For data products that contain tables, {{< ui >}}Queries{{< /ui >}} and {{< ui >}}Schema Changes{{< /ui >}} tabs cover those tables.
 
 ### Monitor a data product
 
-The {{< ui >}}Monitors{{< /ui >}} tab recommends monitors that cover the whole product:
+The {{< ui >}}Monitors{{< /ui >}} tab recommends monitors that cover the whole data product:
 
 {{< ui >}}Freshness{{< /ui >}}
-: Alerts when a table in the product stops updating on schedule.
+: Alerts when a table in the data product stops updating on schedule.
 
 {{< ui >}}Row count{{< /ui >}}
-: Alerts when a table in the product gains or loses rows unexpectedly.
+: Alerts when a table in the data product gains or loses rows unexpectedly.
 
 Job failures
-: Alerts when any job of one type in the product fails, such as {{< ui >}}dbt model failures{{< /ui >}}.
+: Alerts when any job of one type in the data product fails, such as {{< ui >}}dbt model failures{{< /ui >}}.
 
 {{< img src="data_observability/data_products/data-product-monitors.png" alt="A data product's Monitors tab, recommending Freshness, Row count, and dbt model failure monitors, next to a Custom monitor card" style="width:100%;" >}}
 
-Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients, which start as the product's owners. These monitors follow the product's membership, so they cover assets you add later. If the product contains a schema, they also cover the tables in it.
+Click {{< ui >}}Add monitor{{< /ui >}} and confirm the recipients, which start as the data product's owners. These monitors follow the data product's membership, so they cover assets you add later. If the data product contains a schema, they also cover the tables in it.
 
-To build any other monitor, click {{< ui >}}Create monitor{{< /ui >}} on the {{< ui >}}Custom monitor{{< /ui >}} card. The monitor starts out scoped to the product's tables.
+To build any other monitor, click {{< ui >}}Create monitor{{< /ui >}} on the {{< ui >}}Custom monitor{{< /ui >}} card. The monitor starts out scoped to the data product's tables.
 
 Deleting a data product doesn't delete its assets. The monitors created for it are deleted along with it.
 
@@ -109,13 +111,13 @@ You can also link a term from an asset. In the asset's {{< ui >}}Glossary terms{
 
 ## Domains
 
-To create a domain, go to {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Domains{{< /ui >}} and click {{< ui >}}Create domain{{< /ui >}}. Then use {{< ui >}}Edit data products{{< /ui >}} and {{< ui >}}Edit glossary terms{{< /ui >}} on its page to add members. You can also choose a domain when you create or edit a product or term.
+To create a domain, go to {{< ui >}}Catalog{{< /ui >}} > {{< ui >}}Domains{{< /ui >}} and click {{< ui >}}Create domain{{< /ui >}}. Then use {{< ui >}}Edit data products{{< /ui >}} and {{< ui >}}Edit glossary terms{{< /ui >}} on its page to add members. You can also choose a domain when you create or edit a data product or glossary term.
 
-A product or term belongs to at most one domain. Assigning it to a new domain removes it from the old one. The domain's page lists its products, with each one's monitor status and owners, and its terms with their definitions.
+A data product or glossary term belongs to at most one domain. Assigning it to a new domain removes it from the old one. The domain's page lists its data products, with each one's monitor status and owners, and its glossary terms with their definitions.
 
 {{< img src="data_observability/data_products/domain-summary.png" alt="A domain's Summary tab, listing its data products with their monitor status and its glossary terms with their definitions" style="width:100%;" >}}
 
-Deleting a domain doesn't delete its products or terms. It removes them from the domain.
+Deleting a domain doesn't delete its data products or glossary terms. It removes them from the domain.
 
 ## Limits
 
