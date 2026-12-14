@@ -2,16 +2,19 @@
 aliases:
 - /ja/serverless/azure_app_services/azure_app_services_linux
 further_reading:
+- link: /tracing/trace_collection/single-step-apm/
+  tag: ドキュメント
+  text: Single Step APM インスツルメンテーション
 - link: https://www.datadoghq.com/blog/monitor-azure-app-service-linux/
   tag: ブログ
-  text: Datadog で Azure App Service 上の Linux Web アプリを監視する
+  text: Datadog を使用して Azure App Service 上の Linux Web アプリを監視する
 title: Azure App Service - Linux コード
 ---
 ## 概要 {#overview}
 
-このページでは、Datadog Agent を使用して Linux Azure App Service アプリケーションをインスツルメントする方法について説明します。このページの手順では、サイドカーコンテナと Linux Azure App Service のアプリケーション設定を使用して、アプリケーションのインスツルメンテーションとその構成の管理を行います。
+このページでは、Datadog Agent を使用して Linux Azure App Service アプリケーションをインスツルメントする方法について説明します。このページの手順では、サイドカーコンテナと Linux Azure App Service のアプリケーション設定を使用して、アプリケーションをインスツルメントし、その構成を管理します。
 
-サイドカーアプローチを使用しないことを希望する場合 (非推奨)、代わりに [Datadog ラッパーを使用して Azure App Service - Linux コードデプロイメントをインスツルメントする][1] 手順に従うことができます。
+サイドカー方式を使用しない場合(非推奨)は、代わりに [Datadog ラッパーを使用した Azure App Service - Linux コードデプロイのインスツルメンテーション][1]の手順に従います。
 
 **サポートされているランタイム**: Java、Node.js、.NET、PHP、Python
 
@@ -19,146 +22,42 @@ title: Azure App Service - Linux コード
 
 ### Azure インテグレーション {#azure-integration}
 
-[Datadog-Azure インテグレーション][10] をまだインストールしていない場合は、メトリクスとログを収集するためにこのインテグレーションをインストールしてください。
-
-### アプリケーション {#application}
-
-ご使用の言語に対応した SDK をインストールします。
-
-{{< tabs >}}
-{{% tab "Java" %}}
-
-Java は、コマンドライン引数 `javaagent` を使用したインスツルメンテーションコードの追加をサポートしています。
-
-1. [Datadog Java SDK の最新バージョン][101] をダウンロードします。
-1. SDK をプロジェクト内に配置します。これをデプロイメントに含める必要があります。
-   `azure-webapp-maven` プラグインを使用している場合は、Java SDK をタイプ `lib` のリソースエントリーとして追加できます。
-1. 環境変数 `JAVA_OPTS` に `--javaagent:/home/site/lib/dd-java-agent.jar` を設定します。アプリケーションがデプロイされると、Java トレーサーが `/home/site/lib/dd-java-agent.jar` にコピーされます。
-
-アプリケーションの起動時にインスツルメンテーションが開始されます。
-
-[101]: https://dtdg.co/latest-java-tracer
-
-{{% /tab %}}
-{{% tab "Node.js" %}}
-
-1. パッケージをインストールします。`dd-trace`
-   ```
-   npm install dd-trace
-   ```
-2. `NODE_OPTIONS` 環境変数を使用して Node.js トレーサーを初期化します。
-   ```
-   NODE_OPTIONS='--require dd-trace/init'
-   ```
-
-{{% /tab %}}
-{{% tab ".NET" %}}
-
-`Datadog.Trace.Bundle` Nuget パッケージをプロジェクトに追加します。詳細については、[Nuget パッケージページ][102] を参照してください。
-
-たとえば、次のようになります。
-
-```shell
-dotnet add package Datadog.Trace.Bundle --version 3.21.0
-```
-
-[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
-
-{{% /tab %}}
-{{% tab "PHP" %}}
-
-次のスクリプトを実行して、Datadog の PHP SDK をインストールします。
-startup.sh:
-
-```bash
-#!/usr/bin/env bash
-
-echo "Setting up Datadog tracing for PHP"
-DD_PHP_TRACER_VERSION=1.8.3
-DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
-
-echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
-if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
-    eval "php datadog-setup.php --php-bin=all"
-else
-    echo "Downloading the tracer was unsuccessful"
-    return
-fi
-
-# This line is can be uncommented if the project contains an nginx configuration in the project root
-# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
-
-service nginx reload
-```
-
-この bash スクリプトは、トレースモジュールを PHP にインストールしてから NGINX サービスを再起動する起動コマンドとして実行されることを想定しています。
-
-{{% /tab %}}
-{{% tab "Python" %}}
-
-1. プロジェクトに `ddtrace` を追加します。
-1. 起動コマンドを変更します。新しいコマンドは、古いコマンドが引数として指定された `ddtrace-run` を実行する必要があります。つまり、起動コマンドが `foo` である場合、`ddtrace-run foo` を実行するようにこのコマンドを変更します。
-
-   たとえば、次のようになります。
-   ```ssh
-   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
-   ```
-
-{{% /tab %}}
-{{< /tabs >}}
+まだインストールしていない場合は、[Datadog-Azure インテグレーション][10]をインストールして、メトリクスとログを収集します。
 
 ### インスツルメンテーション {#instrumentation}
 
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-#### ローカル {#locally}
+Azure で認証されたシェル([Azure Cloud Shell][203]、または [Azure CLI][202] で `az login` を実行した後のローカルシェルなど)から、最新の [Datadog CLI][201] を使用します。
 
-[Datadog CLI][201] をインストールします。
-
-```shell
-npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-aas
-```
-
-[Azure CLI][202] をインストールし、`az login` で認証します。
-
-次に、サイドカーコンテナを設定するために、下記のコマンドを実行します。
+次のコマンドを実行して、サイドカーコンテナを構成し、Single Step Instrumentation (プレビュー)を使用して Datadog SDK をインストールします。
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
 export DD_SITE=<DATADOG_SITE>
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Datadog サイトを設定します。 {{< region-param key="dd_site" code="true" >}}です。デフォルトは `datadoghq.com` です。
+`DD_SITE` を次のように設定します:  {{< region-param key="dd_site" code="true" >}} (デフォルトは `datadoghq.com` です)。統合サービスタグ付けには、`--service`、`--env`、`--version` などのフラグを使用します。すべてのオプションを確認するには、コマンドに `--help` を追加します。
 
-`--service` や `--env` などのほかのフラグも使用して、サービスや環境のタグを設定することができます。すべてのオプションのリストを表示するには、`datadog-ci aas instrument --help` を実行してください。
+**Single Step Instrumentation (プレビュー)**: `--apm-enabled` は Datadog SDK を自動的にインストールするため、APM トレースのセットアップセクションをスキップできます。サポートされているランタイムについては、[Single Step Instrumentation の互換性][204]を参照します。デプロイ時間を短縮する場合や SDK を自分で管理する場合は、`--apm-enabled` を省略し、[APM トレースのセットアップ](#set-up-apm-tracing)セクションで手動でインストールします。
 
-`datadog-ci aas instrument`は、インスツルメンテーションを設定するために一度だけ実行する必要があります。コードをデプロイするたびに再実行する必要はありません。Datadog の構成を変更する場合にのみ再実行してください。
-
-#### Azure Cloud Shell {#azure-cloud-shell}
-
-[Azure Cloud Shell][203] で Datadog CLI を使用するには、クラウドシェルを開き、`DD_API_KEY` 環境変数に API キーを指定し、`DD_SITE` 環境変数にサイトを設定し、`npx` を使用して CLI を直接実行します。
-
-```shell
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_SITE=<DATADOG_SITE>
-npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
-```
-
+`aas instrument`コマンドは1回だけ実行すればよく、その設定はその後のデプロイでも保持されます。自動トレースを停止する場合や Datadog SDK を自分で管理する場合は、`--apm-enabled` を指定せずにコマンドを再実行します。データの送信を停止し、この Web App から Datadog のインスツルメンテーションをすべて削除するには、同じ指定子を使用して `npx -y @datadog/datadog-ci@latest aas uninstrument` を実行します。
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 [203]: https://portal.azure.com/#cloudshell/
+[204]: /ja/tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-[Datadog Terraform module for Linux Web Apps][1] は、必要な環境変数と serverlessinit サイドカーを追加することで、[azurerm_linux_web_app][2] リソースをラップし、Datadog Serverless Monitoring 用に Web App を自動的に設定します。
+[Linux Web App 用 Datadog Terraform モジュール][1]は [azurerm_linux_web_app][2] リソースをラップし、必要な環境変数と serverless-init サイドカーを追加することで、Datadog Serverless Monitoring 用に Web App を自動的に設定します。
 
-まだ Terraform を設定していない場合は、[Terraform をインストール][3] し、新しいディレクトリを作成し、`main.tf` というファイルを作成してください。
+Terraform をまだ設定していない場合は、[Terraform をインストール][3]し、新しいディレクトリを作成して、`main.tf` という名前のファイルを作成します。
 
-次に、必要に応じて変更しながら、Terraform 構成に下記を追加します。
+次に、Terraform 設定に以下を追加し、必要に応じて更新します。
 
 ```tf
 variable "datadog_api_key" {
@@ -205,9 +104,9 @@ module "my_web_app" {
 }
 ```
 
-最後に `terraform apply` を実行し、プロンプトに従って操作します。
+最後に `terraform apply` を実行し、プロンプトに従います。
 
-[Datadog Linux Web App モジュール][4] は、Web App リソースのみをデプロイするため、別途 [コードをデプロイ][5] する必要があります。
+[Datadog Linux Web App モジュール][4]は Web App リソースのみをデプロイするため、[コードをデプロイ][5]する作業は別途行う必要があります。
 
 [1]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/linux
 [2]: https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/linux_web_app
@@ -218,7 +117,7 @@ module "my_web_app" {
 {{% /tab %}}
 {{% tab "Bicep" %}}
 
-既存の Web App を更新して、下記のように、必要な Datadog アプリ設定とサイドカーを含めてください。
+既存の Web App を更新し、必要な Datadog アプリ設定とサイドカーを以下のように追加します。
 
 ```bicep
 resource webApp 'Microsoft.Web/sites@2025-03-01' = {
@@ -272,13 +171,13 @@ resource sidecar 'Microsoft.Web/sites/sitecontainers@2025-03-01' = {
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-すべての環境変数の説明については、[[手動] タブ](?tab=manual#instrumentation)を参照してください。
+すべての環境変数の説明については、[[Manual] (手動) タブ](?tab=manual#instrumentation)を参照します。
 
 
 {{% /tab %}}
 {{% tab "ARM テンプレート" %}}
 
-既存の Web App を更新して、下記のように、必要な Datadog アプリ設定とサイドカーを含めてください。
+既存の Web App を更新し、必要な Datadog アプリ設定とサイドカーを以下のように追加します。
 
 ```jsonc
 {
@@ -355,95 +254,95 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-すべての環境変数の説明については、[[手動] タブ](?tab=manual#instrumentation)を参照してください。
+すべての環境変数の説明については、[[Manual] (手動) タブ](?tab=manual#instrumentation)を参照します。
 
 {{% /tab %}}
-{{% tab "手動" %}}
+{{% tab "[Manual] (手動)" %}}
 
-1. **Datadog 用のサイドカーコンテナを構成します**。
+1. **Datadog 用のサイドカーコンテナを設定します**。
 
-   1. Azure で [{{< ui >}}Deployment{{< /ui >}}] (デプロイメント) > [{{< ui >}}Deployment Center{{< /ui >}}] に移動します。[{{< ui >}}Containers{{< /ui >}}] (コンテナ) タブを選択します。
-   1. [{{< ui >}}Add{{< /ui >}}] (追加) をクリックして [{{< ui >}}Custom container{{< /ui >}}] (カスタムコンテナ) を選択します。
-   1.  [{{< ui >}}Edit container{{< /ui >}}] (コンテナの編集) フォームで以下のように指定します。
-      - {{< ui >}}Image source{{< /ui >}} (イメージソース): Other container registries (その他のコンテナレジストリ)
-      - {{< ui >}}Image type{{< /ui >}} (イメージタイプ): Public (公開)
+   1. Azure で、{{< ui >}}Deployment{{< /ui >}} > {{< ui >}}Deployment Center{{< /ui >}}に移動します。{{< ui >}}Containers{{< /ui >}}タブを選択します。
+   1. {{< ui >}}Add{{< /ui >}}をクリックし、{{< ui >}}Custom container{{< /ui >}}を選択します。
+   1. {{< ui >}}Edit container{{< /ui >}} フォームで、以下を入力します: 
+      - {{< ui >}}Image source{{< /ui >}}: [Other container registries] (その他のコンテナレジストリ)
+      - {{< ui >}}Image type{{< /ui >}}: [Public] (パブリック)
       - {{< ui >}}Registry server URL{{< /ui >}}: `index.docker.io`
       - {{< ui >}}Image and tag{{< /ui >}}: `datadog/serverless-init:latest`
       - {{< ui >}}Port{{< /ui >}}: 8126
-      - [{{< ui >}}Environment variables{{< /ui >}}] (環境変数) で [{{< ui >}}Allow access to all app settings{{< /ui >}}] (すべてのアプリの設定へのアクセスを許可する) オプションを有効にします。
+      - {{< ui >}}Environment variables{{< /ui >}}で、{{< ui >}}Allow access to all app settings{{< /ui >}}オプションを有効にします。
 
-        {{< img src="serverless/azure_app_service/app_settings.png" alt="Azure の環境変数セクション。[Allow access to all app settings] (すべてのアプリ設定へのアクセスを許可する) オプションがチェックボックスで有効になっています。" >}}
+        {{< img src="serverless/azure_app_service/app_settings.png" alt="Azure の [Environment Variables] (環境変数) セクション。[Allow access to all app settings] (すべてのアプリ設定へのアクセスを許可する) オプションがチェックボックスで有効になっています。" >}}
 
-   1. [{{< ui >}}Apply{{< /ui >}}] (適用) を選択します。
+   1. {{< ui >}}Apply{{< /ui >}}を選択します。
 
-2. **環境変数を構成します**。
-   Azure の [{{< ui >}}Settings{{< /ui >}}] (設定) > [{{< ui >}}Environment Variables{{< /ui >}}] (環境変数) > [{{< ui >}}App Settings{{< /ui >}}] (アプリの設定) で、以下のキーと値のペアを追加します。
+2. **環境変数を設定します**。
+   Azure で、{{< ui >}}Settings{{< /ui >}} > {{< ui >}}Environment Variables{{< /ui >}} > {{< ui >}}App Settings{{< /ui >}} に以下のキーと値のペアを追加します: 
 
 `DD_API_KEY`
 : **値**: Datadog API キー。<br>
-Datadog の [[Organization Settings] (オーガニゼーション設定) > [API Keys] (API キー)][301] を参照してください。<br>
+Datadog の [Organization Settings > API Keys][301] を参照します。<br>
 
 `DD_SITE`
 : **値**:{{< region-param key="dd_site" code="true" >}}<br>
 [Datadog サイト][302]。デフォルトは `datadoghq.com` です。<br>
-このページの右ナビゲーションバーにある [Datadog Site] (Datadog サイト) ドロップダウンメニューを使用して、サイトを選択します。<br>
+このページの右側のナビゲーションバーにある [Datadog Site] (Datadog サイト) ドロップダウンメニューを使用して、サイトを選択します。<br>
 
 `DD_SERVICE`
 : **値**: アプリケーションのサービス名。<br>
-デフォルトでは `package.json` の name フィールドの値が使用されます。<br>
-`service` タグの詳細については、[Unified Service Tagging][303] を参照してください。<br>
+デフォルトは `package.json` の名前フィールドの値です。<br>
+`service` タグの詳細については、[Unified Service Tagging][303] を参照します。<br>
 
 `DD_ENV`
 : **値**: アプリケーションの環境名。<br>
-このフィールドにはデフォルト値はありません。<br>
-`env` タグの詳細については、[Unified Service Tagging][303] を参照してください。<br>
+このフィールドにデフォルト値はありません。<br>
+`env` タグの詳細については、[Unified Service Tagging][303] を参照します。<br>
 
 `DD_VERSION`
 : **値**: アプリケーションのバージョン。<br>
-このフィールドにはデフォルト値はありません。<br>
-`version` タグの詳細については、[Unified Service Tagging][303] を参照してください。<br>
+このフィールドにデフォルト値はありません。<br>
+`version` タグの詳細については、[Unified Service Tagging][303] を参照します。<br>
 
 `WEBSITES_ENABLE_APP_SERVICE_STORAGE`
 : **値**: `true`<br>
-この環境変数を `true` に設定すると、`/home/` マウントが持続し、サイドカーと共有されます。<br>
+この環境変数を `true` に設定すると、`/home/` マウントが維持され、サイドカーと共有できるようになります。<br>
 
 `DD_SERVERLESS_LOG_PATH`
 : **値**: サイドカーがログを収集するために使用するログパス。<br>
-ログの書き込み先。たとえば、`/home/LogFiles/*.log` や `/home/LogFiles/myapp/*.log` などです。<br>
+ログの書き込み先。例: `/home/LogFiles/*.log` または `/home/LogFiles/myapp/*.log`。<br>
 
 `DD_AAS_INSTANCE_LOGGING_ENABLED`
 : **値**: false <br>
-`true` の場合、追加のファイルパス (`/home/LogFiles/*$COMPUTERNAME*.log`) に対してログ収集が自動的に構成されます。
+`true` の場合、追加のファイルパス `/home/LogFiles/*$COMPUTERNAME*.log` に対してログ収集が自動的に構成されます。
 
 `DD_AAS_INSTANCE_LOG_FILE_DESCRIPTOR`
-: **値**: より正確なログテーリングのために使用されるオプションのファイル記述子。<br>
-頻繁なログローテーションがあるシナリオに推奨されます。たとえば `_default_docker` を設定すると、ローテーションされたファイルを無視し、Azure のアクティブなログファイルのみに集中するようにログテーラーが構成されます。<br>
+: **値**: ログの末尾をより正確に追跡するために使用するオプションのファイル記述子。<br>
+頻繁にログローテーションが発生するシナリオで推奨されます。たとえば、`_default_docker` を設定すると、ログテーラーはローテーション済みのファイルを無視し、Azure のアクティブなログファイルのみを追跡するようになります。<br>
 
-<div class="alert alert-info">アプリケーションに複数のインスタンスがある場合、アプリケーションのログファイル名に <code>$COMPUTERNAME</code> 変数が含まれていることを確認してください。。これにより、ログテーリングによって、同じファイルを読み取る複数のインスタンスから重複したログが作成されないようになります。この機能変数を有効にすると、 <code>DD_SERVERLESS_LOG_PATH</code> が設定されることがなくなります。これは、重複するログの取り込みを防ぐことを目的としています。</div>
-
-
+<div class="alert alert-info">アプリケーションに複数のインスタンスがある場合は、アプリケーションのログファイル名に <code>$COMPUTERNAME</code> 変数が含まれていることを確認してください。これにより、ログテーリングが同じファイルを読み取っている複数のインスタンスから重複したログを作成することを防ぎます。この機能変数を有効にすると、 <code>DD_SERVERLESS_LOG_PATH</code> が設定されることも防ぎます。これは、重複したログの取り込みを防ぐためです。</div>
 
 
-{{% collapse-content title=".NET: 必要な追加の環境変数" level="h4" id="dotnet-additional-settings" %}}
 
-.NET アプリケーションの場合、以下の環境変数が**必須**です。詳細については、`Datadog.Tracer.Bundle` [Nuget パッケージの README ファイル][1] を参照してください。
+
+{{% collapse-content title=".NET: 追加で必要な環境変数" level="h4" id="dotnet-additional-settings" %}}
+
+.NET アプリケーションの場合、以下の環境変数が **必要** です。詳細は、`Datadog.Tracer.Bundle` [Nuget パッケージの README ファイル][1]を参照します。
 
 `DD_DOTNET_TRACER_HOME`
 : **値**: `/home/site/wwwroot/datadog`<br>
-Datadog .NET SDK を含むディレクトリのパス。<br>
+Datadog .NET SDK を含むディレクトリへのパス。<br>
 
 `CORECLR_ENABLE_PROFILING`
 : **値**: `1`<br>
-.NET ランタイムのインスツルメンテーション API を有効にします。<br>
+.NET ランタイムでインストルメンテーション API を有効にします。<br>
 
 `CORECLR_PROFILER`
 : **値**: `{846F5F1C-F9AE-4B07-969E-05C26BC060D8}`<br>
-Datadog の .NET インスツルメンテーションライブラリの識別子。<br>
+Datadog の .NET インストルメンテーションライブラリの識別子。<br>
 
 `CORECLR_PROFILER_PATH`
 : **値**: `/home/site/wwwroot/datadog/`<br>
-`linux-x64/Datadog.Trace.ClrProfiler.Native.so` (単一行)<br>
-.NET ランタイムによって読み込まれるインスツルメンテーションライブラリのパス。<br>
+`linux-x64/Datadog.Trace.ClrProfiler.Native.so` (1 行)<br>
+.NET ランタイムによって読み込まれるインストルメンテーションライブラリへのパス。<br>
 
 [1]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
 
@@ -458,48 +357,138 @@ Datadog の .NET インスツルメンテーションライブラリの識別子
 
 {{% svl-tracing-env %}}
 
-### デプロイメントスロット {#deployment-slots}
+### APM トレーシングのセットアップ {#set-up-apm-tracing}
 
-<div class="alert alert-info">デプロイメントスロットのインスツルメンテーションはプレビュー版です。プレビュー中は、スロットからのテレメトリはメインの Web アプリの下に表示されます。スロットと本番環境のテレメトリを区別するには、各スロットに異なる値を設定して <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> を構成してください。</div>
+**注**: Single Step Instrumentation を有効にしている場合は、このセクションをスキップしてください。
 
-{{% collapse-content title="デプロイメントスロットのインスツルメント" level="h4" %}}
+お使いの言語用の Datadog SDK をインストールします: 
 
-メインの Web アプリではなく [デプロイメントスロット][801] をインスツルメントするには、以下のいずれかの方法を使用します。
+{{< tabs >}}
+{{% tab "Java" %}}
+
+Java では、コマンドライン引数 `javaagent`を使用してインストルメンテーションコードを追加できます。
+
+1. [Datadog の Java SDK の最新バージョン][101]をダウンロードします。
+1. SDK をプロジェクト内に配置します。デプロイメントに含める必要があります。
+   `azure-webapp-maven`プラグインを使用している場合は、Java SDK を型が `lib` のリソースエントリとして追加できます。
+1. 環境変数 `JAVA_OPTS` を `-javaagent:/home/site/libs/dd-java-agent.jar` に設定します。アプリケーションがデプロイされると、Java トレーサーが `/home/site/libs/dd-java-agent.jar` にコピーされます。
+
+アプリケーションの起動時にインストルメンテーションが開始されます。
+
+[101]: https://dtdg.co/latest-java-tracer
+
+{{% /tab %}}
+{{% tab "Node.js" %}}
+
+1. `dd-trace`パッケージのインストール
+   ```
+   npm install dd-trace
+   ```
+2. `NODE_OPTIONS`環境変数を使用して Node.js トレーサーを初期化します: 
+   ```
+   NODE_OPTIONS='--require dd-trace/init'
+   ```
+
+{{% /tab %}}
+{{% tab ".NET" %}}
+
+`Datadog.Trace.Bundle` Nuget パッケージをプロジェクトに追加します。詳細については、[Nuget パッケージページ][102]を参照します。
+
+例: 
+
+```shell
+dotnet add package Datadog.Trace.Bundle --version 3.21.0
+```
+
+[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
+
+{{% /tab %}}
+{{% tab "PHP" %}}
+
+次のスクリプトを実行して、Datadog の PHP SDK をインストールします: 
+startup.sh:
+
+```bash
+#!/usr/bin/env bash
+
+echo "Setting up Datadog tracing for PHP"
+DD_PHP_TRACER_VERSION=1.8.3
+DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
+
+echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
+if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
+    eval "php datadog-setup.php --php-bin=all"
+else
+    echo "Downloading the tracer was unsuccessful"
+    return
+fi
+
+# This line is can be uncommented if the project contains an nginx configuration in the project root
+# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
+
+service nginx reload
+```
+
+この bash スクリプトはスタートアップコマンドとして実行するためのものです。PHP にトレーシングモジュールをインストールしてから NGINX サービスを再起動します。
+
+{{% /tab %}}
+{{% tab "Python" %}}
+
+1. `ddtrace`をプロジェクトに追加します。
+1. スタートアップコマンドを変更します。新しいコマンドでは、元のコマンドを引数として `ddtrace-run` を実行する必要があります。つまり、スタートアップコマンドが `foo` の場合は、`ddtrace-run foo` を実行するように変更します。
+
+   例: 
+   ```ssh
+   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
+   ```
+
+{{% /tab %}}
+{{< /tabs >}}
+
+### デプロイメントスロット{#deployment-slots}
+
+<div class="alert alert-info">デプロイメントスロットのインストルメンテーションはプレビュー版です。プレビュー期間中、スロットからのテレメトリはメインの Web アプリの下に表示されます。スロットと本番環境のテレメトリを区別するには、各スロットに異なる値を使用して <a href="/getting_started/tagging/unified_service_tagging/">統合サービスタグ付け</a>を構成します。</div>
+
+{{% collapse-content title="デプロイメントスロットをインスツルメントする" level="h4" %}}
+
+メインの Web アプリではなく[デプロイメントスロット][801]をインスツルメントするには、以下のいずれかの方法を使用します。
 
 [801]: https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots
 
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-[Datadog CLI][1] (v5.9.0+) を使用して `--slot` フラグを追加します。`--service`、`--env`、および `--version` を使用して、スロットに個別の unified service tagging 値を設定します。
+最新の [Datadog CLI][1]を使用して、`--slot` フラグを追加します。`--service`、`--env`、`--version` を使用してスロットに異なる統合サービスタグ付けの値を設定し、`--apm-enabled` を追加して Single Step Instrumentation (プレビュー)を使用します。
 
-デプロイメントスロットの名前を確認するには、以下を実行します。
+デプロイメントスロットの名前を確認するには、以下を実行します: 
 
 ```shell
 az webapp deployment slot list --query '[].name' -o tsv -g <resource-group> -n <web-app>
 ```
 
 ```shell
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
   --slot <slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
-または、`--resource-id` フラグを使用して完全なスロットリソース ID を指定します。
+または、`--resource-id` フラグを使用して完全なスロットリソース ID を指定します: 
 
 ```shell
-datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
-**注**: `--env` を渡すと、CLI は自動的に `DD_ENV` をスティッキー設定としてマークするため、`env` タグはスロットのスワップ後も保持されます。
+**注**: `--env` を渡すと、CLI は `DD_ENV` をスティッキー設定としてマークするため、`env` タグはスロットの入れ替え後も保持されます。`--apm-enabled` を使用すると、CLI は SDK インジェクション環境変数もスティッキー設定としてマークします。これにより、スロットの入れ替え時に一方のスロットの SDK 構成がもう一方のスロットにコピーされるのを防ぎます。
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-[Datadog Linux Web App Slot モジュール][1] を使用します。
+[Datadog Linux Web App Slot module][1]を使用します。
 
 ```tf
 module "my_web_app_slot" {
@@ -526,16 +515,16 @@ module "my_web_app_slot" {
 }
 ```
 
-`terraform apply` を実行し、プロンプトに従って操作します。
+`terraform apply` を実行し、表示されるプロンプトに従います。
 
-**注**: メインの Web アプリモジュールで `datadog_env` が設定されている場合、そのモジュールは `DD_ENV` をスティッキー設定としてマークするため、`env` タグはスロットのスワップ後も保持されます。
+**注**: メインの Web アプリモジュールで `datadog_env` が設定されている場合、そのモジュールは `DD_ENV` をスティッキー設定としてマークするため、`env` タグはスロットの入れ替え後も保持されます。
 
 [1]: https://registry.terraform.io/modules/DataDog/web-app-datadog/azurerm/latest/submodules/linux-slot
 
 {{% /tab %}}
 {{% tab "Bicep" %}}
 
-メインの Web アプリではなく、デプロイメントスロットをターゲットにするようにテンプレートを更新します。
+メインの Web アプリではなく、デプロイメントスロットをターゲットにするようにテンプレートを更新します: 
 
 ```bicep
 param webAppName string
@@ -607,20 +596,20 @@ resource sidecar 'Microsoft.Web/sites/slots/sitecontainers@2025-03-01' = {
 }
 ```
 
-更新したテンプレートを再デプロイします。
+更新したテンプレートを再デプロイします: 
 
 ```shell
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-**注**: デフォルトでは、Azure アプリ設定はスロット間でスワップされます。上記の `slotConfigNames` リソースは `DD_ENV` をスティッキーとしてマークするため、`env` タグはスロットのスワップ後も保持されます。
+**注**: Azure のアプリ設定は、デフォルトでスロット間でスワップされます。上記の `slotConfigNames` リソースは `DD_ENV` をスティッキーとしてマークするため、`env` タグはスロットのスワップ後も保持されます。
 
-`slotConfigNames` リソースは、スティッキー設定リストを完全に置き換えます。`existingStickyAppSettingNames` ですでにスティッキーとしてマークされている設定、または新しいアプリの場合は `[]` を渡します。省略された名前はスティッキー設定が解除されます。
+`slotConfigNames` リソースは、スティッキー設定リストを完全に置き換えます。`existingStickyAppSettingNames` で既にスティッキーとしてマークされている設定を渡します。新しいアプリの場合は `[]` を渡します。省略された名前はスロット設定の指定が解除されます。
 
 {{% /tab %}}
 {{% tab "ARM テンプレート" %}}
 
-メインの Web アプリではなく、デプロイメントスロットをターゲットにするようにテンプレートを更新します。
+メインの Web アプリではなく、デプロイメントスロットをターゲットにするようにテンプレートを更新します: 
 
 ```jsonc
 {
@@ -713,15 +702,15 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 }
 ```
 
-更新したテンプレートを再デプロイします。
+更新したテンプレートを再デプロイします: 
 
 ```bash
 az deployment group create --resource-group <RESOURCE GROUP> --template-file <TEMPLATE FILE>
 ```
 
-**注**: デフォルトでは、Azure アプリ設定はスロット間でスワップされます。上記の `slotConfigNames` リソースは `DD_ENV` をスティッキーとしてマークするため、`env` タグはスロットのスワップ後も保持されます。
+**注**: Azure のアプリ設定は、デフォルトでスロット間でスワップされます。上記の `slotConfigNames` リソースは `DD_ENV` をスティッキーとしてマークするため、`env` タグはスロットのスワップ後も保持されます。
 
-`slotConfigNames` リソースは、スティッキー設定リストを完全に置き換えます。`existingStickyAppSettingNames` ですでにスティッキーとしてマークされている設定、または新しいアプリの場合は `[]` を渡します。省略された名前はスティッキー設定が解除されます。
+`slotConfigNames` リソースは、スティッキー設定リストを完全に置き換えます。`existingStickyAppSettingNames` で既にスティッキーとしてマークされている設定を渡します。新しいアプリの場合は `[]` を渡します。省略された名前はスロット設定の指定が解除されます。
 
 {{% /tab %}}
 {{< /tabs >}}
@@ -730,11 +719,11 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 
 ### Datadog でのトレースの表示 {#view-traces-in-datadog}
 
-アプリケーションの再起動後、Datadog の [[APM Service] (APM サービス) ページ][2] に移動し、アプリケーションに設定したサービス名 (`DD_SERVICE`) を検索します。
+アプリケーションを変更した場合 (Datadog SDK の追加やログ記録の更新など)は、再デプロイします。アプリケーションが再起動したら、Datadog の [APM Service ページ][2]に移動し、アプリケーションに設定したサービス名 (`DD_SERVICE`)を検索します。
 
-### カスタムメトリクス {#custom-metrics}
+### カスタムメトリクス{#custom-metrics}
 
-カスタムメトリクスを送信するようにアプリケーションを構成するには、ランタイムに応じた適切な手順を実行します。
+アプリケーションがカスタムメトリクスを送信するように構成するには、ランタイムに応じた手順に従います: 
 
 - [Java][3]
 - [Node.js][4]
@@ -745,26 +734,26 @@ az deployment group create --resource-group <RESOURCE GROUP> --template-file <TE
 ### Continuous Profiler {#continuous-profiler}
 
 <div class="alert alert-info">
-Datadog の Continuous Profiler は、Linux Azure App Service の Python および Node.js 用プレビューで利用可能です。
+Datadog の Continuous Profiler は、Linux Azure App Service 上の Python および Node.js でプレビュー版として利用できます。
 </div>
 
-Continuous Profiler を有効にするには、環境変数 `DD_PROFILING_ENABLED=true` を設定します。詳細については、[Continuous Profiler のドキュメント][8] を参照してください。
+Continuous Profiler を有効にするには、環境変数 `DD_PROFILING_ENABLED=true` を設定します。詳細については、[Continuous Profiler のドキュメント][8]を参照します。
 
-## デプロイメント {#deployment}
+## デプロイ {#deployment}
 
 {{% aas-workflow-linux %}}
 
 ## トラブルシューティング {#troubleshooting}
 
-トレースやカスタムメトリクスデータが期待どおりに受信されない場合は、サイドカー構成オプションで `DD_LOG_LEVEL` を設定して、エージェントのデバッグログを有効にしてください。トレーサーのデバッグを行うには、`DD_TRACE_DEBUG` を true に設定します。これにより、サイドカーと SDK の追加デバッグログが生成されます。
+トレースやカスタムメトリクスデータが期待どおりに受信されない場合は、サイドカー構成オプションで `DD_LOG_LEVEL` を設定して、エージェントのデバッグログを有効にします。トレーサーをデバッグするには、`DD_TRACE_DEBUG` を true に設定します。これにより、サイドカーと SDK の追加のデバッグログが生成されます。
 
-デバッグログを受信するには、{{< ui >}}App Service logs{{< /ui >}} を必ず有効にしてください。
+デバッグログを受信するには、必ず {{< ui >}}App Service logs{{< /ui >}} を有効にしてください。
 
-{{< img src="serverless/azure_app_service/app-service-logs.png" alt="Azure App Service 構成: Azure UI の [Settings] (設定) の [Monitoring] (監視) セクションにある App Service ログ。[Application logging] (アプリケーションロギング) オプションが [File System] (ファイルシステム) に設定されています。" style="width:100%;" >}}
+{{< img src="serverless/azure_app_service/app-service-logs.png" alt="Azure App Service の構成: Azure UI の [Settings](設定)の [Monitoring](監視)セクションにある [App Service logs](App Service ログ)。[Application logging](アプリケーションログ)オプションは [File System](ファイルシステム)に設定されています。" style="width:100%;" >}}
 
-[{{< ui >}}Log stream{{< /ui >}}] (ログストリーム) の内容を [Datadog サポート][9] と共有してください。
+{{< ui >}}Log stream{{< /ui >}} の内容を [Datadog Support][9]と共有してください。
 
-App Service Planで自動スケーリングが有効になっており、関連のないトレースがマージされている場合、Azureプラットフォームのヘルスプローブ (`User-Agent: HttpScaleManager`) が古いW3Cトレースコンテキストを保持している可能性があります。アプリへのすべての呼び出し元がDatadogでインストルメント化されている場合は、影響を受けるアプリで `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` を設定し、トレースコンテキストの抽出をDatadog形式に制限してください。Datadogでインストルメント化されていない呼び出し元を持つアプリの場合、この設定を行うと、DatadogはそれらのW3Cトレースコンテキストを無視し、それらのリクエストを親トレースにマージするのではなく、切断されたトレースに分割します。
+App Service Plan で Automatic Scaling が有効になっており、関連のないトレースが結合されている場合は、Azure プラットフォームのヘルスプローブ (`User-Agent: HttpScaleManager`)が古い W3C トレースコンテキストを保持している可能性があります。アプリへのすべての呼び出し元が Datadog でインスツルメントされている場合は、影響を受けるアプリで `DD_TRACE_PROPAGATION_STYLE_EXTRACT=datadog` を設定し、トレースコンテキストの抽出を Datadog の形式に制限します。Datadog でインスツルメントされていない呼び出し元があるアプリでは、この設定により Datadog はその呼び出し元の W3C(World Wide Web Consortium) トレースコンテキストを無視し、リクエストを親トレースに統合せず、つながりのない別々のトレースに分割します。
 
 ## 参考資料 {#further-reading}
 

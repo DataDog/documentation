@@ -11,6 +11,9 @@ further_reading:
   - link: '/monitors/types/data_observability/'
     tag: 'Documentation'
     text: 'Data Observability Monitor'
+  - link: "https://www.datadoghq.com/blog/aws-glue-data-observability/"
+    tag: "Blog"
+    text: "Catch stale AWS Glue data before it impacts your business"
 ---
 
 ## Overview

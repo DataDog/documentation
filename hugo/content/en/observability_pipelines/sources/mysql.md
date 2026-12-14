@@ -14,11 +14,7 @@ products:
 
 <div class="alert alert-info">MySQL source is in Preview. Contact your account manager to request access.</div>
 
-Databases often contain large numbers of historical, audit, or operational records. For many legacy, enterprise resource planning (ERP), and IoT-based systems, these databases serve as storage layers for important information. Teams often depend on these records for monitoring, alerting, and creating dashboards in their preferred logging or security tool.
-
-The Observability Pipelines' MySQL source (includes Amazon RDS and AWS Aurora) allows you to connect to your database so you can query and process record data in Observability Pipelines, and route your log events that are stored as database records.
-
-**Note**: The Observability Pipelines Worker can only execute read-only SQL queries against supported databases.
+{{% observability_pipelines/database_source/overview source="MySQL" %}}
 
 ### When to use this source
 
@@ -186,7 +182,7 @@ After you select the MySQL source in the pipeline UI:
 
 #### One database per pipeline
 
-- You can have only one MySQL source per pipeline. Multiple instances of the MySQL source requires separate pipelines.
+- You can have only one MySQL source per pipeline. Multiple instances of the MySQL source require separate pipelines.
 - One pipeline can run only one SQL query.
 
 #### Single-node execution requirements

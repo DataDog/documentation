@@ -1,65 +1,92 @@
 ---
+description: Vea, restaure y clone versiones anteriores de notebooks y widgets individuales,
+  con una retención de 30 a 90 días.
 disable_toc: false
 further_reading:
 - link: /notebooks/
-  tag: documentation
-  text: Información general sobre los notebooks
+  tag: documentación
+  text: Descripción general de Notebooks
 - link: /account_management/audit_trail/
-  tag: documentation
-  text: Información general sobre Audit Trail
+  tag: documentación
+  text: Descripción general de Audit Trail
 - link: https://www.datadoghq.com/blog/dashboards-notebooks-version-history/
   tag: blog
-  text: Realiza un seguimiento de los cambios en dashboards y notebooks de Datadog
+  text: Realice un seguimiento de los cambios en los paneles y notebooks de Datadog
     con el historial de versiones
-title: Historial de versiones de notebooks
+title: Version History para Notebooks
 ---
+## Descripción general {#overview}
+Version History rastrea automáticamente los cambios en sus notebooks y guarda las versiones anteriores para que pueda ver qué cambió y quién realizó cada cambio. Previsualice, restaure o clone una versión anterior de un notebook, o use [el historial de versiones de widgets](#widget-version-history) para trabajar con un widget individual.
 
-## Información general
-El historial de versiones rastrea automáticamente los cambios realizados en tus notebooks y guarda las versiones anteriores para que puedas ver exactamente qué se cambió y quién lo hizo. Puedes ver las versiones anteriores, restaurar tu notebook a cualquier versión guardada o clonar una versión para crear una nueva notebook.
+## Requisitos previos {#prerequisites}
+Los notebooks conservan el historial de versiones durante 30 días de forma predeterminada. Para ver versiones anteriores, el notebook debe tener ediciones dentro del período de retención.
 
-## Requisitos previos
-Por defecto, todos los notebooks tienen un periodo de conservación del historial de versiones de 30 días. Para poder ver las versiones anteriores, debes realizar una modificación dentro de los últimos 30 días. 
+Con [Audit Trail][1] habilitado, el historial de versiones se extiende a 90 días, incluyendo las ediciones realizadas antes de que se habilitara Audit Trail.
 
-Con [Audit Trail][1] activado, el historial de versiones se amplía de 30 a 90 días. Una vez activado Audit Trail, podrás ver todas las modificaciones realizadas durante los últimos 30 a 90 días en todas las versiones de notebooks existentes. 
+## Ver versiones {#view-versions}
+Desde un notebook, haga clic en el botón {{< ui >}}Version History{{< /ui >}} (<i class="icon-clock-historical-wui"></i>) en el lado derecho del notebook. Alternativamente, abra el menú de tres puntos en la parte superior derecha y seleccione {{< ui >}}Version History{{< /ui >}}.
 
-## Ver versiones
-En un notebook, haz clic en el icono **Configure** (Configurar) y luego en **Version History** (Historial de versiones) para abrir el panel lateral del historial de versiones. Si no se realizaron modificaciones durante el periodo de conservación, la opción para consultar el historial de versiones estará desactivada.
+{{< img src="/notebooks/guide/version_history/open_version_history.png" alt="Menú del notebook con Version History seleccionado." style="width:100%;" >}}
 
-{{< img src="/notebooks/guide/version_history/disabled_version_history.png" alt="Opción de consulta del historial de versiones de un notebook desactivada" style="width:100%;" >}}
+En el panel lateral de Version History, para cada versión puede ver:
+- Qué usuario de Datadog realizó el cambio
+- La fecha y hora del cambio
+- Un resumen del cambio y una descripción detallada de las diferencias entre esta versión y la anterior
 
-En el panel lateral del historial de versiones, para cada versión puedes ver:
-- Qué usuario de Datadog ha realizado el cambio
-- Fecha y hora del cambio
-- Un resumen del cambio y una descripción detallada del cambio de versión con respecto a la anterior
+## Previsualizar una versión {#preview-a-version}
+Seleccione una versión en el panel lateral de Version History para previsualizar el notebook en ese punto. La vista previa resalta los widgets y las celdas modificados.
 
-## Previsualizar una versión
-En el panel lateral del historial de versiones, haz clic en una versión para previsualizar el aspecto que tendría tu notebook si decidieras restaurar esa versión. Haz clic en cualquier versión para desplazarte hasta la localización del cambio y resaltar los widgets o las celdas que se hayan modificado.
+**Nota**: La vista previa de una versión no guarda los cambios ni afecta a otros usuarios. Los cambios surten efecto solo después de restaurar una versión.
 
-**Nota**: Hasta que decidas restaurar una versión, al hacer clic en cualquier versión para previsualizarla no se guarda ningún cambio ni se altera lo que ven los demás usuarios.
+## Restaurar una versión {#restore-a-version}
+Para restaurar una versión anterior, necesita acceso de edición al notebook.
 
-## Restaurar una versión
-Existen dos formas de restaurar tu notebook a una versión anterior.
+1. Abra el historial de versiones y seleccione la versión que desea restaurar.
+1. Abra el menú de puntos suspensivos de esa versión y seleccione {{< ui >}}Restore this version{{< /ui >}}.
+1. Confirme la restauración en el cuadro de diálogo.
 
-{{< img src="/notebooks/guide/version_history/version_history_options.png" alt="Ejemplo de notebooks que muestran las opciones para el historial de versiones" style="width:100%;" >}}
+También puede seleccionar una versión y hacer clic en {{< ui >}}Restore this version{{< /ui >}} en la parte superior del notebook.
 
-- En el panel lateral del historial de versiones, después de elegir la versión que quieres restaurar, haz clic en el menú con los tres puntos situado a la derecha del perfil de usuario y selecciona **Restore this version** (Restaurar esta versión).
-- Cuando se abre el panel lateral del historial de versiones, aparece un botón en la parte superior de la página para **Restore this version** (Restaurar esta versión).
+{{< img src="/notebooks/guide/version_history/notebook_version_history.png" alt="Historial de versiones del notebook que muestra una versión seleccionada y las acciones Restore this version y Clone notebook." style="width:100%;" >}}
 
-Al restaurar una versión, se actualiza el notebook a esa versión para todos los usuarios y se añade una nueva entrada al historial de versiones que muestra la restauración. Esto no sobrescribe el historial de tus cambios, por lo que todavía puedes previsualizar y restaurar cualquier versión dentro de tu periodo de conservación. 
+Restaurar un notebook reemplaza su contenido para todos los usuarios. Para restaurar un widget, use [el historial de versiones del widget](#widget-version-history).
 
-## Clonar una versión
-Si no quieres cambiar tu actual notebook pero te gustaría crear una copia de una versión anterior, puedes crear un clon a partir de cualquier versión de tu historial de versiones. En el panel lateral del historial de versiones, después de elegir la versión que quieres copiar, haz clic en el menú con los tres puntos situado a la derecha del perfil de usuario y selecciona **Clone** (Clonar).
+Una restauración agrega una entrada al historial de versiones y conserva las versiones anteriores dentro del período de retención.
 
-## Conservación del historial de versiones
+## Clonar una versión {#clone-a-version}
+Para crear un notebook independiente a partir de una versión anterior, abra el menú de tres puntos de esa versión y seleccione {{< ui >}}Clone notebook{{< /ui >}}. La clonación no cambia el notebook original.
 
-|                          | Período de conservación    |
+## Historial de versiones del widget {#widget-version-history}
+
+Vea los cambios en un widget individual sin explorar el historial completo del notebook:
+
+1. Pase el cursor sobre un widget y abra su menú de tres puntos.
+1. Seleccione {{< ui >}}Widget history{{< /ui >}}.
+1. Revise las versiones guardadas, incluyendo quién realizó cada cambio y cuándo. Haga clic en {{< ui >}}Load older history{{< /ui >}} para ver versiones adicionales cuando estén disponibles. Haga clic en {{< ui >}}Full notebook version history{{< /ui >}} para abrir el historial del notebook.
+
+{{< img src="/notebooks/guide/version_history/widget_history_menu.png" alt="Menú del widget con Widget history seleccionado." style="width:100%;" >}}
+
+Para trabajar con una versión guardada del widget, abra el menú de tres puntos para esa versión:
+
+- {{< ui >}}Restore version{{< /ui >}} reemplaza el widget con la versión seleccionada. El resto del contenido del notebook permanece sin cambios.
+- {{< ui >}}Clone widget{{< /ui >}} inserta una copia de la versión seleccionada debajo del widget.
+
+{{< img src="/notebooks/guide/version_history/widget_version_history.png" alt="Historial de versiones del widget que muestra las acciones Restore version y Clone widget." style="width:100%;" >}}
+
+Necesita acceso de edición para restaurar o clonar un widget. No puede restaurar ni clonar un widget mientras previsualiza una versión del notebook. El historial del widget no está disponible para texto enriquecido.
+
+El historial de versiones del widget incluye solo los cambios realizados a partir del 14 de octubre de 2026. Sigue el [período de retención](#version-history-retention) del notebook.
+
+## Retención del historial de versiones {#version-history-retention}
+
+|                          | Período de retención    |
 | -----------------------  | ------- |
-| Audit Trail **desactivado** | 30 días |
-| Audit Trail **activado**  | 90 días |
+| Audit Trail **Deshabilitado** | 30 días |
+| Audit Trail **Habilitado**  | 90 días |
 
 
 [1]: /es/account_management/audit_trail/
 
-## Leer más
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
