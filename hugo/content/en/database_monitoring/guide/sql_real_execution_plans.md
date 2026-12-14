@@ -63,7 +63,7 @@ Supported deployments
 : Self-hosted, Amazon RDS, Google Cloud SQL, Azure SQL Database, and Azure SQL Managed Instance
 
 Supported Agent versions
-: TODO: add the first Agent version that includes real execution plan collection.
+: 7.87.0+
 
 Permissions
 : The Agent doesn't need any permissions beyond the ones in the Database Monitoring setup. To create the session, use a login with the `ALTER ANY EVENT SESSION` permission (`ALTER ANY DATABASE EVENT SESSION` on Azure SQL Database).
