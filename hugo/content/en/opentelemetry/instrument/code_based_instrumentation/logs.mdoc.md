@@ -101,7 +101,7 @@ If you run Ruby 3.1 or 3.2, pin `opentelemetry-logs-sdk` to `~> 0.4`. Version 0.
 - **Monolog bridge** (optional, for PSR-3 and Monolog interoperability): `open-telemetry/opentelemetry-logger-monolog` version 1.0.0 or later.
 {% /if %}
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "go", "java"]) %}
-- **An OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][502]. DDOT SDKs also work well with the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel logs.
+- **An OpenTelemetry Collector**: Datadog recommends the [Agent's Collector][507], which runs alongside the Datadog Agent that some DDOT SDK capabilities need. DDOT SDKs also work with the [DDOT Collector][502] and the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel logs.
 {% /if %}
 {% if includes($prog_lang, ["ruby", "php", "rust"]) %}
 - **An OTLP-compatible destination**: A Datadog Agent or OpenTelemetry Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel logs.
@@ -915,3 +915,4 @@ If you use Datadog's traditional log injection (where `DD_LOGS_INJECTION=true` a
 [503]: /opentelemetry/setup/collector_exporter/
 [505]: /opentelemetry/instrument/manually_managed_sdks/
 [506]: /opentelemetry/instrument/migrate/
+[507]: /opentelemetry/setup/agent/collector/

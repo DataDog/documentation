@@ -34,13 +34,14 @@ Instrument a Python application by installing an OpenTelemetry SDK for Python an
   - **Minimum version**: v4.17.0. `pip install` gets the latest version.
   - **Supported protocols**: `http/protobuf`, `http/json`, `grpc`. Set `OTEL_EXPORTER_OTLP_PROTOCOL` explicitly, as the example does. The `ddtrace` default is `http/protobuf` for traces but `grpc` for metrics and logs. Exporting metrics and logs over `grpc` to an HTTP endpoint, such as port 4318, fails without an error.
   <!-- Update when ddtrace 4.18.0 is generally available (the fix is in v4.18.0rc1, as of 2026-12-08): http/protobuf becomes the default for every signal. Then drop the explanation above and the comment on OTEL_EXPORTER_OTLP_PROTOCOL in the example, and consider 4.18.0 as the minimum version. -->
-- An OTLP receiver that the application can reach. Datadog recommends the [DDOT Collector][31], which is in Preview. The [upstream OpenTelemetry Collector][32] also works. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [Agent's Collector][93], which runs alongside the Datadog Agent that some DDOT SDK capabilities need. The [DDOT Collector][31], which is in Preview, and the [upstream OpenTelemetry Collector][32] also work. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 
 [30]: /tracing/trace_collection/compatibility/python/
 [31]: /opentelemetry/setup/ddot_collector/
 [32]: /opentelemetry/setup/collector_exporter/
+[93]: /opentelemetry/setup/agent/collector/
 
 1. Set the environment variables. Replace `my-service`, the resource attributes, the `<OTEL_COLLECTOR_HOST>` and `<DATADOG_AGENT_HOST>` placeholders, and `app.py` with your values.
 
