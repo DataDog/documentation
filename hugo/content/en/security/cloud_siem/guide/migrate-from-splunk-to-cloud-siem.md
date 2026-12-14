@@ -29,9 +29,9 @@ The guide assumes the following:
 
 - You've decided to move to Cloud SIEM and completed any evaluation or proof of value.
 - Cloud SIEM is enabled for your organization. Some steps depend on your Cloud SIEM product; see [Determine the Cloud SIEM product your organization is using][1].
-- If you plan to dual ship, you have a way to route logs to both SIEMs. See [Send logs to both SIEMs](#send-logs-to-both-siems).
+- If you plan to dual ship, you have a way to route logs to both SIEMs. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section.
 
-The guide uses Splunk terms, but most steps also apply to migrations from other SIEMs, such as IBM QRadar. Many migrations involve a partner or a managed security service provider (MSSP); see [Identify owners](#identify-owners) and [Selecting a partner](#selecting-a-partner).
+<div class="alert alert-info">The guide uses Splunk terms, but most steps also apply to migrations from other SIEMs, such as IBM QRadar. Many migrations involve a partner or a managed security service provider (MSSP); see the <a href="#identify-owners">Identify owners</a> and <a href="#selecting-a-partner">Selecting a partner</a> sections.</div>
 
 A migration has three phases. You plan once, then migrate data sources in waves: each wave is migrated, validated, and cut over before the next one starts. Training runs alongside the waves, and you retire the legacy SIEM after the last wave.
 
@@ -44,9 +44,9 @@ Use planning to decide what to modernize, not to copy the legacy SIEM as is. Eac
 ### Identify owners
 
 - Name one accountable migration owner and an executive sponsor in your organization.
-- Name a technical owner, and the stakeholders who sign off on each step, such as the SOC lead or the CISO. The security lead, not the implementer, approves converted detections and accepts residual risk.
-- If you work with a partner or MSSP, identify the partner and the individual owners on their side. Agree on the statement of work (SOW) scope, deliverables, and acceptance criteria. See [Selecting a partner](#selecting-a-partner).
-- Identify your contacts at Datadog, such as your account team. See [Where Datadog can help](#where-datadog-can-help).
+- Name a technical owner, and the stakeholders who sign off on each step. For example, the security operations center (SOC) lead or the chief information security officer (CISO). The security lead, not the implementer, approves converted detections and accepts residual risk.
+- If you work with a partner or MSSP, identify the partner and the individual owners on their side. Agree on the statement of work (SOW) scope, deliverables, and acceptance criteria. See the [Selecting a partner](#selecting-a-partner) section.
+- Identify your contacts at Datadog, such as your account team. See the [Where Datadog can help](#where-datadog-can-help) section.
 
 ### Inventory your legacy SIEM and environment
 
@@ -56,7 +56,7 @@ Legacy SIEM
 : Product, deployment, version, and contract end date. For example, Splunk Enterprise Security on Splunk Cloud or on-premises, or QRadar SIEM or QRadar SaaS. The contract end date can set the timeline.
 
 Data sources and volumes
-: Source type, daily volume, and owner. Collection method, such as agent, syslog, API, HTTP Event Collector, or forwarder. Log format, such as JSON, CEF, LEEF, or raw syslog.
+: Source type, daily volume, and owner. Collection method, such as agent, syslog, API, HTTP Event Collector, or forwarder. Log format, such as JSON, Common Event Format (CEF), Log Event Extended Format (LEEF), or raw syslog.
 
 Pipelines
 : Pipelines in use, such as Splunk Universal or Heavy Forwarders, Cribl, syslog-ng, or Kafka. They decide how you [send logs to both SIEMs](#send-logs-to-both-siems).
@@ -80,7 +80,7 @@ Dashboards, reports, and saved searches
 : Include how often each one is viewed or run.
 
 Automation
-: SOAR playbooks, scheduled searches, and scripts.
+: Security orchestration, automation, and response (SOAR) playbooks, scheduled searches, and scripts.
 
 Access
 : Users, roles, role-based access control (RBAC), and data access restrictions.
@@ -148,7 +148,7 @@ Repeat this phase for each wave. At the end of each wave, its data sources and d
 ### Onboard integrations and activate Content Packs
 
 - Start with sources that have a Datadog integration. Integrations include parsing and field mapping.
-- **Activate the Content Pack.** Activating it is what makes Cloud SIEM analyze the source: installing the integration alone isn't enough. See [Customize which logs Cloud SIEM analyzes][11].
+- **Activate the Content Pack.** Activating it is what makes Cloud SIEM analyze the source: installing the integration alone isn't enough.
 - Sources without an integration need [parsing](#confirm-logs-are-ingested-and-analyzed), and a filter so that Cloud SIEM analyzes them. See [Customize which logs Cloud SIEM analyzes][11].
 
 **How Datadog helps**: [Content Packs][9] bundle detection rules, dashboards, and workflows for common sources, such as AWS CloudTrail, Okta, and Microsoft 365.
@@ -173,8 +173,8 @@ Dual shipping roughly doubles ingestion cost. Keep the overlap short, send only 
    - Use a [Grok parser][13] to extract the fields that detection rules query from raw logs.
    - Map fields to [standard attributes][14], so one rule works across similar sources.
 2. **Confirm that Cloud SIEM analyzes each source**:
-   - Check the [Content Pack status][15] for warning or broken states.
-   - Depending on your Cloud SIEM product, check the `datadog.cloud_siem` tag on the source's logs in Logs Explorer. See [Troubleshoot Security Filters][16].
+   - Check the content pack and logs health KPIs on the [Cloud SIEM Overview page][15] for warning or broken states.
+   - Depending on your Cloud SIEM product, check the `datadog.cloud_siem` tag on the source's logs in Logs Explorer. See the [Troubleshoot Security Filters][16] section of Customize which logs Cloud SIEM analyzes.
 3. **Compare daily event counts** for each source between the two SIEMs. Without dual shipping, compare them with the legacy SIEM's recent daily counts.
 4. **Get alerted when a source stops sending**: Watch the Content Pack status for integration sources, and create [log monitors][17] for custom sources.
 
@@ -188,7 +188,7 @@ Migrate content in this order: out-of-the-box rules, then lookups, then converte
 2. **Move lookups to Reference Tables and Entity Packs.** Converted rules depend on them, so move them before you convert rules.
    - [Reference Tables][18]: Custom lookups, such as privileged users, asset owners, and allow lists. Plan how they stay up to date.
    - [Entity Packs][3]: Sync identity context from supported identity providers instead of maintaining lists by hand.
-3. **Convert detection rules with detection rule migration, then have a detection engineer review each rule.** Conversion works best after all the wave's log sources are [onboarded](#onboard-integrations-and-activate-content-packs) and [analyzed](#confirm-logs-are-ingested-and-analyzed). See [Migrate rules in bulk](#migrate-rules-in-bulk).
+3. **Convert detection rules with detection rule migration, then have a detection engineer review each rule.** [Onboard](#onboard-integrations-and-activate-content-packs) and [analyze](#confirm-logs-are-ingested-and-analyzed) all the wave's log sources first: without their logs, proposals are less accurate. See the [Migrate rules in bulk](#migrate-rules-in-bulk) section.
 4. **Migrate rule [suppressions][19].** They are separate from rules and often missed.
 5. **Set up [Bits Security Analyst][20]** so that analysts start from an investigated signal instead of a raw alert, for supported sources.
 6. **Rebuild dashboards, notifications, ticketing, and workflows**:
@@ -230,13 +230,13 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 - **Update manual runbooks** to point to Datadog pages, fields, and escalation paths.
 - **Check automated playbooks**: Confirm that the workflows you rebuilt in [Workflow Automation][25] trigger on Cloud SIEM signals.
 
-**How Datadog helps**: Learning Center courses, such as [Introduction to Cloud SIEM][27] and [Detect and Investigate Threats with Cloud SIEM][28]. See also the [Terminology map](#terminology-map).
+**How Datadog helps**: Learning Center courses, such as [Introduction to Cloud SIEM][27] and [Detect and Investigate Threats with Cloud SIEM][28]. See also the [Terminology map](#terminology-map) section.
 
 **Output**: Trained analysts and updated runbooks, which meet the operational readiness criterion.
 
 ### Cut over each wave
 
-1. **Confirm the cutover criteria**: The wave passed [parity validation](#validate-parity-against-the-completion-metrics) and meets the [cutover criteria](#agree-on-cutover-and-retirement-criteria). The stakeholders who sign off approve.
+1. **Confirm the cutover criteria**: The wave passed [parity validation](#validate-parity-against-the-completion-metrics) and meets the [cutover criteria](#agree-on-cutover-and-retirement-criteria). The stakeholders you named in the [Identify owners](#identify-owners) section approve the cutover.
 2. **Check readiness**:
    - The wave's sources are live and monitored.
    - Prioritized detections are live and validated.
@@ -270,14 +270,14 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 
 | Pitfall | What to do instead |
 |---------|--------------------|
-| Migrating everything as is. | Sort content into migrate, redesign, or retire. See [Prioritize use cases, data, and content](#prioritize-use-cases-data-and-content). |
-| Dual shipping without an end date. | Set a maximum overlap per wave and align it with license dates. See [Choose a migration approach](#choose-a-migration-approach). |
-| Both SIEMs page analysts during the overlap. | Decide which SIEM handles triage during the overlap. See [Choose a migration approach](#choose-a-migration-approach). |
-| Installing an integration without activating its Content Pack. | Activate the Content Pack so that Cloud SIEM analyzes the source. See [Onboard integrations and activate Content Packs](#onboard-integrations-and-activate-content-packs). |
-| Cutting data sources or retuning rules during the overlap. | Keep full data until the wave reaches parity. See [Send logs to both SIEMs](#send-logs-to-both-siems). |
-| Converting rules before their logs and lookups are in Datadog. | Onboard sources and move lookups first. See [Migrate additional content](#migrate-additional-content). |
-| Forgetting suppressions. | Inventory and migrate them separately from rules. See [Migrate additional content](#migrate-additional-content). |
-| Optimizing too early. | Get the team working in Datadog first. See [After the migration](#after-the-migration). |
+| Migrating everything as is. | Sort content into migrate, redesign, or retire. See the [Prioritize use cases, data, and content](#prioritize-use-cases-data-and-content) section. |
+| Dual shipping without an end date. | Set a maximum overlap per wave and align it with license dates. See the [Choose a migration approach](#choose-a-migration-approach) section. |
+| Both SIEMs page analysts during the overlap. | Decide which SIEM handles triage during the overlap. See the [Choose a migration approach](#choose-a-migration-approach) section. |
+| Installing an integration without activating its Content Pack. | Activate the Content Pack so that Cloud SIEM analyzes the source. See the [Onboard integrations and activate Content Packs](#onboard-integrations-and-activate-content-packs) section. |
+| Cutting data sources or retuning rules during the overlap. | Keep full data until the wave reaches parity. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section. |
+| Converting rules before their logs and lookups are in Datadog. | Onboard sources and move lookups first. See the [Migrate additional content](#migrate-additional-content) section. |
+| Forgetting suppressions. | Inventory and migrate them separately from rules. See the [Migrate additional content](#migrate-additional-content) section. |
+| Optimizing too early. | Get the team working in Datadog first. See the [After the migration](#after-the-migration) section. |
 
 ### Terminology map
 
@@ -291,7 +291,7 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 | Assets and identities | [Entity Packs][3] |
 | Risk-based alerting | [Entity Risks][4] |
 | Field extraction | [Log pipelines][12] and [Grok parser][13] |
-| Common Information Model (CIM) | [Standard attributes][14] and [OCSF][35] |
+| Common Information Model (CIM) | [Standard attributes][14] and [Open Cybersecurity Schema Framework (OCSF)][35] |
 | Universal or Heavy Forwarder | [Datadog Agent][36] or [Observability Pipelines Worker][6] |
 | HTTP Event Collector (HEC) | [Observability Pipelines Splunk HEC source][37] |
 | Splunkbase app | [Integration][38] and [Content Pack][9] |
