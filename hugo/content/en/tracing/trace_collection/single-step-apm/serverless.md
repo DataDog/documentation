@@ -292,9 +292,13 @@ After SSI loads the Datadog SDK, enable additional SDK-dependent products by set
 
 ## Remove Single Step APM instrumentation
 
-### Switch to manual SDK instrumentation
+To remove both Single Step APM Instrumentation and the Datadog Agent sidecar:
+- **Datadog CLI**: Run the matching `uninstrument` command (`ecs-fargate uninstrument`, `cloud-run uninstrument`, `container-app uninstrument`, or `aas uninstrument`) with the same target specifiers.
+- **Terraform / AWS CDK**: Replace the Datadog module or construct with the underlying cloud resource and redeploy.
 
-To disable SSI while keeping the Datadog Agent sidecar for a manually installed SDK:
+## Switch to manual SDK instrumentation
+
+For advanced setups like [custom instrumentation][4] or lower startup overhead, keep the Datadog Agent sidecar and [install the Datadog SDK manually][5]:
 
 | Platform | Datadog CLI | Terraform / AWS CDK |
 | --- | --- | --- |
@@ -302,12 +306,6 @@ To disable SSI while keeping the Datadog Agent sidecar for a manually installed 
 | **Google Cloud Run** | Re-run `cloud-run instrument` with `--tracing manual` | Remove `datadog_apm_instrumentation` and run `terraform apply` |
 | **Azure Container Apps** | Re-run `container-app instrument` with `--tracing manual` | Remove `datadog_apm_instrumentation` and run `terraform apply` |
 | **Azure App Service (Linux Code)** | Re-run `aas instrument` without `--apm-enabled` | Not applicable |
-
-### Remove all Datadog instrumentation
-
-To remove both SSI and the Datadog Agent sidecar:
-- **Datadog CLI**: Run the matching `uninstrument` command (`ecs-fargate uninstrument`, `cloud-run uninstrument`, `container-app uninstrument`, or `aas uninstrument`) with the same target specifiers.
-- **Terraform / AWS CDK**: Replace the Datadog module or construct with the underlying cloud resource and redeploy.
 
 ## Troubleshooting
 
@@ -323,3 +321,5 @@ If traces do not appear within a few minutes:
 [1]: https://app.datadoghq.com/apm/services
 [2]: /getting_started/tagging/unified_service_tagging/
 [3]: /tracing/trace_collection/single-step-apm/troubleshooting/
+[4]: /tracing/trace_collection/custom_instrumentation/
+[5]: /tracing/trace_collection/dd_libraries/
