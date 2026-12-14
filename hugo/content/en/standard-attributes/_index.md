@@ -37,7 +37,7 @@ attributes:
     type: string
     domain: Reserved
   - name: status
-    description: This corresponds to the level or severity of the data. For logs, it is used to define [log patterns](/logs/explorer/patterns/) and has a dedicated layout in the Log Management UI.
+    description: This corresponds to the level or severity of the data. For logs, it is used to define [log patterns](/logs/explorer/patterns/) and has a dedicated layout in the Log Management UI. For JSON logs, Datadog reads the status from the `status`, `severity`, `level`, or `syslog.severity` attribute. To see which values set each status, such as Syslog severity integers `0` to `7` or strings like `error` and `warn`, see [Log Status Remapper](/logs/log_configuration/processors/log_status_remapper/).
     product_source: 
       - icon-log
       - icon-apm
