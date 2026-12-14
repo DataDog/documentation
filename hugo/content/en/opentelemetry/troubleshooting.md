@@ -376,7 +376,7 @@ features:
 1. Check that the Agent's Collector is installed and running:
    - **Kubernetes**: Check that the Agent pod has an `otel-agent` container and that the container is running. With Datadog Operator v1.22.0 or later, and with the Helm chart default `datadog.otelCollector.useStandaloneImage: true`, this container uses the `ddot-collector` image, which requires Agent v7.67.0 or later. If you set `datadog.otelCollector.useStandaloneImage: false` in Helm, also set `agents.image.tagSuffix: full`.
    - **Docker and AWS Fargate**: Use the `-full` Agent image. The standard Agent image does not include the Agent's Collector.
-   - **Linux**: Check that you installed the Agent's Collector package with `sudo datadog-agent otel install`, and that the `datadog-agent-ddot` service is running.
+   - **Linux**: Check that the `datadog-agent-ddot` service is running, for example with `sudo systemctl status datadog-agent-ddot`. If the service doesn't exist, install the Agent's Collector as described in [Install the Agent's Collector on Linux][21].
 2. Check the Agent's Collector logs for startup errors. On Kubernetes, run `kubectl logs <AGENT_POD_NAME> -c otel-agent`.
 3. If your Collector configuration sets a custom endpoint for the `ddflare` extension, set `otelcollector.extension_url` in `datadog.yaml` to the same address.
 
@@ -403,3 +403,4 @@ features:
 [17]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [18]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
 [20]: /agent/configuration/agent-commands/#agent-status-and-information
+[21]: /opentelemetry/setup/agent/collector/linux/
