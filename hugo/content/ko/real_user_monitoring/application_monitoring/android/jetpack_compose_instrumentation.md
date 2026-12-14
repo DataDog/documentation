@@ -12,7 +12,7 @@ further_reading:
   tag: 소스 코드
   text: Datadog Gradle Plugin의 소스 코드
 - link: /real_user_monitoring
-  tag: 문서
+  tag: 설명서
   text: Datadog RUM 탐색하기
 title: Jetpack Compose 계측
 ---
@@ -252,6 +252,6 @@ fun AppScaffold(){
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/DataDog/dd-sdk-android/tree/develop/integrations/dd-sdk-android-compose
-[2]: https://docs.datadoghq.com/ko/real_user_monitoring/application_monitoring/android/setup?tab=rum#step-1---declare-the-android-sdk-as-a-dependency
+[2]: https://docs.datadoghq.com/ko/real_user_monitoring/setup/install/?platform=android
 [3]: https://github.com/DataDog/dd-sdk-android-gradle-plugin
 [4]: https://developer.android.com/develop/ui/compose/accessibility/semantics

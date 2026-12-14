@@ -82,7 +82,11 @@ To add host detection to a Collector configuration that doesn't include it, see 
 
 The recommended setup's `span_metrics` connector uses host attributes as dimensions, so APM trace metrics keep their host tags. If you adapt the configuration, keep all of its dimensions. For details, see [Span metrics connector][24].
 
-The recommended setup does not support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate. For those, see [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
+The recommended configurations set `host.name`, so they don't support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate as written:
+
+- **ECS Fargate**: Use the [Agent's Collector][16], or [adapt the upstream Collector configuration][25].
+- **EKS Fargate**: Use the [Agent's Collector][17]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
+- **AWS Lambda and other serverless platforms**: See [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
 
 <div class="alert alert-info">Hostname resource attributes identify telemetry, but they don't add hosts to the <a href="/infrastructure/list/">Infrastructure Host List</a>. The recommended configuration includes the <a href="/opentelemetry/integrations/host_metrics/">host metrics receiver</a>, which populates the Infrastructure Host List. If you remove it, hosts don't appear there. The GKE Autopilot and AKS Automatic example configurations omit it.</div>
 
@@ -600,18 +604,19 @@ processors:
 [6]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/collector.yaml
 [7]: /opentelemetry/mapping/host_metadata/
 [8]: /opentelemetry/mapping/hostname/
-[9]: /opentelemetry/setup/ddot_collector/install/kubernetes_daemonset/
+[9]: /opentelemetry/setup/agent/collector/kubernetes_daemonset/
 [10]: /opentelemetry/troubleshooting/#infrastructure-tags-are-missing-from-telemetry
 [11]: /opentelemetry/setup/otlp_ingest_in_the_agent/
 [12]: /opentelemetry/setup/otlp_ingest/serverless/
 [13]: /opentelemetry/setup/otlp_ingest/managed_platforms/
-[14]: /opentelemetry/setup/ddot_collector/install/linux/
-[15]: /opentelemetry/setup/ddot_collector/install/windows/
-[16]: /opentelemetry/setup/ddot_collector/install/ecs_fargate/
-[17]: /opentelemetry/setup/ddot_collector/install/eks_fargate/
-[18]: /opentelemetry/setup/ddot_collector/install/kubernetes_gateway/
+[14]: /opentelemetry/setup/agent/collector/linux/
+[15]: /opentelemetry/setup/agent/collector/windows/
+[16]: /opentelemetry/setup/agent/collector/ecs_fargate/
+[17]: /opentelemetry/setup/agent/collector/eks_fargate/
+[18]: /opentelemetry/setup/agent/collector/kubernetes_gateway/
 [19]: /opentelemetry/troubleshooting/#gateway-collector-not-forwarding-host-metadata
 [20]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [21]: /opentelemetry/setup/collector_exporter/
 [22]: /opentelemetry/setup/otlp_ingest/
 [24]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
+[25]: /opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes

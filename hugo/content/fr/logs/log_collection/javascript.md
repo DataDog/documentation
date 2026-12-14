@@ -4,11 +4,11 @@ algolia:
   - browser logs
 aliases:
 - /fr/logs/log_collection/web_browser
-title: Collecte de logs à partir des navigateurs
+title: Log Collection à partir des navigateurs
 ---
 Envoyez des logs à Datadog depuis des pages Web grâce au SDK Browser Logs.
 
-Utilisez le SDK Browser Logs afin d'envoyer des logs directement à Datadog depuis des pages Web. Vous pourrez notamment :
+Utilisez le SDK Browser Logs afin d'envoyer des logs directement à Datadog depuis des pages Web. Vous pourrez notamment :
 
 - Utilisez le SDK comme logger. Tout est transmis à Datadog sous forme de documents JSON.
 - Ajoutez `context` et des attributs personnalisés supplémentaires à chaque log envoyé.
@@ -34,7 +34,7 @@ Dans Datadog, accédez à [{{< ui >}}Organization Settings{{< /ui >}} > {{< ui >
 
 <div class="alert alert-info">Pour des raisons de sécurité, les <a href="https://docs.datadoghq.com/account_management/api-app-keys/#api-keys">clés d'API</a> ne peuvent pas être utilisées pour configurer le SDK Browser Logs, car elles seraient exposées côté client dans le code JavaScript. Pour collecter des logs depuis des navigateurs web, un <a href="https://docs.datadoghq.com/account_management/api-app-keys/#client-tokens">jeton client</a> doit être utilisé.</div>  
 
-### Étape 2 - Installer le SDK Logs Browser {#step-2-install-the-logs-browser-sdk}
+### Étape 2 - Installer le Logs Browser SDK {#step-2-install-the-logs-browser-sdk}
 
 Choisissez la méthode d'installation pour le SDK Browser.
 
@@ -258,7 +258,7 @@ Ajoutez l'extrait de code généré au tag head (avant tout autre tag script) de
 {{% /tab %}}
 {{< /tabs >}}
 
-### Étape 3 - Initialiser le SDK Logs Browser {#step-3-initialize-the-logs-browser-sdk}
+### Étape 3 - Initialiser le Logs Browser SDK {#step-3-initialize-the-logs-browser-sdk}
 
 Le SDK doit être initialisé le plus tôt possible dans le cycle de vie de l'application. Cela garantit que tous les logs sont capturés correctement.
 
@@ -336,7 +336,7 @@ Visualisez les logs dans le [Log Explorer][7].
 
 ### Logs personnalisés {#custom-logs}
 
-Une fois le SDK Datadog Browser Logs lancé, envoyez une entrée de log personnalisée directement à Datadog avec l'API :
+Une fois le SDK Datadog Browser Logs lancé, envoyez une entrée de log personnalisée directement à Datadog avec l'API :
 
 ```typescript
 logger.debug | info | warn | error (message: string, messageContext?: Context, error?: Error)
@@ -376,7 +376,7 @@ window.DD_LOGS && window.DD_LOGS.logger.info('Button clicked', { name: 'buttonNa
 
 #### Résultats {#results}
 
-Les résultats sont les mêmes que vous utilisiez NPM, CDN asynchrone ou CDN synchrone :
+Les résultats sont les mêmes que vous utilisiez NPM, CDN asynchrone ou CDN synchrone :
 
 ```json
 {
@@ -411,7 +411,7 @@ présent) :
 - `view.referrer`
 - `session_id` (uniquement si une session est utilisée)
 
-Le backend Datadog ajoute d'autres champs, notamment :
+Le backend Datadog ajoute d'autres champs, notamment :
 
 - `http.useragent`
 - `network.client.ip`
@@ -476,7 +476,7 @@ try {
 
 #### Résultats {#results-1}
 
-Les résultats sont les mêmes que vous utilisiez NPM, CDN asynchrone ou CDN synchrone :
+Les résultats sont les mêmes que vous utilisiez NPM, CDN asynchrone ou CDN synchrone :
 
 ```json
 {
@@ -525,7 +525,7 @@ Ensuite, [téléchargez les symboles WebAssembly][14] pour symboliser les erreur
 
 ### Fonction de journalisation générique{#generic-logger-function}
 
-Le SDK Datadog Browser Logs ajoute des fonctions abrégées (`.debug`, `.info`, `.warn`, `.error`) aux loggers pour plus de commodité. Une fonction de journalisation générique est également disponible, exposant le paramètre `status` :
+Le SDK Datadog Browser Logs ajoute des fonctions abrégées (`.debug`, `.info`, `.warn`, `.error`) aux loggers pour plus de commodité. Une fonction de journalisation générique est également disponible, exposant le paramètre `status` :
 
 ```typescript
 log(message: string, messageContext?: Context, status? = 'debug' | 'info' | 'warn' | 'error', error?: Error)
@@ -565,7 +565,7 @@ window.DD_LOGS && window.DD_LOGS.logger.log(<MESSAGE>,<JSON_ATTRIBUTES>,<STATUS>
 
 #### Espaces réservés {#placeholders}
 
-Les espaces réservés dans les exemples ci-dessus sont décrits ci-dessous :
+Les espaces réservés dans les exemples ci-dessus sont décrits ci-dessous :
 
 | Espace réservé | Description |
 | ------------------- | --------------------------------------------------------------------------------------- |
@@ -593,7 +593,7 @@ function beforeSend(log, context)
 | `isAborted` | Booléen | Pour les événements de log réseau, cette propriété vous indique si la requête ayant échoué a été abandonnée par l'application, auquel cas vous pourriez ne pas vouloir envoyer cet événement car il pourrait avoir été abandonné intentionnellement. |
 | `handlingStack` | Chaîne | Une trace de pile de l'endroit où l'événement de log a été traité. Ceci peut être utilisé pour identifier le [micro-frontend][9] à partir duquel le log a été envoyé. |
 
-Pour censurer des adresses e-mail dans les URL de votre application Web :
+Pour censurer des adresses e-mail dans les URL de votre application Web :
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -649,9 +649,9 @@ window.DD_LOGS &&
 {{% /tab %}}
 {{< /tabs >}}
 
-Les propriétés suivantes sont automatiquement recueillies par le SDK et peuvent contenir des informations sensibles :
+Les propriétés suivantes sont automatiquement recueillies par le SDK et peuvent contenir des informations sensibles :
 
-| Attribut | Type | Description |
+| Attribut       | Type   | Description                                                                                      |
 | --------------- | ------ | ------------------------------------------------------------------------------------------------ |
 | `view.url`      | Chaîne | L'URL de la page web active.                                                                  |
 | `view.referrer` | Chaîne | L'URL de la page web précédente à partir de laquelle un lien vers la page actuellement demandée a été suivi. |
@@ -663,7 +663,7 @@ Les propriétés suivantes sont automatiquement recueillies par le SDK et peuven
 
 La fonction de rappel `beforeSend` vous permet également d'ignorer un log avant qu'il ne soit envoyé à Datadog.
 
-Pour supprimer des erreurs réseau avec le code 404 :
+Pour supprimer des erreurs réseau avec le code 404 :
 
 {{< tabs >}}
 {{% tab "NPM" %}}
@@ -745,7 +745,7 @@ createLogger (name: string, conf?: {
 
 #### Obtenez un logger personnalisé {#get-a-custom-logger}
 
-Une fois votre logger créé, accédez-y dans n'importe quelle partie de votre code JavaScript avec l'API :
+Une fois votre logger créé, accédez-y dans n'importe quelle partie de votre code JavaScript avec l'API :
 
 ```typescript
 getLogger(name: string)
@@ -766,7 +766,7 @@ datadogLogs.createLogger('signupLogger', {
 })
 ```
 
-Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
+Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -790,7 +790,7 @@ window.DD_LOGS.onReady(function () {
 })
 ```
 
-Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
+Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -816,7 +816,7 @@ if (window.DD_LOGS) {
 }
 ```
 
-Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
+Vous pouvez ensuite l'utiliser dans une autre partie du code avec :
 
 ```javascript
 if (window.DD_LOGS) {
@@ -834,7 +834,7 @@ if (window.DD_LOGS) {
 
 #### Contexte global {#global-context}
 
-Une fois le SDK Datadog Browser Logs lancé, vous pouvez :
+Une fois le SDK Datadog Browser Logs lancé, vous pouvez :
 
 - Définissez l'intégralité du contexte pour tous vos loggers avec l'API `setGlobalContext (context: object)`.
 - Ajoutez un contexte à tous vos loggers avec l'API `setGlobalContextProperty (key: string, value: any)`.
@@ -852,7 +852,7 @@ Une fois le SDK Datadog Browser Logs lancé, vous pouvez :
 {{< tabs >}}
 {{% tab "NPM" %}}
 
-Pour NPM, utilisez :
+Pour NPM, utilisez :
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -875,7 +875,7 @@ datadogLogs.getGlobalContext() // => {}
 {{% /tab %}}
 {{% tab "CDN asynchrone" %}}
 
-Pour CDN asynchrone, utilisez :
+Pour CDN asynchrone, utilisez :
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -912,7 +912,7 @@ window.DD_LOGS.onReady(function () {
 {{% /tab %}}
 {{% tab "CDN synchrone" %}}
 
-Pour CDN synchrone, utilisez :
+Pour CDN synchrone, utilisez :
 
 ```javascript
 window.DD_LOGS && window.DD_LOGS.setGlobalContext({ env: 'staging' })
@@ -950,7 +950,7 @@ Le SDK de logs Datadog fournit des fonctions pratiques pour associer un `User` a
 {{< tabs >}}
 {{% tab "NPM" %}}
 
-Pour NPM, utilisez :
+Pour NPM, utilisez :
 
 ```javascript
 import { datadogLogs } from '@datadog/browser-logs'
@@ -969,7 +969,7 @@ datadogLogs.getUser() // => {}
 {{% /tab %}}
 {{% tab "CDN asynchrone" %}}
 
-Pour CDN asynchrone, utilisez :
+Pour CDN asynchrone, utilisez :
 
 ```javascript
 window.DD_LOGS.onReady(function () {
@@ -1006,7 +1006,7 @@ window.DD_LOGS.onReady(function () {
 {{% /tab %}}
 {{% tab "CDN synchrone" %}}
 
-Pour CDN synchrone, utilisez :
+Pour CDN synchrone, utilisez :
 
 ```javascript
 window.DD_LOGS && window.DD_LOGS.setUser({ id: '1234', name: 'John Doe', email: 'john@doe.com' })
@@ -1139,7 +1139,7 @@ Cependant, cette fonctionnalité s'accompagne de certaines **limitations** :
 
 #### Contexte du logger{#logger-context}
 
-Une fois votre logger créé, vous pouvez :
+Une fois votre logger créé, vous pouvez :
 
 - Définissez l'intégralité du contexte de votre logger avec l'API `setContext (context: object)`.
 - Définissez une propriété de contexte sur votre logger avec l'API `setContextProperty (key: string, value: any)` :
@@ -1186,7 +1186,7 @@ window.DD_LOGS && window.DD_LOGS.setContextProperty('referrer', document.referre
 
 ### Filtrez par statut {#filter-by-status}
 
-Une fois le SDK Datadog Browser Logs lancé, définissez le niveau de log minimum pour votre logger avec l'API :
+Une fois le SDK Datadog Browser Logs lancé, définissez le niveau de log minimum pour votre logger avec l'API :
 
 ```typescript
 setLevel (level?: 'debug' | 'info' | 'warn' | 'error')
@@ -1264,7 +1264,7 @@ window.DD_LOGS.onReady(function () {
 {{% /tab %}}
 {{% tab "CDN synchrone" %}}
 
-Pour CDN synchrone, utilisez :
+Pour CDN synchrone, utilisez :
 
 ```javascript
 window.DD_LOGS && window.DD_LOGS.logger.setHandler('<HANDLER>')
@@ -1278,19 +1278,19 @@ window.DD_LOGS && window.DD_LOGS.logger.setHandler(['<HANDLER1>', '<HANDLER2>'])
 
 ### Consentement au suivi des utilisateurs {#user-tracking-consent}
 
-Pour répondre aux exigences du RGPD, le CCPA et dʼautres régulations similaires, le SDK de collecte de logs vous permet de fournir la valeur de consentement au suivi à son initialisation.
+Pour répondre aux exigences du RGPD, le CCPA et d'autres régulations similaires, le Logs Browser SDK vous permet de fournir la valeur de consentement au suivi à son initialisation.
 
 Le paramètre d'initialisation `trackingConsent` peut prendre l'une des valeurs suivantes :
 
-1. `"granted"` : Le SDK Logs Browser commence à collecter des données et les envoie à Datadog.
-2. `"not-granted"` : Le SDK Logs Browser ne collecte aucune donnée.
+1. `"granted"` : Le Logs Browser SDK commence à collecter des données et les envoie à Datadog.
+2. `"not-granted"` : Le Logs Browser SDK ne collecte aucune donnée.
 
-Pour modifier la valeur du consentement au suivi après l'initialisation du SDK Logs Browser, utilisez l'appel API `setTrackingConsent()`. Le SDK Logs Browser modifie son comportement en fonction de la nouvelle valeur :
+Pour modifier la valeur du consentement au suivi après l'initialisation du Logs Browser SDK, utilisez l'appel API `setTrackingConsent()`. Le Logs Browser SDK modifie son comportement en fonction de la nouvelle valeur :
 
 - lorsque la valeur passe de `"granted"` à `"not-granted"`, la session Logs est arrêtée et les données ne sont plus envoyées à Datadog.
 - lorsque la valeur passe de `"not-granted"` à `"granted"`, une nouvelle session Logs est créée si aucune session précédente n'est active, et la collecte de données reprend.
 
-Cet état n'est ni synchronisé entre les onglets ni conservé entre les navigations. Il vous incombe de fournir la décision de l'utilisateur lors de l'initialisation du SDK Logs Browser ou en utilisant `setTrackingConsent()`.
+Cet état n'est ni synchronisé entre les onglets ni conservé entre les navigations. Il vous incombe de fournir la décision de l'utilisateur lors de l'initialisation du Logs Browser SDK ou en utilisant `setTrackingConsent()`.
 
 Lorsque `setTrackingConsent()` est utilisé avant `init()`, la valeur fournie prévaut sur le paramètre d'initialisation.
 
@@ -1393,6 +1393,6 @@ window.DD_LOGS && window.DD_LOGS.getInternalContext() // { session_id: "xxxx-xxx
 [7]: /fr/logs/explorer/
 [8]: <https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error>
 [9]: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
-[11]: /fr/real_user_monitoring/browser/advanced_configuration/?tab=npm#enrich-and-control-rum-data
-[12]: /fr/real_user_monitoring/browser/advanced_configuration/?tab=npm#discard-a-rum-event
+[11]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[12]: /fr/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#drop-rum-events
 [14]: /fr/real_user_monitoring/guide/upload-webassembly-symbols/
