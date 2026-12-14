@@ -186735,7 +186735,8 @@ paths:
       x-menu-order: 15
   /api/v2/cases/{case_id}/attributes:
     post:
-      description: Update work item attributes
+      description: >-
+        Replace the attributes of a work item. Keys that are not in the request are removed. To change one key, get the current `attributes` with the "Get the details of a work item" endpoint and send the full map.
       operationId: UpdateAttributes
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
@@ -187053,7 +187054,8 @@ paths:
       x-menu-order: 23
   /api/v2/cases/{case_id}/description:
     post:
-      description: Update work item description
+      description: >-
+        Replace the description of a work item. To add text, get the current description with the "Get the details of a work item" endpoint and send the old and new text together. To post running updates, use the "Add a comment to a work item" endpoint.
       operationId: UpdateCaseDescription
       parameters:
         - $ref: "#/components/parameters/CaseIDPathParameter"
