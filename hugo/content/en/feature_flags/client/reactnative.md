@@ -414,6 +414,107 @@ await DdFlags.enable({
 `trackExposures`
 : When `true` (default), the SDK automatically records an _exposure event_ when a flag is evaluated. These events contain metadata about which flag was accessed, which variant was served, and under what context. They are sent to Datadog so you can analyze feature adoption.
 
+`flagSelection`
+: Loads only the flags that match a set of tags or key patterns. See [Load a subset of flags](#load-a-subset-of-flags).
+
+### Load a subset of flags
+
+<!-- TODO: minimum version once released -->
+In `@datadog/mobile-react-native` X.Y.Z and later, use `flagSelection` to load only the flags your application needs instead of every flag in the environment. Loading a subset reduces the size of the flag configuration that the SDK downloads and caches, which helps when an environment contains flags for many applications.
+
+Pass `flagSelection` to `DdFlags.enable()`. The selection is fixed when `DdFlags.enable()` runs and applies to every client and every `DatadogOpenFeatureProvider`. If a later launch of your app uses a different selection, the SDK does not load flags cached under the previous selection, and each client starts without cached flags until it fetches flags for the new selection.
+
+`flagSelection` accepts two optional arrays of strings:
+
+`tags`
+: Flag tags to match, such as `app:checkout-mobile`. A flag matches if it has any of the listed tags. Tags match exactly and are case-sensitive.
+
+`keyPatterns`
+: Patterns to match against the whole flag key. `*` matches any sequence of characters, including none, anywhere in the pattern. Every other character, including `?`, `[`, `]`, `{`, and `}`, matches only itself. For example, `checkout-*` matches `checkout-banner` but not `new-checkout-banner`, and `*-checkout-*` matches `new-checkout-banner`.
+
+A flag loads if it matches any listed tag **or** any key pattern. In the following example, the SDK loads every flag tagged `app:checkout-mobile` and every flag whose key starts with `checkout-`:
+
+{{< code-block lang="tsx" >}}
+import { DdFlags } from '@datadog/mobile-react-native';
+
+await DdFlags.enable({
+    flagSelection: {
+        tags: ['app:checkout-mobile'],
+        keyPatterns: ['checkout-*'],
+    },
+});
+{{< /code-block >}}
+
+<div class="alert alert-info">To control which flags your application loads, add tags to your flags specifically for selection, such as <code>app:checkout-mobile</code>, instead of reusing tags that serve another purpose.</div>
+
+`flagSelection` applies only to the flag configuration that the SDK fetches from Datadog. It does not filter a configuration that your app supplies itself, for example with `DatadogOfflineOpenFeatureProvider`.
+
+#### Limits and validation
+
+Before sending the selection, the SDK trims leading and trailing whitespace from each value, removes empty values and duplicates, and sorts each list. After this processing, the selection must meet these limits:
+
+- `tags` contains at most 31 values.
+- `keyPatterns` contains at most 31 values.
+- Each tag is at most 200 bytes (UTF-8).
+- Each key pattern is at most 200 bytes (UTF-8).
+
+A selection cannot include a tag longer than 200 bytes, so keep the tags you add to flags for selection at 200 bytes or less.
+
+If both arrays are missing or empty after this processing, the SDK sends no selection and loads the full flag configuration without logging an error.
+
+If the selection is malformed, for example because an array contains a value that is not a string, or exceeds a limit, the SDK does not send it in the flag configuration request, logs an error, and loads the full flag configuration.
+
+Because the SDK checks these limits first, selections that fail them never reach Datadog. Datadog can still ignore a selection that passes these checks, for example when the selection is too large. In that case, Datadog returns the full flag configuration with a `DD-Flag-Selection-Ignored` header that gives one of the following reasons, and the SDK logs an error:
+
+| Reason | Meaning |
+| --- | --- |
+| `too_many_values` | A list contains more than 31 values, or the selection is too large. |
+| `invalid_tag` | A tag is longer than 200 bytes. |
+| `invalid_key_pattern` | A key pattern is longer than 200 bytes. |
+| `malformed_selection` | The selection could not be parsed. |
+| `tag_load_failed` | Flag tags could not be loaded for this request. The full configuration is returned so that evaluation can continue. |
+
+If the header contains any other value, the SDK logs the reason as `unknown`.
+
+The SDK logs these errors:
+
+| Message | Cause |
+| --- | --- |
+| `` flagSelection was not sent (<REASON>: <DETAIL>). Loading the full flag configuration. `` | The selection is malformed or exceeds a limit. |
+| `` flagSelection was ignored by the server (<REASON>). Loaded the full flag configuration. `` | Datadog ignored the selection. See the reasons in the previous table. |
+
+On iOS, the errors for a selection that exceeds a limit or that Datadog ignores come from the Datadog iOS SDK, and name the option `` `Flags.Configuration.flagSelection` `` instead of `flagSelection`.
+
+The SDK logs these errors only when `verbosity` is set. To print them, set `verbosity` on your configuration to `SdkVerbosity.ERROR`, or to a more detailed level such as `SdkVerbosity.WARN` or `SdkVerbosity.DEBUG`, before you initialize the SDK:
+
+{{< code-block lang="tsx" >}}
+import { SdkVerbosity } from '@datadog/mobile-react-native';
+
+config.verbosity = SdkVerbosity.ERROR;
+{{< /code-block >}}
+
+A malformed selection is reported in the JavaScript console. The other errors are reported in the Xcode console on iOS and in Logcat on Android.
+
+If you route flag configuration requests through a proxy with `customFlagsEndpoint`, your proxy must return the `DD-Flag-Selection-Ignored` response header to the app unchanged. If your proxy drops the header, the full configuration still loads, but the SDK cannot report that the selection was ignored. For more information about proxies, see [Proxy Feature Flag SDK Traffic][3].
+
+#### Evaluate flags outside the selection
+
+Flags outside the selection are not loaded. Evaluating one of these flags returns the default value you supply, with the error code `FLAG_NOT_FOUND`:
+
+{{< code-block lang="jsx" >}}
+import { useBooleanFlagDetails } from '@openfeature/react-sdk';
+
+function SearchRanking() {
+  // "search-ranking" has no app:checkout-mobile tag and does not match checkout-*
+  const details = useBooleanFlagDetails('search-ranking', false);
+
+  console.log(details.value);     // false (the supplied default)
+  console.log(details.errorCode); // "FLAG_NOT_FOUND"
+
+  return null;
+}
+{{< /code-block >}}
+
 ## Context attribute requirements
 
 <div class="alert alert-warning">
@@ -496,6 +597,7 @@ If flag evaluations return default values:
 2. Confirm `DdFlags.enable()` completed before setting the OpenFeature provider.
 3. Check that the evaluation context is set before evaluating flags.
 4. Confirm the flag exists and is enabled in your Datadog Feature Flags dashboard.
+5. If you use `flagSelection`, confirm the flag matches one of the selected tags or key patterns. See [Load a subset of flags](#load-a-subset-of-flags).
 
 ### iOS pod install errors
 
@@ -532,3 +634,4 @@ If you see an error about Feature Flags not being initialized, verify the initia
 
 [1]: https://openfeature.dev/
 [2]: /account_management/api-app-keys/#client-tokens
+[3]: /feature_flags/guide/proxy_sdk_traffic/
