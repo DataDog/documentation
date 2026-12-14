@@ -46,7 +46,7 @@ This applies to the [DDOT Collector on Kubernetes][26] when it runs without the 
 
 Set the `DD_HOSTNAME` environment variable to `<NODE_NAME>-<CLUSTER_NAME>` so that each node reports a consistent hostname. Datadog uses the same name for the node's Kubernetes metrics, so each node appears as one host. For the configuration, see [Install the DDOT Collector on Kubernetes][26].
 
-**Note**: Before version 7.85.0, the DDOT Collector doesn't start on Kubernetes without `DD_HOSTNAME`. Its pod exits with the error `unable to reliably determine the host name`.
+**Note**: Before version 7.86.0, the DDOT Collector can fail to start without `DD_HOSTNAME` on a node without cloud provider metadata. Its pod exits with the error `unable to reliably determine the host name`.
 
 ### Agent's Collector exporting directly to Datadog {#ddot-collector-exporting-directly-to-datadog}
 
