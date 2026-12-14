@@ -100,7 +100,7 @@ Finalized usage metrics for each product have either **Same Day** (4-12 hours) o
 | Data Observability: Jobs Monitoring (Databricks Serverless) DBU | Next Day |
 | Data Observability: Jobs Monitoring (Orchestrators) | Same Day |
 | Data Observability: Quality Monitoring | Same Day |
-| Data Streams Monitoring | Same Day |
+| Data Stream Monitoring | Same Day |
 | DSM Kafka Console Brokers | Same Day |
 | Serverless Apps DSM Fargate | Next Day |
 
