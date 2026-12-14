@@ -240,7 +240,7 @@ Have a detection engineer review each proposed rule, and check the following:
 1. **Migrate rule [suppressions][19].** They are separate from rules and often missed.
 2. **Set up [Bits Security Analyst][20]** so that analysts start from an investigated signal instead of a raw alert, for supported sources.
 3. **Rebuild dashboards, notifications, ticketing, and workflows**:
-   - **Dashboards**: Migrate only the dashboards you kept when you [prioritized content](#prioritize-use-cases-data-and-content). Start from Content Pack dashboards. To convert Splunk dashboards, use [Migration Tools][21].
+   - **Dashboards**: Migrate only the dashboards you kept when you [prioritized content](#prioritize-use-cases-data-and-content). Start from Content Pack dashboards. To convert Splunk dashboards, use [Migration Tools][21], or ask [Bits Chat][44] to build custom dashboards in natural language.
    - **Operational alerts**: Convert Splunk alerts on operational data, such as error rates, into monitors with [Migration Tools][21].
    - **Notifications**: Set up [notifications][22] that follow the triage decision you made for the overlap.
    - **Ticketing**: Use [Work Management][24], and connect ServiceNow or Jira with [ticketing integrations][23].
@@ -419,3 +419,4 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 [41]: /logs/log_configuration/attributes_naming_convention/#reserved-attributes
 [42]: /api/latest/logs/#send-logs
 [43]: /logs/log_collection/
+[44]: /bits_ai/bits_chat/
