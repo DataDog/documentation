@@ -29,6 +29,7 @@ All Datadog SDKs that support AI Guard can evaluate and block requests based on 
 | --- | --- | --- |
 | Python | `dd-trace-py` | 4.17.0 |
 | Node.js | `dd-trace-js` | 5.134.0 or 6.23.0 |
+| Java | `dd-trace-java` | 1.70.0 |
 
 Earlier SDK versions and other languages enforce content moderation blocking, but don't attach content moderation attributes to AI Guard spans.
 
