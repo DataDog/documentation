@@ -110,7 +110,7 @@ The connection string must:
 
 - Be able to authenticate using the role from the previous step.
 - Be able to successfully connect to the database from the environment in which the Observability Pipelines Worker runs.
-- Be in this format: `mysql://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}`.
+- Be in the format `mysql://<username>:<password>@<host>:<port>/<database>`, such as `mysql://myUsername:myPassword@db.example.com:3306/mydatabase`.
 - Use the correct host, port, database name, and authentication mechanism.
 - Be tested before you configure it in Observability Pipelines, to avoid runtime failures.
 
@@ -185,8 +185,8 @@ For each database source, enter a different identifier in the URI connection str
 - **Environment variables**: Set an environment variable for each connection string. The environment variable is the identifier you entered prepended with `DD_OP_`. For example, if you entered `MYSQL_ORDERS_CONNECTION_STRING` and `MYSQL_BILLING_CONNECTION_STRING` as the identifiers, set these environment variables:
 
   ```
-  DD_OP_MYSQL_ORDERS_CONNECTION_STRING=mysql://${DB_USERNAME}:${DB_PASSWORD}@${ORDERS_DB_HOST}:${DB_PORT}/orders
-  DD_OP_MYSQL_BILLING_CONNECTION_STRING=mysql://${DB_USERNAME}:${DB_PASSWORD}@${BILLING_DB_HOST}:${DB_PORT}/billing
+  DD_OP_MYSQL_ORDERS_CONNECTION_STRING=mysql://myUsername:myPassword@orders-db.example.com:3306/orders
+  DD_OP_MYSQL_BILLING_CONNECTION_STRING=mysql://myUsername:myPassword@billing-db.example.com:3306/billing
   ```
 
 ## Secret defaults
@@ -218,9 +218,6 @@ For each database source, enter a different identifier in the URI connection str
 - Observability Pipelines Workers are deployed in a share-nothing architecture.
 - Datadog recommends deploying pipelines using the MySQL source on one Worker node only. Otherwise, you run the risk of pulling duplicate data across multiple Workers.
 
-### Manage credentials and IAM externally
-
-- Database users, roles, and permissions must be created and managed outside of Datadog.
 ### Manage credentials and IAM externally
 
 Database users, roles, and permissions must be created and managed outside of Datadog.
