@@ -14,6 +14,9 @@ further_reading:
     - link: '/opentelemetry/setup/ddot_collector/'
       text: 'DDOT Collector'
       tag: 'Documentation'
+    - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+      tag: "Blog"
+      text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
     - link: 'https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/'
       text: 'OpenTelemetry Operator automatic instrumentation'
       tag: 'External Site'
@@ -27,7 +30,7 @@ DDOT SDKs are in Preview.
 
 DDOT SDKs are Datadog's version of OpenTelemetry SDKs. They emit traces, metrics, and logs that follow OpenTelemetry Semantic Conventions over OTLP. They use standard OpenTelemetry configuration and deployment tooling, and add Datadog-specific capabilities. DDOT SDKs are available for Java, .NET, Node.js, Python, and Go.
 
-DDOT SDKs add capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, and Data Streams Monitoring. Some capabilities require the Datadog Agent. See [feature compatibility][8] for additional capabilities and requirements.
+DDOT SDKs add capabilities such as Live Debugger, Dynamic Instrumentation, SQL query-level Database Monitoring, Data Streams Monitoring, and Continuous Profiler. Some capabilities require the Datadog Agent. See [feature compatibility][8] for additional capabilities and requirements.
 
 ## Prerequisites
 
@@ -54,9 +57,9 @@ Go applications include the SDK and instrumentation at build time, typically in 
 
 For installation without the OpenTelemetry Operator, follow the [installation instructions for your language][5], then apply the [OpenTelemetry configuration below](#configure-opentelemetry-mode-and-export) to send OTLP telemetry to your Collector. Some capabilities require the Datadog Agent; see [feature compatibility][8].
 
-## Configure OpenTelemetry mode and export
+## Configure OTLP export {#configure-opentelemetry-mode-and-export}
 
-DDOT SDKs send traces, metrics, and logs over OTLP to an OpenTelemetry Collector. The Collector can batch, enrich, and route telemetry before exporting it to Datadog or another OTLP-compatible backend. These signals don't go through the Datadog Agent. Datadog recommends running a Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger and Dynamic Instrumentation. It acts mainly as a Remote Configuration proxy, while traces, metrics, and logs keep flowing over OTLP to the Collector, so it doesn't affect your OpenTelemetry setup's freedom from vendor lock-in. See [feature compatibility][8] for language support and capability requirements.
+DDOT SDKs send traces, metrics, and logs over OTLP to an OpenTelemetry Collector. The Collector can batch, enrich, and route telemetry before exporting it to Datadog or another OTLP-compatible backend. These signals don't go through the Datadog Agent. Datadog recommends running a Datadog Agent alongside the Collector for the Datadog-specific capabilities of DDOT SDKs, such as Live Debugger, Dynamic Instrumentation, Data Streams Monitoring, and Continuous Profiler. The Datadog Agent proxies Remote Configuration and transports the data of these capabilities, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs keep flowing over OTLP to the Collector. See [feature compatibility][8] for language support and capability requirements.
 
 ### Language support
 
@@ -91,9 +94,9 @@ Select your language to see the minimum SDK version and supported protocols for 
 
 {{< /programming-lang-wrapper >}}
 
-### Activate OpenTelemetry mode {#enable-otlp-trace-export}
+### Enable OTLP export and OpenTelemetry semantics {#enable-otlp-trace-export}
 
-Set the following environment variables to activate OpenTelemetry mode: OTLP export of traces, metrics, and logs, the OpenTelemetry APIs, and OpenTelemetry trace semantic conventions:
+Set the following environment variables to turn a Datadog SDK into a DDOT SDK: OTLP export of traces, metrics, and logs, the OpenTelemetry APIs, and OpenTelemetry trace semantic conventions:
 
 ```text
 OTEL_TRACES_EXPORTER=otlp
@@ -104,6 +107,8 @@ DD_LOGS_OTEL_ENABLED=true
 ```
 
 To send traces to a receiver at a different address, set `OTEL_EXPORTER_OTLP_ENDPOINT` or the trace-specific `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. DDOT Go versions 2.8.0 to 2.11.2 ignore `OTEL_EXPORTER_OTLP_ENDPOINT`; with these versions, set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (for example, `http://<collector>:4318/v1/traces`), or upgrade to 2.12.0 or later. See the [OTLP Exporter Configuration][export-4] documentation for details. See [OpenTelemetry API support][1] and the [environment variable reference][7] for signal-specific configuration.
+
+To have Datadog log integration pipelines parse your logs, set the `datadog.log.source` resource attribute. On Kubernetes, use the `resource.opentelemetry.io/datadog.log.source` pod annotation. See [Activate log integration pipelines][22].
 
 ### OpenTelemetry trace semantics
 
@@ -141,7 +146,7 @@ The [existing-configuration guide][15] covers these migration paths.
 
 <span id="current-limitations"></span>
 
-**Note**: For OpenTelemetry trace conventions, enable [OpenTelemetry trace semantics](#opentelemetry-trace-semantics). Without this setting, traces use Datadog semantics, such as `http.status_code` instead of `http.response.status_code`.
+**Note**: Keep `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`, which is part of the [DDOT SDK configuration](#enable-otlp-trace-export). Without this setting, the SDK isn't a DDOT SDK, and traces use Datadog semantics, such as `http.status_code` instead of `http.response.status_code`.
 
 ## Configure capabilities
 
@@ -160,6 +165,25 @@ The [existing-configuration guide][15] covers these migration paths.
     {{< /nextlink >}}
 {{< /whatsnext >}}
 
+### Enable Continuous Profiler
+
+DDOT SDKs support [Continuous Profiler][18] for in-process CPU, memory, and lock profiling, with the same capabilities and configuration as Datadog SDKs. Profiling needs a Datadog Agent that the application can reach. Support depends on the language, runtime, and SDK version. Follow the [profiler setup instructions for your language][19].
+
+Keep the settings described in [Configure OTLP export](#configure-opentelemetry-mode-and-export), enable profiling, and point the SDK to the Datadog Agent's APM receiver (port `8126` by default):
+
+```text
+DD_PROFILING_ENABLED=true
+DD_AGENT_HOST=<DATADOG_AGENT_HOST>
+```
+
+You can use `DD_TRACE_AGENT_URL` instead of `DD_AGENT_HOST`. The Datadog Agent doesn't need any profiling-specific configuration.
+
+Until the [OpenTelemetry profiles format][20] is stable, DDOT SDKs send Continuous Profiler profiles in the Datadog profile format through the Datadog Agent. Traces, metrics, and logs continue over OTLP to the Collector. Without a Datadog Agent, the profiler is off and your traces, metrics, and logs are unchanged.
+
+Trace-to-profile and profile-to-trace navigation work with the spans that DDOT SDKs export over OTLP.
+
+For host-wide CPU profiling of every process on a Kubernetes node, including processes you can't instrument, with no code change, see [Full-Host Profiler][21] (Limited Availability). It exports profiles over OTLP and doesn't collect memory or lock profiles.
+
 ## View your telemetry
 
 <span id="verify"></span>
@@ -175,7 +199,7 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 [1]: /opentelemetry/instrument/ddot_sdks/api_support/
 [5]: /tracing/trace_collection/dd_libraries/#instrument-your-application
 [7]: /opentelemetry/config/environment_variable_support/
-[8]: /opentelemetry/compatibility/#ddot-sdk-setups
+[8]: /opentelemetry/compatibility/?otel_sdk=ddot_sdk#ddot-sdk-setups
 [9]: https://opentelemetry.io/docs/platforms/kubernetes/operator/automatic/
 [10]: /tracing/trace_explorer/
 [11]: /metrics/explorer/
@@ -185,6 +209,11 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 [15]: https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
 [16]: /tracing/guide/orchestrion_dockerfile/
 [17]: /tracing/troubleshooting/tracer_startup_logs/#opentelemetry-configuration
+[18]: /profiler/
+[19]: /profiler/enabling/
+[20]: https://opentelemetry.io/docs/concepts/signals/profiles/
+[21]: /profiler/enabling/full_host/
+[22]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
 [export-2]: /opentelemetry/setup/ddot_collector/
 [export-3]: /opentelemetry/setup/collector_exporter/

@@ -31,7 +31,7 @@ Cada organización:
 * Puede ejecutar hasta 50 flujos de trabajo por minuto para una fuente (como un monitor específico).
 * Puede almacenar en búfer hasta 500 solicitudes.
 
-Cuando una organización supera un umbral, las solicitudes de ejecución pendientes se ponen en cola hasta un máximo de 500 por organización y luego se procesan de acuerdo con los límites descritos anteriormente. Por ejemplo, si un monitor activa 500 ejecuciones de flujo de trabajo, solo se activan 50 en el primer minuto. Las 450 ejecuciones de flujo de trabajo restantes se ponen en cola y se activan 50 flujos de trabajo cada minuto hasta que todos los flujos de trabajo se hayan activado.
+Cuando una organización supera un umbral, las solicitudes de ejecución de flujo de trabajo pendientes se ponen en cola hasta un máximo de 500 por organización y luego se procesan de acuerdo con los límites descritos anteriormente. Por ejemplo, si un monitor activa 500 ejecuciones de flujo de trabajo, solo se activan 50 en el primer minuto. Las 450 ejecuciones de flujo de trabajo restantes se ponen en cola y se activan 50 flujos de trabajo cada minuto hasta que todos los flujos de trabajo se hayan activado.
 
 ### Cuentas de prueba {#trial-accounts}
 
@@ -42,7 +42,7 @@ Cada organización:
 * Puede ejecutar hasta 20 flujos de trabajo por minuto para una fuente (como un monitor específico).
 * Puede almacenar en búfer hasta 100 solicitudes.
 
-Cuando una organización supera un umbral, las solicitudes de ejecución pendientes se ponen en cola hasta un máximo de 100 por organización y luego se procesan de acuerdo con los límites descritos anteriormente. Por ejemplo, si un monitor activa 100 ejecuciones de flujo de trabajo, solo 50 se activan en los primeros 20 minutos. Las 50 ejecuciones de flujo de trabajo restantes se ponen en cola y se activan después de que pasan 20 minutos.
+Cuando una organización supera un umbral, las solicitudes de ejecución de flujo de trabajo pendientes se ponen en cola hasta un máximo de 100 por organización y luego se procesan de acuerdo con los límites descritos anteriormente. Por ejemplo, si un monitor activa 100 ejecuciones de flujo de trabajo, solo 50 se activan en los primeros 20 minutos. Las 50 ejecuciones de flujo de trabajo restantes se ponen en cola y se activan después de que pasan 20 minutos.
 
 ## Límites a nivel de flujo de trabajo {#workflow-level-limits}
 

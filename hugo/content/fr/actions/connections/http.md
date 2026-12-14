@@ -64,7 +64,7 @@ La connexion d'authentification par jeton utilise un jeton d'accès (Bearer) pou
 1. Sélectionnez {{< ui >}}HTTP{{< /ui >}}.
 1. Saisissez un {{< ui >}}Connection Name{{< /ui >}}.
 1. Saisissez le {{< ui >}}Base URL{{< /ui >}} pour l'authentification.
-1. Dans la liste déroulante {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}Token Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}Token Auth{{< /ui >}}.
 1. Saisissez un {{< ui >}}Token Name{{< /ui >}} et un {{< ui >}}Token Value{{< /ui >}}. Vous pouvez saisir plusieurs jetons.
 1. Configurez la manière dont les requêtes HTTP utilisant la connexion incluent le jeton. La connexion n'ajoute pas automatiquement le jeton aux requêtes. Dans {{< ui >}}Request Headers{{< /ui >}}, {{< ui >}}URL parameters{{< /ui >}} ou {{< ui >}}Body{{< /ui >}}, référencez le jeton avec la syntaxe `{{ secretTokenName }}`, replacing `secretTokenName` with the {{< ui >}}Token Name{{< /ui >}} de l'étape précédente. Par exemple, si le nom du jeton est `apiToken`, add an `Authorization` header with the value `Bearer {{ apiToken }}`.
 1. Ajoutez éventuellement d'autres {{< ui >}}Request Headers{{< /ui >}}, {{< ui >}}URL parameters{{< /ui >}} ou un {{< ui >}}Body{{< /ui >}} à votre requête.
@@ -78,7 +78,7 @@ La connexion d'authentification de base utilise un en-tête d'autorisation avec 
 1. Sélectionnez {{< ui >}}HTTP{{< /ui >}}.
 1. Saisissez un {{< ui >}}Connection Name{{< /ui >}}.
 1. Saisissez le {{< ui >}}Base URL{{< /ui >}} pour l'authentification.
-1. Dans la liste déroulante {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}Basic Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}Basic Auth{{< /ui >}}.
 1. Saisissez un {{< ui >}}Username{{< /ui >}} et un {{< ui >}}Password{{< /ui >}}. L'en-tête de requête d'autorisation requis est automatiquement renseigné à l'aide de votre nom d'utilisateur et de votre mot de passe.
 1. Cliquez sur {{< ui >}}Create{{< /ui >}}.
 
@@ -90,12 +90,12 @@ La connexion HTTP en 2 étapes vous permet d'effectuer une requête préliminair
 1. Sélectionnez {{< ui >}}HTTP{{< /ui >}}.
 1. Saisissez un {{< ui >}}Connection Name{{< /ui >}}.
 1. Saisissez le {{< ui >}}Base URL{{< /ui >}} pour l'authentification.
-1. Dans la liste déroulante {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}2 Step Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}2 Step Auth{{< /ui >}}.
 
 {{< tabs >}}
 {{% tab "Authentification par jeton" %}}
 Configurez la requête de jeton d'accès préliminaire :
-1. Dans la liste déroulante {{< ui >}}Secret Type{{< /ui >}}, sélectionnez {{< ui >}}Token Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Secret Type{{< /ui >}}, sélectionnez {{< ui >}}Token Auth{{< /ui >}}.
 1. Saisissez un nom de jeton et une valeur de jeton
 1. Saisissez le {{< ui >}}Request URL{{< /ui >}} et spécifiez le type de requête comme étant {{< ui >}}GET{{< /ui >}} ou {{< ui >}}POST{{< /ui >}}.
 1. Facultativement, ajoutez des {{< ui >}}Request Headers{{< /ui >}}, {{< ui >}}URL parameters{{< /ui >}} et un {{< ui >}}Body{{< /ui >}} supplémentaires à la requête.
@@ -111,7 +111,7 @@ Utilisez votre jeton récupéré pour authentifier votre connexion :
 
 {{% tab "Authentification de base" %}}
 Configurez la requête d'authentification préliminaire :
-1. Dans la liste déroulante {{< ui >}}Secret Type{{< /ui >}}, sélectionnez {{< ui >}}Basic Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Secret Type{{< /ui >}}, sélectionnez {{< ui >}}Basic Auth{{< /ui >}}.
 1. Saisissez un {{< ui >}}Username{{< /ui >}} et un {{< ui >}}Password{{< /ui >}}. La section {{< ui >}}Request Headers{{< /ui >}} est automatiquement remplie à l'aide de votre nom d'utilisateur et de votre mot de passe.
 
 Configurez la demande d'authentification :
@@ -138,9 +138,9 @@ La connexion d'authentification TLS mutuelle (mTLS) vous permet d'utiliser une c
 1. Sélectionnez {{< ui >}}HTTP{{< /ui >}}.
 1. Saisissez un {{< ui >}}Connection Name{{< /ui >}}.
 1. Saisissez le {{< ui >}}Base URL{{< /ui >}} pour l'authentification.
-1. Dans la liste déroulante {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}mTLS Auth{{< /ui >}}.
+1. Depuis le menu déroulant {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez {{< ui >}}mTLS Auth{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Upload File{{< /ui >}} pour télécharger votre {{< ui >}}Private Key{{< /ui >}}.
-1. Cliquez sur {{< ui >}}Upload File{{< /ui >}} pour télécharger votre {{< ui >}}Certificate{{< /ui >}}.
+1. Cliquez sur {{< ui >}}Upload File{{< /ui >}} pour téléverser votre {{< ui >}}Certificate{{< /ui >}}.
 1. Cliquez sur {{< ui >}}Create{{< /ui >}}.
 
 ## Entrées {#inputs}
@@ -164,7 +164,7 @@ Sous {{< ui >}}Error on Status{{< /ui >}}, saisissez une liste séparée par des
 Les Private Actions sont en préversion. Utilisez ce formulaire pour demander l'accès dès aujourd'hui.
 {{< /callout >}}
 
-Vous pouvez utiliser une action HTTP privée pour interagir avec des services hébergés sur votre réseau privé sans exposer vos services à l'Internet public. Les Private Actions utilisent un exécuteur d'actions privées que vous installez sur un host de votre réseau à l'aide de Docker et que vous associez à une connexion Datadog. Pour plus d'informations, consultez [Private Actions][5].
+Vous pouvez utiliser une action HTTP privée pour interagir avec des services hébergés sur votre réseau privé sans exposer vos services à l'Internet public. Déployez un private action runner dans le Datadog Agent ou en tant que conteneur autonome. Pour plus d'informations, consultez [Private Actions][5].
 
 Pour configurer une requête HTTP privée :
 1. Ajoutez une action HTTP à votre application.
@@ -172,8 +172,8 @@ Pour configurer une requête HTTP privée :
 1. Sélectionnez {{< ui >}}HTTP{{< /ui >}}.
 1. Saisissez un {{< ui >}}Connection Name{{< /ui >}}.
 1. Saisissez le {{< ui >}}Base URL{{< /ui >}} du host dans votre réseau privé.
-1. Pour {{< ui >}}Type{{< /ui >}}, assurez-vous que {{< ui >}}Private Action Runner{{< /ui >}} est sélectionné.
-1. Dans la liste déroulante {{< ui >}}Private Action Runner{{< /ui >}}, sélectionnez votre [private action runner][5].
+1. Pour {{< ui >}}Execution{{< /ui >}}, assurez-vous que {{< ui >}}Use a Private Action Runner{{< /ui >}} est sélectionné.
+1. Si vous le souhaitez, sélectionnez votre [private action runner][5] dans la liste déroulante {{< ui >}}Private Action Runner{{< /ui >}}.
 1. Dans la liste déroulante {{< ui >}}Authentication Type{{< /ui >}}, sélectionnez un type d'authentification et remplissez les champs requis. Les requêtes HTTP privées prennent en charge les types d'authentification suivants :
    - Aucune authentification
    - [Authentification de base](#create-an-http-basic-authentication-connection)
@@ -183,7 +183,7 @@ Pour configurer une requête HTTP privée :
 1. Cliquez sur {{< ui >}}Next, Confirm Access{{< /ui >}} et configurez l'accès à la requête.
 1. Cliquez sur {{< ui >}}Create{{< /ui >}}.
 
-## Lectures complémentaires {#further-reading}
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -194,3 +194,4 @@ Pour configurer une requête HTTP privée :
 [4]: https://chat.datadoghq.com/
 [5]: /fr/actions/private_actions
 [6]: /fr/actions/connections/private_action_credentials/?tab=httpsaction#credential-files
+[7]: /fr/actions/connections/private_action_credentials/#runner-credentials-in-the-datadog-agent

@@ -3,6 +3,9 @@ title: Azure App Service - Linux Code
 aliases:
   - /serverless/azure_app_services/azure_app_services_linux
 further_reading:
+- link: "/tracing/trace_collection/single-step-apm/"
+  tag: "Documentation"
+  text: "Single Step APM Instrumentation"
 - link: "https://www.datadoghq.com/blog/monitor-azure-app-service-linux/"
   tag: "Blog"
   text: "Monitor your Linux web apps on Azure App Service with Datadog"
@@ -21,134 +24,31 @@ If you would prefer to not use the sidecar approach (Not Recommended), you can i
 
 If you haven't already, install the [Datadog-Azure integration][10] to collect metrics and logs.
 
-### Application
-
-Install the SDK for your language:
-
-{{< tabs >}}
-{{% tab "Java" %}}
-
-Java supports adding instrumentation code through the use of a command line argument, `javaagent`.
-
-1. Download the [latest version of Datadog's Java SDK][101].
-1. Place the SDK inside your project. It must be included with your deployment.
-   If you are using the `azure-webapp-maven` plugin, you can add the Java SDK as a resource entry with type `lib`.
-1. Set the environment variable `JAVA_OPTS` with `--javaagent:/home/site/lib/dd-java-agent.jar`. When your application is deployed, the Java tracer is copied to `/home/site/lib/dd-java-agent.jar`.
-
-Instrumentation starts when the application is launched.
-
-[101]: https://dtdg.co/latest-java-tracer
-
-{{% /tab %}}
-{{% tab "Node.js" %}}
-
-1. Install the `dd-trace` package
-   ```
-   npm install dd-trace
-   ```
-2. Initialize the Node.js tracer with the `NODE_OPTIONS` environment variable:
-   ```
-   NODE_OPTIONS='--require dd-trace/init'
-   ```
-
-{{% /tab %}}
-{{% tab ".NET" %}}
-
-Add the `Datadog.Trace.Bundle` Nuget package to your project. See [the Nuget package page for more details][102].
-
-For example:
-
-```shell
-dotnet add package Datadog.Trace.Bundle --version 3.21.0
-```
-
-[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
-
-{{% /tab %}}
-{{% tab "PHP" %}}
-
-Run the following script to install Datadog's PHP SDK:
-startup.sh:
-```bash
-#!/usr/bin/env bash
-
-echo "Setting up Datadog tracing for PHP"
-DD_PHP_TRACER_VERSION=1.8.3
-DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
-
-echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
-if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
-    eval "php datadog-setup.php --php-bin=all"
-else
-    echo "Downloading the tracer was unsuccessful"
-    return
-fi
-
-# This line is can be uncommented if the project contains an nginx configuration in the project root
-# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
-
-service nginx reload
-```
-
-This bash script is intended to run as the startup command, which installs the tracing module into PHP and then restarts the NGINX service.
-
-{{% /tab %}}
-{{% tab "Python" %}}
-
-1. Add `ddtrace` to your project.
-1. Modify your startup command. Your new command should run `ddtrace-run` with your old command as an argument. That is: if your startup command is `foo`, modify it to run `ddtrace-run foo`.
-
-   For example:
-   ```ssh
-   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
-   ```
-
-{{% /tab %}}
-{{< /tabs >}}
-
 ### Instrumentation
 
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-#### Locally
+Use the latest [Datadog CLI][201] from a shell authenticated with Azure (such as [Azure Cloud Shell][203] or locally after running `az login` with the [Azure CLI][202]).
 
-Install the [Datadog CLI][201]
-
-```shell
-npm install -g @datadog/datadog-ci @datadog/datadog-ci-plugin-aas
-```
-
-Install the [Azure CLI][202] and authenticate with `az login`.
-
-Then, run the following command to set up the sidecar container:
+Run the following command to configure the sidecar container and install the Datadog SDK with Single Step Instrumentation (Preview):
 
 ```shell
 export DD_API_KEY=<DATADOG_API_KEY>
 export DD_SITE=<DATADOG_SITE>
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> --apm-enabled
 ```
 
-Set your Datadog site to {{< region-param key="dd_site" code="true" >}}. Defaults to `datadoghq.com`.
+Set `DD_SITE` to {{< region-param key="dd_site" code="true" >}} (defaults to `datadoghq.com`). Use flags such as `--service`, `--env`, and `--version` for unified service tagging. For all options, add `--help` to the command.
 
-Additional flags, like `--service` and `--env`, can be used to set the service and environment tags. For a full list of options, run `datadog-ci aas instrument --help`.
+**Single Step Instrumentation (Preview)**: `--apm-enabled` installs the Datadog SDK automatically, so you can skip the Set up APM tracing section. See [Single Step Instrumentation compatibility][204] for supported runtimes. To speed up deployment times or manage the SDK yourself, omit `--apm-enabled` and install it manually in the [Set up APM tracing](#set-up-apm-tracing) section.
 
-`datadog-ci aas instrument` only needs to be run once to set up instrumentation. You do not need to re-run it on every code deployment, only re-run it to change your Datadog configuration.
-
-#### Azure Cloud Shell
-
-To use the Datadog CLI in [Azure Cloud Shell][203], open a cloud shell, set your API key and site in the `DD_API_KEY` and `DD_SITE` environment variables, and use `npx` to run the CLI directly:
-
-```shell
-export DD_API_KEY=<DATADOG_API_KEY>
-export DD_SITE=<DATADOG_SITE>
-npx @datadog/datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name>
-```
-
+The `aas instrument` command needs to run only once, and its configuration persists across deployments. To stop automatic tracing or manage the Datadog SDK yourself, re-run the command without `--apm-enabled`. To stop sending data and remove all Datadog instrumentation from this Web App, run `npx -y @datadog/datadog-ci@latest aas uninstrument` with the same specifiers.
 
 [201]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 [202]: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
 [203]: https://portal.azure.com/#cloudshell/
+[204]: /tracing/trace_collection/single-step-apm/compatibility/#supported-language-runtimes
 
 {{% /tab %}}
 {{% tab "Terraform" %}}
@@ -457,6 +357,93 @@ Path to the instrumentation library loaded by the .NET runtime.<br>
 
 {{% svl-tracing-env %}}
 
+### Set up APM tracing
+
+**Note**: Skip this section if you enabled Single Step Instrumentation.
+
+Install the Datadog SDK for your language:
+
+{{< tabs >}}
+{{% tab "Java" %}}
+
+Java supports adding instrumentation code through the use of a command line argument, `javaagent`.
+
+1. Download the [latest version of Datadog's Java SDK][101].
+1. Place the SDK inside your project. It must be included with your deployment.
+   If you are using the `azure-webapp-maven` plugin, you can add the Java SDK as a resource entry with type `lib`.
+1. Set the environment variable `JAVA_OPTS` with `-javaagent:/home/site/libs/dd-java-agent.jar`. When your application is deployed, the Java tracer is copied to `/home/site/libs/dd-java-agent.jar`.
+
+Instrumentation starts when the application is launched.
+
+[101]: https://dtdg.co/latest-java-tracer
+
+{{% /tab %}}
+{{% tab "Node.js" %}}
+
+1. Install the `dd-trace` package
+   ```
+   npm install dd-trace
+   ```
+2. Initialize the Node.js tracer with the `NODE_OPTIONS` environment variable:
+   ```
+   NODE_OPTIONS='--require dd-trace/init'
+   ```
+
+{{% /tab %}}
+{{% tab ".NET" %}}
+
+Add the `Datadog.Trace.Bundle` Nuget package to your project. See [the Nuget package page for more details][102].
+
+For example:
+
+```shell
+dotnet add package Datadog.Trace.Bundle --version 3.21.0
+```
+
+[102]: https://www.nuget.org/packages/Datadog.Trace.Bundle#readme-body-tab
+
+{{% /tab %}}
+{{% tab "PHP" %}}
+
+Run the following script to install Datadog's PHP SDK:
+startup.sh:
+```bash
+#!/usr/bin/env bash
+
+echo "Setting up Datadog tracing for PHP"
+DD_PHP_TRACER_VERSION=1.8.3
+DD_PHP_TRACER_URL=https://github.com/DataDog/dd-trace-php/releases/download/${DD_PHP_TRACER_VERSION}/datadog-setup.php
+
+echo "Installing PHP tracer from ${DD_PHP_TRACER_URL}"
+if curl -LO --fail "${DD_PHP_TRACER_URL}"; then
+    eval "php datadog-setup.php --php-bin=all"
+else
+    echo "Downloading the tracer was unsuccessful"
+    return
+fi
+
+# This line is can be uncommented if the project contains an nginx configuration in the project root
+# cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload
+
+service nginx reload
+```
+
+This bash script is intended to run as the startup command, which installs the tracing module into PHP and then restarts the NGINX service.
+
+{{% /tab %}}
+{{% tab "Python" %}}
+
+1. Add `ddtrace` to your project.
+1. Modify your startup command. Your new command should run `ddtrace-run` with your old command as an argument. That is: if your startup command is `foo`, modify it to run `ddtrace-run foo`.
+
+   For example:
+   ```ssh
+   ddtrace-run gunicorn --bind=0.0.0.0 --timeout 600 quickstartproject.wsgi
+   ```
+
+{{% /tab %}}
+{{< /tabs >}}
+
 ### Deployment slots
 
 <div class="alert alert-info">Deployment slot instrumentation is in Preview. During the Preview, telemetry from slots appears under the main web app. To distinguish between slot and production telemetry, configure <a href="/getting_started/tagging/unified_service_tagging/">unified service tagging</a> with distinct values for each slot.</div>
@@ -470,7 +457,7 @@ To instrument a [deployment slot][801] instead of the main web app, use one of t
 {{< tabs >}}
 {{% tab "Datadog CLI" %}}
 
-Using the [Datadog CLI][1] (v5.9.0+), add the `--slot` flag. Use `--service`, `--env`, and `--version` to set distinct unified service tagging values for the slot.
+With the latest [Datadog CLI][1], add the `--slot` flag. Use `--service`, `--env`, and `--version` to set distinct unified service tagging values for the slot, and add `--apm-enabled` to use Single Step Instrumentation (Preview).
 
 To find the names of your deployment slots, run:
 ```shell
@@ -478,19 +465,21 @@ az webapp deployment slot list --query '[].name' -o tsv -g <resource-group> -n <
 ```
 
 ```shell
-datadog-ci aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
+npx -y @datadog/datadog-ci@latest aas instrument -s <subscription-id> -g <resource-group-name> -n <app-service-name> \
   --slot <slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
 Alternatively, provide the full slot resource ID with the `--resource-id` flag:
 
 ```shell
-datadog-ci aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
-  --service <service-name> --env <slot-env> --version <app-version>
+npx -y @datadog/datadog-ci@latest aas instrument --resource-id /subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/sites/<app-name>/slots/<slot-name> \
+  --service <service-name> --env <slot-env> --version <app-version> \
+  --apm-enabled
 ```
 
-**Note**: When you pass `--env`, the CLI automatically marks `DD_ENV` as a sticky setting, so your `env` tag persists across slot swaps.
+**Note**: When you pass `--env`, the CLI marks `DD_ENV` as a sticky setting, so your `env` tag persists across slot swaps. With `--apm-enabled`, the CLI also marks the SDK injection environment variables as sticky settings. This keeps a slot swap from copying one slot's SDK configuration to another slot.
 
 [1]: https://github.com/DataDog/datadog-ci#how-to-install-the-cli
 
@@ -728,7 +717,7 @@ The `slotConfigNames` resource does a full replace of the sticky-settings list. 
 
 ### View traces in Datadog
 
-After your application restarts, go to Datadog's [APM Service page][2] and search for the service name you set for your application (`DD_SERVICE`).
+If you modified your application (for example, to add the Datadog SDK or update logging), redeploy it. After your application restarts, go to Datadog's [APM Service page][2] and search for the service name you set for your application (`DD_SERVICE`).
 
 ### Custom metrics
 

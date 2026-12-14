@@ -4,69 +4,68 @@ aliases:
 further_reading:
 - link: security/default_rules
   tag: ドキュメント
-  text: 標準の Cloud Security Misconfigurations クラウド構成検知ルールを確認する
-- link: /security/misconfigurations/custom_rules
+  text: デフォルトの Cloud Security Misconfigurations クラウド構成検出ルールの詳細
+- link: /security/cloud_security_management/misconfigurations/custom_rules
   tag: ドキュメント
-  text: カスタム ルールを作成する
-title: Kubernetes セキュリティ ポスチャー管理
+  text: カスタムルールの作成
+title: Kubernetes セキュリティポスチャ管理
 ---
+Cloud Security の KSPM (Kubernetes セキュリティポスチャ管理) を利用すると、確立された業界のベストプラクティス ([CIS][1] によって定義されたものや会社の[カスタム検出ポリシー](#create-your-own-kubernetes-detection-rules)など) を基準に環境のベンチマークを測定することで、ご使用の Kubernetes デプロイメントのセキュリティ体制を問題が発生する前に強化することができます。
 
-Cloud Security の Kubernetes Security Posture Management (KSPM) は、[CIS][1] で定義されるような確立された業界のベスト プラクティス、または独自の [カスタム検知ポリシー](#create-your-own-kubernetes-detection-rules) を基準に環境をベンチマークし、Kubernetes デプロイメントのセキュリティ態勢を先回りして強化するのに役立ちます。
+## KSPM のセットアップ {#setting-up-kspm}
 
-## KSPM のセットアップ
+KSPM を最大限に活用するには、Datadog Agent とクラウドインテグレーションの両方をインストールする必要があります。詳しい手順については、以下の記事を参照してください。
 
-KSPM を最大限に活用するには、Datadog Agent と Cloud Integrations の両方をインストールする必要があります。手順の詳細は、次の記事を参照してください。
+- [Agent での Cloud Security のデプロイ][12]
+- [クラウドインテグレーションを使用した Cloud Security のデプロイ][13]
 
-- [Agent 上で Cloud Security をデプロイする][12]
-- [Cloud Integrations 経由で Cloud Security をデプロイする][13]
+この設定により、Datadog は次のすべてのリソースタイプについて Kubernetes デプロイメントのリスクを検出できます。
 
-これにより Datadog は、次のリソース タイプごとに Kubernetes デプロイメントのリスクを検出できるようになります。
-
-| リソース タイプ                     | インストール方法    | フレームワーク        |
+| リソースタイプ                     | インストール方法    | フレームワーク        |
 |-----------------------------------|-------------------|------------------|
-| `aws_eks_cluster`                 | Cloud integration | `cis-eks`        |
+| `aws_eks_cluster`                 | クラウドインテグレーション | `cis-eks`        |
 | `aws_eks_worker_node`             | Agent             | `cis-eks`        |
-| `azure_aks_cluster`               | Cloud integration | `cis-aks`        |
+| `azure_aks_cluster`               | クラウドインテグレーション | `cis-aks`        |
 | `azure_aks_worker_node`           | Agent             | `cis-aks`        |
-| `gcp_kubernetes_engine_cluster`   | Cloud integration | `cis-gke`        |
-| `gcp_kubernetes_engine_node_pool` | Cloud integration | `cis-gke`        |
+| `gcp_kubernetes_engine_cluster`   | クラウドインテグレーション | `cis-gke`        |
+| `gcp_kubernetes_engine_node_pool` | クラウドインテグレーション | `cis-gke`        |
 | `gcp_gke_worker_node`             | Agent             | `cis-gke`        |
 | `kubernetes_master_node`          | Agent             | `cis-kubernetes` |
 | `kubernetes_worker_node`          | Agent             | `cis-kubernetes` |
 
-## Kubernetes デプロイメント全体のリスクを監視する
+## Kubernetes デプロイメント全体のリスクを監視する {#monitor-risk-across-kubernetes-deployments}
 
-KSPM を使うと、Datadog は 50 件以上の標準 Kubernetes 検知ルールで定義されたリスクを対象に、環境をスキャンします。一定期間のうちにルールで定義されたケースのいずれかに一致すると、[通知アラートが送信され][6]、[Misconfigurations explorer][11] に検出結果 (finding) が生成されます。
+KSPM を使用すると、Datadog は 50 以上のすぐに使える Kubernetes 検出ルールによって定義されたリスクについて環境をスキャンします。所定の期間内にルールで定義されたケースの 1 つ以上が一致した場合、[通知アラートが送信][6]され、[誤構成エクスプローラー][11]で検出結果が生成されます。
 
-各検出結果には、影響を見極めるために必要なコンテキストが含まれます。たとえば、リソースの完全な構成、リソース レベルのタグ、そしてインフラ内の他コンポーネントとの関係を示すマップなどです。問題とその影響を把握したら、Cloud Security 内から [Jira チケットを作成][7] する、または [事前定義済みワークフローを実行][8] して、是正対応を進められます。
+各検出結果には、リソースの完全な構成、リソースレベルのタグ、インフラストラクチャーの他のコンポーネントとのリソースの関係マップなど、問題の影響を特定するために必要なコンテキストが含まれています。問題とその影響を理解したら、Cloud Security 内から[チケットを作成][7]するか、[事前定義済みのワークフローを実行][8]して、問題の修復を開始できます。
 
-**注**: [API から検出結果をプログラムで操作する][10] こともできます。
+**注**: [API を使用してプログラムで検出結果に対応][10]することもできます。
 
-{{< img src="security/csm/kspm_finding_1.png" alt="「EKS Cluster should have public access limited」ルールで Medium の重大度として検出された検出結果の詳細パネル" width="80%">}}
+{{< img src="security/csm/kspm_finding_1.png" alt="[EKS Cluster should have public access limited] (EKS クラスターではパブリックアクセスが限定されている必要がある) ルールに関する、重大度が中の検出結果の詳細パネル" width="80%">}}
 
-## 業界標準フレームワークに照らして Kubernetes のセキュリティ態勢を評価する
+## 業界標準のフレームワークを基準に Kubernetes のセキュリティポスチャを評価する {#assess-your-kubernetes-security-posture-against-industry-standard-frameworks}
 
-Cloud Security では、単一の指標でセキュリティとコンプライアンスの状況を把握できる [セキュリティ ポスチャー スコア][2] を提供しています。スコアは、有効になっている標準のクラウド / インフラ検知ルールをすべて満たしている環境の割合を表します。組織全体はもちろん、チーム / アカウント / 環境単位でも取得でき、Kubernetes デプロイメントも対象に含まれます。
+Cloud Security は、単一のメトリクスを使用してセキュリティおよびコンプライアンスのステータスを把握するのに役立つ[セキュリティポスチャスコア][2]を提供します。このスコアは、有効なすべての標準クラウドおよびインフラストラクチャー検出ルールを満たしている環境の割合を表します。このスコアは、組織全体、または特定のチーム、アカウント、環境 (Kubernetes デプロイメントを含む) について取得できます。
 
-セキュリティ ポスチャー スコアの仕組みについて詳しくは、[セキュリティ ポスチャー スコア][3] を参照してください。
+セキュリティポスチャスコアの仕組みの詳細については、「[セキュリティポスチャスコア][3]」を参照してください。
 
-### Kubernetes デプロイメントのセキュリティ ポスチャー スコアを表示する
+### Kubernetes デプロイメントのセキュリティポスチャスコアを表示する {#view-security-posture-score-for-kubernetes-deployments}
 
-Kubernetes デプロイメントのセキュリティ ポスチャー スコアを確認するには、[**Security** > **Compliance**][9] ページに移動し、CIS Kubernetes フレームワーク レポートを探してください。
+Kubernetes デプロイメントのセキュリティポスチャスコアを表示するには、[[**Security**] (セキュリティ) > [**Compliance**] (コンプライアンス)][9] ページに移動し、CIS Kubernetes フレームワークレポートを見つけます。
 
-### Kubernetes フレームワークの詳細レポートを表示する
+### Kubernetes フレームワークの詳細レポートを表示する {#view-detailed-reports-for-kubernetes-frameworks}
 
-フレームワークをクリックすると、要件やルールに対してどの程度準拠しているかを示す詳細レポートを確認できます。フレームワーク ページでは、レポートを PDF としてダウンロードするか、CSV としてエクスポートできます。
+フレームワークをクリックすると、そのフレームワークの要件とルールを基準としたスコアの詳細情報を確認できる、詳細レポートが表示されます。フレームワークページでは、レポートのコピーを PDF でダウンロードすることや、CSV でエクスポートすることができます。
 
-{{< img src="security/csm/kubernetes_posture_score_3.png" alt="全体のポスチャー スコアが 64% の CIS Kubernetes コンプライアンス レポート ページ" width="100%">}}
+{{< img src="security/csm/kubernetes_posture_score_3.png" alt="総合ポスチャスコアが 64% であると示されている、CIS Kubernetes のコンプライアンスレポートページ" width="100%">}}
 
-## 独自の Kubernetes 検知ルールを作成する
+## 独自の Kubernetes 検出ルールを作成する {#create-your-own-kubernetes-detection-rules}
 
-標準の検知ルールに加えて、既存ルールをクローンするか、新規ルールを一から作成することで、独自の Kubernetes 検知ルールを用意できます。ルールは、検知ルール向けの業界標準として使われている柔軟な Python 風言語、[Rego ポリシー言語][4] で記述します。詳しくは、[Rego でカスタム ルールを書く][5] を参照してください。
+標準の検出ルールに加えて、独自の Kubernetes 検出ルールを作成することもできます。作成するには、既存のルールを複製するか、ゼロから新しいルールを作成します。ルールは、Python に似た柔軟な言語である [Rego ポリシー言語][4]で作成します。これは検出ルールの業界標準となっています。詳細については、「[Rego を使用してカスタムルールを作成する][5]」を参照してください。
 
-検知ルールを作成したら、重大度 (`Critical`、`High`、`Medium`、`Low`、`Info`) を調整し、[リアルタイム通知のアラートを設定する][6] ことで、新しい検出結果が検知されたタイミングで通知できます。
+検出ルールを作成したら、次はその重大度 ([`Critical`] (重大)、[`High`] (高)、[`Medium`] (中)、[`Low`] (低)、または [`Info`] (情報)) をカスタマイズし、[リアルタイム通知のアラートを設定][6]して、新しい検出結果が見つかったときに通知を受け取ることができます。
 
-## 参考資料
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -75,11 +74,11 @@ Kubernetes デプロイメントのセキュリティ ポスチャー スコア�
 [3]: /ja/glossary/#security-posture-score
 [4]: https://www.openpolicyagent.org/docs/latest/policy-language/
 [5]: /ja/security/cloud_security_management/guide/writing_rego_rules/
-[6]: /ja/security/misconfigurations/compliance_rules#set-notification-targets-for-compliance-rules
-[7]: /ja/security/cloud_security_management/review_remediate/jira
+[6]: /ja/security/notifications/rules/
+[7]: /ja/security/ticketing_integrations
 [8]: /ja/security/cloud_security_management/review_remediate/workflows
 [9]: https://app.datadoghq.com/security/compliance/home
-[10]: /ja/api/latest/security-monitoring/#list-findings
+[10]: /ja/api/latest/security-monitoring/#search-security-findings
 [11]: https://app.datadoghq.com/security/compliance
 [12]: /ja/security/cloud_security_management/setup/agent/
 [13]: /ja/security/cloud_security_management/setup/cloud_integrations/

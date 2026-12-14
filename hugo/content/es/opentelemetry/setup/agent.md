@@ -23,17 +23,17 @@ Si ejecuta el Datadog Agent, puede enviar sus datos de OpenTelemetry a través d
 El Agent maneja los datos de OpenTelemetry de dos maneras:
 
 - **[Punto de conexión OTLP del Agent](#otlp-ingest-in-the-agent)**: El Agent recibe datos OTLP de sus aplicaciones.
-- **[Collector del Agent](#agents-collector)**: Un OpenTelemetry Collector se ejecuta junto al Agent como un proceso independiente, por lo que puede configurar sus propias canalizaciones.
+- **[Collector del Agent](#agents-collector)**: Un OpenTelemetry Collector se ejecuta junto al Agent como un proceso separado, por lo que puede configurar sus propias canalizaciones.
 
-Para enviar datos de OpenTelemetry sin el Agent, consulte [Send OpenTelemetry Data to Datadog][9].
+Para enviar datos de OpenTelemetry sin el Agent, consulte [Enviar datos de OpenTelemetry a Datadog][9].
 
 ## Punto de conexión OTLP del Agent {#otlp-ingest-in-the-agent}
 
 Sus aplicaciones, instrumentadas con SDKs de OpenTelemetry, envían telemetría al Datadog Agent a través de OTLP.
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="Su aplicación, instrumentada con un SDK de OpenTelemetry, envía OTLP al Datadog Agent, el cual lo envía a Datadog." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="Su aplicación, instrumentada con un SDK de OpenTelemetry, envía OTLP al punto de conexión OTLP del Datadog Agent. El Datadog Agent lo envía a Datadog." style="width:100%;" >}}
 
-**Ideal para**: Equipos que desean enviar OTLP a Datadog con poca configuración y sin canalizaciones que administrar.
+**Ideal para**: Teams que desean enviar OTLP a Datadog con poca configuración y sin canalizaciones que administrar.
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/setup/otlp_ingest_in_the_agent" >}}Configure el punto de conexión OTLP del Agent{{< /nextlink >}}
@@ -41,7 +41,7 @@ Sus aplicaciones, instrumentadas con SDKs de OpenTelemetry, envían telemetría 
 
 ## Collector del Agent {#agents-collector}
 
-El Collector del Agent es el OpenTelemetry Collector que se ejecuta junto al Datadog Agent como un proceso independiente. Configúrelo con la configuración estándar del OpenTelemetry Collector.
+El Collector del Agent es el OpenTelemetry Collector que se ejecuta junto al Datadog Agent como un proceso independiente. Configúrelo con la configuración estándar de OpenTelemetry Collector.
 
 Para el DDOT Collector que se ejecuta sin el Agent, consulte [DDOT Collector][10].
 
@@ -49,14 +49,14 @@ Para el DDOT Collector que se ejecuta sin el Agent, consulte [DDOT Collector][10
 La Remote Configuration para el Collector del Agent está <strong>en versión preliminar</strong>. Utilice este formulario para solicitar acceso.
 {{< /callout >}}
 
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Descripción general de la arquitectura del Collector del Agent, un OpenTelemetry Collector implementado con el Datadog Agent." style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="Su aplicación, instrumentada con un SDK de OpenTelemetry, envía OTLP al Collector del Agent, el cual lo envía a Datadog. El Datadog Agent se ejecuta junto al Collector del Agent como un proceso independiente y envía sus propios datos a Datadog." style="width:100%;" >}}
 
-**Ideal para**: equipos que desean controlar sus canalizaciones de OpenTelemetry o enviar OTLP a otros destinos además de Datadog.
+**Ideal para**: Teams que desean controlar sus canalizaciones de OpenTelemetry o enviar OTLP a otros destinos además de Datadog.
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Configure el Collector del Agent{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Agregue componentes al Collector del Agent{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Migre al Collector del Agent{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Configurar el Collector del Agent{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Agregar componentes al Collector del Agent{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Migrar al Collector del Agent{{< /nextlink >}}
 {{< /whatsnext >}}
 
 ## Lecturas adicionales {#further-reading}

@@ -14,6 +14,8 @@ Actualice cómo aparecen sus servicios en Datadog sin cambiar la configuración 
 
 <div class="alert alert-info">Cada organización puede contener hasta 100 reglas de remapeo.</div>
 
+**Nota**: Para reescribir los nombres de los recursos de APM, por ejemplo, para consolidar recursos que solo difieren en un ID, consulte [Reglas de cambio de nombre de recursos][17].
+
 ## Requisitos previos {#prerequisites}
 
 Debe tener el permiso **APM Service Remapping Write** (`apm_service_renaming_write`) para crear, editar y eliminar reglas de Service Remapping. Consulte [Permisos][1] para obtener detalles sobre el control de acceso basado en roles de Datadog.
@@ -46,9 +48,10 @@ Solo puede crear reglas de Service Remapping para servicios instrumentados con v
 1. Elija una acción de Service Remapping para realizar en su nueva regla de Service Remapping.
    - Seleccione {{< ui >}}Remap services{{< /ui >}} para dividir una sola entidad, renombrar una entidad, combinar varias entidades o renombrar varias entidades.
    - Seleccione {{< ui >}}Correlate telemetry{{< /ui >}} para identificar un servicio basado en una etiqueta de infraestructura.
-1. Utilice la barra de búsqueda para seleccionar las entidades a las que desea aplicar Service Remapping.
+1. Utilice la barra de búsqueda para crear una consulta de las entidades que desea reasignar.
    - Puede seleccionar una o más entidades, pero todas deben ser del mismo tipo (servicio, servicio inferido, almacén de datos o cola). Seleccione servicios basados en su etiqueta `service` o `peer.service`, no por sus metadatos de Display Name.
-   - A medida que selecciona entidades, se crea una consulta de tramos en segundo plano. Para editar la consulta, seleccione {{< ui >}}Build Advanced Query{{< /ui >}}.
+   - También puede usar comodines (*) para seleccionar varias entidades a la vez.
+   - La consulta de servicio admite todas las etiquetas y los siguientes atributos: `@language`, `@http.endpoint`, `@http.method`, `@peer.*`.
    - Si está correlacionando un servicio con etiquetas de infraestructura, solo puede seleccionar _un_ servicio. Elija la(s) etiqueta(s) de infraestructura para correlacionar la telemetría. Toda la telemetría con la(s) misma(s) etiqueta(s) de infraestructura que el servicio elegido se reasignará a un único nombre de servicio unificado.
 
 ### Paso 2: Especifique el nuevo nombre de la entidad {#step-2-specify-new-entity-name}
@@ -61,6 +64,9 @@ En el cuadro de texto, ingrese un nombre único para la entidad (o entidades) se
 
 1. Opcionalmente, ingrese un nombre descriptivo para la regla de Service Remapping para que pueda identificarla más tarde.
 1. Revise y guarde su regla de Service Remapping. Después de guardar su regla de Service Remapping, _puede tardar aproximadamente un minuto en surtir efecto_.
+
+## Reasignación de servicios con Bits Chat {#service-remapping-with-bits-chat}
+Cambie el nombre de sus servicios con la habilidad de reasignación de servicios de Bits Chat. Para habilitar la habilidad, vaya a **Bits AI** > **Bits Chat** > **Settings**. Vaya a **Skills** y active `service-remapping`. Luego, pídale a Bits Chat que cree, elimine o actualice las reglas de reasignación.
 
 ## Comportamiento de las reglas de Service Remapping {#remapping-rules-behavior}
 
@@ -97,6 +103,7 @@ Las reglas de Service Remapping se aplican en APM, registros, métricas, USM, DS
 [14]: https://app.datadoghq.com/software
 [15]: /es/tracing/services/service_override_removal
 [16]: https://github.com/DataDog/dd-trace-js/releases/tag/v3.37.0
+[17]: /es/tracing/services/resource_renaming_rules/
 
 ## Lecturas adicionales {#further-reading}
 

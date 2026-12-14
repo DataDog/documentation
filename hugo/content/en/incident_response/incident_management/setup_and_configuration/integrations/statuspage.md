@@ -14,8 +14,8 @@ further_reading:
 - link: "monitors/guide/integrate-monitors-with-statuspage/"
   tag: "Guide"
   text: "Integrating Monitors With Statuspage"
-- link: "synthetics/guide/synthetic-test-monitors/#integrate-your-synthetic-test-monitor-with-atlassian-statuspage"
-  tag: "Guide"
+- link: "/synthetics/notifications/statuspage/"
+  tag: "Documentation"
   text: "Integrate your Synthetic test monitor with Statuspage"
 ---
 
