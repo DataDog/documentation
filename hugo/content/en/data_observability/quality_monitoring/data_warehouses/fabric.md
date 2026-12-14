@@ -28,13 +28,13 @@ Datadog connects to each Warehouse's SQL endpoint to read metadata, run data qua
 
 ## Setup
 
+Each Warehouse's SQL endpoint must accept connections from the public internet.
+
 1. Follow [Set up Data Observability for Microsoft Fabric][2] to give the Datadog Azure integration's app registration the Contributor role on your workspaces and configure Microsoft Fabric in Datadog.
 2. On the {{< ui >}}Configure Microsoft Fabric for Data Observability{{< /ui >}} page, turn on {{< ui >}}Monitor Fabric Warehouses{{< /ui >}}.
 3. Optionally, turn on {{< ui >}}Collect query history{{< /ui >}} to collect query history from Query Insights for lineage and query analysis.
 4. Optionally, add [filters][3] to limit which Warehouses Datadog monitors. For example, `<WORKSPACE_ID>/SalesWarehouse` matches only the `SalesWarehouse` Warehouse in one workspace.
 5. Click {{< ui >}}Save{{< /ui >}}.
-
-Each Warehouse's SQL endpoint must accept connections from the public internet.
 
 ## What Datadog collects
 

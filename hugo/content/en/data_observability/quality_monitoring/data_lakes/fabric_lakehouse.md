@@ -69,7 +69,7 @@ After the first sync completes, create a [Data Observability monitor][4] to aler
 
 | Monitor | How it works |
 |---|---|
-| Row count and freshness | Use the values from the hourly sync, without running queries. |
+| Row count and freshness | Uses the values from the hourly sync, without running queries. |
 | Row count with a filter, group by, custom schedule, or source-to-target comparison | Runs a query on the SQL analytics endpoint. |
 | Freshness with a filter, group by, or custom schedule | Not supported. Create a freshness monitor on a timestamp column instead. |
 | Column metrics, such as nullness, uniqueness, and column freshness | Runs a query on the SQL analytics endpoint. |

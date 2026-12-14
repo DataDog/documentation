@@ -31,7 +31,7 @@ Jobs Monitoring for Microsoft Fabric Spark is in Preview. Contact your Datadog r
 
 1. Follow [Set up Data Observability for Microsoft Fabric][3] to give the Datadog Azure integration's app registration the Contributor role on your workspaces and configure Microsoft Fabric in Datadog.
 2. On the {{< ui >}}Configure Microsoft Fabric for Data Observability{{< /ui >}} page, turn on {{< ui >}}Collect Spark job runs{{< /ui >}}.
-3. Optionally, add [filters][4] to limit which workspaces Datadog collects runs from. Spark jobs have no filters of their own: Datadog collects them from every workspace a filter names.
+3. Optionally, add [filters][4] to limit which workspaces Datadog collects runs from. Spark jobs have no filters of their own: Datadog collects them from every workspace that a `<WORKSPACE_ID>/<ITEM_NAME>` or `<WORKSPACE_ID>/*` filter names. A filter with only an item name, such as `SalesWarehouse`, selects every workspace.
 4. Click {{< ui >}}Save{{< /ui >}}.
 
 Datadog collects new runs every few minutes, including runs from up to an hour before you turn on collection. For each run of a notebook or Spark Job Definition, Datadog reports:

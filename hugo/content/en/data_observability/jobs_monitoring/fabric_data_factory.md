@@ -30,7 +30,7 @@ Datadog also derives lineage from each pipeline's definition, connecting the pip
 
 1. Follow [Set up Data Observability for Microsoft Fabric][2] to give the Datadog Azure integration's app registration the Contributor role on your workspaces and configure Microsoft Fabric in Datadog.
 2. On the {{< ui >}}Configure Microsoft Fabric for Data Observability{{< /ui >}} page, turn on {{< ui >}}Collect pipeline runs{{< /ui >}}.
-3. Optionally, add [filters][3] to limit which workspaces Datadog collects pipeline runs from. Pipelines have no filters of their own: Datadog collects them from every workspace a filter names.
+3. Optionally, add [filters][3] to limit which workspaces Datadog collects pipeline runs from. Pipelines have no filters of their own: Datadog collects them from every workspace that a `<WORKSPACE_ID>/<ITEM_NAME>` or `<WORKSPACE_ID>/*` filter names. A filter with only an item name, such as `SalesWarehouse`, selects every workspace.
 4. Click {{< ui >}}Save{{< /ui >}}.
 
 To see the Spark runs that notebook activities start, also turn on {{< ui >}}Collect Spark job runs{{< /ui >}}. See [Jobs Monitoring for Microsoft Fabric Spark][4].
