@@ -174,7 +174,6 @@ Instead of loading the script from the CDN, you can copy the content of `https:/
 - **The script does not send any data**: It only starts the profiler. The collected profile is sent by the SDK, like any other profile.
 - **Silent fallback**: If the `Document-Policy: js-profiling` header is missing or the browser does not support the JS Self-Profiling API, the script does nothing and does not log any error. The SDK then starts profiling when you call `init()`, as it does without early collection.
 - **Safe to include more than once**: If the script is evaluated more than once (for example, from both a shared layout and a page template), the first evaluation is used and the others do nothing.
-- **Identify early profiles**: View events that occur while the first profile is being collected have the `@profiling.collection_type` attribute set to `early`. Use it to filter views in the Sessions Explorer. This attribute is absent for profiles started by the SDK.
 
 ### Explore profiling
 
