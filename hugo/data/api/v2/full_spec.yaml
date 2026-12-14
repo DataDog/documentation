@@ -127188,6 +127188,7 @@ components:
           description: The rules for the group by.
           items:
             $ref: "#/components/schemas/RUMGroupBy"
+          maxItems: 10
           type: array
         options:
           $ref: "#/components/schemas/RUMQueryOptions"
@@ -128648,7 +128649,10 @@ components:
           $ref: "#/components/schemas/RUMGroupByHistogram"
         limit:
           default: 10
-          description: The maximum buckets to return for this group-by.
+          description: |-
+            The maximum buckets to return for this group-by.
+            The product of all group-by limits (the bucket count for a histogram; a `limit` of 0 or less counts as 10,000) must not exceed 10,000 by default.
+            With a `timeseries` compute, that product times the number of time buckets must also not exceed 400,000 by default.
           format: int64
           type: integer
         missing:
