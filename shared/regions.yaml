@@ -198,9 +198,9 @@ regions:
       traces_endpoint: trace.agent.us3.datadoghq.com
       traces_endpoint_private_link: trace.agent.us3.datadoghq.com
       vercel_setup: "https://us3.datadoghq.com/setup/vercel"
-      web_integrations_endpoint: intake.logs.us3.datadoghq.com
-      web_integrations_port: "10516"
-      web_integrations_unencrypted_port: "10514"
+      web_integrations_endpoint: The US3 web integrations endpoint port is not supported.
+      web_integrations_port: The US3 web integrations endpoint port is not supported.
+      web_integrations_unencrypted_port: The US3 web integrations endpoint port is not supported.
 
   - key: us5
     label: US5
@@ -290,9 +290,9 @@ regions:
       traces_endpoint: trace.agent.us5.datadoghq.com
       traces_endpoint_private_link: trace.agent.us5.datadoghq.com
       vercel_setup: "https://us5.datadoghq.com/setup/vercel"
-      web_integrations_endpoint: intake.logs.datadoghq.com
-      web_integrations_port: "10516"
-      web_integrations_unencrypted_port: "10514"
+      web_integrations_endpoint: The US5 web integrations endpoint port is not supported.
+      web_integrations_port: The US5 web integrations endpoint port is not supported.
+      web_integrations_unencrypted_port: The US5 web integrations endpoint port is not supported.
 
   - key: eu
     label: EU
@@ -474,9 +474,9 @@ regions:
       traces_endpoint: trace.agent.ap1.datadoghq.com
       traces_endpoint_private_link: lime.intake.ap1.datadoghq.com
       vercel_setup: "https://ap1.datadoghq.com/setup/vercel"
-      web_integrations_endpoint: intake.logs.ap1.datadoghq.com
-      web_integrations_port: "443"
-      web_integrations_unencrypted_port: "10514"
+      web_integrations_endpoint: The AP1 web integrations endpoint port is not supported.
+      web_integrations_port: The AP1 web integrations endpoint port is not supported.
+      web_integrations_unencrypted_port: The AP1 web integrations endpoint port is not supported.
 
   - key: ap2
     label: AP2
@@ -566,9 +566,9 @@ regions:
       traces_endpoint: trace.agent.ap2.datadoghq.com
       traces_endpoint_private_link: lime.intake.ap2.datadoghq.com
       vercel_setup: "https://ap2.datadoghq.com/setup/vercel"
-      web_integrations_endpoint: intake.logs.ap2.datadoghq.com
-      web_integrations_port: "443"
-      web_integrations_unencrypted_port: "10514"
+      web_integrations_endpoint: The AP2 web integrations endpoint port is not supported.
+      web_integrations_port: The AP2 web integrations endpoint port is not supported.
+      web_integrations_unencrypted_port: The AP2 web integrations endpoint port is not supported.
 
   - key: uk1
     label: UK1
@@ -658,9 +658,9 @@ regions:
       traces_endpoint: trace.agent.uk1.datadoghq.com
       traces_endpoint_private_link: lime.intake.uk1.datadoghq.com
       vercel_setup: "https://uk1.datadoghq.com/setup/vercel"
-      web_integrations_endpoint: intake.logs.uk1.datadoghq.com
-      web_integrations_port: "443"
-      web_integrations_unencrypted_port: "10514"
+      web_integrations_endpoint: The UK1 web integrations endpoint port is not supported.
+      web_integrations_port: The UK1 web integrations endpoint port is not supported.
+      web_integrations_unencrypted_port: The UK1 web integrations endpoint port is not supported.
 
   - key: gov
     label: US1-FED

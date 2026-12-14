@@ -290,3 +290,15 @@ entries:
     operations:
       - ListTagConfigurations
     title: Document generated metrics in the Get a list of metrics response
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42710
+    operations:
+      - ListMetricMetadata
+    title: Document 500 and 503 responses for ListMetricMetadata
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42740
+    operations:
+      - ListMetricMetadata
+    title: Remove ListMetricMetadata 5xx responses and qualify omitted metrics
