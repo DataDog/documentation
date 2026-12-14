@@ -445,7 +445,7 @@ For example, to drop traces whose root span is a Redis `SET` command, first find
   DD_APM_IGNORE_RESOURCES="^SET$"
   ```
 
-If the Redis call is a child span of a larger trace, such as a web request, neither option drops it. The Agent drops whole traces, not individual spans.
+If the Redis call is a child span of a larger trace, such as a web request, neither option drops it.
 
 <div class="alert alert-danger">Filtering traces this way removes these requests from <a href="/tracing/guide/metrics_namespace/">trace metrics</a>. For information on how to reduce ingestion without affecting the trace metrics, see <a href="/tracing/trace_ingestion/ingestion_controls">ingestion controls</a>.</div>
 
