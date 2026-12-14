@@ -61,6 +61,16 @@ For more on how Datadog detects coding assistants and autonomous agents, see [Ho
 
 {{< img src="/delivery_performance/ai_impact/coding-agents.png" alt="Coding Agents view showing the impact of coding assistants and autonomous agents" >}}
 
+### Overview cards
+
+The overview cards at the top of the {{< ui >}}Coding Agents{{< /ui >}} view summarize the usage and delivery impact of your most adopted coding tools. Each card shows a headline metric, how the top two tools compare, and a summary of the supporting metrics. Click a card to display its details.
+
+| Card | Description |
+|------|-------------|
+| {{< ui >}}Adoption{{< /ui >}} | The percentage of PRs that involve each tool, and how adoption changed since the previous period. |
+| {{< ui >}}Impact on Throughput{{< /ui >}} | PRs per day per user for each tool, with a summary of related velocity differences. |
+| {{< ui >}}Impact on Quality{{< /ui >}} | The change failure rate for each tool, with a summary of related quality differences. |
+
 ### Compare impact of coding agents
 
 The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares coding agents and groups results by a dimension you choose—such as AI tools, LLM models, teams, or repositories—so you can see where coding agents have the most effect.
@@ -106,6 +116,8 @@ Use the view to answer questions such as:
 
 ### Overview cards
 
+The overview cards at the top of the {{< ui >}}Review Agents{{< /ui >}} view summarize adoption and how review agents relate to change failures and human review effort. Click a card to expand its details.
+
 | Card | What it shows |
 |------|---------------|
 | {{< ui >}}Adoption{{< /ui >}} | The share of PRs reviewed by any review agent. |
@@ -116,7 +128,7 @@ Use the view to answer questions such as:
 
 ### Adoption details and per-agent breakdowns
 
-{{< ui >}}Adoption Details{{< /ui >}} breaks adoption down by review agent, so you can see which agents review the most PRs and how many of their findings developers address.
+Expand the {{< ui >}}Adoption{{< /ui >}} card to display {{< ui >}}Adoption Details{{< /ui >}}, which breaks adoption down by review agent, so you can see which agents review the most PRs and how many of their findings developers address.
 
 <!-- Open question for PM review: confirm the definition of "findings addressed" (denominator: findings posted by the agent? what counts as addressing one?) and the timing semantics for human review time. -->
 
