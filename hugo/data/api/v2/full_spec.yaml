@@ -7381,6 +7381,42 @@ components:
       items:
         $ref: "#/components/schemas/AgentHealthRemediationStep"
       type: array
+    AgentTarget:
+      description: >-
+        Relationship reference to an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+      type: object
+    AgentTargetAttributes:
+      description: >-
+        Attributes of an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        display_name:
+          description: >-
+            Server-defined display name of the agent target, currently `Bits Investigation`. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "Bits Investigation"
+          type: string
+      required:
+        - display_name
+      type: object
+    AgentTargetType:
+      description: >-
+        Indicates that the resource is an `agent` target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      enum:
+        - agent
+      example: agent
+      type: string
+      x-enum-varnames:
+        - AGENT
     AgentTrigger:
       description: "Trigger a workflow from an agent via the MCP execute tool. Workflow can be executed from Bits Chat, Bits Agent Builder, Claude Code, Codex, Cursor, and any other coding agent using the Datadog MCP."
       properties:
@@ -52021,6 +52057,24 @@ components:
             $ref: "#/components/schemas/EscalationPolicyIncluded"
           type: array
       type: object
+    EscalationPolicyAgent:
+      description: >-
+        Included resource for an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AgentTargetAttributes"
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
     EscalationPolicyCreateRequest:
       description: "Represents a request to create a new escalation policy, including the policy data."
       example:
@@ -52241,6 +52295,7 @@ components:
         - $ref: "#/components/schemas/ScheduleData"
         - $ref: "#/components/schemas/ConfiguredSchedule"
         - $ref: "#/components/schemas/TeamReference"
+        - $ref: "#/components/schemas/EscalationPolicyAgent"
     EscalationPolicyListItem:
       description: "Represents an escalation policy returned in a list, including its attributes, ID, relationships, and resource type."
       properties:
@@ -52299,7 +52354,8 @@ components:
           $ref: "#/components/schemas/EscalationTargets"
       type: object
     EscalationPolicyStepTarget:
-      description: "Defines a single escalation target within a step for an escalation policy creation request. Contains `id`, `type`, and optional `config`."
+      description: >-
+        Defines a single escalation target within a step for an escalation policy creation or update request. Contains `id`, `type`, and optional `config`. For preview agent targets, `id` can be omitted; the server generates an identifier. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       properties:
         config:
           $ref: "#/components/schemas/EscalationPolicyStepTargetConfig"
@@ -52323,17 +52379,20 @@ components:
           $ref: "#/components/schemas/ScheduleTargetPosition"
       type: object
     EscalationPolicyStepTargetType:
-      description: "Specifies the type of escalation target (example `users`, `schedules`, or `teams`)."
+      description: >-
+        Specifies the type of escalation target: `users`, `schedules`, `teams`, or `agent`. The `agent` target is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access. An agent must be the only target in the first step and must be followed by a human escalation step.
       enum:
         - users
         - schedules
         - teams
+        - agent
       example: "users"
       type: string
       x-enum-varnames:
         - USERS
         - SCHEDULES
         - TEAMS
+        - AGENT
     EscalationPolicyStepType:
       default: steps
       description: "Indicates that the resource is of type `steps`."
@@ -52537,12 +52596,14 @@ components:
       x-enum-varnames:
         - USERS
     EscalationTarget:
-      description: "Represents an escalation target, which can be a team, user, schedule, or configured schedule target."
+      description: >-
+        Represents an escalation target, which can be a team, user, schedule, configured schedule target, or agent target. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       oneOf:
         - $ref: "#/components/schemas/TeamTarget"
         - $ref: "#/components/schemas/UserTarget"
         - $ref: "#/components/schemas/ScheduleTarget"
         - $ref: "#/components/schemas/ConfiguredScheduleTarget"
+        - $ref: "#/components/schemas/AgentTarget"
     EscalationTargets:
       description: "A list of escalation targets for a step"
       properties:
