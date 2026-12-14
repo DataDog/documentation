@@ -162,3 +162,9 @@ entries:
       - QueryRUMTimeseries
       - UpdateRUMApplication
     title: Type RUM application IDs as UUID
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42784
+    operations:
+      - AggregateRUMEvents
+    title: Document the 10,000-group limit for RUM aggregate group-by

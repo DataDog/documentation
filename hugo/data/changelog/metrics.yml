@@ -296,3 +296,9 @@ entries:
     operations:
       - ListMetricMetadata
     title: Document 500 and 503 responses for ListMetricMetadata
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42740
+    operations:
+      - ListMetricMetadata
+    title: Remove ListMetricMetadata 5xx responses and qualify omitted metrics

@@ -21548,6 +21548,7 @@ components:
         - assertPageContains
         - assertPageLacks
         - assertRequests
+        - assertVideoPlaying
         - click
         - drag
         - drop
@@ -21580,6 +21581,7 @@ components:
         - ASSERT_PAGE_CONTAINS
         - ASSERT_PAGE_LACKS
         - ASSERT_REQUESTS
+        - ASSERT_VIDEO_PLAYING
         - CLICK
         - DRAG
         - DROP
@@ -38747,7 +38749,9 @@ paths:
           - monitors_write
           - monitors_draft_write
     get:
-      description: Get details about the specified monitor from your organization.
+      description: |-
+        Get a monitor’s configuration and current status. To see when it alerted, recovered, or recorded a
+        re-notification, use the Search events endpoint and filter by `@monitor.id`.
       operationId: GetMonitor
       parameters:
         - description: The ID of the monitor

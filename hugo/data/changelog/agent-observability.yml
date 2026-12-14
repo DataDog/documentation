@@ -277,3 +277,20 @@ entries:
       - UpsertLLMObsAnnotations
       - UpsertLLMObsPatternsConfig
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42676
+    operations:
+      - ListLLMObsSpans
+      - SearchLLMObsSpans
+    title: Add metadata to LLMObsSpanEvaluationMetric
+  - change_type: modified
+    date: '2026-12-11'
+    link: https://github.com/DataDog/documentation/pull/42652
+    operations:
+      - DeleteLLMObsCustomEvalConfig
+      - GetLLMObsCustomEvalConfig
+      - ListLLMObsCustomEvalConfigs
+      - UpdateLLMObsCustomEvalConfig
+    title: Graduate Agent Observability custom evaluator config endpoints to 
+      /api/v2
