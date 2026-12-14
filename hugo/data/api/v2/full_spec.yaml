@@ -11155,6 +11155,11 @@ components:
           description: Model release date.
           pattern: '^\d{4}-\d{2}(-\d{2})?$'
           type: string
+        retirement_date:
+          description: Day, in UTC, the serving provider says it stops serving the model. Present only when the provider's own API publishes one.
+          example: "2027-03-31"
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          type: string
         source:
           $ref: "#/components/schemas/AiGatewayModelMetadataSource"
         status:
@@ -28252,6 +28257,31 @@ components:
         - HOST
         - HOST_IMAGE
         - IMAGE
+    CloudConfigurationComplianceFramework:
+      additionalProperties: {}
+      description: Compliance framework requirement that a `cloud_configuration` rule maps to.
+      properties:
+        control:
+          description: Control of the compliance framework requirement.
+          type: string
+        framework:
+          description: Identifier of the compliance framework.
+          example: cis-aws
+          type: string
+        is_default:
+          description: Whether the mapping comes from the default rule rather than from a custom framework.
+          type: boolean
+        message:
+          description: Message describing how the rule maps to the compliance framework requirement.
+          type: string
+        requirement:
+          description: Requirement of the compliance framework.
+          type: string
+        version:
+          description: Version of the compliance framework.
+          example: "1.5.0"
+          type: string
+      type: object
     CloudConfigurationComplianceRuleOptions:
       additionalProperties: {}
       description: "Options for cloud_configuration rules.\nFields `resourceType` and `regoRule` are mandatory when managing custom `cloud_configuration` rules."
@@ -28259,6 +28289,11 @@ components:
         complexRule:
           description: "Whether the rule is a complex one.\nMust be set to true if `regoRule.resourceTypes` contains more than one item. Defaults to false."
           type: boolean
+        complianceFrameworks:
+          description: Compliance framework requirements the rule maps to.
+          items:
+            $ref: "#/components/schemas/CloudConfigurationComplianceFramework"
+          type: array
         regoRule:
           $ref: "#/components/schemas/CloudConfigurationRegoRule"
         resourceType:
@@ -50861,6 +50896,245 @@ components:
           description: Total included data count.
           format: int64
           type: integer
+      type: object
+    EntityRiskContributor:
+      description: A single contributor to an entity's risk score.
+      properties:
+        custom:
+          $ref: "#/components/schemas/EntityRiskContributorCustom"
+        finding_id:
+          description: Identifier of the finding behind this contributor. Only set for misconfiguration and identity-risk contributors.
+          example: "def456"
+          type: string
+        last_seen_at:
+          description: Timestamp when the contributor was last seen (Unix milliseconds). For misconfiguration and identity-risk contributors, this value is the timestamp when the finding was first seen.
+          example: 1780064607093
+          format: int64
+          type: integer
+        rule_id:
+          description: Identifier of the detection rule. Only set for detection-rule contributors.
+          example: "abc-def-ghi"
+          type: string
+        rule_name:
+          description: Name of the rule or policy behind this contributor.
+          example: "Suspicious API call detected"
+          type: string
+        severity:
+          $ref: "#/components/schemas/SecurityEntityRiskScoreAttributesSeverity"
+        signal_ids:
+          description: Identifiers of the security signals behind this contributor. Only set for detection-rule contributors.
+          example: ["AQAAAY1234567890"]
+          items:
+            description: A security signal identifier.
+            type: string
+          type: array
+        type:
+          $ref: "#/components/schemas/EntityRiskContributorType"
+      required:
+        - type
+        - severity
+        - last_seen_at
+        - custom
+      type: object
+    EntityRiskContributorCustom:
+      description: Cloud SIEM-specific scoring fields for a single contributor.
+      properties:
+        counted_firings:
+          description: Number of firings that counted toward the score. Only set for detection-rule contributors.
+          example: 8
+          format: int64
+          type: integer
+        log_sources:
+          description: Log sources evaluated by the detection rule. Only set for detection-rule contributors.
+          example: ["cloudtrail"]
+          items:
+            description: A log source identifier.
+            type: string
+          type: array
+        score_contribution:
+          $ref: "#/components/schemas/EntityRiskScoreContribution"
+        total_firings:
+          description: Total number of times the rule fired. Only set for detection-rule contributors.
+          example: 12
+          format: int64
+          type: integer
+      required:
+        - score_contribution
+      type: object
+    EntityRiskContributorStatsElementType:
+      description: The contributor type these statistics describe.
+      enum:
+        - signals
+        - misconfigurations
+        - identity_risks
+      example: signals
+      type: string
+      x-enum-varnames:
+        - SIGNALS
+        - MISCONFIGURATIONS
+        - IDENTITY_RISKS
+    EntityRiskContributorType:
+      description: The contributor type.
+      enum:
+        - detection_rule
+        - misconfiguration
+        - identity_risk
+      example: detection_rule
+      type: string
+      x-enum-varnames:
+        - DETECTION_RULE
+        - MISCONFIGURATION
+        - IDENTITY_RISK
+    EntityRiskContributorTypeStats:
+      description: Aggregated statistics for one contributor type.
+      properties:
+        count:
+          description: |-
+            Number of elements counted for this type. For `signals` this is the number of signal firings.
+          example: 3
+          format: int64
+          type: integer
+        element_type:
+          $ref: "#/components/schemas/EntityRiskContributorStatsElementType"
+        risk_score:
+          description: Total risk score contributed by this type.
+          example: 60
+          format: double
+          type: number
+        rule_count:
+          description: Number of distinct detection rules. Only set when `element_type` is `signals`.
+          example: 2
+          format: int64
+          type: integer
+      required:
+        - element_type
+        - risk_score
+        - count
+      type: object
+    EntityRiskContributorsAttributes:
+      description: Attributes describing what contributes to an entity's risk score.
+      properties:
+        custom:
+          $ref: "#/components/schemas/EntityRiskContributorsCustom"
+      required:
+        - custom
+      type: object
+    EntityRiskContributorsCustom:
+      description: Cloud SIEM-specific scoring data for the entity.
+      properties:
+        contributors:
+          description: |-
+            Top contributors across all types, selected by score impact. The `sort` parameter controls their order. Detection-rule contributors are grouped by rule ID, rule title, and severity, so a single rule may produce multiple entries at different severities.
+          items:
+            $ref: "#/components/schemas/EntityRiskContributor"
+          type: array
+        score_modifiers:
+          description: Entity-level modifiers applied to the risk score.
+          items:
+            $ref: "#/components/schemas/EntityRiskScoreModifier"
+          type: array
+        stats_by_type:
+          description: Per-type composition of the entity's risk score.
+          items:
+            $ref: "#/components/schemas/EntityRiskContributorTypeStats"
+          type: array
+      required:
+        - contributors
+        - stats_by_type
+      type: object
+    EntityRiskContributorsData:
+      description: The contributors to an entity's risk score.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/EntityRiskContributorsAttributes"
+        id:
+          description: Unique identifier for the entity.
+          example: "arn:aws:iam::123456789012:user/john.doe"
+          type: string
+        type:
+          $ref: "#/components/schemas/EntityRiskContributorsType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    EntityRiskContributorsResponse:
+      description: Response containing the contributors to an entity's risk score.
+      properties:
+        data:
+          $ref: "#/components/schemas/EntityRiskContributorsData"
+      required:
+        - data
+      type: object
+    EntityRiskContributorsSort:
+      default: "-score_contribution.score_impact"
+      description: |-
+        Sort key for the returned contributors. Add a `-` prefix to sort in descending order.
+      enum:
+        - "score_contribution.score_impact"
+        - "-score_contribution.score_impact"
+        - "last_seen_at"
+        - "-last_seen_at"
+        - "severity"
+        - "-severity"
+      example: "-score_contribution.score_impact"
+      type: string
+      x-enum-varnames:
+        - SCORE_IMPACT_ASCENDING
+        - SCORE_IMPACT_DESCENDING
+        - LAST_SEEN_AT_ASCENDING
+        - LAST_SEEN_AT_DESCENDING
+        - SEVERITY_ASCENDING
+        - SEVERITY_DESCENDING
+    EntityRiskContributorsType:
+      description: Resource type.
+      enum:
+        - entity_risk_contributors
+      example: entity_risk_contributors
+      type: string
+      x-enum-varnames:
+        - ENTITY_RISK_CONTRIBUTORS
+    EntityRiskScoreContribution:
+      description: How a contributor or modifier affects the risk score.
+      properties:
+        score_impact:
+          description: The resulting impact on the risk score.
+          example: 40
+          format: double
+          type: number
+        type:
+          $ref: "#/components/schemas/EntityRiskScoreContributionType"
+        value:
+          description: The raw multiplier value, not its effect on the score. Only set for multiplier contributions, and never for the `rule_diversity` modifier.
+          example: 2
+          format: double
+          type: number
+      required:
+        - type
+        - score_impact
+      type: object
+    EntityRiskScoreContributionType:
+      description: Whether the contribution is applied as points or as a multiplier.
+      enum:
+        - points
+        - multiplier
+      example: points
+      type: string
+      x-enum-varnames:
+        - POINTS
+        - MULTIPLIER
+    EntityRiskScoreModifier:
+      description: An entity-level modifier applied to the risk score.
+      properties:
+        score_contribution:
+          $ref: "#/components/schemas/EntityRiskScoreContribution"
+        type:
+          description: The modifier type (for example, `rule_diversity`).
+          example: rule_diversity
+          type: string
+      required:
+        - type
+        - score_contribution
       type: object
     EntityToIncidents:
       description: Entity to incidents relationship.
@@ -147594,6 +147868,14 @@ components:
           $ref: "#/components/schemas/SecurityMonitoringRuleMaxSignalDuration"
         newValueOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleNewValueOptions"
+        relatedSignalsFields:
+          description: Fields that Datadog uses to find signals related to the signals the rule generated.
+          example:
+            - "@usr.id"
+          items:
+            description: Field.
+            type: string
+          type: array
         sequenceDetectionOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleSequenceDetectionOptions"
         thirdPartyRuleOptions:
@@ -148625,6 +148907,14 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
+        defaultTags:
+          description: Default tags for default rules, also included in `tags`.
+          example:
+            - security:attacks
+          items:
+            description: Default Tag.
+            type: string
+          type: array
         deprecationDate:
           description: When the rule will be deprecated, timestamp in milliseconds.
           format: int64
@@ -148674,6 +148964,10 @@ components:
           description: User ID of the user who updated the rule.
           format: int64
           type: integer
+        updatedAt:
+          description: The date the rule was last updated, in milliseconds.
+          format: int64
+          type: integer
         version:
           description: The version of the rule.
           format: int64
@@ -148711,6 +149005,10 @@ components:
             description: Field.
             type: string
           type: array
+        hasOptionalGroupByFields:
+          description: When `false`, the rule ignores events without a group-by value. When `true`, the rule processes events with missing group-by fields and replaces the missing values with `N/A`.
+          example: false
+          type: boolean
         metrics:
           description: Group of target fields to aggregate over.
           items:
@@ -149489,12 +149787,24 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
+        defaultRuleId:
+          description: ID of the default rule this rule is based on.
+          example: d3f-ru1-e1d
+          type: string
         defaultTags:
-          description: Default Tags for default rules (included in tags)
+          description: Default tags for default rules, also included in `tags`.
           example:
             - security:attacks
           items:
             description: Default Tag.
+            type: string
+          type: array
+        dependencies:
+          description: Features or event types the rule depends on to generate signals.
+          example:
+            - business_logic.users.signup
+          items:
+            description: Dependency.
             type: string
           type: array
         deprecationDate:
@@ -149506,6 +149816,10 @@ components:
           items:
             $ref: "#/components/schemas/SecurityMonitoringFilter"
           type: array
+        findingType:
+          description: Type of finding that the rule generated.
+          example: misconfiguration
+          type: string
         groupSignalsBy:
           description: Additional grouping to perform on top of the existing groups in the query section. Must be a subset of the existing groups.
           example:
@@ -149520,6 +149834,9 @@ components:
         id:
           description: The ID of the rule.
           type: string
+        isBitsSecurityAnalystEnabled:
+          description: Whether Bits AI Security Analyst investigates the signals that the rule generated.
+          type: boolean
         isDefault:
           description: Whether the rule is included by default.
           type: boolean
@@ -268988,7 +269305,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          description: |-
+            Not Found
+
+            No retention quota configuration exists for this scope. The scope ID is not checked, so an unknown application ID also returns this response.
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a RUM retention quota configuration
@@ -281441,6 +281761,188 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is a private preview.
         If you are interested in accessing this API, [fill out this form](https://forms.gle/kMYC1sDr6WDUBDsx9).
+  /api/v2/security/siem/entity_risks/{entity_id}/contributors:
+    get:
+      description: |-
+        Get the contributors driving an entity's risk score over a fixed two-week window: the detection rules, misconfigurations, and identity risks behind the score, ranked across types by their score impact. The response also includes the per-type composition of the score and any entity-level score modifiers. Use this endpoint to find what drives an entity's risk score. For deeper investigation of the individual signals or findings, look up the returned `signal_ids` and finding identifiers with the Security Signals and Security Findings APIs.
+      operationId: GetEntityRiskContributors
+      parameters:
+        - description: The URL-encoded unique identifier for the entity.
+          in: path
+          name: entity_id
+          required: true
+          schema:
+            example: "arn:aws:iam::123456789012:user/john.doe"
+            type: string
+        - description: |-
+            Maximum number of top-ranked contributors to return, capped at 50. The top contributors are selected by score, then severity, then signal count.
+          in: query
+          name: limit
+          required: false
+          schema:
+            default: 10
+            example: 10
+            format: int64
+            type: integer
+        - description: |-
+            Sort key for the returned contributors. Sorting changes only the order of the results, not which contributors are selected.
+            Allowed values are `score_contribution.score_impact`, `last_seen_at`, and `severity`. Add a `-` prefix to sort in descending order.
+            When two contributors have equal values for the sort key, they are ordered by the same ranking used to select the top contributors (score impact, then severity, then signal count); any remaining ties resolve deterministically in a stable order. Ties are not otherwise flagged in the response.
+          in: query
+          name: sort
+          required: false
+          schema:
+            $ref: "#/components/schemas/EntityRiskContributorsSort"
+        - description: |-
+            Restrict results to the given contributor types. Repeat the parameter or separate values with commas.
+            Allowed values are `detection_rule`, `misconfiguration`, and `identity_risk`.
+          explode: true
+          in: query
+          name: filter[type]
+          required: false
+          schema:
+            example: ["detection_rule", "misconfiguration"]
+            items:
+              $ref: "#/components/schemas/EntityRiskContributorType"
+            type: array
+          style: form
+        - description: |-
+            Restrict results to contributors with the given severities. Repeat the parameter or separate values with commas.
+            Allowed values are `critical`, `high`, `medium`, `low`, and `info`.
+          explode: true
+          in: query
+          name: filter[severity]
+          required: false
+          schema:
+            example: ["critical", "high"]
+            items:
+              $ref: "#/components/schemas/SecurityEntityRiskScoreAttributesSeverity"
+            type: array
+          style: form
+        - description: |-
+            Restrict detection-rule contributors to those that evaluate the given log sources. Repeat the parameter or separate values with commas.
+          explode: true
+          in: query
+          name: filter[log_source]
+          required: false
+          schema:
+            example: ["cloudtrail"]
+            items:
+              example: "cloudtrail"
+              type: string
+            type: array
+          style: form
+        - description: |-
+            Return only contributors that add points to the risk score. Defaults to `true`. Set to `false` to also include rules that add zero points, which still contribute through the `rule_diversity` modifier.
+          in: query
+          name: filter[contributing_only]
+          required: false
+          schema:
+            default: true
+            example: true
+            type: boolean
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        custom:
+                          contributors:
+                            - custom:
+                                counted_firings: 8
+                                log_sources:
+                                  - cloudtrail
+                                score_contribution:
+                                  score_impact: 40
+                                  type: points
+                                total_firings: 12
+                              last_seen_at: 1780064607093
+                              rule_id: "abc-def-ghi"
+                              rule_name: "Suspicious API call detected"
+                              severity: critical
+                              signal_ids:
+                                - "AQAAAY1234567890"
+                              type: detection_rule
+                            - custom:
+                                score_contribution:
+                                  score_impact: 20
+                                  type: points
+                              finding_id: "def456"
+                              last_seen_at: 1778876604661
+                              rule_name: "S3 bucket should not allow public access"
+                              severity: high
+                              type: misconfiguration
+                            - custom:
+                                score_contribution:
+                                  score_impact: 10
+                                  type: points
+                              finding_id: "ghi789"
+                              last_seen_at: 1778876604661
+                              rule_name: "IAM user has not rotated access keys in 90 days"
+                              severity: medium
+                              type: identity_risk
+                          score_modifiers:
+                            - score_contribution:
+                                score_impact: 5
+                                type: multiplier
+                              type: rule_diversity
+                          stats_by_type:
+                            - count: 8
+                              element_type: signals
+                              risk_score: 40
+                              rule_count: 1
+                            - count: 1
+                              element_type: misconfigurations
+                              risk_score: 20
+                            - count: 1
+                              element_type: identity_risks
+                              risk_score: 10
+                      id: "arn:aws:iam::123456789012:user/john.doe"
+                      type: entity_risk_contributors
+              schema:
+                $ref: "#/components/schemas/EntityRiskContributorsResponse"
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get Entity Risk Contributors
+      tags:
+        - Entity Risk Scores
+      x-menu-order: 3
+      x-permission:
+        operator: OR
+        permissions:
+          - security_monitoring_signals_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/security/siem/ioc-explorer:
     get:
       description: |-
