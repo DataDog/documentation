@@ -27,8 +27,6 @@ To get started:
 
 The examples on this page use the `--accessToken` flag, which requires `datadog-ci` v5.29.0 or later. With earlier versions, pass the access token in place of the application key with `--appKey`.
 
-{{< partial name="synthetics/access-token-enforcement.html" >}}
-
 For more information, see [CI/CD Integrations Configuration][4].
 
 ## Simple configuration

@@ -31,8 +31,6 @@ You can store environment variables directly within the global configuration fil
 
 The examples on this page read a [Service Access Token][6] from a Jenkins credential named `datadog-access-token` and expose it as the `DD_ACCESS_TOKEN` environment variable. This requires `datadog-ci` v5.29.0 or later. With earlier versions, set the access token in `DATADOG_APP_KEY` instead.
 
-{{< partial name="synthetics/access-token-enforcement.html" >}}
-
 ### Run the `@datadog/datadog-ci` package
 
 Install and run the Node.js and npm packages within your Jenkins environment with the Jenkins Node.js plugin.
