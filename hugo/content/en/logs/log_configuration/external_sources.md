@@ -8,6 +8,9 @@ further_reading:
 - link: "/observability_pipelines/destinations/databricks/"
   tag: "Documentation"
   text: "Send logs to Databricks with Observability Pipelines"
+- link: "/integrations/clickhouse-open-source/"
+  tag: "Documentation"
+  text: "ClickHouse Open Source integration"
 ---
 
 {{< callout url="https://www.datadoghq.com/product-preview/federated-search/" btn_hidden="false" header="Join the Preview!" >}}
@@ -16,7 +19,7 @@ Federated Logs is in Preview. Use this form to submit your request today.
 
 ## Overview
 
-An external source is a table that contains logs in your own data platform, such as Databricks. After you connect it, you can search it from Log Explorer with [Federated Logs][1], without ingesting the logs into Datadog.
+An external source is a table that contains logs in your own data platform, such as Databricks or ClickHouse. After you connect it, you can search it from Log Explorer with [Federated Logs][1], without ingesting the logs into Datadog.
 
 ## Prerequisites
 
@@ -68,6 +71,62 @@ When you [connect the source](#connect-a-source), select {{< ui >}}Databricks{{<
 [1]: /integrations/databricks/
 [2]: /observability_pipelines/destinations/databricks/
 [3]: https://docs.databricks.com/aws/en/security/auth/entitlements
+{{% /tab %}}
+{{% tab "ClickHouse" %}}
+
+### ClickHouse prerequisites
+
+- A [ClickHouse Open Source integration][1] account configured in Datadog, with {{< ui >}}Allow Federated Logs to query this cluster{{< /ui >}} enabled. The integration works with self-managed ClickHouse clusters and with ClickHouse Cloud services.
+- A ClickHouse table that contains your logs.
+
+### Allow Datadog to reach your cluster
+
+Datadog connects to the HTTPS interface of your ClickHouse cluster, at the URL configured in the integration account.
+
+- The URL must use HTTPS, and its host must resolve to a public IP address. Datadog does not connect to private or internal addresses.
+- If your cluster only accepts connections from known IP addresses, for example with a firewall or a ClickHouse Cloud IP access list, allow the IP ranges listed under `webhooks` in the [Datadog IP ranges][2] for your Datadog site. Datadog sends Federated Logs queries from these ranges.
+
+### Create a ClickHouse user
+
+Datadog runs queries as the user configured in the integration account. Datadog reads all rows through this user, so give it read access only to the tables that you want to search.
+
+The user must also accept two settings that Datadog sends with every query:
+
+- `max_execution_time`, which Datadog sets to 65 seconds. If the user has a maximum for this setting, it must be at least 65.
+- `cancel_http_readonly_queries_on_client_close`, which stops a query in ClickHouse when Datadog stops waiting for it.
+
+For example, the following commands create a read-only user that accepts both settings, and grant it read access to one table:
+
+```sql
+CREATE USER datadog_federated_logs IDENTIFIED WITH sha256_password BY '<password>'
+  SETTINGS readonly = 1,
+    max_execution_time = 60 MAX 120 CHANGEABLE_IN_READONLY,
+    cancel_http_readonly_queries_on_client_close CHANGEABLE_IN_READONLY;
+GRANT SELECT ON <database_name>.<table_name> TO datadog_federated_logs;
+```
+
+With `readonly = 1`, a user can't change any setting unless the setting is marked `CHANGEABLE_IN_READONLY`. If the user rejects either setting, queries fail with ClickHouse error code 164 (`READONLY`) or 452 (`SETTING_CONSTRAINT_VIOLATION`).
+
+The {{< ui >}}External Sources{{< /ui >}} page lists only the databases and tables that the user has access to. Queries consume resources on your ClickHouse cluster.
+
+### Supported column types
+
+| Datadog field | Supported column types |
+|---|---|
+| Timestamp | `DateTime`, `DateTime64` |
+| Unique identifier (`_id`) | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Status | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Message, Host, Service, Source | `String`, `FixedString(N)`, `Enum8`, `Enum16` |
+| Tags | `Array(String)`, with each element in `key:value` format |
+
+`Nullable(...)` and `LowCardinality(...)` versions of these types are also supported. Timestamps stored as strings or numbers, and `Map`, `JSON`, and `Tuple` columns, are not supported.
+
+### Source fields
+
+When you [connect the source](#connect-a-source), select {{< ui >}}ClickHouse{{< /ui >}} as the source type and your integration account. Then select the database and table that contains your logs.
+
+[1]: /integrations/clickhouse-open-source/
+[2]: /api/latest/ip-ranges/
 {{% /tab %}}
 {{< /tabs >}}
 
