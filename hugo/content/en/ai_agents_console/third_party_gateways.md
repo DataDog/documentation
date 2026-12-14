@@ -160,7 +160,7 @@ Kong AI Gateway support requires Kong Gateway 3.16 or later. Earlier versions do
    end)
    ```
 
-<div class="alert alert-warning">Kong doesn't report the cost of a call. Agent Console estimates the cost of Kong calls from token counts and each model's public on-demand list price. Kong reports cached input tokens as uncached input, so estimates for traffic with prompt caching are higher than your provider bill. Estimates also don't reflect discounts or committed-use pricing. Calls to models without a list price show token usage only.</div>
+<div class="alert alert-warning">Kong doesn't report the cost of a call. Agent Console estimates the cost of Kong calls from token counts and each model's public on-demand list price. Kong reports cached input tokens as uncached input, so estimates for traffic with prompt caching are higher than your provider bill.</div>
 
 Kong doesn't report a session for each call, so Agent Console reports Kong traffic as cost and usage only, without turns or task classification.
 
