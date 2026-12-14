@@ -1,10 +1,12 @@
 ---
 title: Set Up the Agent's Collector on ECS Fargate
+aliases:
+- "/opentelemetry/setup/ddot_collector/install/ecs_fargate/"
 code_lang: ecs_fargate
 type: multi-code-lang
 code_lang_weight: 6
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 ---
@@ -14,7 +16,7 @@ further_reading:
 Deploy the Agent's Collector on Amazon ECS Fargate. The Agent's Collector is the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process. Because ECS Fargate does not support host-based deployments, the Datadog Agent runs as a sidecar container in the same ECS task as your application.
 
 <div class="alert alert-info">
-  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/ddot_collector/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
+  <strong>Need additional OpenTelemetry components?</strong> If you need components beyond those included in the default package, follow <a href="/opentelemetry/setup/agent/custom_components">Add Components to the Agent's Collector</a> to extend the Datadog Agent's capabilities. For a list of components included by default, see <a href="/opentelemetry/agent/#opentelemetry-collector-components">OpenTelemetry Collector components</a>.
 </div>
 
 ## Requirements
@@ -331,4 +333,4 @@ View metrics from the Agent's Collector to monitor the Collector health.
 [8]: https://github.com/DataDog/opentelemetry-examples/tree/main/apps/rest-services/java/calendar
 [9]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/src/main/java/com/otel/service/CalendarService.java#L27-L48
 [10]: /getting_started/tagging/unified_service_tagging
-[11]: /opentelemetry/setup/ddot_collector/custom_components
+[11]: /opentelemetry/setup/agent/custom_components

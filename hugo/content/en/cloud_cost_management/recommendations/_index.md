@@ -522,6 +522,12 @@ multifiltersearch:
     - category: Terminate
       cloud_provider: Azure
       resource_type: Managed Disk
+      recommendation_type: Delete Managed Disk of Deallocated VM
+      recommendation_description: Identifies managed disks of VMs that stayed deallocated, which still bill for storage, and recommends deleting the VM with its disks or the data disk.
+      recommendation_prerequisites: ""
+    - category: Terminate
+      cloud_provider: Azure
+      resource_type: Managed Disk
       recommendation_type: Delete Unattached Managed Disk
       recommendation_description: Managed disk is unattached and can be deleted.
       recommendation_prerequisites: ""
