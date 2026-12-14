@@ -234,7 +234,6 @@ network_devices:
       - flow_type: netflow9
         port: 2057
         enable_biflow_parsing: true
-```
 
 ### Application name assignment
 
