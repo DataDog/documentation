@@ -34,7 +34,7 @@ Upstream OpenTelemetry SDKs cover all the OpenTelemetry languages. The setup pag
 Set up upstream OpenTelemetry SDKs from the page for your setup, in its upstream OpenTelemetry tab:
 
 - **On Kubernetes**: [Automatic injection with the OpenTelemetry Operator][3].
-- **Everywhere else**: the [manually managed SDK page for your language][16].
+- **Everywhere else**: The [manually managed SDK page for your language][16].
 - **With an existing upstream OpenTelemetry SDK**: keep it, and adjust your setup for Datadog. See [Migrate existing instrumentation][17].
 
 For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog][7]. If your organization's policy allows only upstream OpenTelemetry components, use the [upstream OpenTelemetry Collector][15].

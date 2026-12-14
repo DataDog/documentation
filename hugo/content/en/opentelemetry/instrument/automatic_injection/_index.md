@@ -62,7 +62,7 @@ Install the OpenTelemetry Operator and the OpenTelemetry Collectors, in one of t
 <span id="adapt-an-existing-setup"></span>
 <span id="adapt-to-ddot-with-a-coding-agent"></span>
 
-Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill, for a new setup or a migration.
+Use a coding agent, such as Claude Code, Codex, or Cursor, with the `dd-apm` skill.
 
 <div class="alert alert-info">The <code>dd-apm</code> skill sets up only DDOT components, such as DDOT SDKs and the DDOT Collector. For an upstream setup, use the <a href="#install-with-the-opentelemetry-kube-stack-installer">OpenTelemetry Kube Stack installer</a> with the upstream components.</div>
 
