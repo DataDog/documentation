@@ -91,7 +91,7 @@ For more information, see the [Secrets Management][14] documentation.
 
 ## Telemetry collection
 
-<!-- Keep this section high level: do not list individual metrics. Update it only when the Agent starts collecting a new category of data. -->
+<!-- Keep the default telemetry description high level: do not list individual metrics. Update it only when the Agent starts collecting a new category of data. The Troubleshooting metrics table is the exception. -->
 
 {{< site-region region="gov,gov2" >}}
 
@@ -117,16 +117,19 @@ DD_AGENT_TELEMETRY_ENABLED=false
 [1]: https://docs.datadoghq.com/agent/configuration/fips-compliance?tab=hostorvm&site=gov
 {{< /site-region >}}
 {{< site-region region="us,us3,us5,eu,ap1,ap2,uk1" >}}
-Datadog may collect environmental, performance, and feature-usage information about the Datadog Agent so that Datadog can provide and support it. This information is about the Datadog Agent itself and how it runs in your environment, whether on a host, in a container, or in Kubernetes. It is not about the systems, applications, or data that you monitor with Datadog. It can include:
+Datadog may collect telemetry about the Datadog Agent to support and improve the Agent. Agent telemetry describes only the Agent and how the Agent runs on a host, in a container, or in Kubernetes, not the systems, applications, or data that you monitor with Datadog. Agent telemetry can include:
 
-- **Environment information:** a machine identifier and name, the operating system and version, the Agent version, how the Agent was installed and managed, and basic characteristics of the host or node and its hardware.
-- **Configuration and feature usage:** which Agent features and integrations are enabled, and whether the Agent's configuration is valid.
-- **Operational and performance information:** how the Agent and its components are performing, such as how much data the Agent processes and sends, processing times, resource usage (for example CPU and memory), and errors encountered.
-- **Diagnostic information:** the Datadog Agent's own error and warning logs, crash reports (with obfuscated stack traces), and the results of its internal health and self-diagnostic checks, which Datadog uses to detect and fix Agent problems.
+- **Environment information**: a machine identifier and name, the operating system and version, the Agent version, how the Agent was installed and managed, and basic characteristics of the host or node and its hardware
+- **Configuration and feature usage**: which Agent features and integrations are enabled, and whether the Agent's configuration is valid
+- **Operational and performance information**: how the Agent and its components are performing, such as how much data the Agent processes and sends, processing times, resource usage (for example, CPU and memory), and errors encountered
+- **Diagnostic information**: the Datadog Agent's own error and warning logs, crash reports (with obfuscated stack traces), and the results of its internal health and self-diagnostic checks, which Datadog uses to detect and fix Agent problems
 
-The Datadog Agent collects only its own logs. Your application logs and host logs are never included in this information.
+Agent telemetry includes only the Agent's own logs. It does not include your application or host logs.
 
-To review exactly what your Agent reports at any time, run the following command:
+The Agent sends only the information that applies to the features you have enabled. For example, if Database Monitoring is not enabled, no database-related information is sent.
+
+To review the telemetry metrics your Agent reports at any time, run the following command:
+
 ```bash
 agent diagnose show-metadata agent-telemetry
 ```
@@ -150,7 +153,7 @@ DD_AGENT_TELEMETRY_ENABLED=false
 
 ### Troubleshooting metrics
 
-Starting with Agent v7.85.0, Datadog Support can temporarily enable the collection of the following additional metrics on a host to investigate an issue such as missing data.
+Starting with Agent v7.85.0, Datadog Support can temporarily enable the following metrics, which are not part of default telemetry, on a host to investigate an issue such as missing data.
 These metrics are not collected otherwise, and they are never collected when Agent telemetry or Remote Configuration is disabled.
 
 | Metrics ([source][2])                       | Description                                                                                                            |
