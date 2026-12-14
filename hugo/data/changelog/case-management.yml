@@ -272,3 +272,29 @@ entries:
       - UpdateStatus
       - WatchCase
     title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42888
+    operations:
+      - AddCaseInsights
+      - ArchiveCase
+      - AssignCase
+      - CreateCase
+      - DeleteCaseCustomAttribute
+      - GetCase
+      - LinkIncident
+      - MoveCaseToProject
+      - RemoveCaseInsights
+      - SearchCases
+      - UnarchiveCase
+      - UnassignCase
+      - UpdateAttributes
+      - UpdateCaseCustomAttribute
+      - UpdateCaseDescription
+      - UpdateCaseDueDate
+      - UpdateCaseResolvedReason
+      - UpdateCaseTitle
+      - UpdatePriority
+      - UpdateStatus
+    title: Add attributes on work item create and sync insight and custom 
+      attribute enums

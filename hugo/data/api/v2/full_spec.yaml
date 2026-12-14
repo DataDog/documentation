@@ -25387,6 +25387,8 @@ components:
     CaseCreateAttributes:
       description: Work item creation attributes
       properties:
+        attributes:
+          $ref: "#/components/schemas/CaseObjectAttributes"
         custom_attributes:
           additionalProperties:
             $ref: "#/components/schemas/CustomAttributeValue"
@@ -25475,9 +25477,12 @@ components:
           type: string
         resource_id:
           description: |-
-            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue ID,
-            or a monitor ID.
-            Products that link their resources back to the work item find it through this ID.
+            The ID of the resource in its own product, for example a security signal ID, an Error Tracking issue UUID
+            (required to be a UUID for `ERROR_TRACKING`), or a monitor ID.
+            For `EXTERNAL_URL` or `DD_DEFAULT` insights without a separate product ID, pass the URL or path from `ref`.
+            When removing an insight, use its stored `resource_id`.
+            Products that link their resources back to the work item find it through this ID, and `type` + `resource_id`
+            identify the insight for deduplication and removal.
           example: "AQAAAYvzExampleSignalId"
           type: string
         type:
@@ -25488,7 +25493,8 @@ components:
         - resource_id
       type: object
     CaseInsightType:
-      description: The type of Datadog resource linked to the work item as contextual evidence. Each type corresponds to a different Datadog product signal (for example, a security finding, a monitor alert, or an incident).
+      description: >-
+        The type of Datadog resource linked to the work item as contextual evidence. Each type corresponds to a different Datadog product signal (for example, a security finding, a monitor alert, or an incident). Use `DD_DEFAULT` for general Datadog resource links. `SCM_URL` and `RUM_RECOMMENDATION` are deprecated and retained for compatibility with existing work items.
       enum:
         - SECURITY_SIGNAL
         - MONITOR
@@ -25507,6 +25513,10 @@ components:
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
         - EXTERNAL_URL
+        - GOVERNANCE
+        - DD_DEFAULT
+        - REMEDIATION_GROUP
+        - RUM_RECOMMENDATION
       example: SECURITY_SIGNAL
       type: string
       x-enum-varnames:
@@ -25527,6 +25537,10 @@ components:
         - SCM_URL
         - PROFILING_DOWNSIZING_EXPERIMENT
         - EXTERNAL_URL
+        - GOVERNANCE
+        - DD_DEFAULT
+        - REMEDIATION_GROUP
+        - RUM_RECOMMENDATION
     CaseInsightsAttributes:
       description: Attributes for adding or removing insights from a work item.
       properties:
@@ -38925,7 +38939,8 @@ components:
         - meta
       type: object
     CustomAttributeConfig:
-      description: "A custom attribute configuration that defines an organization-specific metadata field on work items. Custom attributes are scoped to a work item type and can hold text, URLs, numbers, or predefined select options."
+      description: >-
+        A custom attribute configuration that defines an organization-specific metadata field on work items. Custom attributes are scoped to a work item type and can hold text, URLs, numbers, predefined select options, or a user UUID.
       properties:
         attributes:
           $ref: "#/components/schemas/CustomAttributeConfigResourceAttributes"
@@ -39103,15 +39118,18 @@ components:
         - value
       type: object
     CustomAttributeStringValue:
-      description: A string value for a TEXT, URL, or SELECT-type custom attribute.
+      description: >-
+        A string value for a TEXT, URL, SELECT, or USER-type custom attribute. For `USER`, provide the user's UUID with `is_multi: false`.
       type: string
     CustomAttributeType:
-      description: "The data type of the custom attribute, which determines the allowed values and UI input control."
+      description: >-
+        The data type of the custom attribute, which determines the allowed values and UI input control. `USER` attributes accept a single user UUID (`is_multi: false`).
       enum:
         - URL
         - TEXT
         - NUMBER
         - SELECT
+        - USER
       example: NUMBER
       type: string
       x-enum-varnames:
@@ -39119,6 +39137,7 @@ components:
         - TEXT
         - NUMBER
         - SELECT
+        - USER
     CustomAttributeTypeData:
       description: "Type-specific configuration for the custom attribute. For SELECT-type attributes, this contains the list of allowed options."
       properties:

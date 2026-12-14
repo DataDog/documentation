@@ -21548,7 +21548,6 @@ components:
         - assertPageContains
         - assertPageLacks
         - assertRequests
-        - assertVideoPlaying
         - click
         - drag
         - drop
@@ -21581,7 +21580,6 @@ components:
         - ASSERT_PAGE_CONTAINS
         - ASSERT_PAGE_LACKS
         - ASSERT_REQUESTS
-        - ASSERT_VIDEO_PLAYING
         - CLICK
         - DRAG
         - DROP
