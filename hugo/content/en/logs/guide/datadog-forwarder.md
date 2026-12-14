@@ -511,10 +511,10 @@ The Datadog Forwarder v6 is a complete rewrite from Python to Go, scoped to forw
 | Do you currently... | Then... |
 |---|---|
 | Rely on lambda traces, custom or enhanced (`aws.lambda.enhanced.*`) metrics previously produced by the Forwarder? | [Attach](#advanced) the [Datadog Lambda Extension][1] layer. |
-| Have monitors based on `aws.dd_forwarder.*` metrics other than `aws.dd_forwarder.logs_forwarded`? | Delete those monitors. The Forwarder v6 only emits `aws.dd_forwarder.logs_forwarded`. |
+| Have monitors based on `aws.dd_forwarder.*` metrics other than `aws.dd_forwarder.logs_forwarded`? | The forwarder do not emit metrics related on legacy features anymore (e.g. `aws.dd_forwarder.get_resources_api_calls`), please delete those monitors. |
 | Use the `DD_FETCH_*_TAGS` or `DD_ENRICH_*_TAGS` environment variables to pull CloudWatch log groups, S3 buckets or Lambda tags into your logs? | Make sure [Resource Collection][19] is enabled in your AWS integration. Tag enrichment now happens automatically on the Datadog side. |
 | Supply the Datadog API key through the plaintext `DD_API_KEY` environment variable? | Use one of the methods described in [authentication](#authentication) instead. |
-| Use failed-event storage? | If you want to forward any remaining failed telemetry stored, [drain it](#migration-failed-event-storage). |
+| Use failed-event storage? | If you have recent failed telemetry you wish to forward, [drain the storage](#migration-failed-event-storage). |
 | Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | These now use RE2 syntax. See [Regular expression compatibility](#migration-regular-expressions) below. |
 | Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
 
@@ -563,57 +563,7 @@ If you're not sure whether a pattern is affected, paste it into [regex101.com][2
 
 {{% /collapse-content %}}
 
-#### Removed environment variables
-
-| Environment variable | Change or reason |
-|---|---|
-| `DD_API_KEY` | Use `DD_API_KEY_SECRET_ARN`, `DD_API_KEY_SSM_NAME`, or `DD_KMS_API_KEY` instead. |
-| `DD_USE_COMPRESSION` | Set `DD_COMPRESSION_LEVEL=0` to disable compression. |
-| `DD_USE_VPC` | No longer needed for the Forwarder to work within a VPC. |
-| `DD_FORWARD_LOG` | The Forwarder only forwards logs. |
-| `DD_MAX_WORKERS` | Concurrency is fixed internally and no longer configurable. |
-| `DD_TAGS_CACHE_TTL_SECONDS`, `DD_FETCH_S3_TAGS`, `DD_FETCH_LOG_GROUP_TAGS`, `DD_FETCH_LAMBDA_TAGS`, `DD_FETCH_STEP_FUNCTIONS_TAGS`, `DD_ENRICH_S3_TAGS`, `DD_ENRICH_CLOUDWATCH_TAGS` | Tag enrichment now happens on the Datadog side. |
-| `DD_TRACE_INTAKE_URL`, `DD_TRACE_ENABLED` | Traces are handled by the [Datadog Lambda Extension][1] instead. |
-| `DD_ENHANCED_METRICS` | Enhanced metrics are handled by the [Datadog Lambda Extension][1] instead. |
-
-If you still set a removed environment variable, the Forwarder logs a warning at startup and ignores it. Check your logs after deploying to catch anything you missed.
-
-<!-- #### Upgrade procedure
-
-Follow the steps for your deployment method under [Upgrade to a new version](#upgrade-to-a-new-version). A few things specific to migrating from v5:
-
-- **CloudFormation**: after creating the change set, expect `Forwarder`/`ForwarderRole` and `DdApiKeySecret` to show as `Modify`, and `ForwarderEventInvokeConfig` to show as `Add`. The forwarder's failed-event storage bucket (`ForwarderBucket`/`ForwarderBucketPolicy`) is usually left alone, since `DdStoreFailedEvents` defaults to `true`. It may show as `Remove` if you set `DdStoreFailedEvents=false`, or point at an existing bucket or SQS queue — if so, make sure the bucket is empty first, since the change set fails rather than delete a non-empty bucket.
-- **CloudFormation StackSets**: validate the change on a single stack instance first (open its **Stack ID** link from the **Stack instances** tab to reach the underlying stack directly), before updating the StackSet itself. When you do update the StackSet, set **Failure tolerance** to `0` and **Maximum concurrent accounts** to `1`, so the rollout proceeds one account/region at a time and stops at the first failure.
-
-##### Manually
-
-If you installed the Forwarder without CloudFormation or Terraform, update it directly (replace `<function-name>`):
-
-1. Update the function code to the Go Forwarder zip:
-   ```bash
-   aws lambda update-function-code \
-     --function-name <function-name> \
-     --zip-file fileb://aws-dd-forwarder-<version>.zip \
-     --architectures arm64
-   ```
-2. Update the runtime and handler:
-   ```bash
-   aws lambda update-function-configuration \
-     --function-name <function-name> \
-     --runtime provided.al2023 \
-     --handler bootstrap
-   ```
-3. Convert any `DD_API_KEY` environment variable to `DD_API_KEY_SECRET_ARN`, `DD_API_KEY_SSM_NAME`, or `DD_KMS_API_KEY`, and remove any other variable listed under [Removed environment variables](#removed-environment-variables).
-4. Disable Lambda's default async-invoke retries, since the Forwarder v6 handles retries itself through failed-event storage:
-   ```bash
-   aws lambda put-function-event-invoke-config \
-     --function-name <function-name> \
-     --maximum-retry-attempts 0
-   ```
-
-#### Validating
-
-After upgrading, confirm that logs are still arriving in Datadog from each source you use, at the same volume and shape as before. If something looks wrong, contact [Datadog support][21]. -->
+After upgrading, always confirm that logs are still arriving in Datadog from each source you use and at the same volume as before.
 
 ## Configuration
 
