@@ -65,7 +65,7 @@ Storage and retention
 : Searchable days, archive tier, and compliance retention, such as PCI DSS, HIPAA, or SOX.
 
 Detection rules
-: Each rule's title, description, and search. [Migrate Detection Rules][2] provides a Splunk query that exports these fields for enabled, scheduled searches. Add the severity, owner, and MITRE ATT&CK technique where you track them.
+: Correlation searches, and scheduled searches that alert on security activity. Record each rule's severity, owner, and MITRE ATT&CK technique where you track them.
 
 Supporting content
 : Lookups, macros, enrichment data, allow lists, and threat intelligence feeds. Include identity and asset context and risk-based alerting, such as Splunk Enterprise Security assets and identities. Their Cloud SIEM equivalents are [Entity Packs][3], [Entity Risks][4], and [threat intelligence][5].
@@ -76,11 +76,11 @@ Suppressions and exceptions
 Alerts and alert integrations
 : Notification routing, paging tools such as PagerDuty, chat tools such as Slack and Microsoft Teams, and severity mapping.
 
-Dashboards, reports, and saved searches
-: Include how often each one is viewed or run.
+Dashboards, reports, saved searches, and operational alerts
+: Include how often each one is viewed or run. Operational alerts, such as alerts on error rates, become monitors, not detection rules.
 
 Automation
-: Security orchestration, automation, and response (SOAR) playbooks, scheduled searches, and scripts.
+: Security orchestration, automation, and response (SOAR) playbooks, scripts, and scheduled searches that maintain lookups or summary indexes.
 
 Access
 : Users, roles, role-based access control (RBAC), and data access restrictions.
@@ -193,6 +193,7 @@ Migrate content in this order: out-of-the-box rules, then lookups, then converte
 5. **Set up [Bits Security Analyst][20]** so that analysts start from an investigated signal instead of a raw alert, for supported sources.
 6. **Rebuild dashboards, notifications, ticketing, and workflows**:
    - **Dashboards**: Migrate only the dashboards you kept when you [prioritized content](#prioritize-use-cases-data-and-content). Start from Content Pack dashboards. To convert Splunk dashboards, use [Migration Tools][21].
+   - **Operational alerts**: Convert Splunk alerts on operational data, such as error rates, into monitors with [Migration Tools][21].
    - **Notifications**: Set up [notifications][22] that follow the triage decision you made for the overlap.
    - **Ticketing**: Connect ServiceNow or Jira with [ticketing integrations][23], or use [Work Management][24].
    - **SOAR playbooks**: Rebuild them in [Workflow Automation][25].
@@ -201,7 +202,7 @@ Migrate content in this order: out-of-the-box rules, then lookups, then converte
 
 #### Migrate rules in bulk
 
-Detection rule migration translates rules in bulk, so detection engineers review rules instead of rewriting them. You upload the rules exported from Splunk, and Datadog proposes a Cloud SIEM detection rule for each one. You review and publish each proposal, then enable the published rules. For the steps, availability, and limitations, see [Migrate Detection Rules][2].
+Detection rule migration translates rules in bulk, so detection engineers review rules instead of rewriting them. You upload the rules exported from Splunk, and Datadog proposes a Cloud SIEM detection rule for each one. The export includes every enabled, scheduled search, so deselect scheduled reports and operational alerts before you start the migration. You review and publish each proposal, then enable the published rules. For the steps, availability, and limitations, see [Migrate Detection Rules][2].
 
 {{< img src="security/cloud_siem/guide/siem_migration_proposals.png" alt="A detection rule migration in Cloud SIEM. A progress bar counts proposals to publish, failed, and in progress, and a table lists each Splunk rule with its status and translation details." style="width:100%;" >}}
 
@@ -276,16 +277,31 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 | Installing an integration without activating its Content Pack. | Activate the Content Pack so that Cloud SIEM analyzes the source. See the [Onboard integrations and activate Content Packs](#onboard-integrations-and-activate-content-packs) section. |
 | Cutting data sources or retuning rules during the overlap. | Keep full data until the wave reaches parity. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section. |
 | Converting rules before their logs and lookups are in Datadog. | Onboard sources and move lookups first. See the [Migrate additional content](#migrate-additional-content) section. |
+| Migrating operational alerts as detection rules. | Convert alerts on operational data into monitors with Migration Tools. See the [Migrate additional content](#migrate-additional-content) section. |
 | Forgetting suppressions. | Inventory and migrate them separately from rules. See the [Migrate additional content](#migrate-additional-content) section. |
 | Optimizing too early. | Get the team working in Datadog first. See the [After the migration](#after-the-migration) section. |
 
 ### Terminology map
 
+Two tools translate Splunk content, depending on what the content is used for:
+
+| Splunk content | Datadog result | Tool | How it translates |
+|----------------|----------------|------|-------------------|
+| Correlation searches, and scheduled searches that alert on security activity | Detection rules | [Detection rule migration][2] | AI proposes a detection rule for each search. You review and publish each proposal. |
+| Log searches | Log search syntax queries | [Migration Tools][21] | Deterministic SPL translation. |
+| Alerts on operational data, such as error rates | Monitors | [Migration Tools][21] | Deterministic SPL translation. |
+| Dashboards | Dashboards | [Migration Tools][21] | Deterministic SPL translation. |
+
+The following table maps other Splunk terms to their Datadog equivalents:
+
 | Splunk term | Datadog equivalent |
 |-------------|--------------------|
 | Index | [Log index][32] |
-| Search Processing Language (SPL) | [Log search syntax][33]. To translate SPL queries, use [Migration Tools][21]. |
+| Search Processing Language (SPL) | [Log search syntax][33] |
 | Correlation search | [Detection rule][34] |
+| Scheduled search that alerts on security activity | [Detection rule][34] |
+| Alert on operational data | [Log monitor][17] |
+| Dashboard | [Dashboard][40] |
 | Notable event | [Security signal][26] |
 | Lookup | [Reference Table][18] |
 | Assets and identities | [Entity Packs][3] |
@@ -314,7 +330,7 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 | Phase | Tools and resources |
 |-------|---------------------|
 | [Plan your migration](#plan-your-migration) | [Determine the Cloud SIEM product your organization is using][1], [Content Packs][9] and [out-of-the-box detection rules][10] to check existing coverage, [Observability Pipelines][6] to plan routing, and your Datadog account team for planning guidance. |
-| [Migrate each wave of data sources](#migrate-each-wave-of-data-sources) | [Content Packs][9], [Observability Pipelines][6], [log pipelines][12], [Reference Tables][18], [Entity Packs][3], [threat intelligence][5], [detection rule migration][2], [suppressions][19], [Bits Security Analyst][30], [Migration Tools][21] for dashboards, [Workflow Automation][25], and [Work Management][24]. |
+| [Migrate each wave of data sources](#migrate-each-wave-of-data-sources) | [Content Packs][9], [Observability Pipelines][6], [log pipelines][12], [Reference Tables][18], [Entity Packs][3], [threat intelligence][5], [detection rule migration][2], [suppressions][19], [Bits Security Analyst][30], [Migration Tools][21] for log searches, operational alerts, and dashboards, [Workflow Automation][25], and [Work Management][24]. |
 | [Operationalize](#operationalize) | [Learning Center][39] courses, [Bits Security Analyst][30], [MITRE ATT&CK Map][29], [Flex Logs][31], and [Log Archives][7] with [rehydration][8]. |
 
 ## Further reading
@@ -360,3 +376,4 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 [37]: /observability_pipelines/sources/splunk_hec/
 [38]: /integrations/
 [39]: https://learn.datadoghq.com/
+[40]: /dashboards/
