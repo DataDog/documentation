@@ -4707,6 +4707,19 @@ menu:
           - ListAssetsSBOMs
         unstable: []
         order: 129
+    - name: Get a remediation group
+      url: /api/latest/security-monitoring/get-a-remediation-group/
+      identifier: security-monitoring-get-a-remediation-group
+      parent: security-monitoring
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetRemediationGroup
+        unstable:
+          - v2
+        order: 198
     - name: Search remediation groups
       url: /api/latest/security-monitoring/search-remediation-groups/
       identifier: security-monitoring-search-remediation-groups
@@ -17278,6 +17291,18 @@ menu:
           - DeleteFlagSuggestion
         unstable: []
         order: 33
+    - name: Archive a saved filter
+      url: /api/latest/feature-flags/archive-a-saved-filter/
+      identifier: feature-flags-archive-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ArchiveSavedFilter
+        unstable: []
+        order: 36
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
@@ -21726,75 +21751,6 @@ menu:
           - AcknowledgeOnCallPage
         unstable: []
         order: 2
-    - name: OpenAI Audit Logs Integration
-      url: /api/latest/openai-audit-logs-integration/
-      identifier: openai-audit-logs-integration
-      generated: true
-    - name: Update an OpenAI Audit Logs integration account
-      url: /api/latest/openai-audit-logs-integration/update-an-openai-audit-logs-integration-account/
-      identifier: openai-audit-logs-integration-update-an-openai-audit-logs-integration-account
-      parent: openai-audit-logs-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - UpdateOpenAIAuditLogsIntegrationAccount
-        unstable:
-          - v2
-        order: 4
-    - name: Get an OpenAI Audit Logs integration account
-      url: /api/latest/openai-audit-logs-integration/get-an-openai-audit-logs-integration-account/
-      identifier: openai-audit-logs-integration-get-an-openai-audit-logs-integration-account
-      parent: openai-audit-logs-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetOpenAIAuditLogsIntegrationAccount
-        unstable:
-          - v2
-        order: 3
-    - name: Delete an OpenAI Audit Logs integration account
-      url: /api/latest/openai-audit-logs-integration/delete-an-openai-audit-logs-integration-account/
-      identifier: openai-audit-logs-integration-delete-an-openai-audit-logs-integration-account
-      parent: openai-audit-logs-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - DeleteOpenAIAuditLogsIntegrationAccount
-        unstable:
-          - v2
-        order: 5
-    - name: Create an OpenAI Audit Logs integration account
-      url: /api/latest/openai-audit-logs-integration/create-an-openai-audit-logs-integration-account/
-      identifier: openai-audit-logs-integration-create-an-openai-audit-logs-integration-account
-      parent: openai-audit-logs-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - CreateOpenAIAuditLogsIntegrationAccount
-        unstable:
-          - v2
-        order: 2
-    - name: List OpenAI Audit Logs integration accounts
-      url: /api/latest/openai-audit-logs-integration/list-openai-audit-logs-integration-accounts/
-      identifier: openai-audit-logs-integration-list-openai-audit-logs-integration-accounts
-      parent: openai-audit-logs-integration
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ListOpenAIAuditLogsIntegrationAccounts
-        unstable:
-          - v2
-        order: 1
     - name: OpenAI Codex Integration
       url: /api/latest/openai-codex-integration/
       identifier: openai-codex-integration
