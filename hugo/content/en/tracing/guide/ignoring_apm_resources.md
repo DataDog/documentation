@@ -429,6 +429,24 @@ If you use Amazon ECS (such as on EC2), in your Datadog Agent container definiti
 {{% /tab %}}
 {{< /tabs >}}
 
+### Choosing between filter tags and ignore resources
+
+Both options check only the root span of a trace:
+
+- **Filter tags** match a tag key and value on the root span. The operation name and the resource name are not tags, so filter tags can't match them.
+- **Ignore resources** match the resource name of the root span against a regular expression.
+
+For example, to drop traces whose root span is a Redis `SET` command, first find the root span in the Trace Explorer and check its operation name, resource name, and tags. In the Python SDK:
+
+- The operation name is `redis.command`. Because it is not a tag, `DD_APM_FILTER_TAGS_REJECT="redis.command:SET"` doesn't drop these traces.
+- The resource name is the command name, `SET`. Match it with ignore resources:
+
+  ```shell
+  DD_APM_IGNORE_RESOURCES="^SET$"
+  ```
+
+If the Redis call is a child span of a larger trace, such as a web request, neither option drops it. The Agent drops whole traces, not individual spans.
+
 <div class="alert alert-danger">Filtering traces this way removes these requests from <a href="/tracing/guide/metrics_namespace/">trace metrics</a>. For information on how to reduce ingestion without affecting the trace metrics, see <a href="/tracing/trace_ingestion/ingestion_controls">ingestion controls</a>.</div>
 
 ## Tracer configuration
