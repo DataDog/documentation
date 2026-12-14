@@ -2,6 +2,8 @@
 title: Supply Chain Firewall
 description: Block malicious and recently published open source packages at install time with Datadog's Supply Chain Firewall.
 disable_toc: false
+aliases:
+  - /security/code_security/software_composition_analysis/supply_chain_firewall/
 further_reading:
 - link: "https://securitylabs.datadoghq.com/articles/introducing-supply-chain-firewall/"
   tag: "Blog"
@@ -30,7 +32,7 @@ Based on these checks, SCFW produces one of three outcomes for the command:
 ## How it works
 
 1. You run a package manager command, such as `npm install react`, directly or through a shell alias.
-1. SCFW collects the packages the command would install. In [wrapper mode](/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#wrapper-mode), SCFW resolves them before the package manager runs. In [proxy mode](/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#proxy-mode), SCFW evaluates each package as the package manager downloads it.
+1. SCFW collects the packages the command would install. In [wrapper mode](/security/code_security/supply_chain_firewall/install_cli/#wrapper-mode), SCFW resolves them before the package manager runs. In [proxy mode](/security/code_security/supply_chain_firewall/install_cli/#proxy-mode), SCFW evaluates each package as the package manager downloads it.
 1. SCFW evaluates the packages and reports Allow, Warn, or Block.
 1. If the outcome is Allow, or you confirm a Warn, the installation proceeds. If the outcome is Block, no changes are made.
 1. If your CLI is connected to Datadog, SCFW reports the outcome to the [SCFW Explorer](#investigate-installation-outcomes). SCFW sends only package metadata (ecosystem, name, version, and artifact source) and the command that ran, never package source code.
@@ -43,7 +45,7 @@ SCFW evaluates packages in one of two evaluation modes, which are separate from 
 ## Prerequisites
 
 - macOS or a common Linux distribution. Windows is not supported.
-- For Datadog evaluation mode, a Datadog API key and application key. See [Configure your environment](/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#configure-your-environment).
+- For Datadog evaluation mode, a Datadog API key and application key. See [Configure your environment](/security/code_security/supply_chain_firewall/install_cli/#configure-your-environment).
 - Package manager versions listed in [Compatibility](#compatibility).
 - SCFW 4.0.0 or later. Proxy mode requires SCFW 4.2.0 or later, and pnpm, Yarn, and Bun require SCFW 4.2.1 or later.
 
@@ -52,11 +54,11 @@ SCFW evaluates packages in one of two evaluation modes, which are separate from 
 SCFW includes the following capabilities:
 
 {{< card-grid card_width="220px" >}}
-  {{< image-card href="/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
+  {{< image-card href="/security/code_security/supply_chain_firewall/install_cli/#install-the-cli" title="Block malicious packages" subtitle="Stop known-malicious and compromised packages before they are installed." >}}
   {{< image-card href="#policy-schema" title="Control recently published packages" subtitle="Block, warn about, or allow package versions published within a set time window." >}}
   {{< image-card href="#organization-policies" title="Set allow and block rules" subtitle="Apply organization-wide policies to specific packages and versions." >}}
-  {{< image-card href="/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#install-the-cli" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
-  {{< image-card href="/security/code_security/software_composition_analysis/supply_chain_firewall/github_action/" title="Protect CI pipelines" subtitle="Inspect package installs on CI runners with the GitHub Action." >}}
+  {{< image-card href="/security/code_security/supply_chain_firewall/install_cli/#install-the-cli" title="Allow, warn, or block installs" subtitle="Get an outcome and an actionable message for every install." >}}
+  {{< image-card href="/security/code_security/supply_chain_firewall/github_action/" title="Protect CI pipelines" subtitle="Inspect package installs on CI runners with the GitHub Action." >}}
   {{< image-card href="#investigate-installation-outcomes" title="Audit every outcome" subtitle="Search installation outcomes across developer machines and CI in the SCFW Explorer." >}}
 {{< /card-grid >}}
 
@@ -79,8 +81,8 @@ SCFW inspects installation commands for the following package managers:
 Choose where to install SCFW:
 
 {{< card-grid card_width="260px" >}}
-  {{< image-card href="/security/code_security/software_composition_analysis/supply_chain_firewall/github_action/" title="Protect CI pipelines" subtitle="Add the SCFW GitHub Action to your workflows." >}}
-  {{< image-card href="/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/" title="Protect developer machines" subtitle="Install the SCFW CLI on laptops and workstations." >}}
+  {{< image-card href="/security/code_security/supply_chain_firewall/github_action/" title="Protect CI pipelines" subtitle="Add the SCFW GitHub Action to your workflows." >}}
+  {{< image-card href="/security/code_security/supply_chain_firewall/install_cli/" title="Protect developer machines" subtitle="Install the SCFW CLI on laptops and workstations." >}}
 {{< /card-grid >}}
 
 ## Organization policies
@@ -188,9 +190,9 @@ SCFW supports these package manager versions and subcommands:
 | yarn | Proxy | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
 | bun | Proxy | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
-The inspected subcommands for npm, pip, and poetry apply in wrapper mode. See [Inspect a package during install](/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#inspect-a-package-during-install) for the differences between wrapper mode and proxy mode.
+The inspected subcommands for npm, pip, and poetry apply in wrapper mode. See [Inspect a package during install](/security/code_security/supply_chain_firewall/install_cli/#inspect-a-package-during-install) for the differences between wrapper mode and proxy mode.
 
-Subcommands that don't install packages always run without inspection. Without proxy mode, SCFW refuses to run commands that fetch packages but that it can't inspect. See [Wrapper mode](/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/#wrapper-mode).
+Subcommands that don't install packages always run without inspection. Without proxy mode, SCFW refuses to run commands that fetch packages but that it can't inspect. See [Wrapper mode](/security/code_security/supply_chain_firewall/install_cli/#wrapper-mode).
 
 If a package manager version is below its minimum supported version, SCFW refuses to run inspected subcommands for it, rather than allowing them to run uninspected. This fail-closed behavior is intended to block known-malicious installs. Upgrade to a supported version to inspect commands normally.
 

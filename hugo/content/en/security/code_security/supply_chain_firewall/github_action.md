@@ -6,10 +6,10 @@ disable_toc: false
 aliases:
   - /security/code_security/dev_tool_int/scfw_github_action/
 further_reading:
-- link: "/security/code_security/software_composition_analysis/supply_chain_firewall/"
+- link: "/security/code_security/supply_chain_firewall/"
   tag: "Documentation"
   text: "Supply Chain Firewall"
-- link: "/security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/"
+- link: "/security/code_security/supply_chain_firewall/install_cli/"
   tag: "Documentation"
   text: "Install Supply Chain Firewall on developer machines"
 - link: "https://securitylabs.datadoghq.com/articles/introducing-supply-chain-firewall/"
@@ -112,5 +112,5 @@ In CI, SCFW can't prompt for confirmation, so it blocks warning-level findings b
 
 [1]: https://github.com/DataDog/supply-chain-firewall
 [2]: https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
-[3]: /security/code_security/software_composition_analysis/supply_chain_firewall/#investigate-installation-outcomes
-[4]: /security/code_security/software_composition_analysis/supply_chain_firewall/#policy-schema
+[3]: /security/code_security/supply_chain_firewall/#investigate-installation-outcomes
+[4]: /security/code_security/supply_chain_firewall/#policy-schema

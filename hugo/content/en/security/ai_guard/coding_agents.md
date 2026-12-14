@@ -212,7 +212,7 @@ trajectory plugins security disable --clients cc,codex,cursor --remove-hooks
 {{< partial name="whats-next/whats-next.html" >}}
 
 [1]: https://github.com/datadog-labs/trajectory
-[2]: /security/code_security/software_composition_analysis/supply_chain_firewall/
+[2]: /security/code_security/supply_chain_firewall/
 [3]: https://github.com/datadog-labs/trajectory/blob/main/docs/SUPPORTED-CLIENTS.md
 [4]: /security/ai_guard/setup/#permissions
 [5]: /security/ai_guard/setup/#create-keys

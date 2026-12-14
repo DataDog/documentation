@@ -3,10 +3,10 @@ title: Install Supply Chain Firewall on Developer Machines
 description: Install and configure the Supply Chain Firewall CLI on laptops and workstations to block malicious packages at install time.
 disable_toc: false
 further_reading:
-- link: "/security/code_security/software_composition_analysis/supply_chain_firewall/"
+- link: "/security/code_security/supply_chain_firewall/"
   tag: "Documentation"
   text: "Supply Chain Firewall"
-- link: "/security/code_security/software_composition_analysis/supply_chain_firewall/github_action/"
+- link: "/security/code_security/supply_chain_firewall/github_action/"
   tag: "Documentation"
   text: "Protect CI pipelines with the Supply Chain Firewall GitHub Action"
 - link: "https://securitylabs.datadoghq.com/articles/introducing-supply-chain-firewall/"
@@ -99,7 +99,7 @@ scfw configure \
     --alias-poetry
 ```
 
-The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/software_composition_analysis/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry. To inspect uv, pnpm, Yarn, or Bun, set `SCFW_PROXY_ENABLED` to `1` and add `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, or `--alias-bun`. See [Proxy mode](#proxy-mode).
+The Datadog options are optional. Without them, SCFW runs in [local evaluation mode](/security/code_security/supply_chain_firewall/#how-it-works). The example enables aliases for npm, pip, and poetry. To inspect uv, pnpm, Yarn, or Bun, set `SCFW_PROXY_ENABLED` to `1` and add `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, or `--alias-bun`. See [Proxy mode](#proxy-mode).
 
 The configuration command performs several distinct steps:
 
@@ -156,7 +156,7 @@ SCFW inspects package manager commands in one of two modes. Wrapper mode is the 
 
 ### Wrapper mode
 
-After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](/security/code_security/software_composition_analysis/supply_chain_firewall/#compatibility) before the package manager runs them. Subcommands that don't install packages run without inspection.
+After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility) before the package manager runs them. Subcommands that don't install packages run without inspection.
 
 Wrapper mode fails closed for commands it can't inspect. Without proxy mode, SCFW refuses to run these commands and prints a message that proxy mode is required:
 
@@ -218,7 +218,7 @@ The `scfw run` command supports these options:
 
 The `SCFW_ON_WARNING` environment variable (`allow` or `block`) has the same effect as `--allow-on-warning` or `--block-on-warning`, and takes precedence when set. An environment variable is useful for enforcing a consistent policy across a CI environment without changing every invocation. In non-interactive contexts with no terminal, SCFW can't prompt for confirmation, so it blocks warning-level results by default unless `--allow-on-warning`, `--block-on-warning`, or `SCFW_ON_WARNING` is set.
 
-For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](/security/code_security/software_composition_analysis/supply_chain_firewall/#policy-schema) section.
+For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.non_interactive_block_on_warning` takes precedence over these options in non-interactive contexts. See the [Policy schema](/security/code_security/supply_chain_firewall/#policy-schema) section.
 
 ## Troubleshoot
 
@@ -226,11 +226,11 @@ For SCFW CLIs connected to Datadog, the organization policy setting `behaviours.
 |---------|------------|
 | Package manager commands aren't inspected. | Run `scfw doctor` to check your credentials and aliases. Restart your shell, or source your shell profile, after running `scfw configure`. To inspect one command, prepend `scfw run --`. |
 | An error says a command requires proxy mode. | Set `SCFW_PROXY_ENABLED` to `1` in the environment where you run the command. See [Proxy mode](#proxy-mode). |
-| SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](/security/code_security/software_composition_analysis/supply_chain_firewall/#compatibility). Upgrade the package manager. |
+| SCFW refuses to run an inspected subcommand. | Your package manager version is below the minimum in [Compatibility](/security/code_security/supply_chain_firewall/#compatibility). Upgrade the package manager. |
 | SCFW reports that it is verifying packages locally. | SCFW found no Datadog API and application keys. To use organization policies and the SCFW Explorer, run `scfw configure` with `--dd-api-key`, `--dd-app-key`, and `--dd-site`, or set `DD_API_KEY`, `DD_APP_KEY`, and `DD_SITE`. |
-| A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Command options](#command-options) and the `behaviours.non_interactive_block_on_warning` [policy field](/security/code_security/software_composition_analysis/supply_chain_firewall/#policy-schema). |
+| A command with warnings is blocked in CI or a script. | SCFW can't prompt without a terminal, so it blocks warning-level results by default. See [Command options](#command-options) and the `behaviours.non_interactive_block_on_warning` [policy field](/security/code_security/supply_chain_firewall/#policy-schema). |
 | Aliases stop applying inside a Python virtual environment. | Activating a virtual environment can shadow the aliases. Use `scfw run -- pip install ...`. |
-| A package SCFW blocked is one your team needs. | Review the outcome in the [SCFW Explorer](/security/code_security/software_composition_analysis/supply_chain_firewall/#investigate-installation-outcomes), then add an allow rule to your [organization policy](/security/code_security/software_composition_analysis/supply_chain_firewall/#organization-policies). |
+| A package SCFW blocked is one your team needs. | Review the outcome in the [SCFW Explorer](/security/code_security/supply_chain_firewall/#investigate-installation-outcomes), then add an allow rule to your [organization policy](/security/code_security/supply_chain_firewall/#organization-policies). |
 
 ## Upgrade SCFW
 

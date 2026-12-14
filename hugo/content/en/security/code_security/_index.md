@@ -139,5 +139,5 @@ The [Code Security MCP Server][19] is a local Model Context Protocol (MCP) serve
 [17]: /security/code_security/iac_security/setup/?tab=github
 [18]: /security/cloud_security_management/
 [19]: /security/code_security/dev_tool_int/mcp_server/
-[20]: /security/code_security/software_composition_analysis/supply_chain_firewall/
+[20]: /security/code_security/supply_chain_firewall/
 [22]: /security/code_security/secret_scanning/#detect-secrets-in-git-history

@@ -8732,21 +8732,6 @@ menu:
       url: /security/code_security/software_composition_analysis/configuration/
       parent: software_composition_analysis
       weight: 3
-    - name: Supply Chain Firewall (SCFW)
-      identifier: sca_supply_chain_firewall
-      url: /security/code_security/software_composition_analysis/supply_chain_firewall/
-      parent: software_composition_analysis
-      weight: 4
-    - name: Protect CI Pipelines
-      identifier: sca_supply_chain_firewall_github_action
-      url: /security/code_security/software_composition_analysis/supply_chain_firewall/github_action/
-      parent: sca_supply_chain_firewall
-      weight: 1
-    - name: Install on Developer Machines
-      identifier: sca_supply_chain_firewall_install_cli
-      url: /security/code_security/software_composition_analysis/supply_chain_firewall/install_cli/
-      parent: sca_supply_chain_firewall
-      weight: 2
     - name: Library Inventory
       identifier: sca_library_inventory
       url: /security/code_security/software_composition_analysis/library_inventory/
@@ -8757,11 +8742,26 @@ menu:
       url: /security/code_security/software_composition_analysis/cve_explorer/
       parent: software_composition_analysis
       weight: 6
+    - name: Supply Chain Firewall (SCFW)
+      identifier: sec_supply_chain_firewall
+      url: /security/code_security/supply_chain_firewall/
+      parent: code_security
+      weight: 3
+    - name: Protect CI Pipelines
+      identifier: sec_supply_chain_firewall_github_action
+      url: /security/code_security/supply_chain_firewall/github_action/
+      parent: sec_supply_chain_firewall
+      weight: 1
+    - name: Install on Developer Machines
+      identifier: sec_supply_chain_firewall_install_cli
+      url: /security/code_security/supply_chain_firewall/install_cli/
+      parent: sec_supply_chain_firewall
+      weight: 2
     - name: Secret Scanning
       identifier: sec_secret_scanning
       url: /security/code_security/secret_scanning/
       parent: code_security
-      weight: 3
+      weight: 4
     - name: GitHub Actions
       identifier: sec_secret_scanning_github_actions
       url: /security/code_security/secret_scanning/github_actions/
@@ -8786,7 +8786,7 @@ menu:
       identifier: sec_iast
       url: /security/code_security/iast/
       parent: code_security
-      weight: 4
+      weight: 5
     - name: Setup
       identifier: sec_iast_setup
       url: /security/code_security/iast/setup/
@@ -8801,7 +8801,7 @@ menu:
       identifier: code_security_iac_security
       url: /security/code_security/iac_security/
       parent: code_security
-      weight: 5
+      weight: 6
     - name: Setup
       identifier: code_security_iac_security_setup
       url: /security/code_security/iac_security/setup/
@@ -8836,12 +8836,12 @@ menu:
       identifier: sec_code_sec_runtime_context
       url: /security/code_security/runtime_context/
       parent: code_security
-      weight: 6
+      weight: 7
     - name: Developer Tool Integrations
       identifier: dev_tool_int
       url: /security/code_security/dev_tool_int/
       parent: code_security
-      weight: 7
+      weight: 8
     - name: Pull Request Comments
       identifier: dev_tool_int_github_pull_requests
       url: /security/code_security/dev_tool_int/pull_request_comments/
@@ -8881,12 +8881,12 @@ menu:
       identifier: sec_code_sec_tshoot
       url: /security/code_security/troubleshooting/
       parent: code_security
-      weight: 8
+      weight: 9
     - name: Guides
       identifier: code_security_guides
       url: /security/code_security/guides/
       parent: code_security
-      weight: 9
+      weight: 10
     - name: Cloud Security
       url: security/cloud_security_management
       parent: security_platform_heading
