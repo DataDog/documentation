@@ -609,8 +609,8 @@ val details = client.getBooleanDetails(
     defaultValue = false
 )
 
-print(details.value)      // false (the supplied default)
-print(details.errorCode)  // FLAG_NOT_FOUND
+println(details.value)      // false (the supplied default)
+println(details.errorCode)  // FLAG_NOT_FOUND
 {{< /code-block >}}
 
 If you use [`FlagsClient` directly](#direct-flagsclient-integration-advanced), `resolve()` also returns the default value you supply for these flags, with `ErrorCode.FLAG_NOT_FOUND`.
