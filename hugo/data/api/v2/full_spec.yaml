@@ -268870,7 +268870,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          description: |-
+            Not Found
+
+            No retention quota configuration exists for this scope. The scope ID is not checked, so an unknown application ID also returns this response.
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a RUM retention quota configuration
@@ -311809,6 +311812,7 @@ tags:
     name: RUM
   - description: Auto-generated tag RUM Audience Management
     name: RUM Audience Management
+    x-displayName: RUM Audience Management
   - description: |-
       Manage the [Real User Monitoring (RUM)](https://docs.datadoghq.com/real_user_monitoring/)
       configuration for your organization.
@@ -311876,6 +311880,7 @@ tags:
       Manage teams ownership mappings between RUM views and the teams that own them.
       See <https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>.
     name: RUM Teams Ownership
+    x-displayName: RUM Teams Ownership
   - description: View and manage Reference Tables in your organization.
     name: Reference Tables
   - description: |-
