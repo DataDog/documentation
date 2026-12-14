@@ -184,7 +184,7 @@ After you select the SQL Server source in the pipeline UI:
 1. In the {{< ui >}}Authentication{{< /ui >}} dropdown menu, select {{< ui >}}SQL Server authentication{{< /ui >}} or {{< ui >}}Microsoft Entra ID{{< /ui >}}. If you select:
     - {{< ui >}}SQL Server authentication{{< /ui >}}: Your connection string must contain a username and password.
     - {{< ui >}}Microsoft Entra ID{{< /ui >}}: Select the Azure authentication method for the Worker to use and enter its credentials. See [Microsoft Entra ID authentication](#microsoft-entra-id-authentication) for the fields that each method requires.
-        - **Note**: The connection string must not contain `User ID` or `Password`. Otherwise, the source fails with the error `MSSQL auth strategy entra_id authenticates with the Azure credential`.
+        - **Note**: The connection string must not contain `User ID` or `Password`. Otherwise, the source fails with the error `MSSQL auth strategy entra_id authenticates with the Azure credential: remove User ID and Password from the connection string`.
 1. Set the parameters of each SQL query.
     1. Enter the name of your query. Query names must be unique within each SQL Server source. They can be up to 64 characters and contain only letters, numbers, underscores (`_`), and hyphens (`-`).
     1. Enter the path to the local file containing the validated SQL query.
