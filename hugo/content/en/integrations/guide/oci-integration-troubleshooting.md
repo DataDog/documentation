@@ -28,6 +28,8 @@ Error: unexpected response code '403': {"errors":["Forbidden"]}
   15: resource "restapi_object" "datadog_tenancy_integration" {
 ```
 
+If you set up the integration with Terraform, the credential generated during setup may be a Personal Access Token (PAT), which expires 24 hours after creation. Running Terraform with an expired PAT returns this error.
+
 To remediate this, generate new credentials and update your integration deployment:
 
 1. Go to [API Keys][6] in your Datadog organization settings and generate a new API key.
@@ -47,7 +49,7 @@ To remediate this, generate new credentials and update your integration deployme
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials.
+1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials. If you re-apply Terraform regularly, use a long-lived Service Account Token (SAT) from the [Service Accounts page](https://app.datadoghq.com/organization-settings/service-accounts) as `datadog_app_key` instead of a PAT.
 2. Run `terraform apply` to apply the updated configuration.
 
 {{% /tab %}}
