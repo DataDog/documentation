@@ -10256,7 +10256,7 @@ components:
       uniqueItems: true
     AiGatewayMetadataCaptureItem:
       description: >-
-        An item Metadata-only capture can add to LLM Observability spans. Each is structure or a number, never conversation text. `tool_usage` adds tool call and result counts; `tool_output_size` adds estimated tool output tokens, total and average; `tool_names` adds each tool call and result with its name, ID and type; `conversation_shape` adds every message with its role and no text; `input_size_by_role` adds estimated input tokens per role; `available_tools` adds the names of the tools the request offered; `generation_settings` adds numeric and enumerated settings such as temperature and the finish reason.
+        An item Metadata-only capture can add to LLM Observability spans. Each is structure or a number, never conversation text. `tool_usage` adds tool call and result counts; `tool_output_size` adds estimated tool output tokens, total and average; `tool_names` adds each tool call and result with its name, ID and type; `conversation_shape` adds every message with its role and no text; `input_size_by_role` adds estimated input tokens per role; `available_tools` adds the names of the tools the request offered; `generation_settings` adds numeric and enumerated settings such as temperature and the finish reason; `turn_classification` enables coding-agent turn classification and adds nothing to spans.
       enum:
         - tool_usage
         - tool_output_size
@@ -10265,6 +10265,7 @@ components:
         - input_size_by_role
         - available_tools
         - generation_settings
+        - turn_classification
       example: tool_usage
       type: string
       x-enum-varnames:
@@ -10275,6 +10276,7 @@ components:
         - INPUT_SIZE_BY_ROLE
         - AVAILABLE_TOOLS
         - GENERATION_SETTINGS
+        - TURN_CLASSIFICATION
     AiGatewayModelAutomaticPricing:
       description: The published models.dev price. Present only when it is the effective price.
       properties:
@@ -29145,12 +29147,6 @@ components:
           description: "The version constraint of the Datadog Agent the rule applies to"
           example: ">=7.62"
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to"
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         category:
           description: "The category of the Agent rule"
           example: "Process Activity"
@@ -29253,12 +29249,6 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent."
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to."
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         description:
           description: "The description of the Agent rule."
           example: "My Agent rule"
@@ -29397,12 +29387,6 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent"
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to"
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         description:
           description: "The description of the Agent rule"
           example: "My Agent rule"
@@ -263891,7 +263875,8 @@ paths:
         If `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.
         To add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.
 
-        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
+        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
+        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
       operationId: CreateCSMThreatsAgentRule
       requestBody:
         content:
@@ -264047,7 +264032,8 @@ paths:
         The `expression` attribute is written in the Security Agent Expression Language (SECL).
         See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.
 
-        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
+        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
+        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
       operationId: UpdateCSMThreatsAgentRule
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
