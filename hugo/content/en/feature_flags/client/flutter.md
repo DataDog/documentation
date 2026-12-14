@@ -326,6 +326,54 @@ contextSubscription.cancel();
 
 The provider does not poll automatically. Each context change reloads assignments, even when the context is unchanged. Do not call `refresh()` from every `error` event: repeated retries can prevent a slow request from completing.
 
+## Record the exposure at a later evaluation
+
+Some applications assign a variant before the subject experiences it. For example, an application chooses which version of a notification to show, and the subject sees that version when they open the notification. To record the exposure at the later evaluation only, register a second `DatadogProvider` with exposures and evaluation telemetry turned off, in its own OpenFeature domain. Keep the default provider for all other evaluations:
+
+```dart
+import 'package:datadog_flags/datadog_flags.dart';
+import 'package:openfeature_dart_client_sdk/openfeature_dart_client_sdk.dart';
+
+final configuration = DatadogFlagsConfiguration(
+  datadogConfig: const DatadogFlagsConfig(
+    clientToken: '<CLIENT_TOKEN>',
+    env: '<ENV_NAME>',
+    site: DatadogFlagsSite.{{< region-param key="dd_datacenter_lowercase" code="true" >}},
+  ),
+);
+
+final api = OpenFeatureAPI.instance;
+await api.setEvaluationContextAndWait(EvaluationContext(targetingKey: 'user-123'));
+await api.setProviderAndWait(DatadogProvider.fromConfiguration(configuration));
+await api.setProviderForDomainAndWait(
+  'no-exposures',
+  DatadogProvider.fromConfiguration(
+    configuration,
+    trackExposures: false,
+    trackEvaluations: false,
+  ),
+);
+
+// When preparing the notification: the variant, with no exposure or evaluation telemetry.
+final planned = api.getClient('no-exposures').getStringValue('notification-copy', 'control');
+
+// When the subject opens the notification: the same variant, and the exposure.
+final seen = api.getClient().getStringValue('notification-copy', 'control');
+```
+
+`trackExposures`
+: When `false`, evaluations through the provider send no exposure events and don't enter the exposure deduplication cache. A later evaluation of the same flag and subject through another provider still records the exposure. `ExposureHook` receives these evaluations with `isExposure` set to `false`.
+
+`trackEvaluations`
+: When `false`, evaluations through the provider send no evaluation events, and `DatadogRumHook` from `datadog_flags_flutter` doesn't add them to the RUM view. To skip them in your own hooks, check `DatadogProvider.isTrackedEvaluation(details)` in `finallyAfter`.
+
+Both options default to `true` and apply only to the provider that you create with them. They can only narrow the `DatadogFlagsConfiguration` settings `trackExposures` and `trackEvaluations`, and never turn tracking back on. Neither option changes flag values or assignment.
+
+- Each provider fetches and stores its own assignments, so the second provider adds assignment requests. If assignments change between the two fetches, the providers can return different variants.
+- Register the provider for its domain before you evaluate through it, and again after `shutdown()`. OpenFeature evaluates a domain without a provider through the default provider, which records exposures and evaluation telemetry.
+- Upgrade `datadog_flags` and `datadog_flags_flutter` together, so that `DatadogRumHook` recognizes the `trackEvaluations` option.
+- Experiment results count only recorded exposures. If a subject experiences a variant without an evaluation through the default provider, the subject is missing from the results. Use the second provider only for evaluations that come before an evaluation that records the exposure.
+
 ## Advanced configuration
 
 Pass a `DatadogFlagsConfiguration` to `DatadogProvider.fromConfiguration()`:
