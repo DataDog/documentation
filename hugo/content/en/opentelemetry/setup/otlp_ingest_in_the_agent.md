@@ -398,7 +398,9 @@ otlp_config:
         endpoint: /var/run/datadog/otlp-http.sock
 ```
 
-For gRPC, you can also set the `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_TRANSPORT` and `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT` environment variables. HTTP over a Unix domain socket requires Datadog Agent v7.76.0 or later.
+For gRPC, you can also set the `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_TRANSPORT` and `DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT` environment variables. HTTP over a Unix domain socket requires Datadog Agent v7.76.0 or later. Earlier versions reject the `transport` key under `http`, and the OTLP endpoint does not start for any protocol.
+
+If the Agent stops without a clean shutdown, the socket file can remain, and the OTLP endpoint fails to start with `bind: address already in use`. Delete the socket file before you restart the Agent.
 
 Your application must be able to reach the socket file. In containers, mount the socket's directory into both the Agent container and the application container. Connecting to the socket requires write permission on the socket file. The Agent creates the socket with its process's default file permissions, which typically allow only the Agent's user to write to it. Run the application as the same user, or change the socket's permissions.
 
