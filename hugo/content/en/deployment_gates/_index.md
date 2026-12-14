@@ -1,6 +1,6 @@
 ---
 title: Deployment Gates
-description: "Reduce deployment incidents by evaluating monitors and Watchdog Faulty Deployment Detection during a rollout, so your pipeline can halt releases when regressions are detected."
+description: "Reduce deployment incidents by evaluating Bits Deployment Analysis, monitors, and Watchdog Faulty Deployment Detection during a rollout, so your pipeline can halt releases when regressions are detected."
 aliases:
   - /deployment_gates/explore
 further_reading:
@@ -48,11 +48,35 @@ A Deployment Gate configuration can be:
 
 ## Rules
 
-There are two types of rules: [monitor rules](#monitor-rules) and [Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules). A single gate can combine multiple rules of different types.
+There are three types of rules: [Bits Deployment Analysis rules](#bits-deployment-analysis-rules), [monitor rules](#monitor-rules), and [Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules). A single gate can combine multiple rules of different types.
 
 Each rule watches health indicators for a configurable evaluation period of up to 2 hours.
 
 To configure each rule type, see the Rules sections of [Set Up Inline Deployment Gates][10] and [Set Up Preconfigured Deployment Gates][11].
+
+### Bits Deployment Analysis rules
+
+{{< callout url="https://www.datadoghq.com/product-preview/bits-deployment-analysis/" header="Join the Preview!" >}}
+Bits Deployment Analysis is in Preview. Use this form to request access.
+{{< /callout >}}
+
+A Bits Deployment Analysis rule uses [Bits AI][14] to evaluate whether a newly deployed version of a service is safe to roll forward. Unlike a [monitor rule](#monitor-rules), it doesn't require you to write queries or tune alert thresholds.
+
+During its evaluation period, a Bits Deployment Analysis rule checks the service's telemetry in the deployment environment for warning signals, such as APM errors, error logs, latency, and container crashes. If Bits sees a warning signal, it compares the deployed version against previous versions, inspects the code changes between them, and determines whether the deployment caused the problem. The rule fails if Bits determines that the deployment caused an issue.
+
+<div class="alert alert-info">If no warning signals fire, the rule passes shortly after its evaluation period ends. If a warning signal fires, the investigation can take up to 30 more minutes. Set your pipeline's polling timeout to cover both the evaluation period and the investigation time.</div>
+
+When a Bits Deployment Analysis rule fails, the evaluation on the [{{< ui >}}Evaluations{{< /ui >}}][5] page and in the API response includes an explanation of the failure, related telemetry findings, a root cause, and a recommended next step.
+
+{{% collapse-content title="Prerequisites for Bits Deployment Analysis" level="h4" id="prerequisites-for-bits-deployment-analysis" %}}
+To use Bits Deployment Analysis rules, you need:
+
+- **APM and Unified Service Tagging**: The service must be instrumented with [APM][15] and report `service`, `env`, and `version` tags through [Unified Service Tagging][13]. Datadog uses these tags to identify the deployed version and compare it against previous versions.
+- **Source Code Integration**: Configure [Source Code Integration][16] with read access to the service's repository, and [tag your telemetry with Git information][17] so that traces include `git.repository_url` and `git.commit.sha`.
+- **Version in evaluation requests**: Each evaluation request must include a `version` attribute that matches the version reported to APM. To scope the evaluation to a specific primary tag value, also pass `primary_tag`.
+{{% /collapse-content %}}
+
+<br>
 
 ### Monitor rules
 
@@ -109,11 +133,13 @@ An active gate returns its true verdict (`pass` or `fail`) to your pipeline. An 
 
 ### Set the evaluation period based on service traffic
 
-Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. If the period is too short, a rule can pass before it detects a problem. For a low-traffic service, use a longer evaluation period, and test it in [dry run mode](#dry-run-mode) first.
+Gates evaluate the telemetry data your services send to Datadog. Each rule needs enough data during its evaluation period (the rule's duration) to return a reliable verdict. Set the evaluation period to at least 900 seconds (15 minutes) so the new version receives enough traffic.
+
+If the period is too short, a rule can pass before it detects a problem. For a low-traffic service, use a longer evaluation period, and test it in [dry run mode](#dry-run-mode) first.
 
 ### Update the version tag for each deployment
 
-[Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) compare deployments using the `version` tag from [Unified Service Tagging][13]. Set a new `version` for every deployment, including deployments that change only application configuration.
+[Bits Deployment Analysis rules](#bits-deployment-analysis-rules) and [Watchdog Faulty Deployment Detection rules](#watchdog-faulty-deployment-detection-rules) compare deployments using the `version` tag from [Unified Service Tagging][13]. Set a new `version` for every deployment, including deployments that change only application configuration.
 
 ## Further reading
 
@@ -132,3 +158,7 @@ Gates evaluate the telemetry data your services send to Datadog. Each rule needs
 [11]: /deployment_gates/setup/preconfigured/#rules
 [12]: /tracing/guide/setting_primary_tags_to_scope/?tab=helm#add-additional-primary-tags-in-datadog
 [13]: /getting_started/tagging/unified_service_tagging/
+[14]: /bits_ai/
+[15]: /tracing/
+[16]: /source_code/
+[17]: /source_code/service-mapping/
