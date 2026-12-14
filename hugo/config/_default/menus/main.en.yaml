@@ -11065,6 +11065,11 @@ menu:
       url: account_management/governance_console/insights
       parent: account_management_governance_console
       weight: 1002
+    - name: Telemetry Rules
+      identifier: account_management_governance_console_telemetry_rules
+      url: account_management/governance_console/telemetry_rules/
+      parent: account_management_governance_console
+      weight: 1003
     - name: Multi-Factor Authentication
       identifier: account_management_mfa
       url: account_management/multi-factor_authentication/
