@@ -570,11 +570,6 @@ Container image where the finding was detected, including registry, repository, 
       <td><strong>Path:</strong> <code>@container_image.built_at</code><br>Timestamp in milliseconds (UTC) when the container image was built. Absent when the build time is unknown.</td>
     </tr>
     <tr>
-      <td><code>catalog_source</code></td>
-      <td>string</td>
-      <td><strong>Path:</strong> <code>@container_image.catalog_source</code><br>Indicates where the container image was identified. Valid values: <code>public_catalog</code>, <code>private_registry</code>. <code>public_catalog</code> when the image is identified from the Datadog catalog of public images. <code>private_registry</code> when the image is identified from the organization's private registries, including copies of public images stored there. Absent when the source cannot be determined.</td>
-    </tr>
-    <tr>
       <td><code>git_repository_url</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@container_image.git_repository_url</code><br>URL of the Git repository for the code used to build the container image. Available only when Source Code Integration is configured.</td>
@@ -1783,11 +1778,6 @@ Information about the finding's remediation.
   </thead>
   <tbody>
     <tr>
-      <td><code>applies_to_image</code></td>
-      <td>object</td>
-      <td><strong>Path:</strong> <code>@remediation.applies_to_image</code><br>Image that the recommended remediation applies to. For an image upgrade, this is the image to replace. For a package fix, this is the image whose package must be upgraded. Absent when no remediation is available or the image has no known digest.</td>
-    </tr>
-    <tr>
       <td><code>base_image</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@remediation.base_image</code><br>Public base image upgrade that may remediate the inherited vulnerability.</td>
@@ -1846,32 +1836,6 @@ Information about the finding's remediation.
       <td><code>root_package</code></td>
       <td>object</td>
       <td><strong>Path:</strong> <code>@remediation.root_package</code><br>Remediation root package information.</td>
-    </tr>
-  </tbody>
-</table>
-
-### Applies To Image
-
-Image that the recommended remediation applies to. For an image upgrade, this is the image to replace. For a package fix, this is the image whose package must be upgraded. Absent when no remediation is available or the image has no known digest.
-
-<table>
-  <thead>
-    <tr>
-      <th style="width: 25%;">Attribute name</th>
-      <th style="width: 15%;">Type</th>
-      <th style="width: 60%;">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>catalog_source</code></td>
-      <td>string</td>
-      <td><strong>Path:</strong> <code>@remediation.applies_to_image.catalog_source</code><br>Catalog the referenced image was identified from. Valid values: <code>public_catalog</code>, <code>private_registry</code>. The value equals the <code>catalog_source</code> of that image in the <code>container_image</code> chain. Absent when the source cannot be determined.</td>
-    </tr>
-    <tr>
-      <td><code>repo_digests</code></td>
-      <td>array (string)</td>
-      <td><strong>Path:</strong> <code>@remediation.applies_to_image.repo_digests</code><br>Repository digests (<code>sha256:...</code>) of the image. The list equals the <code>repo_digests</code> of the referenced image in the <code>container_image</code> chain.</td>
     </tr>
   </tbody>
 </table>
@@ -5920,11 +5884,6 @@ Information specific to vulnerabilities.
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit</code><br>Contains details of the Git commit that introduced the vulnerability.</td>
     </tr>
     <tr>
-      <td><code>introduced_in_images</code></td>
-      <td>array (object)</td>
-      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images</code><br>Images that introduce the vulnerable package. Attribution is limited to the images identified in the <code>container_image</code> chain. <code>is_inherited_from_base_image</code> indicates whether the package comes from a base image; this field identifies the images. Absent when any introducing image has no known digest.</td>
-    </tr>
-    <tr>
       <td><code>is_emerging</code></td>
       <td>boolean</td>
       <td><strong>Path:</strong> <code>@vulnerability.is_emerging</code><br><code>true</code> if the vulnerability is classified as an emerging threat; <code>false</code> otherwise.</td>
@@ -6077,32 +6036,6 @@ Contains details about the person who applied the commit to the repository.
       <td><code>name</code></td>
       <td>string</td>
       <td><strong>Path:</strong> <code>@vulnerability.introduced_at_commit.committer.name</code><br>Name of the committer.</td>
-    </tr>
-  </tbody>
-</table>
-
-### Introduced In Images
-
-Images that introduce the vulnerable package. Attribution is limited to the images identified in the `container_image` chain. `is_inherited_from_base_image` indicates whether the package comes from a base image; this field identifies the images. Absent when any introducing image has no known digest.
-
-<table>
-  <thead>
-    <tr>
-      <th style="width: 25%;">Attribute name</th>
-      <th style="width: 15%;">Type</th>
-      <th style="width: 60%;">Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>catalog_source</code></td>
-      <td>string</td>
-      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.catalog_source</code><br>Catalog the referenced image was identified from. Valid values: <code>public_catalog</code>, <code>private_registry</code>. The value equals the <code>catalog_source</code> of that image in the <code>container_image</code> chain. Absent when the source cannot be determined.</td>
-    </tr>
-    <tr>
-      <td><code>repo_digests</code></td>
-      <td>array (string)</td>
-      <td><strong>Path:</strong> <code>@vulnerability.introduced_in_images.repo_digests</code><br>Repository digests (<code>sha256:...</code>) of the image. The list equals the <code>repo_digests</code> of the referenced image in the <code>container_image</code> chain.</td>
     </tr>
   </tbody>
 </table>
