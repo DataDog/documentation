@@ -1,17 +1,19 @@
 ---
-title: Set Up the Agent's Collector on Windows
-code_lang: windows
+title: Set Up the Agent's Collector on Linux
+aliases:
+- "/opentelemetry/setup/ddot_collector/install/linux/"
+code_lang: linux
 type: multi-code-lang
-code_lang_weight: 5
+code_lang_weight: 4
 further_reading:
-- link: "/opentelemetry/setup/ddot_collector/custom_components"
+- link: "/opentelemetry/setup/agent/custom_components"
   tag: "Documentation"
   text: "Add Components to the Agent's Collector"
 ---
 
 ## Overview
 
-Set up the Agent's Collector on Windows-based bare-metal hosts and virtual machines. The Agent's Collector is the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process.
+Set up the Agent's Collector on Linux-based bare-metal hosts and virtual machines. The Agent's Collector is the OpenTelemetry Collector that runs alongside the Datadog Agent as a separate process.
 
 ## Requirements
 
@@ -22,7 +24,8 @@ To complete this guide, you need the following:
 1. Find or create your [Datadog API key][2].
 
 **Software**:
-- A supported Windows version (Windows Server 2016+ or Windows 10+). See [supported platforms][14] for details.
+- A supported Linux distribution (for example, Debian, Ubuntu, CentOS, RHEL, Fedora, SUSE).
+- `curl` must be installed to use the one-line installation script.
 
 **Network**:
 
@@ -34,30 +37,27 @@ To complete this guide, you need the following:
 
 ### Installation
 
-To install the Agent's Collector on a Windows host, use the following MSI command:
+To install the Agent's Collector on a Linux host, use the following one-line installation command:
 
-```powershell
-$p = Start-Process -Wait -PassThru msiexec -ArgumentList '/qn /i "https://windows-agent.datadoghq.com/datadog-agent-7-latest.amd64.msi" /log C:\Windows\SystemTemp\install-datadog.log APIKEY="<DATADOG_API_KEY>" SITE="{{< region-param key="dd_site" >}}" DD_OTELCOLLECTOR_ENABLED=true'
-if ($p.ExitCode -ne 0) {
-  Write-Host "msiexec failed with exit code $($p.ExitCode) please check the logs at C:\Windows\SystemTemp\install-datadog.log" -ForegroundColor Red
-}
+```shell
+DD_API_KEY=<DATADOG_API_KEY> DD_SITE="{{< region-param key="dd_site" >}}" DD_OTELCOLLECTOR_ENABLED=true DD_AGENT_MAJOR_VERSION=7 bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
 ```
 
 This command installs both the core Datadog Agent package and the Agent's Collector that runs alongside it.
 
-**Note**: For Agent v7.78+, if the Datadog Agent is already installed on the host, you can install the Agent's Collector separately. Run from an **elevated PowerShell session**:
-```powershell
-& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" otel install
+**Note**: For Agent v7.78+, if the Datadog Agent is already installed on the host, you can install the Agent's Collector separately using the following command:
+```shell
+sudo datadog-agent otel install
 ```
 
 ### Validation
 
+
 Run the Agent's [status command][3] to verify installation.
 
-```powershell
-& "$env:ProgramFiles\Datadog\Datadog Agent\bin\agent.exe" status
+```shell
+sudo datadog-agent status
 ```
-
 A successful installation returns an Agent Status report that begins with Agent information like this:
 
 ```text
@@ -102,9 +102,9 @@ OTel Agent
 ## Configure the Datadog Agent
 
 ### Enable the Agent's Collector {#enable-the-ddot-collector}
-The configuration file for the Datadog Agent is automatically installed at `C:\ProgramData\Datadog\datadog.yaml`. The installer adds the following configuration settings to `C:\ProgramData\Datadog\datadog.yaml` to enable the Agent's Collector:
+The configuration file for the Datadog Agent is automatically installed at `/etc/datadog-agent/datadog.yaml`. The installation script adds the following configuration settings to `/etc/datadog-agent/datadog.yaml` to enable the Agent's Collector:
 
-{{< code-block lang="yaml" filename="datadog.yaml" collapsible="true" >}}
+{{< code-block lang="yaml" filename="datadog-agent.yaml" collapsible="true" >}}
 otelcollector:
   enabled: true
 agent_ipc:
@@ -118,15 +118,15 @@ The Agent's Collector binds to ports 4317 (grpc) and 4318 (http) by default.
 
 <div class="alert alert-warning">Enabling these features may incur additional charges. Review the <a href="https://www.datadoghq.com/pricing/">pricing page</a> and talk to your Customer Success Manager before proceeding.</div>
 
-For a complete list of available options, see the fully commented reference file at `C:\ProgramData\Datadog\datadog.yaml.example`. Alternatively, see the [example Agent configuration file for Windows][12] on GitHub.
+For a complete list of available options, see the fully commented reference file at `/etc/datadog-agent/datadog.yaml.example`. Alternatively, see the [example Agent configuration file for Linux][12] on GitHub.
 
 When enabling additional Datadog features, always use the Datadog or OpenTelemetry Collector configuration files instead of relying on Datadog environment variables.
 
 ## Configure the OpenTelemetry Collector
 
-The installer provides a sample OpenTelemetry Collector configuration at `C:\ProgramData\Datadog\otel-config.yaml` that you can use as a starting point.
+The installation script provides a sample OpenTelemetry Collector configuration at `/etc/datadog-agent/otel-config.yaml` that you can use as a starting point.
 
-After you edit `datadog.yaml` or `otel-config.yaml`, [restart the Agent][15] to apply the changes.
+After you edit `datadog.yaml` or `otel-config.yaml`, [restart the Agent][14] to apply the changes.
 
 {{% collapse-content title="Sample otel-config.yaml file from installation" level="p" %}}
 Sample `otel-config.yaml` from installation will look something like this:
@@ -269,10 +269,10 @@ export OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4317"
 export OTEL_EXPORTER_OTLP_PROTOCOL="grpc"
 {{< /code-block >}}
 
-**Note**: You can run this script in Git Bash, which is included with Git for Windows.
 ### Correlate observability data
 
 [Unified service tagging][10] ties observability data together in Datadog so you can navigate across metrics, traces, and logs with consistent tags.
+
 
 In bare-metal environments, `env`, `service`, and `version` are set through the OpenTelemetry Resource Attributes environment variables. The Agent's Collector detects this tagging configuration and applies it to the data it collects from applications.
 
@@ -340,7 +340,6 @@ View metrics from the Agent's Collector to monitor the Collector health.
 [9]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/src/main/java/com/otel/service/CalendarService.java#L27-L48
 [10]: /opentelemetry/correlate/
 [11]: /opentelemetry/integrations/collector_health_metrics/
-[12]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_windows.yaml.example
+[12]: https://github.com/DataDog/datadog-agent/blob/main/pkg/config/example/datadog-agent_linux.yaml.example
 [13]: https://github.com/DataDog/opentelemetry-examples/blob/main/apps/rest-services/java/calendar/run-otel-local.sh
-[14]: /agent/supported_platforms/windows/
-[15]: /agent/configuration/agent-commands/#restart-the-agent
+[14]: /agent/configuration/agent-commands/#restart-the-agent
