@@ -88,7 +88,7 @@ Queries and analyzes historical or real-time metric data, supporting custom quer
 
 ### `get_datadog_metric_context`
 *Toolset: **core***\
-*Permissions Required: `Cloud Cost Management Read` or `Metrics`*\
+*Permissions Required: `Cloud Cost Management Read` or `Metrics Read`*\
 Retrieves detailed information about a metric or derived metric, including metadata, available tags, and tag values for filtering and grouping.
 
 - What tags are available for the `system.cpu.user` metric?
@@ -195,7 +195,7 @@ Retrieves a list of Datadog incidents, including their state, severity, and meta
 
 ### `search_datadog_metrics`
 *Toolset: **core***\
-*Permissions Required: `Metrics`*\
+*Permissions Required: `Cloud Cost Management Read` or `Metrics Read`*\
 Lists available metrics, with options for filtering and metadata.
 
 - Show me all available Redis metrics.
@@ -255,6 +255,15 @@ Aggregates RUM events to compute counts, sums, averages, min, max, cardinality, 
 - Count JavaScript errors by page in the last 24 hours.
 - Show me the p95 loading time grouped by country for my main RUM application.
 - How many sessions had a Core Web Vitals failure this week?
+
+### `aggregate_events`
+*Toolset: **core***\
+*Permissions Required: `Events Read`*\
+Computes counts, sums, averages, minimums, maximums, unique counts and percentiles across Datadog events, optionally grouped by fields or time intervals. Use `search_datadog_events` to read individual events and their messages.
+
+- Count the Datadog events from the last 24 hours, grouped by source.
+- How many deployment events happened each hour over the past week?
+- Show the number of unique hosts that sent events in the last day.
 
 ### `create_datadog_notebook`
 *Toolset: **core***\
@@ -387,7 +396,7 @@ Removes the `datadog` or `code-sandbox` MCP server from an agent, preserving its
 
 ### `run_datadog_bits_agent`
 *Toolset: **agent-builder***\
-*Permissions Required: `Bits Agent Builder Run`*\
+*Permissions Required: `Bits Agent Builder Read` and `Bits Agent Builder Run`*\
 Starts an agent with a user prompt and returns a `conversation_id` immediately while the agent runs in the background. Each call starts a separate conversation. This tool cannot add messages to an existing conversation. Poll `get_datadog_bits_agent_conversation_events` to retrieve the response.
 
 - Run the checkout investigation agent to investigate the error spike from the past hour.
@@ -414,15 +423,15 @@ Retrieves a conversation's event history using its `agent_id` and `conversation_
 
 Tools for validating monitors, searching monitor groups, and retrieving monitor templates.
 
-### `validate_datadog_monitor`
+### `validate_monitor_definition`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Read`*\
+*Permissions Required: `Logs Read Data` or `Monitors Read`*\
 Validates a monitor definition for correctness before creating or updating it.
 
 - Validate this monitor definition before I create it.
 - Check if my monitor query syntax is correct.
 
-### `get_datadog_monitor_templates`
+### `get_monitor_templates`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Retrieves available monitor templates to help you create monitors.
@@ -430,7 +439,7 @@ Retrieves available monitor templates to help you create monitors.
 - Show me the available monitor templates.
 - What templates can I use to create a new monitor?
 
-### `search_datadog_monitor_groups`
+### `monitor_groups_search`
 *Toolset: **alerting***\
 *Permissions Required: `Monitors Read`*\
 Searches monitor groups by name or criteria.
@@ -449,12 +458,30 @@ Searches Datadog SLOs by name, tags, or type. Supports query syntax for filterin
 
 ### `create_datadog_monitor`
 *Toolset: **alerting***\
-*Permissions Required: `Monitors Write`*\
-Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_datadog_monitor` to check the definition before creating and `get_datadog_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
+*Permissions Required: `Logs Read Data` or `Monitors Write`*\
+Creates a Datadog monitor in draft mode. Monitors created with this tool do not send notifications and are set to priority 5 (low). Use `validate_monitor_definition` to check the definition before creating and `get_monitor_templates` for query syntax examples. After creation, publish the monitor in the Datadog UI.
 
 - Create a metric alert monitor for high CPU usage on the web service.
 - Set up a log alert monitor for error spikes in the payments service.
 - Create a monitor to track p95 latency for the checkout endpoint.
+
+### `generate_monitor_message`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Generates a monitor notification message from a monitor query, with sections for what is happening, the impact, and related links. Supports metric alert and query alert monitors only.
+
+- Write a notification message for a monitor on average CPU usage above 90%.
+- Generate a monitor message for a query alert on checkout error rate.
+- Draft an alert message for a metric monitor tracking disk usage on database hosts.
+
+### `recommend_monitor_threshold`
+*Toolset: **alerting***\
+*Permissions Required: `Monitors Read`*\
+Recommends a threshold for a metric monitor query based on statistics from similar monitors. Returns the suggested value, its source, a confidence score and whether the value falls within expected bounds.
+
+- Recommend a threshold for a metric monitor on avg:system.cpu.user by host.
+- What threshold should a monitor on p95 request latency for the checkout endpoint use?
+- Suggest an alert threshold for a metric monitor tracking disk usage above normal levels.
 
 ### `get_monitor_coverage`
 *Toolset: **alerting***\
@@ -541,6 +568,15 @@ Analyzes the trace dependencies of a service resource to find downstream service
 - Why is `POST /api/checkout` on the checkout service throwing errors in prod since 2 PM?
 - Which downstream dependency is driving the error spike on the payments service's `GET /charge` endpoint between 10 AM and 10:30 AM?
 - Find the root cause of elevated errors on the `GET /orders` resource of the orders service in staging over the last hour.
+
+### `apm_get_instrumentation_errors`
+*Toolset: **apm***\
+*Permissions Required: `APM Read`*\
+Retrieves Single Step Instrumentation (SSI) injection attempts for a host or across the organization. Each record shows the host, detected language, targeted process, outcome, and the reason for that outcome, including skipped and successful injections.
+
+- Show the SSI injection errors across the organization in the last 24 hours.
+- Why did Single Step Instrumentation fail on host checkout-api?
+- Which processes did SSI skip on host checkout-api, and why?
 
 ### `apm_latency_bottleneck_summary`
 *Toolset: **apm***\
@@ -766,7 +802,7 @@ Searches your organization's teams, roles, and active users for approvers to nam
 
 ### `create_bits_guardrail`
 *Toolset: **bits-guardrails***\
-*Permissions Required: `Guardrails Write`*\
+*Permissions Required: `Guardrails Read` and `Guardrails Write`*\
 Creates a guardrail with a trust level, one or more actions from `list_bits_guardrail_actions` (all for the same type of infrastructure), the resource tags it applies to, and, for ask guardrails, its approvers. For an ask guardrail, you can also choose Slack channels where Bits posts approval requests when it needs to take a covered action. Because the strictest matching guardrail wins, a new ask guardrail has no effect where a deny guardrail already matches.
 
 - Require approval from the SRE team before Bits restarts or rolls back Kubernetes deployments tagged `env:prod`.
@@ -979,6 +1015,24 @@ Lists an organization's Cloud Cost Management cost-saving recommendations, ranke
 - How much could I save per day, and how many open recommendations do I have?
 - Which of our Kubernetes cluster optimizations does the team already have underway?
 
+### `aggregate_cost_recommendations`
+*Toolset: **cost***\
+*Permissions Required: `Cloud Cost Management Read`*\
+Calculates totals, counts, and breakdowns of an organization's Cloud Cost Management cost-saving recommendations, such as potential monthly savings by cloud provider or recommendation type. Returns daily trends over a time range. Use `search_cost_recommendations` to list individual recommendations.
+
+- How much could the organization save per month from open cost recommendations?
+- Which cloud provider has the largest potential savings from cost recommendations?
+- Show the daily trend of open cost recommendations over the last 30 days.
+
+### `search_cost_recommendations`
+*Toolset: **cost***\
+*Permissions Required: `Cloud Cost Management Read`*\
+Lists individual Cloud Cost Management cost-saving recommendations with their resource, type, status, potential daily savings, risk, and effort. Reads the latest daily snapshot or an earlier one. Use `aggregate_cost_recommendations` for totals and breakdowns.
+
+- Which AWS resources have open cost-saving recommendations with the highest daily savings?
+- Show the cost recommendations from the snapshot taken on the first of last month.
+- List the dismissed cost recommendations for Azure resources.
+
 ## Cloud Resources
 
 Tools for looking up cloud resources and their relationships, and for diagramming cloud infrastructure with [Cloudcraft][142]. Resource lookup uses the [Resource Catalog][86] and covers AWS, Azure, Google Cloud, and OCI. Diagrams cover AWS, Azure, Google Cloud, OCI, vSphere, Nutanix, and network devices.
@@ -1072,7 +1126,7 @@ Tools for retrieving, creating, updating, and deleting [dashboards][46], plus wi
 
 ### `get_datadog_dashboard`
 *Toolset: **core**, **dashboards***\
-*Permissions Required: `Dashboards Read` and `User Access Read`*\
+*Permissions Required: `Dashboards Read`*\
 Retrieves a Datadog [dashboard][46] by ID, returning its title, description, tags, and widgets. Use `search_datadog_dashboards` first to find dashboard IDs.
 
 - Get the full details of dashboard `ps7-mn3-kwf`.
@@ -1475,6 +1529,15 @@ Fetches schema definitions (columns, indexes, foreign keys, partitions) for one 
 - Get columns and indexes for `public.users` on `db-prod-1`.
 - Fetch foreign keys for the `payments` table.
 
+### `list_datadog_database_optimizations`
+*Toolset: **dbm***\
+*Permissions Required: `Database Monitoring Read`*\
+Lists benchmark-validated query optimizations for a database, such as query rewrites and missing indexes, ranked by measured improvement. Each result includes the recommended SQL or index statement. Use `optimize_datadog_database_query` to analyze a single query on demand.
+
+- What are the most impactful query optimizations for the orders database?
+- List the missing index optimizations for the users table.
+- Show the newest query rewrite optimizations for the checkout database.
+
 ### `optimize_datadog_database_query`
 *Toolset: **dbm***\
 *Permissions Required: `Database Monitoring Read`*\
@@ -1806,7 +1869,7 @@ Diagnoses why the latest (or a specific) analysis pipeline run for an experiment
 
 Tools for managing [feature flags][51], including creating, listing, and updating flags and their environments.
 
-### `list_datadog_feature_flags`
+### `list-feature-flags`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Lists feature flags with pagination support.
@@ -1814,7 +1877,24 @@ Lists feature flags with pagination support.
 - Show me all feature flags in my organization.
 - List feature flags for the checkout service.
 
-### `get_datadog_feature_flag`
+### `list-onboarding-flags`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Finds onboarding feature flags that can be reused for an environment. A flag qualifies when it targets a non-production environment, is enabled, and already covers the `dd_env` value. Use `create-onboarding-flag` to add a flag when none qualify.
+
+- Are there any reusable onboarding flags for the staging environment?
+- Find an existing onboarding flag that already covers the dev environment.
+
+### `list-stale-feature-flags`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
+Lists stale feature flags in the organization. Each flag includes the reason it is considered stale and suggested next steps for cleaning it up.
+
+- List the stale feature flags in the organization.
+- Which feature flags are stale, and why?
+- Show the stale feature flags and suggested cleanup steps for each one.
+
+### `get-feature-flag`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Retrieves details about a specific feature flag.
@@ -1822,15 +1902,67 @@ Retrieves details about a specific feature flag.
 - Get details for the `dark-mode-enabled` feature flag.
 - What are the current settings for flag `new-checkout-flow`?
 
-### `create_datadog_feature_flag`
+### `create-feature-flag`
 *Toolset: **feature-flags***\
-*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Write`*\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write` and `Teams Read`*\
 Creates a new feature flag.
 
 - Create a feature flag called `enable-new-dashboard` for gradual rollout.
 - Set up a new boolean feature flag for the beta feature.
 
-### `list_datadog_feature_flag_environments`
+### `archive-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Archives a single feature flag, identified by its ID or key. Use `list-stale-feature-flags` to find flags that are candidates for archiving.
+
+- Archive the checkout redesign feature flag.
+- Archive the feature flag with the key new-onboarding-flow.
+
+### `clean-up-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Cleans up a stale feature flag by its key. Archives the flag when no code references are known. Otherwise, it returns the repositories and files that still reference the flag, and archiving stays blocked until those references are removed.
+
+- Clean up the stale checkout-redesign feature flag.
+- Clean up the feature flag with the key new-onboarding-flow.
+- Archive the stale dark-mode feature flag if no code still references it.
+
+### `create-experiment-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write` and `Product Analytics Experiments Write` and `Teams Read`*\
+Creates a feature flag with an allocation linked to a standard experiment. The experiment's traffic split uses percentages, and the experiment is started separately from its own page. Use `create-feature-flag` to create a flag without an experiment.
+
+- Create a checkout redesign feature flag linked to the pricing page experiment in the staging environment.
+- Create a true or false feature flag for the search ranking experiment with an even split between control and treatment in production.
+
+### `create-onboarding-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Creates an onboarding feature flag that serves the enabled value to all traffic in a selected non-production environment. It refuses production environments and environments that require approval, and shows a preview before writing.
+
+- Create the onboarding feature flag in the staging environment.
+- Create an onboarding flag with the key checkout-onboarding-test in the development environment.
+- Preview the onboarding flag for the QA environment, then create it.
+
+### `unarchive-feature-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Restores an archived feature flag so it appears in the main feature flag list again. Identifies the flag by its ID or key.
+
+- Unarchive the checkout redesign feature flag.
+- Restore the archived feature flag with the key new-search-ui.
+- Bring back the archived dark mode feature flag.
+
+### `verify-onboarding-flag`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
+Checks whether a client-side onboarding flag serves the value true through the public Datadog CDN. It uses a client token, as browser and mobile SDKs do. Returns the served variant or an inconclusive result.
+
+- Check whether the welcome-banner onboarding flag serves true in the production environment.
+- Verify the checkout-tour onboarding flag through the public CDN on the EU site.
+- Using this client token, confirm that the dashboard-tour flag returns true in staging.
+
+### `list-environments`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read`*\
 Lists environments configured for feature flags.
@@ -1838,14 +1970,14 @@ Lists environments configured for feature flags.
 - Show me the available feature flag environments.
 - What environments can I target with feature flags?
 
-### `list_datadog_feature_flag_allocations`
+### `list-allocations-for-feature-flag`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Lists allocations for a feature flag in a specific environment.
 
 - Show me the allocation rules for flag `new-checkout-flow` in production.
 
-### `update_datadog_feature_flag_environment`
+### `update-feature-flag-environment`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Write`*\
 Updates a feature flag configuration in a specific environment.
@@ -1853,19 +1985,114 @@ Updates a feature flag configuration in a specific environment.
 - Enable the `dark-mode` flag in the staging environment.
 - Roll out flag `new-checkout-flow` to 50% of users in production.
 
-### `check_datadog_flag_implementation`
+### `check-flag-implementation`
 *Toolset: **feature-flags***\
 *Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read`*\
 Checks if a feature flag is implemented in code.
 
 - Verify that the `enable-new-dashboard` flag is implemented in my codebase.
 
-### `sync_datadog_feature_flag_allocations`
+### `sync-allocations-for-feature-flag-environment`
 *Toolset: **feature-flags***\
-*Permissions Required: `Feature Flag Write`*\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
 Syncs feature flag allocations for a specific environment. This replaces all existing allocations for the flag in that environment. Confirm the change before applying.
 
 - Sync the allocations for flag `new-checkout-flow` in production.
+
+### `sync-experiment-allocations-for-feature-flag-environment`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write` and `Product Analytics Experiments Write`*\
+Replaces all allocations for a feature flag in an environment when any allocation is linked to a standard experiment. Production changes take effect immediately. Use `list-allocations-for-feature-flag` to review the existing allocations.
+
+- Replace the staging allocations for the checkout redesign flag with an even experiment split.
+- Add a new experiment allocation to the search ranking flag in production, keeping the existing allocations.
+- Set the variant weights for the pricing page experiment allocation in staging to 70 and 30.
+
+### `archive-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Archives a saved feature flag filter. Use `unarchive-saved-filter` to restore it.
+
+- Archive the saved filter for checkout feature flags.
+- Archive the saved filter with ID `savedFilterID` that the team no longer uses.
+
+### `create-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Creates a saved filter, a named and reusable set of targeting rules that feature flags can reference.
+
+- Create a saved filter named beta-testers that targets users in the beta program.
+- Create a saved filter for users in the EU region with a short description.
+- Save a filter called enterprise-accounts that targets customers on the enterprise plan.
+
+### `get-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read`*\
+Retrieves a saved feature flag filter by its ID. Returns the filter's details, including its targeting rules.
+
+- Show the targeting rules for saved filter 4821.
+- What targeting rules does saved filter 4821 include?
+
+### `list-saved-filters`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read`*\
+Lists the saved feature flag filters for your organization. Results can include archived filters and the rules each filter applies.
+
+- List the saved feature flag filters for the organization.
+- Show the saved filters that match checkout, including archived ones.
+- Which saved filters exist, and what rules does each one use?
+
+### `unarchive-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Write`*\
+Restores an archived saved filter for feature flags so it is active again.
+
+- Unarchive the saved filter with ID 4821.
+- Restore the archived feature flag saved filter with ID 1093.
+
+### `update-saved-filter`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Feature Flag Write`*\
+Updates the name, description, or targeting rules of a saved feature flag filter. Changes to targeting rules apply to every feature flag that uses the filter.
+
+- Rename saved filter 4821 to Early Access Users.
+- Update the targeting rules of saved filter 4821 to include only users in Canada.
+- Change the description of saved filter 4821 to say it targets internal beta testers.
+
+### `get-canary-results`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Product Analytics Experiments Read`*\
+Retrieves results from completed or in-progress canary experiments for a feature flag. Returns each variant's metric measurements, statistical significance, traffic distribution and guardrail metrics for every canary allocation on the flag.
+
+- Show the canary results for the checkout-redesign feature flag.
+- Did the canary rollout for the new-search flag meet its success criteria in production?
+- Compare how each variant performed in the canary test for the pricing-page flag.
+
+### `get-guardrail-metric`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Product Analytics Metrics Read`*\
+Retrieves the details of a guardrail metric by its ID, including its description and, optionally, its aggregation configuration.
+
+- Show the details of the guardrail metric with ID 4821.
+- What aggregation configuration does guardrail metric 4821 use?
+
+### `list-guardrail-metrics`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Read` and `Product Analytics Metrics Read`*\
+Lists the guardrail metrics available in your organization, with optional descriptions. Returns the metric IDs you can attach to feature flag allocations as guardrails.
+
+- List the guardrail metrics available for feature flag allocations.
+- Which guardrail metrics are related to checkout latency?
+- Show the guardrail metrics with their descriptions, sorted by name.
+
+### `get-onboarding-step`
+*Toolset: **feature-flags***\
+*Permissions Required: `Feature Flag Environment Read` and `Feature Flag Read` and `Feature Flag Write`*\
+Returns the next step for setting up Datadog feature flags in a project, based on the current onboarding progress. Use `verify-onboarding-flag` to confirm a flag works end to end.
+
+- Set up Datadog feature flags in this app.
+- What is the next step to onboard this project onto feature flags?
+- Help this project get started with Datadog feature flags.
 
 ## Fleet Automation
 
@@ -2142,7 +2369,7 @@ Updates a governance detection. Use this tool to mark a detection as an exceptio
 
 ### `create_tag_rule`
 *Toolset: **governance***\
-*Permissions Required: `Telemetry Rules Create`*\
+*Permissions Required: `Metrics Read` or `Telemetry Rules Create` or `Telemetry Rules Read`*\
 Creates a tag rule. Rules created with this tool only flag non-compliant telemetry; they do not block it. New rules are always enabled. To disable a rule, use `update_tag_rule`. The tool requires explicit confirmation before it creates the rule.
 
 - Create a tag rule that requires the `team` tag on all logs.
@@ -2158,7 +2385,7 @@ Updates the fields you specify on a tag rule and leaves other fields unchanged. 
 
 ### `delete_tag_rule`
 *Toolset: **governance***\
-*Permissions Required: `Telemetry Rules Create`*\
+*Permissions Required: `Metrics Read` or `Telemetry Rules Create` or `Telemetry Rules Read`*\
 Deletes a tag rule. By default, the rule is soft-deleted and can be recovered. To delete the rule permanently, ask for a hard delete. The tool requires explicit confirmation before it deletes the rule.
 
 - Delete tag rule `abc123`.
@@ -2253,7 +2480,7 @@ Tools for triggering, searching, and steering [Bits Investigation][76] investiga
 
 ### `trigger_bits_ai_investigation`
 *Toolset: **investigator***\
-*Permissions Required: `Bits Investigations Write`*\
+*Permissions Required: `Bits Investigations Write` and `Events Read` and `Monitors Read`*\
 Triggers a Bits Investigation for a monitor alert. This starts an automated investigation that analyzes the alert context and provides findings and conclusions. Use `get_bits_ai_investigation` to retrieve results.
 
 - Investigate why monitor `12345` fired at event `abc123`.
@@ -2597,14 +2824,14 @@ Retrieves an archive's complete configuration by ID, including its filter query,
 
 ### `upsert_datadog_log_archive`
 *Toolset: **logs-configuration***\
-*Permissions Required: `Logs Write Archives`*\
+*Permissions Required: `Logs Read Archives` and `Logs Write Archives`*\
 Creates an archive or updates an existing archive's configuration. To update an archive, provide `archive_id`; omit it to create one. Updated archives preserve fields you omit. An archive's destination cannot be changed after creation.
 
 - Update archive `<ARCHIVE_ID>` to archive logs matching `env:prod`.
 
 ### `delete_datadog_log_archive`
 *Toolset: **logs-configuration***\
-*Permissions Required: `Logs Write Archives`*\
+*Permissions Required: `Logs Read Archives` and `Logs Write Archives`*\
 Permanently removes an archive's configuration and stops routing logs to that destination. Logs already stored in the cloud storage bucket remain intact.
 
 - Delete archive `<ARCHIVE_ID>`.
@@ -2685,7 +2912,7 @@ Lists Metrics without Limits™ tag indexing rules in priority order. The first 
 
 ### `manage_metric_tag_configuration`
 *Toolset: **metrics-governance***\
-*Permissions Required: `Metrics Write`*\
+*Permissions Required: `Metric Tags Write`*\
 Creates, updates, or deletes a direct Metrics without Limits™ tag configuration for a metric. The tool provides a preview and requires explicit confirmation before applying changes.
 
 - Create an allowlist with `env`, `service`, and `region` for `custom.checkout.requests`.
@@ -2694,7 +2921,7 @@ Creates, updates, or deletes a direct Metrics without Limits™ tag configuratio
 
 ### `manage_tag_indexing_rule`
 *Toolset: **metrics-governance***\
-*Permissions Required: `Metrics Write`*\
+*Permissions Required: `Metric Tags Write`*\
 Creates, updates, deletes, or reorders Metrics without Limits™ tag indexing rules and manages metric exemptions. The tool provides a preview and requires explicit confirmation before applying changes.
 
 - Create a rule for `custom.checkout.*` that keeps `env`, `service`, and `region`.
@@ -2741,7 +2968,7 @@ Retrieves all network interfaces for a specific device.
 
 ### `get_network_path_test_runs`
 *Toolset: **networks***\
-*Permissions Required: `Network Path Data Read` and `Built-in Features`*\
+*Permissions Required: `Network Path Data Read`*\
 Searches and retrieves [Network Path][83] test runs with hop-by-hop traceroute data, including a link to the path in the Network Path view.
 
 - Show me the latest Network Path test runs to `api.example.com`.
@@ -2750,7 +2977,7 @@ Searches and retrieves [Network Path][83] test runs with hop-by-hop traceroute d
 
 ### `get_autonomous_system_status`
 *Toolset: **networks***\
-*Permissions Required: `Network Path Data Read` and `Built-in Features`*\
+*Permissions Required: `Network Path Data Read`*\
 Checks the health of an Autonomous System (AS) using [Network Path][83] data, comparing latency, packet loss, and visibility against a 7-day baseline.
 
 - Is AS 15169 experiencing elevated latency compared to last week?
@@ -2758,7 +2985,7 @@ Checks the health of an Autonomous System (AS) using [Network Path][83] data, co
 
 ### `list_autonomous_system_statuses`
 *Toolset: **networks***\
-*Permissions Required: `Network Path Data Read` and `Built-in Features`*\
+*Permissions Required: `Network Path Data Read`*\
 Lists degraded Autonomous Systems (ASes) using [Network Path][83] data, without requiring a specific AS number. An AS is degraded when its latency, packet loss, or visibility is worse than its own 7-day baseline. Results cover the highest-traffic ASes for the selected time frame, not every AS in your organization. To check one specific AS, use `get_autonomous_system_status`.
 
 - Are there any Autonomous System issues in the last hour?
@@ -2987,6 +3214,33 @@ Guides you through onboarding serverless applications to Datadog, including AWS 
 - Help me monitor my GCP Cloud Run services with Datadog.
 - Help me monitor my GCP Cloud Run functions with Datadog.
 
+### `aap_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through installing, enabling, or configuring App and API Protection (AAP) in a code project. Returns project-specific setup instructions for application tracers and Envoy proxies, without performing the installation.
+
+- Set up App and API Protection for the Python Django service in this repository.
+- Enable App and API Protection for the checkout service running on Kubernetes.
+- Configure App and API Protection for the Envoy proxy in this project.
+
+### `code_coverage_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through setting up Datadog Code Coverage, so your CI pipeline uploads coverage reports to Datadog. Returns setup steps that match your CI provider, language, and coverage format.
+
+- Set up Datadog Code Coverage for this repository's CI pipeline.
+- Add Code Coverage report uploads to the Jenkins pipeline for this Python project.
+- Configure Datadog Code Coverage uploads for the Cobertura reports this project generates.
+
+### `studio_onboarding`
+*Toolset: **onboarding***\
+*Permissions Required: None*\
+Guides you through adding Datadog Studio to a project. Returns setup instructions tailored to the project's framework and whether it is a monorepo.
+
+- Add Datadog Studio to this React project.
+- Set up Datadog Studio in this monorepo.
+- Onboard this Vue app to Datadog Studio.
+
 ### `source_map_uploads`
 *Toolset: **onboarding***\
 Guides you through uploading source maps for RUM error mapping.
@@ -3137,6 +3391,15 @@ Returns a timeline of lane groups (threads, garbage collection, and so on) with 
 - Show me the thread timeline for `service:checkout-api` over the last 15 minutes.
 - Find the critical path for trace `abc123` in my Go service.
 - Explore garbage collection and CPU activity around the latency spike.
+
+### `explore_profiling_rum_flamegraph`
+*Toolset: **profiling***\
+*Permissions Required: `Continuous Profiler Read` and `RUM Apps Read`*\
+Returns a flame graph of functions behind a slow RUM metric, such as INP, LCP, or app launch, for a browser or mobile application. Values show the average contribution per RUM event. Use `search_rum_applications` to find the application ID.
+
+- Which functions contribute most to LCP on the checkout page of the Shop web application?
+- Show a flame graph of the code behind long tasks in the Shop mobile application.
+- Which functions slow down app launch for the Shop Android application this week?
 
 ### `get_profiling_timeseries`
 *Toolset: **profiling***\
@@ -3386,7 +3649,7 @@ Creates a UI-configured operation that tracks a user journey between a start eve
 
 ### `update_rum_operation`
 *Toolset: **rum***\
-*Permissions Required: `RUM Apps Read` and `RUM Apps Write`*\
+*Permissions Required: `RUM Apps Read` or `RUM Apps Write` or `User Access Read`*\
 Updates a UI-configured operation in place. Only the fields you pass are changed, and the rest keep their current values. This tool cannot rename an operation, and does not affect SDK-instrumented operations. Confirm the change before applying.
 
 - Change the failure query on the "checkout" operation to match declined payments.
@@ -3471,13 +3734,6 @@ Permanently deletes a RUM retention or exclusion filter by ID. The built-in Erro
 
 Tools for code security scanning, analyzing, searching, and triaging [security signals][53], investigating [IoC Explorer][67] indicators, managing [detection rules][60] and [suppressions][61], analyzing [security findings][54], and authoring [IaC custom rules][85].
 
-### `datadog_secrets_scan`
-*Toolset: **security***\
-Scans code for hardcoded secrets and credentials, detecting AWS keys, API keys, passwords, tokens, private keys, and database credentials.
-
-- Scan my code for hardcoded secrets.
-- Check if there are any API keys or passwords committed in this file.
-
 ### `get_datadog_security_signals_schema`
 *Toolset: **security***\
 *Permissions Required: `Security Signals Read`*\
@@ -3515,7 +3771,7 @@ Retrieves the full details of a single security signal by ID, including attribut
 
 ### `update_datadog_security_signals_triage`
 *Toolset: **security***\
-*Permissions Required: `Security Signals Write`*\
+*Permissions Required: `Security Signals Read` and `Security Signals Write`*\
 Updates the triage state or assignee of one or more security signals in bulk (up to 500 signals). Accepts either a list of signal IDs or a filter query matching all signals to update.
 
 - Archive all signals from rule "Brute Force Login" in the last 24 hours.
@@ -3706,7 +3962,7 @@ Creates a Case Management case, Jira issue, Linear issue, or ServiceNow ticket f
 
 ### `detach_datadog_security_findings_ticket`
 *Toolset: **security***\
-*Permissions Required: `Security Monitoring Findings Write`, `Cases Write`*\
+*Permissions Required: `Security Monitoring Findings Write` or `Vulnerability Management Write`*\
 Detaches security findings from their linked case or ticket. Since Jira and ServiceNow tickets are linked through Case Management, detaching the case also detaches any downstream ticket.
 
 - Detach these findings from their linked Jira ticket.
@@ -3714,7 +3970,7 @@ Detaches security findings from their linked case or ticket. Since Jira and Serv
 
 ### `mute_datadog_security_findings`
 *Toolset: **security***\
-*Permissions Required: `Security Monitoring Findings Write`*\
+*Permissions Required: `Security Monitoring Findings Write` or `Vulnerability Management Write`*\
 Mutes or unmutes security findings to suppress them from alerts and dashboards. Requires a mute reason (`PENDING_FIX`, `FALSE_POSITIVE`, `ACCEPTED_RISK`, or `OTHER`) and supports an optional description and expiration date.
 
 - Mute these findings as false positives.
@@ -3723,7 +3979,7 @@ Mutes or unmutes security findings to suppress them from alerts and dashboards. 
 
 ### `assign_datadog_security_findings`
 *Toolset: **security***\
-*Permissions Required: `Security Monitoring Findings Write`*\
+*Permissions Required: `Security Monitoring Findings Write` or `User Access Read` or `Vulnerability Management Write`*\
 Assigns or unassigns security findings to a user. Assignment cascades to any linked cases. Omit the assignee ID to unassign.
 
 - Assign these critical findings to the security team lead.
@@ -3759,7 +4015,7 @@ Creates a security findings automation rule. Choose a `rule_type`: `mute` (suppr
 
 ### `update_datadog_security_findings_automation_rule`
 *Toolset: **security***\
-*Permissions Required: `Security Pipelines Write`*\
+*Permissions Required: `Security Pipelines Read` and `Security Pipelines Write`*\
 Updates an existing automation rule. Supports partial updates, so only the provided fields are changed. Use it to enable or disable rules, rename them, adjust filters, or change action parameters.
 
 - Enable the automation rule that mutes staging findings.
@@ -3776,7 +4032,7 @@ Permanently deletes a security findings automation rule by ID.
 
 ### `reorder_datadog_security_findings_automation_rules`
 *Toolset: **security***\
-*Permissions Required: `Security Pipelines Write`*\
+*Permissions Required: `Security Pipelines Read` and `Security Pipelines Write`*\
 Moves an automation rule up or down in the list. Rules are applied in order, so a rule's position sets its priority.
 
 - Move the mute rule `abc-123-def` to the top of the list.
@@ -3793,7 +4049,7 @@ Returns all WAF exclusion filter (passlist) entries for the organization to revi
 
 ### `upsert_datadog_security_trace_passlist`
 *Toolset: **security***\
-*Permissions Required: `Application Security Management Protect Write`*\
+*Permissions Required: `Application Security Management Protect Read` and `Application Security Management Protect Write`*\
 Creates or updates a WAF exclusion filter (passlist) entry to suppress noisy rules on a specific service or endpoint.
 
 - Add a WAF passlist entry for service "checkout-service" on endpoint "/api/pay" to ignore rule "sqli-detection".
@@ -3802,7 +4058,7 @@ Creates or updates a WAF exclusion filter (passlist) entry to suppress noisy rul
 
 ### `delete_datadog_security_trace_passlist`
 *Toolset: **security***\
-*Permissions Required: `Application Security Management Protect Write`*\
+*Permissions Required: `Application Security Management Protect Read` and `Application Security Management Protect Write`*\
 Deletes an existing WAF exclusion filter (passlist) entry.
 
 - Delete WAF exclusion filter "passlist-abc-123".
@@ -3844,7 +4100,7 @@ Retrieves one App & API Protection (AAP) custom WAF rule by ID or lists custom r
 
 ### `upsert_datadog_security_aap_custom_rule`
 *Toolset: **security***\
-*Permissions Required: `Application Security Management Protect Write`*\
+*Permissions Required: `Application Security Management Protect Read` and `Application Security Management Protect Write`*\
 Creates or updates an AAP custom WAF rule in the attack attempt or business logic category. New rules cannot block traffic: create the rule in monitoring mode, then update it to blocking mode after confirming its matches.
 
 - Create a monitoring custom WAF rule for requests to path "/admin".
@@ -3853,7 +4109,7 @@ Creates or updates an AAP custom WAF rule in the attack attempt or business logi
 
 ### `delete_datadog_security_aap_custom_rule`
 *Toolset: **security***\
-*Permissions Required: `Application Security Management Protect Write`*\
+*Permissions Required: `Application Security Management Protect Read` and `Application Security Management Protect Write`*\
 Permanently deletes an AAP custom WAF rule by ID.
 
 - Delete custom WAF rule "rule-xyz-123".
@@ -4005,7 +4261,7 @@ Retrieves paginated data from a table, sheet, or legacy pivot tab in a Datadog s
 
 ### `move_datadog_spreadsheet_tab`
 *Toolset: **sheets***\
-*Permissions Required: `Sheets Read` and `Sheets Write`*\
+*Permissions Required: `Sheets Write`*\
 Moves a tab to a new position in a Datadog spreadsheet. The tab is placed after a specified tab, or becomes the first tab if no tab is specified. To reorder multiple tabs, the tool moves one tab at a time, from the first position to the last. Use `get_datadog_spreadsheet` first to find tab IDs and types.
 
 - Move tab "Pivot 1" to the front of spreadsheet "ABC".
@@ -4129,7 +4385,7 @@ Retrieves the Flaky Tests Management policies configured for a repository, inclu
 - Show me the flaky test management policies for `github.com/my-org/my-repo`.
 - What auto-quarantine rules are configured for the checkout service repository?
 
-### `search_dora_deployments`
+### `search_dora_events`
 *Toolset: **software-delivery***\
 *Permissions Required: `DORA Metrics Read`*\
 Searches DORA deployment events with filters, or fetches full details for a single deployment by ID.
@@ -4138,7 +4394,16 @@ Searches DORA deployment events with filters, or fetches full details for a sing
 - Get details for DORA deployment `abc123`.
 - Find failed deployments in the production environment this month.
 
-### `aggregate_dora_deployments`
+### `get_dora_fields`
+*Toolset: **software-delivery***\
+*Permissions Required: `DORA Metrics Read`*\
+Lists the measures, facets, aggregations, and cardinality fields available for each DORA index, such as deployments, commits, pull requests, and failures. Use `aggregate_dora_events` to compute DORA metrics with these fields.
+
+- Which fields can be used to group DORA deployment events?
+- List the measures and facets available for DORA failure events.
+- What aggregations are supported for DORA pull request data?
+
+### `aggregate_dora_events`
 *Toolset: **software-delivery***\
 *Permissions Required: `Timeseries`*\
 Returns DORA metrics (deployment frequency, change lead time, change failure rate, recovery time) for a service, team, or repo, as scalar values or timeseries. Use for questions about software delivery performance over a time window.
@@ -4221,7 +4486,7 @@ Tools for [Watchdog][79] anomaly investigation, metric change analysis, external
 
 ### `search_watchdog_stories`
 *Toolset: **watchdog***\
-*Permissions Required: `Built-in Features`*\
+*Permissions Required: None*\
 Searches Watchdog stories for anomalies and root cause analyses across APM, infrastructure, and logs. Returns story summaries and keys to use with `get_watchdog_story`.
 
 - Show Watchdog stories for the checkout service in the last 24 hours.
@@ -4229,7 +4494,7 @@ Searches Watchdog stories for anomalies and root cause analyses across APM, infr
 
 ### `get_watchdog_story`
 *Toolset: **watchdog***\
-*Permissions Required: `APM Read` and `Built-in Features`*\
+*Permissions Required: `APM Read`*\
 Retrieves a Watchdog story by its key, including insight details, the timeline, and available root cause analysis. Use a story key returned by `search_watchdog_stories`.
 
 - Get the details of the Watchdog story returned by that search.
@@ -4237,7 +4502,7 @@ Retrieves a Watchdog story by its key, including insight details, the timeline, 
 
 ### `search_watchdog_insights`
 *Toolset: **watchdog***\
-*Permissions Required: `Built-in Features`*\
+*Permissions Required: None*\
 Searches Watchdog insights for a product context and time range, including anomalies, outliers, recommendations, and correlations. Supports contexts such as APM, logs, RUM, Kubernetes, and Database Monitoring.
 
 - Find Watchdog insights for the checkout service in production over the last hour.
@@ -4245,7 +4510,7 @@ Searches Watchdog insights for a product context and time range, including anoma
 
 ### `get_influential_tags`
 *Toolset: **watchdog***\
-*Permissions Required: `Metrics`*\
+*Permissions Required: `Metrics Read`*\
 Identifies tag dimensions associated with a spike, drop, or other change in a metric. Provide a metric query and a time range. Include the anomaly start time when known, to compare behavior before and after the change.
 
 - Explain what's causing the spike in `avg:system.cpu.user{env:prod}` that started 15 minutes ago.
@@ -4319,14 +4584,6 @@ Converts a widget definition from one visualization type to another while preser
 
 - Convert this timeseries widget to a top list.
 - Change the query table widget to a treemap visualization.
-
-### `validate_notebook_cell`
-*Toolset: **widgets***\
-*Permissions Required: `Timeseries`*\
-Validates notebook cell widget definitions, including SQL correctness for analysis_sql cells. When validating an analysis_sql cell, include its upstream data source widgets so the endpoint can check SQL expressions against their schemas.
-
-- Validate these notebook cell definitions before saving.
-- Check if the analysis SQL cell references valid columns from the upstream widget.
 
 ### `validate_notebook_cells`
 *Toolset: **widgets***\
