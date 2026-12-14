@@ -249,7 +249,18 @@ policies:
 
 ## Inspect a package during install
 
-After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. Commands for uv, pnpm, Yarn, and Bun are routed through SCFW and inspected only when `SCFW_PROXY_ENABLED` is set to `1`. 
+SCFW inspects package manager commands in one of two modes. Wrapper mode is the default. Proxy mode is opt-in and is required for some package managers.
+
+| Mode | How it works | Package managers | How to enable |
+|------|--------------|------------------|---------------|
+| [Wrapper mode](#wrapper-mode) | SCFW inspects the installation command before the package manager runs it. | npm, pip, poetry | Default |
+| [Proxy mode](#proxy-mode) | SCFW evaluates each package as the package manager downloads it. | uv, pnpm, Yarn, and Bun (required); npm, pip, and poetry (optional) | Set `SCFW_PROXY_ENABLED` to `1` |
+
+### Wrapper mode
+
+After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. SCFW inspects the installation subcommands listed in [Compatibility](#compatibility) before the package manager runs them. Other subcommands run without inspection.
+
+Wrapper mode does not inspect uv, pnpm, Yarn, or Bun commands. To inspect those, use [proxy mode](#proxy-mode).
 
 To inspect a command manually instead, prepend `scfw run --`:
 
@@ -257,6 +268,28 @@ To inspect a command manually instead, prepend `scfw run --`:
 scfw run -- npm install react
 scfw run -- pip install -r requirements.txt
 ```
+
+### Proxy mode
+
+In proxy mode, SCFW starts a proxy that exists only for the duration of the command and evaluates each package as the package manager downloads it. Proxy mode is required to inspect uv, pnpm, Yarn, and Bun commands. For npm, pip, and poetry, it also inspects downloads that wrapper mode doesn't cover, such as those made during `poetry lock`.
+
+To enable proxy mode, set the `SCFW_PROXY_ENABLED` environment variable to `1`:
+
+```bash
+SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
+SCFW_PROXY_ENABLED=1 scfw run -- uv pip install requests
+```
+
+To inspect commands without the `scfw run --` prefix, set `SCFW_PROXY_ENABLED` to `1` in your shell profile and configure the aliases for the package managers you use, for example `scfw configure --alias-uv --alias-pnpm`. See [Configure your environment](#configure-your-environment).
+
+In proxy mode, SCFW:
+
+- Preserves your existing proxy, registry, credential, and TLS settings for the package manager.
+- Doesn't write to package manager configuration files, such as `.npmrc` or `.yarnrc.yml`.
+- Doesn't evaluate packages that are already in the package manager's cache, or Git dependencies (except for npm).
+- Runs script commands, such as `npm run`, `uv run`, `pnpm run`, and `yarn run`, without inspection. Run package commands that scripts invoke through `scfw run --` or the shell aliases.
+
+### Command options
 
 The `scfw run` command supports these options:
 
@@ -291,21 +324,17 @@ The SCFW Explorer includes every installation command inspected by an SCFW CLI c
 
 SCFW supports these package manager versions and subcommands:
 
-| Package manager | Supported versions | Inspected subcommands |
-|------------------|--------------------|-------------------------|
-| npm | 7.0 and later | `install` (including aliases) |
-| pip | 22.2 and later | `install` |
-| poetry | 2.0 and later | `add`, `install`, `sync`, `update` |
-| uv (proxy mode) | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
-| pnpm (proxy mode) | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
-| yarn (proxy mode) | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
-| bun (proxy mode) | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
+| Package manager | Modes | Supported versions | Inspected subcommands |
+|------------------|-------|--------------------|-------------------------|
+| npm | Wrapper, proxy | 7.0 and later | `install` (including aliases) |
+| pip | Wrapper, proxy | 22.2 and later | `install` |
+| poetry | Wrapper, proxy | 2.0 and later | `add`, `install`, `sync`, `update` |
+| uv | Proxy | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| pnpm | Proxy | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
+| yarn | Proxy | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| bun | Proxy | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
-Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED` environment variable to `1`. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
-
-```bash
-SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
-```
+The inspected subcommands for npm, pip, and poetry apply in wrapper mode. See [Inspect a package during install](#inspect-a-package-during-install) for the differences between wrapper mode and proxy mode.
 
 Subcommands other than those specified always run without inspection.
 
