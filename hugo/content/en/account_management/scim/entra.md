@@ -78,7 +78,7 @@ To connect a tenant in Datadog, you need the `workload_identity_federation_read`
 ### Register the workload identity in Entra ID
 
 1. In {{< ui >}}Application API URL{{< /ui >}}, paste the {{< ui >}}SCIM base URL{{< /ui >}} from Datadog, exactly as shown.
-    - **Note**: This URL differs from the Tenant URL in the Service Access Token tab. With Workload Identity Federation, you don't need the API host or the `?aadOptscim062020` suffix.
+    - **Note:** Don't change this URL to match the Tenant URL in the Service Access Token tab.
 2. Under {{< ui >}}Register the workload identity app{{< /ui >}}, click {{< ui >}}Select workload identity{{< /ui >}}.
 3. Register a new app or select an existing one:
     - To register a new app, open the {{< ui >}}Register new{{< /ui >}} tab, enter an {{< ui >}}App registration name{{< /ui >}}, and click {{< ui >}}Register{{< /ui >}}.
