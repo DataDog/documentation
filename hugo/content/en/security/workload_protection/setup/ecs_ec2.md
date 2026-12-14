@@ -10,6 +10,8 @@ Use the following instructions to enable Workload Protection.
 
 <div class="alert alert-info">To deploy Workload Protection on ECS configured with the Fargate compute option, see <a href="/security/workload_protection/setup/fargate/">the Fargate deployment page</a>.</div>
 
+<div class="alert alert-warning">Workload Protection does not support <a href="/containers/amazon_ecs/managed_instances/">Amazon ECS Managed Instances</a>.</div>
+
 {{< partial name="security-platform/WP-billing-note.html" >}}
 
 ## Prerequisites
@@ -79,10 +81,6 @@ Add the following environment variables to your `datadog-agent` container defini
             "value": "true"
           },
           {
-            "name": "DD_SYSTEM_PROBE_ENABLED",
-            "value": "true"
-          },
-          {
             "name": "DD_RUNTIME_SECURITY_CONFIG_REMOTE_CONFIGURATION_ENABLED",
             "value": "true"
           },
@@ -102,7 +100,21 @@ Add the following environment variables to your `datadog-agent` container defini
             "name": "DD_SBOM_HOST_ENABLED",
             "value": "true"
           }
-        ]
+        ],
+        "linuxParameters": {
+          "capabilities": {
+            "add": [
+              "SYS_ADMIN",
+              "SYS_RESOURCE",
+              "SYS_PTRACE",
+              "NET_ADMIN",
+              "NET_BROADCAST",
+              "NET_RAW",
+              "IPC_LOCK",
+              "CHOWN"
+            ]
+          }
+        }
     }
   ],
   ...
@@ -150,20 +162,6 @@ Add the following environment variables to your `datadog-agent` container defini
       }
     }
   ],
-  "linuxParameters": {
-    "capabilities": {
-      "add": [
-        "SYS_ADMIN",
-        "SYS_RESOURCE",
-        "SYS_PTRACE",
-        "NET_ADMIN",
-        "NET_BROADCAST",
-        "NET_RAW",
-        "IPC_LOCK",
-        "CHOWN"
-      ]
-    }
-  },
   "requiresCompatibilities": [
     "EC2"
   ]
