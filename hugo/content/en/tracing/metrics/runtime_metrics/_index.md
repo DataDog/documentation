@@ -93,6 +93,23 @@ Runtime metrics are available for several programming languages and runtimes, wi
   - **Library Version**: 1.23.0+
   - **Runtimes**: .NET Framework 4.6.1+ and .NET Core 3.1+ (including .NET 5 and newer).
 
+#### Choose the DogStatsD destination
+
+When the .NET tracer sends runtime metrics over UDP, it selects the destination in this order.
+
+1. A valid `DD_DOGSTATSD_URL` sets the destination directly. For example, `udp://metrics-agent:8125` sends metrics to `metrics-agent`. If you omit the port in a UDP URL, the tracer uses `8125`.
+2. Otherwise, if you set `DD_TRACE_AGENT_URL` to an HTTP or HTTPS URL, the tracer uses its **host** for metrics, even if you also set `DD_AGENT_HOST`. The tracer uses `DD_DOGSTATSD_PORT` (default `8125`) for metrics.
+3. Otherwise, the tracer uses `DD_AGENT_HOST` and `DD_DOGSTATSD_PORT` for UDP. The default UDP destination is `127.0.0.1:8125`.
+
+For example, to send traces and runtime metrics to separate Agents, set both URLs.
+
+```shell
+export DD_TRACE_AGENT_URL=http://trace-agent:8126
+export DD_DOGSTATSD_URL=udp://metrics-agent:8125
+```
+
+For a Unix domain socket, set `DD_DOGSTATSD_URL` to a socket URL such as `unix:///var/run/datadog/dsd.socket` on a supported runtime. The [DogStatsD .NET client](/extend/dogstatsd/#client-instantiation-parameters) resolves the destination for custom metrics separately.
+
 #### Permissions for Internet Information Services (IIS) (.NET Framework only)
 
 On .NET Framework, metrics are collected using performance counters. Users in non-interactive logon sessions (that includes IIS application pool accounts and some service accounts) must be added to the {{< ui >}}Performance Monitoring Users{{< /ui >}} group to access counter data.
