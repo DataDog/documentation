@@ -71,7 +71,7 @@ To investigate a user identity:
 
 Click an entity in [Entity Risks][4] to open the entity side panel.
 
-{{< img src="security/entities/entity-side-panel4.png" alt="The side panel for an entity, showing the What Happened summary and the Risk Contributors list" style="width:90%;" >}}
+{{< img src="security/entities/entity-side-panel5.png" alt="The side panel for an entity, showing the What Happened summary with the rule diversity boost and the Risk Contributors list grouped by detection rule" style="width:90%;" >}}
 
 The {{< ui >}}What Happened{{< /ui >}} section of the panel summarizes the entity's risk score, how many signals and distinct detection rules contributed to it, and how much [rule diversity](#risk-scoring) boosted the score, as well as any potential configuration risks.
 
