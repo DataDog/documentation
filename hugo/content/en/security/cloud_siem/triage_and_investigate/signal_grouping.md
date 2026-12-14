@@ -31,14 +31,14 @@ For example, a detection rule grouped by `@usr.id` fires three times in one hour
 
 ### Permissions
 
-Before you begin, ensure you have the required permissions for modifying grouping strategies:
+Before you begin, make sure you have the required permissions for modifying grouping strategies:
 
-| Action                                                | Required permissions                        |
-|-------------------------------------------------------|---------------------------------------------|
-| View grouping strategies                              | `Security Signals Read`                     |
-| Create or update grouping strategies                  | `Security Signal Grouping Strategies Write` |
-| View the strategies used by automatic case creation   | `Cases Read` and `Security Signals Read`    |
-| Select the strategies used by automatic case creation | `Cases Write` and `Security Signals Write`  |
+| Action                                                | Required permissions                            |
+|-------------------------------------------------------|-------------------------------------------------|
+| View grouping strategies                              | `Security Signals Read`                         |
+| Create or update grouping strategies                  | `Security Signal Grouping Strategies Write`     |
+| View the strategies used by automatic case creation   | `Work Items Read` and `Security Signals Read`   |
+| Select the strategies used by automatic case creation | `Work Items Write` and `Security Signals Write` |
 
 See [Role Based Access Control][3] for more information.
 
@@ -79,8 +79,11 @@ Datadog looks for related signals in a time window, called the lookback, before 
       - Email Address
       - URL String
       - Endpoint
-   1. For each value, a default list of attributes where the strategy should look for that value appears. The strategy uses the first attribute it can find a value for. If required, add or modify the default attributes, up to a maximum of five per value.
-1. Under {{< ui >}}Define when signals are related{{< /ui >}}, choose the values from the previous step that must match for the strategy to determine that the signals are related. Optionally, define criteria to further filter down signals. Additionally, you can define a custom lookback period between 1 hour and 7 days, over which the strategy looks for additional related signals.
+   1. For each value, a default list of attributes where the strategy should look for that value appears. The strategy uses the first attribute it can find a value for. If required, add or modify the default attributes, up to a maximum of five per value. To use an attribute that isn't in the list, type its name.
+1. Under {{< ui >}}Define when signals are related{{< /ui >}}:
+   1. Write an expression that uses all of the values from the previous step. The expression defines which values must match for the strategy to determine that signals are related. If the expression leaves out a value, an error appears.
+   1. Optionally, define criteria to further filter down signals.
+   1. Optionally, select a lookback period of up to 7 days. The strategy looks for related signals over this period.
 1. Under {{< ui >}}Preview{{< /ui >}}, click a sample signal to see the related signals from your strategy.
 1. Click {{< ui >}}Save Strategy{{< /ui >}}. The New strategy page closes, and your updated list of strategies appears.
 
@@ -124,8 +127,8 @@ Datadog follows these rules:
 
 | Limit | Value |
 | --- | --- |
-| Lookback for repeated detection | Between 1 hour and 2 days. |
-| Lookback for custom grouping strategies | Between 1 hour and 7 days. |
+| Lookback for repeated detection | Preset options from 1 hour to 2 days. |
+| Lookback for custom grouping strategies | Preset options from 1 hour to 7 days. |
 | Related signals per strategy | Each strategy keeps the 100 most recent related signals it finds in the lookback. |
 | Signals per case | Signal grouping adds up to 100 signals to a case. When a case is full, Datadog creates a new rollover case for the remaining related signals. |
 | Grouping strategies | Up to 30 enabled strategies per Datadog organization. |
@@ -134,18 +137,18 @@ The limit of signals per case only applies to signal grouping. You can still add
 
 ## See why a signal was grouped
 
-Each case that automatic case creation creates or updates has an entry in its timeline. The entry shows the signal that triggered the update, the grouping strategies that ran and what they found, and the result. If a strategy found more related signals than its limit, the entry says so.
+Each case that automatic case creation creates or updates has an entry in its timeline. The entry shows the signal that triggered it, the related signals that Datadog added to the case, and the grouping strategies that found them. You can open each signal and strategy from the entry. If a strategy found more related signals than its limit, the entry says that some may be missing.
 
-The result is one of the following:
+What Datadog does depends on the situation:
 
-| Result | Meaning |
+| Situation | What Datadog does |
 | --- | --- |
-| No grouping strategy selected | Datadog created one case for the signal. |
-| Strategy does not apply | The signal is missing a value the strategy needs, such as a compared value, group-by values, or a rule version. Datadog created a new case. |
-| No related signals found | No related signal was found in the lookback. Datadog created a new case. |
-| New case with related signals | Related signals were found, but none were in an eligible case. Datadog created a new case and added them. |
-| Existing case updated | A related signal was in an eligible case. Datadog added the signal to that case. |
-| Previous case is full | The eligible case was full. Datadog created a new rollover case for the remaining related signals found. |
+| No grouping strategy is enabled. | Creates a case with only the signal. |
+| No strategy found a related signal, or no strategy could run on this signal (for example, the signal has no value for a grouping attribute). | Creates a case with only the signal. |
+| Related signals were found, but none are in an eligible case. | Creates a case and adds the related signals. |
+| A related signal is in an eligible case. | Adds the signal and its new related signals to that case. |
+| The signal is already in an eligible case. | Keeps the signal in that case and adds its new related signals. |
+| The eligible case is full. | Creates a rollover case. The timeline of the full case links to the new case, and the two cases become related. |
 
 ## Further reading
 
