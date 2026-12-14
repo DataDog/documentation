@@ -49,7 +49,7 @@ To remediate this, generate new credentials and update your integration deployme
 {{% /tab %}}
 {{% tab "Terraform" %}}
 
-1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials. To re-apply Terraform later, generate a new [PAT][12]. If you plan to re-apply this regularly, use a long-lived [Service Access Token (SAT)][13] as `datadog_app_key` instead.
+1. Update the `datadog_api_key` and `datadog_app_key` values in your Terraform `.tf` file with the new credentials. To re-apply Terraform later, generate a new [PAT][12] with the [required scopes][14]. If you plan to re-apply this regularly, use a long-lived [Service Access Token (SAT)][13] as `datadog_app_key` instead.
 2. Run `terraform apply` to apply the updated configuration.
 
 {{% /tab %}}
@@ -130,3 +130,4 @@ Still need help? Contact [Datadog support][3].
 [11]: https://github.com/DataDog/oracle-cloud-integration
 [12]: /account_management/personal-access-tokens/
 [13]: /account_management/service-access-tokens/
+[14]: /integrations/oracle-cloud-infrastructure/#deploy-with-terraform
