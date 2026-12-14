@@ -29,7 +29,7 @@ You can define your own custom incident fields on the [Incident Settings Propert
 
 ### Status levels
 
-The default statuses are **Active**, **Stable**, and **Resolved**. You can add the **Completed** status and customize the description of each status level in the Incident Settings page.
+The incident type determines which statuses responders can select. The built-in statuses are **Active**, **Stable**, **Resolved**, and the optional **Completed** status. To tailor the available statuses to your response process, [configure status levels for the incident type][3].
 
 * Active: Incident affecting others.
 * Stable: Incident no longer affecting others, but investigations incomplete.
@@ -42,3 +42,4 @@ The default statuses are **Active**, **Stable**, and **Resolved**. You can add t
 
 [1]: /incident_response/incident_management/declare
 [2]: https://app.datadoghq.com/incidents/settings#Property-Fields
+[3]: /incident_response/incident_management/setup_and_configuration/information/#status-levels

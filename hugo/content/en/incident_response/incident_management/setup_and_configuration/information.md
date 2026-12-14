@@ -25,14 +25,29 @@ Use severity level settings to:
 
 ## Status levels
 
-{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_status_levels.png" alt="Customizable status levels in incident settings" style="width:100%;" >}}
+Define custom statuses for each incident type so responders can track the steps in their response. Each status belongs to one of three categories.
 
-Use status level settings to:
+- **Live** means the response is in progress. For example, add **Investigating** and **Monitoring** to show what responders are doing while the incident remains open.
+- **Resolved** means the immediate response is complete. Follow-up work may still be in progress.
+- **Completed** means all post-incident work is complete. Use this optional category to track when follow-ups are done.
 
-1. Customize the descriptions of the statuses
-2. Enable the optional `Completed` status
+{{< img src="/incident_response/incident_management/setup_and_configuration/settings_info_status_levels.png" alt="Status Levels in Incident Settings, with Investigating and Monitoring under Live" style="width:100%;" >}}
 
-**Note**: Deleting the `Completed` status does not automatically update incidents in the `Completed` status and does not automatically update any [Incident Management Analytics][3] query that explicitly references it. Any notification rule that references the `Completed` status becomes disabled.
+### Add a custom status
+
+You need the **Incident Settings Write** permission to configure statuses.
+
+1. Go to [Incident Settings][7].
+2. Under **Incident Types**, select the incident type to configure.
+3. On the **Information** tab, go to **Status Levels** and click **Add Status**.
+4. Enter a **Status Name** and a **Description** that tells responders when to use it.
+5. Select a **Category** and a **Color**.
+6. (Optional) For a **Live** status, turn on **Set As Default** to use the status when declaring new incidents of this type.
+7. Click **Save**. The status appears under the selected category.
+
+{{< img src="/incident_response/incident_management/setup_and_configuration/add-custom-incident-status.png" alt="Add Status form with Monitoring as the status name and Live as its category" style="width:70%;" >}}
+
+To change the order of statuses within a category, click **Reorder**. Review any workflows that reference a status before you disable it. Disabling a status prevents incidents from moving into it. Incidents already in that status keep it.
 
 ## Helper text
 
@@ -96,3 +111,4 @@ For more information, see [Using Test Incidents][6].
 [4]: /incident_response/incident_management/#from-the-incidents-page
 [5]: https://app.datadoghq.com/incidents
 [6]: /incident_response/incident_management/guides/test_incidents
+[7]: https://app.datadoghq.com/incidents/settings

@@ -167,7 +167,7 @@ If there are follow-up tasks that you and your team need to complete to ensure t
 {{< img src="getting_started/incident_management/generate_postmortem.png" alt="Generate Postmortem" responsive="true" style="width:80%;">}}
 ## Customizing your incident management workflow
 
-Datadog Incident Management can be customized with different severity and status levels, based on your organization's needs, and also include additional information such as APM services and teams related to the incident. For more information, see this [section][9] of the Incident Management page.
+Customize severity and status levels for each incident type. For example, add statuses for investigation and monitoring so responders can track those steps. See [Status levels][9] to configure custom statuses. You can also add related APM services and teams to an incident.
 
 You can also set up notification rules to automatically notify specific people or services based on an incident's severity level. For more information, see the [Incident Settings][10] documentation.
 
@@ -193,7 +193,7 @@ You can also declare and edit incidents and quickly communicate to your teams th
 [6]: /api/latest/incidents/#create-an-incident
 [7]: https://app.datadoghq.com/notebook/list
 [8]: https://app.datadoghq.com/incidents/settings#Messages
-[9]: /incident_response/incident_management/#status-levels
+[9]: /incident_response/incident_management/setup_and_configuration/information/#status-levels
 [10]: /incident_response/incident_management/incident_settings
 [11]: https://app.datadoghq.com/incidents/settings
 [12]: /mobile/
