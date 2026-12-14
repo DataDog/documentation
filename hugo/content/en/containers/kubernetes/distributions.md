@@ -44,7 +44,7 @@ These configurations can then be customized to add any Datadog feature.
 
 ## AWS Elastic Kubernetes Service (EKS) {#EKS}
 
-No specific configuration is required.
+No specific configuration is required, except on Bottlerocket nodes (see the note below).
 
 {{< tabs >}}
 {{% tab "Datadog Operator" %}}
