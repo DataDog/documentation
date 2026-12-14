@@ -85,7 +85,7 @@ Finalized usage metrics for the following products are available within 4-12 hou
 - Data Observability: Jobs Monitoring (Clusters)
 - Data Observability: Jobs Monitoring (Orchestrators)
 - Data Observability: Quality Monitoring
-- Data Stream Monitoring
+- Data Streams Monitoring
 - DBM Hosts
 - DEM Experiments
 - DSM Kafka Console Brokers
