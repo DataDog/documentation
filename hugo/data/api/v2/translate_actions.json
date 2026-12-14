@@ -2442,6 +2442,10 @@
     "request_description": "",
     "request_schema_description": "Request to partially update a saved filter."
   },
+  "ArchiveSavedFilter": {
+    "description": "Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.\nFeature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.\n\nArchiving an already archived saved filter succeeds without changing its original archive timestamp.\nSaved filters that are deleted or belong to another organization return a not found error.\nNo request body is required. A successful request returns no response body.",
+    "summary": "Archive a saved filter"
+  },
   "DeleteFlagSuggestion": {
     "description": "Deletes a pending suggestion or discards an approved suggestion that has not been\napplied. Requires editor access to the flag, or contributor access for the suggestion's\ncreator. Applied and rejected suggestions return `409 Conflict`. A missing or already\ndiscarded suggestion returns `204 No Content`.",
     "summary": "Delete or discard a flag change suggestion"

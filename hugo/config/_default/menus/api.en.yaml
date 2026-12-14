@@ -17265,6 +17265,18 @@ menu:
           - DeleteFlagSuggestion
         unstable: []
         order: 33
+    - name: Archive a saved filter
+      url: /api/latest/feature-flags/archive-a-saved-filter/
+      identifier: feature-flags-archive-a-saved-filter
+      parent: feature-flags
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - ArchiveSavedFilter
+        unstable: []
+        order: 36
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter

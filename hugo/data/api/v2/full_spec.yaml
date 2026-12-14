@@ -212375,6 +212375,61 @@ paths:
         operator: AND
         permissions:
           - feature_flag_config_write
+  /api/v2/feature-flags/saved-filters/{saved_filter_id}/archive:
+    post:
+      description: |-
+        Archives a saved filter. Archived saved filters are hidden from the default saved-filter list and cannot be newly referenced by feature flags.
+        Feature flags that already reference the filter continue to evaluate it. Archived saved filters remain retrievable by ID.
+
+        Archiving an already archived saved filter succeeds without changing its original archive timestamp.
+        Saved filters that are deleted or belong to another organization return a not found error.
+        No request body is required. A successful request returns no response body.
+      operationId: ArchiveSavedFilter
+      parameters:
+        - description: The ID of the saved filter to archive.
+          example: "550e8400-e29b-41d4-a716-446655440090"
+          in: path
+          name: saved_filter_id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/APIErrorResponse"
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JSONAPIErrorResponse"
+          description: Not Found
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ:
+            - feature_flag_config_write
+      summary: Archive a saved filter
+      tags:
+        - Feature Flags
+      x-menu-order: 36
+      x-permission:
+        operator: AND
+        permissions:
+          - feature_flag_config_write
   /api/v2/feature-flags/suggestions/{suggestion_id}:
     delete:
       description: |-
