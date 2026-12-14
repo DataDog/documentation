@@ -44,6 +44,16 @@ The following table describes the meaning of each SDK status:
   | NOT DETECTED   | The SDK does not support Remote Configuration. To fix this issue, update the SDK software to the latest available version. |
   | UNKNOWN   | The SDK status is unknown, and it can't be determined if an Agent is associated with the SDK. For example, this could be because the Agent is deployed on a fully managed serverless container service like AWS Fargate. |
 
+## Limitations
+
+Sampling configurations applied remotely from the [Ingestion Control page][9] are limited by `service/env` combination:
+
+- **Remote sampling rules**: up to **1000** `service/env` combinations. Each unique pair counts once, regardless of how many sampling rules are defined for it.
+- **[Adaptive sampling][10]**: up to **800** `service/env` combinations.
+- A `service/env` combination that uses both counts once toward each limit.
+
+When a limit is reached, you can't save remote sampling configurations for additional `service/env` combinations. For those services, set [sampling rules locally in the SDK][11] with `DD_TRACE_SAMPLING_RULES`. Local rules don't count toward these limits.
+
 ## Opting out of Remote Configuration for Fleet Automation
 
 You can disable Remote Configuration capabilities:
@@ -111,3 +121,6 @@ To disable Remote Configuration at the organization level:
 [6]: /agent/configuration/network
 [7]: /tracing/trace_collection/runtime_config/#supported-configuration-options
 [8]: https://app.datadoghq.com/organization-settings/api-keys
+[9]: /tracing/trace_pipeline/ingestion_controls/
+[10]: /tracing/trace_pipeline/adaptive_sampling/#limitations
+[11]: /tracing/trace_pipeline/ingestion_mechanisms/#in-sdks-user-defined-rules
