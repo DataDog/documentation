@@ -298,3 +298,13 @@ entries:
       - UpdateStatus
     title: Add attributes on work item create and sync insight and custom 
       attribute enums
+  - change_type: modified
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42767
+    operations:
+      - CreateCase
+      - CreateProject
+      - GetProject
+      - GetProjects
+      - UpdateProject
+    title: Add default_work_type_id to Work Management project schemas
