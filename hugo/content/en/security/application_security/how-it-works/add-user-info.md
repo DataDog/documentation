@@ -1141,6 +1141,8 @@ This will open a menu in which you may define your custom WAF rule. By selecting
 
 {{< img src="security/application_security/threats/custom-waf-rule-form.png" alt="Screenshot of the form that appear when you click on the Create New Rule button" style="width:50%;" >}}
 
+To track business activity across many endpoints with a single broad rule, turn on {{< ui >}}Inferred Type from Endpoint{{< /ui >}} below the rule type input instead of picking an event type. Datadog then infers the type for each request that matches the rule: it reuses the business logic event type already set on the request (for example, by custom event tracking in the SDK or by another business logic rule), otherwise uses the standard event that API Security recognizes on the endpoint (such as `users.login.success` or `users.signup`), and otherwise derives the type from the HTTP method and route, lowercased with non-alphanumeric characters replaced by `_`. For example, `POST /blog` becomes `post_blog`, and `GET /users/{id}/orders` becomes `get_users_id_orders`. In the custom rules list, these rules show the type as {{< ui >}}Inferred from Endpoint{{< /ui >}}. When creating the rule through the API, set the `type` tag to `_auto`.
+
 Once saved, the rule is deployed to instances of the service that have Remote Configuration enabled.
 
 
