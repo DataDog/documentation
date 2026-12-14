@@ -110,6 +110,14 @@ The test framework compatibility is the same as [Test Optimization Compatibility
 
 {{% /tab %}}
 
+{{% tab "Rust" %}}
+
+`dd-test-rs >= 0.1.0`
+
+Under `cargo-nextest`, Early Flake Detection does not enforce the run-wide new-test threshold.
+
+{{% /tab %}}
+
 {{< /tabs >}}
 
 <div class="alert alert-warning">
@@ -127,6 +135,7 @@ The following Datadog library versions add pagination support on the known tests
 | `datadog-ci` (Ruby)    | 1.27.0          |
 | `ddtest` (Go)          | 1.14.0          |
 | `dd-sdk-swift-testing` | 2.6.7           |
+| `dd-test-rs` (Rust)    | 0.1.0           |
 
 ## Explore results in the Test Optimization Explorer
 
