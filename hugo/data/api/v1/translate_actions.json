@@ -57,6 +57,14 @@
     "request_description": "Service Check request body.",
     "request_schema_description": "The service checks."
   },
+  "GetDailyCustomReports": {
+    "description": "Get daily custom reports.\n**Note:** This endpoint will be fully deprecated on December 1, 2022.\nRefer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.",
+    "summary": "Get the list of available daily custom reports"
+  },
+  "GetSpecifiedDailyCustomReports": {
+    "description": "Get specified daily custom reports.\n**Note:** This endpoint will be fully deprecated on December 1, 2022.\nRefer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.",
+    "summary": "Get specified daily custom reports"
+  },
   "DeleteDashboards": {
     "description": "Delete dashboards using the specified IDs. If there are any failures, no dashboards will be deleted (partial success is not allowed).",
     "summary": "Delete dashboards",
@@ -651,6 +659,14 @@
     "request_description": "Monitor request object",
     "request_schema_description": "Object describing a monitor."
   },
+  "GetMonthlyCustomReports": {
+    "description": "Get monthly custom reports.\n**Note:** This endpoint will be fully deprecated on December 1, 2022.\nRefer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.",
+    "summary": "Get the list of available monthly custom reports"
+  },
+  "GetSpecifiedMonthlyCustomReports": {
+    "description": "Get specified monthly custom reports.\n**Note:** This endpoint will be fully deprecated on December 1, 2022.\nRefer to [Migrating from v1 to v2 of the Usage Attribution API](https://docs.datadoghq.com/account_management/guide/usage-attribution-migration/) for the associated migration guide.",
+    "summary": "Get specified monthly custom reports"
+  },
   "ListNotebooks": {
     "description": "Get all notebooks. This can also be used to search for notebooks with a particular `query` in the notebook\n`name` or author `handle`.",
     "summary": "Get all notebooks"
@@ -1019,13 +1035,73 @@
     "request_description": "Add tags to host",
     "request_schema_description": "Host name and an array of its tags"
   },
+  "GetUsageAnalyzedLogs": {
+    "description": "Get hourly usage for analyzed logs (Security Monitoring).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for analyzed logs"
+  },
+  "GetUsageAuditLogs": {
+    "description": "Get hourly usage for audit logs.\n**Note:** This endpoint has been deprecated.",
+    "summary": "Get hourly usage for audit logs"
+  },
+  "GetUsageLambda": {
+    "description": "Get hourly usage for Lambda.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for Lambda"
+  },
   "GetUsageBillableSummary": {
     "description": "Get billable usage across your account.\n\nThis endpoint is only accessible for [parent-level organizations](https://docs.datadoghq.com/account_management/multi_organization/).",
     "summary": "Get billable usage across your account"
   },
+  "GetUsageCIApp": {
+    "description": "Get hourly usage for CI visibility (tests, pipeline, and spans).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for CI visibility"
+  },
+  "GetUsageCloudSecurityPostureManagement": {
+    "description": "Get hourly usage for cloud security management (CSM) pro.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for CSM Pro"
+  },
+  "GetUsageCWS": {
+    "description": "Get hourly usage for cloud workload security.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for cloud workload security"
+  },
+  "GetUsageDBM": {
+    "description": "Get hourly usage for database monitoring\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for database monitoring"
+  },
+  "GetUsageFargate": {
+    "description": "Get hourly usage for [Fargate](https://docs.datadoghq.com/integrations/ecs_fargate/).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for Fargate"
+  },
+  "GetUsageHosts": {
+    "description": "Get hourly usage for hosts and containers.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for hosts and containers"
+  },
   "GetHourlyUsageAttribution": {
     "description": "Get hourly usage attribution. Multi-region data is available starting March 1, 2023.\n\n**Note**: All `estimated_*` usage types will be deprecated on February 1, 2027.\n\nThis API endpoint is paginated. To make sure you receive all records, check if the value of `next_record_id` is\nset in the response. If it is, make another request and pass `next_record_id` as a parameter.\nPseudo code example:\n\n```\nresponse := GetHourlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # Avoid running into rate limit\n  response := GetHourlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
     "summary": "Get hourly usage attribution"
+  },
+  "GetIncidentManagement": {
+    "description": "Get hourly usage for incident management.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for incident management"
+  },
+  "GetUsageIndexedSpans": {
+    "description": "Get hourly usage for indexed spans.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for indexed spans"
+  },
+  "GetIngestedSpans": {
+    "description": "Get hourly usage for ingested spans.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for ingested spans"
+  },
+  "GetUsageInternetOfThings": {
+    "description": "Get hourly usage for IoT.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for IoT"
+  },
+  "GetUsageLogs": {
+    "description": "Get hourly usage for logs.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for logs"
+  },
+  "GetUsageLogsByRetention": {
+    "description": "Get hourly usage for indexed logs by retention period.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly logs usage by retention"
   },
   "GetUsageLogsByIndex": {
     "description": "Get hourly usage for logs by index.",
@@ -1035,9 +1111,57 @@
     "description": "Get monthly usage attribution. Multi-region data is available starting March 1, 2023.\n\n**Note**: All `estimated_*` usage types will be deprecated on February 1, 2027.\n\nEach request returns usage for the month specified by `start_month`. If `end_month` is omitted\nor differs from `start_month`, it is treated as equal to `start_month`.\nTo retrieve multiple months, make a separate request for each month.\n\nThis API endpoint is paginated. To make sure you receive all records, check if the value of `next_record_id` is\nset in the response. If it is, make another request and pass `next_record_id` as a parameter.\nPseudo code example:\n\n```\nresponse := GetMonthlyUsageAttribution(start_month)\ncursor := response.metadata.pagination.next_record_id\nWHILE cursor != null BEGIN\n  sleep(5 seconds)  # Avoid running into rate limit\n  response := GetMonthlyUsageAttribution(start_month, next_record_id=cursor)\n  cursor := response.metadata.pagination.next_record_id\nEND\n```",
     "summary": "Get monthly usage attribution"
   },
+  "GetUsageNetworkFlows": {
+    "description": "Get hourly usage for network flows.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "get hourly usage for network flows"
+  },
+  "GetUsageNetworkHosts": {
+    "description": "Get hourly usage for network hosts.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for network hosts"
+  },
+  "GetUsageOnlineArchive": {
+    "description": "Get hourly usage for online archive.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for online archive"
+  },
+  "GetUsageProfiling": {
+    "description": "Get hourly usage for profiled hosts.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for profiled hosts"
+  },
+  "GetUsageRumUnits": {
+    "description": "Get hourly usage for [RUM](https://docs.datadoghq.com/real_user_monitoring/) Units.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for RUM units"
+  },
+  "GetUsageRumSessions": {
+    "description": "Get hourly usage for [RUM](https://docs.datadoghq.com/real_user_monitoring/) Sessions.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for RUM sessions"
+  },
+  "GetUsageSDS": {
+    "description": "Get hourly usage for sensitive data scanner.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for sensitive data scanner"
+  },
+  "GetUsageSNMP": {
+    "description": "Get hourly usage for SNMP devices.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for SNMP devices"
+  },
   "GetUsageSummary": {
     "description": "Get all usage across your account.\n\nFor SDK users only: all fields on `UsageSummaryResponse`, `UsageSummaryDate`, and\n`UsageSummaryDateOrg` are accessible through each object's `additionalProperties` map.\nExisting typed-field getters are unchanged. New billing dimensions will not have\ntyped-field getters. Use\n[Get available fields for usage summary](https://docs.datadoghq.com/api/latest/usage-metering/get-available-fields-for-usage-summary/)\nto enumerate every available key at each response level.\n\nThis endpoint is only accessible for [parent-level organizations](https://docs.datadoghq.com/account_management/multi_organization/).",
     "summary": "Get usage across your account"
+  },
+  "GetUsageSynthetics": {
+    "description": "Get hourly usage for [synthetics checks](https://docs.datadoghq.com/synthetics/).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for synthetics checks"
+  },
+  "GetUsageSyntheticsAPI": {
+    "description": "Get hourly usage for [synthetics API checks](https://docs.datadoghq.com/synthetics/).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for synthetics API checks"
+  },
+  "GetUsageSyntheticsBrowser": {
+    "description": "Get hourly usage for synthetics browser checks.\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for synthetics browser checks"
+  },
+  "GetUsageTimeseries": {
+    "description": "Get hourly usage for [custom metrics](https://docs.datadoghq.com/developers/metrics/custom_metrics/).\n**Note:** This endpoint has been deprecated. Hourly usage data for all products is now available in the [Get hourly usage by product family API](https://docs.datadoghq.com/api/latest/usage-metering/#get-hourly-usage-by-product-family). Refer to [Migrating from the V1 Hourly Usage APIs to V2](https://docs.datadoghq.com/account_management/guide/hourly-usage-migration/) for the associated migration guide.",
+    "summary": "Get hourly usage for custom metrics"
   },
   "GetUsageTopAvgMetrics": {
     "description": "Get all [custom metrics](https://docs.datadoghq.com/developers/metrics/custom_metrics/) by hourly average. Use the month parameter to get a month-to-date data resolution or use the day parameter to get a daily resolution. One of the two is required, and only one of the two is allowed.",
