@@ -280,7 +280,20 @@ SCFW_PROXY_ENABLED=1 scfw run -- pnpm add react
 SCFW_PROXY_ENABLED=1 scfw run -- uv pip install requests
 ```
 
-To inspect commands without the `scfw run --` prefix, set `SCFW_PROXY_ENABLED` to `1` in your shell profile and configure the aliases for the package managers you use, for example `scfw configure --alias-uv --alias-pnpm`. See [Configure your environment](#configure-your-environment).
+To inspect commands without the `scfw run --` prefix, set `SCFW_PROXY_ENABLED` to `1` in your shell profile and configure the aliases for the package managers you use. For example, add the following line to `~/.zshrc` (zsh) or `~/.bashrc` (Bash):
+
+```bash
+export SCFW_PROXY_ENABLED=1
+```
+
+Then reload your shell profile and configure the aliases:
+
+```bash
+source ~/.zshrc
+scfw configure --alias-uv --alias-pnpm
+```
+
+See [Configure your environment](#configure-your-environment).
 
 In proxy mode, SCFW:
 
