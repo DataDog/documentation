@@ -505,8 +505,7 @@ OpenFeatureAPI.setProviderAndWait(provider)
 
 ### Load a subset of flags
 
-<!-- TODO: minimum version once released -->
-In `dd-sdk-android-flags` X.Y.Z and later, use `flagSelection` to load only the flags your application needs instead of every flag in the environment. Loading a subset reduces the size of the flag configuration that the SDK downloads and caches, which helps when an environment contains flags for many applications.
+In `dd-sdk-android-flags` 3.17.0 and later, use `flagSelection` to load only the flags your application needs instead of every flag in the environment. Loading a subset reduces the size of the flag configuration that the SDK downloads and caches, which helps when an environment contains flags for many applications.
 
 Call `flagSelection(tags, keyPatterns)` on `FlagsConfiguration.Builder` and pass the configuration to `Flags.enable()`. The selection is fixed when `Flags.enable()` runs and applies to every provider and `FlagsClient`. If a later launch of your app uses a different selection, the SDK does not load flags cached under the previous selection, and each client starts without cached flags until it fetches flags for the new selection.
 
