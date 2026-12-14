@@ -361,11 +361,11 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
          exporters: [datadog]
    ```
 
-1. Follow these practices in the gateway Collector configuration:
+1. Follow these practices in the gateway collector configuration:
 
    - **Memory limiter**: Place `memory_limiter` first in each pipeline so that it applies backpressure before other processors allocate memory. For sizing, see [Collector Memory Limits][15].
-   - **Datadog Connector**: Add the Datadog Connector to the gateway's traces pipeline so that it computes trace metrics for Datadog APM. If you sample traces in the gateway, place the connector before any sampling processor, as described in the [Datadog Connector documentation][16]. This keeps trace metrics based on all spans, not only sampled spans.
-   - **Tail sampling with more than one gateway replica**: Tail sampling needs all spans of a trace on the same Collector. Use the load balancing exporter in the agent Collectors to route spans by trace ID. For an example, see [Tail sampling with the load balancing exporter][17].
+   - **Datadog Connector**: Add the Datadog Connector to the gateway's traces pipeline so that it computes trace metrics for Datadog APM. If you sample traces in the gateway, place the connector before any sampling processor so that trace metrics are based on all spans, not only sampled spans. For details, see the [Datadog Connector documentation][16].
+   - **Tail sampling with more than one gateway replica**: Tail sampling needs all spans of a trace on the same collector. Use the load balancing exporter in the agent collectors to route spans by trace ID. For an example, see [Tail sampling with the load balancing exporter][17].
 
 [1]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/k8s-chart
 [2]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/datadogexporter/examples/k8s-chart/daemonset.yaml#L33-L38
