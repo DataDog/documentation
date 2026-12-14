@@ -552,6 +552,18 @@
     "description": "Get a specific Bits AI investigation by ID.",
     "summary": "Get a Bits AI investigation"
   },
+  "ResumeInvestigation": {
+    "description": "Resume a finished Bits AI investigation with a follow-up message. The investigation runs again as a\nnew attempt under the same investigation ID, starting from the conversation of its previous attempt,\nand its status changes to `in progress`. A resumed attempt uses AI credits like any other investigation run.\n\nThe request is rejected when:\n- The investigation has not finished (its status is `pending` or `in progress`): `400` with the error\n  code `FAILED_PRECONDITION`. To guide a running investigation, steer it instead.\n- The investigation has no stored conversation to resume from: `400` with the error code `FAILED_PRECONDITION`.\n- Another resume of the investigation is already in flight: `409` with the error code `ALREADY_EXISTS`.\n- AI credit products are disabled for the organization: `403` with the error code `AI_CREDITS_DISABLED`.\n- The organization does not have enough AI credits: `429` with the error code `AI_CREDITS_EXHAUSTED`.\n\nResuming must be enabled for the organization.\n\nThis endpoint requires the `bits_investigations_write` permission.",
+    "summary": "Resume a Bits AI investigation",
+    "request_description": "Resume investigation request body.",
+    "request_schema_description": "Request to resume a finished investigation with a follow-up message."
+  },
+  "SteerInvestigation": {
+    "description": "Send a steering message to a Bits AI investigation that is still running. The investigation\ntakes the message into account as it continues.\n\nThe request is rejected when:\n- The investigation has already finished: `400` with the error code `FAILED_PRECONDITION`.\n  To follow up on a finished investigation, resume it instead.\n\nSteering must be enabled for the organization.\n\nThis endpoint requires the `bits_investigations_write` permission.",
+    "summary": "Steer a Bits AI investigation",
+    "request_description": "Steer investigation request body.",
+    "request_schema_description": "Request to send a steering message to a running investigation."
+  },
   "ListAiGatewayBudgets": {
     "description": "List spend budgets for the organization, including active-window spend and effective capacity.",
     "summary": "List AI Gateway budgets"
@@ -6210,7 +6222,7 @@
     "summary": "Get all Workload Protection agent rules"
   },
   "CreateCSMThreatsAgentRule": {
-    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
+    "description": "Create a new Workload Protection agent rule with the given parameters.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL),\nfor example `exec.file.name == \"sh\"`. See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/)\nfor the syntax and the list of available event types and fields.\n\nIf `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.\nTo add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
     "summary": "Create a Workload Protection agent rule",
     "request_description": "The definition of the new agent rule",
     "request_schema_description": "Request object that includes the Agent rule to create"
@@ -6224,7 +6236,7 @@
     "summary": "Get a Workload Protection agent rule"
   },
   "UpdateCSMThreatsAgentRule": {
-    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nThis endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.",
+    "description": "Update a specific Workload Protection Agent rule.\nReturns the agent rule object when the request is successful.\n\nThe `expression` attribute is written in the Security Agent Expression Language (SECL).\nSee [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.\n\nTo add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.\nWithout it, a request that contains these actions returns a `403` error, even if the actions are disabled.",
     "summary": "Update a Workload Protection agent rule",
     "request_description": "New definition of the agent rule",
     "request_schema_description": "Request object that includes the Agent rule with the attributes to update"
