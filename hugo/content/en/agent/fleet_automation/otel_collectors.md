@@ -133,7 +133,7 @@ Use Fleet Automation to update the OTel configuration of the Agent's Collector o
 
 To edit the Collector configuration of a single Agent, see [Edit the configuration of a single Agent or its Collector][12].
 
-### Remote configuration limits
+### Remote Configuration limits
 
 Fleet Automation doesn't accept some Collector settings remotely, and it checks each configuration before it deploys it. A configuration that sets a blocked field, or a value outside the allowed limits, fails the check. Before you move a Collector configuration to Fleet Automation, check it against the following limits.
 
