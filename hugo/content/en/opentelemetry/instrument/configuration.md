@@ -1,7 +1,9 @@
 ---
-title: OpenTelemetry Environment Variables Interoperability
+title: OpenTelemetry SDK Configuration
+description: Configure DDOT SDKs and the OpenTelemetry environment variables that Datadog SDKs read, with the Datadog equivalent and the support of each variable per language.
 aliases:
   - /opentelemetry/interoperability/environment_variable_support
+  - /opentelemetry/config/environment_variable_support/
 further_reading:
     - link: '/tracing/trace_collection/library_config/dotnet-core'
       tag: 'Documentation'
@@ -41,13 +43,48 @@ The precedence rules on this page describe how *DDOT SDKs* resolve configuration
   See the relevant <a href="/tracing/trace_collection/library_config/">SDK Configuration page</a> for default values and more information.
 </div>
 
+## DDOT SDK configuration
+
+Configure DDOT SDKs with environment variables. In every language, these variables activate DDOT SDKs:
+
+```shell
+OTEL_TRACES_EXPORTER=otlp
+DD_TRACE_OTEL_ENABLED=true
+DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+DD_METRICS_OTEL_ENABLED=true
+```
+
+The logs settings depend on the language:
+
+| Language | `DD_LOGS_OTEL_ENABLED` | `DD_LOGS_INJECTION` | Why |
+|---|---|---|---|
+| Java | `true` | `true` | |
+| .NET | `false` | `true` | With `true`, the DDOT SDK also exports the `ILogger` logs over OTLP, which duplicates the logs collected from the standard output |
+| Node.js | `false` | `true` | With `true`, log injection is turned off |
+| Python | `false` | `true` | With `true`, the DDOT SDK also exports the `logging` logs over OTLP, which duplicates the logs collected from the standard output |
+| Go | `true` | Not available | Correlate the logs with the traces in code, for example with a logrus hook |
+
+Each [language page][22] gives the complete configuration, with the core configuration and the Datadog Agent for the DDOT SDK add-ons.
+
+### Sampling and trace metrics
+
+DDOT SDKs apply sampling before OTLP export and record the sampling probability in the `tracestate` of the spans. Use the versions below and a [compatible receiver][24] to extrapolate the trace metrics from that probability.
+
+| DDOT SDK | Minimum version for sampling probability in OTLP spans |
+| --- | --- |
+| Java | [1.67.0][25] |
+| Python | [4.15.0][26] |
+| Node.js | [6.20.0][27] or [5.131.0][28] |
+| Go | [2.11.0][29] |
+| .NET | [3.55.0][30] |
+
 ## Network requirements
 
 {{% otel-network-requirements %}}
 
 ## Configure signals
 
-Configure traces, metrics, and logs in DDOT SDKs with the following environment variables. Set the values explicitly for the signals you collect. See [OpenTelemetry API Support][14] for setup instructions.
+Configure traces, metrics, and logs in DDOT SDKs with the following environment variables. Set the values explicitly for the signals you collect. See [Code-based instrumentation with the OpenTelemetry API][14] for setup instructions.
 
 For language-specific defaults and additional settings, see:
 
@@ -76,7 +113,7 @@ For language-specific defaults and additional settings, see:
 
 `DD_LOGS_OTEL_ENABLED`
 : **Description**: Enables the SDK to collect logs from supported logging APIs and libraries and export them in OTLP format. <br>
-**Configuration**: Set `DD_LOGS_OTEL_ENABLED=true` to enable log collection. Set `DD_LOGS_OTEL_ENABLED=false` to disable automatic log collection.
+**Configuration**: Set `DD_LOGS_OTEL_ENABLED=true` to enable log collection. Set `DD_LOGS_OTEL_ENABLED=false` to disable automatic log collection. The recommended value depends on the language. See [DDOT SDK configuration](#ddot-sdk-configuration).
 
 ### Export runtime metrics over OTLP
 
@@ -88,7 +125,7 @@ DD_METRICS_OTEL_ENABLED=true
 OTEL_METRICS_EXPORTER=otlp
 ```
 
-This configuration enables runtime metrics collection and sends the metrics to the configured OTLP metrics endpoint. See [metrics-specific OTLP configuration][18] for endpoint settings.
+The SDK sends the runtime metrics to the configured OTLP metrics endpoint. For endpoint settings, see [metrics-specific OTLP configuration][18].
 
 ## General SDK configuration
 Datadog SDKs support the following general OpenTelemetry SDK options. For more information, see the related [OpenTelemetry documentation][9].
@@ -96,7 +133,7 @@ Datadog SDKs support the following general OpenTelemetry SDK options. For more i
 `OTEL_SERVICE_NAME`
 : **Datadog convention**: `DD_SERVICE`<br>
 Sets the `service.name` resource attribute<br>
-**Notes**: When determining the final `service.name` resource attribute, the SDK uses this variable as an input to determine the final `service.name`. See the `service.name` notes under `OTEL_RESOURCE_ATTRIBUTES` for the complete precedence order.<br>
+**Notes**: The SDK uses this variable as one input to the final `service.name` resource attribute. See the `service.name` notes under `OTEL_RESOURCE_ATTRIBUTES` for the complete precedence order.<br>
 
 `OTEL_LOG_LEVEL`
 : **Datadog convention**: `DD_LOG_LEVEL`<br>
@@ -175,7 +212,7 @@ Signal-specific variables (like `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`) always ta
 `OTEL_EXPORTER_OTLP_PROTOCOL`
 : **Description**: Specifies the transport protocol to use for all signals unless overridden. <br>
 **Accepted values**: `grpc`, `http/protobuf`, `http/json`. <br>
-**Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding official OpenTelemetry SDK for that language.
+**Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding upstream OpenTelemetry SDK for that language.
 
 `OTEL_EXPORTER_OTLP_ENDPOINT`
 : **Description**: Specifies the base URL for sending OTLP data for all signals unless overridden. <br>
@@ -191,18 +228,18 @@ Signal-specific variables (like `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`) always ta
 
 ### Metrics-specific OTLP configuration
 
-For more details on the official specification for these variables, see the [OpenTelemetry OTLP Metrics Exporter documentation][15].
+For the specification of these variables, see the [OpenTelemetry OTLP Metrics Exporter documentation][15].
 
 `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`
 : **Description**: Specifies the OTLP transport protocol to use for metrics data. Takes precedence over the general `OTEL_EXPORTER_OTLP_PROTOCOL`. <br>
 **Accepted values**: `grpc`, `http/protobuf`, `http/json`. <br>
-**Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding official OpenTelemetry SDK for that language.
+**Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding upstream OpenTelemetry SDK for that language.
 
 `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`
 : **Description**: Specifies the URL for sending OTLP metrics data. Takes precedence over the general `OTEL_EXPORTER_OTLP_ENDPOINT`. <br>
 **Default (gRPC)**: `http://localhost:4317`. <br>
 **Default (HTTP)**: `http://localhost:4318/v1/metrics`. <br>
-**Notes**: For HTTP protocols, the SDK will automatically append `/v1/metrics` if the general `OTEL_EXPORTER_OTLP_ENDPOINT` is used as a fallback.
+**Notes**: For HTTP protocols, the SDK automatically appends `/v1/metrics` when it falls back to the general `OTEL_EXPORTER_OTLP_ENDPOINT`.
 
 `OTEL_EXPORTER_OTLP_METRICS_HEADERS`
 : **Description**: Specifies a comma-separated list of key-value pairs to be used as headers on outgoing OTLP metrics requests (for example, `api-key=key,other-config=value`). Takes precedence over the general `OTEL_EXPORTER_OTLP_HEADERS`.
@@ -216,7 +253,7 @@ For more details on the official specification for these variables, see the [Ope
 `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL`
 : **Description**: Specifies the OTLP transport protocol for logs. Takes precedence over `OTEL_EXPORTER_OTLP_PROTOCOL`.
 : **Accepted values**: `grpc`, `http/protobuf`, `http/json` <br>
-: **Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding official OpenTelemetry SDK for that language.
+: **Default**: SDK-dependent. The Datadog SDK aims to match the default protocol of the corresponding upstream OpenTelemetry SDK for that language.
 
 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`
 : **Description**: Specifies the URL for sending OTLP logs. Takes precedence over `OTEL_EXPORTER_OTLP_ENDPOINT`.
@@ -256,7 +293,7 @@ Datadog SDKs support the following OpenTelemetry Logs SDK options.
 
 `OTEL_LOGS_EXPORTER`
 : **Description**: Configures the OpenTelemetry logs exporter. <br>
-**Configuration**: Follow [OpenTelemetry API Support][14] to configure log export. To disable automatic log collection, set `DD_LOGS_OTEL_ENABLED=false`.
+**Configuration**: Follow [OpenTelemetry Logs API][23] to configure log export. To disable automatic log collection, set `DD_LOGS_OTEL_ENABLED=false`.
 
 `OTEL_BLRP_MAX_QUEUE_SIZE`
 : **Description**: The maximum number of log records to hold in memory. New records are dropped when the limit is reached. <br>
@@ -290,7 +327,7 @@ Set to `false` to disable all instrumentation in the Agent<br>
 `OTEL_JAVAAGENT_CONFIGURATION_FILE`
 : **Datadog convention**: `DD_TRACE_CONFIG` <br>
 Path to valid Java properties file which contains the agent configuration<br>
-**Notes**: When OTEL_JAVAAGENT_CONFIGURATION_FILE and DD_TRACE_CONFIG are both set we apply the configuration from both files. This is an exception to the usual rule where the Datadog setting overrides the OTel one<br>
+**Notes**: When `OTEL_JAVAAGENT_CONFIGURATION_FILE` and `DD_TRACE_CONFIG` are both set, the SDK applies the configuration from both files. This is an exception to the usual rule, where the Datadog setting overrides the OTel one<br>
 
 `OTEL_INSTRUMENTATION_HTTP_CLIENT_CAPTURE_REQUEST_HEADERS`
 : **Datadog convention**: `DD_TRACE_REQUEST_HEADER_TAGS` <br>
@@ -333,10 +370,19 @@ A comma-separated list of paths to extension jar files, or folders containing ja
 [11]: https://opentelemetry.io/docs/specs/semconv/resource/#semantic-attributes-with-dedicated-environment-variable
 [12]: /tracing/trace_collection/library_config/_index
 [13]: https://opentelemetry.io/docs/specs/otel/protocol/exporter/
-[14]: /opentelemetry/instrument/ddot_sdks/api_support/
+[14]: /opentelemetry/instrument/code_based_instrumentation/
 [15]: https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/#additional-environment-variable-configuration
 [16]: /opentelemetry/guide/otlp_delta_temporality/
-[17]: /opentelemetry/instrument/ddot_sdks/#enable-otlp-trace-export
+[17]: #ddot-sdk-configuration
 [18]: #metrics-specific-otlp-configuration
 [20]: /tracing/metrics/runtime_metrics/#export-runtime-metrics-over-otlp
-[21]: /opentelemetry/instrument/ddot_sdks/#opentelemetry-trace-semantics
+[21]: #ddot-sdk-configuration
+[22]: /opentelemetry/instrument/manually_managed_sdks/
+[23]: /opentelemetry/instrument/code_based_instrumentation/logs/
+[24]: /opentelemetry/ingestion_sampling/#trace-metric-extrapolation-for-datadog-sdks
+[25]: https://github.com/DataDog/dd-trace-java/releases/tag/v1.67.0
+[26]: https://github.com/DataDog/dd-trace-py/releases/tag/v4.15.0
+[27]: https://github.com/DataDog/dd-trace-js/releases/tag/v6.20.0
+[28]: https://github.com/DataDog/dd-trace-js/releases/tag/v5.131.0
+[29]: https://github.com/DataDog/dd-trace-go/releases/tag/v2.11.0
+[30]: https://github.com/DataDog/dd-trace-dotnet/releases/tag/v3.55.0
