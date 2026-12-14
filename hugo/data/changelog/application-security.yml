@@ -20,3 +20,30 @@ entries:
       - UpdateApplicationSecurityWafExclusionFilter
       - UpdateApplicationSecurityWafPolicy
     title: Document rate-limit headers on the shared 429 responses
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateApplicationSecurityWafCustomRule
+      - CreateApplicationSecurityWafExclusionFilter
+      - CreateApplicationSecurityWafPolicy
+      - DeleteApplicationSecurityWafCustomRule
+      - DeleteApplicationSecurityWafExclusionFilter
+      - DeleteApplicationSecurityWafPolicy
+      - GetApplicationSecurityWafCustomRule
+      - GetApplicationSecurityWafExclusionFilter
+      - GetApplicationSecurityWafPolicy
+      - GetAsmServiceByName
+      - ListApplicationSecurityWAFCustomRules
+      - ListApplicationSecurityWAFPolicies
+      - ListApplicationSecurityWafExclusionFilters
+      - UpdateApplicationSecurityWafCustomRule
+      - UpdateApplicationSecurityWafExclusionFilter
+      - UpdateApplicationSecurityWafPolicy
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42746
+    operations:
+      - DeleteApplicationSecurityWafPolicy
+    title: Document 400 on the WAF policy DELETE for Datadog-managed policies

@@ -52,3 +52,19 @@ entries:
       - QueryUsers
       - UpdateConnection
     title: Document permissions on Product Analytics audience operations
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreateConnection
+      - DeleteConnection
+      - DeleteUserProfile
+      - GetAccountFacetInfo
+      - GetMapping
+      - GetUserFacetInfo
+      - ListConnections
+      - QueryAccounts
+      - QueryEventFilteredUsers
+      - QueryUsers
+      - UpdateConnection
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas

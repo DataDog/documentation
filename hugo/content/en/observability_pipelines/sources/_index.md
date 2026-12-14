@@ -34,6 +34,7 @@ These are the available sources:
 - [Amazon S3][3]
 - [Azure Event Hubs][4]
 - [Cloudflare Logpush][5]
+- [CrowdStrike Falcon Data Replicator (FDR)][26]
 - [Datadog Agent][6]
 - [Filebeat][7]
 - [Fluentd and Fluent Bit][8]
@@ -50,7 +51,7 @@ These are the available sources:
 - [Socket][19]
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy or Universal Forwarders (TCP)][21]
-- [SQL Server][26]
+- [SQL Server][27]
 - [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
@@ -79,7 +80,8 @@ These are the available sources:
 [22]: /observability_pipelines/sources/sumo_logic/
 [23]: /observability_pipelines/sources/syslog/
 [24]: /observability_pipelines/sources/websocket/
-[26]: /observability_pipelines/sources/sql_server/
+[26]: /observability_pipelines/sources/crowdstrike_fdr/
+[27]: /observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
 {{% tab "Metrics" %}}

@@ -82,7 +82,7 @@ Conditions can be based on monitor status or tags:
 - **Status-based conditions**: Notify recipients when the monitor transitions to a specific status (Alert, OK, Warn, or No data).
 - **Tag-based conditions**: Notify recipients when a specific tag key has a given value (for example, `env:prod`). Each condition supports only one tag key.
 
-Notifications can be sent to email or any integration channel. There is a limit of 50 notification recipients per rule. For more information, see [Notifications][2].
+Notifications can be sent to email or any integration channel. There is a limit of 50 notification recipients per rule. There is a limit of 10 conditions per notification rule. This limit is not configurable per organization. For more information, see [Notifications][2].
 
 #### Dynamic routing
 

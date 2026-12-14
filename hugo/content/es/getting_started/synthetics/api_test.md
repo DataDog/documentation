@@ -45,14 +45,14 @@ Los ejemplos a continuación demuestran cómo crear una [prueba HTTP][3], un sub
    - **Cree una prueba a partir de una plantilla**:
 
       1. Pase el cursor sobre una de las plantillas precargadas y haga clic en {{< ui >}}View Template{{< /ui >}}. Esto abre un panel lateral que muestra información de configuración precargada, incluyendo: Detalles de la prueba, Detalles de la solicitud, Aserciones, Condiciones de alerta y Configuración del monitor.
-      2. Haga clic en {{< ui >}}+Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
+      2. Haga clic en {{< ui >}}\+ Create Test{{< /ui >}} para abrir la página {{< ui >}}Define Request{{< /ui >}}, donde puede revisar y editar las opciones de configuración prellenadas. Los campos presentados son idénticos a los disponibles al crear una prueba desde cero.
       3. Haga clic en {{< ui >}}Save Details{{< /ui >}} para enviar su prueba de API.<br /><br>
 
         {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Video de la página de inicio de la prueba de API de Synthetics con plantillas" video="true" >}}
 
    - **Cree una prueba desde cero**:
 
-      1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `HTTP`.
+      1. Para crear una prueba desde cero, haga clic en la plantilla {{< ui >}}\+ Start from scratch{{< /ui >}}, luego seleccione el tipo de solicitud `HTTP`.
 
       2. Agregue la URL del punto de conexión que desea hacer un seguimiento. Si no sabe por dónde empezar, puede usar `https://www.shopist.io/`, una aplicación web de comercio electrónico de prueba. Si usa la URL de prueba de Shopist, el nombre de su prueba se completa automáticamente como `Test on shopist.io`.  
 
@@ -66,7 +66,7 @@ Los ejemplos a continuación demuestran cómo crear una [prueba HTTP][3], un sub
 
          {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Configuración de prueba de API" style="width:90%;">}}
 
-      6. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+      6. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Defina aserciones {#define-assertions}
 
@@ -165,7 +165,7 @@ Para crear una nueva prueba de API en varios pasos, haga clic en {{< ui >}}New T
 
 7. Para crear una variable a partir del valor del ID del carrito ubicado al final del encabezado `location`:
     - Haga clic en {{< ui >}}Extract a variable from response content{{< /ui >}}.
-    - Nombre su variable como `CART_ID`.
+    - Asigne a su variable el nombre `CART_ID`.
     - En {{< ui >}}Response Header{{< /ui >}}, seleccione `location`.
     - En el campo {{< ui >}}Parsing Regex{{< /ui >}}, agregue una expresión regular como `(?:[^\\/](?!(\\|/)))+$`.
 
@@ -221,7 +221,7 @@ Para obtener más información, consulte [Using Synthetic Test Monitors][13].
 
 ## Consulte los resultados de la prueba {#look-at-test-results}
 
-Las páginas {{< ui >}}API test{{< /ui >}} y {{< ui >}}Multistep API test detail{{< /ui >}} muestran una descripción general de la configuración de la prueba, el tiempo de actividad global asociado con los endpoints probados por ubicación, gráficos sobre el tiempo de respuesta y los tiempos de red, y una lista de resultados y eventos de la prueba.
+Las páginas {{< ui >}}API test{{< /ui >}} y {{< ui >}}Multistep API test detail{{< /ui >}} muestran una descripción general de la configuración de la prueba, el tiempo de actividad global asociado con los puntos de conexión probados por ubicación, gráficos sobre el tiempo de respuesta y los tiempos de red, y una lista de resultados y eventos de la prueba.
 
 Para solucionar problemas de una prueba fallida, revise los errores en la pestaña **Activity** o en la pestaña **Test Runs** y haga clic en un resultado de prueba fallido. Revise las aserciones fallidas y los detalles de la respuesta, como el código de estado, el tiempo de respuesta y los encabezados y el cuerpo asociados para diagnosticar el problema.
 
@@ -231,7 +231,7 @@ Con la [integración de APM con Synthetic Monitoring][14] de Datadog, acceda a l
 
 ### Inicie una Bits Investigation {#launch-a-bits-investigation}
 
-Para identificar la causa raíz de una prueba de API sintética fallida, inicie una [Bits Investigation][16]. Bits Investigation analiza los resultados de las pruebas, las trazas, los logs y las métricas para determinar la causa raíz y marcar si el error es una regresión o una configuración incorrecta.
+Para identificar la causa raíz de una prueba de API sintética fallida, inicie una [Bits Investigation][16]. Bits Investigation analiza los resultados de las pruebas, trazas, registros y métricas para revelar una causa raíz y marcar si el fallo es una regresión o una configuración incorrecta.
 
 ## Lecturas adicionales {#further-reading}
 

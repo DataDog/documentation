@@ -1,35 +1,37 @@
 ---
-description: Utiliza la llamada de retorno beforeSend para enriquecer, modificar o
-  filtrar eventos RUM antes de enviarlos a Datadog para mejorar el control de los
-  datos.
+description: Utilice el callback beforeSend para enriquecer, modificar o filtrar eventos
+  de RUM antes de que se envíen a Datadog y así tener un mayor control sobre los datos.
 further_reading:
-- link: /real_user_monitoring/explorer
+- link: /real_user_monitoring/investigate_problems/explore_retained_data/
   tag: Documentación
-  text: Visualización de tus datos RUM en el Explorador
-title: Enriquecer y controlar datos RUM de navegador con beforeSend
+  text: Visualice sus datos de RUM en el explorador
+- link: https://learn.datadoghq.com/courses/custom-data-rum-javascript
+  tag: Centro de aprendizaje
+  text: Recopile datos personalizados con RUM para aplicaciones web de JavaScript
+title: Enriquezca y controle los datos de RUM del navegador con beforeSend
 ---
+## Descripción general {#overview}
 
-## Información general
+El SDK de RUM para navegador captura eventos de RUM y completa sus atributos principales. La función callback `beforeSend` le da acceso a cada evento recopilado por el SDK de RUM antes de que se envíe a Datadog.
 
-El SDK del Navegador RUM captura eventos RUM y rellena sus atributos principales. La función de devolución de llamada `beforeSend` te da acceso a cada evento recopilado por el SDK RUM antes de enviarlo a Datadog.
+La interceptación de los eventos de RUM le permite:
 
-Interceptar los eventos del RUM te permite:
+* Enriquecer sus eventos de RUM con atributos de contexto adicionales
+* Modificar sus eventos de RUM para alterar su contenido u ocultar secuencias confidenciales (consulte la [lista de propiedades editables][1])
+* Descartar eventos de RUM seleccionados
 
-* Enriquecer los eventos del RUM con atributos de contexto adicionales
-* Modificar tus eventos RUM para cambiar su contenido u ocultar secuencias confidenciales (consulta la [lista de propiedades editables][1])
-* Descartar eventos RUM seleccionados
-
-## Estructura de eventos y contextos
-La función de devolución de llamada `beforeSend` te da acceso a dos objetos: `event` y `context`.
+## Estructura del evento y del contexto {#event-and-context-structure}
+La función callback `beforeSend` le da acceso a dos objetos: `event` y `context`.
 
 ```javascript
 function beforeSend(event, context)
 ```
 
-### Evento
-El evento es generado por el SDK del Navegador RUM. Para obtener más información sobre los distintos tipos de evento y los atributos recopilados, consulta la documentación [Datos del Navegador RUM recopilados[2].
+### Evento {#event}
+El evento se genera mediante el SDK de RUM para navegador. Para obtener más información sobre los diferentes tipos de eventos y los atributos recopilados, consulte la documentación de [datos de RUM recopilados][2].
 
-La propiedad `event.type` te permite identificar el tipo de evento:
+La propiedad `event.type` le permite identificar el tipo de evento:
+
 ```json
 {
     ...,
@@ -38,25 +40,25 @@ La propiedad `event.type` te permite identificar el tipo de evento:
 }
 ```
 
-### Contexto
-El contexto está formado por las API del navegador que activan la creación de eventos. Los valores del contexto dependen del `event.type`:
-| Tipo de evento RUM     | Contexto                                                  |
+### Contexto {#context}
+El contexto está compuesto por las API del navegador que activan la creación del evento. Los valores de contexto dependen del `event.type`:
+| Tipo de evento de RUM       | Contexto                                                         |
 |----------------------|-----------------------------------------------------------------|
-| Vista               | [Localización][3]                                                   |
-| Acción             | [Evento][4]                                                        |
-| Recurso (XHR)     | [XMLHttpRequest][5] y [PerformanceResourceTiming][6]          |
-| Recurso (Fetch)    | [Solicitud][7], [Respuesta][8] y [PerformanceResourceTiming][6]   |
+| Vista                 | [Ubicación][3]                                                   |
+| Acción               | [Evento][4]                                                      |
+| Recurso (XHR)       | [XMLHttpRequest][5] y [PerformanceResourceTiming][6]          |
+| Recurso (Fetch)     | [Request][7], [Response][8] y [PerformanceResourceTiming][6] |
 | Recurso (Otro)     | [PerformanceResourceTiming][6]                                  |
-| Error               | [Error][9] o cualquier otro valor que aparezca como error       |
-| Tarea prolongada  | [PerformanceLongTaskTiming][10]                                 |
+| Error                | [Error][9] o cualquier otro valor generado como error                |
+| Tarea larga            | [PerformanceLongTaskTiming][10]                                 |
 
-Para obtener más información sobre la estructura de los objetos de contexto, consulta el [repositorio de SDK del Navegador][11].
+Para obtener más información sobre la estructura de los objetos de contexto, consulte el [repositorio del SDK para navegador][11].
 
-## Ejemplos
+## Ejemplos {#examples}
 
-### Recopilación de cabeceras HTTP de una respuesta Fetch
+### Realizar seguimiento de solicitudes abortadas {#track-aborted-requests}
 
-Recopila cabeceras HTTP de una respuesta Fetch con la siguiente configuración `beforeSend`. Los atributos de contexto adicionales **deben** almacenarse en el objeto `event.context`.
+Realice el seguimiento de solicitudes abortadas con la siguiente configuración `beforeSend`. Los atributos de contexto adicionales **deben** almacenarse en el objeto `event.context`.
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -64,9 +66,8 @@ import { datadogRum } from '@datadog/browser-rum';
 datadogRum.init({
     ...,
     beforeSend: (event, context) => {
-        // collect a RUM resource's response headers
-        if (event.type === 'resource' && event.resource.type === 'fetch') {
-            event.context.responseHeaders = Object.fromEntries(context.response.headers)
+        if (event.type === 'resource' && context.isAborted) {
+            event.context.aborted = true
         }
         return true
     },
@@ -74,7 +75,7 @@ datadogRum.init({
 });
 ```
 
-Las siguientes pestañas muestran la información contenida en los objetos `beforeSend` de evento y contexto de este ejemplo:
+Las siguientes pestañas muestran la información contenida en los objetos de evento y contexto de `beforeSend` para este ejemplo:
 
 {{< tabs >}}
 {{% tab "Evento" %}}
@@ -123,8 +124,10 @@ Las siguientes pestañas muestran la información contenida en los objetos `befo
 ```
 {{% /tab %}}
 {{% tab "Contexto" %}}
+
 ```json
 {
+    "isAborted": false,
     "performanceEntry": {
         "name": "https://api.shopist.io/products.json",
         "entryType": "resource",
@@ -197,9 +200,9 @@ Las siguientes pestañas muestran la información contenida en los objetos `befo
 {{% /tab %}}
 {{< /tabs >}}
 
-### Descartar un error de frontend
+### Descartar un error de frontend {#discard-a-frontend-error}
 
-Descarta los errores de frontend si tu mensaje incluye "el perfil no está definido" con la siguiente configuración `beforeSend`:
+Descarte errores de frontend si su mensaje incluye "profile is not defined" con la siguiente configuración `beforeSend`:
 
 ```javascript
 import { datadogRum } from '@datadog/browser-rum';
@@ -216,7 +219,7 @@ datadogRum.init({
 });
 ```
 
-Las siguientes pestañas muestran la información contenida en los objetos `beforeSend` de evento y contexto de este ejemplo:
+Las siguientes pestañas muestran la información contenida en los objetos de evento y contexto de `beforeSend` para este ejemplo:
 
 {{< tabs >}}
 {{% tab "Evento" %}}
@@ -259,6 +262,7 @@ Las siguientes pestañas muestran la información contenida en los objetos `befo
 ```
 {{% /tab %}}
 {{% tab "Contexto" %}}
+
 ```json
 {
     "error": {
@@ -270,12 +274,12 @@ Las siguientes pestañas muestran la información contenida en los objetos `befo
 {{% /tab %}}
 {{< /tabs >}}
 
-## Referencias adicionales
+## Lecturas adicionales {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: /es/real_user_monitoring/browser/advanced_configuration/?tab=npm#modify-the-content-of-a-rum-event
-[2]: /es/real_user_monitoring/browser/data_collected/
+[1]: /es/real_user_monitoring/enrich_rum_data/modify_or_drop_rum_events/?platform=browser#modify-rum-events
+[2]: /es/real_user_monitoring/setup/data_collected/?platform=browser
 [3]: https://developer.mozilla.org/en-US/docs/Web/API/Location
 [4]: https://developer.mozilla.org/en-US/docs/Web/API/Event
 [5]: https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest

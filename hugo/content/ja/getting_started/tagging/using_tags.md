@@ -1,67 +1,67 @@
 ---
 aliases:
 - /ja/tagging/using_tags/
-description: Datadog 製品でのタグの使用方法について説明します。
+description: Datadog 製品でのタグの使用方法を学びます。
 further_reading:
 - link: https://www.datadoghq.com/blog/tagging-best-practices/
   tag: ブログ
-  text: インフラストラクチャーとアプリケーションにタグを付けるためのベストプラクティス
+  text: インフラストラクチャとアプリケーションにタグを付けるためのベストプラクティス
 - link: /getting_started/tagging/
   tag: ドキュメント
-  text: タグの概要
+  text: タグの使用を始める
 - link: /getting_started/tagging/assigning_tags/
   tag: ドキュメント
-  text: タグの割り当て方法
+  text: タグの割り当て方法を学びます
 title: タグの使用
 ---
 ## 概要 {#overview}
 
-[タグの割り当て][1]後に、Datadog プラットフォームでタグを使用して、データのフィルタリングとグループ化を開始します。タグを使用して、データを含めたり除外したりできます。
+[タグを割り当てた][1]ら、Datadog プラットフォームでタグを使用してデータをフィルタリングしたり、グループ化したりできます。タグを使用して、データを対象に含めたり、対象から除外したりできます。
 
-複数のタグを含めたり除外したりする場合:
+複数のタグを含める、または除外する場合: 
 
-* Include (含める) では `AND` ロジックを使用します
-* Exclude (除外する) では `OR` ロジックを使用します
+* 含める場合の `AND` ロジック
+* 除外する場合の `OR` ロジック
 
 ## イベント {#events}
 
-[Events Explorer][2] には、環境から指定された期間内のイベントが表示されます。タグを使用してイベントリストをフィルタリングし、イベントのサブセットに絞り込みます。`tags:` に続けてタグを入力すると、そのタグを持つホスト、[インテグレーション][3]、またはサービスからのすべてのイベントが表示されます。たとえば、`tags:(service:coffee-house)` を使用してタグ `service:coffee-house` を検索します。
+[Events Explorer][2]には、指定した期間の環境からのイベントが表示されます。タグを使用してイベントリストをフィルタリングし、特定のイベントセットに絞り込みます。`tags:` の後にタグを入力すると、そのタグを持つホスト、[インテグレーション][3]、またはサービスからのすべてのイベントを確認できます。たとえば、`tags:(service:coffee-house)` を使用してタグ `service:coffee-house` を検索します。
 
-複数のタグのいずれかに一致するイベントを検索するには、各タグを OR で区切ってください: `tags:(service:coffee-house OR host:coffeehouseprod)`。複数のタグすべてに一致するイベントを検索するには、各タグを AND で区切ってください: `tags:(service:coffee-house AND host:coffeehouseprod)`。
+複数のタグのいずれかに一致するイベントを検索するには、各タグを OR で区切ります: `tags:(service:coffee-house OR host:coffeehouseprod)`。複数のタグすべてに一致するイベントを検索するには、各タグを AND で区切ります: `tags:(service:coffee-house AND host:coffeehouseprod)`。
 
-## Dashboards {#dashboards}
+## ダッシュボード {#dashboards}
 
 {{< tabs >}}
 {{% tab "割り当て" %}}
 
-タグを使用して、[ダッシュボードグラフ][1]に表示するメトリクスをフィルタリングしたり、表示するメトリクスの集計グループを作成したりします。表示するメトリクスをフィルタリングするには、{{< ui >}}from{{< /ui >}} テキストボックスにタグを入力します。このメトリクスは、その特定のタグが割り当てられているすべてのソースで表示されます (下の例では `service:web-store`)。
+タグを使用して、[ダッシュボードグラフ][1]に表示するメトリクスをフィルタリングしたり、表示するメトリクスの集計グループを作成したりします。表示するメトリクスをフィルタリングするには、{{< ui >}}from{{< /ui >}} テキストボックスにタグを入力します。このメトリクスは、その特定のタグが割り当てられたすべてのソースについて表示されます (下の例では `service:web-store`)。
 
-{{< img src="tagging/using_tags/dashboards_tags_example.png" alt="ダッシュボードでメトリクスをフィルタリングするには、'from' フィールドにタグを追加します。この例では、メトリクスは 'service:web-store' でフィルタリングされています。" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboards_tags_example.png" alt="ダッシュボードでメトリクスをフィルタリングするには、[from](対象) フィールドにタグを追加します。この例では、メトリクスは service:web-store に絞り込まれます。" style="width:80%;">}}
 
-ブールフィルターを使用した高度なタグ値のフィルタリングも利用可能です。以下のブール構文がサポートされています。
+ブールフィルタを使用した高度なタグ値フィルタリングも利用可能です。以下のブール構文がサポートされています。
 
-* `NOT`、`!`
-* `AND`、`,`
+* `NOT`, `!`
+* `AND`, `,`
 * `OR`
 * `key IN (tag_value1, tag_value2,...)`
 * `key NOT IN (tag_value1, tag_value2,...)`
 
-`AND`、`ORs` を使用して、特定のタグ全体のメトリクスを確認します。
+`AND`、`ORs` を使用して、特定のタグ別にメトリクスを確認します: 
 
-{{< img src="tagging/using_tags/dashboard_advanced_tags_AND_OR.png" alt="AND/OR を使用したブールフィルター" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboard_advanced_tags_AND_OR.png" alt="AND/OR を使用したブールフィルタ" style="width:80%;">}}
 
-`IN`、`NOT IN` を使用して、メトリクスを特定のタグにすばやく絞り込みます。
+`IN`、`NOT IN` を使用して、メトリクスを特定のタグに素早く絞り込みます: 
 
-{{< img src="tagging/using_tags/dashboard_advanced_tags_NOT_IN.png" alt="IN/NOT IN を使用したブールフィルター" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboard_advanced_tags_NOT_IN.png" alt="IN/NOT IN を使用したブールフィルタ" style="width:80%;">}}
 
-タグを使用して集計グループを作成するには、{{< ui >}}avg by{{< /ui >}} テキストボックスにタグのキー部分を入力します。たとえば、`service:web-store` のように `service` というキーでタグ付けされたメトリクスを表示する時系列グラフがある場合、{{< ui >}}avg by{{< /ui >}} テキストボックスに `service` と入力すると、`service` タグ値ごとに 1 本の線が表示されます。各線は、その `service` タグ値を共有するすべてのソースの平均メトリクス値を表します。
+タグを使用して集計グループを作成するには、{{< ui >}}avg by{{< /ui >}} テキストボックスにタグのキー部分を入力します。たとえば、`service` というキーでタグ付けされたメトリクス (`service:web-store` など) を表示する時系列グラフがある場合、{{< ui >}}avg by{{< /ui >}} テキストボックスに `service` と入力すると、`service` タグ値ごとに 1 本の線が表示されます。各線は、その `service` タグ値を共有するすべてのソースにわたるメトリクスの平均値を表します。
 
-{{< img src="tagging/using_tags/dashboard_group_by_tags.png" alt="ダッシュボードの avg by テキストボックスのタグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboard_group_by_tags.png" alt="ダッシュボードの [avg by](平均化の基準) テキストボックス内のタグ" style="width:80%;">}}
 
-タグを使用して、ダッシュボードにイベントをオーバーレイすることもできます。これは [Events Explorer][2] と同じように機能します。
-一致するイベントは、グラフ上に垂直バーとしてオーバーレイされます。以下の例では `service:web-store` を使用しています。
+タグは、ダッシュボードにイベントをオーバーレイするためにも使用できます。これは [Events Explorer][2] と同じように機能します。
+一致するイベントは、グラフ上に垂直バーとしてオーバーレイ表示されます。以下の例では `service:web-store` を使用します。
 
-{{< img src="tagging/using_tags/dashboard_event_overlays.png" alt="タグを使用してダッシュボードに Event Overlays を追加する" style="width:80%;">}}
+{{< img src="tagging/using_tags/dashboard_event_overlays.png" alt="タグを使用してダッシュボードにイベントオーバーレイを追加する" style="width:80%;">}}
 
 [テンプレート変数][3]を使用すると、ダッシュボードのグラフで {{< ui >}}from{{< /ui >}} タグを切り替える時間を節約できます。以下の例では、`service` を使用して `service` タグキーを表しています。テンプレート変数を使用するには、グラフクエリの {{< ui >}}from{{< /ui >}} テキストボックスに `$service` テンプレート変数を追加します。
 
@@ -73,104 +73,104 @@ title: タグの使用
 {{% /tab %}}
 {{% tab "例" %}}
 
-以下は、時系列グラフエディターを使用したタグの例です。最初のスクリーンショットでは、タグは適用されておらず、すべてのホストの平均 CPU 使用率が表示されています。
+時系列グラフエディターを使用したタグの例を次に示します。最初のスクリーンショットでは、タグは適用されておらず、すべてのホストの平均 CPU(中央処理装置) 使用率が表示されています: 
 
 {{< img src="tagging/using_tags/dashboard_timeseries_graph_editor_no_tags.png" alt="タグが追加されていない時系列グラフエディター" style="width:75%;">}}
 
-次に、エディターが更新され、{{< ui >}}from{{< /ui >}} テキストボックスにタグ (`region:eastus`) が含まれるようになり、Datadog が米国東部リージョンの CPU 使用率を確認できるようになります。ここでは、`region` タグを例として使用していますが、`application`、`service`、`environment` など、Datadog プラットフォームに送信された任意のタグを使用できます。
+次に、エディターを更新して、{{< ui >}}from{{< /ui >}} テキストボックスにタグ (`region:eastus`) を含めることで、Datadog が米国東部リージョンの CPU 使用率を確認できるようにします。ここでは例として `region` タグを使用していますが、`application`、`service`、`environment` など、Datadog プラットフォームに送信された任意のタグを使用できます。
 
 {{< img src="tagging/using_tags/dashboard_timeseries_graph_editor_from_tag.png" alt="'region:us-east-1' タグでフィルタリングされた時系列グラフエディター" style="width:75%;">}}
 
-最後に、2 番目の空のフィールド ({{< ui >}}avg by{{< /ui >}}テキストボックス) を使用して、`host` ごとに個別の時系列の線を表示します。米国東部リージョンで実行されている個々のホストのサーバー CPU が表示されます。
+最後に、2 つ目の空のフィールド ({{< ui >}}avg by{{< /ui >}} テキストボックス) を使用して、`host` ごとに時系列の線を 1 本ずつ表示します。米国東部リージョンで稼働している個々のホストについて、サーバーのCPU使用率が表示されます。
 
 {{< img src="tagging/using_tags/dashboard_timeseries_graph_editor_sumby_tag.png" alt="'region:us-east-1' でフィルタリングされ、'host' でグループ化された時系列グラフエディター" style="width:75%;">}}
 
-必要に応じて、スコープをさらに絞り込むためにタグを追加します (例: `region:eastus` および `env:production` のホスト)。タグは Datadog 全体で使用でき、すべてのコア要素 (メトリクス、トレース、ログ) に適用することができます。
+必要に応じて、さらに範囲を絞り込むために追加のタグ (例: `region:eastus` や `env:production` のホスト) を追加します。タグは Datadog 全体で使用でき、すべてのコア要素 (メトリクス、トレース、ログ) に適用できます。
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## インフラストラクチャー {#infrastructure}
+## インフラストラクチャ{#infrastructure}
 
-[ホストマップ][4]、[インフラストラクチャーリスト][5]、[Containers][6]、および[プロセス][7]をフィルタリングするには、ページ上部の {{< ui >}}Filter by{{< /ui >}} テキストボックスにタグを入力します。ホストと Containers は、{{< ui >}}Group by{{< /ui >}} テキストボックスを使用してタグキーでグループ化できます。グループボックスに `service` と入力すると、各サービスがグループ見出しとして表示されます。
+[Host Map][4]、[Infrastructure List][5]、[Containers][6]、[Processes][7] をフィルタリングするには、ページ上部にある {{< ui >}}Filter by{{< /ui >}} テキストボックスにタグを入力します。ホストとコンテナは、{{< ui >}}Group by{{< /ui >}} テキストボックスを使用してタグキーごとにグループ化できます。グループボックスに `service` と入力すると、各サービスがグループ見出しとして表示されます。
 
 {{< tabs >}}
-{{% tab "Host Map (ホストマップ)" %}}
+{{% tab "[Host Map](ホストマップ)" %}}
 
 このセクションでは、タグを使用してホストをフィルタリングまたはグループ化します。
 
-{{< img src="tagging/using_tags/hostmaptags.png" alt="Host Map タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/hostmaptags.png" alt="Host Map のタグ" style="width:80%;">}}
 
-または、コンテナ
+またはコンテナ: 
 
-{{< img src="tagging/using_tags/containermaptags.png" alt="Container Map タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/containermaptags.png" alt="Container Map のタグ" style="width:80%;">}}
 {{% /tab %}}
 
-{{% tab "Infrastructure List (インフラストラクチャーリスト)" %}}
+{{% tab "[Infrastructure List](インフラストラクチャ一覧)" %}}
 
-以下は、Infrastructure List ページのテキストボックスによるフィルタリングおよびグループ化です。
+[Infrastructure List] ページにあるフィルタとグループ化のテキストボックスは以下の通りです: 
 
-{{< img src="tagging/using_tags/infrastructuretags.png" alt="インフラストラクチャーリストのタグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/infrastructuretags.png" alt="[Infrastructure List] のタグ" style="width:80%;">}}
 {{% /tab %}}
 
-{{% tab "Containers" %}}
+{{% tab "[Containers](コンテナ)" %}}
 
-以下は、Live Containers ページのテキストボックスによるフィルタリングおよびグループ化です。
+[Live Containers](ライブコンテナ) ページにあるフィルタとグループ化のテキストボックスは以下の通りです: 
 
-{{< img src="tagging/using_tags/livecontainertags.png" alt="Live Container タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/livecontainertags.png" alt="Live Container のタグ" style="width:80%;">}}
 {{% /tab %}}
 
-{{% tab "プロセス" %}}
+{{% tab "[Processes](プロセス)" %}}
 
-以下は、Live Processes ページのテキストボックスによるフィルタリングおよびグループ化です。
+[Live Processes](ライブプロセス) ページにあるフィルタとグループ化のテキストボックスは以下の通りです: 
 
-{{< img src="tagging/using_tags/liveprocessestags.png" alt="Live Process タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/liveprocessestags.png" alt="Live Process のタグ" style="width:80%;">}}
 {{% /tab %}}
 {{< /tabs >}}
 
 ## モニター {#monitors}
 
-モニターおよび[モニターのダウンタイム][31]を[割り当てられたタグ][32]でフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `tag:"<KEY>:<VALUE>"` です。たとえば、`tag:"service:coffee-house"` です。タグキーの任意の値に一致させるには、引用符内で Wildcard がサポートされていないため、引用符を使用する代わりにバックスラッシュ (`\`) でコロンをエスケープします。たとえば、`tag:service\:*` は、`service` タグを持つすべてのモニターを返します。特定のタグを持つモニターを検索から除外するには、`-` を使用します。たとえば、`-tag:"service:coffee-house"` です。
+モニターおよび[モニターのダウンタイム][31]を[割り当てられたタグ][32]でフィルタリングするには、検索バーまたはファセットチェックボックスを使用します。検索バーの形式は `tag:"<KEY>:<VALUE>"` です。例: `tag:"service:coffee-house"`。タグキーの任意の値に一致させるには、引用符内でワイルドカードがサポートされていないため、引用符を使用する代わりにバックスラッシュでコロンをエスケープします (`\`)。たとえば、`tag:service\:*` は `service` タグを持つすべてのモニターを返します。検索から特定のタグを持つモニターを除外するには、`-` を使用します。例: `-tag:"service:coffee-house"`。
 
 {{< img src="/tagging/using_tags/manage_monitor_tags.png" alt="検索バーでタグを使用してモニターをフィルタリングする" style="width:80%;">}}
 
-**注**: モニタータグは、メトリクスタグとは異なる別のものです。詳細については、[モニタータグ][30]に関するドキュメントを参照してください。
+**注**: モニタータグはメトリクスタグとは異なり、別個のものです。詳細については、[モニタータグ][30]のドキュメントを参照してください。
 
-新しいモニターを作成する場合は、以下の場所で*メトリクスタグ*を使用します。
-* これらのタグがあるメトリクスのみにモニター範囲を制限する {{< ui >}}from{{< /ui >}} テキストボックス。
-* {{< ui >}}excluding{{< /ui >}}対応するメトリクスをモニターのスコープから削除するテキストボックス。
-* {{< ui >}}avg by{{< /ui >}}モニターを各タグ値でマルチアラートモニターに変換するテキストボックス。
+新しいモニターを作成する際は、以下の項目で *メトリクスタグ* を使用します: 
+* {{< ui >}}from{{< /ui >}} テキストボックス。モニターのスコープを、それらのタグを持つメトリクスのみに制限します。
+* {{< ui >}}excluding{{< /ui >}}モニターのスコープから対応するメトリクスを除外するためのテキストボックス。
+* {{< ui >}}avg by{{< /ui >}}タグ値ごとにモニターをマルチアラートモニターに変換するためのテキストボックス。
 
 ## メトリクス {#metrics}
 
-[Metrics Explorer][8] でタグを使用して、タグでメトリクスをフィルタリングしたり、タグキーごとに複数のグラフを表示したりします。以下の例では、`service:web-store` のメトリクスをグラフ化しています。
+[Metrics Explorer][8]でタグを使用してメトリクスをフィルタリングしたり、タグキーごとに複数のグラフを表示したりできます。以下の例では、`service:web-store` にわたるメトリクスをグラフ化しています。
 
-{{< img src="tagging/using_tags/metrics_explorer.png" alt="個別のタグにスコープを絞ったメトリクスグラフ" style="width:80%;">}}
+{{< img src="tagging/using_tags/metrics_explorer.png" alt="個別のタグにスコープされたメトリクスグラフ" style="width:80%;">}}
 
-## Integrations {#integrations}
+## インテグレーション {#integrations}
 
-一部の Integrations では、オプションでタグを使用してメトリクスを制限できます。
+一部のインテグレーションでは、タグを使用してメトリクスを任意に制限できます。
 
 {{< tabs >}}
 {{% tab "AWS" %}}
 
 [AWS インテグレーションタイル][1]には、タグフィルター `to hosts with tag` と `to Lambdas with tag` があります。
 
-これらのフィールドには、EC2 または Lambda リソースの収集に使用するフィルターを定義する、カンマ区切りのタグのリスト (`<KEY>:<VALUE>` 形式) を入力できます。これらの `<KEY>:<VALUE>` を使用して、タグに基づいてモニタリング対象の関数を含めたり除外したりできます。タグを除外するように指定するには、タグキーの前に `!` を追加します。また、`?` (単一文字用) や `*` (複数文字用) などの Wildcard も使用できます。
+これらのフィールドには、EC2 または Lambda リソースの収集に使用するフィルターを定義する、タグのカンマ区切りリスト(`<KEY>:<VALUE>` 形式)を指定できます。これらの `<KEY>:<VALUE>` を使用して、タグに基づいて関数を監視対象に含めたり、監視対象から除外したりできます。タグを除外するには、タグキーの前に `!` を追加します。`?` (単一文字用)や `*` (複数文字用)などのワイルドカードも使用できます。
 
-フィルターでは、`OR` ステートメントを使用して、任意の inclusion タグが存在するリソースを含めます。以下のフィルターの例では、タグ `datadog:monitored` または `env:production` を含む EC2 インスタンスを収集します。
+フィルターは、`OR` ステートメントを使用して、包含タグのいずれかが付いたリソースを対象に含めます。次のフィルター例では、`datadog:monitored` または `env:production` のタグが付いた EC2 インスタンスを収集します: 
 
 ```text
 datadog:monitored,env:production
 ```
 
-タグの除外を指定した場合、それが優先され、`AND` ステートメントが形成されます。以下のフィルターの例では、タグ `datadog:monitored`、または `env:production`、または `c1.*` 値を持つ `instance-type` タグを含み、かつ `region:us-east-1` タグを含まない EC2 インスタンスを収集します。
+除外タグを指定した場合、その条件が優先され、`AND` ステートメントになります。次のフィルター例では、`datadog:monitored` タグ、`env:production` タグ、または値が `c1.*` の `instance-type` タグが付いており、かつ `region:us-east-1` タグが付いていない EC2 インスタンスを収集します: 
 
 ```text
 datadog:monitored,env:production,instance-type:c1.*,!region:us-east-1
 ```
 
-AWS のタグ付けに関する詳細は、[EC2][2] および [Lambda][3] ドキュメントを参照してください。
+AWS のタグ付けについて詳しくは、[EC2][2] と [Lambda][3] のドキュメントを参照してください。
 
 [1]: https://app.datadoghq.com/account/settings#integrations/amazon-web-services
 [2]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html
@@ -180,9 +180,9 @@ AWS のタグ付けに関する詳細は、[EC2][2] および [Lambda][3] ドキ
 
 [Azure インテグレーションタイル][1]には、タグフィルター `Optionally filter to VMs with tag` があります。
 
-このフィールドには、Azure VM からメトリクスを収集するために使用されるフィルターを定義する、カンマ区切りのタグのリスト (`<KEY>:<VALUE>` 形式) を入力できます。また、`?` (単一文字用) や `*` (複数文字用) などの Wildcard も使用できます。定義したタグのいずれかに一致する VM のみが Datadog にインポートされます。残りは無視されます。
+このフィールドには、Azure VM からのメトリクス収集に使用するフィルターを定義する、タグのカンマ区切りリスト(`<KEY>:<VALUE>` 形式)を指定できます。`?` (単一文字用)や `*` (複数文字用)などのワイルドカードも使用できます。定義されたタグのいずれかに一致する VM のみが Datadog にインポートされます。それ以外は無視されます。
 
-特定のタグと一致する VM は、タグの前に `!` を加えることで除外することもできます。たとえば、以下のとおりです。
+タグの前に `!` を追加すると、特定のタグに一致する VM を除外することもできます。例: 
 
 ```text
 datadog:monitored,env:production,!env:staging,instance-type:c1.*
@@ -194,15 +194,15 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 
 [Google Cloud インテグレーションタイル][1]には、タグフィルター `to hosts with tag` があります。
 
-このフィールドは、GCP からメトリクスを収集するために使用されるフィルターを定義する、GCP ラベルのカンマ区切りリスト (`<KEY>:<VALUE>` 形式) を入力できます。また、`?` (単一文字用) や `*` (複数文字用) などの Wildcard も使用できます。定義したラベルのいずれかに一致するホストのみが Datadog にインポートされます。残りは無視されます。
+このフィールドには、GCP からのメトリクス収集に使用するフィルターを定義する、GCP ラベルのカンマ区切りリスト(`<KEY>:<VALUE>` 形式)を入力できます。`?` (単一文字用)や `*` (複数文字用)などのワイルドカードも使用できます。定義されたラベルのいずれかに一致するホストのみが Datadog にインポートされます。それ以外は無視されます。
 
-特定のラベルと一致するホストは、タグの前に `!` を加えることで除外することができます。たとえば、以下のとおりです。
+タグの前に `!` を追加すると、特定のラベルに一致するホストを除外できます。例: 
 
 ```text
 datadog:monitored,env:production,!env:staging,instance-type:c1.*
 ```
 
-[ラベルの作成と管理][2]の詳細については、Google Cloud ドキュメントを参照してください。
+[ラベルの作成と管理][2]について詳しくは、Google Cloud のドキュメントを参照してください。
 
 [1]: https://app.datadoghq.com/account/settings#integrations/google-cloud-platform
 [2]: https://cloud.google.com/compute/docs/labeling-resources
@@ -214,18 +214,18 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 {{< tabs >}}
 {{% tab "Trace Explorer" %}}
 
-[Trace Explorer][1] では、検索バーまたはファセットのチェックボックスを使用して、タグでトレースをフィルタリングできます。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`service:coffee-house` です。高度な検索については、[クエリ構文][2]を参照してください。
+[Trace Explorer][1] では、検索バーまたはファセットのチェックボックスを使用して、タグでトレースをフィルタリングできます。検索バーの形式は `<KEY>:<VALUE>` です。たとえば `service:coffee-house` です。高度な検索については、[クエリ構文][2]を参照してください。
 
-{{< img src="tagging/using_tags/trace_explorer.png" alt="Trace Explorer タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/trace_explorer.png" alt="Trace Explorer のタグ" style="width:80%;">}}
 
 [1]: /ja/tracing/trace_explorer/search/
 [2]: /ja/tracing/trace_explorer/query_syntax/
 {{% /tab %}}
 {{% tab "Service Map" %}}
 
-[タグの割り当て][1]後、Service Map を使用して、特定のサービスをクリックすることでアプリケーションのさまざまな領域に移動できます。以下の例では、タグ `service:coffee-house` でフィルタリングされた [Analytics][2]、[モニター][3]、[ログ][4]、および [ホストマップ][5]が表示されています。
+[タグを割り当てた][1]後、Service Map で特定のサービスをクリックすると、アプリケーションのさまざまな領域に移動できます。以下の例では、`service:coffee-house` タグでフィルタリングされた [Analytics][2]、[Monitors][3]、[Logs][4]、[Host Map][5] を表示します。
 
-{{< img src="tagging/using_tags/servicemaptags.png" alt="Service Map タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/servicemaptags.png" alt="Service Map のタグ" style="width:80%;">}}
 
 [1]: /ja/getting_started/tagging/assigning_tags/
 [2]: /ja/tracing/app_analytics/search/
@@ -238,50 +238,50 @@ datadog:monitored,env:production,!env:staging,instance-type:c1.*
 
 ## Notebooks {#notebooks}
 
-[ノートブック][9]のグラフを作成する際、{{< ui >}}from{{< /ui >}} テキストボックスでタグを使用してメトリクスを制限します。さらに、{{< ui >}}avg by{{< /ui >}} テキストボックスでタグを使用してメトリクスをグループ化します。以下の例では、メトリクスは `service:coffee-house` に制限され、`host` でグループ化されています。
+[Notebook][9] のグラフを作成する際は、{{< ui >}}from{{< /ui >}} テキストボックスでタグを使用してメトリクスを絞り込みます。さらに、{{< ui >}}avg by{{< /ui >}} テキストボックスでタグを使用してメトリクスをグループ化します。以下の例では、メトリクスを `service:coffee-house` に絞り込み、`host` でグループ化しています。
 
-{{< img src="tagging/using_tags/notebooktags.png" alt="Notebook タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/notebooktags.png" alt="Notebook のタグ" style="width:80%;">}}
 
-タグを除外するには、`</>` を使用してテキストを編集し、`!<KEY>:<VALUE>` の形式でタグを追加します。以下の例では、`!service:coffeehouse` を使用して `service:coffeehouse` が除外されています。
+タグを除外するには、`</>` を使用してテキストを編集し、`!<KEY>:<VALUE>` 形式でタグを追加します。以下の例では、`!service:coffeehouse` を使用して `service:coffeehouse` を除外しています。
 
-{{< img src="tagging/using_tags/notebooktagsexclude.mp4" alt="Notebook Exclude タグ" video="true" width="80%">}}
+{{< img src="tagging/using_tags/notebooktagsexclude.mp4" alt="Notebook の除外タグ" video="true" width="80%">}}
 
-## ログ {#logs}
+## Logs {#logs}
 
-ログの[検索][10]、[Analytics][11]、[パターン][12]、[Live Tail][13] では、検索バーまたはファセットのチェックボックスを使用してタグでログをフィルタリングします。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`service:coffee-house` です。高度な検索については、[ログを検索][10]を参照してください。
+Logs の [Search][10]、[Analytics][11]、[Patterns][12]、[Live Tail][13] では、検索バーまたはファセットのチェックボックスを使用してタグでログをフィルタリングします。検索バーの形式は `<KEY>:<VALUE>` で、たとえば `service:coffee-house` です。高度な検索については、[ログの検索][10]を参照してください。
 
-さらに、タグはログの[パイプライン][14]をフィルタリングするためにも使用されます。たとえば、coffee-house サービスからのログのみをパイプラインに通す場合は、フィルターフィールドにタグ `service:coffee-house` を追加します。
+さらに、タグはログの [Pipeline][14] のフィルタリングにも使用します。たとえば、coffee-house サービスのログだけをパイプラインで処理するには、フィルターフィールドに `service:coffee-house` タグを追加します。
 
-## RUM および Session Replay {#rum-session-replay}
+## RUM & Session Replay {#rum-session-replay}
 
-[RUM エクスプローラー][15]は、環境から指定された一定期間内のイベントを視覚化します。
+[RUM Explorer][15] は、指定した期間に環境内で発生したイベントを可視化します。
 
-RUM イベントデータをタグでフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`service:shopist` です。高度な検索については、[RUM イベントの検索][16]を参照してください。
+タグで RUM イベントデータをフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` で、たとえば `service:shopist` です。高度な検索については、[Search RUM Events][16]を参照してください。
 
-{{< img src="tagging/using_tags/rumtags.png" alt="RUM タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/rumtags.png" alt="RUM のタグ" style="width:80%;">}}
 
 ## Synthetics {#synthetics}
 
 {{< tabs >}}
-{{% tab "Synthetic テスト" %}}
+{{% tab "Synthetic Tests" %}}
 
-[Synthetic Tests][1] ページでは、Synthetic テストの一覧が表示されます。
+[Synthetic Tests][1] ページには、Synthetic テストが一覧表示されます。
 
-テストをタグでフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`tag:mini-website` です。高度な検索については、[Synthetic テストの検索と管理][2]を参照してください。
+タグでテストをフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。例: `tag:mini-website`。高度な検索については、[Search and Manage Synthetic Tests][2]を参照してください。
 
-{{< img src="tagging/using_tags/syntheticstags.png" alt="Synthetics タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/syntheticstags.png" alt="Synthetics のタグ" style="width:80%;">}}
 
 
 [1]: https://app.datadoghq.com/synthetics/tests
 [2]: /ja/synthetics/search/
 {{% /tab %}}
-{{% tab "エクスプローラー" %}}
+{{% tab "Explorer" %}}
 
-[Synthetic Monitoring & Testing Results Explorer][1] は、[CI パイプライン][2]内でのテスト実行や実行のバッチを表示します。
+[Synthetic Monitoring & Testing Results Explorer][1] には、テスト実行と、[CI(継続的インテグレーション)パイプライン][2]での実行バッチが表示されます。
 
-テスト実行をタグでフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`@ci.provider.name:github` です。高度な検索については、[テストバッチの検索][3]を参照してください。
+タグでテスト実行をフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は`<KEY>:<VALUE>`です。例: `@ci.provider.name:github`。高度な検索については、[Search Test Batches][3]を参照してください。
 
-{{< img src="tagging/using_tags/syntheticscitags.png" alt="Synthetics と CI タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/syntheticscitags.png" alt="Synthetics と CI のタグ" style="width:80%;">}}
 
 
 [1]: https://app.datadoghq.com/synthetics/explorer/
@@ -290,32 +290,32 @@ RUM イベントデータをタグでフィルタリングするには、検索�
 {{% /tab %}}
 {{< /tabs >}}
 
-## Service Level Objectives {#service-level-objectives}
+## Service level objectives {#service-level-objectives}
 
 {{< tabs >}}
-{{% tab "SLO の管理" %}}
+{{% tab "SLOの管理" %}}
 
-SLO を[割り当てられたタグ][1]でフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`journey:add_item` です。検索から特定のタグを持つ SLO を除外するには、`-` を使用します。たとえば `-journey:add_item` です。
+[割り当てられたタグ][1]でSLOをフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` で、たとえば `journey:add_item` です。特定のタグが付いた SLO を検索結果から除外するには、`-` を使用します。たとえば `-journey:add_item` です。
 
-{{< img src="tagging/using_tags/manage_slo_tags.png" alt="SLO タグ" style="width:80%;">}}
+{{< img src="tagging/using_tags/manage_slo_tags.png" alt="SLO のタグ" style="width:80%;">}}
 
-SLO タグは、SLO の基礎となるメトリクスまたはモニターで使用されるメトリクスまたはモニタータグとは異なる別のものです。
+SLO タグは、SLO の基盤となるメトリクスやモニターで使用するメトリクスタグやモニタータグとは異なる、独立したタグです。
 
 [1]: /ja/getting_started/tagging/assigning_tags/?tab=servicelevelobjectives#ui
 {{% /tab %}}
 
 {{% tab "メトリクスベースの SLO" %}}
 
-[メトリクスベースの SLO][1] を作成する場合、SLO の成功率メトリクスクエリでメトリクスタグを使用します (すべてのメトリクスは同じセットのメトリクスタグを使用する必要があります)。
+[メトリクスベースの SLO][1] を作成する際は、SLO の成功率メトリクスクエリでメトリクスタグを使用します(すべてのメトリクスで同じメトリクスタグのセットを使用する必要があります): 
 
-メトリクスのスコープをこれらのタグのみに制限するための * {{< ui >}}from{{< /ui >}} テキストボックス。
-* {{< ui >}}sum by{{< /ui >}}SLO 全体と各タグ値のステータスの割合および残りのエラーバジェットを表示する、グループ化されたメトリクスベースの SLO を作成するためのテキストボックス。
+* {{< ui >}}from{{< /ui >}} テキストボックスを使用して、メトリクスのスコープをそれらのタグのみに制限します。
+* {{< ui >}}sum by{{< /ui >}}テキストボックスを使用して、SLO 全体と各タグ値の両方について、ステータスの割合と残りのエラーバジェットを表示する、グループ化されたメトリクスベースの SLO を作成します。
 
 [1]: /ja/service_level_objectives/metric/
 {{% /tab %}}
 {{% tab "モニターベースの SLO" %}}
 
-単一の[グループ化されたモニター][2]を使用して[モニターベースの SLO][1] を作成する場合、{{< ui >}}Calculate on selected groups{{< /ui >}} トグルを使用して、基になるモニターから最大 20 個のタグ値を選択し、SLO 全体および各タグ値のステータス割合と残りのエラーバジェットを表示します。
+単一の[グループ化されたモニター][2]を使用して[モニターベースの SLO][1]を作成する際は、{{< ui >}}Calculate on selected groups{{< /ui >}} トグルを使用して、元のモニターから最大 20 個のタグ値を選択し、SLO 全体と各タグ値の両方についてステータスの割合と残りのエラーバジェットを表示します: 
 
 {{< img src="tagging/using_tags/monitor_based_slo_tags.png" alt="モニターベースの SLO タグ" style="width:80%;">}}
 
@@ -329,11 +329,11 @@ SLO タグは、SLO の基礎となるメトリクスまたはモニターで使
 {{< tabs >}}
 {{% tab "テスト実行" %}}
 
-[CI Visibility Explorer][101] では、CI パイプラインで実行されているテスト実行を表示します。
+[CI Visibility Explorer][101] には、CI パイプラインで実行されたテストが表示されます。
 
-テスト実行をタグでフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`@test.status:failed` です。高度な検索については、[Test Optimization Explorer の検索構文][102]を参照してください。
+タグでテスト実行をフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は`<KEY>:<VALUE>`です。例: `@test.status:failed`。高度な検索については、[Test Optimization Explorer Search Syntax][102] を参照してください。
 
-{{< img src="/continuous_integration/test_runs.png" alt="CI Visibility Explorer のテスト実行" style="width:80%;">}}
+{{< img src="/continuous_integration/test_runs.png" alt="CI Visibility Explorer でのテスト実行" style="width:80%;">}}
 
 [101]: https://app.datadoghq.com/ci/test-runs
 [102]: /ja/tests/explorer/search_syntax
@@ -341,11 +341,11 @@ SLO タグは、SLO の基礎となるメトリクスまたはモニターで使
 {{% /tab %}}
 {{% tab "パイプライン実行" %}}
 
-[CI Visibility Explorer][101] は、CI パイプライン実行を表示します。
+[CI Visibility Explorer][101] には、CI パイプラインの実行結果が表示されます。
 
-タグでパイプライン実行をフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。たとえば、`@ci.provider.name:gitlab` です。高度な検索については、[CI パイプラインの検索と管理][102]を参照してください。
+タグでパイプラインの実行をフィルタリングするには、検索バーまたはファセットのチェックボックスを使用します。検索バーの形式は `<KEY>:<VALUE>` です。例: `@ci.provider.name:gitlab`。高度な検索については、[CI パイプラインの検索と管理][102] を参照してください。
 
-{{< img src="/continuous_integration/pipeline_executions.png" alt="CI Visibility Explorer のパイプライン実行" style="width:80%;">}}
+{{< img src="/continuous_integration/pipeline_executions.png" alt="CI Visibility Explorer でのパイプライン実行" style="width:80%;">}}
 
 [101]: https://app.datadoghq.com/ci/pipeline-executions
 [102]: /ja/continuous_testing/explorer/search/
@@ -355,32 +355,32 @@ SLO タグは、SLO の基礎となるメトリクスまたはモニターで使
 
 ## DORA Metrics {#dora-metrics}
 
-[DORA Metrics Explorer][33] には、DORA Metrics の集計が表示されます。表示されるメトリクスと集計をタグでフィルタリングするには、{{< ui >}}\+ Filter{{< /ui >}} ボタンを使用して既存のタグにファセットを追加します。グラフやダッシュボードでタグを使用してクエリを実行する方法については、[DORA Metrics カスタムダッシュボードの作成][34]を参照してください。
+[DORA Metrics Explorer][33] には、DORA Metrics の集計が表示されます。表示されるメトリクスと集計をタグでフィルタリングするには、{{< ui >}}\+ Filter{{< /ui >}} ボタンを使用して既存のタグのファセットを追加します。グラフやダッシュボードでタグを使用してクエリを実行する方法については、[DORA Metrics のカスタムダッシュボード作成][34] を参照してください。
 
-{{< img src="/delivery_performance/dora_metrics/dora_ui_3.png" alt="Language カスタムタグでフィルタリングされた DORA Metrics 計算の概要" style="width:80%;">}}
+{{< img src="/delivery_performance/dora_metrics/dora_ui_3.png" alt="Language カスタムタグでフィルタリングされた DORA Metrics の計算結果の概要" style="width:80%;">}}
 
-## Developers {#developers}
+## 開発者 {#developers}
 
-タグは [API][17] でさまざまな使い方ができます。
+タグは、[API][17] (アプリケーションプログラミングインターフェース) でさまざまな方法で使用できます。
 
-各セクションへのリンクはこのリストをご覧ください。
+各セクションへのリンクについては、このリストを参照してください。
 
-* [モニターのダウンタイムのスケジューリング][18]
-* [Event Explorer のクエリ][19]
-* [ホストの検索][20]
-* [AWS][21] や [Google Cloud][22] のインテグレーション
-* [時系列ポイントのクエリ][23]
-* [すべてのモニターの詳細を取得][24]
-* [モニターのミュート][25]
-* [モニターの検索][24]
-* [モニターグループの検索][24]
-* [スクリーンボードの作成][26]
-* [Timeboard の作成][26]
-* [SLO の作成][27]
-* [SLO の詳細を取得][28]
-* [SLO の更新][29]
+* [モニターのダウンタイムをスケジュールする][18]
+* [イベントエクスプローラーでクエリを実行する][19]
+* [ホストを検索する][20]
+* [AWS][21]および[Google Cloud][22]のインテグレーション
+* [時系列ポイントをクエリする][23]
+* [すべてのモニターの詳細を取得する][24]
+* [モニターをミュートする][25]
+* [モニター検索][24]
+* [モニターグループ検索][24]
+* [スクリーンボードを作成する][26]
+* [タイムボードを作成する][26]
+* [SLO (サービスレベル目標) を作成する][27]
+* [SLO の詳細を取得する][28]
+* [SLO を更新する][29]
 
-## 参考資料 {#further-reading}
+## 詳細情報 {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
@@ -398,8 +398,8 @@ SLO タグは、SLO の基礎となるメトリクスまたはモニターで使
 [12]: /ja/logs/explorer/patterns/
 [13]: /ja/logs/live_tail/
 [14]: /ja/logs/log_configuration/pipelines
-[15]: /ja/real_user_monitoring/explorer/
-[16]: /ja/real_user_monitoring/explorer/search/
+[15]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/
+[16]: /ja/real_user_monitoring/investigate_problems/explore_retained_data/search/
 [17]: /ja/api/
 [18]: /ja/api/v1/downtimes/#schedule-a-downtime
 [19]: /ja/api/v1/events/#query-the-event-stream

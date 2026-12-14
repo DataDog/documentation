@@ -169,3 +169,25 @@ entries:
       - ValidatePipeline
     title: Document anomaly_detection and end_to_end_acknowledgements in 
       Observability Pipelines config
+  - change_type: modified
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42439
+    operations:
+      - CreatePipeline
+      - DeletePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Use JSONAPIErrorResponse for 429 TooManyRequestsResponse schemas
+  - change_type: modified
+    date: '2026-12-08'
+    link: https://github.com/DataDog/documentation/pull/42578
+    operations:
+      - CreatePipeline
+      - GetPipeline
+      - ListPipelines
+      - UpdatePipeline
+      - ValidatePipeline
+    title: Update documentation for Observability Pipelines CrowdStrike FDR 
+      visibility timeout setting
