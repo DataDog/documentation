@@ -312,6 +312,7 @@ Each supported language collects a set of runtime metrics that provide insights 
 {{< /tab >}}
 
 {{< tab "Go" >}}
+<div class="alert alert-info">This list covers the original metric set only. It doesn't include the <code>runtime.go.metrics.*</code> metrics that the Go tracer sends by default in v2.2.2+ and v1.74.5+.</div>
 {{< get-metrics-from-git "go" >}}
 {{< /tab >}}
 
