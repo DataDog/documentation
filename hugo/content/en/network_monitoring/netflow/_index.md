@@ -221,7 +221,7 @@ To export App-ID data, enable {{< ui >}}PAN-OS Field Types{{< /ui >}} in the fir
 
 #### Configuration for Bidirectional Flows from Cisco FirePower firewalls
 
-Some Cisco FirePower firewalls export flow telemetry in a format where the flows are bidirectional. To allow the Agent to parse these flows correctly, use the `enable_biflow_parsing: true` parameter: 
+Some Cisco FirePower firewalls export flow telemetry in a format where the flows are bidirectional. To allow the Agent to parse these flows correctly, use the `enable_biflow_parsing: true` parameter. This is available in Agent 7.82 and later. 
 
 ```yaml
 network_devices:
