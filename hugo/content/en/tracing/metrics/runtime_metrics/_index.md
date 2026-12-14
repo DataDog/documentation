@@ -73,7 +73,7 @@ Runtime metrics are available for several programming languages and runtimes, wi
 
 {{% tab "Go" %}}
 
-  - **Enabled By Default**: Yes, in v2.2.2+. No, in earlier versions.
+  - **Enabled By Default**: Yes, for the `runtime.go.metrics.*` metrics in v2.2.2+. The original metric set is off by default.
   - **Library Version**: 1.18.0+
   - **Runtimes**: All supported Go versions
 
@@ -157,7 +157,11 @@ Use the following environment variables to configure runtime metrics in your app
 
 `DD_RUNTIME_METRICS_ENABLED`
 : **Default**: `true` for Java and .NET 6+ (v3.40.0+), `false` for all other languages and runtimes. <br>
-**Description**: Enables the collection of runtime metrics. Metrics are sent to the Datadog agent, as configured for the instrumented application.
+**Description**: Enables the collection of runtime metrics. Metrics are sent to the Datadog agent, as configured for the instrumented application. For Go, this variable controls the original metric set only. See `DD_RUNTIME_METRICS_V2_ENABLED`.
+
+`DD_RUNTIME_METRICS_V2_ENABLED`
+: **Default**: `true` in Go v2.2.2+. Go only. <br>
+**Description**: Enables the collection of the `runtime.go.metrics.*` metrics. Set it to `false` to turn them off.
 
 `DD_RUNTIME_METRICS_RUNTIME_ID_ENABLED`
 : **Default**: `true` for Java, `false` for Node.js, Ruby, and Python. Does not exist for .NET and Go; the `runtime_id` is always reported. <br>
@@ -223,9 +227,9 @@ end
 
 {{% tab "Go" %}}
 
-In v2.2.2+, the Go tracer sends runtime metrics by default. To turn them off, set `DD_RUNTIME_METRICS_V2_ENABLED=false`.
+In v2.2.2+, the Go tracer sends the `runtime.go.metrics.*` metrics by default. To turn them off, set `DD_RUNTIME_METRICS_V2_ENABLED=false`.
 
-In earlier versions, enable runtime metrics with [environment variables](#environment-variables) or in code:
+To also send the original metric set, or to enable runtime metrics in versions before v2.2.2, use [environment variables](#environment-variables) or code:
 
 ```go
 // Basic configuration
