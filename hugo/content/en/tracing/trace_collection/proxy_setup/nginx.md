@@ -274,7 +274,7 @@ data:
 Ensure that your Datadog Agent has [gRPC OTLP Ingestion enabled][1] to act as an OpenTelemetry Collector.
 
 **2. Overriding Helm chart values**<br>
-To customize the Ingress-NGINX Helm chart and enable OpenTelemetry instrumentation, create a YAML file or modify an existing one with the following configuration. The `enable-opentelemetry` key in `controller.config` turns on the controller's built-in OpenTelemetry module:
+To customize the Ingress-NGINX Helm chart and enable OpenTelemetry instrumentation, create a YAML file or modify an existing one with the following configuration:
 
 {{< code-block lang="yaml" filename="values.yaml" >}}
 controller:
