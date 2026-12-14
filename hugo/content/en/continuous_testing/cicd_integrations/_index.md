@@ -29,8 +29,6 @@ further_reading:
 
 <div class="alert alert-info">This page is about running Continuous Testing tests in your continuous integration (CI) and continuous delivery (CD) pipelines. If you want to bring your CI/CD metrics and data into Datadog dashboards, see the <a href="/continuous_integration/" target="_blank">CI Visibility</a> section.</div>
 
-{{< partial name="synthetics/access-token-enforcement.html" >}}
-
 ## Overview
 
 In addition to running tests at predefined intervals, you can reuse your Datadog Synthetic tests and run them on-demand using the `@datadog/datadog-ci` package or the API. Run Datadog Continuous Testing tests in your continuous integration (CI) pipelines to block branches from being deployed and breaking your application in production.

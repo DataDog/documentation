@@ -23,22 +23,22 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">Starting <strong>January 18, 2027</strong>, Datadog accepts only access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
+Datadog requires access tokens or [Workload Identity Federation][1] (WIF) to create, edit, or run Synthetic tests and test suites with the API. This applies to [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients. Requests that use application keys for these operations fail with a `403 access_token_required` error.
 
-This applies to [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients. Interactive login to the Datadog web app and OAuth-based clients are not affected by this change.
+Interactive login to the Datadog web app and OAuth-based clients are not affected.
 
-Access tokens work with all Synthetics API operations, so you can migrate before the enforcement date. To pick a replacement, see [Choose a credential](#choose-a-credential).
+To pick a replacement for your application keys, see [Choose a credential](#choose-a-credential).
 
-### Are you affected?
+### Who needs to migrate
 
-This change affects you if you use application keys to create, modify, or run Synthetic tests or test suites through automation, including:
+You need to migrate if you use application keys to create, modify, or run Synthetic tests or test suites through automation, including:
 
 - Terraform (the `datadog_synthetics_test` resource)
 - `datadog-ci` and the CI integrations built on it, such as the [GitHub Action][5] and the [Azure DevOps extension][6]
 - [Datadog API clients][7]
 - Custom scripts that call the [Synthetics API][8]
 
-### Why this change
+### Why access tokens are required
 
 Application keys are long-lived by default and do not require authorization scopes, which makes them attractive targets for attackers. Because Synthetic tests can reference sensitive credentials, Datadog requires access tokens with explicit permission scopes to create, modify, and run them. This enforces the principle of least privilege and reduces the risk of unauthorized access to sensitive information.
 

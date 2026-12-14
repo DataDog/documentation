@@ -15,8 +15,6 @@ further_reading:
 
 ## Overview
 
-{{< partial name="synthetics/access-token-enforcement.html" >}}
-
 Monitoring your application end-to-end is crucial to understanding your users' experience. The [Datadog test recorder][1] allows you to simplify configuration for these complex testing workflows. However, you may want to manage your Synthetics resources programmatically and define browser tests with the API or through [Terraform][14].
 
 ## Manage your browser tests with the API

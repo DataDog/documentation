@@ -15,8 +15,6 @@ further_reading:
 
 ## Overview
 
-{{< partial name="synthetics/access-token-enforcement.html" >}}
-
 This guide contains examples of configuration files and links to [Terraform][2] resources you can use to create API tests, as well as associated synthetics resources such as global variables.
 
    - If you're using the API, see the [JSON configuration examples](#json-configuration) 
