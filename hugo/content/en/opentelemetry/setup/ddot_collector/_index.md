@@ -19,6 +19,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/datadog-distribution-otel-collector/"
   tag: "Blog"
   text: "Unify OpenTelemetry and Datadog with the DDOT Collector"
+- link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+  tag: "Blog"
+  text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 - link: "https://www.datadoghq.com/architecture/monitoring-kubernetes-with-datadog-distribution/"
   tag: "Architecture Center"
   text: "Monitoring Kubernetes with the DDOT Collector"
@@ -198,7 +201,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[2]: /opentelemetry/setup/ddot_collector/custom_components
+[2]: /opentelemetry/setup/agent/custom_components
 [11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md

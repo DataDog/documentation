@@ -4,7 +4,7 @@ aliases:
 - /es/incident_response/case_management/troubleshooting/
 title: Solución de problemas
 ---
-## Resumen {#overview}
+## Descripción general {#overview}
 
 Esta guía tiene como objetivo ayudarle a resolver problemas con integraciones de terceros en Work Management. Si continúa teniendo problemas, comuníquese con el [soporte de Datadog][1] para obtener más ayuda.
 

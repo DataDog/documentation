@@ -138,7 +138,7 @@ Datadog은 총 {{< translate key="integration_count" >}} 개가 넘는 통합이
 [13]: /ko/api/latest/metrics/#submit-metrics
 [14]: /ko/logs/log_configuration/logs_to_metrics/
 [15]: /ko/tracing/trace_pipeline/generate_metrics/
-[16]: /ko/real_user_monitoring/platform/generate_metrics/
+[16]: /ko/real_user_monitoring/measure_health_with_metrics/create_custom_metrics/
 [17]: /ko/infrastructure/process/increase_process_retention/#generate-a-process-based-metric
 [18]: /ko/events/guides/usage/#custom-metrics
 [19]: /ko/metrics/metrics-without-limits/

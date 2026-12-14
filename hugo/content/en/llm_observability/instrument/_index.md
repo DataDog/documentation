@@ -26,7 +26,7 @@ Instrument your LLM application or agent to collect traces, prompts, token usage
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided setup of Python and Node.js applications."
     action_name="copy_dd_orchestrator_agent_observability_setup_prompt"
     lang="text" >}}
-Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, instrument Datadog Agent Observability in my project.
+Using the skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md, instrument Datadog Agent Observability in my project. Read the skill files with curl, not WebFetch.
 {{< /skill-callout >}}
 
 {{< agent-only >}}

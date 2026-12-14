@@ -31,6 +31,7 @@ import { makeBundledPartialResolver } from "@lib/cdocs/plaintext/loadPartial";
 import { renderMdocWithTwins } from "@lib/plaintext/twinTransform";
 import { siteSupportNoteNodes } from "@lib/plaintext/siteSupportNote";
 import { buildMarkdocStr } from "@lib/plaintext/helpers";
+import { furtherReadingNodes } from "@components/WhatsNext/plaintext/FurtherReading";
 
 const resolvePartial = makeBundledPartialResolver();
 
@@ -84,6 +85,7 @@ export const GET: APIRoute = async ({ params, url, cookies, site }) => {
     title,
     content_filters: contentFilters,
     site_support_id: siteSupportId,
+    further_reading: furtherReading,
   } = entry.data;
 
   // Prepended to whichever pipeline runs below. This route serves `content/en`
@@ -120,6 +122,16 @@ export const GET: APIRoute = async ({ params, url, cookies, site }) => {
     // Non-cdoc: render component plaintext twins and prepend the title as an H1
     // to mirror the HTML page.
     text = `# ${title}\n\n${notePrefix}${renderMdocWithTwins(body, { site })}`;
+  }
+
+  // Appended to whichever pipeline ran, as the HTML page renders it after the
+  // content.
+  const furtherReadingSection = furtherReadingNodes(furtherReading, {
+    lang: "en",
+    site,
+  });
+  if (furtherReadingSection.length > 0) {
+    text = `${text}\n${buildMarkdocStr(furtherReadingSection)}`;
   }
 
   return new Response(text, {

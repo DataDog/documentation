@@ -202,18 +202,6 @@ Lists available metrics, with options for filtering and metadata.
 - List CPU-related metrics for our infrastructure.
 - Find metrics tagged with `service:api`.
 
-### `search_datadog_entities`
-*Toolset: **core***\
-*Permissions Required: `Service Catalog Read`*\
-Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
-
-- Find services related to payment processing.
-- List services owned by the platform team.
-- Show me all upstream services that call the checkout service.
-- What downstream services does the payment API depend on?
-
-<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
-
 ### `search_datadog_spans`
 *Toolset: **core***\
 *Permissions Required: `APM Read`*\
@@ -1620,7 +1608,7 @@ Deletes a derived metric definition. Deleting a definition can break dashboards,
 Tools for searching and reading published Datadog documentation, with source URLs your agent can cite.
 
 ### `search_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Searches published Datadog documentation and returns up to 10 matching passages with links to their source pages. Returns source passages, not a generated answer. Supports English, French, Japanese, Korean, and Spanish. Other languages return no results. Search uses AI models to match by meaning. If your organization has [disabled AI providers][92], search matches by keyword only.
 
@@ -1629,7 +1617,7 @@ Searches published Datadog documentation and returns up to 10 matching passages 
 - Which Datadog Agent settings control container log collection?
 
 ### `read_datadog_documentation`
-*Toolset: **documentation***\
+*Toolsets: **core**, **documentation***\
 *Permissions Required: None*\
 Reads a full Datadog documentation page from a `docs.datadoghq.com` URL or a document ID returned by `search_datadog_documentation`. Reads long pages in parts. Site-specific values, such as endpoints, appear as placeholders like `<YOUR_MCP_SERVER_ENDPOINT>`.
 
@@ -1969,20 +1957,6 @@ Cancels an active (running or pending) deployment. The cancellation is irreversi
 
 - Cancel the Agent upgrade deployment that is running right now.
 
-## Fleet Remediation
-
-Tools for inspecting Agent Health issues detected across your fleet, each with its category, severity, type, and affected resources.
-
-### `list_agent_health_issues`
-*Toolset: **fleet-remediation***\
-*Tool status: **Preview***\
-*Permissions Required: `Hosts Read`*\
-Lists open Agent Health issues for your organization. Filter by severity, category, issue type, resource kind (host, deployment, cluster, Cluster Agent, or OTel), and resource ID, and optionally return per-issue-type counts.
-
-- List all open Agent Health issues.
-- Show high-severity Agent Health issues for host `prod-web-01`.
-- Break down open Agent Health issues by issue type.
-
 ## Forms
 
 Tools for creating, publishing, and managing [forms][72], including reading form definitions and submitted responses.
@@ -2233,6 +2207,31 @@ Follows one GPU kernel of a training or inference workload over time, through th
 
 - Has this attention kernel gotten slower over the past day?
 - Show me the p99 duration of this kernel over time.
+
+## Internal Developer Portal
+
+Tools for the [Internal Developer Portal][152], including searching the entities in Datadog's Catalog and discovering the entity kinds, attributes, and relationships that each kind supports.
+
+### `get_datadog_entity_schema`
+*Toolset: **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Lists the entity kinds in Datadog's Catalog that you can search, or describes one kind's attributes, relationships, and supported filters. Use it before `search_datadog_entities` to find the exact field and relationship names to query.
+
+- What kinds of entities can be searched in the catalog?
+- What attributes and relationships does the service kind have?
+- Which fields can be filtered on for the team kind?
+
+### `search_datadog_entities`
+*Toolsets: **core**, **idp***\
+*Permissions Required: `Service Catalog Read`*\
+Searches Datadog's Catalog for service identity, ownership and upstream and downstream dependencies.
+
+- Find services related to payment processing.
+- List services owned by the platform team.
+- Show me all upstream services that call the checkout service.
+- What downstream services does the payment API depend on?
+
+<div class="alert alert-info"><code>search_datadog_services</code> and <code>search_datadog_service_dependencies</code> tools are deprecated, use <code>search_datadog_entities</code> instead.</div>
 
 ## Investigations
 
@@ -4507,7 +4506,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [56]: /account_management/rbac/permissions/
 [57]: /notebooks/
 [58]: /real_user_monitoring/
-[59]: /real_user_monitoring/rum_without_limits/
+[59]: /real_user_monitoring/retain_and_recover_valuable_sessions/
 [60]: /security/detection_rules/
 [61]: /security/suppressions/
 [62]: /experiments/
@@ -4521,7 +4520,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [70]: /data_observability/
 [71]: /account_management/audit_trail/
 [72]: /actions/forms/
-[73]: /real_user_monitoring/operations_monitoring/
+[73]: /real_user_monitoring/track_critical_operations/
 [74]: /sheets/
 [75]: /bits_ai/bits_chat/
 [76]: /bits_ai/bits_investigation/
@@ -4546,7 +4545,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [95]: /logs/log_configuration/archives/
 [96]: /metrics/derived-metrics/
 [97]: /infrastructure/process/
-[98]: /real_user_monitoring/rum_without_limits/retention_filters/#cross-product-retention-filters
+[98]: /real_user_monitoring/retain_and_recover_valuable_sessions/configure_retention_filters/#cross-product-retention-filters
 [99]: /account_management/billing/ai_credits/
 [100]: /integrations/kubernetes_audit_logs/
 [101]: /gpu_monitoring/
@@ -4569,6 +4568,7 @@ Cancels a workflow run in progress. Invoke this tool only when the user intends 
 [149]: /mcp_server/code_execution/#review-and-retry-write-operations-safely
 [150]: /mcp_server/code_execution/#what-the-sandbox-can-access
 [151]: /data_streams/
+[152]: /internal_developer_portal/
 
 ## Further reading
 
