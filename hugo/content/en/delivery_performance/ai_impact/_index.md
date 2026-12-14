@@ -59,13 +59,11 @@ The {{< ui >}}Coding Agents{{< /ui >}} view includes both coding assistants and 
 
 For more on how Datadog detects coding assistants and autonomous agents, see [How AI detection works][3].
 
-<!-- Open question for PM review: the Coding Agents view was renamed from Coding Assistants. The existing screenshot (static/images/delivery_performance/ai_impact/ai_impact_overview.png) is not used on this page and may need replacing with a Coding Agents screenshot before publishing. -->
-
 {{< img src="/ai_impact/coding-agents.png" alt="Coding Agents view showing the impact of coding assistants and autonomous agents" >}}
 
 ### Compare impact of coding agents
 
-The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares coding agents and groups results by a dimension you choose—such as AI tools, LLM models, teams, or repositories—so you can see where coding agents have the most effect. 
+The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares coding agents and groups results by a dimension you choose—such as AI tools, LLM models, teams, or repositories—so you can see where coding agents have the most effect.
 
 Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want to analyze. Some dimensions allow you to select additional options for comparison.
 
@@ -122,7 +120,7 @@ The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activi
 
 ### Compare impact of review agents
 
-The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares review agents and groups results by a dimension you choose—such as team, service, or repository—so you can see where review agents have the most effect. 
+The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares review agents and groups results by a dimension you choose—such as team, service, or repository—so you can see where review agents have the most effect.
 
 Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want to analyze. Within the table, expand a row to display detailed metrics for each review agent within that grouping.
 
