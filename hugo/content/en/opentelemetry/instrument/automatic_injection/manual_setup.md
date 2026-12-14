@@ -20,7 +20,7 @@ Use this page if you already run an OpenTelemetry Operator and OpenTelemetry Col
 1. The OpenTelemetry Operator.
 2. An OpenTelemetry Collector running as a DaemonSet.
 3. With DDOT SDKs, a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons.
-4. The `Instrumentation` resource, which gives the OpenTelemetry SDK images and their configuration.
+4. An `Instrumentation` custom resource, a Kubernetes resource type that the OpenTelemetry Operator defines. It gives the OpenTelemetry SDK images and their configuration.
 
 Skip the steps for components that are already installed. Then [annotate your workloads][2].
 
