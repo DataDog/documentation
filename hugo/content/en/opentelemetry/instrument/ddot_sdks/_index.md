@@ -11,6 +11,9 @@ further_reading:
     - link: '/opentelemetry/compatibility/'
       text: 'OpenTelemetry feature compatibility'
       tag: 'Documentation'
+    - link: '/opentelemetry/setup/agent/collector/'
+      text: "Agent's Collector"
+      tag: 'Documentation'
     - link: '/opentelemetry/setup/ddot_collector/'
       text: 'DDOT Collector'
       tag: 'Documentation'
@@ -34,7 +37,7 @@ DDOT SDKs add capabilities such as Live Debugger, Dynamic Instrumentation, SQL q
 
 ## Prerequisites
 
-Install and attach a DDOT SDK to your service, and provide a reachable OTLP-compatible receiver that forwards telemetry to Datadog. Datadog recommends the [DDOT Collector][export-2]. DDOT SDKs also work well with the [upstream OpenTelemetry Collector][export-3].
+Install and attach a DDOT SDK to your service, and provide a reachable OTLP-compatible receiver that forwards telemetry to Datadog. Datadog recommends the [Agent's Collector][export-1], which runs alongside the Datadog Agent that some DDOT SDK capabilities need. DDOT SDKs also work with the [DDOT Collector][export-2] and the [upstream OpenTelemetry Collector][export-3].
 
 ## Deployment methods
 
@@ -215,6 +218,7 @@ View your application's traces in [Trace Explorer][10], metrics in [Metrics Expl
 [21]: /profiler/enabling/full_host/
 [22]: /opentelemetry/config/log_collection/#activate-log-integration-pipelines
 
+[export-1]: /opentelemetry/setup/agent/collector/
 [export-2]: /opentelemetry/setup/ddot_collector/
 [export-3]: /opentelemetry/setup/collector_exporter/
 [export-4]: https://opentelemetry.io/docs/specs/otel/protocol/exporter/
