@@ -33,7 +33,7 @@ Go applications include the OpenTelemetry SDK and its instrumentation at build t
 - The DDOT SDK for Go:
   - **Minimum version**: v2.12.0. `orchestrion pin` adds the latest version to your `go.mod`.
   - **Supported protocols**: `http/protobuf`
-- An OTLP receiver that the application can reach. Datadog recommends the [Agent's Collector][42], which runs alongside the Datadog Agent that some DDOT SDK capabilities need. The [DDOT Collector][31], which is in Preview, and the [upstream OpenTelemetry Collector][32] also work. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [DDOT Collector][31], which is in Preview, and the [upstream OpenTelemetry Collector][32] also work. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 Run the commands in your Go module's directory.

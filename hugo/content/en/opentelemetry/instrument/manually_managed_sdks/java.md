@@ -33,7 +33,7 @@ Instrument a Java application by attaching the Java agent of an OpenTelemetry SD
 - The DDOT SDK for Java:
   - **Minimum version**: v1.68.0. The download command in the example gets the latest version.
   - **Supported protocols**: `http/protobuf` (default), `grpc`, `http/json`
-- An OTLP receiver that the application can reach. Datadog recommends the [Agent's Collector][42], which runs alongside the Datadog Agent that some DDOT SDK capabilities need. The [DDOT Collector][31], which is in Preview, and the [upstream OpenTelemetry Collector][32] also work. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
+- An OTLP receiver that the application can reach. Datadog recommends the [Agent's Collector][42]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. The [DDOT Collector][31], which is in Preview, and the [upstream OpenTelemetry Collector][32] also work. You choose the OpenTelemetry SDK and the OpenTelemetry Collector independently.
 - Recommended: a [Datadog Agent for the DDOT SDK add-ons](/opentelemetry/instrument/ddot_sdks/#the-datadog-agent-for-the-add-ons), such as Live Debugger and Continuous Profiler.
 
 
