@@ -31561,6 +31561,463 @@ components:
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
+    ConfigurationPoliciesResponse:
+      description: "Response containing a list of configuration policies."
+      properties:
+        data:
+          description: "The configuration policies."
+          items:
+            $ref: "#/components/schemas/ConfigurationPolicyData"
+          type: array
+        included:
+          description: "Related resources requested with the `include` query parameter."
+          items:
+            $ref: "#/components/schemas/TeamReference"
+          type: array
+      required:
+        - data
+      type: object
+    ConfigurationPolicyAttributes:
+      description: "Attributes of a configuration policy."
+      properties:
+        compliance_score:
+          description: "The share of responders the policy applies to who comply with it, from `0` to `1`, as of the last evaluation. Policies that have not been evaluated yet report `1`."
+          example: 0.7
+          format: double
+          maximum: 1
+          minimum: 0
+          type: number
+        enabled:
+          description: "Whether the configuration policy is evaluated."
+          example: true
+          type: boolean
+        enforced:
+          description: "Whether the configuration policy blocks notification rule changes that would break it. When `false`, the policy only warns."
+          example: true
+          type: boolean
+        evaluated_at:
+          description: "When responders were last evaluated against the configuration policy."
+          example: "2026-12-01T10:00:00Z"
+          format: date-time
+          type: string
+        policy_type:
+          $ref: "#/components/schemas/ConfigurationPolicyPolicyType"
+        scope:
+          $ref: "#/components/schemas/ConfigurationPolicyScope"
+      required:
+        - policy_type
+        - enabled
+        - enforced
+        - scope
+        - compliance_score
+      type: object
+    ConfigurationPolicyChannel:
+      description: "The notification channel a responder must use to satisfy the configuration policy. `any` accepts every channel."
+      enum:
+        - any
+        - sms
+        - email
+        - push
+        - voice
+      example: push
+      type: string
+      x-enum-varnames:
+        - ANY
+        - SMS
+        - EMAIL
+        - PUSH
+        - VOICE
+    ConfigurationPolicyCreateRequest:
+      description: "Request to create a configuration policy."
+      properties:
+        data:
+          $ref: "#/components/schemas/ConfigurationPolicyCreateRequestData"
+      required:
+        - data
+      type: object
+    ConfigurationPolicyCreateRequestData:
+      description: "Data for creating a configuration policy."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ConfigurationPolicyRequestAttributes"
+        relationships:
+          $ref: "#/components/schemas/ConfigurationPolicyRequestRelationships"
+        type:
+          $ref: "#/components/schemas/ConfigurationPolicyType"
+      required:
+        - type
+        - attributes
+      type: object
+    ConfigurationPolicyData:
+      description: "A configuration policy."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ConfigurationPolicyAttributes"
+        id:
+          description: "The configuration policy's unique identifier."
+          example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ConfigurationPolicyRelationships"
+        type:
+          $ref: "#/components/schemas/ConfigurationPolicyType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ConfigurationPolicyPolicyType:
+      default: notification_profile
+      description: "The kind of requirement the configuration policy enforces. `notification_profile` checks responders' notification rules."
+      enum:
+        - notification_profile
+      example: notification_profile
+      type: string
+      x-enum-varnames:
+        - NOTIFICATION_PROFILE
+    ConfigurationPolicyRelationships:
+      description: "Relationships of a configuration policy."
+      properties:
+        teams:
+          $ref: "#/components/schemas/DataRelationshipsTeams"
+      type: object
+    ConfigurationPolicyRequestAttributes:
+      description: "Attributes for creating or replacing a configuration policy. Every attribute is required; `false` and `0` are valid values."
+      properties:
+        enabled:
+          description: "Whether the configuration policy is evaluated."
+          example: true
+          type: boolean
+        enforced:
+          description: "Whether the configuration policy blocks notification rule changes that would break it. When `false`, the policy only warns."
+          example: true
+          type: boolean
+        policy_type:
+          $ref: "#/components/schemas/ConfigurationPolicyPolicyType"
+        scope:
+          $ref: "#/components/schemas/ConfigurationPolicyScope"
+      required:
+        - policy_type
+        - enabled
+        - enforced
+        - scope
+      type: object
+    ConfigurationPolicyRequestRelationships:
+      description: "Teams the configuration policy applies to. When omitted or empty, the policy applies to every team with routing rules."
+      properties:
+        teams:
+          $ref: "#/components/schemas/DataRelationshipsTeams"
+      type: object
+    ConfigurationPolicyResponse:
+      description: "Response containing a single configuration policy."
+      properties:
+        data:
+          $ref: "#/components/schemas/ConfigurationPolicyData"
+        included:
+          description: "Related resources requested with the `include` query parameter."
+          items:
+            $ref: "#/components/schemas/TeamReference"
+          type: array
+      required:
+        - data
+      type: object
+    ConfigurationPolicyScope:
+      description: "The notification requirement. A responder satisfies it with at least one notification rule for `urgency` that uses `channel` and notifies within `max_delay_minutes`."
+      properties:
+        channel:
+          $ref: "#/components/schemas/ConfigurationPolicyChannel"
+        max_delay_minutes:
+          description: "The maximum delay, in minutes, before the responder is notified. `0` requires an immediate notification."
+          example: 5
+          format: int64
+          minimum: 0
+          type: integer
+        urgency:
+          $ref: "#/components/schemas/ConfigurationPolicyUrgency"
+      required:
+        - urgency
+        - channel
+        - max_delay_minutes
+      type: object
+    ConfigurationPolicyType:
+      default: configuration_policies
+      description: "Indicates that the resource is of type `configuration_policies`."
+      enum:
+        - configuration_policies
+      example: configuration_policies
+      type: string
+      x-enum-varnames:
+        - CONFIGURATION_POLICIES
+    ConfigurationPolicyUpdateRequest:
+      description: "Request to replace a configuration policy."
+      properties:
+        data:
+          $ref: "#/components/schemas/ConfigurationPolicyUpdateRequestData"
+      required:
+        - data
+      type: object
+    ConfigurationPolicyUpdateRequestData:
+      description: "Data for replacing a configuration policy."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ConfigurationPolicyRequestAttributes"
+        id:
+          description: "The configuration policy's unique identifier. When set, it must match `policy_id` in the path."
+          example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ConfigurationPolicyRequestRelationships"
+        type:
+          $ref: "#/components/schemas/ConfigurationPolicyType"
+      required:
+        - type
+        - attributes
+      type: object
+    ConfigurationPolicyUrgency:
+      description: "The page urgency the configuration policy applies to."
+      enum:
+        - high
+        - low
+      example: high
+      type: string
+      x-enum-varnames:
+        - HIGH
+        - LOW
+    ConfigurationPolicyValidationChannelType:
+      description: "The channel type of the notification rule being validated."
+      enum:
+        - sms
+        - email
+        - push
+        - voice
+      example: email
+      type: string
+      x-enum-varnames:
+        - SMS
+        - EMAIL
+        - PUSH
+        - VOICE
+    ConfigurationPolicyValidationNotificationRule:
+      description: "The notification rule being created or updated, using the fields of the notification rules API."
+      properties:
+        category:
+          $ref: "#/components/schemas/OnCallNotificationRuleCategory"
+        channel_type:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationChannelType"
+        delay_minutes:
+          description: "Minutes before the notification is sent."
+          example: 15
+          format: int64
+          minimum: 0
+          type: integer
+      required:
+        - category
+        - channel_type
+        - delay_minutes
+      type: object
+    ConfigurationPolicyValidationRequest:
+      description: "Request to validate a change to the caller's notification rules against configuration policies."
+      properties:
+        data:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationRequestData"
+      required:
+        - data
+      type: object
+    ConfigurationPolicyValidationRequestAttributes:
+      description: "The notification rule change to validate. Set `notification_rule` to validate a create, `notification_rule_id` and `notification_rule` to validate an update, or only `notification_rule_id` to validate a delete. At least one of the two is required."
+      properties:
+        notification_rule:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationNotificationRule"
+        notification_rule_id:
+          description: "The ID of the caller's notification rule being updated or deleted."
+          example: 1562fab3-a8c2-49e2-8f3a-28dcda2405e2
+          type: string
+        policy_type:
+          $ref: "#/components/schemas/ConfigurationPolicyPolicyType"
+      required:
+        - policy_type
+      type: object
+    ConfigurationPolicyValidationRequestData:
+      description: "Data for validating a notification rule change."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationRequestAttributes"
+        type:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationType"
+      required:
+        - type
+        - attributes
+      type: object
+    ConfigurationPolicyValidationResponse:
+      description: "Result of validating a notification rule change."
+      properties:
+        data:
+          description: "Enforced configuration policies the change would break. The notification rules API rejects the change with `403` unless the caller has the `on_call_admin` permission."
+          items:
+            $ref: "#/components/schemas/ConfigurationPolicyData"
+          type: array
+        included:
+          description: "Related resources requested with the `include` query parameter."
+          items:
+            $ref: "#/components/schemas/TeamReference"
+          type: array
+        meta:
+          $ref: "#/components/schemas/ConfigurationPolicyValidationResponseMeta"
+      required:
+        - data
+        - meta
+      type: object
+    ConfigurationPolicyValidationResponseMeta:
+      description: "Suggested configuration policies the change would break. These warn but don't block."
+      properties:
+        unenforced_policies:
+          description: "Configuration policies with `enforced: false` that the change would break."
+          items:
+            $ref: "#/components/schemas/ConfigurationPolicyData"
+          type: array
+      required:
+        - unenforced_policies
+      type: object
+    ConfigurationPolicyValidationType:
+      default: configuration_policy_validations
+      description: "Indicates that the resource is of type `configuration_policy_validations`."
+      enum:
+        - configuration_policy_validations
+      example: configuration_policy_validations
+      type: string
+      x-enum-varnames:
+        - CONFIGURATION_POLICY_VALIDATIONS
+    ConfigurationPolicyViolationGroupAttributes:
+      description: "A group of violations of a configuration policy."
+      properties:
+        evaluated_at:
+          description: "When the violations in this group were last evaluated."
+          example: "2026-12-01T10:00:00Z"
+          format: date-time
+          type: string
+        group_key:
+          description: "The user ID or team ID the group is keyed by, depending on `group_by`."
+          example: 00000000-0000-0000-0000-000000000000
+          type: string
+        group_values:
+          description: "The team IDs (when grouped by user) or user IDs (when grouped by team) in violation."
+          example:
+            - 27590dae-47be-4a7d-9abf-8f4e45124020
+          items:
+            description: "A team ID or user ID."
+            type: string
+          type: array
+        resource_type:
+          description: "The kind of resource in violation."
+          example: notification_profile
+          type: string
+      required:
+        - resource_type
+        - group_key
+        - group_values
+      type: object
+    ConfigurationPolicyViolationGroupBy:
+      default: user_id
+      description: "How violations are grouped. `user_id` returns one group per user listing their teams; `team_id` returns one group per team listing its users."
+      enum:
+        - user_id
+        - team_id
+      example: user_id
+      type: string
+      x-enum-varnames:
+        - USER_ID
+        - TEAM_ID
+    ConfigurationPolicyViolationGroupData:
+      description: "A group of violations of a configuration policy."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/ConfigurationPolicyViolationGroupAttributes"
+        id:
+          description: "The group key."
+          example: 00000000-0000-0000-0000-000000000000
+          type: string
+        type:
+          $ref: "#/components/schemas/ConfigurationPolicyViolationGroupType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    ConfigurationPolicyViolationGroupType:
+      default: configuration_policy_violation_groups
+      description: "Indicates that the resource is of type `configuration_policy_violation_groups`."
+      enum:
+        - configuration_policy_violation_groups
+      example: configuration_policy_violation_groups
+      type: string
+      x-enum-varnames:
+        - CONFIGURATION_POLICY_VIOLATION_GROUPS
+    ConfigurationPolicyViolationGroupsResponse:
+      description: "Response containing groups of violations of a configuration policy."
+      properties:
+        data:
+          description: "The violation groups."
+          items:
+            $ref: "#/components/schemas/ConfigurationPolicyViolationGroupData"
+          type: array
+        meta:
+          $ref: "#/components/schemas/ConfigurationPolicyViolationGroupsResponseMeta"
+      required:
+        - data
+      type: object
+    ConfigurationPolicyViolationGroupsResponseMeta:
+      description: "Response metadata."
+      properties:
+        page:
+          $ref: "#/components/schemas/ConfigurationPolicyViolationGroupsResponseMetaPage"
+      type: object
+    ConfigurationPolicyViolationGroupsResponseMetaPage:
+      description: "Pagination details."
+      properties:
+        first_number:
+          description: "The first page number."
+          example: 0
+          format: int64
+          type: integer
+        last_number:
+          description: "The last page number."
+          example: 3
+          format: int64
+          nullable: true
+          type: integer
+        next_number:
+          description: "The next page number."
+          example: 1
+          format: int64
+          nullable: true
+          type: integer
+        number:
+          description: "The current page number."
+          example: 0
+          format: int64
+          type: integer
+        prev_number:
+          description: "The previous page number."
+          example:
+          format: int64
+          nullable: true
+          type: integer
+        size:
+          description: "The page size."
+          example: 50
+          format: int64
+          type: integer
+        total:
+          description: "The total number of groups."
+          example: 160
+          format: int64
+          nullable: true
+          type: integer
+        type:
+          description: "The pagination type."
+          example: number_size
+          type: string
+      type: object
     ConfiguredSchedule:
       description: "Full resource representation of a configured schedule target with position (previous, current, or next)."
       properties:
@@ -91870,6 +92327,9 @@ components:
           description: Source type of the evaluation.
           example: "managed"
           type: string
+        higher_is_better:
+          description: Whether a higher numeric score is better. Absent when the metric has no score direction.
+          type: boolean
         id:
           description: Unique identifier of the evaluation metric event.
           example: "00000000-0000-0000-0000-000000000001"
@@ -92019,6 +92479,10 @@ components:
           type: string
         error:
           $ref: "#/components/schemas/LLMObsExperimentMetricError"
+        higher_is_better:
+          description: >-
+            Whether a higher numeric score is better. Set to `false` when a lower score is better. Only valid when `metric_type` is `score`. If omitted, the comparison uses the boolean value of `metadata.higher_is_better` when present, or the default direction otherwise.
+          type: boolean
         json_value:
           additionalProperties: {}
           description: JSON value. Used when `metric_type` is `json`.
@@ -92029,7 +92493,8 @@ components:
           type: string
         metadata:
           additionalProperties: {}
-          description: Arbitrary metadata associated with the metric.
+          description: >-
+            Arbitrary metadata associated with the metric. For a numeric score, clients can set `higher_is_better` here when they cannot send the top-level field.
           type: object
         metric_type:
           $ref: "#/components/schemas/LLMObsMetricScoreType"
@@ -95643,6 +96108,9 @@ components:
         eval_version:
           description: Version of the custom evaluator configuration that produced this result.
           type: string
+        higher_is_better:
+          description: Whether a higher numeric score is better. Absent when the metric has no score direction.
+          type: boolean
         llm_output:
           description: Raw output from the LLM call used to determine the evaluation result.
           type: string
@@ -116247,6 +116715,7 @@ components:
       enum:
         - high_urgency
         - low_urgency
+      example: high_urgency
       type: string
       x-enum-varnames:
         - HIGH_URGENCY
@@ -117162,6 +117631,229 @@ components:
       oneOf:
         - $ref: "#/components/schemas/ActionConnectionLiteralValue"
         - $ref: "#/components/schemas/ActionConnectionAWSSecretsManagerReference"
+    OpenAIAuditLogsAuditLogsIntegrationDataflowRequest:
+      additionalProperties: false
+      description: >-
+        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data. Events older than 18 hours are not imported.
+      properties:
+        enabled:
+          description: >-
+            Whether Datadog collects this data. Required on create. Set to `true` to collect audit logs or `false` to stop collection.
+          example: true
+          type: boolean
+      required:
+        - enabled
+      type: object
+    OpenAIAuditLogsAuditLogsIntegrationDataflowResponse:
+      description: >-
+        Audit logs from the OpenAI API Platform, covering API key, project, service account, user, invite, and login activity, along with role assignments, groups, SSO and SCIM, IP allowlist, certificate, and rate limit changes. Use them to investigate administrative activity in [Log Management](https://docs.datadoghq.com/logs/) and build detections in [Cloud SIEM](https://docs.datadoghq.com/security/cloud_siem/). Requires audit logging to be enabled in the OpenAI organization. Without it, this dataflow collects no data.
+      properties:
+        enabled:
+          description: Whether Datadog collects this data.
+          example: true
+          type: boolean
+        status:
+          $ref: "#/components/schemas/IntegrationAccountDataflowStatus"
+      type: object
+    OpenAIAuditLogsIntegrationAccountAuthenticationRequest:
+      description: Authentication for creating the OpenAI Audit Logs integration account. Exactly one method is set.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest"
+    OpenAIAuditLogsIntegrationAccountAuthenticationResponse:
+      description: Authentication configured on the OpenAI Audit Logs integration account.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse"
+    OpenAIAuditLogsIntegrationAccountAuthenticationUpdate:
+      description: Authentication for updating the OpenAI Audit Logs integration account. Exactly one method is set.
+      oneOf:
+        - $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate"
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthRequest:
+      additionalProperties: false
+      description: Bearer token authentication.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+        - token
+      type: object
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthResponse:
+      description: The bearer token authentication method configured on the account.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+      required:
+        - auth_type
+      type: object
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthType:
+      default: bearer_token
+      description: The authentication method type.
+      enum:
+        - bearer_token
+      example: bearer_token
+      type: string
+      x-enum-varnames:
+        - BEARER_TOKEN
+    OpenAIAuditLogsIntegrationAccountBearerTokenAuthUpdate:
+      additionalProperties: false
+      description: >-
+        Bearer token authentication. Only the provided fields are changed. To keep the stored token, omit `token`.
+      properties:
+        auth_type:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountBearerTokenAuthType"
+        token:
+          description: >-
+            OpenAI Admin API key (prefix `sk-admin-`) created by an organization owner in the OpenAI Platform under **Organization settings > Admin keys**. An invalid, revoked, or project API key, or a key without organization owner access, is rejected with a `422` response.
+          example: your-token
+          type: string
+          writeOnly: true
+      required:
+        - auth_type
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateAttributes:
+      description: Writable attributes used to create an OpenAI Audit Logs integration account.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationRequest"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      required:
+        - name
+        - authentication
+        - dataflows
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateData:
+      description: Data envelope for creating an OpenAI Audit Logs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateAttributes"
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - type
+        - attributes
+      type: object
+    OpenAIAuditLogsIntegrationAccountCreateRequest:
+      description: Request payload to create an OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponse:
+      description: Response payload for a single OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponseAttributes:
+      description: Attributes of an OpenAI Audit Logs integration account returned in responses.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationResponse"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsResponse"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      required:
+        - name
+      type: object
+    OpenAIAuditLogsIntegrationAccountResponseData:
+      description: Data envelope of an OpenAI Audit Logs integration account, including server-assigned identity.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseAttributes"
+        id:
+          description: Server-generated unique identifier of the OpenAI Audit Logs integration account.
+          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+          readOnly: true
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - attributes
+        - type
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateAttributes:
+      description: >-
+        Writable attributes used to update an OpenAI Audit Logs integration account. Every field is optional. Only the provided fields are changed. When `dataflows` is provided, only the dataflow IDs in the request are modified.
+      properties:
+        authentication:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountAuthenticationUpdate"
+        dataflows:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationDataflowsRequest"
+        name:
+          description: Human-readable name of the OpenAI Audit Logs integration account.
+          example: openai-audit-logs-acme
+          type: string
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateData:
+      description: Data envelope for updating an OpenAI Audit Logs integration account.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateAttributes"
+        id:
+          description: Unique identifier of the OpenAI Audit Logs integration account to update.
+          example: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+          type: string
+        type:
+          $ref: "#/components/schemas/IntegrationAccountType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    OpenAIAuditLogsIntegrationAccountUpdateRequest:
+      description: Request payload to update an OpenAI Audit Logs integration account.
+      properties:
+        data:
+          $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateData"
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationAccountsResponse:
+      description: Response payload for a list of OpenAI Audit Logs integration accounts.
+      properties:
+        data:
+          description: List of OpenAI Audit Logs integration accounts.
+          items:
+            $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponseData"
+          type: array
+      required:
+        - data
+      type: object
+    OpenAIAuditLogsIntegrationDataflowsRequest:
+      additionalProperties: false
+      description: >-
+        Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID. Set `enabled` to start or stop a dataflow. Creating an account requires `openai-audit-logs` with `enabled` set explicitly. On update, omitted fields keep their current values. Every dataflow requires audit logging to be enabled in your OpenAI organization. If you enable a dataflow without it, Datadog stores the setting but collects no data.
+      properties:
+        openai-audit-logs:
+          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowRequest"
+      required:
+        - openai-audit-logs
+      type: object
+    OpenAIAuditLogsIntegrationDataflowsResponse:
+      description: Data Datadog collects from OpenAI Audit Logs, keyed by dataflow ID.
+      properties:
+        openai-audit-logs:
+          $ref: "#/components/schemas/OpenAIAuditLogsAuditLogsIntegrationDataflowResponse"
+      type: object
     OpenAICodexDoraIntegrationDataflowRequest:
       additionalProperties: false
       description: >-
@@ -173768,6 +174460,75 @@ components:
         - data
         - meta
       type: object
+    UserConfigurationPoliciesResponse:
+      description: "Response containing the configuration policies that apply to a user."
+      properties:
+        data:
+          description: "The configuration policies that apply to the user."
+          items:
+            $ref: "#/components/schemas/UserConfigurationPolicyData"
+          type: array
+        included:
+          description: "Related resources requested with the `include` query parameter."
+          items:
+            $ref: "#/components/schemas/TeamReference"
+          type: array
+      required:
+        - data
+      type: object
+    UserConfigurationPolicyAttributes:
+      description: "A configuration policy that applies to a user, with whether the user complies with it."
+      properties:
+        compliant:
+          description: "Whether the user's current notification rules satisfy the configuration policy."
+          example: false
+          type: boolean
+        enabled:
+          description: "Whether the configuration policy is evaluated."
+          example: true
+          type: boolean
+        enforced:
+          description: "Whether the configuration policy blocks notification rule changes that would break it."
+          example: true
+          type: boolean
+        policy_type:
+          $ref: "#/components/schemas/ConfigurationPolicyPolicyType"
+        scope:
+          $ref: "#/components/schemas/ConfigurationPolicyScope"
+      required:
+        - policy_type
+        - enabled
+        - enforced
+        - compliant
+        - scope
+      type: object
+    UserConfigurationPolicyData:
+      description: "A configuration policy evaluated for one user."
+      properties:
+        attributes:
+          $ref: "#/components/schemas/UserConfigurationPolicyAttributes"
+        id:
+          description: "The configuration policy's unique identifier."
+          example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+          type: string
+        relationships:
+          $ref: "#/components/schemas/ConfigurationPolicyRelationships"
+        type:
+          $ref: "#/components/schemas/UserConfigurationPolicyType"
+      required:
+        - id
+        - type
+        - attributes
+      type: object
+    UserConfigurationPolicyType:
+      default: user_configuration_policies
+      description: "Indicates that the resource is of type `user_configuration_policies`."
+      enum:
+        - user_configuration_policies
+      example: user_configuration_policies
+      type: string
+      x-enum-varnames:
+        - USER_CONFIGURATION_POLICIES
     UserCreateAttributes:
       description: Attributes of the created user.
       properties:
@@ -228208,6 +228969,237 @@ paths:
       x-unstable: |-
         **Note**: This endpoint is in preview and is subject to change.
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-audit-logs/accounts:
+    get:
+      description: List OpenAI Audit Logs integration accounts.
+      operationId: ListOpenAIAuditLogsIntegrationAccounts
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          authentication:
+                            auth_type: bearer_token
+                          dataflows:
+                            openai-audit-logs:
+                              enabled: true
+                              status:
+                                health: DATAFLOW_HEALTH_OK
+                                updated_at: "2026-12-14T08:30:50Z"
+                          name: openai-audit-logs-acme
+                        id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                        type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: List OpenAI Audit Logs integration accounts
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 1
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    post:
+      description: Create an OpenAI Audit Logs integration account.
+      operationId: CreateOpenAIAuditLogsIntegrationAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Create an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 2
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+  /api/v2/integration-interfaces/openai-audit-logs/accounts/{account_id}:
+    delete:
+      description: Delete an OpenAI Audit Logs integration account.
+      operationId: DeleteOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Delete an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 5
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    get:
+      description: Get an OpenAI Audit Logs integration account.
+      operationId: GetOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Get an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-menu-order: 3
+      "x-permission":
+        operator: OR
+        permissions:
+          - integrations_read
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
+    patch:
+      description: Update an OpenAI Audit Logs integration account. Only the fields provided are changed.
+      operationId: UpdateOpenAIAuditLogsIntegrationAccount
+      parameters:
+        - $ref: "#/components/parameters/IntegrationAccountIdParameter"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        authentication:
+                          auth_type: bearer_token
+                        dataflows:
+                          openai-audit-logs:
+                            enabled: true
+                            status:
+                              health: DATAFLOW_HEALTH_OK
+                              updated_at: "2026-12-14T08:30:50Z"
+                        name: openai-audit-logs-acme
+                      id: 4c7e9a21-6f3d-4b8e-a5c2-9d1e7f0b3a64
+                      type: integration-account
+              schema:
+                $ref: "#/components/schemas/OpenAIAuditLogsIntegrationAccountResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/IntegrationAccountBadRequestResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/IntegrationAccountNotFoundResponse"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntityResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      summary: Update an OpenAI Audit Logs integration account
+      tags:
+        - OpenAI Audit Logs Integration
+      x-codegen-request-body-name: body
+      x-menu-order: 4
+      "x-permission":
+        operator: OR
+        permissions:
+          - manage_integrations
+      x-unstable: |-
+        **Note**: This endpoint is in Preview and is subject to change.
+        If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/integration-interfaces/openai-codex/accounts:
     get:
       description: List OpenAI Codex integration accounts.
@@ -237456,8 +238448,10 @@ paths:
                     attributes:
                       metrics:
                         - assessment: pass
-                          label: faithfulness
+                          higher_is_better: false
+                          label: false_findings
                           metric_type: score
+                          score_value: 0
                           span_id: span-7a1b2c3d
                           timestamp_ms: 1705314600000
                       spans:
@@ -251974,6 +252968,520 @@ paths:
         operator: OR
         permissions:
           - observability_pipelines_deploy
+  /api/v2/on-call/configuration-policies:
+    get:
+      description: |-
+        List the configuration policies in the organization, with each policy's compliance score as of its last evaluation.
+        Returns `403` until configuration policies are enabled for the organization.
+      operationId: ListOnCallConfigurationPolicies
+      parameters:
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          compliance_score: 0.7
+                          enabled: true
+                          enforced: true
+                          evaluated_at: "2026-12-01T10:00:00Z"
+                          policy_type: notification_profile
+                          scope:
+                            channel: push
+                            max_delay_minutes: 5
+                            urgency: high
+                        id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                        relationships:
+                          teams:
+                            data:
+                              - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                                type: teams
+                        type: configuration_policies
+              schema:
+                $ref: "#/components/schemas/ConfigurationPoliciesResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List On-Call configuration policies
+      tags:
+        - On-Call
+      x-menu-order: 33
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+    post:
+      description: |-
+        Create a configuration policy. Responders on the policy's teams, or on every team with routing rules when no teams are set, must keep a notification rule that satisfies the policy's scope.
+        Returns `400` when the organization has reached its configuration policy limit.
+      operationId: CreateOnCallConfigurationPolicy
+      parameters:
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      enabled: true
+                      enforced: true
+                      policy_type: notification_profile
+                      scope:
+                        channel: push
+                        max_delay_minutes: 5
+                        urgency: high
+                    relationships:
+                      teams:
+                        data:
+                          - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                            type: teams
+                    type: configuration_policies
+            schema:
+              $ref: "#/components/schemas/ConfigurationPolicyCreateRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        compliance_score: 1
+                        enabled: true
+                        enforced: true
+                        policy_type: notification_profile
+                        scope:
+                          channel: push
+                          max_delay_minutes: 5
+                          urgency: high
+                      id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                      relationships:
+                        teams:
+                          data:
+                            - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                              type: teams
+                      type: configuration_policies
+              schema:
+                $ref: "#/components/schemas/ConfigurationPolicyResponse"
+          description: Created
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Create an On-Call configuration policy
+      tags:
+        - On-Call
+      x-menu-order: 34
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_admin
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/on-call/configuration-policies/validate:
+    post:
+      description: |-
+        Check a pending change to the caller's own notification rules against the configuration policies that apply to the caller, without saving it.
+        This endpoint never blocks: it returns `200` with the enforced policies the change would break in `data` and the suggested ones in `meta.unenforced_policies`.
+      operationId: ValidateOnCallConfigurationPolicies
+      parameters:
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      notification_rule:
+                        category: high_urgency
+                        channel_type: email
+                        delay_minutes: 15
+                      notification_rule_id: 1562fab3-a8c2-49e2-8f3a-28dcda2405e2
+                      policy_type: notification_profile
+                    type: configuration_policy_validations
+            schema:
+              $ref: "#/components/schemas/ConfigurationPolicyValidationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          compliance_score: 0.7
+                          enabled: true
+                          enforced: true
+                          evaluated_at: "2026-12-01T10:00:00Z"
+                          policy_type: notification_profile
+                          scope:
+                            channel: push
+                            max_delay_minutes: 5
+                            urgency: high
+                        id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                        relationships:
+                          teams:
+                            data:
+                              - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                                type: teams
+                        type: configuration_policies
+                    meta:
+                      unenforced_policies: []
+              schema:
+                $ref: "#/components/schemas/ConfigurationPolicyValidationResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Validate a notification rule change
+      tags:
+        - On-Call
+      x-menu-order: 39
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_respond
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/on-call/configuration-policies/{policy_id}:
+    delete:
+      description: Delete a configuration policy.
+      operationId: DeleteOnCallConfigurationPolicy
+      parameters:
+        - description: The configuration policy ID
+          in: path
+          name: policy_id
+          required: true
+          schema:
+            example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+            type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Delete an On-Call configuration policy
+      tags:
+        - On-Call
+      x-menu-order: 37
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_admin
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+    get:
+      description: Get a configuration policy, with its compliance score as of its last evaluation.
+      operationId: GetOnCallConfigurationPolicy
+      parameters:
+        - description: The configuration policy ID
+          in: path
+          name: policy_id
+          required: true
+          schema:
+            example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+            type: string
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        compliance_score: 0.7
+                        enabled: true
+                        enforced: true
+                        evaluated_at: "2026-12-01T10:00:00Z"
+                        policy_type: notification_profile
+                        scope:
+                          channel: push
+                          max_delay_minutes: 5
+                          urgency: high
+                      id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                      relationships:
+                        teams:
+                          data:
+                            - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                              type: teams
+                      type: configuration_policies
+              schema:
+                $ref: "#/components/schemas/ConfigurationPolicyResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Get an On-Call configuration policy
+      tags:
+        - On-Call
+      x-menu-order: 35
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_read
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+    put:
+      description: Replace a configuration policy. Every attribute must be sent. When `data.id` is set, it must match `policy_id`.
+      operationId: UpdateOnCallConfigurationPolicy
+      parameters:
+        - description: The configuration policy ID
+          in: path
+          name: policy_id
+          required: true
+          schema:
+            example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+            type: string
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            examples:
+              default:
+                value:
+                  data:
+                    attributes:
+                      enabled: true
+                      enforced: false
+                      policy_type: notification_profile
+                      scope:
+                        channel: any
+                        max_delay_minutes: 10
+                        urgency: high
+                    id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                    type: configuration_policies
+            schema:
+              $ref: "#/components/schemas/ConfigurationPolicyUpdateRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      attributes:
+                        compliance_score: 1
+                        enabled: true
+                        enforced: false
+                        policy_type: notification_profile
+                        scope:
+                          channel: any
+                          max_delay_minutes: 10
+                          urgency: high
+                      id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                      relationships:
+                        teams:
+                          data:
+                            - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                              type: teams
+                      type: configuration_policies
+              schema:
+                $ref: "#/components/schemas/ConfigurationPolicyResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: Update an On-Call configuration policy
+      tags:
+        - On-Call
+      x-menu-order: 36
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_admin
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/on-call/configuration-policies/{policy_id}/violations:
+    get:
+      description: List the responders who don't comply with a configuration policy, grouped by user or by team, as of the policy's last evaluation.
+      operationId: ListOnCallConfigurationPolicyViolations
+      parameters:
+        - description: The configuration policy ID
+          in: path
+          name: policy_id
+          required: true
+          schema:
+            example: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+            type: string
+        - description: "How to group violations."
+          in: query
+          name: group_by
+          schema:
+            $ref: "#/components/schemas/ConfigurationPolicyViolationGroupBy"
+        - description: "Comma-separated list of team IDs. Only violations for these teams are returned."
+          in: query
+          name: filter[team_ids]
+          schema:
+            type: string
+        - description: "Number of groups per page. Defaults to 50, maximum 200."
+          in: query
+          name: page[size]
+          schema:
+            default: 50
+            format: int64
+            maximum: 200
+            type: integer
+        - description: "Page number, starting at 0."
+          in: query
+          name: page[number]
+          schema:
+            default: 0
+            format: int64
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          evaluated_at: "2026-12-01T10:00:00Z"
+                          group_key: 00000000-0000-0000-0000-000000000000
+                          group_values:
+                            - 27590dae-47be-4a7d-9abf-8f4e45124020
+                          resource_type: notification_profile
+                        id: 00000000-0000-0000-0000-000000000000
+                        type: configuration_policy_violation_groups
+                    meta:
+                      page:
+                        first_number: 0
+                        last_number: 0
+                        next_number:
+                        number: 0
+                        prev_number:
+                        size: 50
+                        total: 1
+                        type: number_size
+              schema:
+                $ref: "#/components/schemas/ConfigurationPolicyViolationGroupsResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List violations of an On-Call configuration policy
+      tags:
+        - On-Call
+      x-menu-order: 38
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_respond
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
   /api/v2/on-call/escalation-policies:
     get:
       description: Retrieve a paginated list of On-Call escalation policies, sorted by name.
@@ -254288,6 +255796,139 @@ paths:
         operator: AND
         permissions:
           - on_call_write
+  /api/v2/on-call/users/{user_id}/configuration-policies:
+    get:
+      description: List the configuration policies that apply to a user, with whether the user's current notification rules comply with each one.
+      operationId: ListOnCallUserConfigurationPolicies
+      parameters:
+        - description: The user ID
+          in: path
+          name: user_id
+          required: true
+          schema:
+            example: 00000000-0000-0000-0000-000000000000
+            type: string
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          compliant: false
+                          enabled: true
+                          enforced: true
+                          policy_type: notification_profile
+                          scope:
+                            channel: push
+                            max_delay_minutes: 5
+                            urgency: high
+                        id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                        relationships:
+                          teams:
+                            data:
+                              - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                                type: teams
+                        type: user_configuration_policies
+              schema:
+                $ref: "#/components/schemas/UserConfigurationPoliciesResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List On-Call configuration policies for a user
+      tags:
+        - On-Call
+      x-menu-order: 40
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_respond
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
+  /api/v2/on-call/users/{user_id}/configuration-policies/violations:
+    get:
+      description: List the configuration policies a user violates as of each policy's last evaluation.
+      operationId: ListOnCallUserConfigurationPolicyViolations
+      parameters:
+        - description: The user ID
+          in: path
+          name: user_id
+          required: true
+          schema:
+            example: 00000000-0000-0000-0000-000000000000
+            type: string
+        - description: "Comma-separated list of included relationships to be returned. Allowed values: `teams`."
+          in: query
+          name: include
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              examples:
+                default:
+                  value:
+                    data:
+                      - attributes:
+                          compliance_score: 0.7
+                          enabled: true
+                          enforced: true
+                          evaluated_at: "2026-12-01T10:00:00Z"
+                          policy_type: notification_profile
+                          scope:
+                            channel: push
+                            max_delay_minutes: 5
+                            urgency: high
+                        id: 3f2c9c3e-5f5b-4c8f-9a5e-2f0e7b0d1a11
+                        relationships:
+                          teams:
+                            data:
+                              - id: 27590dae-47be-4a7d-9abf-8f4e45124020
+                                type: teams
+                        type: configuration_policies
+              schema:
+                $ref: "#/components/schemas/ConfigurationPoliciesResponse"
+          description: OK
+        "400":
+          $ref: "#/components/responses/BadRequestResponse"
+        "401":
+          $ref: "#/components/responses/UnauthorizedResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenResponse"
+        "429":
+          $ref: "#/components/responses/TooManyRequestsResponse"
+      security:
+        - apiKeyAuth: []
+          appKeyAuth: []
+        - AuthZ: []
+      summary: List configuration policies a user violates
+      tags:
+        - On-Call
+      x-menu-order: 41
+      "x-permission":
+        operator: AND
+        permissions:
+          - on_call_respond
+      x-unstable: |-
+        **Note**: This endpoint is in preview and is subject to change.
   /api/v2/on-call/users/{user_id}/notification-channels:
     get:
       description: List the notification channels for a user. The authenticated user must be the target user or have the `on_call_admin` permission
@@ -312665,6 +314306,15 @@ tags:
     externalDocs:
       url: https://docs.datadoghq.com/service_management/on-call/
     name: On-Call Paging
+  - description: |-
+      Manage your Datadog OpenAI Audit Logs integration accounts and account resources
+      directly through the Datadog API. See the
+      [OpenAI Audit Logs integration page](https://docs.datadoghq.com/integrations/openai-audit-logs/) for
+      more information.
+    externalDocs:
+      description: OpenAI Audit Logs integration.
+      url: https://docs.datadoghq.com/integrations/openai-audit-logs/
+    name: OpenAI Audit Logs Integration
   - description: |-
       Manage your Datadog OpenAI Codex integration accounts and account resources
       directly through the Datadog API. See the
