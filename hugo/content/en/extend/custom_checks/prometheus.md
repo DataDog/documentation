@@ -264,6 +264,8 @@ exposed metrics from which to share labels, and the values are mappings that con
 
 `exclude_labels`
 : `exclude_labels` is an array of labels to exclude. Those labels are not added as tags when submitting the metric.
+Excluding a label reduces the number of distinct tag combinations, but the check does not combine samples. If two or more samples of a metric have the same tags after exclusion, the Agent treats them as one time series. For a gauge, the Agent keeps only the last value. For a counter, the reported value can be wrong. Exclude only labels that don't separate samples you need to keep apart.
+Excluding labels does not lower the count toward the `max_returned_metrics` limit (2000 by default). The check counts every gauge and counter sample it submits, even when the tags repeat.
 
 ## Further Reading
 
