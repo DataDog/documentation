@@ -166,6 +166,7 @@ If you are concerned about unauthorized data access through monitors, Datadog re
   * Experiments, Datasets, and Annotation Queues, restricted by project. An `ml_app` filter set to a project ID hides that project and its experiments, datasets, dataset records, spans, evaluation metrics, and annotation queues from list views, search, and direct links. An annotation queue that does not belong to a project cannot be restricted. See [Data Access Control in Agent Observability][14].
   * Evaluator Configs, restricted by application. An `ml_app` filter set to an application name prevents users outside the granted teams or roles from viewing, editing, or creating evaluator configs that target that application. Filters on other tag keys do not restrict evaluator configs. See [Data Access Control in Agent Observability][14].
   * Managed prompts, restricted by application. An `ml_app` filter set to an application name prevents users outside the granted teams or roles from accessing or modifying managed prompts associated with that application. Prompts created directly in Prompt Management have no application association and cannot be restricted. See [Data Access Control in Agent Observability][14].
+* **Not supported**: An Agent Observability Restricted Dataset does not restrict `ml_obs.*` metrics, such as span cost, token, and evaluation metrics. Because these are standard metrics rather than custom metrics, a Restricted Dataset on custom metrics cannot restrict them either. They are separate from the evaluation metrics of experiment runs, which a project restriction hides. Users who can query metrics can query `ml_obs.*` metrics for a restricted `ml_app` through the metrics API, dashboards, and monitors. See [Data Access Control in Agent Observability][14].
 * **OpenTelemetry**: When using [OpenTelemetry instrumentation][13], some data sent to Agent Observability may also be written to APM traces, as well as metrics and monitors. If you are protecting sensitive data with a Restricted Dataset on Agent Observability, consider also configuring Restricted Datasets on APM, metrics, or monitors with matching data boundaries.
 
 
@@ -262,6 +263,8 @@ Data Access Control supports granting access to users through Datadog roles or t
 
 Autonomous Bits AI agents, such as Bits AI Security Analyst, have their own identity in Datadog. They cannot see data in a Restricted Dataset unless you grant them access. To let an agent work with restricted data, grant access the same way you do for a team or role: add the agent to the Restricted Datasets it needs. For example, add Bits AI Security Analyst to a Restricted Dataset for security logs so its investigations can query those logs.
 
+AI Guard also has its own identity in Datadog. To let AI Guard [investigate AI Guard signals][15], add it to the Restricted Datasets that contain the APM traces of your AI applications. If AI Guard isn't listed under {{< ui >}}Agents and Automated Processes{{< /ui >}}, search for it in the access selector.
+
 Only agents that support access configuration appear in the access selector, under {{< ui >}}Agents and Automated Processes{{< /ui >}}. Grant an agent [unrestricted access](#unrestricted-user-groups) only when it needs every record of a telemetry type.
 
 **Note:** Any user who can use or interact with an agent may be able to see data in a Restricted Dataset if the agent surfaces that data. Before you grant an agent access to a Restricted Dataset, review who can use that agent.
@@ -301,3 +304,4 @@ When querying data through Datadog APIs with restrictions enabled, users without
 [12]: /dashboards/sharing/shared_dashboards/
 [13]: /llm_observability/instrument/otel_instrumentation/
 [14]: /llm_observability/data_governance/access_control/
+[15]: /security/ai_guard/signals/#dynamic-signals

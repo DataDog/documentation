@@ -86,7 +86,7 @@ La consulta devuelve una serie de puntos, pero se necesita un solo valor para co
 | Opción                  | Descripción                                            |
 |-------------------------|--------------------------------------------------------|
 | {{< ui >}}average{{< /ui >}}         | La serie se promedia para producir un solo valor que se compara con el umbral. Agrega la función `avg()` a la consulta de su seguimiento. |
-| {{< ui >}}max{{< /ui >}} | Si cualquier valor individual en la serie generada supera el umbral, se activa una alerta. Agrega la función `max()` a la consulta de su seguimiento.* |
+| {{< ui >}}max{{< /ui >}} | Si cualquier valor individual en la serie generada supera el umbral, se activa una alerta. Agrega la función `max()` a la consulta de su monitor.* |
 | {{< ui >}}min{{< /ui >}}  | Si todos los puntos en la ventana de evaluación de su consulta superan el umbral, se activa una alerta. Agrega la función `min()` a la consulta de su seguimiento.* |
 | {{< ui >}}sum{{< /ui >}} | Si la suma de cada punto en la serie supera el umbral, se activa una alerta. Agrega la función `sum()` a la consulta de su seguimiento. |
 
@@ -253,7 +253,7 @@ Algunos casos de uso para definir un tiempo de retención de grupo personalizado
 - Cuando desee eliminar el grupo inmediatamente o poco después de que los datos dejen de reportarse
 - Cuando desee mantener el grupo en el estado durante el tiempo que usualmente le toma solucionar problemas
 
-**Nota**: La opción de tiempo de retención de grupo personalizado requiere un seguimiento de alertas múltiples que admita la opción [`On missing data`][4]. Estos tipos de seguimiento son APM Trace Analytics, Audit Logs, CI Pipelines, Error Tracking, Events, Logs y seguimientos RUM.
+**Nota**: La opción de tiempo de retención de grupo personalizado requiere un seguimiento de alertas múltiples que admita la opción [`On missing data`][4]. Estos tipos de monitores son Agent Observability, APM Trace Analytics, Audit Logs, CI Pipelines, DBM, Error Tracking, Eventos, Live Process, Logs, Metric, Network, NDM, Process Check, RUM y Service Check.
 
 #### Retraso de grupo nuevo {#new-group-delay}
 
@@ -274,7 +274,7 @@ Retrase la evaluación por `N` segundos.
 
 El tiempo (en segundos) para retrasar la evaluación. Este debe ser un número entero no negativo. Entonces, si el retraso se establece en 900 segundos (15 minutos), la evaluación del seguimiento es durante los últimos `5 minutes`, y la hora es las 7:00, el seguimiento evalúa los datos de 6:40 a 6:45. El retraso de evaluación máximo configurable es de 86400 segundos (24 horas).
 
-## Configure Notifications y automatizaciones {#configure-notifications-and-automations}
+## Configure las notificaciones y automatizaciones {#configure-notifications-and-automations}
 
 Configure sus mensajes de Notifications para incluir la información que más le interesa. Especifique a qué equipos enviar estas alertas, así como los atributos para activar las alertas.
 
@@ -318,7 +318,7 @@ Por ejemplo, al configurar un seguimiento para que le notifique si la latencia P
 
 ##### Agrupación de notificaciones {#notification-grouping}
 
-Al hacer un seguimiento de un grupo grande de entidades, las alertas múltiples pueden generar seguimientos ruidosos. Para mitigar esto, personalice qué dimensiones activan las alertas. Esto reduce el ruido y le permite concentrarse en las alertas que más importan. Por ejemplo, está haciendo un seguimiento del uso promedio de CPU de todos sus hosts. Si agrupa su consulta por `service` y `host` pero solo desea que se envíen alertas una vez por cada atributo `service` que cumpla con el umbral, elimine el atributo `host` de sus opciones de alerta múltiple y reduzca la cantidad de notificaciones que se envían.
+Al hacer un seguimiento de un grupo grande de entidades, las alertas múltiples pueden generar seguimientos ruidosos. Para mitigar esto, personalice qué dimensiones activan las alertas. Esto reduce el ruido y le permite concentrarse en las alertas que más importan. Por ejemplo, está haciendo un seguimiento del uso promedio de CPU de todos sus servidores. Si agrupa su consulta por `service` y `host` pero solo desea que se envíen alertas una vez por cada atributo `service` que cumpla con el umbral, elimine el atributo `host` de sus opciones de alerta múltiple y reduzca la cantidad de notificaciones que se envían.
 
 {{< img src="/monitors/create/multi-alert-aggregated.png" alt="Diagrama de cómo se envían las notificaciones cuando se configuran dimensiones específicas en alertas múltiples" style="width:90%;">}}
 

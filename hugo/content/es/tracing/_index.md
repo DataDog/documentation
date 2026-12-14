@@ -49,10 +49,13 @@ further_reading:
   tag: Blog
   text: Haga un seguimiento y optimice el rendimiento de las consultas de Supabase
     con Datadog Database Monitoring
+- link: /byoc-apm/
+  tag: Documentación
+  text: BYOC APM (Vista previa)
 - link: https://app.datadoghq.com/release-notes?category=APM
   tag: Notas de la versión
   text: ¡Eche un vistazo a los últimos lanzamientos de Datadog APM! (Se requiere inicio
-    de sesión en la aplicación).
+    de sesión en la aplicación)
 title: APM
 ---
 {{< vimeo url="https://player.vimeo.com/progressive_redirect/playback/381554158/rendition/1080p/file.mp4?loc=external&signature=e19b4e64632c3b1a42b11cb27fca2682dfadecd4690774c005ba2f5079b6a416" poster="/images/poster/tracing.png" >}}
@@ -66,7 +69,7 @@ title: APM
 
 ## Descripción general {#overview}
 
-Datadog Application Performance Monitoring (APM) proporciona una visibilidad profunda de sus aplicaciones, lo que le permite identificar cuellos de botella en el rendimiento, solucionar problemas y optimizar sus servicios. Con trazas distribuidas, los tableros listos para usar y la correlación perfecta con otros datos de telemetría, Datadog APM ayuda a garantizar el mejor rendimiento y la mejor experiencia de usuario posibles para sus aplicaciones.
+Datadog Application Performance Monitoring (APM) proporciona una visibilidad profunda de sus aplicaciones, lo que le permite identificar cuellos de botella en el rendimiento, solucionar problemas y optimizar sus servicios. Con trazas distribuidas, los paneles listos para usar y la correlación perfecta con otros datos de telemetría, Datadog APM ayuda a garantizar el mejor rendimiento y la mejor experiencia de usuario posibles para sus aplicaciones.
 
 Para obtener una introducción a la terminología utilizada en Datadog APM, consulte [APM Terms and Concepts][1].
 

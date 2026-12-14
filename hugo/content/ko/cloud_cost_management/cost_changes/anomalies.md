@@ -13,16 +13,16 @@ title: Anomalies 페이지
 ---
 ## 개요 {#overview}
 
-Datadog Cloud Cost Management(CCM)는 환경을 지속적으로 모니터링하여 예상치 못한 비용 변화를 탐지하고 우선순위를 지정함으로써 이상 징후를 공유, 조사 및 해결할 수 있도록 지원합니다. 비용 이상 징후는 AWS, Azure, Google Cloud, Oracle Cloud, Datadog, Anthropic, OpenAI, Cursor, Amazon Bedrock, Vertex AI, Gemini 및 Databricks에서 사용할 수 있으며 CCM 설정 후 추가 설정이 필요하지 않습니다.
+Datadog Cloud Cost Management(CCM)는 환경을 지속적으로 모니터링하여 예상치 못한 비용 변화를 탐지하고 우선 순위를 지정함으로써 이상 징후를 공유, 조사 및 해결할 수 있도록 지원합니다. 비용 이상 징후는 AWS, Azure, Google Cloud, Oracle Cloud, Datadog, Anthropic, OpenAI, Cursor, Amazon Bedrock, Vertex AI, Gemini 및 Databricks에서 사용할 수 있으며 CCM 설정 후 추가 설정이 필요하지 않습니다.
 
 {{< img src="cloud_cost/anomalies/anomalies-overview.png" alt="서비스 이름, 사용 유형 및 비용 영향을 보여주는 비용 이상 징후 목록" style="width:80;" >}}
 
 일반적인 워크플로는 다음과 같습니다.
 
-1. {{< ui >}}Anomalies{{< /ui >}} 탭에서 이상 징후를 **조회**합니다.
-2. Watchdog Explains를 사용하여 **조사**를 진행해 비용 변화의 원인을 파악합니다.
-3. 세부 정보를 검토하고, 추가 조사를 수행하거나, 모니터링을 설정하여 조치를 취할 수 있는 **엔지니어링 팀과 공유**합니다.
-4. 예상되었거나 중요하지 않은 이상 징후를 **해결**합니다.
+1. **{{< ui >}}Anomalies{{< /ui >}} 탭에서 이상 징후를**조회**합니다.
+2. **Watchdog Explains를 사용하여**조사**를 진행해 비용 변화의 원인을 파악합니다.
+3. **세부 정보를 검토하고, 추가 조사를 수행하거나, 모니터링을 설정하여 조치를 취할 수 있는**엔지니어링 팀과 공유**합니다.
+4. **예상되었거나 중요하지 않은 이상 징후를**해결**합니다.
 
 ## 이상 징후 정의 방법 {#how-anomalies-are-defined}
 
@@ -53,8 +53,8 @@ Datadog Cloud Cost Management(CCM)는 환경을 지속적으로 모니터링하�
 
 [Datadog의 Cloud Cost 페이지에 있는 Anomalies 탭][1]에서 이상 징후를 조회하고 필터링할 수 있습니다.
 
-- {{< ui >}}Active{{< /ui >}}: 가장 최근 온전한 하루 치 비용 데이터의 (일반적으로 2~3일 전)의 이상 징후입니다.
-- {{< ui >}}Past{{< /ui >}}: 7일 이상 지속되었거나 더 이상 이상으로 탐지되지 않는 이상 징후입니다. 과거 이상 징후는 보고용으로 유용할 수 있지만, 긴급성이나 실행 가능성은 떨어지는 경우가 많습니다.
+- {{< ui >}}Active{{< /ui >}}: 가장 최근 온전한 하루 치 비용 데이터(일반적으로 2~3일 전)의 이상 징후입니다.
+- {{< ui >}}Past{{< /ui >}}: 7일을 초과하여 지속되었거나 더 이상 이상으로 탐지되지 않는 이상 징후입니다. 과거 이상 징후는 보고용으로 유용할 수 있지만, 긴급성이나 실행 가능성은 떨어지는 경우가 많습니다.
 - {{< ui >}}Resolved{{< /ui >}}: 컨텍스트와 함께 해결됨으로 표시한 이상 징후입니다.
 
 각 이상 징후 카드에는 다음이 표시됩니다.
@@ -78,9 +78,9 @@ CCM은 조사 도우미인 [Watchdog Explains][2]를 자동으로 사용하여 �
 - Kubernetes 또는 ECS 클러스터
 - 리전
 
-이를 통해 수동 조사 단계가 줄어듭니다. 이상 징후 그래프 위로 마우스를 가져가면 두 개의 그래프를 볼 수 있습니다. 하나는 Watchdog Explains가 식별한 태그가 포함된 그래프이고, 다른 하나는 포함되지 않은 그래프입니다. 특정 태그를 제거했을 때 급증 현상이 어떻게 완화되는지 표시되어 비용에 미치는 영향을 확인할 수 있습니다.
+이상이 발생하면 이를 통해 수동 조사 단계가 줄어듭니다. 이상 징후 그래프 위로 마우스를 가져가면 두 개의 그래프를 볼 수 있습니다. 하나는 Watchdog Explains가 식별한 태그가 포함된 그래프이고, 다른 하나는 포함되지 않은 그래프입니다. 특정 태그를 제거했을 때 급증 현상이 어떻게 완화되는지 표시되어 비용에 미치는 영향을 확인할 수 있습니다.
 
-### 이상 징후에 대한 조치 취하기 {#take-action-on-anomalies}
+### 이상 징후에 대한 조치 {#take-action-on-anomalies}
 
 다음 단계에 따라 이상 징후를 조사하고 해결하세요.
 
@@ -122,12 +122,15 @@ CCM은 조사 도우미인 [Watchdog Explains][2]를 자동으로 사용하여 �
 실시간 이상 알림을 설정하려면 다음 단계를 따르세요.
 
 1. [{{< ui >}}Anomalies{{< /ui >}} 탭][1]에서 {{< ui >}}Configure{{< /ui >}} > {{< ui >}}Real-time notifications{{< /ui >}}를 클릭합니다.
+
+   {{< img src="cloud_cost/anomalies/real-time-notifications-form.png" alt="AI 공급자가 선택되어 있고 이메일, Slack 또는 Microsoft Teams를 통해 알림을 보내는 옵션이 포함된 실시간 알림 양식입니다." style="width:80;" >}}
+
 1. {{< ui >}}AI providers{{< /ui >}}를 선택하고 {{< ui >}}Alert on real-time AI cost anomalies{{< /ui >}}를 설정하거나, {{< ui >}}Cloud/SaaS providers{{< /ui >}}를 선택하고 {{< ui >}}Alert on real-time cloud cost anomalies{{< /ui >}}를 설정합니다. {{< ui >}}Cloud/SaaS providers{{< /ui >}} 옵션은 AWS, Azure 및 Google Cloud에 적용됩니다.
 1. {{< ui >}}Specify cost scope & alert conditions{{< /ui >}} 아래에서 필요시 최대 2개의 태그를 기준으로 경보를 그룹화하고 비용을 필터링합니다.
 1. 최소 비용 영향을 설정합니다. Datadog은 다음 24시간 동안 이상으로 인한 비용이 다음 중 더 높은 금액을 초과할 가능성이 있는 경우에만 알림을 보냅니다.
    - 조직 통화 기준 금액: 0보다 큰 정수(기본값: 500)
    - 기준 비용의 백분율: 0~100%(기본값: 5%)
-1. {{< ui >}}Choose who to notify{{< /ui >}} 아래에서 이메일 주소 또는 Slack 채널을 추가합니다.
+1. {{< ui >}}Choose who to notify{{< /ui >}} 아래에 이메일 주소, Slack 채널 또는 Microsoft Teams 채널을 추가합니다.
 1. {{< ui >}}Save configuration{{< /ui >}}을 클릭합니다. 변경 사항은 저장 후 탐지되는 이상에 적용됩니다.
 
 실시간 이상은 알림으로만 전송됩니다. 실시간 이상은 {{< ui >}}Anomalies{{< /ui >}} 탭에 표시되지 않으며 확정된 청구 데이터에서 탐지된 이상에도 영향을 주지 않습니다.
@@ -144,7 +147,7 @@ CCM은 조사 도우미인 [Watchdog Explains][2]를 자동으로 사용하여 �
 ## 문제 해결 {#troubleshooting}
 
 예상되는 이상 징후가 나타나지 않는 경우 다음과 같이 하세요.
-- CCM이 [올바르게 설정][3]되었는지 확인합니다.
+- CCM이 [올바르게 설정][3]되었는지 검증합니다.
 - AWS, Azure, Google Cloud 또는 Oracle Cloud에 필요한 권한이 있는지 검사합니다.
 - 이상 징후 보기의 시간 범위를 검토합니다.
 

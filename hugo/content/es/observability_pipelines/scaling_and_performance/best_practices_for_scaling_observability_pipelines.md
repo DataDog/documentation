@@ -11,6 +11,12 @@ further_reading:
 - link: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
   tag: Centro de arquitectura
   text: Implementación de Observability Pipelines para Kubernetes
+- link: https://www.datadoghq.com/architecture/observability-pipelines-a-guide-to-sizing-scaling-and-performance/
+  tag: Centro de arquitectura
+  text: 'Observability Pipelines: Una guía para el dimensionamiento, escalado y rendimiento'
+- link: https://www.datadoghq.com/architecture/observability-pipelines-sensitive-data-scanner-optimization/
+  tag: Centro de arquitectura
+  text: Optimización de Observability Pipelines Sensitive Data Scanner
 title: Prácticas recomendadas para escalar Observability Pipelines
 ---
 <div class="alert alert-info">
@@ -186,7 +192,7 @@ Al configurar clientes y balanceadores de carga, Datadog recomienda la siguiente
 
 - Utilice una estrategia de balanceo de carga simple de tipo round-robin.
 - No habilite el balanceo de carga entre zonas a menos que el tráfico entre zonas esté muy desequilibrado.
-- Configure los balanceadores de carga para usar el punto de conexión de la API de salud de Observability Pipelines Worker para la salud del objetivo.
+- Configure los balanceadores de carga para usar el punto de conexión de la API de salud de Observability Pipelines Worker para la salud del objetivo. Consulte [Habilite el punto de conexión de verificación de estado y los sondeos de actividad y preparación][11] para obtener más información.
 - Asegúrese de que sus instancias de Observability Pipelines Worker se registren o eliminen automáticamente a medida que escalan.
 - Habilite keep-alive con un tiempo de espera de inactividad no mayor a un minuto tanto para sus clientes como para sus balanceadores de carga.
 - Si es compatible, habilite la concurrencia de conexión y la agrupación de conexiones en sus agents. Si eso no es compatible, considere la arquitectura unificada que implementa Observability Pipelines Worker en el borde. La agrupación de conexiones asegura que grandes volúmenes de datos se distribuyan a través de múltiples conexiones para ayudar a equilibrar el tráfico.
@@ -228,3 +234,4 @@ El escalado automático debe basarse en el uso promedio de CPU. Para la gran may
 [8]: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html
 [9]: https://www.datadoghq.com/architecture/op-vm-deployment/
 [10]: https://www.datadoghq.com/architecture/observability-pipelines-kubernetes-deployment/
+[11]: /es/observability_pipelines/configuration/install_the_worker/advanced_worker_configurations/#enable-the-health-check-endpoint-and-the-liveness-and-readiness-probes

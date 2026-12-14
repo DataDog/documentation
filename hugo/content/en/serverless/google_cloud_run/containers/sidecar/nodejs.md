@@ -4,6 +4,9 @@ code_lang: nodejs
 type: multi-code-lang
 code_lang_weight: 20
 further_reading:
+- link: '/tracing/trace_collection/single-step-apm/'
+  tag: 'Documentation'
+  text: 'Single Step APM Instrumentation'
 - link: '/tracing/trace_collection/automatic_instrumentation/dd_libraries/nodejs/'
   tag: 'Documentation'
   text: 'Tracing Node.js Applications'
@@ -16,7 +19,35 @@ further_reading:
 
 ## Setup
 
-1. **Install the Datadog Node.js SDK**.
+### Instrumentation
+
+   {{% serverless-init-install mode="sidecar" %}}
+
+   {{< tabs >}}
+
+   {{% tab "Datadog CLI" %}}
+   {{% gcr-install-sidecar-datadog-ci-ssi language="nodejs" %}}
+   {{% /tab %}}
+
+   {{% tab "Terraform" %}}
+   {{% gcr-install-sidecar-terraform-ssi language="js" %}}
+   {{% /tab %}}
+
+   {{% tab "YAML Deploy" %}}
+   {{% gcr-install-sidecar-yaml language="nodejs" %}}
+   {{% /tab %}}
+
+   {{% tab "Other" %}}
+   {{% gcr-install-sidecar-other %}}
+
+5. {{% gcr-service-label %}}
+   {{% /tab %}}
+
+   {{< /tabs >}}
+
+### Set up APM tracing
+
+   **Note**: If you enabled Single Step Instrumentation (Preview) in the [Datadog CLI or Terraform tab](#instrumentation), skip this section.
 
    1. In your main application, install the `dd-trace` package.
 
@@ -31,35 +62,12 @@ ENV NODE_OPTIONS="--require dd-trace/init"
 
    For more information, see [Tracing Node.js applications][1].
 
-2. **Install serverless-init as a sidecar**.
+### Set up logs
 
-   {{% serverless-init-install mode="sidecar" %}}
+   In the [Instrumentation](#instrumentation) step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
 
-   {{< tabs >}}
+   Configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, Datadog recommends writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
 
-   {{% tab "Datadog CLI" %}}
-   {{% gcr-install-sidecar-datadog-ci %}}
-   {{% /tab %}}
-
-   {{% tab "Terraform" %}}
-   {{% gcr-install-sidecar-terraform %}}
-   {{% /tab %}}
-
-   {{% tab "YAML Deploy" %}}
-   {{% gcr-install-sidecar-yaml language="nodejs" %}}
-   {{% /tab %}}
-
-   {{% tab "Other" %}}
-   {{% gcr-install-sidecar-other %}}
-   {{% /tab %}}
-
-   {{< /tabs >}}
-
-3. **Set up logs**.
-
-   In the previous step, you created a shared volume. You may have also set the `DD_SERVERLESS_LOG_PATH` environment variable, which defaults to `/shared-volume/logs/app.log`.
-
-   In this step, configure your logging library to write logs to the file set in `DD_SERVERLESS_LOG_PATH`. In Node.js, we recommend writing logs in a JSON format. For example, you can use a third-party logging library such as `winston`:
    {{< code-block lang="javascript" disable_copy="false" >}}
 const { createLogger, format, transports } = require('winston');
 
@@ -82,17 +90,19 @@ logger.info('Hello world!');
 
    For more information, see [Correlating Node.js Logs and Traces][2].
 
-4. {{% gcr-service-label %}}
-
-5. **Send custom metrics**.
+### Send custom metrics
 
    To send custom metrics, [view code examples][3]. In serverless, only the *distribution* metric type is supported.
 
-6. **Enable profiling (preview)**.
+### Enable profiling (preview)
 
    To enable the [Continuous Profiler][6], set the environment variable `DD_PROFILING_ENABLED=true` in your application container.
 
    <div class="alert alert-info">Datadog's Continuous Profiler is available in preview for Google Cloud Run services.</div>
+
+### Redeploy your application
+
+   If you changed your application code or Dockerfile in the previous sections, rebuild your container image and redeploy your Cloud Run service. If you instrumented with the Datadog CLI and your deployment replaces the Cloud Run service configuration, run the `datadog-ci cloud-run instrument` command again after redeploying.
 
 {{% serverless-init-env-vars-sidecar language="nodejs" defaultSource="cloudrun" %}}
 

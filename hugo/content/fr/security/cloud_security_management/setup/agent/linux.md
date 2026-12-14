@@ -8,7 +8,7 @@ code_lang_weight: 80
 title: Configuration de Cloud Security sur Linux
 type: multi-code-lang
 ---
-Utilisez les instructions suivantes pour activer Misconfigurations et Vulnerability Management.
+Utilisez les instructions suivantes pour activer Misconfigurations et Cloud Security Vulnerabilities.
 
 {{< partial name="security-platform/CSW-billing-note.html" >}}
 
@@ -33,12 +33,12 @@ compliance_config:
 # Vulnerabilities are evaluated and scanned against your containers and hosts every hour.
 sbom:
   enabled: true
-  # Set to true to enable Container Vulnerability Management
+  # Set to true to enable container image vulnerability scanning
   container_image:
     enabled: true
     # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
     analyzers: ["os", "languages"]
-  # Set to true to enable Host Vulnerability Management
+  # Set to true to enable host vulnerability scanning
   host:
     enabled: true
     # Enables scanning of application libraries in addition to OS packages (Agent 7.70+)
@@ -50,7 +50,17 @@ sbom:
       enabled: true
 {{< /code-block >}}
 
-**Remarque** : `enrichment.usage.enabled: true` nécessite le Datadog Agent **7.79.0 ou une version ultérieure**. Consultez la section [Priorisation des paquets d’exécution](#runtime-package-prioritization) pour connaître les prérequis.
+**Remarque** : `enrichment.usage.enabled: true` nécessite le Datadog Agent **7.79.0 ou une version ultérieure**. Consultez la section [Runtime Package Prioritization](#runtime-package-prioritization) pour connaître les exigences.
+
+Si `/etc/datadog-agent/security-agent.yaml` n'existe pas, créez-le à partir du fichier d'exemple fourni avec l'Agent et donnez au groupe `dd-agent` un accès en lecture :
+
+```shell
+sudo cp /etc/datadog-agent/security-agent.yaml.example /etc/datadog-agent/security-agent.yaml
+sudo chmod 640 /etc/datadog-agent/security-agent.yaml
+sudo chgrp dd-agent /etc/datadog-agent/security-agent.yaml
+```
+
+Activez ensuite Misconfigurations dans `security-agent.yaml` :
 
 {{< code-block lang="bash" filename="/etc/datadog-agent/security-agent.yaml" disable_copy="false" collapsible="true" >}}
 compliance_config:
@@ -66,45 +76,13 @@ compliance_config:
 
 ### Gestionnaires de paquets de bibliothèques d'applications pris en charge {#supported-application-library-package-managers}
 
-L<small>'</small>analyzer `languages` couvre les écosystèmes de paquets suivants :
+{{% csm-language-package-managers %}}
 
-| Écosystème | Gestionnaire de paquets / format |
-|-----------|--------------------------|
-| Ruby | Bundler, GemSpec |
-| Rust | Cargo, Rust binary |
-| PHP | Composer |
-| Java | Jar, Maven (pom.xml), Gradle lock, Sbt lock |
-| JavaScript | npm (package-lock.json), Yarn, pnpm, Node package |
-| .NET | NuGet, .NET Core, PackagesProps |
-| Python | Python package (egg), pip, Pipenv, Poetry, uv, Conda package, Conda environment |
-| Go | Go binary, Go modules |
-| C/C++ | Conan lock |
-| Swift / Objective-C | CocoaPods, Swift |
-| Dart | PubSpec lock |
-| Elixir | Mix lock |
-| Julia | Julia |
+## Runtime Package Prioritization {#runtime-package-prioritization}
 
-## Priorisation des paquets d’exécution {#runtime-package-prioritization}
+{{% csm-runtime-package-prioritization %}}
 
-Runtime package prioritization identifie quels packages dans une image de conteneur sont utilisés à l'exécution, afin que vous puissiez prioriser les vulnérabilités du code qui s'exécute par rapport aux vulnérabilités des packages installés mais jamais exécutés.
-
-Lorsqu'il est activé, le Datadog Agent utilise eBPF pour observer l'accès aux fichiers sur vos charges de travail et ajoute ces signaux aux résultats de vulnérabilité pour cette image :
-
-| Signal | Ce qu'il vous indique |
-|--------|-------------------|
-| Le paquet est en cours d'exécution | Les fichiers du paquet ont été observés comme étant accédés par un processus en cours d'exécution. |
-| Accédé par le processus root | Le paquet a été accédé par un processus s'exécutant en tant que root (UID 0). |
-| SUID binary present | Le paquet contient un binaire avec le bit SUID défini, ce qui peut permettre une élévation de privilèges. |
-
-*Le paquet est en cours d'exécution* alimente la dimension **Reachability** du [Runtime Prioritization Engine][8]. Pour interroger ces signaux directement, consultez [Filtrer les résultats par signaux d'exécution][9].
-
-**Prérequis** :
-- Datadog Agent **7.79.0 ou version ultérieure**.
-- Linux uniquement (dépendance eBPF). Consultez [Workload Protection setup][10] pour connaître les distributions et les versions de noyau prises en charge.
-
-Runtime signals s'appliquent aux gestionnaires de paquets du système d'exploitation (`apt`, `yum` ou `apk`) dans les résultats de vulnérabilité des images de conteneur.
-
-Ajoutez le bloc `enrichment` à la section `sbom` de votre fichier `datadog.yaml` :
+Ajoutez le bloc `enrichment` à la section `sbom` de votre fichier `datadog.yaml` :
 
 {{< code-block lang="bash" filename="/etc/datadog-agent/datadog.yaml" disable_copy="false" collapsible="true" >}}
 sbom:
@@ -123,27 +101,14 @@ Pour vérifier la configuration, filtrez les résultats de vulnérabilité par [
 
 **Remarques** :
 
-- Vous pouvez également utiliser le [Agent install script][5] suivant pour activer automatiquement Misconfigurations et Threat Detection :
+- Vous pouvez également utiliser le [script d'installation de l'Agent][5] suivant pour activer automatiquement Misconfigurations :
 
   ```shell
   DD_COMPLIANCE_CONFIG_ENABLED=true DD_API_KEY=<DATADOG_API_KEY> DD_SITE="datadoghq.com" bash -c "$(curl -L https://install.datadoghq.com/scripts/install_script_agent7.sh)"
   ```
 
-- Si vous utilisez le script d'installation de l'Agent pour activer Misconfigurations et Vulnerability Management, vous devez mettre à jour manuellement le fichier `datadog.yaml` pour activer `host_benchmarks` pour Misconfigurations, ainsi que `sbom` et `container_image` pour Vulnerability Management.
+- Le script d'installation de l'Agent n'active pas les benchmarks du host ni Cloud Security Vulnerabilities. Si vous utilisez le script, mettez à jour manuellement le fichier `datadog.yaml` pour activer `host_benchmarks` pour Misconfigurations, ainsi que `sbom` et `container_image` pour Cloud Security Vulnerabilities.
 
-```shell
-sudo cp /etc/datadog-agent/security-agent.yaml.example /etc/datadog-agent/security-agent.yaml
-sudo chmod 640 /etc/datadog-agent/security-agent.yaml
-sudo chgrp dd-agent /etc/datadog-agent/security-agent.yaml
-```
-
-[1]: /fr/security/cloud_security_management/misconfigurations/
-[2]: /fr/security/threats
-[3]: /fr/security/cloud_security_management/vulnerabilities
-[4]: /fr/security/cloud_security_management/setup#supported-deployment-types-and-features
 [5]: /fr/getting_started/agent/#installation
 [6]: /fr/agent/?tab=Linux
-[7]: /fr/security/workload_protection/
-[8]: /fr/security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/
 [9]: /fr/security/cloud_security_management/triage_and_prioritize/runtime_prioritization_engine/#filter-findings-by-runtime-signals
-[10]: /fr/security/workload_protection/setup/
