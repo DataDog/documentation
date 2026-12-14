@@ -11,9 +11,9 @@ further_reading:
 - link: "/api/latest/agent-health/"
   tag: "API"
   text: "Agent Health API"
-- link: "/mcp_server/tools/#fleet-remediation"
+- link: "/mcp_server/code_execution/"
   tag: "Documentation"
-  text: "Datadog MCP Server: Fleet Remediation tools"
+  text: "Code Execution with the MCP Server"
 ---
 
 {{< callout url="#" btn_hidden="true" header="Preview" >}}
@@ -92,7 +92,7 @@ If the steps don't fix the issue, open the {{< ui >}}Contact support{{< /ui >}} 
 ## Query issues programmatically
 
 - Use the [Agent Health API][3] to list open issues and get the remediation steps for an issue.
-- Use the `list_agent_health_issues` tool of the [Datadog MCP Server][4] to query issues from an AI agent.
+- Ask an AI agent connected to the [Datadog MCP Server][4] about the health of your fleet. With code execution, the agent queries the Agent Health API for you, for example to list open issues by severity or to check whether an issue explains missing data.
 
 Both require the `Hosts Read` permission.
 
@@ -116,6 +116,6 @@ To view issues locally, run the [`status` command][6]. In Agent 7.85 and later, 
 [1]: https://app.datadoghq.com/fleet
 [2]: /agent/guide/setup_remote_config
 [3]: /api/latest/agent-health/
-[4]: /mcp_server/tools/#fleet-remediation
+[4]: /mcp_server/code_execution/
 [5]: /agent/configuration/agent-configuration-files/
 [6]: /agent/configuration/agent-commands/#agent-information
