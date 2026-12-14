@@ -59,7 +59,7 @@ The {{< ui >}}Coding Agents{{< /ui >}} view includes both coding assistants and 
 
 For more on how Datadog detects coding assistants and autonomous agents, see [How AI detection works][3].
 
-{{< img src="/ai_impact/coding-agents.png" alt="Coding Agents view showing the impact of coding assistants and autonomous agents" >}}
+{{< img src="/delivery_performance/ai_impact/coding-agents.png" alt="Coding Agents view showing the impact of coding assistants and autonomous agents" >}}
 
 ### Compare impact of coding agents
 
@@ -100,7 +100,7 @@ The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activi
 - How many of an agent's findings do developers act on?
 - Do PRs reviewed by agents have fewer change failures or take less human review effort?
 
-{{< img src="/ai_impact/review-agents.png" alt="Review Agents view showing the impact of review agents on PRs" style="width:100%;" >}}
+{{< img src="/delivery_performance/ai_impact/review-agents.png" alt="Review Agents view showing the impact of review agents on PRs" style="width:100%;" >}}
 
 ### Overview cards
 
@@ -124,7 +124,7 @@ The {{< ui >}}Compare impact across any dimensions{{< /ui >}} table compares rev
 
 Use the {{< ui >}}Group by{{< /ui >}} dropdown to select the dimension you want to analyze. Within the table, expand a row to display detailed metrics for each review agent within that grouping.
 
-{{< img src="/ai_impact/review-agents-compare-impact-expand.png" alt="Compare impact table with expanded row showing detailed metrics for each review agent" style="width:100%;" >}}
+{{< img src="/delivery_performance/ai_impact/review-agents-compare-impact-expand.png" alt="Compare impact table with expanded row showing detailed metrics for each review agent" style="width:100%;" >}}
 
 ### Metric availability by source control management system
 
