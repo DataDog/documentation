@@ -11119,6 +11119,11 @@ components:
           description: Model release date.
           pattern: '^\d{4}-\d{2}(-\d{2})?$'
           type: string
+        retirement_date:
+          description: Day, in UTC, the serving provider says it stops serving the model. Present only when the provider's own API publishes one.
+          example: "2027-03-31"
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          type: string
         source:
           $ref: "#/components/schemas/AiGatewayModelMetadataSource"
         status:
@@ -29110,6 +29115,12 @@ components:
           description: "The version constraint of the Datadog Agent the rule applies to"
           example: ">=7.62"
           type: string
+        blocking:
+          description: "The blocking policies that the rule belongs to"
+          items:
+            description: "The ID of a blocking policy that this rule belongs to."
+            type: string
+          type: array
         category:
           description: "The category of the Agent rule"
           example: "Process Activity"
@@ -29212,6 +29223,12 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent."
           type: string
+        blocking:
+          description: "The blocking policies that the rule belongs to."
+          items:
+            description: "The ID of a blocking policy that this rule belongs to."
+            type: string
+          type: array
         description:
           description: "The description of the Agent rule."
           example: "My Agent rule"
@@ -29350,6 +29367,12 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent"
           type: string
+        blocking:
+          description: "The blocking policies that the rule belongs to"
+          items:
+            description: "The ID of a blocking policy that this rule belongs to."
+            type: string
+          type: array
         description:
           description: "The description of the Agent rule"
           example: "My Agent rule"
@@ -263795,8 +263818,7 @@ paths:
         If `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.
         To add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.
 
-        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
-        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
+        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
       operationId: CreateCSMThreatsAgentRule
       requestBody:
         content:
@@ -263952,8 +263974,7 @@ paths:
         The `expression` attribute is written in the Security Agent Expression Language (SECL).
         See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.
 
-        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
-        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
+        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
       operationId: UpdateCSMThreatsAgentRule
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
@@ -311736,6 +311757,7 @@ tags:
     name: RUM
   - description: Auto-generated tag RUM Audience Management
     name: RUM Audience Management
+    x-displayName: RUM Audience Management
   - description: |-
       Manage the [Real User Monitoring (RUM)](https://docs.datadoghq.com/real_user_monitoring/)
       configuration for your organization.
@@ -311803,6 +311825,7 @@ tags:
       Manage teams ownership mappings between RUM views and the teams that own them.
       See <https://docs.datadoghq.com/real_user_monitoring/ownership_of_views/>.
     name: RUM Teams Ownership
+    x-displayName: RUM Teams Ownership
   - description: View and manage Reference Tables in your organization.
     name: Reference Tables
   - description: |-
