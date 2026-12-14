@@ -280,7 +280,7 @@
         {
           "title": "Compute the base 10 logarithm of an integer",
           "source": "log10!(100)",
-          "return": "2"
+          "return": "2.0"
         },
         {
           "title": "Convert milliwatts to dBm",
