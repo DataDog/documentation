@@ -4707,19 +4707,6 @@ menu:
           - ListAssetsSBOMs
         unstable: []
         order: 129
-    - name: Get a remediation group
-      url: /api/latest/security-monitoring/get-a-remediation-group/
-      identifier: security-monitoring-get-a-remediation-group
-      parent: security-monitoring
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - GetRemediationGroup
-        unstable:
-          - v2
-        order: 198
     - name: Search remediation groups
       url: /api/latest/security-monitoring/search-remediation-groups/
       identifier: security-monitoring-search-remediation-groups
@@ -17278,18 +17265,6 @@ menu:
           - DeleteFlagSuggestion
         unstable: []
         order: 33
-    - name: Archive a saved filter
-      url: /api/latest/feature-flags/archive-a-saved-filter/
-      identifier: feature-flags-archive-a-saved-filter
-      parent: feature-flags
-      generated: true
-      params:
-        versions:
-          - v2
-        operationids:
-          - ArchiveSavedFilter
-        unstable: []
-        order: 36
     - name: Patch a saved filter
       url: /api/latest/feature-flags/patch-a-saved-filter/
       identifier: feature-flags-patch-a-saved-filter
