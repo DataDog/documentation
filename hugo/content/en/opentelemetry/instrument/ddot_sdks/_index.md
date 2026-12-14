@@ -1,6 +1,6 @@
 ---
 title: DDOT SDKs
-description: DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler, on top of the capabilities of the upstream OpenTelemetry SDKs.
+description: DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities, such as Live Debugger, Dynamic Instrumentation, and Continuous Profiler, to what the upstream OpenTelemetry SDKs provide.
 aliases:
     - /opentelemetry/instrument/dd_sdks/
     - /opentelemetry/instrument/dd_otel_sdks/
@@ -15,7 +15,7 @@ further_reading:
       text: 'DDOT Collector'
       tag: 'Documentation'
     - link: '/opentelemetry/instrument/migrate/'
-      text: 'Migrate an existing setup'
+      text: 'Migrate existing instrumentation'
       tag: 'Documentation'
     - link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
       tag: "Blog"
@@ -30,37 +30,51 @@ DDOT SDKs are in Preview.
 
 ## Overview
 
-DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities on top of the capabilities of the upstream OpenTelemetry SDKs. As Datadog's version of the OpenTelemetry SDKs, they keep OpenTelemetry's freedom from vendor lock-in:
+DDOT SDKs are Datadog's version of the OpenTelemetry SDKs. They add Datadog-specific capabilities to what the upstream OpenTelemetry SDKs provide. They follow the OpenTelemetry standards:
 
-- They produce traces, metrics, and logs that follow the OpenTelemetry Semantic Conventions, over standard OTLP.
+- They export traces, metrics, and logs over standard OTLP, following the OpenTelemetry Semantic Conventions.
 - They use the standard OpenTelemetry configuration: the `OTEL_*` environment variables and the OpenTelemetry API.
-- They're deployed with the community OpenTelemetry tools, such as the OpenTelemetry Operator.
+- You deploy them with the community OpenTelemetry tools, such as the OpenTelemetry Operator.
 
-You can move a service between a DDOT SDK and the upstream OpenTelemetry SDK by changing its image or package, without changing its OpenTelemetry configuration or its OpenTelemetry Collector. Coming from a Datadog SDK, moving to a DDOT SDK is a configuration change on the same SDK binary (see [Migrate an existing setup][1]).
+<span id="switch-instrumentation"></span>
+
+To move a service between a DDOT SDK and the upstream OpenTelemetry SDK, change its image or package. Its OpenTelemetry configuration and its OpenTelemetry Collector stay the same. To move a service from a Datadog SDK to a DDOT SDK, change its configuration. Both use the same SDK binary. See [Migrate existing instrumentation][1].
 
 ## What DDOT SDKs add
 
+<span id="configure-capabilities"></span>
+
 | Capability | What it does |
 |---|---|
-| [Live Debugger][3] and [Dynamic Instrumentation][4] | Capture snapshots, and add logs, metrics, and spans to running services, without a code change or a redeploy |
-| [Continuous Profiler][23] | In-process CPU, memory, and lock profiling, linked with the traces |
-| [Database Monitoring][5] | Link database queries with the traces, at the SQL query level |
+| [Live Debugger][3] and [Dynamic Instrumentation][4] | Capture snapshots and add logs, metrics, and spans to running services, without a code change or redeploy |
+| [Continuous Profiler][23] | Profile CPU, memory, and locks in the process, and link the profiles with the traces |
+| [Database Monitoring][5] | Link database queries with the traces at the SQL query level |
 | [Data Streams Monitoring][6] | Track the pipelines and queues between services |
 | [Data Jobs Monitoring][27] | Monitor data processing jobs |
-| [App and API Protection][28] | Detect threats and block attacks, with the rules built into the DDOT SDK |
-| [Code Security][29] | Find vulnerabilities in the code (IAST) and in the dependencies (SCA) of running services |
-| [Feature Flags][30] | Evaluate feature flags in the services |
-| [Remotely configured head sampling][31] | Change the trace sampling of a service from Datadog |
+| [App and API Protection][28] | Detect threats and block attacks with the rules built into the DDOT SDK |
+| [Code Security][29] | Find vulnerabilities in the code (IAST) and dependencies (SCA) of running services |
+| [Feature Flags][30] | Evaluate feature flags in your services |
+| [Remotely configured head sampling][31] | Change a service's trace sampling from Datadog |
 
-See [Feature Compatibility][7] for each capability, its minimum versions, and its requirements.
+For each capability's minimum versions and requirements, see [Feature Compatibility][7].
 
 <span id="enable-continuous-profiler"></span>
 
-The Continuous Profiler sends its profiles in the Datadog profile format, through the Datadog Agent for the add-ons, until the [OpenTelemetry profiles format][25] is stable. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP. For host-wide CPU profiling of every process on a Kubernetes node, with no code change, see the [DDOT Full Host Profiler][26], in Limited Availability (LA), which exports its profiles over OTLP.
+Until the [OpenTelemetry profiles format][25] is stable, the Continuous Profiler sends profiles in the Datadog profile format, through the Datadog Agent for the add-ons. Trace-to-profile navigation works with the spans that DDOT SDKs export over OTLP.
+
+To profile the CPU of every process on a Kubernetes node with no code change, see the [Full-Host Profiler][26]. It's in Limited Availability and exports its profiles over OTLP.
 
 ### The Datadog Agent for the add-ons
 
-Datadog recommends a Datadog Agent deployed alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. It proxies Remote Configuration, and transports the data of the add-ons, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Point DDOT SDKs at it with `DD_AGENT_HOST`. Without it, the core telemetry works, and the add-ons are off. See [OpenTelemetry Architecture][32].
+Datadog recommends deploying a Datadog Agent alongside the OpenTelemetry setup, only for the DDOT SDK add-ons. Point DDOT SDKs at it with `DD_AGENT_HOST`. On Kubernetes, deploy it with the Datadog Operator.
+
+The Datadog Agent proxies Remote Configuration and transports the add-on data, such as Live Debugger snapshots, Data Streams Monitoring pathway statistics, and Continuous Profiler profiles. It collects no core OpenTelemetry telemetry: traces, metrics, and logs still go over OTLP to the OpenTelemetry Collector. Without the Datadog Agent, the core telemetry still works. These add-ons also keep working, because their data travels in the traces over OTLP:
+
+- SQL query-level Database Monitoring
+- App and API Protection threat detection, with the rules built into the DDOT SDK
+- The Runtime Code Analysis (IAST) of Code Security
+
+Software Composition Analysis (SCA) of Code Security also works without the Datadog Agent if you set `DD_API_KEY` in each workload. The other add-ons need the Datadog Agent. To follow a policy that allows only OpenTelemetry-based monitoring components, run DDOT SDKs without the Datadog Agent. See [Feature Compatibility][7] for the requirements of each capability.
 
 ## Languages {#language-support}
 
@@ -72,7 +86,9 @@ Datadog recommends a Datadog Agent deployed alongside the OpenTelemetry setup, o
 | Python | v4.17.0 | `http/protobuf` (default), `http/json`, `grpc` | [Python][11] |
 | Go | v2.12.0 | `http/protobuf` | [Go][12] |
 
-The minimum version is the first one with all the core OpenTelemetry capabilities: OTLP export of traces, metrics, and logs, and OpenTelemetry semantics for traces. On Kubernetes, the OpenTelemetry Operator injects the DDOT SDKs for Java, .NET, Node.js, and Python (see [Automatic injection with the OpenTelemetry Operator][13]). Go is compiled: build the DDOT SDK for Go into the application, with Orchestrion.
+Each minimum version is the first one with all the core OpenTelemetry capabilities: OTLP export of traces, metrics, and logs, and OpenTelemetry semantics for traces.
+
+On Kubernetes, the OpenTelemetry Operator injects the DDOT SDKs for Java, .NET, Node.js, and Python. See [Automatic injection with the OpenTelemetry Operator][13]. Go is compiled, so build the DDOT SDK for Go into the application with Orchestrion.
 
 ## Get started {#enable-otlp-trace-export}
 
@@ -80,14 +96,20 @@ The minimum version is the first one with all the core OpenTelemetry capabilitie
 <span id="opentelemetry-trace-semantics"></span>
 <span id="current-limitations"></span>
 <span id="sampling-and-trace-metrics"></span>
+<span id="prerequisites"></span>
+<span id="application-installation"></span>
+<span id="deployment-methods"></span>
+<span id="kubernetes-deployment"></span>
+<span id="verify"></span>
+<span id="view-your-telemetry"></span>
 
-The setup steps are the same as for the upstream OpenTelemetry SDKs, with the variables that activate DDOT SDKs:
+Set up DDOT SDKs with the same steps as the upstream OpenTelemetry SDKs, plus the variables that activate DDOT SDKs. Start from the page for your setup:
 
-- **On Kubernetes:** [Automatic injection with the OpenTelemetry Operator][13].
-- **Everywhere else:** the [manually managed SDK page of your language][14].
-- **From Datadog SDKs or upstream OpenTelemetry SDKs:** [Migrate an existing setup][1].
+- **On Kubernetes**: [Automatic injection with the OpenTelemetry Operator][13].
+- **Everywhere else**: the [manually managed SDK page for your language][14].
+- **From Datadog SDKs or upstream OpenTelemetry SDKs**: [Migrate existing instrumentation][1].
 
-For each variable, including the sampling settings, see [Configuration][15]. For how DDOT SDKs, the OpenTelemetry Collector, and the Datadog Agent for the add-ons fit together, see [OpenTelemetry Architecture][32].
+For each variable, including the sampling settings, see [SDK Configuration][15]. For the OpenTelemetry Collector options, see [Send OpenTelemetry Data to Datadog](/opentelemetry/setup/).
 
 ## Further reading
 
@@ -115,4 +137,3 @@ For each variable, including the sampling settings, see [Configuration][15]. For
 [29]: /security/code_security/
 [30]: /feature_flags/
 [31]: /tracing/guide/resource_based_sampling/
-[32]: /opentelemetry/architecture/

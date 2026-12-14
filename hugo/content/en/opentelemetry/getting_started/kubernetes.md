@@ -26,7 +26,7 @@ Monitor your Kubernetes applications and infrastructure in Datadog with OpenTele
 npx skills add https://github.com/datadog-labs/agent-skills --skill dd-apm --full-depth -y
 {{< /skill-callout >}}
 
-<div class="alert alert-info">The <code>dd-apm</code> skill sets up DDOT components only, such as DDOT SDKs and the DDOT Collector. It doesn't set up upstream OpenTelemetry SDKs or the upstream OpenTelemetry Collector yet. For an upstream setup, follow the steps on this page.</div>
+<div class="alert alert-info">The <code>dd-apm</code> skill sets up only DDOT components, such as DDOT SDKs and the DDOT Collector. For an upstream setup, follow the steps on this page.</div>
 
 Use DDOT components, which Datadog recommends and which are in Preview, or upstream OpenTelemetry components. The installation steps are the same. Select your setup in the **DDOT** or **Upstream** tab in step 1. To compare the two, see [Choose a setup][25].
 
@@ -105,7 +105,7 @@ Replace the placeholders:
 
 ## 3. Instrument your application
 
-On the DDOT path, if your application already includes an SDK, see [Migrate an existing setup][28] before you add the annotation.
+On the DDOT path, if your application already includes an SDK, see [Migrate existing instrumentation][28] before you add the annotation.
 
 1. Add the language annotation to your Deployment's pod template. Replace `<DEPLOYMENT_NAME>` and `<NAMESPACE>` with your Deployment's name and namespace, and `<LANGUAGE>` with `java`, `python`, `nodejs`, or `dotnet`:
 

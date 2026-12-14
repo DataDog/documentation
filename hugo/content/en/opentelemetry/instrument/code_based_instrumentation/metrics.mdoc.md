@@ -25,6 +25,8 @@ further_reading:
 
 Select your language in the **Language** filter. The Datadog SDKs for Ruby, PHP, and Rust also support this API, but they aren't DDOT SDKs.
 
+For the other signals, see the [Traces API](/opentelemetry/instrument/code_based_instrumentation/traces/) and [Logs API](/opentelemetry/instrument/code_based_instrumentation/logs/).
+
 <!-- Show content only for languages that support metrics -->
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "ruby", "go", "php", "rust", "java"]) %}
 
@@ -32,36 +34,18 @@ Select your language in the **Language** filter. The Datadog SDKs for Ruby, PHP,
 
 Use the OpenTelemetry Metrics API with DDOT SDKs and Datadog SDKs to send custom application metrics. This is an alternative to [DogStatsD][200].
 
-<!-- Native implementation (.NET, Node.js, Go, Java) -->
-{% if includes($prog_lang, ["dot_net", "node_js", "go", "java"]) %}
-
-The SDK provides a native implementation of the OpenTelemetry API. This means you can write code against the standard OTel interfaces without needing the official OpenTelemetry SDK.
-
-{% alert level="info" %}
-You should not install the official OpenTelemetry SDK or any OTLP Exporter packages. The DDOT SDK provides this functionality. Installing both can lead to runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
-
-<!-- Native implementation (Rust) -->
-{% if equals($prog_lang, "rust") %}
-
-The Datadog SDK provides a native implementation of the OpenTelemetry API. This means you can write code against the standard OTel interfaces without needing the official OpenTelemetry SDK.
-
-{% alert level="info" %}
-You should not install the official OpenTelemetry SDK or any OTLP Exporter packages. The Datadog SDK provides this functionality. Installing both can lead to runtime conflicts and duplicate data.
-{% /alert %}
-{% /if %}
+{% partial file="opentelemetry/api_native_implementation.mdoc.md" /%}
 
 <!-- Exporter-based implementation (Python) -->
 {% if equals($prog_lang, "python") %}
 
-This approach works with the existing OpenTelemetry SDK. When you enable this feature, the DDOT SDK detects the OTel SDK and configures its OTLP exporter to send metrics to your OpenTelemetry Collector.
+The DDOT SDK works with the OpenTelemetry SDK installed in your application. When you enable this feature, the DDOT SDK detects the OpenTelemetry SDK and configures its OTLP exporter to send metrics to your OpenTelemetry Collector.
 {% /if %}
 
 <!-- Exporter-based implementation (Ruby, PHP) -->
 {% if includes($prog_lang, ["ruby", "php"]) %}
 
-This approach works with the existing OpenTelemetry SDK. When you enable this feature, the Datadog SDK detects the OTel SDK and configures its OTLP exporter to send metrics to the Datadog Agent.
+The Datadog SDK works with the OpenTelemetry SDK installed in your application. When you enable this feature, the Datadog SDK detects the OpenTelemetry SDK and configures its OTLP exporter to send metrics to the Datadog Agent.
 {% /if %}
 
 ## Prerequisites
@@ -72,14 +56,14 @@ This approach works with the existing OpenTelemetry SDK. When you enable this fe
 {% /if %}
 {% if equals($prog_lang, "node_js") %}
 - **DDOT SDK**: `dd-trace-js` version 6.0.0 or later, or 5.110.0 or later on the v5 release line.
-- **OpenTelemetry API**: `@opentelemetry/api` version 1.0.0 to 1.10.0. (The Datadog SDK provides the implementation for this API).
+- **OpenTelemetry API**: `@opentelemetry/api` version 1.0.0 to 1.10.0. The Datadog SDK provides the implementation for this API.
 {% /if %}
 {% if equals($prog_lang, "python") %}
 - **DDOT SDK**: `dd-trace-py` version 4.17.0 or later.
 {% /if %}
 {% if equals($prog_lang, "ruby") %}
 {% alert level="info" %}
-The OpenTelemetry Metrics SDK for Ruby is currently in [alpha implementation](https://github.com/open-telemetry/opentelemetry-ruby/tree/main/metrics_sdk). Report issues with the SDK at [opentelemetry-ruby/issues](https://github.com/open-telemetry/opentelemetry-ruby/issues).
+The OpenTelemetry Metrics SDK for Ruby is an [alpha implementation](https://github.com/open-telemetry/opentelemetry-ruby/tree/main/metrics_sdk). Report issues with the SDK at [opentelemetry-ruby/issues](https://github.com/open-telemetry/opentelemetry-ruby/issues).
 {% /alert %}
 - **Datadog SDK**: `datadog` gem version 2.23.0 or later.
 {% /if %}
@@ -102,18 +86,16 @@ The OpenTelemetry Metrics SDK for Ruby is currently in [alpha implementation](ht
 - **An OpenTelemetry Collector**: Datadog recommends the [DDOT Collector][502]. DDOT SDKs also work well with the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
 {% /if %}
 {% if includes($prog_lang, ["ruby", "php", "rust"]) %}
-- **An OTLP-compatible destination**: You must have a destination (Datadog Agent or OpenTelemetry Collector) listening on ports 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
+- **An OTLP-compatible destination**: A Datadog Agent or OpenTelemetry Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
 {% /if %}
 {% if includes($prog_lang, ["dot_net", "node_js", "go", "java"]) %}
 - **Runtime metrics**: DDOT SDKs export runtime metrics over OTLP for supported languages and versions. See [Export runtime metrics over OTLP][504].
 {% /if %}
 {% if includes($prog_lang, ["python", "ruby"]) %}
-- **DogStatsD (Runtime Metrics)**: If you also use Datadog [Runtime Metrics][201], ensure the Datadog Agent is listening for DogStatsD traffic on port 8125 (UDP). OTel configuration does not route Runtime Metrics through OTLP.
+- **DogStatsD (Runtime Metrics)**: If you also use Datadog [Runtime Metrics][201], configure the Datadog Agent to listen for DogStatsD traffic on port 8125 (UDP). OTel configuration does not route Runtime Metrics through OTLP.
 {% /if %}
 
 ## Setup
-
-Follow these steps to enable OTel Metrics API support in your application.
 
 {% if equals($prog_lang, "dot_net") %}
 1. Install the Datadog SDK. Follow the installation steps for your runtime:
@@ -230,9 +212,9 @@ Follow these steps to enable OTel Metrics API support in your application.
    ```ini
    datadog.metrics_otel_enabled = true
    ```
-4. Configure your application. The Datadog SDK automatically configures the OpenTelemetry MeterProvider when your application loads. No additional code configuration is required.
+4. The Datadog SDK configures the OpenTelemetry MeterProvider when your application loads, so you don't need configuration code.
 
-   If your Datadog Agent is running on a non-default location, configure the endpoint:
+   If your Datadog Agent runs at a non-default location, configure the endpoint:
    ```sh
    # Option 1: Using the Agent URL
    export DD_TRACE_AGENT_URL=http://your-agent-host:8126
@@ -268,7 +250,7 @@ Follow these steps to enable OTel Metrics API support in your application.
 
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
-2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
+2. Depend only on the OpenTelemetry API, not the OpenTelemetry SDK.
 3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505]. Its configuration includes `DD_METRICS_OTEL_ENABLED=true`, which the OpenTelemetry Metrics API needs.
 {% /if %}
 
@@ -674,9 +656,9 @@ try {
 
 ## Supported configuration
 
-To enable this feature, you must set `DD_METRICS_OTEL_ENABLED=true`.
+To enable this feature, set `DD_METRICS_OTEL_ENABLED=true`.
 
-All OTLP exporter settings (such as endpoints, protocols, and timeouts), resource attributes, and temporality preferences are configured using a shared set of OpenTelemetry environment variables.
+Configure OTLP exporter settings (such as endpoints, protocols, and timeouts), resource attributes, and temporality preferences with a shared set of OpenTelemetry environment variables.
 
 {% if equals($prog_lang, "rust") %}
 ### Transport features
@@ -695,7 +677,7 @@ For a complete list of all shared OTLP environment variables, see [OpenTelemetry
 
 ### Existing OTel setup
 
-To move a service from an upstream OpenTelemetry SDK, see [Migrate an existing setup][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
+To move a service from an upstream OpenTelemetry SDK, see [Migrate existing instrumentation][506]. For this signal, if you configure the OTLP exporter in code, follow these steps:
 
 {% if equals($prog_lang, "dot_net") %}
 1. Add the Datadog SDK (`dd-trace-dotnet`) to your project and enable its instrumentation.
@@ -723,7 +705,7 @@ To move a service from an upstream OpenTelemetry SDK, see [Migrate an existing s
 3. Set the `DD_METRICS_OTEL_ENABLED=true` environment variable.
 
 {% alert level="warning" %}
-Runtime and trace metrics continue to be submitted using StatsD. Only custom metrics created through the OpenTelemetry Metrics API are sent using OTLP. The `dd-trace-rb` implementation supports exporting OTLP metrics exclusively to a Datadog Agent or OpenTelemetry Collector. Multiple exporters are not supported.
+Runtime and trace metrics continue to be submitted using StatsD. Only custom metrics created through the OpenTelemetry Metrics API are sent using OTLP. The `dd-trace-rb` implementation exports OTLP metrics only to a Datadog Agent or OpenTelemetry Collector. Multiple exporters are not supported.
 {% /alert %}
 {% /if %}
 
@@ -749,13 +731,13 @@ With DDOT SDKs, runtime metrics are exported over OTLP for [supported versions][
 3. Set the `DD_METRICS_OTEL_ENABLED=true` environment variable.
 
 {% alert level="warning" %}
-Runtime and trace metrics continue to be submitted using StatsD. Only custom metrics created through the OpenTelemetry Metrics API are sent using OTLP. The `datadog-opentelemetry` implementation supports exporting OTLP metrics exclusively to a Datadog Agent or OpenTelemetry Collector. Multiple exporters are not supported.
+Runtime and trace metrics continue to be submitted using StatsD. Only custom metrics created through the OpenTelemetry Metrics API are sent using OTLP. The `datadog-opentelemetry` implementation exports OTLP metrics only to a Datadog Agent or OpenTelemetry Collector. Multiple exporters are not supported.
 {% /alert %}
 {% /if %}
 
 {% if equals($prog_lang, "java") %}
 1. Add the Datadog SDK (`dd-trace-java`) to your project and [enable its instrumentation][207].
-2. Make sure you only depend on the OpenTelemetry API (and not the OpenTelemetry SDK).
+2. Depend only on the OpenTelemetry API, not the OpenTelemetry SDK.
 3. Set up the DDOT SDK and its OTLP export to your OpenTelemetry Collector, as described on your [language page][505].
 
 {% alert level="warning" %}
@@ -765,7 +747,7 @@ With DDOT SDKs, runtime metrics are exported over OTLP for [supported versions][
 
 ### Existing DogStatsD setup
 
-If you are currently using the Datadog DogStatsD client and want to migrate to the OpenTelemetry Metrics API, you need to update your instrumentation code. The main difference is that OTel metrics are configured using environment variables rather than code, and you create `Instrument` objects first.
+To migrate from the Datadog DogStatsD client to the OpenTelemetry Metrics API, update your instrumentation code. The main difference is that you configure OTel metrics with environment variables rather than code, and you create `Instrument` objects first.
 
 ## Troubleshooting
 
@@ -778,16 +760,16 @@ If you are currently using the Datadog DogStatsD client and want to migrate to t
 - If you are sending data to the Datadog Agent, verify OTLP ingestion is enabled. See [Enabling OTLP Ingestion on the Datadog Agent][205] for details.
 {% /if %}
 {% if equals($prog_lang, "dot_net") %}
-- Verify Datadog automatic instrumentation is active. This feature relies on Datadog's automatic instrumentation to function. Verify you have completed all setup steps to enable the .NET instrumentation hooks, as these are required to intercept the metric data.
-- If, after removing the OpenTelemetry SDK packages, your application fails to compile due to missing APIs in the [System.Diagnostics.Metrics namespace][206], you must update your application by either adding a direct NuGet package reference to `System.Diagnostics.DiagnosticSource` or upgrading the version of .NET. See [.NET version and instrument support](#net-version-and-instrument-support) for more information.
+- Verify Datadog automatic instrumentation is active. This feature needs the .NET instrumentation hooks to intercept metric data, so complete all the setup steps that enable them.
+- If your application fails to compile after you remove the OpenTelemetry SDK packages, because of missing APIs in the [System.Diagnostics.Metrics namespace][206], add a direct NuGet package reference to `System.Diagnostics.DiagnosticSource` or upgrade .NET. See [.NET version and instrument support](#net-version-and-instrument-support).
 {% /if %}
 {% if equals($prog_lang, "node_js") %}
 - Verify `dd-trace` is initialized first. The Datadog SDK must be initialized at the top of your application, *before* any other modules are imported.
 - Verify `@opentelemetry/api` is installed. The Node.js SDK requires this API package.
 {% /if %}
 {% if equals($prog_lang, "python") %}
-- Verify `opentelemetry-sdk` is installed. The Python SDK requires `opentelemetry-sdk` and `opentelemetry-exporter-otlp` to be installed in your Python environment.
-- Verify that you are running your application with `ddtrace-run` (or have imported and initialized `ddtrace` manually).
+- Verify `opentelemetry-sdk` and `opentelemetry-exporter-otlp` are installed in your Python environment.
+- Verify that you run your application with `ddtrace-run`, or that you import and initialize `ddtrace` manually.
 {% /if %}
 {% if equals($prog_lang, "ruby") %}
 - Verify required gems (`opentelemetry-metrics-sdk` and `opentelemetry-exporter-otlp-metrics`) are installed in your Ruby environment.
@@ -809,15 +791,15 @@ If you are currently using the Datadog DogStatsD client and want to migrate to t
 - Verify `DD_METRICS_OTEL_ENABLED=true` is set before initializing the meter provider.
 {% /if %}
 {% if equals($prog_lang, "java") %}
-- Verify the `dd-trace-java` javaagent is running. The javaagent registers itself as the global OTel MeterProvider at startup; without it, OTel API calls fall through to no-op providers and no data is sent.
+- Verify the `dd-trace-java` javaagent is running. The javaagent registers itself as the global OTel MeterProvider at startup. Without it, OTel API calls fall through to no-op providers and send no data.
 {% /if %}
 
 {% if equals($prog_lang, "dot_net") %}
 ### .NET version and instrument support
 
-Support for specific OpenTelemetry metric instruments is dependent on your .NET runtime version or the version of the `System.Diagnostics.DiagnosticSource` NuGet package you have installed.
+Support for specific OpenTelemetry metric instruments depends on your .NET runtime version or the version of the `System.Diagnostics.DiagnosticSource` NuGet package you have installed.
 
-Here is the minimum version required for each instrument type:
+Each instrument type requires the following minimum version:
 
 - **.NET 6+** (or `System.Diagnostics.DiagnosticSource` v6.0.0) supports:
   - `Counter`
@@ -835,10 +817,6 @@ Here is the minimum version required for each instrument type:
 
 {% /if %}
 <!-- End metrics support check -->
-
-## Further reading
-
-{{< partial name="whats-next/whats-next.html" >}}
 
 [200]: /extend/dogstatsd/
 [201]: /tracing/metrics/runtime_metrics/
