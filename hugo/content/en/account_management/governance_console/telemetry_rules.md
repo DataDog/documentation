@@ -33,8 +33,8 @@ You need the `telemetry_rules_read` permission to view telemetry rules. To creat
 | Rule type | Telemetry type(s) | Applied at | Description |
 |---|---|---|---|
 | [Tag Visibility](#tag-visibility-rules) | Metrics, logs, spans, events, RUM | Ingest | Determines whether telemetry tags and values are compliant. |
-| [Tag Enforcement](#tag-enforcement-rules) | Metrics, logs, spans, events | Ingest | Drops telemetry that doesn't comply with a tag visibility rule at ingest. |
-| [Tag Indexing][3] | Metrics | Ingest | Determines custom metric tags that should be indexed for a given metric. |
+| [Tag Enforcement](#tag-enforcement-rules) | Metrics, logs, spans, events | Ingest | An option on a tag visibility rule that drops non-compliant telemetry at ingest. |
+| [Tag Indexing][1] | Metrics | Ingest | Determines custom metric tags that should be indexed for a given metric. |
 | Metric Name Filtering | Metrics | Ingest | Drops custom metrics of a given name at ingest, before they are indexed. |
 
 ## Tag visibility rules
@@ -45,7 +45,7 @@ Tag visibility rules measure how much of your telemetry meets your tagging stand
 
 ### Create a tag visibility rule
 
-1. Navigate to [Governance Console > Telemetry][4] and click **+ Create New Rule**.
+1. Navigate to [Governance Console > Telemetry][2] and click **+ Create New Rule**.
 2. Select the signal type (**Metrics**, **APM**, **Logs**, **Events**, or **RUM**) and the **Tag Visibility and Enforcement** rule type.
 3. Select the scope. Choose **All [Spans/Metrics/Logs/Events/RUM]** to apply the rule to all telemetry of the selected type. Choose **Selected [Spans/Metrics/Logs/Events/RUM]** to scope the rule to a subset, then enter a tag query, for example, `service:web-store` or `env:prod AND team:payments`. The same query syntax used in Datadog monitors and dashboards applies here.
 4. Define the tag key. Enter the tag key to require, for example, `env` or `team`. Select **Tag key must be present** to flag telemetry missing the key as non-compliant.
@@ -70,8 +70,13 @@ After you create a tag visibility rule, Datadog begins tracking compliance acros
 
 After you identify non-compliant telemetry, you can add missing tags in Datadog or ask the owning teams to fix tagging at the source.
 
-- **Add tags with tag enrichment**: Use [tag enrichment rules][5] to add tags such as `team` without code changes or redeployment. Enrichment can take values from service metadata in Catalog, another tag, or a fixed value. Tags added by enrichment count toward compliance.
-- **Notify owners**: To notify teams that send non-compliant metrics, logs, or spans, open the rule and click **Add Notifications**. Then, turn on **Notify Service Owners**. Datadog notifies the team in the `team` tag. If there isn't one, Datadog notifies the service owner in Catalog or the creator of the API key that sent the telemetry. To configure notification destinations, click **Manage notification settings**, which opens the **Tag Rule Violations** control in [Governance Console Controls][6]. See [Using controls][7].
+- **Add tags with tag enrichment**: Use [tag enrichment rules][3] to add tags such as `team` without code changes or redeployment. Enrichment can take values from service metadata in Catalog, another tag, or a fixed value. Tags added by enrichment count toward compliance.
+- **Notify owners**: To notify teams that send non-compliant metrics, logs, or spans, open the rule and click **Add Notifications**. Then, turn on **Notify Service Owners**. Datadog notifies the first owner it finds, in this order:
+  1. The team in the `team` tag.
+  2. The service owner in Catalog.
+  3. The creator of the API key that sent the telemetry.
+
+  To configure notification destinations, click **Manage notification settings**, which opens the **Tag Rule Violations** control in [Governance Console Controls][4]. For more information, see [Using controls][5].
 
 ## Tag enforcement rules
 
@@ -98,17 +103,17 @@ The rule immediately begins to filter non-compliant telemetry at ingest. To see 
 
 Datadog keeps samples and metrics for filtered telemetry, so teams can see what was filtered, which rule filtered it, and who sent it.
 
-**Samples**: Datadog records samples of filtered telemetry in [Audit Trail][8]. To view them, open the rule and scroll through the **Non-compliant telemetry** table, or click **View in Audit Trail**.
+**Samples**: Datadog records samples of filtered telemetry in [Audit Trail][6]. To view them, open the rule and scroll through the **Non-compliant telemetry** table, or click **View in Audit Trail**.
 
 **Metrics**: Datadog exposes the following metrics, which you can use in dashboards and monitors to keep teams informed. All metrics are tagged with `policy_id`, the ID of the rule that filtered the telemetry.
 
 {{< tabs >}}
 {{% tab "Logs, spans, and events" %}}
 
-Replace `<type>` with `logs`, `spans`, or `feed` (events).
+Replace `<TYPE>` with `logs`, `spans`, or `feed` (events).
 
-- `datadog.tag_policy.<type>.blocked.count`: Number of logs, spans, or events filtered.
-- `datadog.tag_policy.<type>.blocked.owners`: Owners of filtered logs, spans, or events. Sends one point per owner when the owner is first detected, tagged with `owner_type` (`team`, `service`, `api_key`, or `unattributed`) and `owner`.
+- `datadog.tag_policy.<TYPE>.blocked.count`: Number of logs, spans, or events filtered.
+- `datadog.tag_policy.<TYPE>.blocked.owners`: Owners of filtered logs, spans, or events. Sends one point per owner when the owner is first detected, tagged with `owner_type` (`team`, `service`, `api_key`, or `unattributed`) and `owner`.
 
 {{% /tab %}}
 {{% tab "Metrics" %}}
@@ -132,11 +137,9 @@ If your tagging strategy requires more rules or tag values, contact your Datadog
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[1]: #tag-visibility-rules
-[2]: #tag-enforcement-rules
-[3]: /metrics/guide/tag-indexing-rules/
-[4]: https://app.datadoghq.com/governance/telemetry
-[5]: /tracing/services/tag_enrichment/
-[6]: https://app.datadoghq.com/governance/controls
-[7]: /account_management/governance_console/controls/#using-controls
-[8]: /account_management/audit_trail/
+[1]: /metrics/guide/tag-indexing-rules/
+[2]: https://app.datadoghq.com/governance/telemetry
+[3]: /tracing/services/tag_enrichment/
+[4]: https://app.datadoghq.com/governance/controls
+[5]: /account_management/governance_console/controls/#using-controls
+[6]: /account_management/audit_trail/
