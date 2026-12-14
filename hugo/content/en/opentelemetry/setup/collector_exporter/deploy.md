@@ -243,6 +243,9 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
    exporters:
      otlp:
        endpoint: "<GATEWAY_HOSTNAME>:4317"
+       # Remove if the gateway's OTLP receiver uses TLS
+       tls:
+         insecure: true
    # ...
    ```
 
@@ -311,6 +314,9 @@ To deploy the OpenTelemetry Collector and Datadog Exporter in a Kubernetes Gatew
    exporters:
      otlp:
        endpoint: "<GATEWAY_HOSTNAME>:4317"
+       # Remove if the gateway's OTLP receiver uses TLS
+       tls:
+         insecure: true
 
    service:
      pipelines:
