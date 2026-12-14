@@ -16,6 +16,12 @@ further_reading:
   - link: "https://www.datadoghq.com/blog/engineering/bits-ai-eval-platform/"
     tag: "Blog"
     text: "How we built a real-world evaluation platform for autonomous SRE agents at scale"
+  - link: "https://www.datadoghq.com/blog/bits-ai-autonomous-ops/"
+    tag: "Blog"
+    text: "Find and fix production issues autonomously with Bits AI"
+  - link: "https://www.datadoghq.com/blog/bits-autonomous-operations-infrastructure/"
+    tag: "Blog"
+    text: "Fix infrastructure issues automatically with Bits Autonomous Operations"
 cascade:
     site_support_id: bits_investigation
 ---
@@ -25,12 +31,6 @@ cascade:
 Bits Investigation is an autonomous AI agent that investigates production issues end to end. It iteratively forms hypotheses, gathers relevant telemetry, and uses data-based reasoning to help on-call engineers pinpoint root causes. By reducing manual effort and cognitive load, Bits Investigation makes on-call operations smoother and more efficient.
 
 {{< img src="bits_ai/overview_2.png" alt="Bits AI analysis on a monitor alert" style="width:100%;" >}}
-
-## Scout
-
-Scout 1.0 is Datadog's AI model specialized for investigating production issues. Scout works alongside frontier models as part of Bits Investigation to gather evidence, test competing hypotheses, and identify root causes.
-
-To learn more about the model that powers Bits AI, read the [Datadog blog post introducing Scout 1.0][1].```
 
 ## Features
 
@@ -46,5 +46,3 @@ To learn more about the model that powers Bits AI, read the [Datadog blog post i
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
-
-[1]: https://www.datadoghq.com/blog/ai/introducing-scout-sre-specialized-model-bits-ai/
