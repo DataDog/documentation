@@ -7381,6 +7381,42 @@ components:
       items:
         $ref: "#/components/schemas/AgentHealthRemediationStep"
       type: array
+    AgentTarget:
+      description: >-
+        Relationship reference to an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+      type: object
+    AgentTargetAttributes:
+      description: >-
+        Attributes of an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        display_name:
+          description: >-
+            Server-defined display name of the agent target, currently `Bits Investigation`. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "Bits Investigation"
+          type: string
+      required:
+        - display_name
+      type: object
+    AgentTargetType:
+      description: >-
+        Indicates that the resource is an `agent` target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      enum:
+        - agent
+      example: agent
+      type: string
+      x-enum-varnames:
+        - AGENT
     AgentTrigger:
       description: "Trigger a workflow from an agent via the MCP execute tool. Workflow can be executed from Bits Chat, Bits Agent Builder, Claude Code, Codex, Cursor, and any other coding agent using the Datadog MCP."
       properties:
@@ -11118,11 +11154,6 @@ components:
         release_date:
           description: Model release date.
           pattern: '^\d{4}-\d{2}(-\d{2})?$'
-          type: string
-        retirement_date:
-          description: Day, in UTC, the serving provider says it stops serving the model. Present only when the provider's own API publishes one.
-          example: "2027-03-31"
-          pattern: '^\d{4}-\d{2}-\d{2}$'
           type: string
         source:
           $ref: "#/components/schemas/AiGatewayModelMetadataSource"
@@ -28205,31 +28236,6 @@ components:
         - HOST
         - HOST_IMAGE
         - IMAGE
-    CloudConfigurationComplianceFramework:
-      additionalProperties: {}
-      description: Compliance framework requirement that a `cloud_configuration` rule maps to.
-      properties:
-        control:
-          description: Control of the compliance framework requirement.
-          type: string
-        framework:
-          description: Identifier of the compliance framework.
-          example: cis-aws
-          type: string
-        is_default:
-          description: Whether the mapping comes from the default rule rather than from a custom framework.
-          type: boolean
-        message:
-          description: Message describing how the rule maps to the compliance framework requirement.
-          type: string
-        requirement:
-          description: Requirement of the compliance framework.
-          type: string
-        version:
-          description: Version of the compliance framework.
-          example: "1.5.0"
-          type: string
-      type: object
     CloudConfigurationComplianceRuleOptions:
       additionalProperties: {}
       description: "Options for cloud_configuration rules.\nFields `resourceType` and `regoRule` are mandatory when managing custom `cloud_configuration` rules."
@@ -28237,11 +28243,6 @@ components:
         complexRule:
           description: "Whether the rule is a complex one.\nMust be set to true if `regoRule.resourceTypes` contains more than one item. Defaults to false."
           type: boolean
-        complianceFrameworks:
-          description: Compliance framework requirements the rule maps to.
-          items:
-            $ref: "#/components/schemas/CloudConfigurationComplianceFramework"
-          type: array
         regoRule:
           $ref: "#/components/schemas/CloudConfigurationRegoRule"
         resourceType:
@@ -29145,12 +29146,6 @@ components:
           description: "The version constraint of the Datadog Agent the rule applies to"
           example: ">=7.62"
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to"
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         category:
           description: "The category of the Agent rule"
           example: "Process Activity"
@@ -29253,12 +29248,6 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent."
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to."
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         description:
           description: "The description of the Agent rule."
           example: "My Agent rule"
@@ -29397,12 +29386,6 @@ components:
         agent_version:
           description: "Constrain the rule to specific versions of the Datadog Agent"
           type: string
-        blocking:
-          description: "The blocking policies that the rule belongs to"
-          items:
-            description: "The ID of a blocking policy that this rule belongs to."
-            type: string
-          type: array
         description:
           description: "The description of the Agent rule"
           example: "My Agent rule"
@@ -52058,6 +52041,24 @@ components:
             $ref: "#/components/schemas/EscalationPolicyIncluded"
           type: array
       type: object
+    EscalationPolicyAgent:
+      description: >-
+        Included resource for an agent escalation target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+      properties:
+        attributes:
+          $ref: "#/components/schemas/AgentTargetAttributes"
+        id:
+          description: >-
+            Specifies the unique identifier of the agent target. This feature is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
+          example: "00000000-aba1-0000-0000-000000000000"
+          type: string
+        type:
+          $ref: "#/components/schemas/AgentTargetType"
+      required:
+        - type
+        - id
+        - attributes
+      type: object
     EscalationPolicyCreateRequest:
       description: "Represents a request to create a new escalation policy, including the policy data."
       example:
@@ -52278,6 +52279,7 @@ components:
         - $ref: "#/components/schemas/ScheduleData"
         - $ref: "#/components/schemas/ConfiguredSchedule"
         - $ref: "#/components/schemas/TeamReference"
+        - $ref: "#/components/schemas/EscalationPolicyAgent"
     EscalationPolicyListItem:
       description: "Represents an escalation policy returned in a list, including its attributes, ID, relationships, and resource type."
       properties:
@@ -52336,7 +52338,8 @@ components:
           $ref: "#/components/schemas/EscalationTargets"
       type: object
     EscalationPolicyStepTarget:
-      description: "Defines a single escalation target within a step for an escalation policy creation request. Contains `id`, `type`, and optional `config`."
+      description: >-
+        Defines a single escalation target within a step for an escalation policy creation or update request. Contains `id`, `type`, and optional `config`. For preview agent targets, `id` can be omitted; the server generates an identifier. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       properties:
         config:
           $ref: "#/components/schemas/EscalationPolicyStepTargetConfig"
@@ -52360,17 +52363,20 @@ components:
           $ref: "#/components/schemas/ScheduleTargetPosition"
       type: object
     EscalationPolicyStepTargetType:
-      description: "Specifies the type of escalation target (example `users`, `schedules`, or `teams`)."
+      description: >-
+        Specifies the type of escalation target: `users`, `schedules`, `teams`, or `agent`. The `agent` target is in preview and is subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access. An agent must be the only target in the first step and must be followed by a human escalation step.
       enum:
         - users
         - schedules
         - teams
+        - agent
       example: "users"
       type: string
       x-enum-varnames:
         - USERS
         - SCHEDULES
         - TEAMS
+        - AGENT
     EscalationPolicyStepType:
       default: steps
       description: "Indicates that the resource is of type `steps`."
@@ -52574,12 +52580,14 @@ components:
       x-enum-varnames:
         - USERS
     EscalationTarget:
-      description: "Represents an escalation target, which can be a team, user, schedule, or configured schedule target."
+      description: >-
+        Represents an escalation target, which can be a team, user, schedule, configured schedule target, or agent target. Agent targets are in preview and are subject to change. Contact [Datadog Support](https://docs.datadoghq.com/help/) for access.
       oneOf:
         - $ref: "#/components/schemas/TeamTarget"
         - $ref: "#/components/schemas/UserTarget"
         - $ref: "#/components/schemas/ScheduleTarget"
         - $ref: "#/components/schemas/ConfiguredScheduleTarget"
+        - $ref: "#/components/schemas/AgentTarget"
     EscalationTargets:
       description: "A list of escalation targets for a step"
       properties:
@@ -147528,14 +147536,6 @@ components:
           $ref: "#/components/schemas/SecurityMonitoringRuleMaxSignalDuration"
         newValueOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleNewValueOptions"
-        relatedSignalsFields:
-          description: Fields that Datadog uses to find signals related to the signals the rule generated.
-          example:
-            - "@usr.id"
-          items:
-            description: Field.
-            type: string
-          type: array
         sequenceDetectionOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleSequenceDetectionOptions"
         thirdPartyRuleOptions:
@@ -148567,14 +148567,6 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
-        defaultTags:
-          description: Default tags for default rules, also included in `tags`.
-          example:
-            - security:attacks
-          items:
-            description: Default Tag.
-            type: string
-          type: array
         deprecationDate:
           description: When the rule will be deprecated, timestamp in milliseconds.
           format: int64
@@ -148624,10 +148616,6 @@ components:
           description: User ID of the user who updated the rule.
           format: int64
           type: integer
-        updatedAt:
-          description: The date the rule was last updated, in milliseconds.
-          format: int64
-          type: integer
         version:
           description: The version of the rule.
           format: int64
@@ -148665,10 +148653,6 @@ components:
             description: Field.
             type: string
           type: array
-        hasOptionalGroupByFields:
-          description: When `false`, the rule ignores events without a group-by value. When `true`, the rule processes events with missing group-by fields and replaces the missing values with `N/A`.
-          example: false
-          type: boolean
         metrics:
           description: Group of target fields to aggregate over.
           items:
@@ -149447,24 +149431,12 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
-        defaultRuleId:
-          description: ID of the default rule this rule is based on.
-          example: d3f-ru1-e1d
-          type: string
         defaultTags:
-          description: Default tags for default rules, also included in `tags`.
+          description: Default Tags for default rules (included in tags)
           example:
             - security:attacks
           items:
             description: Default Tag.
-            type: string
-          type: array
-        dependencies:
-          description: Features or event types the rule depends on to generate signals.
-          example:
-            - business_logic.users.signup
-          items:
-            description: Dependency.
             type: string
           type: array
         deprecationDate:
@@ -149476,10 +149448,6 @@ components:
           items:
             $ref: "#/components/schemas/SecurityMonitoringFilter"
           type: array
-        findingType:
-          description: Type of finding that the rule generated.
-          example: misconfiguration
-          type: string
         groupSignalsBy:
           description: Additional grouping to perform on top of the existing groups in the query section. Must be a subset of the existing groups.
           example:
@@ -149494,9 +149462,6 @@ components:
         id:
           description: The ID of the rule.
           type: string
-        isBitsSecurityAnalystEnabled:
-          description: Whether Bits AI Security Analyst investigates the signals that the rule generated.
-          type: boolean
         isDefault:
           description: Whether the rule is included by default.
           type: boolean
@@ -263891,7 +263856,8 @@ paths:
         If `policy_id` is not set, the rule is added to the `CWS_CUSTOM-canary` policy. This policy is created if it does not exist yet.
         To add the rule to another policy, set `policy_id` to the ID of that policy, as returned by `ListCSMThreatsAgentPolicies`.
 
-        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
+        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
+        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
       operationId: CreateCSMThreatsAgentRule
       requestBody:
         content:
@@ -264047,7 +264013,8 @@ paths:
         The `expression` attribute is written in the Security Agent Expression Language (SECL).
         See [Agent expressions](https://docs.datadoghq.com/security/workload_protection/agent_expressions/) for the syntax.
 
-        This endpoint does not accept `kill` or `network_filter` actions, or `blocking` policies. A request that contains them returns a `400` error.
+        To add `kill` or `network_filter` actions, you need the `security_monitoring_cws_agent_rules_actions` permission.
+        Without it, a request that contains these actions returns a `403` error, even if the actions are disabled.
       operationId: UpdateCSMThreatsAgentRule
       parameters:
         - $ref: "#/components/parameters/CloudWorkloadSecurityAgentRuleID"
@@ -268891,10 +268858,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: |-
-            Not Found
-
-            No retention quota configuration exists for this scope. The scope ID is not checked, so an unknown application ID also returns this response.
+          description: Not Found
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a RUM retention quota configuration
