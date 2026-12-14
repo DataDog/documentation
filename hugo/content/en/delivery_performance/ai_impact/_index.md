@@ -94,7 +94,9 @@ For the fields behind PR size, CI, and coverage metrics, see [Data Collected][4]
 
 ## Review Agents
 
-The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activity involves review agents and how those reviews relate to delivery outcomes. Use it to answer questions such as:
+The {{< ui >}}Review Agents{{< /ui >}} view shows how much of your review activity involves review agents and how those reviews relate to delivery outcomes. Use it to see which review agents give useful feedback and which add noise, so you can decide which agents to keep or roll out more broadly. To compare agents, look at how often developers address their findings, how their reviews relate to change failure rate, and how much human review effort remains.
+
+Use the view to answer questions such as:
 
 - What share of PRs does a review agent review?
 - How many of an agent's findings do developers act on?
@@ -139,6 +141,8 @@ Some metrics depend on data that is available only from GitHub.
 | Review time / human review time | Available | Available |
 
 ### How Datadog detects reviewed PRs
+
+Datadog automatically detects common review agents. To track a custom review agent, define a mapping rule that matches the author login of its review comments or GitHub reactions.
 
 Detection differs by source control management (SCM) system:
 
