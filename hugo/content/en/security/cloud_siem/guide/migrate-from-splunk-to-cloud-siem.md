@@ -23,95 +23,98 @@ further_reading:
 
 This guide is a framework for planning a migration from a legacy SIEM to Datadog Cloud SIEM, based on how organizations have run their migrations. It isn't exhaustive: the steps are illustrative and might not match your setup. Adapt them to your environment, budget, timeline, and compliance requirements.
 
-Read the entire guide before you start, because early decisions shape later phases. For example, the [migration approach](#choose-a-migration-approach) decides whether you [send logs to both SIEMs](#send-logs-to-both-siems). The [waves](#prioritize-use-cases-data-and-content) you define drive the [per-wave migration](#migrate-each-wave-of-data-sources).
-
-The guide assumes the following:
-
-- You've decided to move to Cloud SIEM and completed any evaluation or proof of value.
-- Cloud SIEM is enabled for your organization. Some steps depend on your Cloud SIEM product; see [Determine the Cloud SIEM product your organization is using][1].
-- If you plan to dual ship, you have a way to route logs to both SIEMs. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section.
-
 <div class="alert alert-info">The guide uses Splunk terms, but most steps also apply to migrations from other SIEMs, such as IBM QRadar. Many migrations involve a partner or a managed security service provider (MSSP); see the <a href="#identify-owners">Identify owners</a> and <a href="#selecting-a-partner">Selecting a partner</a> sections.</div>
 
 A migration has three phases. You plan once, then migrate data sources in waves: each wave is migrated, validated, and cut over before the next one starts. Training runs alongside the waves, and you retire the legacy SIEM after the last wave.
 
 {{< img src="security/cloud_siem/guide/siem_migration_phases.png" alt="The three migration phases. After planning, each wave of data sources is onboarded and analyzed, has its content migrated and its parity validated, and is cut over before the next wave starts. Team training runs alongside the waves, and the legacy SIEM is retired after the last wave." style="width:100%;" >}}
 
-## Plan your migration
+Each step ends with an output that later steps depend on:
 
-Use planning to decide what to modernize, not to copy the legacy SIEM as is. Each step ends with its output, which later steps depend on.
+| Phase | Step | Output |
+|-------|------|--------|
+| 1. Plan your migration | [1.1 Identify owners](#identify-owners) | Named owners and the stakeholders who sign off on each step. |
+| | [1.2 Inventory your legacy SIEM and environment](#inventory-your-legacy-siem-and-environment) | An inventory of data sources, content, and workflows. |
+| | [1.3 Choose a migration approach](#choose-a-migration-approach) | The chosen approach, the overlap end date, and the historical data decision. |
+| | [1.4 Prioritize use cases, data, and content](#prioritize-use-cases-data-and-content) | The waves, and what to migrate, redesign, or retire. |
+| | [1.5 Define completion metrics](#define-completion-metrics) | Completion metrics and a baseline. |
+| | [1.6 Agree on cutover and retirement criteria](#agree-on-cutover-and-retirement-criteria) | Signed-off cutover criteria for each wave. |
+| 2. Migrate each wave of data sources | [2.1 Onboard integrations and activate Content Packs](#onboard-integrations-and-activate-content-packs) | Content Packs active for the wave's sources. |
+| | [2.2 Send logs to both SIEMs](#send-logs-to-both-siems) | The wave's logs arrive in both SIEMs, with a switch-off date. |
+| | [2.3 Confirm logs are ingested and analyzed](#confirm-logs-are-ingested-and-analyzed) | Data parity confirmed for every source in the wave. |
+| | [2.4 Migrate additional content](#migrate-additional-content) | The wave's prioritized content is live in Datadog. |
+| | [2.5 Migrate rules in bulk](#migrate-rules-in-bulk) | Reviewed and published detection rules. |
+| | [2.6 Validate parity against the completion metrics](#validate-parity-against-the-completion-metrics) | Wave sign-off against the cutover criteria. |
+| 3. Operationalize | [3.1 Train your team and update runbooks](#train-your-team-and-update-runbooks) | Trained analysts and updated runbooks. |
+| | [3.2 Cut over each wave](#cut-over-each-wave) | The wave runs only in Datadog. |
+| | [3.3 After the migration](#after-the-migration) | The legacy SIEM is retired. |
 
-### Identify owners
+Read the entire guide before you start, because early decisions shape later phases. For example, the [migration approach](#choose-a-migration-approach) decides whether you [send logs to both SIEMs](#send-logs-to-both-siems). The [waves](#prioritize-use-cases-data-and-content) you define drive the [per-wave migration](#migrate-each-wave).
+
+## Prerequisites
+
+- You've decided to move to Cloud SIEM and completed any evaluation or proof of value.
+- Cloud SIEM is enabled for your organization. Some steps depend on your Cloud SIEM product; see [Determine the Cloud SIEM product your organization is using][1].
+- If you plan to dual ship, you have a way to route logs to both SIEMs. See the [Send logs to both SIEMs](#send-logs-to-both-siems) section.
+
+## 1. Plan your migration {#plan-your-migration}
+
+Use planning to decide what to modernize, not to copy the legacy SIEM as is.
+
+### 1.1 Identify owners {#identify-owners}
 
 - Name one accountable migration owner and an executive sponsor in your organization.
 - Name a technical owner, and the stakeholders who sign off on each step. For example, the security operations center (SOC) lead or the chief information security officer (CISO). The security lead, not the implementer, approves converted detections and accepts residual risk.
 - If you work with a partner or MSSP, identify the partner and the individual owners on their side. Agree on the statement of work (SOW) scope, deliverables, and acceptance criteria. See the [Selecting a partner](#selecting-a-partner) section.
 - Identify your contacts at Datadog, such as your account team. See the [Where Datadog can help](#where-datadog-can-help) section.
 
-### Inventory your legacy SIEM and environment
+**Output**: Named owners and the stakeholders who sign off on each step.
+
+### 1.2 Inventory your legacy SIEM and environment {#inventory-your-legacy-siem-and-environment}
 
 Map your data flows and workflows, both human and automated. Documentation is often incomplete, so check the inventory with the people who use the SIEM every day.
 
-Legacy SIEM
-: Product, deployment, version, and contract end date. For example, Splunk Enterprise Security on Splunk Cloud or on-premises, or QRadar SIEM or QRadar SaaS. The contract end date can set the timeline.
+| Area | What to record |
+|------|----------------|
+| Legacy SIEM | Product, deployment, version, and contract end date. For example, Splunk Enterprise Security on Splunk Cloud or on-premises, or QRadar SIEM or QRadar SaaS. The contract end date can set the timeline. |
+| Data sources and volumes | Source type, daily volume, and owner. Collection method, such as agent, syslog, API, HTTP Event Collector, or forwarder. Log format, such as JSON, Common Event Format (CEF), Log Event Extended Format (LEEF), or raw syslog. |
+| Pipelines | Pipelines in use, such as Splunk Universal or Heavy Forwarders, Cribl, syslog-ng, or Kafka. They decide how you [send logs to both SIEMs](#send-logs-to-both-siems). |
+| Storage and retention | Searchable days, archive tier, and compliance retention, such as PCI DSS, HIPAA, or SOX. |
+| Detection rules | Correlation searches, and scheduled searches that alert on security activity. Record each rule's severity, owner, and MITRE ATT&CK technique where you track them. |
+| Supporting content | Lookups, macros, enrichment data, allow lists, and threat intelligence feeds. Include identity and asset context and risk-based alerting, such as Splunk Enterprise Security assets and identities. Their Cloud SIEM equivalents are [Entity Packs][3] for user identities, [Reference Tables][18] for asset lists, [Entity Risks][4], and [threat intelligence][5]. |
+| Suppressions and exceptions | Inventory them separately from rules, because they are often undocumented. |
+| Alerts and alert integrations | Notification routing, paging tools such as PagerDuty, chat tools such as Slack and Microsoft Teams, and severity mapping. |
+| Dashboards, reports, saved searches, and operational alerts | How often each one is viewed or run. Operational alerts, such as alerts on error rates, become monitors, not detection rules. |
+| Automation | Security orchestration, automation, and response (SOAR) playbooks, scripts, and scheduled searches that maintain lookups or summary indexes. |
+| Access | Users, roles, role-based access control (RBAC), and data access restrictions. |
+| External workflows | Ticketing and case management tools such as ServiceNow and Jira, MSSP handoffs, and compliance reporting. |
 
-Data sources and volumes
-: Source type, daily volume, and owner. Collection method, such as agent, syslog, API, HTTP Event Collector, or forwarder. Log format, such as JSON, Common Event Format (CEF), Log Event Extended Format (LEEF), or raw syslog.
+**Output**: An inventory that drives the [migration approach](#choose-a-migration-approach), the [waves](#prioritize-use-cases-data-and-content), and the [per-wave migration](#migrate-each-wave).
 
-Pipelines
-: Pipelines in use, such as Splunk Universal or Heavy Forwarders, Cribl, syslog-ng, or Kafka. They decide how you [send logs to both SIEMs](#send-logs-to-both-siems).
+### 1.3 Choose a migration approach {#choose-a-migration-approach}
 
-Storage and retention
-: Searchable days, archive tier, and compliance retention, such as PCI DSS, HIPAA, or SOX.
+<div class="alert alert-tip">Datadog recommends dual shipping per wave with a fixed end date, and cutting each wave over after it reaches parity.</div>
 
-Detection rules
-: Correlation searches, and scheduled searches that alert on security activity. Record each rule's severity, owner, and MITRE ATT&CK technique where you track them.
+| Approach | Trade-offs | Best for |
+|----------|------------|----------|
+| **Direct cutover**: Switch everything to Cloud SIEM on a set date. | **Pros**: Fastest. No double licensing or ingestion. A clean break for the team.<br>**Cons**: Highest risk. Nothing to compare against. Analysts learn the new tool under pressure. | Small environments, few custom detections, or a hard contract end date. |
+| **Phased**: Move data sources and their detections in waves, and cut each wave over after you validate it. | **Pros**: Manageable risk. Lessons from early waves improve later ones. The work is spread out.<br>**Cons**: Analysts work across two consoles for a while. Correlation rules that span sources in different waves can break. | Environments with many data sources or teams. |
+| **Dual shipping**: Send the same data to both SIEMs and compare results before you cut over. | **Pros**: Lowest risk. Real evidence of detection parity. Analysts train on live data.<br>**Cons**: Double ingestion cost and double alert triage. Needs a firm end date, or it drags on. | Environments where detection gaps during the migration aren't acceptable. |
 
-Supporting content
-: Lookups, macros, enrichment data, allow lists, and threat intelligence feeds. Include identity and asset context and risk-based alerting, such as Splunk Enterprise Security assets and identities. Their Cloud SIEM equivalents are [Entity Packs][3] for user identities, [Reference Tables][18] for asset lists, [Entity Risks][4], and [threat intelligence][5].
-
-Suppressions and exceptions
-: Inventory them separately from rules, because they are often undocumented.
-
-Alerts and alert integrations
-: Notification routing, paging tools such as PagerDuty, chat tools such as Slack and Microsoft Teams, and severity mapping.
-
-Dashboards, reports, saved searches, and operational alerts
-: Include how often each one is viewed or run. Operational alerts, such as alerts on error rates, become monitors, not detection rules.
-
-Automation
-: Security orchestration, automation, and response (SOAR) playbooks, scripts, and scheduled searches that maintain lookups or summary indexes.
-
-Access
-: Users, roles, role-based access control (RBAC), and data access restrictions.
-
-External workflows
-: Ticketing and case management tools such as ServiceNow and Jira, MSSP handoffs, and compliance reporting.
-
-**Output**: An inventory that drives the [migration approach](#choose-a-migration-approach), the [waves](#prioritize-use-cases-data-and-content), and the [per-wave migration](#migrate-each-wave-of-data-sources).
-
-### Choose a migration approach
-
-| Approach | How it works | Pros | Cons | Best for |
-|----------|--------------|------|------|----------|
-| Direct cutover | Switch everything to Cloud SIEM on a set date. | Fastest. No double licensing or ingestion. A clean break for the team. | Highest risk. Nothing to compare against. Analysts learn the new tool under pressure. | Small environments, few custom detections, or a hard contract end date. |
-| Phased | Move data sources and their detections in waves, and cut each wave over after you validate it. | Manageable risk. Lessons from early waves improve later ones. The work is spread out. | Analysts work across two consoles for a while. Correlation rules that span sources in different waves can break. | Environments with many data sources or teams. |
-| Dual shipping | Send the same data to both SIEMs and compare results before you cut over. | Lowest risk. Real evidence of detection parity. Analysts train on live data. | Double ingestion cost and double alert triage. Needs a firm end date, or it drags on. | Environments where detection gaps during the migration aren't acceptable. |
-
-Datadog recommends dual shipping per wave with a fixed end date, and cutting each wave over after it reaches parity. Organizations often dual ship during the last months of their legacy SIEM contract; how long depends on the complexity of the environment.
+Organizations often dual ship during the last months of their legacy SIEM contract; how long depends on the complexity of the environment.
 
 - **Set a maximum overlap per wave.** Dual shipping is transitional: the overlap doubles ingestion cost. Align the overlap with your license dates.
 - **Decide which SIEM handles triage during the overlap.** For example, the legacy SIEM keeps paging until a wave reaches parity, while Cloud SIEM signals go to a separate, non-paging channel. This prevents duplicate triage and alert fatigue.
 
 **How Datadog helps**: [Observability Pipelines][6] routes and filters logs to both destinations, so turning off the legacy destination at cutover is a configuration change.
 
-#### Historical data
+#### Historical data {#historical-data}
 
 Most organizations don't migrate historical data to Cloud SIEM: they forward new logs only. To keep historical data available, keep the legacy SIEM read-only until the data ages out, or export it to low-cost storage. For compliance lookups on data in Datadog, use [Log Archives][7] and [rehydrate][8] the logs you need.
 
 **Output**: The chosen approach, the overlap end date, and the historical data decision.
 
-### Prioritize use cases, data, and content
+### 1.4 Prioritize use cases, data, and content {#prioritize-use-cases-data-and-content}
 
 A migration is a good time to re-evaluate your environment: not everything is worth migrating.
 
@@ -121,7 +124,7 @@ A migration is a good time to re-evaluate your environment: not everything is wo
 
 **Output**: The number of waves, the data sources in each wave, and what to migrate, redesign, or retire.
 
-### Define completion metrics
+### 1.5 Define completion metrics {#define-completion-metrics}
 
 Data parity
 : For example, the percentage of in-scope data sources that are onboarded and analyzed by Cloud SIEM.
@@ -134,26 +137,32 @@ Dashboard, reporting, and visibility parity
 
 Record a baseline before you migrate: legacy alert volume, false positive rate, mean time to detect (MTTD), and mean time to respond (MTTR). Use them only as no-regression guardrails at cutover.
 
-### Agree on cutover and retirement criteria
+**Output**: Completion metrics and a baseline.
+
+### 1.6 Agree on cutover and retirement criteria {#agree-on-cutover-and-retirement-criteria}
 
 - **Cutover criteria**: Operational readiness, the maximum side-by-side time frame, and the no-regression guardrails.
 - **Retirement prerequisites**: Retention obligations met, open cases closed or exported, an agreed read-only access period, and the license end date.
 
 **Output**: Signed-off cutover criteria for each wave, used again when you [cut over](#cut-over-each-wave).
 
-## Migrate each wave of data sources
+## 2. Migrate each wave of data sources {#migrate-each-wave}
 
 Repeat this phase for each wave. At the end of each wave, its data sources and detection rules are in Cloud SIEM, and the [completion metrics](#define-completion-metrics) show it. Then [cut the wave over](#cut-over-each-wave) and start the next one.
 
-### Onboard integrations and activate Content Packs
+### 2.1 Onboard integrations and activate Content Packs {#onboard-integrations-and-activate-content-packs}
 
 - Start with sources that have a Datadog integration. Integrations include parsing and field mapping.
-- **Activate the Content Pack.** Activating it is what makes Cloud SIEM analyze the source: installing the integration alone isn't enough.
+- Activate the source's Content Pack.
 - Sources without an integration need [parsing](#confirm-logs-are-ingested-and-analyzed), and a filter so that Cloud SIEM analyzes them. See [Customize which logs Cloud SIEM analyzes][11].
+
+<div class="alert alert-warning">Installing an integration alone isn't enough: Cloud SIEM analyzes a source only after you activate its Content Pack.</div>
 
 **How Datadog helps**: [Content Packs][9] bundle detection rules, dashboards, and workflows for common sources, such as AWS CloudTrail, Okta, and Microsoft 365.
 
-### Send logs to both SIEMs
+**Output**: Content Packs active for the wave's sources.
+
+### 2.2 Send logs to both SIEMs {#send-logs-to-both-siems}
 
 Skip this step if you chose a direct cutover. To route the wave's logs to both SIEMs, use one of the following:
 
@@ -161,13 +170,17 @@ Skip this step if you chose a direct cutover. To route the wave's logs to both S
 - **A third-party pipeline, such as Cribl**: Add Datadog as a destination.
 - **Existing forwarders or syslog**: Configure a second destination. This option suits small environments.
 
-Dual shipping roughly doubles ingestion cost. Keep the overlap short, send only security-relevant logs, and record the date when this wave's legacy destination is switched off. Don't cut data sources or heavily retune rules during the overlap: you need full data to compare results.
+<div class="alert alert-warning">Dual shipping roughly doubles ingestion cost. Keep the overlap short, and send only security-relevant logs.</div>
+
+Record the date when this wave's legacy destination is switched off.
+
+<div class="alert alert-warning">Don't cut data sources or heavily retune rules during the overlap: you need full data to compare results.</div>
 
 **How Datadog helps**: Observability Pipelines filters and routes logs in one place, so the switch-off at cutover is a configuration change.
 
 **Output**: The wave's logs arrive in both SIEMs, with a switch-off date.
 
-### Confirm logs are ingested and analyzed
+### 2.3 Confirm logs are ingested and analyzed {#confirm-logs-are-ingested-and-analyzed}
 
 1. **Parse custom sources** with [log pipelines][12]:
    - Use a [Grok parser][13] to extract the fields that detection rules query from raw logs.
@@ -180,7 +193,7 @@ Dual shipping roughly doubles ingestion cost. Keep the overlap short, send only 
 
 **Output**: Data parity confirmed for every source in the wave.
 
-### Migrate additional content
+### 2.4 Migrate additional content {#migrate-additional-content}
 
 Migrate content in this order: out-of-the-box rules, then lookups, then converted rules, then suppressions and everything that depends on rules.
 
@@ -200,7 +213,7 @@ Migrate content in this order: out-of-the-box rules, then lookups, then converte
 
 **Output**: The wave's prioritized content is live in Datadog.
 
-#### Migrate rules in bulk
+### 2.5 Migrate rules in bulk {#migrate-rules-in-bulk}
 
 Detection rule migration translates rules in bulk, so detection engineers review rules instead of rewriting them. You upload the rules exported from Splunk, and Datadog proposes a Cloud SIEM detection rule for each one. The export includes every enabled, scheduled search. Before you start the migration, deselect scheduled reports, operational alerts, and searches that populate summary indexes or lookups. Detection rule migration doesn't translate Splunk `lookup` tables or risk scores (`calculated_risk_score`): rules that use them fail to translate, or the proposal approximates the logic. Rewrite their lookups with [Reference Tables][18], and redesign risk-based alerting rules around [Entity Risks][4]. You review and publish each proposal, then enable the published rules. For the steps, availability, and limitations, see [Migrate Detection Rules][2].
 
@@ -212,7 +225,9 @@ When you review each proposed rule, check the following:
 - The rule detects the expected activity in real or replayed events.
 - The thresholds fit the volume and shape of your data in Datadog.
 
-### Validate parity against the completion metrics
+**Output**: Reviewed and published detection rules.
+
+### 2.6 Validate parity against the completion metrics {#validate-parity-against-the-completion-metrics}
 
 Measure the wave against the [completion metrics](#define-completion-metrics). You confirmed data parity when you [checked ingestion](#confirm-logs-are-ingested-and-analyzed); this step covers detection, dashboard, and reporting parity.
 
@@ -221,11 +236,11 @@ Measure the wave against the [completion metrics](#define-completion-metrics). Y
 
 **Output**: Wave sign-off against the [cutover criteria](#agree-on-cutover-and-retirement-criteria). Then [cut the wave over](#cut-over-each-wave) and start the next wave.
 
-## Operationalize
+## 3. Operationalize {#operationalize}
 
 At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, and detection keeps improving after cutover. Training runs alongside the waves, cutover repeats after each wave, and retirement happens once, after the last wave.
 
-### Train your team and update runbooks
+### 3.1 Train your team and update runbooks {#train-your-team-and-update-runbooks}
 
 - **Train your team on Cloud SIEM.** Start before the overlap, so analysts triage real Cloud SIEM signals during it. Cover log search, [signal investigation][26], Work Management, Workflow Automation, and Bits Security Analyst. Pair analysts across both SIEMs at first, then move primary triage to Datadog wave by wave.
 - **Update manual runbooks** to point to Datadog pages, fields, and escalation paths.
@@ -235,7 +250,7 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 
 **Output**: Trained analysts and updated runbooks, which meet the operational readiness criterion.
 
-### Cut over each wave
+### 3.2 Cut over each wave {#cut-over-each-wave}
 
 1. **Confirm the cutover criteria**: The wave passed [parity validation](#validate-parity-against-the-completion-metrics) and meets the [cutover criteria](#agree-on-cutover-and-retirement-criteria). The stakeholders you named in the [Identify owners](#identify-owners) section approve the cutover.
 2. **Check readiness**:
@@ -251,7 +266,7 @@ At the end of this phase, the SOC runs on Datadog, the legacy SIEM is retired, a
 
 **Output**: The wave runs only in Datadog.
 
-### After the migration
+### 3.3 After the migration {#after-the-migration}
 
 - **Tune on a regular cadence**, for example monthly: review noisy rules, rules that never fire, and coverage gaps.
 - **Add lower-priority use cases, rules, and log sources**: Bring in what you deferred when you [prioritized content](#prioritize-use-cases-data-and-content). Include sources that were too costly to collect in the legacy SIEM.
@@ -333,7 +348,7 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 | Phase | Tools and resources |
 |-------|---------------------|
 | [Plan your migration](#plan-your-migration) | [Determine the Cloud SIEM product your organization is using][1], [Content Packs][9] and [out-of-the-box detection rules][10] to check existing coverage, [Observability Pipelines][6] to plan routing, and your Datadog account team for planning guidance. |
-| [Migrate each wave of data sources](#migrate-each-wave-of-data-sources) | [Content Packs][9], [Observability Pipelines][6], [log pipelines][12], [Reference Tables][18], [Entity Packs][3], [threat intelligence][5], [detection rule migration][2], [suppressions][19], [Bits Security Analyst][30], [Migration Tools][21] for log searches, operational alerts, and dashboards, [Workflow Automation][25], and [Work Management][24]. |
+| [Migrate each wave of data sources](#migrate-each-wave) | [Content Packs][9], [Observability Pipelines][6], [log pipelines][12], [Reference Tables][18], [Entity Packs][3], [threat intelligence][5], [detection rule migration][2], [suppressions][19], [Bits Security Analyst][30], [Migration Tools][21] for log searches, operational alerts, and dashboards, [Workflow Automation][25], and [Work Management][24]. |
 | [Operationalize](#operationalize) | [Learning Center][39] courses, [Bits Security Analyst][30], [MITRE ATT&CK Map][29], [Flex Logs][31], and [Log Archives][7] with [rehydration][8]. |
 
 ## Further reading
