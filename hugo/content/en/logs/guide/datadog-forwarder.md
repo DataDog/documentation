@@ -120,7 +120,7 @@ If you want to deploy the Forwarder v5, set the template URL in the following st
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
 
-This deployment method is dedicated to a single AWS account and region. If you're looking to deploy the Forwarder in multiple regions or accounts, we recommend using [CloudFormation (Multi-Region)](#CloudFormation StackSets) and  [CloudFormation (Multi-Account)](#CloudFormation StackSets) to avoid repeating the steps below.
+This deployment method is dedicated to a single AWS account and region. If you're looking to deploy the Forwarder in multiple regions or accounts, we recommend using [CloudFormation (Multi-Region)](?tab=cloudformationmultiregion#cloudformation-multi-region) and [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) to avoid repeating the steps below.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -159,7 +159,10 @@ This deployment method is dedicated to a single AWS account and region. If you'r
 {{% /tab %}}
 
 {{% tab "CloudFormation (Multi-Region)" %}}
-This deployment method is dedicated to multiple regions within a single AWS account. If you're looking to deploy the Forwarder in multiple accounts and regions, we recommend using [CloudFormation (Multi-Account)](#CloudFormation StackSets) to avoid repeating the steps below.
+
+### CloudFormation (Multi-Region)
+
+This deployment method is dedicated to multiple regions within a single AWS account. If you're looking to deploy the Forwarder in multiple accounts and regions, we recommend using [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) to avoid repeating the steps below.
 
 ### AWS Console
 {{% site-region region="gov,gov2" %}}
@@ -692,7 +695,7 @@ The Datadog Forwarder is also available as a FIPS 140-3 flavor using the Go Cryp
 
 ## Troubleshooting
 
-You can set `DD_LOG_LEVEL` to `DEBUG` to increase the Forwarder's log verbosity. Don't forget to disable it afterwards.
+You can set `DD_LOG_LEVEL` to `DEBUG` to increase the Forwarder's log verbosity. Don't forget to disable it afterwards to limit log generation.
 
 [1]: https://docs.datadoghq.com/serverless/libraries_integrations/extension/
 [2]: https://docs.datadoghq.com/logs/guide/send-aws-services-logs-with-the-datadog-lambda-function/#set-up-triggers
