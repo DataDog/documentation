@@ -105,8 +105,11 @@ By default, the SDK loads every flag in the environment. With agentless delivery
 Set the selection in application code. No environment variable sets it, and it cannot change while the provider runs. For the option name, a code sample, and the minimum SDK version, see the language page:
 
 - [.NET][7]
+- [Go][8]
 - [Java][9]
 - [Node.js][10]
+- [Python][11]
+- [Ruby][12]
 
 A selection contains two optional lists:
 
@@ -155,20 +158,22 @@ Flag selection applies only to agentless delivery. With [Agent delivery](#use-ag
 
 #### One selection per process
 
-In .NET and Java, all Datadog providers in a process share one flag configuration download, so they share one selection. The first provider to start loading flags sets the selection, and a provider without a selection sets it to every flag. A later provider with a different selection uses the first selection, and the SDK logs a warning. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection. In Java, this applies to each class loader.
+In .NET, Java, Python, and Ruby, all Datadog providers in a process share one flag configuration download, so they share one selection. The first provider to start loading flags sets the selection, and a provider without a selection sets it to every flag. A later provider with a different selection uses the first selection, and the SDK logs a warning. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection. In Java, this applies to each class loader.
 
 In Node.js, the first `tracer.init()` call sets the selection for the process, and later calls have no effect.
 
+In Go, each provider applies its own selection.
+
 #### Log messages
 
-The SDK logs these messages. `<OPTION>` is the option name for the language, such as `FlagSelection` in .NET. The language page lists the option name and where the messages appear.
+The SDK logs these messages. `<OPTION>` is the option name for the language, such as `flag_selection` in Python. The language page lists the option name and where the messages appear.
 
 | Level | Message | Cause |
 | --- | --- | --- |
 | Error | `` <OPTION> was not sent (<REASON>: <DETAIL>). Loading the full flag configuration. `` | The selection is malformed or exceeds a limit. |
 | Error | `` <OPTION> was ignored by the server (<REASON>). Loaded the full flag configuration. `` | Datadog ignored the selection. See the reasons in the previous table. |
 | Warning | `` <OPTION> is not supported when flags are delivered through Remote Config. Loading the full flag configuration. `` | The SDK uses Agent delivery. |
-| Warning | `` <OPTION> differs from the flag selection already in use in this process. Using the first selection. `` | Another provider in the process already set a different selection. Node.js does not log this message. |
+| Warning | `` <OPTION> differs from the flag selection already in use in this process. Using the first selection. `` | Another provider in the process already set a different selection. Go and Node.js do not log this message. |
 
 #### Custom endpoints and proxies
 
@@ -275,5 +280,8 @@ Use an explicit source during migration to avoid differences in how language SDK
 [4]: /feature_flags/server/java/#use-agent-delivery
 [6]: /feature_flags/implementation_patterns/serverless/#send-feature-flag-telemetry
 [7]: /feature_flags/server/dotnet/#load-a-subset-of-flags
+[8]: /feature_flags/server/go/#load-a-subset-of-flags
 [9]: /feature_flags/server/java/#load-a-subset-of-flags
 [10]: /feature_flags/server/nodejs/#load-a-subset-of-flags
+[11]: /feature_flags/server/python/#load-a-subset-of-flags
+[12]: /feature_flags/server/ruby/#load-a-subset-of-flags
