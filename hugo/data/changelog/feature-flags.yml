@@ -227,3 +227,16 @@ entries:
       - UpdateFeatureFlag
       - UpdateVariantForFeatureFlag
     title: Document Feature Flag updates and approvals
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42627
+    operations:
+      - CreateSavedFilter
+      - ListSavedFilters
+    title: Add Create a saved filter and List saved filters endpoints
+  - change_type: added
+    date: '2026-12-14'
+    link: https://github.com/DataDog/documentation/pull/42881
+    operations:
+      - ArchiveSavedFilter
+    title: publish saved-filter archive API

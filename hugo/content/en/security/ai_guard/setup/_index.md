@@ -15,13 +15,16 @@ further_reading:
 
 Set up AI Guard to start evaluating agent prompts, responses, and tool calls for threats. After setup, the default policy monitors every evaluation, and you can [start blocking unsafe requests][1] when you're ready.
 
-AI Guard connects to AI agents through several integration methods: automatic integrations, manual integrations, or the SDK. The setup steps detailed here are the same for each of these methods. When you're instrumenting your application, you choose the method that fits your agent's language and libraries.
+AI Guard connects to AI agents through automatic integrations, manual integrations, the SDK, or the HTTP API. Setup varies by integration method:
+
+- **Automatic integrations, manual integrations, and the SDK**: Complete all steps. In step 3, choose the method that fits your agent's language and libraries.
+- **HTTP API**: Confirm the permissions in step 1 and create the keys in step 2, and then follow the [HTTP API][8] instructions. The remaining steps don't apply to the HTTP API.
 
 AI Guard protects each agent as a separate service. Complete these steps for every service you want to protect.
 
 ## 1. Check prerequisites {#prerequisites}
 
-Confirm you have the Datadog permissions, the Datadog Agent, and the Datadog SDK version that AI Guard needs.
+Confirm you have the Datadog permissions, the Datadog Agent, and the Datadog SDK version that AI Guard needs. The HTTP API needs only the permissions.
 
 ### Permissions
 
@@ -43,7 +46,7 @@ Some setup steps require specific Datadog permissions. An admin might need to cr
 
 ### Datadog Agent and Datadog SDK
 
-Every integration method runs on the Datadog SDK and sends AI Guard data through the Datadog Agent. The Agent must be running and reachable from your application.
+Automatic integrations, manual integrations, and the SDK run on the Datadog SDK and send AI Guard data through the Datadog Agent. The Agent must be running and reachable from your application. The HTTP API needs no Datadog Agent or Datadog SDK.
 
 AI Guard requires these minimum Datadog SDK versions:
 
@@ -110,7 +113,7 @@ The appropriate integration method depends on how an agent reaches its model and
    | Amazon Strands | Python | Manual integration |
 
 1. If no integration covers the agent's framework, but the agent is written in Python, Node.js, Java, or Ruby, use the [SDK][7].
-1. If none of these apply, use the [HTTP API][8]. HTTP API evaluations don't create spans, so they don't appear on any AI Guard page in Datadog and don't generate signals. Skip the remaining setup steps.
+1. If none of these apply, use the [HTTP API][8]. HTTP API evaluations don't create spans, so they don't appear on any AI Guard page in Datadog and don't generate signals. Skip the remaining setup steps and follow the HTTP API instructions instead.
 
 ## 4. Create a retention filter for AI Guard spans {#retention-filter}
 
@@ -140,7 +143,9 @@ You must have the {{< ui >}}User Access Manage{{< /ui >}} permission to complete
 
 ## Verify the setup {#verify}
 
-Confirm that AI Guard is evaluating agent traffic.
+Confirm that AI Guard is evaluating agent traffic from automatic integrations, manual integrations, and the SDK.
+
+HTTP API evaluations don't appear on the {{< ui >}}Discover{{< /ui >}} or {{< ui >}}Investigate{{< /ui >}} tab. To verify an HTTP API setup, see [Verify the HTTP API setup][10].
 
 1. Send several requests through the agent.
 1. In AI Guard, verify the setup:
@@ -155,7 +160,7 @@ If AI Guard spans for the agent don't appear, check these causes in order:
    - Automatic integrations don't evaluate anything.
    - SDK calls in Node.js, Java, and Ruby return `ALLOW` without calling AI Guard.
    - Manual integrations and Python SDK calls still evaluate, but AI Guard spans don't include the evaluated messages.
-1. **The application key is missing the scope.** If evaluation calls fail with a 401 or 403 error, confirm the application key has the `ai_guard_evaluate` scope.
+1. **The keys are invalid or missing the scope.** If evaluation calls fail with a 401 error, confirm that the API key and application key are valid. If evaluation calls fail with a 403 error, confirm that the application key has the `ai_guard_evaluate` scope.
 1. **The Agent isn't reachable.** Confirm the Datadog Agent is running and that your application can connect to it.
 1. **The retention filter is missing or out of order.** Confirm a retention filter matches `resource_name:ai_guard` at 100% span and trace rates, and that it sits above any other filter that matches AI Guard spans. See the [Create a retention filter for AI Guard spans](#retention-filter) section.
 1. **The service or environment isn't set.** Confirm `DD_SERVICE` and `DD_ENV` are set, so AI Guard can match the agent to its policy and show it in Discover.
@@ -171,6 +176,7 @@ To confirm the Datadog SDK reaches AI Guard, check the `datadog.ai_guard.evaluat
 [7]: /security/ai_guard/setup/sdk/
 [8]: /security/ai_guard/setup/http_api/
 [9]: /tracing/trace_pipeline/trace_retention/#create-your-own-retention-filter
+[10]: /security/ai_guard/setup/http_api/#verify
 
 ## Further reading
 

@@ -88,6 +88,10 @@ To handle these states in your application, see the provider state or event sect
 
 Flag evaluation opt-out and experimentation opt-out control different behaviors for a subject, such as a user or device. See [Flag Evaluation and Experimentation Opt-Out][3] for the shared concepts and SDK support considerations.
 
+## Authorize assignment downloads
+
+Use [subject authorization][11] to restrict feature flag assignment downloads to authenticated users or accounts.
+
 ## Telemetry options by platform
 
 The web, mobile, and Unity providers expose similar telemetry controls with platform-specific option names. The following Boolean options default to `true`; set an option to `false` to disable its behavior. Flutter OpenFeature RUM association requires an explicit hook.
@@ -195,3 +199,4 @@ For percentage-based rollouts and deterministic bucketing, see [Traffic Splittin
 [8]: /feature_flags/client/flutter/
 [9]: /feature_flags/client/flutter/#last-known-assignment-storage
 [10]: /feature_flags/client/flutter/#strict-context-switching
+[11]: /feature_flags/concepts/subject_authorization/

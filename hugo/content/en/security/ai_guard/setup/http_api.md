@@ -7,7 +7,7 @@ description: Evaluate prompts and tool calls with AI Guard from any language by 
 <div class="alert alert-danger">AI Guard isn't available in the {{< region-param key="dd_site_name" >}} site.</div>
 {{< /site-region >}}
 
-The AI Guard HTTP API evaluates prompts, model responses, and tool calls from any language or environment that can send an HTTP request. Use the HTTP API only when the AI Guard SDK doesn't support your agent's language.
+The AI Guard HTTP API evaluates prompts, model responses, and tool calls from any language or environment that can send an HTTP request. Use the HTTP API for agents in languages that the AI Guard SDK doesn't support, such as PHP, Go, or .NET.
 
 Your code sends the conversation to a single endpoint, and AI Guard returns an action. The HTTP API doesn't block anything on its own: your code reads the action and decides whether to proceed.
 
@@ -15,7 +15,7 @@ Your code sends the conversation to a single endpoint, and AI Guard returns an a
 
 The HTTP API needs only a Datadog API key and an application key, and needs no Datadog Agent or Datadog SDK.
 
-While the HTTP API works with any language and any HTTP client, Datadog recommends using the [SDK][1] for supported languages.
+While the HTTP API works with any language and any HTTP client, Datadog recommends using the [SDK][1] for Python, Node.js, Java, and Ruby.
 
 ### Limitations
 
@@ -32,7 +32,7 @@ To keep full visibility for an agent in a language that the SDK doesn't support,
 
 Evaluate messages with the HTTP API so AI Guard checks each prompt and tool call before your agent acts on it.
 
-**Before you begin**: [Check prerequisites][3] and [create API and application keys][4].
+**Before you begin**: Confirm you have the [permissions that AI Guard needs][3] and [create API and application keys][4].
 
 1. At each point you want AI Guard to check, send a `POST` request to the AI Guard evaluation endpoint with the conversation so far. This example evaluates a tool call in the context of the system prompt and the user prompt:
 
@@ -85,6 +85,15 @@ Evaluate messages with the HTTP API so AI Guard checks each prompt and tool call
 1. If the action is `ALLOW`, proceed with the request. If the action is `DENY`, check `is_blocking_enabled`:
    - If `is_blocking_enabled` is `true`, stop the request and return a safe response.
    - If `is_blocking_enabled` is `false`, the policy uses {{< ui >}}Monitor only{{< /ui >}} mode. Proceed with the request.
+
+## Verify the HTTP API setup {#verify}
+
+Verify that AI Guard evaluates requests from your application before you rely on returned actions. HTTP API evaluations don't appear on the AI Guard {{< ui >}}Discover{{< /ui >}} or {{< ui >}}Investigate{{< /ui >}} tab, so the response is the only confirmation.
+
+1. From the environment where your agent runs, send the example request in the [Evaluate messages with the HTTP API](#evaluate-messages-with-the-http-api) section.
+1. Confirm that the response includes `data.attributes.action` with a value of `ALLOW` or `DENY`.
+
+   If the request fails with a 401 error, confirm that the API key and application key are valid. If the request fails with a 403 error, confirm that the application key has the `ai_guard_evaluate` scope and that the user who created the key has the {{< ui >}}AI Guard Evaluate{{< /ui >}} permission.
 
 ## Request format
 
@@ -171,5 +180,5 @@ The response tells your code what AI Guard decided and why. Use this reference t
 
 [1]: /security/ai_guard/setup/sdk/
 [2]: /security/ai_guard/setup/manual_integrations/#litellm-proxy
-[3]: /security/ai_guard/setup/#prerequisites
+[3]: /security/ai_guard/setup/#permissions
 [4]: /security/ai_guard/setup/#create-keys

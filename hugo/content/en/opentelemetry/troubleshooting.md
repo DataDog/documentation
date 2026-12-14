@@ -8,6 +8,8 @@ further_reading:
 
 If you experience unexpected behavior using OpenTelemetry with Datadog, this guide may help you resolve the issue. If you continue to have trouble, contact [Datadog Support][1] for further assistance.
 
+For application instrumentation problems, such as missing telemetry, duplicated spans, or SDK injection failures, see [Troubleshoot Instrumentation](/opentelemetry/instrument/troubleshooting/).
+
 ## DDOT SDK configuration
 
 DDOT SDK startup logs report the effective values of important OpenTelemetry configuration settings. Use this information to check whether the SDK applied the configuration you intended when troubleshooting missing telemetry or unexpected behavior. The settings reported depend on the SDK language and version. A configuration log does not confirm successful telemetry delivery.
@@ -375,7 +377,7 @@ features:
 [11]: /opentelemetry/setup/collector_exporter/datadog_exporter/
 [12]: /opentelemetry/setup/otlp_ingest/traces/
 [13]: /opentelemetry/correlate/#prerequisite-unified-service-tagging
-[14]: /opentelemetry/setup/ddot_collector/install/
+[14]: /opentelemetry/setup/agent/collector/
 [15]: /opentelemetry/setup/collector_exporter/#trace-forward-connector
 [16]: /opentelemetry/setup/ddot_collector/kubernetes/
 [17]: /opentelemetry/setup/otlp_ingest_in_the_agent/
