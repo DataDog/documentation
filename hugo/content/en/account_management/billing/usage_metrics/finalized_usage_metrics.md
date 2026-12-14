@@ -59,149 +59,189 @@ Create a monitor on finalized usage metrics to get alerted when your usage diffe
 
 ## Supported products
 
-Finalized usage metrics for each product have either Same Day or Next Day latency.
+Finalized usage metrics for each product have either **Same Day** (4-12 hours) or **Next Day** (16-24 hours) latency.
 
-### Same Day latency
+### AI
 
-Finalized usage metrics for the following products are available within 4-12 hours:
+| Product | Latency |
+| --- | --- |
+| Agent Observability | Same Day |
+| AI Credits | Same Day |
+| Bits AI SRE Investigations | Same Day |
+| GPU Monitoring | Same Day |
 
-- Agent Observability
-- AI Credits
-- AI Guard Tokens
-- APM Edge Device Monitoring
-- APM Ingest
-- App and API Protection (Hosts)
-- App Builder Published Apps
-- Audit Trail
-- Audit Trail Event Forwarding
-- Bits AI SRE Investigations
-- CI Pipeline Visibility
-- CI Pipeline Visibility Indexed Spans
-- Cloud Network Hosts
-- Cloud SIEM - Analyzed Logs (Add-On)
-- Cloud SIEM Retention
-- Code Coverage
-- Custom Events
-- Data Observability: Jobs Monitoring (Clusters)
-- Data Observability: Jobs Monitoring (Orchestrators)
-- Data Observability: Quality Monitoring
-- Data Streams Monitoring
-- DBM Hosts
-- DEM Experiments
-- DSM Kafka Console Brokers
-- Enterprise Incident Response Seats
-- Error Tracking
-- Event Management
-- Export Pipelines
-- Fargate APM
-- Fargate APM (+ Profiler add-on)
-- Feature Flags
-- Flex Logs Compute (Extra Large)
-- Flex Logs Compute (Extra Small)
-- Flex Logs Compute (Large)
-- Flex Logs Compute (Medium)
-- Flex Logs Compute (Small)
-- Flex Logs Compute Extra Small Plus Instances
-- Flex Logs Stored
-- Flex Logs Stored (Starter)
-- GPU Monitoring
-- IaC Security
-- Incident Management
-- Indexed Spans
-- Infra Storage Management
-- Ingested Logs
-- Ingested Spans
-- Kubernetes Autoscaling vCPUs
-- Logs Archive Search GB Scanned
-- Logs Forwarding
-- Mobile App Testing and Monitoring
-- NDM Wireless Access Points
-- NetFlow Records
-- Network Devices
-- Network Path
-- On-Call
-- Online Archives
-- Parallel Testing Slots
-- Product Analytics
-- RUM Investigate
-- RUM Managed Archive (180 Day Retention)
-- RUM Managed Archive (30 Day Retention)
-- RUM Managed Archive (90 Day Retention)
-- RUM Measure
-- RUM Profiling
-- Runtime Code Analysis (IAST)
-- Secret Scanning
-- Security Analyzed and Indexed Logs
-- Sensitive Data Scanner
-- Session Replay
-- Software Composition Analysis (SCA)
-- Static Code Analysis (SAST)
-- Static Software Composition Analysis (SCA)
-- Synthetics API Test Runs
-- Synthetics Browser Test Runs
-- Test Optimization Committers
-- Test Optimization Spans
-- Workflow Executions
-- Workload Protection Hosts
+### Application Performance Monitoring
 
-### Next Day latency
+| Product | Latency |
+| --- | --- |
+| APM | Next Day |
+| APM DevSecOps | Next Day |
+| APM Edge Device Monitoring | Same Day |
+| APM Ephemeral | Next Day |
+| APM Ingest | Same Day |
+| DBM Hosts | Same Day |
+| Fargate APM | Same Day |
+| Fargate APM (+ Profiler add-on) | Same Day |
+| Indexed Spans | Same Day |
+| Ingested Spans | Same Day |
+| Profiled Containers | Next Day |
+| Profiled Fargate Tasks | Next Day |
+| Profiled Hosts | Next Day |
+| Serverless APM (Functions) | Next Day |
+| Serverless APM (Managed Apps) | Next Day |
+| USM Hosts | Next Day |
+| USM on Infra Hosts | Next Day |
 
-Finalized usage metrics for the following products are available within 16-24 hours:
+### Data Observability
 
-- Advanced Code Security Bundle
-- APM
-- APM DevSecOps
-- APM Ephemeral
-- App and API Protection (Fargate Tasks)
-- App and API Protection (Serverless)
-- Cloud Cost Management
-- Cloud Cost Management Spend Monitored
-- Cloud Security Management Containers
-- Cloud Security Management Hosts
-- Cloud Security Posture Management Containers
-- Cloud Security Posture Management Hosts
-- Cloud SIEM
-- Containers
-- Core Code Security Bundle
-- Custom Metrics
-- Data Observability: Jobs Monitoring (Databricks Serverless) DBU
-- Fargate Tasks
-- Indexed Logs
-- Indexed Points
-- Infra Basic Ephemeral
-- Infra Basic Hosts
-- Infra DevSecOps Enterprise Containers
-- Infra DevSecOps Hosts
-- Infra DevSecOps Pro Containers
-- Infra Edge Device Monitoring
-- Infra Ephemeral
-- Infra Hosts
-- Infra vCPU
-- Ingested Custom Metrics
-- Ingested Points
-- IoT Devices
-- Metric Names
-- Observability Pipelines
-- Pro Code Security Bundle
-- Profiled Containers
-- Profiled Fargate Tasks
-- Profiled Hosts
-- RUM
-- RUM with Session Replay
-- RUM without Session Replay
-- Serverless APM (Functions)
-- Serverless APM (Managed Apps)
-- Serverless Apps DSM Fargate
-- Serverless Functions
-- Serverless Invocations
-- Serverless Monitoring (Functions)
-- Serverless Monitoring (Managed Apps)
-- Software Composition Analysis (SCA) Fargate
-- Standard Metrics
-- USM Hosts
-- USM on Infra Hosts
-- Workload Protection Containers
-- Workload Protection Fargate
+| Product | Latency |
+| --- | --- |
+| Data Observability: Jobs Monitoring (Clusters) | Same Day |
+| Data Observability: Jobs Monitoring (Databricks Serverless) DBU | Next Day |
+| Data Observability: Jobs Monitoring (Orchestrators) | Same Day |
+| Data Observability: Quality Monitoring | Same Day |
+| Data Streams Monitoring | Same Day |
+| DSM Kafka Console Brokers | Same Day |
+| Serverless Apps DSM Fargate | Next Day |
+
+### Digital Experience Management
+
+| Product | Latency |
+| --- | --- |
+| DEM Experiments | Same Day |
+| Export Pipelines | Same Day |
+| Mobile App Testing and Monitoring | Same Day |
+| Parallel Testing Slots | Same Day |
+| Product Analytics | Same Day |
+| RUM | Next Day |
+| RUM Investigate | Same Day |
+| RUM Managed Archive (180 Day Retention) | Same Day |
+| RUM Managed Archive (30 Day Retention) | Same Day |
+| RUM Managed Archive (90 Day Retention) | Same Day |
+| RUM Measure | Same Day |
+| RUM Profiling | Same Day |
+| RUM with Session Replay | Next Day |
+| RUM without Session Replay | Next Day |
+| Session Replay | Same Day |
+| Synthetics API Test Runs | Same Day |
+| Synthetics Browser Test Runs | Same Day |
+
+### Infrastructure Monitoring
+
+| Product | Latency |
+| --- | --- |
+| Cloud Cost Management | Next Day |
+| Cloud Cost Management Spend Monitored | Next Day |
+| Cloud Network Hosts | Same Day |
+| Containers | Next Day |
+| Custom Metrics | Next Day |
+| Fargate Tasks | Next Day |
+| Indexed Points | Next Day |
+| Infra Basic Ephemeral | Next Day |
+| Infra Basic Hosts | Next Day |
+| Infra DevSecOps Enterprise Containers | Next Day |
+| Infra DevSecOps Hosts | Next Day |
+| Infra DevSecOps Pro Containers | Next Day |
+| Infra Edge Device Monitoring | Next Day |
+| Infra Ephemeral | Next Day |
+| Infra Hosts | Next Day |
+| Infra Storage Management | Same Day |
+| Infra vCPU | Next Day |
+| Ingested Custom Metrics | Next Day |
+| Ingested Points | Next Day |
+| IoT Devices | Next Day |
+| Kubernetes Autoscaling vCPUs | Same Day |
+| Metric Names | Next Day |
+| NDM Wireless Access Points | Same Day |
+| NetFlow Records | Same Day |
+| Network Devices | Same Day |
+| Network Path | Same Day |
+| Serverless Functions | Next Day |
+| Serverless Invocations | Next Day |
+| Serverless Monitoring (Functions) | Next Day |
+| Serverless Monitoring (Managed Apps) | Next Day |
+| Standard Metrics | Next Day |
+
+### Log Management
+
+| Product | Latency |
+| --- | --- |
+| Flex Logs Compute (Extra Large) | Same Day |
+| Flex Logs Compute (Extra Small) | Same Day |
+| Flex Logs Compute (Large) | Same Day |
+| Flex Logs Compute (Medium) | Same Day |
+| Flex Logs Compute (Small) | Same Day |
+| Flex Logs Compute Extra Small Plus Instances | Same Day |
+| Flex Logs Stored | Same Day |
+| Flex Logs Stored (Starter) | Same Day |
+| Indexed Logs | Next Day |
+| Ingested Logs | Same Day |
+| Logs Archive Search GB Scanned | Same Day |
+| Logs Forwarding | Same Day |
+| Observability Pipelines | Next Day |
+| Online Archives | Same Day |
+
+### Platform Capabilities
+
+| Product | Latency |
+| --- | --- |
+| Audit Trail | Same Day |
+| Audit Trail Event Forwarding | Same Day |
+
+### Security
+
+| Product | Latency |
+| --- | --- |
+| Advanced Code Security Bundle | Next Day |
+| AI Guard Tokens | Same Day |
+| App and API Protection (Fargate Tasks) | Next Day |
+| App and API Protection (Hosts) | Same Day |
+| App and API Protection (Serverless) | Next Day |
+| Cloud Security Management Containers | Next Day |
+| Cloud Security Management Hosts | Next Day |
+| Cloud Security Posture Management Containers | Next Day |
+| Cloud Security Posture Management Hosts | Next Day |
+| Cloud SIEM | Next Day |
+| Cloud SIEM - Analyzed Logs (Add-On) | Same Day |
+| Cloud SIEM Retention | Same Day |
+| Core Code Security Bundle | Next Day |
+| IaC Security | Same Day |
+| Pro Code Security Bundle | Next Day |
+| Runtime Code Analysis (IAST) | Same Day |
+| Secret Scanning | Same Day |
+| Security Analyzed and Indexed Logs | Same Day |
+| Sensitive Data Scanner | Same Day |
+| Software Composition Analysis (SCA) | Same Day |
+| Software Composition Analysis (SCA) Fargate | Next Day |
+| Static Code Analysis (SAST) | Same Day |
+| Static Software Composition Analysis (SCA) | Same Day |
+| Workload Protection Containers | Next Day |
+| Workload Protection Fargate | Next Day |
+| Workload Protection Hosts | Same Day |
+
+### Service Management
+
+| Product | Latency |
+| --- | --- |
+| App Builder Published Apps | Same Day |
+| Custom Events | Same Day |
+| Enterprise Incident Response Seats | Same Day |
+| Event Management | Same Day |
+| Incident Management | Same Day |
+| On-Call | Same Day |
+| Workflow Executions | Same Day |
+
+### Software Delivery and Developers
+
+| Product | Latency |
+| --- | --- |
+| CI Pipeline Visibility | Same Day |
+| CI Pipeline Visibility Indexed Spans | Same Day |
+| Code Coverage | Same Day |
+| Error Tracking | Same Day |
+| Feature Flags | Same Day |
+| Test Optimization Committers | Same Day |
+| Test Optimization Spans | Same Day |
 
 ## Further reading
 
