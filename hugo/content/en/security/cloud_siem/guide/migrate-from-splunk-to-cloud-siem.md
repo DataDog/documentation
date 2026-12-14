@@ -68,7 +68,7 @@ Detection rules
 : Correlation searches, and scheduled searches that alert on security activity. Record each rule's severity, owner, and MITRE ATT&CK technique where you track them.
 
 Supporting content
-: Lookups, macros, enrichment data, allow lists, and threat intelligence feeds. Include identity and asset context and risk-based alerting, such as Splunk Enterprise Security assets and identities. Their Cloud SIEM equivalents are [Entity Packs][3], [Entity Risks][4], and [threat intelligence][5].
+: Lookups, macros, enrichment data, allow lists, and threat intelligence feeds. Include identity and asset context and risk-based alerting, such as Splunk Enterprise Security assets and identities. Their Cloud SIEM equivalents are [Entity Packs][3] for user identities, [Reference Tables][18] for asset lists, [Entity Risks][4], and [threat intelligence][5].
 
 Suppressions and exceptions
 : Inventory them separately from rules, because they are often undocumented.
@@ -185,7 +185,7 @@ Dual shipping roughly doubles ingestion cost. Keep the overlap short, send only 
 Migrate content in this order: out-of-the-box rules, then lookups, then converted rules, then suppressions and everything that depends on rules.
 
 1. **Review the out-of-the-box rules that already apply.** Cloud SIEM enables [out-of-the-box detection rules][10] by default when it detects their log source. They might already cover a use case, so you convert only the gaps.
-2. **Move lookups to Reference Tables and Entity Packs.** Converted rules depend on them, so move them before you convert rules.
+2. **Move lookups to Reference Tables and Entity Packs.** Rules that use lookups depend on them, so move them before you convert rules.
    - [Reference Tables][18]: Custom lookups, such as privileged users, asset owners, and allow lists. Plan how they stay up to date.
    - [Entity Packs][3]: Sync identity context from supported identity providers instead of maintaining lists by hand.
 3. **Convert detection rules with detection rule migration, then have a detection engineer review each rule.** [Onboard](#onboard-integrations-and-activate-content-packs) and [analyze](#confirm-logs-are-ingested-and-analyzed) all the wave's log sources first: without their logs, proposals are less accurate. See the [Migrate rules in bulk](#migrate-rules-in-bulk) section.
@@ -202,7 +202,7 @@ Migrate content in this order: out-of-the-box rules, then lookups, then converte
 
 #### Migrate rules in bulk
 
-Detection rule migration translates rules in bulk, so detection engineers review rules instead of rewriting them. You upload the rules exported from Splunk, and Datadog proposes a Cloud SIEM detection rule for each one. The export includes every enabled, scheduled search, so deselect scheduled reports and operational alerts before you start the migration. You review and publish each proposal, then enable the published rules. For the steps, availability, and limitations, see [Migrate Detection Rules][2].
+Detection rule migration translates rules in bulk, so detection engineers review rules instead of rewriting them. You upload the rules exported from Splunk, and Datadog proposes a Cloud SIEM detection rule for each one. The export includes every enabled, scheduled search. Before you start the migration, deselect scheduled reports, operational alerts, and searches that populate summary indexes or lookups. Detection rule migration doesn't translate Splunk `lookup` tables or risk scores (`calculated_risk_score`): rules that use them fail to translate, or the proposal approximates the logic. Rewrite their lookups with [Reference Tables][18], and redesign risk-based alerting rules around [Entity Risks][4]. You review and publish each proposal, then enable the published rules. For the steps, availability, and limitations, see [Migrate Detection Rules][2].
 
 {{< img src="security/cloud_siem/guide/siem_migration_proposals.png" alt="A detection rule migration in Cloud SIEM. A progress bar counts proposals to publish, failed, and in progress, and a table lists each Splunk rule with its status and translation details." style="width:100%;" >}}
 
@@ -296,24 +296,27 @@ The following table maps other Splunk terms to their Datadog equivalents:
 
 | Splunk term | Datadog equivalent |
 |-------------|--------------------|
-| Index | [Log index][32] |
+| Index | [Log index][32]. Indexes set retention and quotas: scope queries with `source`, `service`, and tags instead. |
+| Sourcetype | Reserved [`source` attribute][41] |
 | Search Processing Language (SPL) | [Log search syntax][33] |
-| Correlation search | [Detection rule][34] |
+| Correlation search (Splunk ES 8: detection) | [Detection rule][34] |
 | Scheduled search that alerts on security activity | [Detection rule][34] |
 | Alert on operational data | [Log monitor][17] |
 | Dashboard | [Dashboard][40] |
-| Notable event | [Security signal][26] |
+| Notable event (Splunk ES 8: finding) | [Security signal][26] |
 | Lookup | [Reference Table][18] |
-| Assets and identities | [Entity Packs][3] |
-| Risk-based alerting | [Entity Risks][4] |
+| Assets and identities | [Entity Packs][3] for user identities, and [Reference Tables][18] for assets |
+| Risk-based alerting (RBA) | [Entity Risks][4]. Entity Risks scores entities from signal severity, so redesign RBA rules instead of converting them. |
 | Field extraction | [Log pipelines][12] and [Grok parser][13] |
 | Common Information Model (CIM) | [Standard attributes][14] and [Open Cybersecurity Schema Framework (OCSF)][35] |
 | Universal or Heavy Forwarder | [Datadog Agent][36] or [Observability Pipelines Worker][6] |
-| HTTP Event Collector (HEC) | [Observability Pipelines Splunk HEC source][37] |
-| Splunkbase app | [Integration][38] and [Content Pack][9] |
+| HTTP Event Collector (HEC) | [Logs HTTP API][42], or the [Observability Pipelines Splunk HEC source][37] to keep existing HEC senders |
+| Splunkbase app or Technology Add-on (TA) | [Integration][38] and [Content Pack][9] |
+| Threat intelligence framework | [Threat intelligence][5] |
 | Notable event suppression | [Suppressions][19] |
 | SOAR playbook | [Workflow Automation][25] |
-| Incident Review | [Signals Explorer][26] and [Work Management][24] |
+| Adaptive response action | [Notifications][22] and [Workflow Automation][25] |
+| Incident Review (Splunk ES 8: analyst queue) | [Signals Explorer][26] and [Work Management][24] |
 | Frozen data | [Log Archives][7] |
 
 ### Selecting a partner
@@ -377,3 +380,5 @@ When you choose a partner or MSSP to help with the migration, look for the follo
 [38]: /integrations/
 [39]: https://learn.datadoghq.com/
 [40]: /dashboards/
+[41]: /logs/log_configuration/attributes_naming_convention/#reserved-attributes
+[42]: /logs/log_collection/#custom-log-forwarding
