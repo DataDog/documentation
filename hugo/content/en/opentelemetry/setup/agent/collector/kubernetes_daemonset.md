@@ -801,7 +801,19 @@ To use the Agent's Collector, complete the following steps.
 
 1. Allow the Agent's service account to list and watch pods. The Prometheus receiver discovers pods through the Kubernetes API. By default, the Agent's cluster role doesn't include this access.
 
-   Find the service account that the Agent DaemonSet uses:
+   If you use Helm, add the rule under `datadog.otelCollector.rbac.rules` in `datadog-values.yaml`. The chart creates a `ClusterRole` and `ClusterRoleBinding` for the Agent's service account:
+
+   ```yaml
+   datadog:
+     otelCollector:
+       rbac:
+         rules:
+           - apiGroups: [""]
+             resources: ["pods"]
+             verbs: ["get", "list", "watch"]
+   ```
+
+   If you use the Datadog Operator, find the service account that the Agent DaemonSet uses:
 
    ```shell
    kubectl get daemonset <AGENT_DAEMONSET_NAME> -n <AGENT_NAMESPACE> \
