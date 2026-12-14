@@ -194,8 +194,12 @@ kubectl describe pod springfront{{< /code-block >}}
     Type    Reason     Age   From               Message
     ----    ------     ----  ----               -------
     Normal  Scheduled  32s   default-scheduler  Successfully assigned default/springfront-797b78d6db-jqjdl to docker-desktop
-    Normal  Pulling    31s   kubelet            Pulling image "gcr.io/datadoghq/dd-lib-java-init:latest"
-    Normal  Pulled     25s   kubelet            Successfully pulled image "gcr.io/datadoghq/dd-lib-java-init:latest" in 5.656167878s
+    Normal  Pulling    31s   kubelet            Pulling image "gcr.io/datadoghq/apm-inject:<TAG>"
+    Normal  Pulled     28s   kubelet            Successfully pulled image "gcr.io/datadoghq/apm-inject:<TAG>" in 3.112784212s
+    Normal  Created    28s   kubelet            Created container datadog-init-apm-inject
+    Normal  Started    28s   kubelet            Started container datadog-init-apm-inject
+    Normal  Pulling    27s   kubelet            Pulling image "gcr.io/datadoghq/dd-lib-java-init:<TAG>"
+    Normal  Pulled     25s   kubelet            Successfully pulled image "gcr.io/datadoghq/dd-lib-java-init:<TAG>" in 2.656167878s
     Normal  Created    25s   kubelet            Created container datadog-lib-java-init
     Normal  Started    25s   kubelet            Started container datadog-lib-java-init
     Normal  Pulling    25s   kubelet            Pulling image "pejese/springfront:v2"
@@ -204,7 +208,11 @@ kubectl describe pod springfront{{< /code-block >}}
     Normal  Started    2s    kubelet            Started container springfront
     ```
 
-    As you can see, an init-container is added to your pod. This container includes the Datadog Java SDKs to a volume mount. Also `JAVA_TOOL_OPTIONS` is modified to include `javaagent`. And Datadog-specific environment variables are added to the container:
+    The Admission Controller adds two init containers to your pod:
+    - `datadog-init-apm-inject` copies the Datadog APM injector into a shared volume.
+    - `datadog-lib-java-init` copies the Datadog Java SDK into the same volume.
+
+    The Admission Controller also mounts the injector and SDK files into the application container, and sets the `LD_PRELOAD` environment variable to load the injector. The Admission Controller doesn't set `JAVA_TOOL_OPTIONS` in the pod spec. Instead, when the Java process starts, the injector adds the `-javaagent` flag to `JAVA_TOOL_OPTIONS` in the process environment. Datadog-specific environment variables are also added to the container:
 
     ```
     Environment:
@@ -214,12 +222,18 @@ kubectl describe pod springfront{{< /code-block >}}
     DD_ENTITY_ID:         (v1:metadata.uid)
     DD_TRACE_AGENT_URL:  unix:///var/run/datadog/apm.socket
     URL:                 http://springback:8088
-    JAVA_TOOL_OPTIONS:    -javaagent:/datadog-lib/dd-java-agent.jar
+    LD_PRELOAD:          /opt/datadog-packages/datadog-apm-inject/stable/inject/launcher.preload.so
+    DD_INJECT_SENDER_TYPE:  k8s
+    DD_INJECT_START_TIME:   1765720800
     Mounts:
-    /datadog-lib from datadog-auto-instrumentation (rw)
+    /etc/ld.so.preload from datadog-auto-instrumentation-etc (ro,path="ld.so.preload")
+    /opt/datadog-packages/datadog-apm-inject from datadog-auto-instrumentation (ro,path="opt/datadog-packages/datadog-apm-inject")
+    /opt/datadog/apm/library from datadog-auto-instrumentation (ro,path="opt/datadog/apm/library")
     /var/run/datadog from datadog (rw)
     /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-qvmtk (ro)
     ```
+
+    **Note**: If the Datadog CSI driver is installed in your cluster, the Cluster Agent can mount the injector and SDK files with the CSI driver instead, and the pod has no Datadog init containers. For details, see [Configure injection modes][15].
 
 9. Verify that the Datadog SDK is injected into the pod by checking the pod logs. For example:
    {{< code-block lang="shell" >}}
@@ -228,8 +242,8 @@ kubectl logs -f springfront-797b78d6db-jqjdl{{< /code-block >}}
     You should see something like this:
 
     ```
-    Defaulted container "springfront" out of: springfront, datadog-lib-java-init (init)
-    Picked up JAVA_TOOL_OPTIONS:  -javaagent:/datadog-lib/dd-java-agent.jar
+    Defaulted container "springfront" out of: springfront, datadog-init-apm-inject (init), datadog-lib-java-init (init)
+    Picked up JAVA_TOOL_OPTIONS: -javaagent:<PATH>/dd-java-agent.jar
     ```
 
 ## View APM traces in Datadog
@@ -276,3 +290,4 @@ If you're not receiving traces as expected, set up debug mode for the Java trace
 [12]: /tracing/trace_collection/admission_controller
 [13]: /tracing/troubleshooting/tracer_debug_logs/#enable-debug-mode
 [14]: https://github.com/DataDog/dd-trace-java/releases
+[15]: /tracing/trace_collection/single-step-apm/kubernetes/#configure-injection-modes
