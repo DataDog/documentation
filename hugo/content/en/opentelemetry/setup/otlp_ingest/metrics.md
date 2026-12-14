@@ -180,7 +180,7 @@ If you build OTLP payloads yourself instead of using an OpenTelemetry SDK, send 
 - Use the lowerCamelCase field names from the OTLP specification. OTLP receivers ignore fields with unknown names, such as `timestamp`.
 - Encode enum fields as integers. For example, set `aggregationTemporality` to `1` for delta temporality.
 
-The following `metrics.json` payload contains a gauge and a delta monotonic sum. Replace each `timeUnixNano` value with the time of the measurement:
+The following `metrics.json` payload contains a gauge and a delta monotonic sum. Replace each `timeUnixNano` value with the time of the measurement. For the delta sum, set `startTimeUnixNano` to the start of the measurement interval:
 
 ```json
 {
