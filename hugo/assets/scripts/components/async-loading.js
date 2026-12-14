@@ -215,6 +215,8 @@ function loadPage(newUrl) {
                 }
             } else {
                 window.location.href = newUrl;
+                // Navigation is async: without this, the pageview calls below fire before the reload.
+                return;
             }
 
             const wistiaVid = document.querySelector(
