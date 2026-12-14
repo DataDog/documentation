@@ -6152,7 +6152,7 @@
     "summary": "Get a WAF custom rule"
   },
   "UpdateApplicationSecurityWafCustomRule": {
-    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nMaking a `business_logic` rule blocking returns a 403.",
+    "description": "Update a specific WAF custom Rule.\nReturns the Custom Rule object when the request is successful.\nIf no custom rule has the given ID, the rule is created with that ID.\nCreating it this way with an unknown policy identifier returns a 404.\nMaking a `business_logic` rule blocking returns a 403.",
     "summary": "Update a WAF Custom Rule",
     "request_description": "New definition of the WAF Custom Rule.",
     "request_schema_description": "Request object that includes the Custom Rule to update."
@@ -6176,7 +6176,7 @@
     "summary": "Get a WAF exclusion filter"
   },
   "UpdateApplicationSecurityWafExclusionFilter": {
-    "description": "Update a specific WAF exclusion filter using its identifier.\nReturns the exclusion filter object when the request is successful.",
+    "description": "Update a specific WAF exclusion filter using its identifier.\nThe request body replaces the whole exclusion filter: attributes left out are cleared, and the identifier\nin the path is used instead of `data.id`. The creation metadata is kept.\nReturns the exclusion filter object when the request is successful.",
     "summary": "Update a WAF exclusion filter",
     "request_description": "The exclusion filter to update.",
     "request_schema_description": "Request object for updating a single WAF exclusion filter."
