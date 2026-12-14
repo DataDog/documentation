@@ -287,7 +287,16 @@ The `feature_flag.evaluations` metric uses the separate OTLP setup in the [Serve
 
 ## Load a subset of flags
 
-In `dd-trace` 6.25.0 and later on 6.x, or 5.136.0 and later on 5.x, use `featureFlags.flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+In `dd-trace` 6.25.0 and later on 6.x, or 5.136.0 and later on 5.x, use `featureFlags.flagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Earlier versions ignore `flagSelection` without logging an error and load every flag. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
+
+Install a version that supports flag selection:
+
+```bash
+# dd-trace 6.x
+npm install dd-trace@^6.25.0
+# dd-trace 5.x
+npm install dd-trace@^5.136.0
+```
 
 Pass `flagSelection` to your application's own `tracer.init()` call. It accepts two optional lists, `tags` and `keyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
 
@@ -322,9 +331,9 @@ require('dd-trace').init({
 node --require ./dd-trace.js app.js
 {{< /code-block >}}
 
-A selection cannot be set when only an injected or preloaded tracer calls `tracer.init()`, such as with `node --require dd-trace/init`, `node --import dd-trace/initialize.mjs`, or Single Step Instrumentation of an application that does not install `dd-trace` itself. With Single Step Instrumentation, an application that installs `dd-trace` and calls `tracer.init()` with `flagSelection` sets the selection, because the injected tracer then skips its own initialization.
+A selection cannot be set when only an injected or preloaded tracer calls `tracer.init()`, such as with `node --require dd-trace/init`, `node --import dd-trace/initialize.mjs`, or Single Step Instrumentation of an application that does not install `dd-trace` itself. The SDK does not log a message when it ignores the selection this way. With Single Step Instrumentation, an application that installs `dd-trace` and calls `tracer.init()` with `flagSelection` sets the selection, because the injected tracer then skips its own initialization.
 
-The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `featureFlags.flagSelection` as the option name. These messages appear only when `DD_TRACE_DEBUG=true` is set.
+The SDK logs the [flag selection messages](/feature_flags/concepts/configuration_sources/#log-messages) with `featureFlags.flagSelection` as the option name. These messages appear only when tracer debug logging is enabled, for example with `DD_TRACE_DEBUG=true`.
 
 ## Evaluation events and privacy
 
