@@ -102,8 +102,10 @@ The Datadog Java SDK supports the following trace context formats, including dep
 | [B3 Multi][4]          | `b3multi`           |
 |                        | `b3` (deprecated)   |
 | [Baggage][7]          | `baggage`           |
-| [AWS X-Ray][5]         | `xray`              |
+| [AWS X-Ray][5]         | `xray`<sup>*</sup>  |
 | [None][6]              | `none`              |
+
+<sup>*</sup> **Note**: The Java SDK extracts an `X-Amzn-Trace-Id` header only if it uses the format that the SDK injects. In that format, the `Root` trace ID has eight zeros after the timestamp, followed by the Datadog trace ID (for example, `Root=1-5759e988-00000000e1be46a994272793`). The SDK ignores trace IDs that AWS services generate, such as the `Root` value that an Application Load Balancer adds to a request. To record an AWS-generated header on your spans, add `X-Amzn-Trace-Id` to [`DD_TRACE_HEADER_TAGS`][8]. This stores the header value as a span tag. It doesn't connect the AWS trace to the Datadog trace.
 
 ### Additional configuration
 
@@ -120,6 +122,7 @@ In addition to the environment variable configuration, you can also update the p
 [5]: https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader
 [6]: #none-format
 [7]: https://www.w3.org/TR/baggage/
+[8]: /tracing/configure_data_security/#collect-headers
 
 {{% /tab %}}
 
