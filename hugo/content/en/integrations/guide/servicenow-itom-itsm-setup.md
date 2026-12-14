@@ -13,7 +13,7 @@ To use the integration, follow the instructions to install it, and then configur
 1. [Install the ITOM/ITSM integration](#install)
 1. Configure the integration
    1. [Configure Datadog templated monitor notifications](#monitor-notifications)
-   1. [Configure monitor templates (Preview)](#monitor-templates-preview)
+   1. [Configure monitor templates](#monitor-templates)
    1. [Configure Datadog Work Management](#case-management)
    1. [Configure Datadog Incident Management](#incident-management)
    1. [Configure Datadog On-Call](#on-call)
@@ -37,7 +37,7 @@ There are two ways to install the integration:
 
 <div class="alert alert-info">These features require ITOM/ITSM integration version 2.6.0 or newer.</div>
 
-For organizations enrolled in the monitor templates Preview, see [Configure monitor templates (Preview)](#monitor-templates-preview). Existing templates and `@servicenow-<INSTANCE_NAME>` handles continue to work during the Preview without changes or migration.
+To configure individual ServiceNow fields with template expressions, see [Configure monitor templates](#monitor-templates).
 
 #### Configure instance priority mapping
 
@@ -235,11 +235,9 @@ sys_id from the templated handle passed in for user.
 
 {{% /collapse-content %}}
 
-### Configure monitor templates (Preview) {#monitor-templates-preview}
+### Configure monitor templates {#monitor-templates}
 
-<div class="alert alert-info">Monitor templates are available to organizations enrolled in the Preview. Behavior and UI may change before general availability. Send feedback to your Datadog contact.</div>
-
-Monitor templates define the fields Datadog sends to ServiceNow when a monitor alerts and recovers. Add the template's `@servicenow-<TEMPLATE_NAME>` handle to a monitor notification message to create an Incident or Event record. On recovery, Datadog updates the same record using the template's recovery mappings.
+Monitor templates define the fields Datadog sends to ServiceNow when a monitor alerts and recovers. Add the template's `@servicenow-<TEMPLATE_NAME>` handle to a monitor notification message to send notifications to the Incident or Event table. Incident templates update the same incident on recovery. Event templates send recovery notifications to the Event table using the configured field mappings.
 
 #### Prerequisites
 
@@ -255,8 +253,8 @@ Before creating a template:
 1. Beside **Monitor Templates**, click **+**.
 1. Enter a **Template name**. This name becomes the `@servicenow-<TEMPLATE_NAME>` handle.
 1. Choose a **Target Table**:
-   - **Incident (ITSM)**: Writes through the ITSM Template import table (`x_datad_datadog_templated_monitors_itsm`).
-   - **Event (ITOM)**: Writes through the ITOM Template import table.
+   - **Incident (ITSM)**: Writes through the ITSM Template import table (`x_datad_datadog_itsm_template`).
+   - **Event (ITOM)**: Writes through the ITOM Template import table (`x_datad_datadog_itom_template`).
 1. Review the **Field Mappings**. For each row, select a ServiceNow field and set its **Value** to a static value, a ServiceNow record, or a [template expression](#monitor-template-variables). Type `{{` to see available variables, or expand **Available variables**.
 1. (Optional) Click **Add field** to map additional fields, including custom fields such as `u_incident_type`.
 1. Click **Save**.
@@ -292,12 +290,14 @@ A template starts with the following mappings. You can edit or remove any defaul
 | `metric_name` | `{{ event.metric }}` |
 | `type` | `{{ event.alert_type }}` |
 
+Recovery notifications use these same mappings, with values from the recovery event. The default template does not include a `severity` mapping to clear a ServiceNow alert.
+
 {{% /collapse-content %}}
 
 For Incident templates, Datadog also manages the following fields:
 
 - `urgency` and `impact`: Set through [priority mapping](#monitor-template-priority-mapping). Click **Edit** in **Priority mapping** to change these values.
-- `assignment_group`: Set from the monitor's Datadog team through the ServiceNow Teams data source. Click **Override** to set a fixed assignment group, or if the data source isn't connected or the monitor has no team.
+- `assignment_group`: Set from the monitor's Datadog team through the ServiceNow Teams data source. To set a fixed assignment group, click **Override**. Also use **Override** if the data source isn't connected or the monitor has no team.
 - `caller_id`: Set to the integration user.
 
 #### Use template variables {#monitor-template-variables}
@@ -393,7 +393,7 @@ ServiceNow calculates incident priority from urgency and impact. If you turn off
 
 #### Use and test a monitor template
 
-Add `@servicenow-<TEMPLATE_NAME>` to the monitor notification message. When the monitor alerts, Datadog creates a ServiceNow record. When the monitor recovers, Datadog updates the same record using the recovery mappings. The default Incident mappings resolve the incident on recovery.
+Add `@servicenow-<TEMPLATE_NAME>` to the monitor notification message. When the monitor alerts, Datadog sends the mapped fields to ServiceNow. For Incident templates, recovery notifications update the same incident, and the default mappings resolve it. For Event templates, recovery notifications use the [Event table mappings](#monitor-template-event-defaults).
 
 To test a saved template:
 
@@ -402,18 +402,18 @@ To test a saved template:
 1. (Optional) Select a group under **For group**.
 1. Click **Run Test**.
 
-A test recovery links to the preceding test alert, so the recovery updates the record created by that alert. Datadog warns you if the selected monitor also notifies other targets.
+For Incident templates, a test recovery links to the preceding test alert and updates the incident created by that alert. Datadog warns you if the selected monitor also notifies other targets.
 
 #### Read custom fields in a transform map
 
-For Incident templates, additional fields arrive in the import table's `custom_fields` column as JSON. Enter bare field names, such as `u_incident_type`, in the template. The JSON keys match these field names.
+The included transform maps apply custom field mappings to the target Incident or Event table. Enter bare field names, such as `u_incident_type`, in the template.
 
-In a transform map script, use `JSON.parse(source.getValue('custom_fields'))` to read the values. The `custom_fields` column is populated only for alert notifications.
+To customize a transform map, read the import table's `custom_field_1` through `custom_field_15` columns. Each populated column contains a JSON object with `target_field`, `type`, and `value`. For example, use `JSON.parse(source.getValue('custom_field_1'))` to read the first custom field mapping.
 
 #### Limits
 
 - Each Incident or Event template supports up to 15 custom field mappings. Default fields don't count toward this limit.
-- Only monitor notifications are supported during the Preview.
+- Only monitor notifications are supported.
 - Record search supports users, groups, and business services. For other reference fields, enter a `sys_id` or a template expression.
 
 ### Configure Datadog Work Management {#case-management}
