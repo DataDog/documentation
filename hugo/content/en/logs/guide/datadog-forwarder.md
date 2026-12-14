@@ -108,17 +108,18 @@ keep working. The tab titles here must match the tab titles in the v5 section be
 -->
 
 {{% collapse-content title="Forwarder v5" level="h3" expanded=false id="v5-installation" %}}
-If you want to deploy the Forwarder v5, set the template URL to `https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/latest.yaml` in the following steps.
+If you want to deploy the Forwarder v5, set the template URL in the following steps to:
+{{% site-region region="gov,gov2" %}}
+`https://datadog-cloudformation-template-us-gov.s3.us-gov-west-1.amazonaws.com/aws/forwarder/latest.yaml`
+{{% /site-region %}}
+{{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
+`https://datadog-cloudformation-template.s3.us-east-1.amazonaws.com/aws/forwarder/latest.yaml`
+{{% /site-region %}}
 {{% /collapse-content %}}
 
 {{< tabs >}}
 {{% tab "CloudFormation" %}}
-<!--
-TODO: Launch Stack buttons for the commercial and GovCloud v6 templates. Wrap the
-GovCloud button in a site-region shortcode (gov, gov2) inside partial comments, as the v5 README
-does. Confirm the v6 template URLs. The publish script suggests aws/forwarder/v6/latest.yaml.
--->
-<!-- Nabil: I got rid of the buttons and opted for embedded links -->
+
 This deployment method is dedicated to a single AWS account and region. If you're looking to deploy the Forwarder in multiple regions or accounts, we recommend using [CloudFormation (Multi-Region)](#CloudFormation StackSets) and  [CloudFormation (Multi-Account)](#CloudFormation StackSets) to avoid repeating the steps below.
 
 ### AWS Console
@@ -686,23 +687,12 @@ The Datadog Forwarder is also available as a FIPS 140-3 flavor using the Go Cryp
 
 | Cloudformation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
-| `DdLogLevel` | `dd_log_level` | `DD_LOG_LEVEL` | Forwarder's own log verbosity. |
-| `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | `DD_ADDITIONAL_TARGET_LAMBDAS` | Comma-separated list of lambda function ARNs to invoke asynchronously with the same event (avoid creating circular dependencies with lambda functions logging each others' logs). |
+| `AdditionalTargetLambdaArns` | `additional_target_lambda_arns` | `DD_ADDITIONAL_TARGET_LAMBDAS` | Comma-separated list of lambda function ARNs to invoke asynchronously with the same event (avoid creating circular dependencies with lambda functions logging each others' logs). However, we recommend setting up an [SNS fanout architecture](https://aws.amazon.com/blogs/compute/fanout-s3-event-notifications-to-multiple-endpoints/). |
 | `AdditionalLayerArns` | `additional_layers` | — | Additional layers to attach to the Forwarder Lambda function, such as the [Datadog Lambda Extension][1]. |
 
 ## Troubleshooting
 
-
-<!--
-TODO: v6 topics, such as startup failures from invalid regular expressions, higher Lambda
-error rates, and SQS event source mapping configuration.
--->
-
-{{% collapse-content title="Forwarder v5" level="h3" expanded=false id="v5-troubleshooting" %}}
-
-<!-- TODO: Copy the v5 content from the v5 README "Troubleshooting" section. -->
-
-{{% /collapse-content %}}
+You can set `DD_LOG_LEVEL` to `DEBUG` to increase the Forwarder's log verbosity. Don't forget to disable it afterwards.
 
 [1]: https://docs.datadoghq.com/serverless/libraries_integrations/extension/
 [2]: https://docs.datadoghq.com/logs/guide/send-aws-services-logs-with-the-datadog-lambda-function/#set-up-triggers
