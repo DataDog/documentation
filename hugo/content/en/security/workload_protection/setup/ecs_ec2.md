@@ -99,6 +99,10 @@ Add the following environment variables to your `datadog-agent` container defini
           {
             "name": "DD_SBOM_HOST_ENABLED",
             "value": "true"
+          },
+          {
+            "name": "HOST_ROOT",
+            "value": "/host/root"
           }
         ],
         "linuxParameters": {
