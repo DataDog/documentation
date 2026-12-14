@@ -50,6 +50,7 @@ These are the available sources:
 - [Socket][19]
 - [Splunk HTTP Event Collector (HEC)][20]
 - [Splunk Heavy or Universal Forwarders (TCP)][21]
+- [SQL Server][26]
 - [Sumo Logic Hosted Collector][22]
 - [Syslog][23]
 - [WebSocket][24]
@@ -78,6 +79,7 @@ These are the available sources:
 [22]: /observability_pipelines/sources/sumo_logic/
 [23]: /observability_pipelines/sources/syslog/
 [24]: /observability_pipelines/sources/websocket/
+[26]: /observability_pipelines/sources/sql_server/
 
 {{% /tab %}}
 {{% tab "Metrics" %}}
