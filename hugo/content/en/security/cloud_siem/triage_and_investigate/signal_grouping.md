@@ -31,7 +31,7 @@ For example, a detection rule grouped by `@usr.id` fires three times in one hour
 
 ### Permissions
 
-Before you begin, make sure you have the required permissions for modifying grouping strategies:
+To view or change grouping strategies, you need the following permissions:
 
 | Action                                                | Required permissions                            |
 |-------------------------------------------------------|-------------------------------------------------|
@@ -79,12 +79,12 @@ Datadog looks for related signals in a time window, called the lookback, before 
       - Email Address
       - URL String
       - Endpoint
-   1. For each value, a default list of attributes where the strategy should look for that value appears. The strategy uses the first attribute it can find a value for. If required, add or modify the default attributes, up to a maximum of five per value. To use an attribute that isn't in the list, type its name.
+   1. For each value, a default list of attributes appears. The strategy checks these attributes in order and uses the first one that has a value. If needed, add or change attributes, up to five per value. To use an attribute that isn't in the list, type its name.
 1. Under {{< ui >}}Define when signals are related{{< /ui >}}:
    1. Write an expression that uses all of the values from the previous step. The expression defines which values must match for the strategy to determine that signals are related. If the expression leaves out a value, an error appears.
    1. Optionally, define criteria to further filter down signals.
    1. Optionally, select a lookback period of up to 7 days. The strategy looks for related signals over this period.
-1. Under {{< ui >}}Preview{{< /ui >}}, click a sample signal to see the related signals from your strategy.
+1. Under {{< ui >}}Preview{{< /ui >}}, click a sample signal to see the related signals that your strategy finds.
 1. Click {{< ui >}}Save Strategy{{< /ui >}}. The New strategy page closes, and your updated list of strategies appears.
 
 ## Turn on signal grouping
