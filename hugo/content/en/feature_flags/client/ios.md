@@ -613,7 +613,7 @@ In `dd-sdk-ios` 3.22.0 and later, use `flagSelection` to load only the flags you
 
 Set `flagSelection` on `Flags.Configuration` before you call `Flags.enable(with:)`. The selection is fixed when `Flags.enable(with:)` runs and applies to every `FlagsClient`. If a later launch of your app uses a different selection, the SDK does not load flags cached under the previous selection, and each client starts without cached flags until it fetches flags for the new selection.
 
-`Flags.FlagSelection` accepts two optional lists:
+`Flags.FlagSelection` accepts two lists. Each defaults to an empty list, so you can leave out the one you don't use:
 
 `tags`
 : Flag tags to match, such as `app:checkout-ios`. A flag matches if it has any of the listed tags. Tags match exactly and are case-sensitive.
