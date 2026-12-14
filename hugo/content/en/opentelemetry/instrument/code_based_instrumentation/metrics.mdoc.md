@@ -83,7 +83,7 @@ The OpenTelemetry Metrics SDK for Ruby is an [alpha implementation](https://gith
 - **DDOT SDK**: `dd-trace-java` version 1.68.0 or later.
 {% /if %}
 {% if includes($prog_lang, ["dot_net", "node_js", "python", "go", "java"]) %}
-- **An OpenTelemetry Collector**: Datadog recommends the [Agent's Collector][507]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. DDOT SDKs also work with the [DDOT Collector][502] and the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
+- **An OpenTelemetry Collector**: On Kubernetes, Datadog recommends the [DDOT Collector][502]. On other platforms, Datadog recommends the [Agent's Collector][507]. It runs alongside the Datadog Agent, which some DDOT SDK capabilities need. DDOT SDKs also work with the [upstream OpenTelemetry Collector][503]. The Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
 {% /if %}
 {% if includes($prog_lang, ["ruby", "php", "rust"]) %}
 - **An OTLP-compatible destination**: A Datadog Agent or OpenTelemetry Collector must listen on port 4317 (gRPC) or 4318 (HTTP) to receive OTel metrics.
