@@ -90,10 +90,10 @@ To find the spans of a specific trace, search on the `trace_id` reserved attribu
 
 | Format | Example query |
 |:-------|:--------------|
-| 128-bit trace ID as a 32-character lowercase hexadecimal string | `trace_id:65f1a2b30000000048c1e2f3a4b5c6d7` |
+| 128-bit trace ID as a 32-character hexadecimal string | `trace_id:65f1a2b30000000048c1e2f3a4b5c6d7` |
 | Lower 64 bits of the trace ID as a decimal number | `trace_id:5242720977304274647` |
 
-Other formats return no results. For example, the lower 64 bits as a 16-character hexadecimal string (`48c1e2f3a4b5c6d7`) or the full 128-bit trace ID as a decimal number don't match.
+Other formats return no results. For example, the lower 64 bits as a 16-character hexadecimal string (`48c1e2f3a4b5c6d7`), the full 128-bit trace ID as a decimal number, and any value with a `0x` prefix don't match.
 
 To search by the value of an `x-datadog-trace-id` request header, use the header value as-is. The [Datadog header format][25] carries the lower 64 bits of the trace ID in decimal, so `trace_id:<HEADER_VALUE>` matches both 64-bit and 128-bit traces.
 
