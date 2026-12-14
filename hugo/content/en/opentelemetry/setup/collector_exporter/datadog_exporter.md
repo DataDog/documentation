@@ -332,6 +332,7 @@ In this configuration:
 - Each exporter uses its own API key, so set `DD_API_KEY_US1` and `DD_API_KEY_EU1` to keys from the matching organizations.
 - The Datadog Connector computes trace metrics one time. The metrics pipeline sends them to both exporters, so both organizations receive the same trace metrics.
 - Each exporter has its own `sending_queue` and `retry_on_failure` settings. Configure them for each destination.
+- The Collector sends [host metadata][40] through only one of the Datadog Exporters, so only one organization receives it. Traces, metrics, and logs reach both organizations.
 - To send only some signals to a second site, add the second exporter only to those pipelines.
 
 ## Datadog Exporter examples
@@ -392,3 +393,4 @@ Inspect and troubleshoot your OpenTelemetry Collector configurations in Fleet Au
 [37]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.154.0/exporter/datadogexporter/examples/logs.yaml
 [38]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.154.0/exporter/datadogexporter/examples/batch-memory.yaml
 [39]: /getting_started/site/
+[40]: /opentelemetry/mapping/host_metadata/
