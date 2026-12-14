@@ -47,11 +47,11 @@ SCFW inspects installation commands for the following package managers:
 {{< card-grid card_width="150px" >}}
   {{< image-card href="#compatibility" src="integrations_logos/npm_avatar.svg" alt="npm" title="npm" subtitle="7.0 and later" image_width="50" >}}
   {{< image-card href="#compatibility" src="integrations_logos/pip_avatar.svg" alt="pip" title="pip" subtitle="22.2 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="poetry" title="Poetry" subtitle="1.7 and later" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="yarn" title="Yarn" image_width="50" >}}
-  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="bun" title="Bun" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/poetry_avatar.svg" alt="Poetry" title="Poetry" subtitle="2.0 and later" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/uv_avatar.svg" alt="uv" title="uv" subtitle="0.13.4 tested (proxy mode)" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/pnpm_avatar.svg" alt="pnpm" title="pnpm" subtitle="10 to 12 (proxy mode)" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/yarn_avatar.svg" alt="Yarn" title="Yarn" subtitle="1.22 and later (proxy mode)" image_width="50" >}}
+  {{< image-card href="#compatibility" src="integrations_logos/bun_avatar.svg" alt="Bun" title="Bun" subtitle="1.2 and later (proxy mode)" image_width="50" >}}
 {{< /card-grid >}}
 
 ## Install the CLI
@@ -153,8 +153,18 @@ The configuration command accepts these options:
 | `--remove-alias-pip` | Remove the pip/pip3 shell aliases managed by SCFW. |
 | `--alias-poetry` | Add a shell alias to run all poetry commands through SCFW. |
 | `--remove-alias-poetry` | Remove the poetry shell alias managed by SCFW. |
+| `--alias-uv` | Add shell aliases to run uv and uvx commands through SCFW. Requires proxy mode. |
+| `--remove-alias-uv` | Remove the uv and uvx shell aliases managed by SCFW. |
+| `--alias-pnpm` | Add shell aliases to run pnpm, pnpx, pn, and pnx commands through SCFW. Requires proxy mode. |
+| `--remove-alias-pnpm` | Remove the pnpm, pnpx, pn, and pnx shell aliases managed by SCFW. |
+| `--alias-yarn` | Add a shell alias to run yarn commands through SCFW. Requires proxy mode. |
+| `--remove-alias-yarn` | Remove the yarn shell alias managed by SCFW. |
+| `--alias-bun` | Add shell aliases to run bun and bunx commands through SCFW. Requires proxy mode. |
+| `--remove-alias-bun` | Remove the bun and bunx shell aliases managed by SCFW. |
 | `--scfw-home` | Directory SCFW can use as a local cache. |
 | `--remove` | Remove all SCFW-managed configuration. |
+
+The `--alias-uv`, `--alias-pnpm`, `--alias-yarn`, and `--alias-bun` options appear in help output only when the `SCFW_PROXY_ENABLED` environment variable is set to `1`. Aliases for these package managers route commands through SCFW, but SCFW inspects those commands only when `SCFW_PROXY_ENABLED` is set to `1` in the environment where you run them.
 
 To check whether your credentials and aliases are configured correctly, run:
 
@@ -239,7 +249,7 @@ policies:
 
 ## Inspect a package during install
 
-After you install and configure SCFW, commands for the supported package managers are automatically routed through SCFW. 
+After you install and configure SCFW, `npm`, `pip`, and `poetry` commands are automatically routed through SCFW. Commands for uv, pnpm, Yarn, and Bun are routed through SCFW and inspected only when `SCFW_PROXY_ENABLED` is set to `1`. 
 
 To inspect a command manually instead, prepend `scfw run --`:
 
@@ -285,10 +295,10 @@ SCFW supports these package manager versions and subcommands:
 |------------------|--------------------|-------------------------|
 | npm | 7.0 and later | `install` (including aliases) |
 | pip | 22.2 and later | `install` |
-| poetry | 1.7 and later | `add`, `install`, `sync`, `update` |
-| uv (proxy mode) | 0.13.4 tested | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
+| poetry | 2.0 and later | `add`, `install`, `sync`, `update` |
+| uv (proxy mode) | Tested with 0.13.4 | `pip install`, `pip sync`, `pip compile`, `add`, `remove`, `sync`, `lock`, `export`, `tree`, `build`, `tool install`, `tool upgrade`, `tool run` (`uvx`) |
 | pnpm (proxy mode) | 10, 11, and 12 | `install`, `add`, `update`, `remove`, `dedupe`, `fetch`, `import`, `deploy`, `dlx` (`pnpx`), `create` |
-| yarn (proxy mode) | 1.22 and later, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
+| yarn (proxy mode) | 1.22 and later 1.x releases, and 4.x | `install`, `add`, `upgrade`, `upgrade-interactive`, `create`, `global add`, `dlx`, `workspaces focus` |
 | bun (proxy mode) | 1.2 and later 1.x releases | All commands, including `bunx`, `create`, and auto-install during `bun run` |
 
 Package managers marked **proxy mode** are inspected only when you set the `SCFW_PROXY_ENABLED` environment variable to `1`. In proxy mode, SCFW evaluates packages as the package manager downloads them. For example:
