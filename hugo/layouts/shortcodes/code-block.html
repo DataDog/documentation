@@ -28,6 +28,15 @@
 <button class="btn text-primary js-copy-button">Copy</button>
 </div>
 {{ end }}
-{{ highlight $code $lang "" }}
+{{- $highlighted := highlight $code $lang "" -}}
+{{- with .Get "region_params" -}}
+    {{- /* Insert region spans after highlighting so the highlighter does not escape them. */ -}}
+    {{- range split . "," -}}
+        {{- $placeholder := printf "__%s__" (upper .) -}}
+        {{- $param := partial "region-param.html" (dict "key" .) -}}
+        {{- $highlighted = replace $highlighted $placeholder $param | safeHTML -}}
+    {{- end -}}
+{{- end -}}
+{{ $highlighted }}
 </div>
 </div>
