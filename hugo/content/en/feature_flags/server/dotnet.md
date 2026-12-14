@@ -291,6 +291,12 @@ await Api.Instance.ShutdownAsync();
 
 Use `FlagSelection` to load only the flags that match a set of tags or key patterns instead of every flag in the environment. Flag selection requires the Datadog .NET tracer 3.59.0 or later and `Datadog.FeatureFlags.OpenFeature` 2.3.3 or later. With an older tracer, the provider loads every flag and does not log a message. Flag selection applies only to agentless delivery. For the matching rules, limits, and the reasons Datadog can ignore a selection, see [Load a subset of flags](/feature_flags/concepts/configuration_sources/#load-a-subset-of-flags).
 
+Install provider 2.3.3 or later. Earlier provider versions do not include `DatadogProviderOptions` or `FlagSelection`:
+
+```bash
+dotnet add package Datadog.FeatureFlags.OpenFeature --version 2.3.3
+```
+
 Set `FlagSelection` on `DatadogProviderOptions` when you create the provider. `FlagSelection` has two optional lists, `Tags` and `KeyPatterns`. In the following example, the SDK loads every flag tagged `app:checkout-service` and every flag whose key starts with `checkout-`:
 
 {{< code-block lang="csharp" >}}
