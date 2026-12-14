@@ -23,9 +23,9 @@ further_reading:
 
 ## Overview
 
-<div class="alert alert-warning">Starting <strong>January 18, 2027</strong>, Datadog only accepts access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
+<div class="alert alert-warning">Starting <strong>January 18, 2027</strong>, Datadog accepts only access tokens or Workload Identity Federation (WIF) for creating, editing, or running Synthetic tests and test suites with the API. Requests that use application keys for these operations fail with a <code>403 access_token_required</code> error.</div>
 
-Starting January 18, 2027, Datadog only accepts [access tokens](#choose-a-credential) or [Workload Identity Federation][1] (WIF) for creating, editing, or running Synthetic tests and test suites with the API, including through [Terraform](#terraform), [datadog-ci](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients. On that date, Datadog stops accepting application keys for these operations, and requests that use them fail with a `403 access_token_required` error.
+Starting January 18, 2027, Datadog accepts only [access tokens](#choose-a-credential) or [Workload Identity Federation][1] (WIF) for creating, editing, or running Synthetic tests and test suites with the API. This includes [Terraform](#terraform), [`datadog-ci`](#datadog-ci) (`synthetics run-tests`, `synthetics deploy-tests`), and other API clients.
 
 Interactive login to the Datadog web app and OAuth-based clients are not affected by this change.
 
@@ -59,7 +59,7 @@ Application keys are long-lived by default and do not require authorization scop
 
 Datadog recommends service accounts for automation. A PAT stops working if its owner changes roles or leaves the organization.
 
-Service Access Tokens and Personal Access Tokens are standalone credentials: they do not need to be paired with an API key.
+Service Access Tokens and Personal Access Tokens are standalone credentials and don't need an API key.
 
 ## Migrate to a Service Access Token
 

@@ -57,7 +57,7 @@ cascade:
   Explore and register for Foundation Enablement sessions. Learn how Datadog Synthetic Monitoring is a proactive monitoring solution that enables you to create code-free API, browser, and mobile tests to automatically simulate user flows and requests to your applications, key endpoints, and network layers.
 {{< /learning-center-callout >}}
 
-<div class="alert alert-warning">Starting January 18, 2027, Datadog only accepts access tokens or Workload Identity Federation for creating, editing, or running Synthetic tests and test suites with the API, including through Terraform and datadog-ci. Application keys are no longer accepted for these operations. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+<div class="alert alert-warning">Starting January 18, 2027, Datadog accepts only access tokens or Workload Identity Federation for creating, editing, or running Synthetic tests and test suites with the API. This includes Terraform and <code>datadog-ci</code>. Application keys are no longer accepted for these operations. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
 
 Synthetic tests allow you to observe how your systems and applications are performing using **simulated requests and actions from around the globe**. Datadog tracks the performance of your webpages and APIs from the backend to the frontend, and at various network levels (`HTTP`, `SSL`, `DNS`, `WebSocket`, `TCP`, `UDP`, `ICMP`, and `gRPC`) in a controlled and stable way, alerting you about faulty behavior such as regressions, broken features, high response times, and unexpected status codes. 
 
