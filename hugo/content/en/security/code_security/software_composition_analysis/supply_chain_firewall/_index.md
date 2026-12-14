@@ -40,8 +40,6 @@ SCFW evaluates packages in one of two evaluation modes, which are separate from 
 - **Datadog**: Used when your Datadog API and application keys are available. SCFW evaluates packages with Datadog, including the Datadog Security Research threat intelligence feed and your organization policy, and reports outcomes to Datadog.
 - **Local**: Used when no Datadog keys are available. SCFW evaluates packages against public data sources, including the [malicious packages dataset][1] and OSV.dev, and doesn't report to Datadog. Organization policies and the SCFW Explorer are not available.
 
-To select a mode explicitly, set the `SCFW_MODE` environment variable to `datadog` or `local`.
-
 ## Prerequisites
 
 - macOS or a common Linux distribution. Windows is not supported.
