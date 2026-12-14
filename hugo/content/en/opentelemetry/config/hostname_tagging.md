@@ -82,7 +82,11 @@ To add host detection to a Collector configuration that doesn't include it, see 
 
 The recommended setup's `span_metrics` connector uses host attributes as dimensions, so APM trace metrics keep their host tags. If you adapt the configuration, keep all of its dimensions. For details, see [Span metrics connector][24].
 
-The recommended setup does not support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate. For those, see [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
+The recommended configurations set `host.name`, so they don't support serverless or task-based runtimes such as AWS Lambda, ECS Fargate, and EKS Fargate as written:
+
+- **ECS Fargate**: Use the [Agent's Collector][16], or [adapt the upstream Collector configuration][25].
+- **EKS Fargate**: Use the [Agent's Collector][17]. Datadog doesn't support the upstream OpenTelemetry Collector on EKS Fargate.
+- **AWS Lambda and other serverless platforms**: See [Direct OTLP intake without a Collector](#direct-otlp-intake-without-a-collector).
 
 <div class="alert alert-info">Hostname resource attributes identify telemetry, but they don't add hosts to the <a href="/infrastructure/list/">Infrastructure Host List</a>. The recommended configuration includes the <a href="/opentelemetry/integrations/host_metrics/">host metrics receiver</a>, which populates the Infrastructure Host List. If you remove it, hosts don't appear there. The GKE Autopilot and AKS Automatic example configurations omit it.</div>
 
@@ -615,3 +619,4 @@ processors:
 [21]: /opentelemetry/setup/collector_exporter/
 [22]: /opentelemetry/setup/otlp_ingest/
 [24]: /opentelemetry/setup/collector_exporter/#span-metrics-connector
+[25]: /opentelemetry/setup/collector_exporter/#serverless-and-task-based-runtimes

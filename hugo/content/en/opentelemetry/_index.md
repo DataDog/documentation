@@ -42,6 +42,9 @@ further_reading:
 - link: "https://www.datadoghq.com/blog/control-trace-volume-with-opentelemetry-tail-based-sampling/"
   tag: "Blog"
   text: "Control trace volume with OpenTelemetry tail-based sampling"
+- link: "https://www.datadoghq.com/blog/datadog-opentelemetry/"
+  tag: "Blog"
+  text: "Move to OpenTelemetry at your own pace with Datadog OpenTelemetry (DDOT)"
 algolia:
   tags: ['opentelemetry', 'open telemetry', 'otel']
 cascade:

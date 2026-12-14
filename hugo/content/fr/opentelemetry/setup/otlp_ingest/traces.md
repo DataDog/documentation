@@ -27,12 +27,12 @@ Pour les charges de travail serverless, consultez [Ingestion OTLP pour le server
 
 ## Configuration {#configuration}
 
-Pour exporter des données OTLP vers l'endpoint d'ingestion de traces OTLP de Datadog :
+Pour exporter des données OTLP vers l'endpoint d'ingestion de traces OTLP de Datadog :
 
 1. [Configurez l'exportateur OTLP HTTP Protobuf](#configure-the-exporter).
    - Définissez l'endpoint d'ingestion de traces OTLP de Datadog.
    - Configurez les en-têtes HTTP requis.
-1. (Facultatif) [Définissez l'en-tête HTTP `dd-otel-span-mapping`](#optional-map-or-filter-span-names) pour mapper ou filtrer les spans.
+1. (Facultatif) [Définissez `dd-otlp-span-mapping`l'en-tête HTTP](#optional-map-or-filter-span-names) pour mapper ou filtrer les spans.
 
 ### Configurez l'exportateur {#configure-the-exporter}
 
@@ -68,7 +68,6 @@ const exporter = new OTLPTraceExporter({
   url: '${YOUR_ENDPOINT}', // Replace this with the correct endpoint
   headers: {
     'dd-api-key': process.env.DD_API_KEY,
-    'dd-otel-span-mapping': '{span_name_as_resource_name: true}',
     'compute_stats': 'true',
   },
 });
@@ -87,7 +86,6 @@ import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
     .setEndpoint("${YOUR_ENDPOINT}") // Replace this with the correct endpoint
     .addHeader("dd-api-key", System.getenv("DD_API_KEY"))
-    .addHeader("dd-otel-span-mapping", "{span_name_as_resource_name: true}")
     .addHeader("compute_stats", "true")
     .build();
 ```
@@ -109,7 +107,6 @@ traceExporter, err := otlptracehttp.New(
 	otlptracehttp.WithHeaders(
 		map[string]string{
 			"dd-api-key": os.Getenv("DD_API_KEY"),
-			"dd-otel-span-mapping": "{span_name_as_resource_name: true}",
 			"compute_stats": "true",
 		}),
 )
@@ -129,7 +126,6 @@ exporter = OTLPSpanExporter(
     endpoint="${YOUR_ENDPOINT}", # Replace this with the correct endpoint
     headers={
         "dd-api-key": os.environ.get("DD_API_KEY"),
-        "dd-otel-span-mapping": "{span_name_as_resource_name: true}",
         "compute_stats": "true",
     },
 )
@@ -142,17 +138,15 @@ exporter = OTLPSpanExporter(
 
 ### (Facultatif) Mapper ou filtrer les noms de spans {#optional-map-or-filter-span-names}
 
-Utilisez l'en-tête `dd-otel-span-mapping` pour configurer le mappage et le filtrage des spans. L'en-tête JSON contient les champs suivants :
+Utilisez l'en-tête `dd-otlp-span-mapping` pour configurer le mappage et le filtrage des spans. L'en-tête JSON contient les champs suivants :
 
-- `ignore_resources` : une liste d'expressions régulières pour désactiver les traces en fonction de leur nom de ressource.
-- `span_name_remappings` : une carte des noms de span Datadog vers les noms préférés.
-- `span_name_as_resource_name` : spécifie s'il faut utiliser le nom du span OpenTelemetry comme nom d'opération du span Datadog (par défaut : true). Si la valeur est false, le nom de l'opération est dérivé d'une combinaison du nom de la portée d'instrumentation et du type de span.
+- `ignore_resources` : une liste d'expressions régulières pour désactiver les traces en fonction de leur nom de ressource.
+- `span_name_remappings` : une carte des noms de span Datadog vers les noms préférés.
 
-Exemple :
+Par exemple :
 
 ```json
 {
-  "span_name_as_resource_name":false,
   "span_name_remappings":{
     "io.opentelemetry.javaagent.spring.client":"spring.client"
   },
@@ -173,11 +167,11 @@ Si vous recevez une erreur `403 Forbidden` lors de l'envoi de traces à l'endpoi
 
 ### Erreur : 413 Request Entity Too Large {#error-413-request-entity-too-large}
 
-Si vous recevez une erreur `413 Request Entity Too Large` lors de l'envoi de traces à l'endpoint d'ingestion de traces OTLP de Datadog, cela indique que la taille de la charge utile envoyée par l'exportateur OTLP dépasse la limite de 15 MiB (non compressée) du point de terminaison d'ingestion de traces de Datadog.
+Si vous recevez une erreur `413 Request Entity Too Large` lors de l'envoi de traces à l'endpoint d'ingestion de traces OTLP de Datadog, cela indique que la taille de la charge utile envoyée par l'exportateur OTLP dépasse la limite de 15 MiB (non compressée) de l'endpoint d'ingestion de traces de Datadog.
 
 Cette erreur se produit généralement lorsque le SDK OpenTelemetry regroupe trop de données de télémétrie dans une seule charge utile de requête.
 
-**Solution** : réduisez la taille du lot d'exportation du processeur de span par lots du SDK. Voici un exemple de la façon de modifier le `BatchSpanProcessorBuilder` dans le SDK OpenTelemetry Java :
+**Solution** : réduisez la taille du lot d'exportation du processeur de span par lots du SDK. Voici un exemple de la façon de modifier le `BatchSpanProcessorBuilder` dans le SDK OpenTelemetry Java :
 
 ```java
 CopyBatchSpanProcessor batchSpanProcessor =
@@ -188,7 +182,7 @@ CopyBatchSpanProcessor batchSpanProcessor =
 ```
 Ajustez la valeur `setMaxExportBatchSize` selon vos besoins. Une valeur plus petite entraîne des exportations plus fréquentes avec des charges utiles plus petites, ce qui réduit la probabilité de dépasser la limite de 15 MiB.
 
-### Avertissement : « traces export: failed … 202 Accepted » dans Go {#warning-traces-export-failed-202-accepted-in-go}
+### Avertissement : « traces export: failed … 202 Accepted » dans Go {#warning-traces-export-failed-202-accepted-in-go}
 
 
 Si vous utilisez le SDK Go d'OpenTelemetry et que vous voyez un message d'avertissement similaire à `traces export: failed … 202 Accepted`, cela est dû à un problème connu dans l'exportateur HTTP OTLP d'OpenTelemetry Go.
@@ -197,31 +191,7 @@ L'exportateur HTTP OTLP d'OpenTelemetry Go traite tout code d'état HTTP autre q
 
 La communauté OpenTelemetry discute encore de la question de savoir si d'autres codes d'état `2xx` devraient être traités comme des succès ([Issue 3203][6]).
 
-**Solution** : Si vous utilisez l'endpoint d'ingestion de traces OTLP de Datadog avec le SDK OpenTelemetry pour Go, vous pouvez ignorer ce message d'avertissement en toute sécurité. Vos traces sont exportées avec succès malgré l'avertissement.
-
-### Problème : Noms d'opération de span inattendus {#issue-unexpected-span-operation-names}
-
-Lorsque vous utilisez l'endpoint d'ingestion de traces OTLP de Datadog, vous pouvez remarquer que les noms d'opération de span sont différents de ceux générés lors de l'utilisation de Datadog Agent ou du collecteur OpenTelemetry.
-
-L'endpoint d'ingestion de traces OTLP de Datadog a l'option `span_name_as_resource_name` définie sur `true` par défaut. Cela signifie que Datadog utilise le nom du span OpenTelemetry comme nom d'opération. En revanche, Datadog Agent et le collecteur OpenTelemetry ont cette option définie sur `false` par défaut.
-
-Lorsque `span_name_as_resource_name` est défini sur `false`, le nom de l'opération est dérivé d'une combinaison du nom de la portée d'instrumentation et du type de span. Par exemple, un nom d'opération peut apparaître sous la forme `opentelemetry.client`.
-
-**Solution** : Si vous souhaitez désactiver l'option `span_name_as_resource_name` dans l'endpoint d'ingestion de traces OTLP de Datadog pour correspondre au comportement de Datadog Agent ou du collecteur OpenTelemetry, suivez ces étapes :
-
-1. Consultez [Mapper ou filtrer les noms de spans](#optional-map-or-filter-span-names) dans ce document.
-1. Définissez l'option `span_name_as_resource_name` sur `false` dans l'en-tête `dd-otel-span-mapping`.
-
-Exemple :
-
-```json
-jsonCopy{
-  "span_name_as_resource_name": false,
-  ...
-}
-```
-
-Cela garantit que les noms d'opération de span sont cohérents entre l'endpoint d'ingestion de traces OTLP de Datadog, Datadog Agent et le collecteur OpenTelemetry.
+**Solution** : Si vous utilisez l'endpoint d'ingestion de traces OTLP de Datadog avec le SDK OpenTelemetry pour Go, vous pouvez ignorer ce message d'avertissement en toute sécurité. Vos traces sont exportées avec succès malgré l'avertissement.
 
 ## Pour aller plus loin {#further-reading}
 

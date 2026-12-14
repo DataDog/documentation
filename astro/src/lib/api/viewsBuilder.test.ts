@@ -167,6 +167,38 @@ describe("viewsBuilder x-displayName labels", () => {
   });
 });
 
+// The API team treats an operation with both `deprecated: true` and
+// `x-unstable` as deprecated, so its Preview status is dropped.
+describe("viewsBuilder deprecated and unstable operations", () => {
+  it("marks the operation's variant deprecated, not unstable", async () => {
+    const view = await getOperationView(
+      "rendering-shapes",
+      "get-slo-report-status",
+    );
+    const variant = view?.variants[0];
+    expect(variant?.deprecated).toBe(true);
+    expect(variant?.unstable).toBe(false);
+    expect(variant?.unstableMessage).toBeUndefined();
+  });
+
+  it("marks the category's operation stub deprecated, not unstable", async () => {
+    const category = await getCategoryViewBySlug("rendering-shapes");
+    const stub = category?.operations.find(
+      (operation) => operation.operationId === "GetSLOReportJobStatus",
+    );
+    expect(stub?.deprecated).toBe(true);
+    expect(stub?.unstable).toBe(false);
+  });
+
+  it("keeps the unstable flag on an operation that isn't deprecated", async () => {
+    const view = await getOperationView(
+      "rendering-shapes",
+      "delete-jira-issue-template",
+    );
+    expect(view?.variants[0].unstable).toBe(true);
+  });
+});
+
 describe("viewsBuilder code example titles", () => {
   // An example is titled with the operation summary when it has no
   // CodeExamples.json description (or, for curl, no request file).

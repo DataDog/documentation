@@ -46,15 +46,28 @@ describe("ApiEndpoint status alerts", () => {
     });
   }
 
-  it("shows the unstable alert on a deprecated endpoint, as Hugo does", async () => {
+  it("shows the deprecation alert on a deprecated endpoint", async () => {
+    const html = await renderEndpoint({ deprecated: true });
+
+    expect(html).toContain("alert--warning");
+    expect(html).toContain("This endpoint is deprecated.");
+  });
+
+  it("shows the unstable alert on an unstable endpoint", async () => {
     const html = await renderEndpoint({
-      deprecated: true,
       unstable: true,
       unstableMessage: "Subject to change.",
     });
 
     expect(html).toContain("alert--warning");
     expect(html).toContain("Subject to change.");
+    expect(html).not.toContain("This endpoint is deprecated.");
+  });
+
+  it("shows no status alert on a stable endpoint", async () => {
+    const html = await renderEndpoint({});
+
+    expect(html).not.toContain("alert--warning");
   });
 });
 

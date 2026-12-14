@@ -7,59 +7,59 @@ further_reading:
   text: Agent の OTLP エンドポイントをセットアップする
 - link: /opentelemetry/setup/ddot_collector/install/
   tag: ドキュメント
-  text: Agent のコレクターをセットアップする
+  text: Agent の Collector をセットアップする
 - link: /opentelemetry/setup/ddot_collector/custom_components
   tag: ドキュメント
-  text: Agent のコレクターにコンポーネントを追加する
+  text: Agent の Collector にコンポーネントを追加する
 - link: /opentelemetry/migrate/ddot_collector
   tag: ドキュメント
-  text: Agent のコレクターに移行する
-title: Datadog Agent を介して OpenTelemetry データを送信する
+  text: Agent の Collector に移行する
+title: Datadog Agent 経由で OpenTelemetry データを送信する
 ---
 ## 概要 {#overview}
 
-Datadog Agent を実行している場合、それを介して OpenTelemetry データを送信できます。Agent は必要とする Datadog の機能を追加します。たとえば、[{{< translate key="integration_count" >}}+ Datadog インテグレーション][1]、[Live Container Monitoring][3]、[Cloud Network Monitoring][7]、[Universal Service Monitoring][5] などです。
+Datadog Agent を実行している場合は、それを通じて OpenTelemetry データを送信できます。Agent は、Agent を必要とする次のような Datadog の機能を追加します: [{{< translate key="integration_count" >}}+ Datadog インテグレーション][1]、[Live Container Monitoring][3]、[Cloud Network Monitoring][7]、[Universal Service Monitoring][5]。
 
-Agent は以下の 2 つの方法で OpenTelemetry データを処理します。
+Agent は、以下の 2 つの方法で OpenTelemetry データを処理します。
 
-- **[Agent の OTLP エンドポイント](#otlp-ingest-in-the-agent)**: Agent はアプリケーションから OTLP データを受信します。
-- **[Agent のコレクター](#agents-collector)**: OpenTelemetry コレクターが Agent と並行して別のプロセスとして実行されるため、独自のパイプラインを設定できます。
+- **[Agent の OTLP エンドポイント](#otlp-ingest-in-the-agent)**: Agent がアプリケーションから OTLP データを受信します。
+- **[Agent の Collector](#agents-collector)**: OpenTelemetry Collector が Agent と並行して別のプロセスとして実行されるため、独自のパイプラインを構成できます。
 
-Agent を使用せずに OpenTelemetry データを送信する場合は、[OpenTelemetry データを Datadog に送信する][9]を参照してください。
+Agent を使用せずに OpenTelemetry データを送信するには、[Send OpenTelemetry Data to Datadog][9] を参照します。
 
 ## Agent の OTLP エンドポイント {#otlp-ingest-in-the-agent}
 
-OpenTelemetry SDK でインスツルメントされたアプリケーションは、OTLP を介して Datadog Agent にテレメトリを送信します。
+OpenTelemetry SDK でインスツルメントされたアプリケーションは、OTLP 経由で Datadog Agent にテレメトリを送信します。
 
-{{< img src="/opentelemetry/setup/dd-agent-otlp-ingest.png" alt="OpenTelemetry SDK でインスツルメントされたアプリケーションは、OTLP を Datadog Agent に送信し、Datadog Agent がそれを Datadog に送信します。" style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-otlp-endpoint.png" alt="OpenTelemetry SDK でインスツルメントされたアプリケーションは、Datadog Agent の OTLP エンドポイントに OTLP を送信します。Datadog Agent はそれを Datadog に送信します。" style="width:100%;" >}}
 
-**最適**: 構成をほとんど行わず、管理するパイプラインもなく、OTLP を Datadog に送信したいチーム。
+**推奨されるケース**: 設定をほとんど行わず、パイプラインを管理せずに OTLP を Datadog に送信したいチーム。
 
 {{< whatsnext desc=" " >}}
     {{< nextlink href="/opentelemetry/setup/otlp_ingest_in_the_agent" >}}Agent の OTLP エンドポイントをセットアップする{{< /nextlink >}}
 {{< /whatsnext >}}
 
-## Agent のコレクター {#agents-collector}
+## Agent の Collector {#agents-collector}
 
-Agent のコレクターは、Datadog Agent と並行して別のプロセスとして実行される OpenTelemetry コレクターです。標準の OpenTelemetry コレクター設定を使用して構成します。
+Agent の Collector は、Datadog Agent と並行して別のプロセスとして実行される OpenTelemetry Collector です。標準の OpenTelemetry Collector の設定を使用して構成します。
 
-Agent なしで実行される DDOT コレクターについては、[DDOT コレクター][10]を参照してください。
+Agent なしで実行される DDOT Collector については、[DDOT Collector][10] を参照します。
 
 {{< callout url="https://www.datadoghq.com/product-preview/remote-configuration-for-datadogs-distribution-of-opentelemetry-collector-ddot/" >}}
-Agent のコレクターの Remote Configuration は<strong>プレビュー版</strong>です。このフォームを使用してアクセスをリクエストしてください。
+Agent の Collector の Remote Configuration は<strong>プレビュー版</strong>です。アクセスをリクエストするには、このフォームを使用します。
 {{< /callout >}}
 
-{{< img src="/opentelemetry/setup/ddot-collector-2.png" alt="Datadog Agent でデプロイされる OpenTelemetry コレクターである Agent のコレクターのアーキテクチャの概要。" style="width:100%;" >}}
+{{< img src="/opentelemetry/setup/otel-agents-collector.png" alt="OpenTelemetry SDK でインスツルメントされたアプリケーションは、Agent の Collector に OTLP を送信し、Agent の Collector がそれを Datadog に送信します。Datadog Agent は Agent の Collector と並行して別のプロセスとして実行され、独自のデータを Datadog に送信します。" style="width:100%;" >}}
 
-**最適**: OpenTelemetry パイプラインを制御したい、または Datadog や他の送信先にも OTLP を送信したいチーム。
+**推奨されるケース**: OpenTelemetry パイプラインを制御したい、または Datadog 以外の宛先にも OTLP を送信したいチーム。
 
 {{< whatsnext desc=" " >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Agent のコレクターをセットアップする{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Agent のコレクターにコンポーネントを追加する{{< /nextlink >}}
-    {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Agent のコレクターに移行する{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/install/" >}}Agent の Collector をセットアップする{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/setup/ddot_collector/custom_components" >}}Agent の Collector にコンポーネントを追加する{{< /nextlink >}}
+    {{< nextlink href="/opentelemetry/migrate/ddot_collector" >}}Agent の Collector に移行する{{< /nextlink >}}
 {{< /whatsnext >}}
 
-## 参考資料 {#further-reading}
+## 参考資料{#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 

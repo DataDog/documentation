@@ -63,7 +63,7 @@ You may create a test using one of the following options:
 
        {{< img src="getting_started/synthetics/api-test-config-4.png" alt="Define HTTP request" style="width:90%;" >}}
 
-     5. Click {{< ui >}}Create Test{{< /ui >}} to submit your API test.
+     5. Click {{< ui >}}Save Test{{< /ui >}} to submit your API test.
 
 ### Snippets
 
@@ -155,7 +155,7 @@ This script runs before Datadog sends the HTTP request. To read or assert on the
 
 ### Define assertions
 
-Assertions define what an expected test result is. After you click {{< ui >}}Test URL{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
+Assertions define what an expected test result is. After you click {{< ui >}}Send{{< /ui >}}, basic assertions on `response time`, `status code`, and `header` `content-type` are added based on the response that was obtained. You must define at least one assertion for your test to monitor.
 
 <div class="alert alert-info">The assertions header, body, and JavaScript sections are only for defining assertions. They cannot be used to make additional HTTP requests.</div>
 
