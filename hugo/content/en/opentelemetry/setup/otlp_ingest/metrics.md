@@ -172,6 +172,79 @@ exporter = OTLPMetricExporter(
 {{% /tab %}}
 {{< /tabs >}}
 
+#### HTTP JSON without an SDK
+
+If you build OTLP payloads yourself instead of using an OpenTelemetry SDK, send them as JSON with the `Content-Type: application/json` header. The payload must follow the [OTLP JSON encoding][9]:
+
+- Put each data point's timestamp in the `timeUnixNano` field, as Unix epoch time in nanoseconds. Encode the value as a decimal string, such as `"1789403520000000000"`. Don't use ISO 8601 strings or epoch seconds.
+- Use the lowerCamelCase field names from the OTLP specification. OTLP receivers ignore fields with other names, such as `timestamp`.
+- Encode enum fields as integers. For example, set `aggregationTemporality` to `1` for delta temporality.
+
+The following `metrics.json` payload contains a gauge and a delta monotonic sum. Replace each `timeUnixNano` value with the time of the measurement:
+
+```json
+{
+  "resourceMetrics": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "my-service" } },
+          { "key": "deployment.environment.name", "value": { "stringValue": "prod" } }
+        ]
+      },
+      "scopeMetrics": [
+        {
+          "metrics": [
+            {
+              "name": "custom.worker.cpu",
+              "unit": "1",
+              "gauge": {
+                "dataPoints": [
+                  {
+                    "timeUnixNano": "1789403520000000000",
+                    "asDouble": 45.2,
+                    "attributes": [
+                      { "key": "worker_id", "value": { "stringValue": "worker-1" } }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "custom.worker.jobs",
+              "unit": "1",
+              "sum": {
+                "aggregationTemporality": 1,
+                "isMonotonic": true,
+                "dataPoints": [
+                  {
+                    "startTimeUnixNano": "1789403510000000000",
+                    "timeUnixNano": "1789403520000000000",
+                    "asInt": "12",
+                    "attributes": [
+                      { "key": "worker_id", "value": { "stringValue": "worker-1" } }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Send the payload:
+
+```shell
+curl -X POST "{{< region-param key="otlp_metrics_endpoint" >}}" \
+  -H "Content-Type: application/json" \
+  -H "dd-api-key: ${DD_API_KEY}" \
+  --data-binary @metrics.json
+```
+
 ### (Optional) Configure the metric translator
 
 Use the `dd-otel-metric-config` header to configure how metrics are translated and sent to Datadog. The JSON header contains the following fields:
@@ -279,6 +352,8 @@ If you notice missing datapoints or lower than expected metric values, it may be
 
 **Solution**: Ensure that your datapoints of a given metric at one timestamp are uniquely tagged. For example, if you send multiple datapoints for a metric simultaneously from multiple AWS Lambda invocations, make sure to include unique identifiers (such as the Lambda ARN) as resource attributes in your metrics. Use the `resource_attributes_as_tags` option to add these resource attributes as metric tags.
 
+Datadog also doesn't ingest metric points with timestamps more than one hour older than the submission time, unless [Historical Metrics Ingestion][10] is enabled for the metric. If you build OTLP JSON payloads yourself, check that each data point's `timeUnixNano` is the measurement time in nanoseconds. For the encoding, see [HTTP JSON without an SDK](#http-json-without-an-sdk).
+
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
@@ -290,3 +365,5 @@ If you notice missing datapoints or lower than expected metric values, it may be
 [6]: /metrics/otlp/?tab=summary#mapping
 [7]: https://github.com/open-telemetry/opentelemetry-specification/blob/main/spec-compliance-matrix.md#environment-variables
 [8]: https://aws-otel.github.io/docs/getting-started/lambda
+[9]: https://opentelemetry.io/docs/specs/otlp/#json-protobuf-encoding
+[10]: /metrics/custom_metrics/historical_metrics/
