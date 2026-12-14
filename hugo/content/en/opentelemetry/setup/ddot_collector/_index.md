@@ -201,7 +201,7 @@ Each DDOT release includes these OpenTelemetry Collector versions:
 
 {{< partial name="whats-next/whats-next.html" >}}
 
-[2]: /opentelemetry/setup/ddot_collector/custom_components
+[2]: /opentelemetry/setup/agent/custom_components
 [11]: https://github.com/DataDog/datadog-agent/blob/{{% version key="ddot_version" %}}/comp/otelcol/collector-contrib/impl/manifest.yaml
 [16]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/README.md
 [17]: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/fluentforwardreceiver/README.md
