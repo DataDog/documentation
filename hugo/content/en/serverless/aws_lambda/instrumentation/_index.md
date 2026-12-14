@@ -39,10 +39,6 @@ The quick start process configures your Lambda functions on the fly. To instrume
 
 ## Set up with agentic onboarding
 
-{{< site-region region="gov,gov2" >}}
-<div class="alert alert-danger">This feature is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
-{{< /site-region >}}
-
 Use agentic onboarding to set up monitoring for your Lambda functions with AI assistance. Agentic onboarding detects your project's frameworks, applies the required configuration in place, and verifies that data is flowing. Three complementary paths use the same Datadog account:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
@@ -51,6 +47,10 @@ Use agentic onboarding to set up monitoring for your Lambda functions with AI as
 
 {{< tabs >}}
 {{% tab "Pup CLI" %}}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">This feature is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Run `pup setup` in your project directory (requires Node.js 22+). It links your Datadog account, then instruments your Lambda function:
 
@@ -73,6 +73,10 @@ The skill detects how your functions are deployed (Serverless Framework, AWS SAM
 
 {{% /tab %}}
 {{% tab "MCP server" %}}
+
+{{< site-region region="gov,gov2" >}}
+<div class="alert alert-danger">This feature is not supported for your selected <a href="/getting_started/site">Datadog site</a> ({{< region-param key="dd_site_name" >}}).</div>
+{{< /site-region >}}
 
 Use the Datadog MCP server's [`serverless_onboarding`](https://docs.datadoghq.com/agentic_onboarding/?tab=serverlessmonitoring#mcp-server) tool to set up monitoring for your Lambda functions with AI assistance. After you connect, try a prompt like:
 

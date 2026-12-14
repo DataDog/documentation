@@ -47,12 +47,6 @@ To send traces through Azure's managed OpenTelemetry agent instead of `serverles
 
 ## Set up with agentic onboarding
 
-{% site-region region="gov,gov2" %}
-{% alert level="danger" %}
-This feature is not supported for your selected [Datadog site](/getting_started/site) ({% region-param key="dd_site_name" /%}).
-{% /alert %}
-{% /site-region %}
-
 Three paths use the same [Datadog account][1]:
 
 - **Pup CLI**: Run `pup setup` from your terminal. It doesn't need your own coding assistant or AI model, so setup doesn't use your model tokens.
@@ -63,6 +57,12 @@ Three paths use the same [Datadog account][1]:
 
 {% tabs %}
 {% tab label="Pup CLI" %}
+
+{% site-region region="gov,gov2" %}
+{% alert level="danger" %}
+This feature is not supported for your selected [Datadog site](/getting_started/site) ({% region-param key="dd_site_name" /%}).
+{% /alert %}
+{% /site-region %}
 
 Run `pup setup` in your project directory (requires Node.js 22+). It links your Datadog account, then instruments your Azure Container Apps service:
 
@@ -85,6 +85,12 @@ The skill detects how your container apps are deployed (Terraform, Bicep or ARM,
 
 {% /tab %}
 {% tab label="MCP server" %}
+
+{% site-region region="gov,gov2" %}
+{% alert level="danger" %}
+This feature is not supported for your selected [Datadog site](/getting_started/site) ({% region-param key="dd_site_name" /%}).
+{% /alert %}
+{% /site-region %}
 
 Use the Datadog MCP Server's [`serverless_onboarding`][2] tool. After you connect, try a prompt like:
 
