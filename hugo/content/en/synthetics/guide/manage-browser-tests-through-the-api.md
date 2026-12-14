@@ -15,6 +15,8 @@ further_reading:
 
 ## Overview
 
+<div class="alert alert-warning">Starting January 18, 2027, application keys are no longer accepted for creating, editing, or running Synthetic tests with the API or Terraform. Use an access token or Workload Identity Federation instead. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+
 Monitoring your application end-to-end is crucial to understanding your users' experience. The [Datadog test recorder][1] allows you to simplify configuration for these complex testing workflows. However, you may want to manage your Synthetics resources programmatically and define browser tests with the API or through [Terraform][14].
 
 ## Manage your browser tests with the API

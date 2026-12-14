@@ -22,8 +22,12 @@ To integrate Continuous Testing tests with a [GitLab pipeline][2], you can use t
 
 To get started:
 
-1. Add your Datadog API and application keys as variables in your GitLab project.
+1. Create a [Service Access Token][5] for a service account, and add it as a masked `DD_ACCESS_TOKEN` variable in your GitLab project.
 2. Ensure your GitLab runner has a version of Node.js >= 10.24.1 installed.
+
+The examples on this page use the `--accessToken` flag, which requires `datadog-ci` v5.29.0 or later. With earlier versions, pass the access token in place of the application key with `--appKey`.
+
+<div class="alert alert-warning">Starting January 18, 2027, application keys are no longer accepted for running Synthetic tests. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
 
 For more information, see [CI/CD Integrations Configuration][4].
 
@@ -38,7 +42,7 @@ synthetic-tests:
   stage: test
   script:
     - npm install -g @datadog/datadog-ci
-    - datadog-ci synthetics run-tests --apiKey "$DATADOG_API_KEY" --appKey "$DATADOG_APP_KEY" --public-id xtf-w5p-z5n --public-id eif-van-tu7
+    - datadog-ci synthetics run-tests --accessToken "$DD_ACCESS_TOKEN" --public-id xtf-w5p-z5n --public-id eif-van-tu7
 {{< /code-block >}}
 
 ### Run tests using tags
@@ -50,7 +54,7 @@ synthetic-tests:
   stage: test
   script:
     - npm install -g @datadog/datadog-ci
-    - datadog-ci synthetics run-tests --apiKey "$DATADOG_API_KEY" --appKey "$DATADOG_APP_KEY" -s 'tag:e2e-tests'
+    - datadog-ci synthetics run-tests --accessToken "$DD_ACCESS_TOKEN" -s 'tag:e2e-tests'
 {{< /code-block >}}
 
 ### Run tests using variable overrides
@@ -64,7 +68,7 @@ synthetic-tests:
   stage: test
   script:
     - npm install -g @datadog/datadog-ci
-    - datadog-ci synthetics run-tests --apiKey "$DATADOG_API_KEY" --appKey "$DATADOG_APP_KEY" -s 'tag:e2e-tests' -v PASSWORD="$PASSWORD"
+    - datadog-ci synthetics run-tests --accessToken "$DD_ACCESS_TOKEN" -s 'tag:e2e-tests' -v PASSWORD="$PASSWORD"
 {{< /code-block >}}
 
 ## Advanced configuration
@@ -80,7 +84,7 @@ synthetic-tests:
   stage: test
   script:
     - npm install -g @datadog/datadog-ci
-    - datadog-ci synthetics run-tests --apiKey "$DATADOG_API_KEY" --appKey "$DATADOG_APP_KEY" --config synthetics_global.json -f synthetic_test.json
+    - datadog-ci synthetics run-tests --accessToken "$DD_ACCESS_TOKEN" --config synthetics_global.json -f synthetic_test.json
 {{< /code-block >}}
 
 ### Test output
@@ -102,3 +106,4 @@ A successful test output returns the following in GitLab:
 [2]: https://docs.gitlab.com/ee/ci/pipelines/
 [3]: https://www.npmjs.com/package/@datadog/datadog-ci
 [4]: /synthetics/cicd_integrations/configuration
+[5]: /account_management/service-access-tokens/

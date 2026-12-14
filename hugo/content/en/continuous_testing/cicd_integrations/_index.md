@@ -29,6 +29,8 @@ further_reading:
 
 <div class="alert alert-info">This page is about running Continuous Testing tests in your continuous integration (CI) and continuous delivery (CD) pipelines. If you want to bring your CI/CD metrics and data into Datadog dashboards, see the <a href="/continuous_integration/" target="_blank">CI Visibility</a> section.</div>
 
+<div class="alert alert-warning">Starting January 18, 2027, Datadog only accepts access tokens or Workload Identity Federation for running Synthetic tests from CI/CD pipelines with datadog-ci or the API. Application keys are no longer accepted for these operations. See <a href="/synthetics/guide/migrate-from-application-keys/">Migrate from application keys to access tokens</a>.</div>
+
 ## Overview
 
 In addition to running tests at predefined intervals, you can reuse your Datadog Synthetic tests and run them on-demand using the `@datadog/datadog-ci` package or the API. Run Datadog Continuous Testing tests in your continuous integration (CI) pipelines to block branches from being deployed and breaking your application in production.

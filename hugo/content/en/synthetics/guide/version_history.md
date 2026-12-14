@@ -73,8 +73,7 @@ Use the optional field `version` to choose which version to run:
 
 ```json
 POST https://api.datad0g.com/api/v1/synthetics/tests/trigger/ci
-DD-API-KEY: {{api_key}}
-DD-APPLICATION-KEY: {{app_key}}
+Authorization: Bearer {{access_token}}
 Content-Type: application/json
 
 {
