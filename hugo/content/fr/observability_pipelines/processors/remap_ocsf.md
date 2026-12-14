@@ -39,6 +39,7 @@ Voici les mappages de bibliothèque disponibles :
 | Source de log             | Type de log                                      | Catégorie OCSF                 | Versions OCSF prises en charge|
 |------------------------|-----------------------------------------------|-------------------------------| -----------------------|
 | AWS CloudTrail         | Type : Gestion<br>Nom de l'événement : ChangePassword | Changement de compte (3001)         | 1.3.0<br>1.1.0         |
+| AWS Config             | Compliance change notification                | Compliance Finding (2003)     | 1.3.0                  |
 | AWS GuardDuty          | Tous les types de résultats                             | Résultat de détection (2004)      | 1.3.0                  |
 | AWS WAF                | WebACL                                        | Activité HTTP (4002)          | 1.3.0                  |
 | GitHub                 | Créer un utilisateur                                   | Changement de compte (3001)         | 1.1.0                  |
@@ -70,13 +71,13 @@ Pour configurer un mappage personnalisé :
 1. Facultativement, ajoutez un nom pour le mappage. Le nom par défaut est `Custom Authentication`.
 1. Définissez un {{< ui >}}filter query{{< /ui >}}. Consultez [Logs Search Syntax][1] pour plus d'informations.
    - Seuls les logs correspondant au filtre sont remappés.
-   - Tous les logs, qu’ils correspondent ou non à la requête de filtrage, sont envoyés à l’étape suivante du pipeline.
+   - Tous les logs, qu'ils correspondent ou non à la requête de filtrage, sont envoyés à l'étape suivante du pipeline.
 1. Sélectionnez la catégorie d'événement OCSF dans le menu déroulant.
 1. Sélectionnez la classe d'événement OCSF dans le menu déroulant.
 1. Entrez un exemple de log afin de pouvoir vous y référer lors de l'ajout de champs.
 1. Cliquez sur {{< ui >}}Continue{{< /ui >}}.
 1. Sélectionnez les profils OCSF que vous souhaitez ajouter. Consultez [OCSF Schema Browser][1] pour plus d'informations.
-1. Tous les champs obligatoires sont affichés. Saisissez les {{< ui >}}Source Logs Fields{{< /ui >}} et {{< ui >}}Fallback Values{{< /ui >}} requis pour ceux-ci. Si vous souhaitez ajouter manuellement des champs supplémentaires, cliquez sur {{< ui >}}+ Field{{< /ui >}}. Cliquez sur l'icône de corbeille pour supprimer un champ. **Remarque** : Les champs requis ne peuvent pas être supprimés.
+1. Tous les champs obligatoires sont affichés. Saisissez les {{< ui >}}Source Logs Fields{{< /ui >}} et {{< ui >}}Fallback Values{{< /ui >}} requis pour ceux-ci. Si vous souhaitez ajouter manuellement des champs supplémentaires, cliquez sur {{< ui >}}\+ Field{{< /ui >}}. Cliquez sur l'icône de corbeille pour supprimer un champ. **Remarque** : Les champs requis ne peuvent pas être supprimés.
     - La valeur de repli est utilisée pour le champ OCSF si le log ne contient pas le champ de log source.
     - Vous pouvez ajouter plusieurs champs pour {{< ui >}}Source Log Fields{{< /ui >}}. Par exemple, les logs `user.system.start` d'Okta contiennent soit le champ `eventType`, soit le champ `legacyEventType`. Vous pouvez mapper les deux champs sur le même champ OCSF.
     - Si vous avez vos propres mappages OCSF au format JSON ou si vous avez enregistré un mappage précédent que vous souhaitez utiliser, cliquez sur {{< ui >}}Import Configuration File{{< /ui >}}.
@@ -87,7 +88,7 @@ Pour configurer un mappage personnalisé :
     | `INFO`           | `Informational` |
     | `WARN`           | `Medium`        |
     | `ERROR`          | `High`          |
-1. Toutes les valeurs qui doivent être mappées sur une valeur OCSF sont répertoriées. Cliquez sur {{< ui >}}+ Add Row{{< /ui >}} si vous souhaitez mapper des valeurs supplémentaires.
+1. Toutes les valeurs qui doivent être mappées sur une valeur OCSF sont répertoriées. Cliquez sur {{< ui >}}\+ Add Row{{< /ui >}} si vous souhaitez mapper des valeurs supplémentaires.
 1. Cliquez sur {{< ui >}}Save Mapping{{< /ui >}}.
 
 [1]: https://schema.ocsf.io/
@@ -97,7 +98,7 @@ Pour configurer un mappage personnalisé :
 
 ## Métriques de santé {#health-metrics}
 
-Pour les [métriques de composant][3] et les [métriques de tampon de processeur][4] émises par tous les processeurs, consultez la documentation sur les [Métriques d'utilisation des pipelines][5]. Pour filtrer ou regrouper par métriques de processeur OCSF Mapper, utilisez le tag `component_type:ocsf_mapper`.
+Pour les [métriques de composant][3] et les [métriques de tampon de processeur][4] émises par tous les processeurs, consultez la documentation sur les [Pipelines Usage Metrics][5]. Pour filtrer ou regrouper par métriques de processeur OCSF Mapper, utilisez le tag `component_type:ocsf_mapper`.
 
 [1]: /fr/observability_pipelines/search_syntax/logs/
 [3]: /fr/observability_pipelines/monitoring_and_troubleshooting/pipeline_usage_metrics/#component-metrics

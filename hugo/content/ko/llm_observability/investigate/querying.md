@@ -9,7 +9,7 @@ further_reading:
   text: Trace Explorer 쿼리 구문
 - link: https://learn.datadoghq.com/courses/llm-obs-investigations
   tag: 학습 센터
-  text: Agent Observability로 조사
+  text: Agent Observability로 조사하기
 title: 스팬 및 트레이스 쿼리
 ---
 ## 개요 {#overview}
@@ -90,6 +90,8 @@ Agent Observability Trace Explorer는 Datadog의 [APM Trace Explorer][6]와 동�
 
 `@feedback` 특성을 사용하여 [최종 사용자 피드백][8] 제출별로 스팬 또는 트레이스를 찾으세요. 예를 들어, 사용자가 `user_satisfaction` 레이블에 범주형 값 `thumbs_up` 또는 `thumbs_down`을 사용하여 피드백을 제출하는 경우 `@feedback.user_satisfaction.value:thumbs_down` 쿼리를 사용할 수 있습니다.
 
+<div class="alert alert-info">피드백 쿼리는 Trace Explorer에서만 사용할 수 있습니다. 피드백을 통한 필터링은 HTTP API를 통해 사용할 수 없습니다.</div>
+
 | 쿼리 | 일치 항목 |
 | ----- | ----- |
 | `@feedback.user_satisfaction.value:thumbs_down` | `user_satisfaction` |이라는 피드백 레이블에 대해 '싫어요' 평가를 받은 스팬 또는 트레이스
@@ -112,7 +114,7 @@ Agent Observability Trace Explorer는 Datadog의 [APM Trace Explorer][6]와 동�
 
 | 쿼리 | 일치 항목 |
 | ----- | ----- |
-| `@meta.metadata.config.debug_mode:false` | 사용자 지정 메타데이터 필드 `config.debug_mode`가 `false` |로 설정된 스팬 또는 트레이스
+| `@meta.metadata.config.debug_mode:false` | 사용자 지정 메타데이터 필드 `config.debug_mode`가 `false` |으로 설정된 스팬 또는 트레이스
 | `@meta.metadata.job_id:job_14fb81c3` | 사용자 지정 메타데이터 필드 `job_id`가 `job_14fb81c3` |으로 설정된 스팬 또는 트레이스
 
 ### 트레이스 수준 쿼리 {#trace-level-queries}

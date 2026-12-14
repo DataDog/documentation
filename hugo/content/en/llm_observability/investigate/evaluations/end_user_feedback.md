@@ -113,9 +113,15 @@ Use `feedback_join_key` when feedback is not tied to a single span, trace, or se
 
 ## Analyze feedback
 
-To create a dashboard widget for feedback, create the widget as you would for an evaluation and select the dedicated **Feedback** data source. To search and filter spans and traces by feedback in the Trace Explorer, see [Feedback queries][6].
+Feedback is an event type within the LLM Observability data source, not a separate data source. To create a dashboard widget for feedback, create the widget as you would for an evaluation, select the **LLM Observability** data source, and filter to feedback events with `@event_kind:feedback`.
 
-{{< img src="llm_observability/evaluations/feedback_widget_query.png" alt="The Datadog widget editor with the Feedback data source selected, showing a count of all feedback." style="width:100%;" >}}
+To build the widget with the Dashboards API or Terraform, set the event query `data_source` to `llm_observability` and use a search query like the following:
+
+```
+@event_type:eval-metric @event_kind:feedback @ml_app:<ML_APP_NAME>
+```
+
+To search and filter spans and traces by feedback, use the Trace Explorer. See [Feedback queries][6].
 
 ## Further Reading
 

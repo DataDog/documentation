@@ -1,0 +1,8 @@
+entries:
+  - change_type: added
+    date: '2026-12-09'
+    link: https://github.com/DataDog/documentation/pull/42568
+    operations:
+      - GetClusterAutoscalingPeriodicRecommendations
+    title: Add periodic Kubernetes cluster autoscaling recommendations to public
+      SDKs

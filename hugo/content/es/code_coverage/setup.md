@@ -62,18 +62,30 @@ Si todo está configurado correctamente, se mostrará una marca de verificación
 
 Siga las instrucciones en la [documentación de integración de código fuente de GitLab][1] sobre cómo conectar sus repositorios de GitLab a Datadog.
 
-Consulte la [Guía de integración de código fuente de Datadog][2] para obtener contexto adicional.
+Consulte la [Guía de Source Code Integration de Datadog][2] para obtener contexto adicional.
 
 [1]: /es/integrations/gitlab-source-code/
 [2]: /es/integrations/guide/source-code-integration/?tab=gitlabsaasonprem#connect-your-git-repositories-to-datadog
 {{% /tab %}}
 {{% tab "Azure DevOps" %}}
 
-Siga las instrucciones en la [Guía de integración de código fuente de Datadog][1] sobre cómo conectar sus repositorios de Azure DevOps a Datadog
+Siga las instrucciones en la [Guía de Source Code Integration de Datadog][1] sobre cómo conectar sus repositorios de Azure DevOps a Datadog
 usando la [integración de código fuente de Azure DevOps][2].
 
 [1]: /es/integrations/guide/source-code-integration/?tab=azuredevopssaasonly#connect-your-git-repositories-to-datadog
 [2]: https://app.datadoghq.com/integrations/azure-devops-source-code/
+{{% /tab %}}
+{{% tab "Bitbucket" %}}
+
+<div class="alert alert-info">
+La integración solo admite repositorios de Bitbucket Cloud y requiere un espacio de trabajo de Bitbucket Cloud Premium. Bitbucket Server y Data Center <strong>no</strong> son compatibles.
+</div>
+
+Instale la [integración de código fuente de Bitbucket][1] de Datadog para conectarse a sus repositorios de Bitbucket. Utilice el [mosaico de integración][2] o instale la integración durante la incorporación para otros productos de Datadog.
+
+[1]: /es/integrations/bitbucket-source-code/
+[2]: https://app.datadoghq.com/integrations/bitbucket-source-code/
+
 {{% /tab %}}
 {{< /tabs >}}
 
@@ -446,7 +458,7 @@ test:
 El comando busca de forma recursiva en los directorios especificados los archivos de informe de cobertura compatibles, por lo que especificar el directorio actual (`.`) suele ser suficiente.
 Consulte la [documentación de `datadog-ci`][14] para obtener más detalles sobre el comando `datadog-ci coverage upload`.
 
-Poco después de que finalice la subida del informe de cobertura de código, Datadog añade un comentario en la PR con los valores de porcentaje de cobertura de código. Para añadir un desglose por archivo de la cobertura total y de parches al comentario, consulte [PR Comments][21].
+Poco después de que finalice la subida del informe de cobertura de código, Datadog añade un comentario en la PR con los valores de porcentaje de cobertura de código. Para añadir un desglose por archivo de la cobertura total y de parches al comentario, consulte [PR Comments][21]. Para anotar las líneas no cubiertas directamente en la diferencia de la solicitud de extracción, consulte [Anotaciones en línea][22].
 También puede ver sus datos de cobertura agregados por solicitud de extracción en la [Code Coverage page][15] en Datadog, con la capacidad de examinar archivos individuales y líneas de código.
 
 {{< img src="/code_coverage/pr_details.png" text="Code Coverage PR details page in Datadog" style="width:100%" >}}
@@ -481,7 +493,7 @@ datadog-ci coverage upload --format=cobertura reports/cobertura.xml
 ### La subida de cobertura arroja el error \"Could not sync git metadata\" {#coverage-upload-outputs-could-not-sync-git-metadata-error}
 
 La carga de metadatos de Git solo es necesaria si no puede integrar su proveedor de CI directamente con Datadog.
-Si está utilizando una [integración de proveedor de código fuente][18], como la aplicación de Datadog para GitHub o la integración de Gitlab, puede deshabilitar la carga de metadatos de git pasando la bandera `--skip-git-metadata-upload=1` al comando `datadog-ci coverage upload`, de la siguiente manera:
+Si está utilizando una [integración de proveedor de código fuente][18], como la aplicación de Datadog para GitHub o la integración de GitLab, puede deshabilitar la carga de metadatos de git pasando la opción `--skip-git-metadata-upload=1` al comando `datadog-ci coverage upload`, de la siguiente manera:
 
 {{< code-block lang="shell" >}}
 datadog-ci coverage upload --skip-git-metadata-upload=1 .
@@ -554,6 +566,7 @@ Para obtener una descripción de cómo se combinan los informes y cómo se cuent
 [16]: https://reportgenerator.io/
 [17]: /es/tests/setup/
 [18]: /es/code_coverage/setup/#integrate-with-source-code-provider
-[19]: https://app.datadoghq.com/organization-settings/data-access-controls
+[19]: https://app.datadoghq.com/organization-settings/access-controls
 [20]: /es/code_coverage/coverage_calculation
 [21]: /es/code_coverage/configuration#pr-comments
+[22]: /es/code_coverage/configuration#inline-annotations
