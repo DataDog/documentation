@@ -46,7 +46,7 @@ AI Guard sits in the critical path of your agent's model calls, so AI Guard can 
    - In the default {{< ui >}}Monitor only{{< /ui >}} mode, AI Guard reports the action without blocking the request.
    - In {{< ui >}}Block unsafe{{< /ui >}} mode, AI Guard blocks the request. Integrations stop the call, and the SDK raises an error that your code handles.
 
-1. The Datadog SDK records the evaluation as an AI Guard span. Datadog keeps every AI Guard span for 30 days, and the spans are not billed as indexed spans.
+1. The Datadog SDK records the evaluation as an AI Guard span. The `AI Guard Default` retention filter keeps every AI Guard span for 30 days, and the spans are not billed as indexed spans.
 
 1. Detection rules watch evaluation outcomes and create a security signal when a rule is triggered.
 

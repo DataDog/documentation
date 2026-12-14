@@ -65,7 +65,7 @@ To take advantage of all AI Guard features, use the latest version of the Datado
 <ul>
 <li>The Datadog SDK sends full APM traces.
 <ul>
-<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog. Datadog keeps them for 30 days, and they are not billed as indexed spans, even when APM tracing is disabled.</li>
+<li>To turn off APM tracing but keep AI Guard, set <code>DD_APM_TRACING_ENABLED=false</code>. AI Guard spans still reach Datadog. The <code>AI Guard Default</code> retention filter keeps them for 30 days, and they are not billed as indexed spans, even when APM tracing is disabled.</li>
 <li>Don't set <code>DD_TRACE_ENABLED=false</code>, because that setting turns off AI Guard spans and integrations too.</li>
 </ul>
 </li>
