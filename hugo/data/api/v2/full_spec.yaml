@@ -2278,7 +2278,7 @@ components:
         format: uuid
         type: string
     RUMTimeseriesTimeseriesNameParameter:
-      description: Performance signal to query.
+      description: Name of the `object-v2` timeseries to query.
       in: query
       name: timeseries_name
       required: true
@@ -11154,6 +11154,11 @@ components:
         release_date:
           description: Model release date.
           pattern: '^\d{4}-\d{2}(-\d{2})?$'
+          type: string
+        retirement_date:
+          description: Day, in UTC, the serving provider says it stops serving the model. Present only when the provider's own API publishes one.
+          example: "2027-03-31"
+          pattern: '^\d{4}-\d{2}-\d{2}$'
           type: string
         source:
           $ref: "#/components/schemas/AiGatewayModelMetadataSource"
@@ -28252,6 +28257,31 @@ components:
         - HOST
         - HOST_IMAGE
         - IMAGE
+    CloudConfigurationComplianceFramework:
+      additionalProperties: {}
+      description: Compliance framework requirement that a `cloud_configuration` rule maps to.
+      properties:
+        control:
+          description: Control of the compliance framework requirement.
+          type: string
+        framework:
+          description: Identifier of the compliance framework.
+          example: cis-aws
+          type: string
+        is_default:
+          description: Whether the mapping comes from the default rule rather than from a custom framework.
+          type: boolean
+        message:
+          description: Message describing how the rule maps to the compliance framework requirement.
+          type: string
+        requirement:
+          description: Requirement of the compliance framework.
+          type: string
+        version:
+          description: Version of the compliance framework.
+          example: "1.5.0"
+          type: string
+      type: object
     CloudConfigurationComplianceRuleOptions:
       additionalProperties: {}
       description: "Options for cloud_configuration rules.\nFields `resourceType` and `regoRule` are mandatory when managing custom `cloud_configuration` rules."
@@ -28259,6 +28289,11 @@ components:
         complexRule:
           description: "Whether the rule is a complex one.\nMust be set to true if `regoRule.resourceTypes` contains more than one item. Defaults to false."
           type: boolean
+        complianceFrameworks:
+          description: Compliance framework requirements the rule maps to.
+          items:
+            $ref: "#/components/schemas/CloudConfigurationComplianceFramework"
+          type: array
         regoRule:
           $ref: "#/components/schemas/CloudConfigurationRegoRule"
         resourceType:
@@ -131646,7 +131681,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Timeseries schema.
+          description: Stored timeseries schema (`object-v2`).
           example: object-v2
           type: string
       required:
@@ -131673,20 +131708,6 @@ components:
       type: object
     RUMTimeseriesAggregateResponse:
       description: JSON:API response for the session timeseries query.
-      example:
-        data:
-          attributes:
-            aggregations:
-              cpu_usage:
-                avg: 15.375
-                max: 18.25
-                min: 12.5
-                sum: 30.75
-            count: 2
-            name: cpu
-            schema: object-v2
-          id: 3563bd5c34379654
-          type: timeseries_aggregate
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesAggregateResource"
@@ -131739,7 +131760,7 @@ components:
           example: cpu
           type: string
         schema:
-          description: Timeseries schema.
+          description: Stored timeseries schema (`object-v2`).
           example: object-v2
           type: string
       required:
@@ -131784,21 +131805,6 @@ components:
       type: object
     RUMTimeseriesResponse:
       description: JSON:API response for the session timeseries query.
-      example:
-        data:
-          attributes:
-            data:
-              timestamps:
-                - "1785924000000000000"
-                - "1785924001000000000"
-              values:
-                cpu_usage:
-                  - 12.5
-                  - 18.25
-            name: cpu
-            schema: object-v2
-          id: 43ee4d82e15353d0
-          type: timeseries
       properties:
         data:
           $ref: "#/components/schemas/RUMTimeseriesResource"
@@ -147594,6 +147600,14 @@ components:
           $ref: "#/components/schemas/SecurityMonitoringRuleMaxSignalDuration"
         newValueOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleNewValueOptions"
+        relatedSignalsFields:
+          description: Fields that Datadog uses to find signals related to the signals the rule generated.
+          example:
+            - "@usr.id"
+          items:
+            description: Field.
+            type: string
+          type: array
         sequenceDetectionOptions:
           $ref: "#/components/schemas/SecurityMonitoringRuleSequenceDetectionOptions"
         thirdPartyRuleOptions:
@@ -148625,6 +148639,14 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
+        defaultTags:
+          description: Default tags for default rules, also included in `tags`.
+          example:
+            - security:attacks
+          items:
+            description: Default Tag.
+            type: string
+          type: array
         deprecationDate:
           description: When the rule will be deprecated, timestamp in milliseconds.
           format: int64
@@ -148674,6 +148696,10 @@ components:
           description: User ID of the user who updated the rule.
           format: int64
           type: integer
+        updatedAt:
+          description: The date the rule was last updated, in milliseconds.
+          format: int64
+          type: integer
         version:
           description: The version of the rule.
           format: int64
@@ -148711,6 +148737,10 @@ components:
             description: Field.
             type: string
           type: array
+        hasOptionalGroupByFields:
+          description: When `false`, the rule ignores events without a group-by value. When `true`, the rule processes events with missing group-by fields and replaces the missing values with `N/A`.
+          example: false
+          type: boolean
         metrics:
           description: Group of target fields to aggregate over.
           items:
@@ -149489,12 +149519,24 @@ components:
         customName:
           description: Custom/Overridden name of the rule (used in case of Default rule update).
           type: string
+        defaultRuleId:
+          description: ID of the default rule this rule is based on.
+          example: d3f-ru1-e1d
+          type: string
         defaultTags:
-          description: Default Tags for default rules (included in tags)
+          description: Default tags for default rules, also included in `tags`.
           example:
             - security:attacks
           items:
             description: Default Tag.
+            type: string
+          type: array
+        dependencies:
+          description: Features or event types the rule depends on to generate signals.
+          example:
+            - business_logic.users.signup
+          items:
+            description: Dependency.
             type: string
           type: array
         deprecationDate:
@@ -149506,6 +149548,10 @@ components:
           items:
             $ref: "#/components/schemas/SecurityMonitoringFilter"
           type: array
+        findingType:
+          description: Type of finding that the rule generated.
+          example: misconfiguration
+          type: string
         groupSignalsBy:
           description: Additional grouping to perform on top of the existing groups in the query section. Must be a subset of the existing groups.
           example:
@@ -149520,6 +149566,9 @@ components:
         id:
           description: The ID of the rule.
           type: string
+        isBitsSecurityAnalystEnabled:
+          description: Whether Bits AI Security Analyst investigates the signals that the rule generated.
+          type: boolean
         isDefault:
           description: Whether the rule is included by default.
           type: boolean
@@ -238348,8 +238397,7 @@ paths:
           - feature_flag_environment_config_read
   /api/v2/llm-obs/v1/spans/events:
     get:
-      description: >-
-        List Agent Observability spans matching the specified filters. To count, sum, rank, or join spans across many traces, avoid paging through this list when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets.
+      description: List Agent Observability spans matching the specified filters.
       operationId: ListLLMObsSpans
       parameters:
         - description: Start of the time range. Accepts ISO 8601 or relative format (e.g., `now-15m`). Defaults to `now-15m`.
@@ -238499,8 +238547,7 @@ paths:
       x-menu-order: 34
   /api/v2/llm-obs/v1/spans/events/search:
     post:
-      description: >-
-        Search Agent Observability spans using structured filters in the request body. Use it to read specific spans or traces. To count, sum, rank, or join spans across many traces (for example, conversations with a failed tool call and what they cost), avoid paging through results when possible: use DDSQL (`ExecuteDdsqlTabularQuery` with the `dd.llm_observability` table function; a scoped application key needs `timeseries_query`) for counts, sums, joins, order within a trace, and time buckets. Queryable text fields, including those DDSQL reads, are truncated at 25,600 characters; this endpoint returns the full input and output.
+      description: Search Agent Observability spans using structured filters in the request body.
       operationId: SearchLLMObsSpans
       requestBody:
         content:
@@ -268933,7 +268980,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/JSONAPIErrorResponse"
-          description: Not Found
+          description: |-
+            Not Found
+
+            No retention quota configuration exists for this scope. The scope ID is not checked, so an unknown application ID also returns this response.
         "429":
           $ref: "#/components/responses/TooManyRequestsResponse"
       summary: Get a RUM retention quota configuration
@@ -270489,14 +270539,7 @@ paths:
         If you have any feedback, contact [Datadog support](https://docs.datadoghq.com/help/).
   /api/v2/rum/query/timeseries:
     get:
-      description: |-
-        Return samples for the requested RUM Performance Timeseries signal from one RUM application and session
-        within an inclusive time window.
-
-        The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve
-        browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid
-        events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy
-        string errors in the `errors` array.
+      description: Return `object-v2` samples in an inclusive time window for one RUM application, session, and timeseries name. The value columns are aligned with timestamps returned as decimal strings in Unix nanoseconds to preserve browser precision. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
       operationId: QueryRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
@@ -270563,14 +270606,7 @@ paths:
           - rum_apps_read
   /api/v2/rum/query/timeseries/aggregate:
     get:
-      description: |-
-        Compute min, max, avg, and sum over samples for the requested RUM Performance Timeseries signal from one
-        RUM application and session within an inclusive time window.
-
-        The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored
-        events and batches with incompatible value columns are skipped. If no valid events match, the result is
-        empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors`
-        array.
+      description: Compute min, max, avg, and sum over the samples in an inclusive time window for one RUM application, session, and timeseries name. The count is the number of included timestamps. Empty columns have null aggregation values. Invalid stored events and batches with incompatible value columns are skipped. If no valid events match, the result is empty. Duplicate timestamps are retained. Permission checks may return legacy string errors in the `errors` array.
       operationId: AggregateRUMTimeseries
       parameters:
         - $ref: "#/components/parameters/RUMTimeseriesSessionIdParameter"
