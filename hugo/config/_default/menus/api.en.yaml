@@ -15895,6 +15895,19 @@ menu:
       url: /api/latest/entity-risk-scores/
       identifier: entity-risk-scores
       generated: true
+    - name: Get Entity Risk Contributors
+      url: /api/latest/entity-risk-scores/get-entity-risk-contributors/
+      identifier: entity-risk-scores-get-entity-risk-contributors
+      parent: entity-risk-scores
+      generated: true
+      params:
+        versions:
+          - v2
+        operationids:
+          - GetEntityRiskContributors
+        unstable:
+          - v2
+        order: 3
     - name: Get Entity Risk Score
       url: /api/latest/entity-risk-scores/get-entity-risk-score/
       identifier: entity-risk-scores-get-entity-risk-score
