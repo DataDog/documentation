@@ -801,19 +801,10 @@ To use the Agent's Collector, complete the following steps.
 
 1. Allow the Agent's service account to list and watch pods. The Prometheus receiver discovers pods through the Kubernetes API. By default, the Agent's cluster role doesn't include this access.
 
-   If you use Helm, add the rule under `datadog.otelCollector.rbac.rules` in `datadog-values.yaml`. The chart creates a `ClusterRole` and `ClusterRoleBinding` for the Agent's service account:
+   {{< tabs >}}
+   {{% tab "Datadog Operator" %}}
 
-   ```yaml
-   datadog:
-     otelCollector:
-       rbac:
-         rules:
-           - apiGroups: [""]
-             resources: ["pods"]
-             verbs: ["get", "list", "watch"]
-   ```
-
-   If you use the Datadog Operator, find the service account that the Agent DaemonSet uses:
+   Find the service account that the Agent DaemonSet uses:
 
    ```shell
    kubectl get daemonset <AGENT_DAEMONSET_NAME> -n <AGENT_NAMESPACE> \
@@ -845,6 +836,24 @@ To use the Agent's Collector, complete the following steps.
        name: <AGENT_SERVICE_ACCOUNT>
        namespace: <AGENT_NAMESPACE>
    ```
+
+   {{% /tab %}}
+   {{% tab "Helm" %}}
+
+   In `datadog-values.yaml`, add the rule under `datadog.otelCollector.rbac.rules`. The chart creates a `ClusterRole` and `ClusterRoleBinding` for the Agent's service account:
+
+   ```yaml
+   datadog:
+     otelCollector:
+       rbac:
+         rules:
+           - apiGroups: [""]
+             resources: ["pods"]
+             verbs: ["get", "list", "watch"]
+   ```
+
+   {{% /tab %}}
+   {{< /tabs >}}
 
 1. Add a Prometheus receiver to your Collector configuration, and add it to the `receivers` list of the metrics pipeline:
 
