@@ -112,18 +112,13 @@ function candidateHugoModuleCacheDirs(hugoGoModPath: string): string[] {
  * on any other version can pass or fail differently from CI, with no other
  * sign that the data is stale.
  */
-function warnNotPinnedVersion(
-  pinned: string,
-  usedDescription: string,
-  hugoGoModPath: string,
-): void {
+function warnNotPinnedVersion(mismatch: string, pinned: string): void {
   // eslint-disable-next-line no-console
   console.warn(
-    `@websites-modules: ${hugoGoModPath} pins ${pinned}, but Hugo's module ` +
-      `cache doesn't have a complete copy of it. Using ${usedDescription} ` +
-      `instead, so header, footer, and i18n data may not match CI.\n\n` +
-      `To fix this, run a Hugo build or server from hugo/ to download ` +
-      `${pinned}, or set WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
+    `@websites-modules: ${mismatch} the pinned version (${pinned}). ` +
+      `Your header, footer, and i18n data may not match CI.\n` +
+      `To fix this, run a Hugo build from hugo/, or set ` +
+      `WEBSITES_MODULES_PATH to a checkout of ${pinned}.`,
   );
 }
 
@@ -185,10 +180,10 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
     if (resolved) {
       const usedEntry = basename(candidate);
       if (pinned && usedEntry !== `websites-modules@${pinned}`) {
+        const cachedVersion = usedEntry.replace("websites-modules@", "");
         warnNotPinnedVersion(
+          `Your cached version (${cachedVersion}) doesn't match`,
           pinned,
-          `the cached ${usedEntry.replace("websites-modules@", "")}`,
-          hugoGoModPath,
         );
       }
       return realpathSync(resolved);
@@ -204,9 +199,8 @@ export function resolveWebsitesModulesPath(astroConfigUrl: string): string {
     if (resolved) {
       if (pinned) {
         warnNotPinnedVersion(
+          `Your sibling checkout (${sibling}) might not match`,
           pinned,
-          `the sibling checkout at ${sibling}, whose version can't be checked`,
-          hugoGoModPath,
         );
       }
       return realpathSync(resolved);
