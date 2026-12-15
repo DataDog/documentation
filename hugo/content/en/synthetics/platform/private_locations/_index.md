@@ -226,7 +226,7 @@ Run Steps 1-4 in the same shell session so `$WORKER_IMAGE`, `$BROWSER_POOL_ADMIN
     done
     ```
 
-2. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server` (keep these values to reuse them on container restarts or upgrades):
+2. Generate shared authentication tokens for `pl-browser-pool` and `pl-traceroute-server` (keep these values to reuse them when recreating containers, such as during an upgrade):
 
     ```shell
     BROWSER_POOL_ADMIN_TOKEN="$(openssl rand -hex 32)"
