@@ -128,7 +128,7 @@ An entity's risk score approximates the entity's risk level over the past 14 day
 Signals count by the distinct detection rules that generated them, so a single noisy rule cannot inflate an entity's score:
 
 - **Repeated signals are capped.** By default, at most `5` signals from the same rule count toward the score. Additional signals from that rule still appear in the entity side panel, but add no points.
-- **Distinct rules increase the score.** When signals from several different rules fire on an entity, Datadog increases the score, up to double the points from those signals.
+- **Distinct rules increase the score.** When signals from several different rules fire on an entity, Datadog increases the score, up to 1.5 times the points from those signals.
 
 Both behaviors are on by default. To count every signal individually instead, go to the [Entity Risks settings page][7] and, under {{< ui >}}Customize Risk Contributors{{< /ui >}}, turn off {{< ui >}}Improve signal-to-noise{{< /ui >}}. The change applies from the next risk score refresh, and your notification rules may trigger differently afterward.
 
