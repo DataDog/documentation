@@ -141,7 +141,7 @@ Because the SDK checks these limits first, selections that fail them never reach
 
 | Reason | Meaning |
 | --- | --- |
-| `too_many_values` | A list contains more than 31 values, or the selection is too long to send in one request. |
+| `too_many_values` | A list contains more than 31 values. |
 | `invalid_tag` | A tag is longer than 200 bytes. |
 | `invalid_key_pattern` | A key pattern is longer than 200 bytes. |
 | `malformed_selection` | The selection could not be parsed. |
@@ -155,7 +155,7 @@ Flag selection applies only to agentless delivery. With [Agent delivery](#use-ag
 
 #### One selection per process
 
-In .NET and Java, all Datadog providers in a process share one flag configuration download, so they share one selection. The first provider to start loading flags sets the selection, and a provider without a selection sets it to every flag. A later provider with a different selection uses the first selection, and the SDK logs a warning. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection. In Java, this applies to each class loader.
+In .NET and Java, all Datadog providers in a process share one flag configuration download, so they share one selection. The first provider to start loading flags sets the selection, and a provider without a selection sets it to every flag. In .NET, the first provider you create sets the selection, even if you register a later provider first. A later provider with a different selection uses the first selection, and the SDK logs a warning. To use a different selection, shut down every Datadog provider in the process, then create a provider with the new selection. In Java, this applies to each class loader.
 
 In Node.js, the first `tracer.init()` call sets the selection for the process, and later calls have no effect.
 
@@ -177,6 +177,7 @@ The SDK sends the selection as `selected_flag_tags` and `selected_flag_key_patte
 - Forward these query parameters unchanged.
 - Return the `DD-Flag-Selection-Ignored` response header to the SDK unchanged. If the header is dropped, the full configuration still loads, but the SDK cannot report that the selection was ignored.
 - If you cache responses, include these query parameters in the cache key so that requests with different selections do not share a cached response.
+- The SDK does not send the API key or the `dd_env` parameter to a custom endpoint. A proxy that forwards requests to Datadog must add the `DD-API-KEY` header and the `dd_env` query parameter.
 
 ### Migrate an existing Remote Configuration setup
 
