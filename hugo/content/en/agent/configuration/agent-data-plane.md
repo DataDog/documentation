@@ -54,9 +54,9 @@ defaultDataPlaneEnabled:
 
 | Date       | Change | Version |
 |------------|--------|---------|
-| 2026-11-09 | ADP enabled by default for Linux Agents managed by the Datadog Operator on the AP1 and AP2 sites. | `datadog-operator` Helm chart [2.32.0][7] |
-| 2026-11-19 | ADP enabled by default for Linux Agents managed by the Datadog Operator on all sites. | `datadog-operator` Helm chart [2.33.0][9] |
 | 2026-12-15 | ADP enabled by default for Linux Agents deployed by the Datadog Helm chart. | `datadog` Helm chart [3.286.0][11] |
+| 2026-11-19 | ADP enabled by default for Linux Agents managed by the Datadog Operator on all sites. | `datadog-operator` Helm chart [2.33.0][9] |
+| 2026-11-09 | ADP enabled by default for Linux Agents managed by the Datadog Operator on the AP1 and AP2 sites. | `datadog-operator` Helm chart [2.32.0][7] |
 
 ## Enable the Agent Data Plane
 
@@ -85,7 +85,7 @@ spec:
 
 With Helm chart version 3.286.0 or later, ADP is [enabled by default][1] for Linux Agents version 7.84.0 or later, and no configuration is required.
 
-With Helm chart version 3.202.5 or later, add the following to your `values.yaml`:
+With Helm chart versions 3.202.5 through 3.285.x, add the following to your `values.yaml`:
 
 {{< code-block lang="yaml" >}}
 datadog:
