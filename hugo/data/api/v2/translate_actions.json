@@ -999,38 +999,6 @@
     "description": "Get a list of entity relations from Software Catalog.",
     "summary": "Get a list of entity relations"
   },
-  "CreateChangeRequest": {
-    "description": "Create a new change request.",
-    "summary": "Create a change request",
-    "request_description": "Change request payload.",
-    "request_schema_description": "Request object to create a change request."
-  },
-  "GetChangeRequest": {
-    "description": "Get the details of a change request by its ID.",
-    "summary": "Get a change request"
-  },
-  "UpdateChangeRequest": {
-    "description": "Update the properties of a change request.",
-    "summary": "Update a change request",
-    "request_description": "Change request update payload.",
-    "request_schema_description": "Request object to update a change request."
-  },
-  "CreateChangeRequestBranch": {
-    "description": "Create a new branch in a repository for a change request.",
-    "summary": "Create a change request branch",
-    "request_description": "Branch creation payload.",
-    "request_schema_description": "Request object to create a branch for a change request."
-  },
-  "DeleteChangeRequestDecision": {
-    "description": "Delete a decision from a change request.",
-    "summary": "Delete a change request decision"
-  },
-  "UpdateChangeRequestDecision": {
-    "description": "Update a decision on a change request, such as approving or declining it.",
-    "summary": "Update a change request decision",
-    "request_description": "Decision update payload.",
-    "request_schema_description": "Request object to update a change request decision."
-  },
   "ListCIAppGitHubAccounts": {
     "description": "Retrieve the list of GitHub accounts (organizations or users) available to this Datadog organization\nthrough its GitHub App installation, along with each account's and repository's CI Visibility opt-in status.",
     "summary": "List GitHub CI Visibility status"
@@ -6537,6 +6505,16 @@
     "request_description": "",
     "request_schema_description": "RUM application creation request."
   },
+  "GetRUMGeoIPProcessing": {
+    "description": "Get the GeoIP processing configuration of a RUM application, which controls whether the client IP and the geolocation attributes derived from it are removed from collected events.",
+    "summary": "Get GeoIP processing configuration"
+  },
+  "UpdateRUMGeoIPProcessing": {
+    "description": "Update the GeoIP processing configuration of a RUM application.\nThis is a partial update: only the attributes present in the request are changed. `data.type` must be `rum_geoip_processing` and `data.id` must match the `app_id` path parameter, otherwise `409` is returned. `409` is also returned when the RUM pipelines of the organization change during the update: retry the request. The error `detail` tells the two cases apart.",
+    "summary": "Update GeoIP processing configuration",
+    "request_description": "The new GeoIP processing configuration.",
+    "request_schema_description": "The GeoIP processing configuration update request body."
+  },
   "OrderRetentionFilters": {
     "description": "Order RUM retention filters for a RUM application.\nReturns RUM retention filter objects without attributes from the request body when the request is successful.",
     "summary": "Order RUM retention filters",
@@ -8110,11 +8088,11 @@
     "summary": "List standard patterns"
   },
   "ListTargetScanningGroups": {
-    "description": "List the scanning groups of a target, such as Agent Observability or AI Guard, with their rules included.\nThe list always includes the default scanning group of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
+    "description": "List the scanning groups of a target, such as Agent Observability, AI Guard, or Code Security, with their rules included.\nThe list always includes the default scanning groups of the target.\nScanning groups of logs, RUM, events, and APM are listed by the List Scanning Groups endpoint.",
     "summary": "List Target Scanning Groups"
   },
   "GetScanningGroup": {
-    "description": "Get an Agent Observability or AI Guard scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
+    "description": "Get an Agent Observability, AI Guard, or Code Security scanning group, with its rules included.\nScanning groups of logs, RUM, events, and APM are reported as not found.",
     "summary": "Get Target Scanning Group"
   },
   "SubmitMetrics": {
