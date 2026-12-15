@@ -34,7 +34,7 @@ Anchors that other pages link to (keep these heading texts so the slugs match):
 -->
 
 <div class="alert alert-info">
-This page documents the Datadog Forwarder v6. If you run the Forwarder v5, expand the <strong>Forwarder v5</strong> section under each heading, or see <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a>.
+The Datadog Forwarder version 6 is now globally available. <a href="#migrate-from-v5-to-v6">Migrate from v5 to v6</a> to benefit from the performance improvements and all incoming features.
 </div>
 
 ## Overview
@@ -159,8 +159,6 @@ This deployment method is dedicated to a single AWS account and region. If you'r
 {{% /tab %}}
 
 {{% tab "CloudFormation (Multi-Region)" %}}
-
-### CloudFormation (Multi-Region)
 
 This deployment method is dedicated to multiple regions within a single AWS account. If you're looking to deploy the Forwarder in multiple accounts and regions, we recommend using [CloudFormation (Multi-Account)](?tab=cloudformationmultiaccount#cloudformation-multi-account) to avoid repeating the steps below.
 
@@ -297,7 +295,7 @@ Datadog maintains a Terraform [module][3] that deploys the Forwarder in any numb
 ```hcl
 module "datadog_forwarder" {
   source  = "DataDog/log-lambda-forwarder-datadog/aws"
-  version = "~> 2.0"
+  version = "~> 2"
 
   use_v6     = true
   dd_api_key = "<datadog-api-key>"
@@ -441,9 +439,11 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 
 #### AWS Console
 {{% site-region region="gov,gov2" %}}
+<!-- TODO fix link -->
 1. Open [CloudFormation StackSets][16] in the console.
 {{% /site-region %}}
 {{% site-region region="us,us3,us5,eu,ap1,ap2,uk1" %}}
+<!-- TODO fix link -->
 1. Open [CloudFormation StackSets][11] in the console.
 {{% /site-region %}}
 2. Find your Datadog Forwarder stack set name (defaults to `datadog-forwarder` during installation), and select it.
@@ -498,7 +498,7 @@ If your stack set uses service-managed permissions (deployed across multiple AWS
 {{% tab "Terraform" %}}
 
 <div class="alert alert-info">
-Running <code>terraform plan</code> (or running <code>terraform apply</code> directly) fetches the latest minor Forwarder version.
+Terraform fetches the latest minor Forwarder version at <code>terraform apply</code> time.
 </div>
 
 1. Within your Terraform stack importing the `datadog_forwarder` module, update the `version` argument to the [latest module version][3]. Datadog recommends pinning the major module version with `~>` to avoid unattended breaking changes.
@@ -521,6 +521,8 @@ The Datadog Forwarder v6 is a complete rewrite from Python to Go, scoped to forw
 | Use failed-event storage? | If you have recent failed telemetry you wish to forward, [drain the storage](#migration-failed-event-storage). |
 | Set `INCLUDE_AT_MATCH`, `EXCLUDE_AT_MATCH`, `DD_SCRUBBING_RULE`, `DD_SCRUBBING_RULE_REPLACEMENT`, or `DD_MULTILINE_LOG_REGEX_PATTERN`? | These now use RE2 syntax. See [Regular expression compatibility](#migration-regular-expressions) below. |
 | Use SQS as an event source? | Set `ReportBatchItemFailures` in the event source mapping's `FunctionResponseTypes`. |
+
+The [failed event storage](#failed-event-storage) is now enabled by default. If you wish to disable it, make sure that the S3 bucket, previously used for tags caching, is empty. Otherwise, CloudFormation/Terraform will try to delete it and throw an execution error.
 
 {{% collapse-content title="Drain the failed event storage" level="h3" expanded=false id="migration-failed-event-storage" %}}
 
@@ -572,7 +574,7 @@ After upgrading, always confirm that logs are still arriving in Datadog from eac
 ## Configuration
 
 <div class="alert alert-warning">
-Avoid editing the Datadog Forwarder resources and configuration, such as the lambda function and its environment variables, directly in the console or with the AWS CLI. Always configure it through CloudFormation parameters or Terraform inputs to avoid drifting and silent changes the next time you [upgrade](#upgrade).
+Avoid editing the Datadog Forwarder resources and configuration, such as the lambda function and its environment variables, directly in the console or with the AWS CLI. Always configure it through CloudFormation parameters or Terraform inputs to avoid drifting and silent changes the next time you upgrade.
 </div>
 
 The following sections establish a non-exhaustive list of configuration applicable to the Datadog Forwarder. If you're looking for a complete list of options, we recommend taking a look at the [CloudFormation template][12] and the [Terraform module][3].
@@ -670,9 +672,12 @@ If your Datadog site doesn't support AWS PrivateLink, you can send logs through 
 |---|---|---|---|
 | `DdHttpProxyURL` | `dd_http_proxy_url` | `HTTP_PROXY`<br>`HTTPS_PROXY` | Proxy endpoint to send logs and API requests through. |
 | `DdNoProxy` | `dd_no_proxy` | `NO_PROXY` | Comma-separated list of domains to exclude from the proxy. |
+| `DdUrl` | `dd_url` | `DD_URL` | Hostname used to build the URL to which the logs are forwarded. |
+| `DdPort` | `dd_port` | `DD_PORT` | Port used with `DdUrl`. |
+| `DdApiUrl` | `dd_api_url` | `DD_API_URL` | Endpoint URL to validate the Datadog API key against. |
 | `DdNoSsl` | `dd_no_ssl` | `DD_NO_SSL` | Connects to the proxy over HTTP. |
 | `DdSkipSslValidation` | `dd_skip_ssl_validation` | `DD_SKIP_SSL_VALIDATION` | Skips server certificate validation when connecting to the proxy over HTTPS with a self-signed certificate. |
-| `DdCompressionLevel` | `dd_compression_level` | `DD_COMPRESSION_LEVEL` | Compression level from `0` (disabled) to `9` (best compression). Useful when sending logs through a proxy. |
+| `DdCompressionLevel` | `dd_compression_level` | `DD_COMPRESSION_LEVEL` | Compression level from `0` (disabled) to `9` (best compression). |
 
 ### FIPS
 
@@ -680,7 +685,7 @@ If your Datadog site doesn't support AWS PrivateLink, you can send logs through 
 Running the FIPS binary in a region that doesn't support AWS FIPS endpoints for every AWS service the Forwarder relies on can lead to runtime errors. See <a href="https://aws.amazon.com/compliance/fips/">FIPS endpoints by service</a>.
 </div>
 
-The Datadog Forwarder is also available as a FIPS 140-3 flavor using the Go Cryptographic Module v1.26.0, validated under the [Cryptographic Module Certificate #5581][4] and the [AWS FIPS endpoints](https://aws.amazon.com/compliance/fips/).  validated under . It is automatically deployed in all AWS regions within the `aws-us-gov` partition when installed with CloudFormation and Terraform. It is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
+The Datadog Forwarder is also available as a FIPS 140-3 flavor using the [Go Cryptographic Module v1.26.0](https://go.dev/doc/security/fips140#go-cryptographic-module-v1260), validated under the [Cryptographic Module Certificate #5581][4] and the [AWS FIPS endpoints](https://aws.amazon.com/compliance/fips/). It is automatically deployed in all AWS regions within the `aws-us-gov` partition when installed with CloudFormation and Terraform. It is also available in `us-east-1`, `us-east-2`, `us-west-1`, and `us-west-2`.
 
 | Cloudformation parameter | Terraform input | Environment variable | Description |
 |---|---|---|---|
