@@ -38,6 +38,7 @@ Worker version 2.27.0 gives you access to the following:
 #### New features
 
 - The [CrowdStrike Falcon Data Replicator (FDR) source][76] is now available.
+- The [SQL Server source][77] is now available.
 - The Custom Processor now includes a `parse_ddtags` function that parses Datadog tag strings, such as `env:prod,team:web`, into objects. Its `multivalue` parameter controls how duplicate keys are handled.
 - The MySQL source now supports multiple queries and saves each incremental query's checkpoint.
 
@@ -1288,3 +1289,4 @@ Worker version 2.7.0 gives you access to the following:
 [74]: /observability_pipelines/processors/sawmill/
 [75]: https://hub.docker.com/r/datadog/observability-pipelines-worker/tags?name=2.27.0
 [76]: /observability_pipelines/sources/crowdstrike_fdr/
+[77]: /observability_pipelines/sources/sql_server/

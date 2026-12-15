@@ -13,10 +13,6 @@ further_reading:
   text: "AI Credits"
 ---
 
-{{< callout url="#" btn_hidden="true" header="false">}}
-  Bits CLI is in Preview.
-{{< /callout >}}
-
 ## Overview
 
 Bits CLI brings Bits to your terminal. Ask Bits a question in natural language, and Bits answers using your Datadog data and the files in your current project. Bits can also edit files and run commands on your machine.
