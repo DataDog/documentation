@@ -78,10 +78,11 @@ Without the `dd-otlp-source: llmobs` header, including through the Datadog Expor
    | Headers | `{"dd-api-key": "<DATADOG_API_KEY>", "dd-otlp-source": "llmobs"}` |
 
 3. Give each developer their own OpenRouter API key.
-4. In your [identity mapping table][202], add an `openrouter_api_key_name` column with the name of each developer's key, and upload the table again.
+4. In your [identity mapping table][202], add an `openrouter_api_key_id` column with the ID of each developer's key, and upload the table again. To find a key's ID, go to [**Activity**][203], filter by **API Key**, and copy the `api_key_id` value from the page URL.
 
 [201]: https://openrouter.ai/settings/observability
 [202]: /ai_agents_console/setup/#map-identities
+[203]: https://openrouter.ai/activity
 
 {{% /tab %}}
 
