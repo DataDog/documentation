@@ -95,6 +95,8 @@ Click on any added tool to hardcode its parameters. For example, lock a Slack to
 
 The [Datadog MCP Server][8] is enabled by default. You can connect to any API using [custom HTTP actions][12].
 
+To limit which tools an agent can use, see [Security and access](#security-and-access).
+
 ### Skills
 
 Add skills from the [Skills Library][18] to give an agent task-specific knowledge and procedures without adding them to its main instructions.
@@ -141,6 +143,26 @@ The agent executes with its configured tools and instructions, then returns its 
 
 [Work Management][17] is Datadog's built-in ticketing tool for tracking human and agentic work. You can create custom agents to help triage and resolve your work, and automatically assign these agents to work items.
 
+## Security and access
+
+### Control which tools an agent can use
+
+Tool access is an allowlist that you set for each agent. An agent can use only the tools in its configuration, including Action Catalog actions, [custom HTTP actions][12], and MCP servers. Agent Builder doesn't support organization-wide allowlists or denylists for agent tools.
+
+To limit what an agent can do:
+
+- **Add only the tools the agent needs.** For each tool, you can also hardcode parameters to restrict how the agent uses it. For example, lock a Slack tool to a specific channel.
+- **Narrow or remove the Datadog MCP Server.** The Datadog MCP Server is enabled by default with access to all of its tools. You can turn off individual Datadog MCP Server tools for an agent, or turn off all of them so that the agent can use only the tools that you add. If you disable the Datadog MCP Server, the agent can't use its [skills](#skills).
+- **Scope the connections that tools use.** Tools that use a [connection][20] act with that connection's credentials. Grant each connection only the permissions it needs, and restrict who can use it. For details, see [Connection security considerations][21].
+
+### Require approval before an agent takes action
+
+Agent Builder doesn't have a built-in approval step for individual tool calls. To require a person to approve an action before it runs, use a workflow approval step:
+
+1. Give the agent only the tools it needs to investigate, and have it return the action it recommends. To make the recommendation easy to use in later steps, define an [output schema](#agent-orchestration).
+1. Run the agent from a workflow with the **Run Agent** step.
+1. After the **Run Agent** step, add an approval step, followed by the steps that take the action.
+
 ## Troubleshooting
 
 **Agent not using a tool**: Verify the tool has been added to the agent's configuration. Agents can use only tools that are explicitly added.
@@ -171,3 +193,5 @@ The agent executes with its configured tools and instructions, then returns its 
 [17]: /incident_response/work_management/ai/custom_agents/
 [18]: /bits_ai/skills_library/
 [19]: /actions/agents/improve_agents_with_traces/#move-conditional-instructions-into-skills
+[20]: /actions/connections/
+[21]: /actions/connections/#connection-security-considerations
