@@ -11378,7 +11378,7 @@ components:
           format: double
           type: number
         critical_query:
-          description: Query evaluated as a dynamic `CRITICAL` threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds.
+          description: Query evaluated as a dynamic `CRITICAL` threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds. This field is in preview.
           example: 'formula("2 * query1").rollup("avg").last("6mo")'
           type: string
         critical_recovery:
@@ -11387,7 +11387,7 @@ components:
           nullable: true
           type: number
         critical_recovery_query:
-          description: Query evaluated as a dynamic `CRITICAL` recovery threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds.
+          description: Query evaluated as a dynamic `CRITICAL` recovery threshold. Only supported on metric monitors with a formula query and options['variables']. Cannot be combined with static thresholds. This field is in preview.
           example: 'formula("1.5 * query1").rollup("avg").last("3mo")'
           type: string
         ok:
@@ -36752,6 +36752,7 @@ paths:
 
         To use a dynamic threshold on a metric monitor with a formula query, replace `#` with the `threshold` keyword
         (for example, `... > threshold`) and provide the threshold as a query via `critical_query` on `options.thresholds`.
+        This feature is in preview.
 
         If you are using the `_change_` or `_pct_change_` time aggregator, instead use `change_aggr(time_aggr(time_window),
         timeshift):space_aggr:metric{tags} [by {key}] operator #` with:

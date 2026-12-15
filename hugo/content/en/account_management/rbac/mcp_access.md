@@ -90,7 +90,7 @@ Scope changes apply to every user in your organization who uses that AI client.
 
 ### Prerequisites
 
-You need the Datadog Admin role, or a role with both the {{< ui >}}Org Authorized Apps Read{{< /ui >}} (`org_authorized_apps_read`) and {{< ui >}}Org Authorized Apps Write{{< /ui >}} (`org_authorized_apps_write`) permissions.
+You need the Datadog Admin role, or a role with the {{< ui >}}Org Management{{< /ui >}} (`org_management`) permission.
 
 ### Manage scopes
 
