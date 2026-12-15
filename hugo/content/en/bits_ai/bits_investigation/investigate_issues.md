@@ -74,10 +74,6 @@ You can launch a Bits investigation from several places in Real User Monitoring 
 
 ### Error Tracking
 
-{{< callout url="#" btn_hidden="true" header="Preview" >}}
-Bits Investigation in Error Tracking is in Preview.
-{{< /callout >}}
-
 You can launch a Bits investigation from an Error Tracking issue. To start an investigation, click {{< ui >}}Investigate this issue{{< /ui >}} on the {{< ui >}}Review{{< /ui >}} tab of the issue panel. Bits analyzes the error, its stack trace, and related telemetry. If you set up [Source Code Integration][17], Bits also analyzes your source code. It then summarizes the root cause and impact in the issue panel. For details, see [Investigate Errors with Bits AI][21].
 
 ### General prompt
@@ -133,6 +129,8 @@ Bits is able to run investigations on the following monitor types:
 
 ## How Bits investigates
 When Bits investigates an issue, it operates in a continuous loop of observation, reasoning, and action. It begins by forming hypotheses about the potential root cause, then uses its tools to query telemetry data to validate or invalidate those hypotheses. Each step builds on prior findings. As new evidence emerges, Bits updates its understanding, refines its reasoning, and chains together additional investigative steps—adapting and course-correcting until it converges on the most likely root cause.
+
+Bits uses Scout, Datadog's AI model specialized for investigating production issues, alongside frontier models to gather evidence, test hypotheses, and identify root causes. Scout also helps lower the average cost of an investigation. Datadog manages model selection, so you don't need to complete any setup or change any configuration to use Scout. To learn more, read the [Datadog blog post introducing Scout 1.0][24].
 
 At the end of an investigation, Bits either presents a clear, evidence-backed conclusion or marks the investigation as inconclusive when the available data is insufficient to support a defensible conclusion.
 
@@ -197,11 +195,12 @@ The {{< ui >}}Reports{{< /ui >}} tab enables you to track the number of investig
 [16]: https://app.datadoghq.com/bits-ai/investigations/new
 [17]: /source_code/#tag-your-apm-telemetry-with-git-information
 [18]: https://app.datadoghq.com/synthetics/tests
-[19]: /real_user_monitoring/bits_ai/optimize_performance/
-[20]: /real_user_monitoring/bits_ai/investigate_regressions/
+[19]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/optimize_performance/
+[20]: /real_user_monitoring/investigate_problems/troubleshoot_with_ai/investigate_regressions/
 [21]: /error_tracking/bits_investigation/
 [22]: /bits_ai/bits_investigation/configure/#microsoft-teams-preview
 [23]: /bits_ai/bits_remediation/
+[24]: https://www.datadoghq.com/blog/ai/introducing-scout-sre-specialized-model-bits-ai/
 
 ## Further reading
 

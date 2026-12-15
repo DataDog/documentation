@@ -1,204 +1,218 @@
 ---
-description: Simuler des requêtes gRPC pour surveiller les endpoints d'API publics
-  et internes
+algolia:
+  category: Documentation
+  rank: 70
+  subcategory: Synthetic API Tests
+  tags:
+  - grpc
+  - grpc test
+  - grpc tests
+description: Simulez des requêtes gRPC pour surveiller les endpoints d'API publics
+  et internes.
 further_reading:
 - link: https://www.datadoghq.com/blog/introducing-synthetic-monitoring/
   tag: Blog
-  text: Présentation de la surveillance Synthetic Datadog
+  text: Présentation de Datadog Synthetic Monitoring
 - link: https://www.datadoghq.com/blog/grpc-health-check-datadog-synthetic-monitoring/
   tag: Blog
-  text: Surveiller vos API gRPC avec Datadog
-- link: https://learn.datadoghq.com/course/view.php?id=39
+  text: Surveillez vos API gRPC avec Datadog
+- link: https://learn.datadoghq.com/courses/intro-to-synthetic-tests
   tag: Centre d'apprentissage
   text: Présentation des tests Synthetic
+- link: /synthetics/multistep
+  tag: Documentation
+  text: Enchaînez les requêtes gRPC avec des tests d'API en plusieurs étapes
 - link: /synthetics/private_locations
   tag: Documentation
-  text: Exécuter des checks de santé gRPC sur des endpoints internes
-- link: https://www.datadoghq.com/blog/grpc-health-check-datadog-synthetic-monitoring/
-  tag: Blog
-  text: Surveiller des API gRPC avec la surveillance Synthetic Datadog
-title: Checks de santé GRPC
+  text: Exécutez des tests gRPC sur des endpoints internes
+- link: /synthetics/guide/synthetic-test-monitors
+  tag: Documentation
+  text: En savoir plus sur les monitors de test Synthetic
+title: Tests gRPC
 ---
-## Présentation
+## Présentation {#overview}
 
-Les checks de santé gRPC permettent de vérifier l'intégrité des services gRPC. Ils indiquent si vos services et serveurs gRPC sont réactifs, en cours d'exécution et à même de traiter des appels de procédure à distance (Remote Procedure Calls ou RPC).
+Les tests gRPC vous permettent de surveiller de manière proactive vos services et serveurs gRPC. Vous pouvez choisir parmi deux types :
 
-Vous pouvez mettre en œuvre le mécanisme de checks de santé sous la forme d'un service gRPC sur un serveur gRPC. Accédez au [référentiel gRPC open source][1] pour découvrir l'exemple de fichier proto conçu par la communauté gRPC pour les checks de santé.
+Vérifications du comportement
+: Envoyez des requêtes gRPC aux endpoints d'API de vos applications pour vérifier les réponses et les conditions définies, telles que le temps de réponse global, l'en-tête ou le contenu du corps.
 
-Les tests de check de santé gRPC peuvent être exécutés depuis des [emplacements gérés][2] et des [emplacements privés][3], selon que vous souhaitez exécuter le test à l'extérieur ou à l'intérieur de votre réseau. Les tests gRPC peuvent être exécutés selon un programme, à la demande ou directement dans vos [pipelines de CI/CD][4].
+Contrôles de l'état
+: Les contrôles de l'état gRPC constituent une norme permettant de signaler l'état des services gRPC. Déterminez si vos serveurs et services gRPC sont réactifs, en cours d'exécution et capables de gérer des appels de procédure distante (RPC).<br><br>En mettant en place des contrôles de l'état gRPC, vous pouvez exécuter des tests de contrôle de l'état gRPC sans avoir à fournir de fichier `.proto` à Datadog. Pour plus d'informations, consultez le [fichier `.proto` d'exemple de contrôle de l'état][1] partagé par la communauté gRPC.
 
-<div class="alert alert-danger">
-N'hésitez pas à expliquer à l'<a href="https://docs.datadoghq.com/help/">équipe d'assistance</a> comment vous utilisez les tests Synthetic pour vos gRPC.
-</div>
+Les tests gRPC peuvent être exécutés à partir d'emplacements [gérés](#select-locations) et d'[emplacements privés][2] selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau. Les tests gRPC peuvent être exécutés selon un planning, à la demande ou directement au sein de vos [pipelines CI/CD][3].
 
-## Configuration
+## Configuration {#configuration}
 
-Après avoir choisi de créer un test de check de santé `gRPC`, définissez la requête de votre test.
+Vous pouvez créer un test en utilisant l'une des options suivantes :
 
-### Définir la requête
+   - **Créer un test à partir d'un modèle** :
 
-1. Indiquez le **host** et le **port** sur lesquels vous souhaitez exécuter votre test de check de santé. Par défaut, le port est défini sur `50051`.
-2. Saisissez le nom du service auquel vous souhaitez envoyer un check de santé. Ne remplissez pas ce champ si vous souhaitez envoyer un check de santé au serveur gRPC.
+       1. Survolez l'un des modèles pré-remplis et cliquez sur {{< ui >}}View Template{{< /ui >}}. Cela ouvre un panneau latéral affichant des informations de configuration pré-remplies, notamment : Détails du test, Détails de la requête, Assertions, Conditions d'alerte et Paramètres du monitor.
+       2. Cliquez sur {{< ui >}}\+ Create Test{{< /ui >}} pour ouvrir la page {{< ui >}}Define Request{{< /ui >}}, où vous pouvez examiner et modifier les options de configuration pré-remplies. Les champs présentés sont identiques à ceux disponibles lors de la création d'un test à partir de zéro.
+       3. Cliquez sur {{< ui >}}Save Details{{< /ui >}} pour soumettre votre test d'API.<br /><br>
+          {{< img src="getting_started/synthetics/synthetics_templates_api_video.mp4" alt="Vidéo de la page d'accueil des tests d'API Synthetics avec des modèles" video="true" >}}
 
-3. **Attribuez un nom** à votre test de check de santé gRPC.
+   - **Créer un test à partir de zéro** :
 
-4. Ajoutez des **tags** `env` et tout autre tag de votre choix à votre test de check de santé gRPC. Vous pourrez ensuite utiliser ces tags pour filtrer rapidement vos tests Synthetic depuis la [page d'accueil de la surveillance Synthetic][5].
+       1. Pour créer un test à partir de zéro, cliquez sur le modèle {{< ui >}}\+ Start from scratch{{< /ui >}}, puis sélectionnez le type de requête `gRPC`.
+       2. Indiquez le {{< ui >}}Host{{< /ui >}} et le {{< ui >}}Port{{< /ui >}} sur lesquels exécuter votre test. Le port gRPC par défaut est `50051`.
+       3. Sélectionnez {{< ui >}}Behavior Check{{< /ui >}} pour effectuer un appel unaire ou {{< ui >}}Health Check{{< /ui >}} pour effectuer un contrôle de l'état.<br /><br>
 
-{{< img src="synthetics/api_tests/grpc_test_config.png" alt="Définir une requête gRPC" style="width:90%;" >}}
+      {{< tabs >}}
+      {{% tab "Vérification du comportement" %}}
 
-Cliquez sur **Test Service** pour essayer la configuration de requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.
+Pour une vérification du comportement, spécifiez le {{< ui >}}Server Reflection{{< /ui >}} ou [importez un {{< ui >}}Proto File{{< /ui >}}][101] qui définit votre serveur gRPC. Sélectionnez une méthode et incluez un message de requête. Datadog ne prend pas en charge les méthodes de streaming.<br /><br>
 
-### Définir des assertions
+{{< img src="synthetics/api_tests/grpc_behavior_check_test_2.png" alt="Définir la requête gRPC" style="width:90%;" >}}
 
-Les assertions définissent un résultat de test escompté. Lorsque vous cliquez sur **Test Service**, des assertions basées sur `response time` et `healthcheck status` sont ajoutées en fonction de la réponse obtenue. Vous devez définir au moins une assertion à surveiller pour votre test.
+[101]: https://grpc.io/docs/what-is-grpc/introduction/#working-with-protocol-buffers
 
-| Type                    | Opérateur                                        | Type de valeur                           |
-|-------------------------|-------------------------------------------------|--------------------------------------|
-| response time           | `is less than`                                  | _Nombre entier (ms)_                       |
-| healthcheck status      | `is`, `is not`                                  | _Nombre entier (ms)_                       |
+      {{% /tab %}}
+      {{% tab "Contrôle de l'état" %}}
 
-Vous pouvez créer jusqu'à 20 assertions par test API en cliquant sur **New Assertion** ou en sélectionnant directement l'aperçu de la réponse :
+Pour un contrôle de l'état, saisissez le nom du service. Laissez ce champ vide si vous souhaitez effectuer un contrôle de l'état du serveur gRPC.<br /><br>
 
-{{< img src="synthetics/api_tests/assertions_grpc.png" alt="Définir des assertions pour déterminer la réussite ou l'échec de votre test gRPC" style="width:90%;" >}}
+{{< img src="synthetics/api_tests/grpc_health_check_test_2.png" alt="Définir la requête gRPC" style="width:90%;" >}}
 
-Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le worker Synthetic.
+      {{% /tab %}}
+      {{< /tabs >}}
 
-Si un test contient une assertion sur le corps de la réponse et que le délai d'expiration est atteint, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
+   4. Ajoutez {{< ui >}}Advanced Options{{< /ui >}} (facultatif) à votre test :
 
-### Sélectionner des emplacements
+      {{< tabs >}}
+      {{% tab "Options de requête" %}}
 
-Sélectionnez les **emplacements** à partir desquels vous souhaitez exécuter votre test de check de santé gRPC. Les tests de check de santé gRPC peuvent être exécutés depuis des [emplacements gérés][2] et des [emplacements privés][3], selon que vous souhaitez exécuter le test de check de santé à l'extérieur ou à l'intérieur de votre réseau.
+- {{< ui >}}Time out{{< /ui >}} : Spécifiez la durée en secondes avant l'expiration du test.
+- {{< ui >}}Ignore server certificate error{{< /ui >}} : Sélectionnez cette option pour que votre test gRPC poursuive la connexion malgré les erreurs de validation du certificat SSL.
+- {{< ui >}}gRPC metadata{{< /ui >}} : Ajoutez des métadonnées à votre requête gRPC et définissez-les pour les transmettre entre les services.
 
-### Indiquer la fréquence du test
+      {{% /tab %}}
+      {{% tab "Authentification" %}}
 
-Les tests de check de santé gRPC peuvent être exécutés :
+- {{< ui >}}Client certificate{{< /ui >}} : Authentifiez-vous via mTLS en important votre certificat client (`.crt`) et la clé privée associée (`.key`) au format `PEM`.
 
-* **Selon un programme**, pour vous assurer que vos utilisateurs peuvent toujours accéder à vos principaux services. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test gRPC.
-* [**Dans vos pipelines de CI/CD**][4], pour déployer votre code sans craindre de dégrader l'expérience de vos utilisateurs.
-* **À la demande**, afin d'exécuter les tests au moment le plus opportun pour votre équipe.
+<br/>
 
-### Définir des conditions d'alerte
+Vous pouvez utiliser la bibliothèque `openssl` pour convertir vos certificats. Par exemple, convertissez un certificat `PKCS12` en clés privées et certificats au format `PEM`.
 
-Définissez des conditions d'alerte afin de spécifier les circonstances dans lesquelles vous souhaitez qu'un test de check de santé échoue et déclenche une alerte.
+```bash
+   openssl pkcs12 -in <CERT>.p12 -out <CERT_KEY>.key -nodes -nocerts
+   openssl pkcs12 -in <CERT>.p12 -out <CERT>.cert -nokeys
+```
 
-#### Règle d'alerte
+      {{% /tab %}}
+      {{< /tabs >}}
 
-Lorsque vous définissez les conditions d'alerte sur `An alert is triggered if any assertion fails for X minutes from any n of N locations`, une alerte se déclenche uniquement si les deux conditions suivantes se vérifient :
+   5. {{< ui >}}Name{{< /ui >}} votre test gRPC.
 
-* Au moins un emplacement a donné lieu à un échec (au moins une assertion a échoué) au cours des *X* dernières minutes
-* À un moment au cours des *X* dernières minutes, au moins *n* emplacements ont donné lieu à un échec.
+   6. Ajoutez l'environnement {{< ui >}}Tags{{< /ui >}} ainsi que tout autre tag à votre test gRPC. Vous pouvez ensuite utiliser ces tags pour filtrer vos tests Synthetic sur la [page Synthetic Monitoring & Continuous Testing][4].
 
-#### Nouvelle tentative rapide
+   7. Cliquez sur {{< ui >}}Invoke{{< /ui >}} pour tester la configuration de la requête. Un aperçu de la réponse s'affiche sur le côté droit de votre écran.
 
-Votre test de check de santé peut déclencher `X` nouvelles tentatives après `Y` ms en cas d'échec. Cet intervalle peut être personnalisé en fonction de vos préférences en matière d'alertes.
+   8. Cliquez sur {{< ui >}}Save Test{{< /ui >}} pour soumettre votre test d'API.
 
-La disponibilité d'un emplacement est calculée pour chaque évaluation (quels que soient les résultats du dernier test avant l'évaluation). La disponibilité totale est calculée selon les conditions d'alerte configurées. Les notifications envoyées se basent sur la disponibilité totale.
+### Extraits {#snippets}
 
-### Informer votre équipe
+{{% synthetics-api-tests-snippets %}}
 
-Votre test envoie une notification selon les [conditions d'alerte](#definir-des-conditions-d-alerte) définies au préalable. Référez-vous à cette section pour définir les conditions et le message à envoyer à vos équipes.
+### Définissez des assertions {#define-assertions}
 
-1. [Tout comme pour les monitors][6], sélectionnez **les utilisateurs et/ou services** qui doivent recevoir des notifications. Pour ce faire, ajoutez `@notification` au message, ou cherchez des membres d'équipe ou des intégrations connectées à l'aide de la liste déroulante.
+Les assertions définissent ce qu'est un résultat de test attendu. Après avoir cliqué sur {{< ui >}}Send{{< /ui >}}, une assertion sur le `response time` est ajoutée en fonction de la réponse obtenue. Vous devez définir au moins une assertion pour que votre test puisse effectuer une surveillance.
 
-2. Saisissez un **message** de notification pour le test de check de santé. Ce champ accepte [le format de mise en forme Markdown][7] standard ainsi que les [variables conditionnelles][8] suivantes :
+{{< tabs >}}
+{{% tab "Vérification du comportement" %}}
 
-    | Variable conditionnelle       | Description                                                         |
-    |----------------------------|---------------------------------------------------------------------|
-    | `{{#is_alert}}`            | S'affiche lorsque le test envoie une alerte.                                            |
-    | `{{^is_alert}}`            | S'affiche lorsque le test n'envoie pas d'alerte.                                          |
-    | `{{#is_recovery}}`         | S'affiche lorsque le test est rétabli depuis un état d'alerte.                             |
-    | `{{^is_recovery}}`         | S'affiche lorsque le test n'est pas rétabli depuis un état d'alerte.                           |
+| Type | Opérateur | Type de valeur |
+|---|---|---|
+| response time | `is less than` | _Integer (ms)_ |
+| gRPC response | `contains`, `does not contain`, `is`, `is not`, <br> `matches`, `does not match`, <br> [`jsonpath`][1], [`xpath`][2] | _String_ <br> _[Regex][3]_ |
+| gRPC metadata | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _Integer (ms)_ <br> _[Regex][3]_ |
 
-3. Indiquez une fréquence de **renvoi du message de notification** en cas d'échec d'un test de check de santé. Si vous ne souhaitez pas renvoyer de notification en cas d'échec, définissez l'option sur `Never renotify if the monitor has not been resolved`.
+Vous pouvez créer jusqu'à 20 assertions par test d'API en cliquant sur {{< ui >}}New Assertion{{< /ui >}} ou en cliquant directement sur l'aperçu de la réponse :
 
-Cliquez sur **Save** pour enregistrer et démarrer votre test de check de santé.
+{{< img src="synthetics/api_tests/assertions_grpc_behavior_check_blur.png" alt="Définir les assertions qui déterminent la réussite ou l'échec de votre test gRPC" style="width:90%;" >}}
 
-## Variables
+[1]: https://restfulapi.net/json-jsonpath/
+[2]: https://www.w3schools.com/xml/xpath_syntax.asp
+[3]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions
 
-### Créer des variables locales
+{{% /tab %}}
+{{% tab "Contrôle de l'état" %}}
 
-Vous pouvez créer des variables locales en cliquant sur **Create Local Variable** en haut à droite du formulaire de configuration de votre test de check de santé. Vous pouvez définir leurs valeurs sur l'un des builtins disponibles ci-dessous :
+| Type | Opérateur | Type de valeur |
+|---|---|---|
+| response time | `is less than` | _Integer (ms)_ |
+| healthcheck status | `is`, `is not` | _Integer (ms)_ |
+| gRPC metadata | `is`, `is not`, `contains`, `does not contain`, `matches regex`, `does not match regex`, `does not exist` | _Integer (ms)_ |
 
-`{{ numeric(n) }}`
-: Génère une chaîne numérique de `n` chiffres.
+Vous pouvez créer jusqu'à 20 assertions par test d'API en cliquant sur {{< ui >}}New Assertion{{< /ui >}} ou en cliquant directement sur l'aperçu de la réponse :
 
-`{{ alphabetic(n) }}`
-: Génère une chaîne alphabétique de `n` lettres.
+{{< img src="synthetics/api_tests/assertions_grpc_health_check.png" alt="Définir les assertions qui déterminent la réussite ou l'échec de votre test gRPC" style="width:90%;" >}}
 
-`{{ alphanumeric(n) }}`
-: Génère une chaîne alphanumérique de `n` caractères.
+{{% /tab %}}
+{{< /tabs >}}
 
-`{{ date(n, format) }}`
-: Génère une date dans l'un des formats acceptés. Sa valeur correspond à la date d'initiation du test + `n` jours.
+Si un test ne contient pas d'assertion sur le corps de la réponse, la charge utile du corps est abandonnée et le temps de réponse associé à la requête est renvoyé, dans la limite du délai d'expiration défini par le Synthetics Worker.
 
-`{{ timestamp(n, unit) }}`
-: Génère un timestamp dans l'une des unités acceptées. Sa valeur correspond au timestamp d'initiation du test +/- `n` unités choisies.
+Si un test contient une assertion sur le corps de la réponse et que la limite de délai d'attente est atteinte, une erreur `Assertions on the body/response cannot be run beyond this limit` apparaît.
 
-### Utiliser des variables
+### Sélectionnez des emplacements {#select-locations}
 
-Les [variables globales définies sur la page `Settings`][9] et les [variables définies localement](#creer-des-variables-locales) peuvent être utilisées dans l'URL, les options avancées et les assertions de vos tests gRPC.
+Sélectionnez le {{< ui >}}Locations{{< /ui >}} à partir duquel exécuter votre test gRPC. Les tests gRPC peuvent être exécutés à partir d'emplacements gérés et d'[emplacements privés][2] selon que vous préférez exécuter le test depuis l'extérieur ou l'intérieur de votre réseau.
 
-Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité :
+{{% managed-locations %}}
 
-{{< img src="synthetics/api_tests/use_variable.mp4" alt="Utiliser des variables dans les tests API" video="true" width="90%" >}}
+### Spécifiez la fréquence du test {#specify-test-frequency}
 
-## Échec de test
+Les tests gRPC peuvent être exécutés :
 
-Un test de check de santé est considéré comme `FAILED` s'il ne répond pas à une ou plusieurs de ses assertions ou si la requête a échoué prématurément. Dans certains cas, le test de check de santé peut en effet échouer sans que les assertions n'aient pu être comparées à l'endpoint.
+* **Selon un calendrier** pour garantir que vos services les plus importants sont toujours accessibles à vos utilisateurs. Sélectionnez la fréquence à laquelle vous souhaitez que Datadog exécute votre test gRPC.
+* [**Au sein de vos pipelines CI/CD**][3] pour commencer à livrer sans craindre qu'un code défectueux n'affecte l'expérience de vos clients.
+* **À la demande** pour exécuter vos tests au moment le plus opportun pour votre équipe.
 
-Voici la liste des erreurs concernées :
+{{% synthetics-alerting-monitoring %}}
 
-`gRPC specific errors`
-: La norme gRPC inclut une liste de codes de statut spécifiques. Cette liste est indiquée dans la [documentation officielle][10] (en anglais).
+{{% synthetics-downtimes %}}
 
-`CONNRESET`
-: La connexion a été interrompue de façon soudaine par le serveur à distance. Causes possibles : erreur ou défaillance du serveur Web lors de la réponse ou perte de connectivité du serveur Web.
+{{% synthetics-variables %}}
 
-`DNS`
-: L'entrée DNS est introuvable pour l'URL du test. Causes possibles : URL du test mal configurée ou configuration des entrées DNS incorrecte.
+### Utilisez des variables {#use-variables}
 
-`INVALID_REQUEST`
-: La configuration du test n'est pas valide (par exemple, en raison d'une faute de frappe dans l'URL).
+Vous pouvez utiliser les [variables globales définies sur la page {{< ui >}}Settings{{< /ui >}}][9] dans l'URL, les options avancées et les assertions de vos tests gRPC.
 
-`SSL`
-: La connexion SSL n'a pas pu être établie. [Pour en savoir plus, consultez la page relative aux erreurs][11].
+Pour afficher votre liste de variables, tapez `{{` dans le champ souhaité.
 
-`TIMEOUT`
-: La requête n'a pas pu être effectuée dans un délai raisonnable. Deux types d'erreurs `TIMEOUT` peuvent se produire :
-  - `TIMEOUT: The request couldn’t be completed in a reasonable time.` indique que la durée de la requête a dépassé le délai d'expiration défini (par défaut, 60 secondes).
-  Pour chaque requête, seules les étapes terminées sont affichées dans la cascade réseau. Par exemple, si rien d'autre que `Total response time` ne s'affiche, cela signifie que l'expiration est survenue durant la résolution DNS.
-  - `TIMEOUT: Overall test execution couldn't be completed in a reasonable time.` indique que la durée du test (requête + assertions) a atteint la durée maximale de 60,5 secondes.
+## Échec du test {#test-failure}
 
-## Autorisations
+Un test est considéré comme `FAILED` s'il ne satisfait pas une ou plusieurs assertions ou si la requête a échoué prématurément. Dans certains cas, le test peut échouer sans tester les assertions par rapport à l'endpoint.
 
-Par défaut, seuls les utilisateurs disposant des [rôles Admin ou Standard Datadog][12] peuvent créer, modifier et supprimer des tests de check de santé gRPC Synthetic. Pour que votre utilisateur puisse effectuer ces opérations, vous devez donc lui accorder l'un de ces deux [rôles par défaut][12]. 
+Pour obtenir une liste complète des codes d'erreur gRPC, consultez [API Testing Errors][10].
 
-Si vous utilisez des [rôles personnalisés][13], ajoutez votre utilisateur à un rôle personnalisé disposant des autorisations `synthetics_read` et `synthetics_write`.
+## Autorisations {#permissions}
 
-## Restreindre l'accès
+Par défaut, seuls les utilisateurs disposant des [rôles Datadog Admin et Datadog Standard][11] peuvent créer, modifier et supprimer des tests gRPC Synthetic. Pour obtenir les droits de création, de modification et de suppression des tests gRPC Synthetic, attribuez à votre utilisateur l'un de ces deux [rôles par défaut][11].
 
-Les clients qui ont configuré des [rôles personnalisés][14] sur leur compte peuvent utiliser la fonctionnalité de restriction d'accès.
+Si vous utilisez la [fonctionnalité de rôle personnalisé][12], ajoutez votre utilisateur à tout rôle personnalisé incluant les autorisations `synthetics_read` et `synthetics_write`.
 
-Vous pouvez limiter l'accès d'un test Browser à certains rôles de votre organisation. Lors de la création du test Browser, choisissez les rôles (en plus de votre utilisateur) auxquels vous souhaitez attribuer des autorisations de lecture/écriture pour votre test.
+### Restreindre l'accès {#restrict-access}
 
-{{< img src="synthetics/settings/restrict_access.png" alt="Définir des autorisations pour votre test" style="width:70%;" >}}
+{{% synthetics_grace_permissions %}}
 
-
-## Pour aller plus loin
+## Pour aller plus loin {#further-reading}
 
 {{< partial name="whats-next/whats-next.html" >}}
 
+
 [1]: https://github.com/grpc/grpc/blob/master/doc/health-checking.md
-[2]: /fr/api/v1/synthetics/#get-all-locations-public-and-private
-[3]: /fr/synthetics/private_locations
-[4]: /fr/synthetics/cicd_testing
-[5]: /fr/synthetics/search/#search
-[6]: /fr/monitors/notify/#notify-your-team
-[7]: https://www.markdownguide.org/basic-syntax/
-[8]: /fr/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
+[2]: /fr/synthetics/private_locations
+[3]: /fr/synthetics/cicd_testing
+[4]: /fr/synthetics/search/#search
+[5]: /fr/monitors/notify/#configure-notifications-and-automations
+[6]: https://www.markdownguide.org/basic-syntax/
+[7]: /fr/monitors/notify/?tab=is_recoveryis_alert_recovery#conditional-variables
+[8]: /fr/synthetics/guide/synthetic-test-monitors
 [9]: /fr/synthetics/settings/#global-variables
-[10]: https://grpc.github.io/grpc/core/md_doc_statuscodes.html
-[11]: /fr/synthetics/api_tests/errors/#ssl-errors
-[12]: /fr/account_management/rbac/
-[13]: /fr/account_management/rbac#custom-roles
-[14]: /fr/account_management/rbac/#create-a-custom-role
+[10]: /fr/synthetics/api_tests/errors/#grpc-errors
+[11]: /fr/account_management/rbac/
+[12]: /fr/account_management/rbac#custom-roles

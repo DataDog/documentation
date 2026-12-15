@@ -48,5 +48,17 @@ export const ENDPOINT_AUDIT_CASES: readonly EndpointAuditCase[] = [
   { catSlug: 'aws-integration', opSlug: 'list-all-aws-integrations', label: 'multi-version (v1 + v2)' },
   { catSlug: 'monitors', opSlug: 'create-a-monitor', label: 'mixed v1+v2 category' },
   { catSlug: 'dashboard-lists', opSlug: 'get-all-dashboard-lists', label: 'inside deprecated category' },
+];
+
+/**
+ * Endpoints covered only by the frozen fixture. The integration test (live
+ * spec) skips these; only the unit snapshot tests exercise them.
+ *
+ * Deprecated operations belong here: upstream can remove them from the live
+ * spec at any time, which would fail the integration test and block a deploy
+ * for a change outside this repo. The integration test still validates every
+ * deprecated operation that the live spec does contain.
+ */
+export const FIXTURE_ONLY_ENDPOINT_AUDIT_CASES: readonly EndpointAuditCase[] = [
   { catSlug: 'usage-metering', opSlug: 'get-hourly-usage-for-lambda', label: 'deprecated op' },
 ];

@@ -55,7 +55,7 @@ further_reading:
 
 ## Overview
 
-AI Costs in Cloud Cost Management gives FinOps and engineering teams a unified destination for analyzing AI spend across providers, including Amazon Bedrock, Amazon SageMaker, Anthropic, Azure Foundry, ChatGPT Enterprise, Cursor, Databricks Mosaic AI, GitHub Copilot, Google Gemini, Kiro, OpenAI, Snowflake AI, and Vertex AI. View total AI spend alongside your existing cloud infrastructure costs, analyze it with normalized tags, track cost anomalies, identify optimization opportunities, and attribute usage to the specific users and API keys driving it.
+AI Costs in Cloud Cost Management gives FinOps and engineering teams a unified destination for analyzing AI spend across providers, including Amazon Bedrock, Amazon SageMaker, Anthropic, Azure Foundry, ChatGPT Enterprise, Databricks Mosaic AI, GitHub Copilot, Google Gemini, Grok Build, Kiro, OpenAI, Snowflake AI, and Vertex AI. View total AI spend alongside your existing cloud infrastructure costs, analyze it with normalized tags, track cost anomalies, identify optimization opportunities, and attribute usage to the specific users and API keys driving it.
 
 ## Prerequisites
 
@@ -67,13 +67,13 @@ To use AI Costs, you must have at least one of the following supported providers
 | Amazon SageMaker | [AWS integration][2] |
 | Anthropic (Enterprise and Platform) | [SaaS integration][3] |
 | Azure Foundry (Models and Tools) | [Azure integration][18] |
-| ChatGPT Enterprise (Preview) | [SaaS integration][22] |
+| ChatGPT Enterprise | [SaaS integration][22] |
 | Google Gemini  | [Google Cloud integration][4] |
 | Kiro | [AWS integration][2] |
 | OpenAI (Platform only)     | [SaaS integration][5] |
 | Vertex AI  | [Google Cloud integration][4] |
 | GitHub Copilot | [GitHub Copilot][15] |
-| Cursor | [Cursor][16] |
+| Grok Build | [Grok Build][16] |
 | Databricks Mosaic AI     | [SaaS integration][19] |
 | Snowflake AI | [SaaS integration][21] |
 
@@ -208,7 +208,7 @@ Azure Foundry spend is split into Foundry Models, which covers the `Foundry Mode
 {{% /tab %}}
 {{% tab "ChatGPT Enterprise" %}}
 
-ChatGPT Enterprise is in Preview and costs are estimated.
+ChatGPT Enterprise costs are estimated.
 
 OpenAI's Costs API reports usage costs, including an estimated USD amount for credit-priced usage, rather than final invoice amounts. Because these costs are estimates, they don't count toward the spend that Datadog bills for Cloud Cost Management.
 
@@ -237,15 +237,15 @@ The following ChatGPT Enterprise tags aren't shown on the AI cost summary page, 
 | `user_id` | The unique identifier of the user who generated the cost. |
 
 {{% /tab %}}
-{{% tab "Cursor" %}}
+{{% tab "Grok Build" %}}
 
 | Tag | Label | Description |
 |---|---|---|
 | `model_name` | Model | The model that generated the cost. |
 | `user_email` | User | The email address of the user who generated the cost. |
-| `max_mode` | Max Mode | Whether the request used Cursor's Max Mode. |
-| `is_headless` | Headless Mode | Whether the request ran in headless mode, without the Cursor editor. |
-| `billing_group` | Billing Group | The Cursor billing group that the user belongs to. |
+| `max_mode` | Max Mode | Whether the request used Grok Build's Max Mode. |
+| `is_headless` | Headless Mode | Whether the request ran in headless mode, without the Grok Build editor. |
+| `billing_group` | Billing Group | The Grok Build billing group that the user belongs to. |
 
 {{% /tab %}}
 {{% tab "Databricks Mosaic AI" %}}
@@ -348,6 +348,7 @@ The following OpenAI tags aren't shown on the AI cost summary page, but are avai
 | Tag | Label | Description |
 |---|---|---|
 | `account_name` | Account | The Snowflake account that the cost belongs to. |
+| `servicename` | Service | The Snowflake AI service that generated the cost (for example, `AI_FUNCTIONS`, `CORTEX_AGENTS`, or `CORTEX_SEARCH`). |
 
 {{% /tab %}}
 {{% tab "Vertex AI" %}}
@@ -393,7 +394,7 @@ If your teams send LLM requests through a shared AI gateway, you can split that 
 [13]: /cloud_cost_management/allocation/tag_pipelines
 [14]: /cloud_cost_management/reporting
 [15]: /cloud_cost_management/setup/saas_costs/?tab=github#configure-your-saas-accounts
-[16]: /cloud_cost_management/setup/saas_costs/?tab=cursor#configure-your-saas-accounts
+[16]: /cloud_cost_management/setup/saas_costs/?tab=grokbuild#configure-your-saas-accounts
 [17]: /cloud_cost_management/recommendations
 [18]: /cloud_cost_management/setup/azure/?tab=terraform
 [19]: /cloud_cost_management/setup/saas_costs/?tab=databricks#configure-your-saas-accounts

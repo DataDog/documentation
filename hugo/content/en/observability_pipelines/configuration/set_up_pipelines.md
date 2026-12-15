@@ -17,6 +17,9 @@ further_reading:
 - link: "observability_pipelines/configuration/install_the_worker/run_multiple_pipelines_on_a_host/"
   tag: "Documentation"
   text: "Run multiple pipelines on a host"
+- link: "observability_pipelines/guide/manage_pipelines_with_terraform_and_api/"
+  tag: "Documentation"
+  text: "Manage Observability Pipelines with the API or Terraform"
 - link: "observability_pipelines/monitoring_and_troubleshooting/troubleshooting/"
   tag: "Documentation"
   text: "Troubleshooting Observability Pipelines"
@@ -175,6 +178,7 @@ See [Advanced Worker Configurations][5] for bootstrapping options.
 <div class="alert alert-warning"><a href="https://github.com/DataDog/terraform-provider-datadog/releases/tag/v3.84.0">Terraform 3.84.0</a> replaces standalone processors with <a href="/observability_pipelines/processors/#processor-groups">processor groups</a> and is a breaking change. If you want to upgrade to Terraform 3.84.0, see the <a href="https://github.com/DataDog/terraform-provider-datadog/pull/3346">PR description</a> for instructions on how to migrate your existing resources.</div>
 
 1. You can use the [datadog_observability_pipeline][10] module to create a pipeline using Terraform.
+    - See [Manage Observability Pipelines with the API or Terraform][17] for example pipeline configurations, including a pipeline with multiple sources.
 
 1. After creating the pipeline, [install the Worker][16] to send data through the pipeline.
     - See [Environment Variables][9] for the list of environment variables you need for the different sources, processor, and destinations when you install the Worker.
@@ -237,3 +241,4 @@ To delete a pipeline in the UI:
 [13]: /monitors/types/metric/
 [14]: /observability_pipelines/configuration/export_pipeline_configuration/
 [16]: /observability_pipelines/configuration/install_the_worker/?interface=terraform&platform=docker&secrets_source=secrets_management
+[17]: /observability_pipelines/guide/manage_pipelines_with_terraform_and_api/#manage-pipelines-with-terraform
