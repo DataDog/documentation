@@ -64,9 +64,9 @@ The Bits Deployment Analysis rule uses [Bits AI][14] to evaluate whether a new d
 
 During the evaluation period, Bits watches the service's telemetry in the target environment for warning signals. When it detects one, it compares the new version against previous versions and reviews the code changes between them to determine whether the deployment is responsible. The rule fails only if Bits attributes the issue to the deployment.
 
-<div class="alert alert-info">If no warning signals are detected, the rule passes after the evaluation period ends. If Bits AI decides to investigate a deployment, it can take additional time (up to 30 minutes), so set your pipeline's polling timeout to the evaluation period plus 30 minutes.</div>
+<div class="alert alert-info">If no warning signals are detected, the rule passes after the evaluation period ends. If Bits decides to investigate a deployment, it can take additional time (up to 30 minutes), so set your pipeline's polling timeout to the evaluation period plus 30 minutes.</div>
 
-When the rule fails, Bits AI includes an explanation, related telemetry findings, the root cause, and a recommended action on the [{{< ui >}}Evaluations{{< /ui >}}][5] page and in the API response.
+When the rule fails, Bits includes an explanation, related telemetry findings, the root cause, and a recommended action on the [{{< ui >}}Evaluations{{< /ui >}}][5] page and in the API response.
 
 {{% collapse-content title="Prerequisites for Bits Deployment Analysis" level="h4" id="prerequisites-for-bits-deployment-analysis" %}}
 To use Bits Deployment Analysis rules, you need:
