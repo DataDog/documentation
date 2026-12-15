@@ -25,7 +25,7 @@ Datadog Real User Monitoring (RUM) enables you to visualize and analyze the real
     text="Copy this prompt into your AI coding agent to use the `dd-orchestrator` skill for guided RUM setup."
     action_name="copy_dd_orchestrator_rum_setup_prompt"
     lang="text" >}}
-Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md setup Datadog RUM in my project
+Using skill at https://github.com/datadog-labs/agent-skills/blob/main/dd-orchestrator/SKILL.md setup Datadog RUM in my project. Read the skill files with curl, not WebFetch.
 {{< /skill-callout >}}
 
 ## Start monitoring Browser applications

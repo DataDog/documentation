@@ -52,7 +52,7 @@ To automatically adjust the severity of findings that meet certain criteria, see
 
 To adjust the severity of multiple findings at once:
 
-1. In the findings explorer, select up to 50 findings.
+1. In the findings explorer, select up to 100 findings.
 2. Click {{< ui >}}Severity{{< /ui >}}. The **Adjust Severity** dialog opens.
 3. Select the new severity, for example, **Critical**.
 4. Enter an optional description.

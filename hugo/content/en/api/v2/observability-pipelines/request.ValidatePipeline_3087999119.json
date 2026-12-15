@@ -1,0 +1,49 @@
+{
+  "data": {
+    "attributes": {
+      "config": {
+        "destinations": [
+          {
+            "id": "datadog-logs-destination",
+            "inputs": [
+              "my-processor-group"
+            ],
+            "type": "datadog_logs"
+          }
+        ],
+        "processor_groups": [
+          {
+            "enabled": true,
+            "id": "my-processor-group",
+            "include": "service:my-service",
+            "inputs": [
+              "http-server-source"
+            ],
+            "processors": [
+              {
+                "enabled": true,
+                "id": "filter-processor",
+                "include": "status:error",
+                "type": "filter"
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "http-server-source",
+            "type": "http_server",
+            "auth_strategy": "none",
+            "decoding": "json",
+            "headers": [
+              "X-Tenant-Id",
+              "X-Correlation-Id"
+            ]
+          }
+        ]
+      },
+      "name": "Pipeline with HTTP server request headers"
+    },
+    "type": "pipelines"
+  }
+}

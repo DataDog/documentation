@@ -322,3 +322,15 @@ entries:
     operations:
       - SearchCostRecommendations
     title: Add time windows and projection to cost recommendations search
+  - change_type: added
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42659
+    operations:
+      - AggregateCostRecommendations
+    title: Add the cost recommendations aggregate endpoint
+  - change_type: modified
+    date: '2026-12-10'
+    link: https://github.com/DataDog/documentation/pull/42659
+    operations:
+      - SearchCostRecommendations
+    title: Add the cost recommendations aggregate endpoint
