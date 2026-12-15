@@ -29,7 +29,7 @@ A migration has three phases. You plan once, then migrate data sources in waves:
 
 {{< img src="security/cloud_siem/guide/siem_migration_phases.png" alt="The three migration phases: plan, migrate each wave of data sources, and operationalize, with team training alongside the waves." style="width:100%;" >}}
 
-Each step ends with an output that later steps depend on:
+Each step produces an output that later steps depend on:
 
 | Phase | Step | Output |
 |-------|------|--------|
