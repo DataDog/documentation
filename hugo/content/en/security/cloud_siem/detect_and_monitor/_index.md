@@ -42,7 +42,15 @@ You can edit OOTB detection rules and do the following:
 - Change the severity setting in the {{< ui >}}Set conditions{{< /ui >}} section.
 - Modify the playbook.
 
-#### Assess rule health
+### Custom detection rules
+
+OOTB detection rules cover the majority of threat scenarios, but you can also create custom detection rules for your specific use cases. For custom detection rules, use the log search syntax to build and join log queries so you can target individual services, accounts, or events that you want to monitor. You can also enhance those queries with information such as the geolocation of an IP address or the status code of an HTTP request.
+
+For logs that match the query, you can set conditions to determine whether it's a threat and if a security signal should be generated, as well as indicate the severity of the threat. Security signals provide details about the threat and include a customizable playbook, which provides information such as security policies and remediation steps.
+
+See [Custom Detection Rules][2] for more information.
+
+### Assess rule health
 
 Rules can become less effective over time. Monitoring rules for drifting logic is inherently difficult: if a rule results in few signals, that might be by design, or it might be missing issues it was intended to catch. For rules that contain supported log detection queries, Cloud SIEM can flag issues you might need to address. Queries written in SQL are not supported.
 
@@ -66,11 +74,11 @@ If a field's status is {{< ui >}}No matches{{< /ui >}}, {{< ui >}}Trailing silen
 
 <div class="alert alert-info">The service that analyzes field status runs once a day. If you edit a rule, the updated status appears after the service runs again.</div>
 
-##### Investigate rule health alerts
+#### Investigate rule health alerts
 
 In the side panel of the [Detection Rules explorer][8], you can click {{< ui >}}View{{< /ui >}} beside a specific scope or field to view its appearances in the Logs Explorer. With this information, you can explore whether the scope or field changed, or if the problem might have another cause, such as an issue with your pipelines.
 
-##### Mute or unmute rule health alerts
+#### Mute or unmute rule health alerts
 
 To mute the alerts associated with a rule:
 1. In the {{< ui >}}Health Insights{{< /ui >}} section of the rule side panel, click {{< ui >}}Mute Alerts{{< /ui >}}. The Mute alerts window opens.
@@ -80,13 +88,11 @@ To mute the alerts associated with a rule:
 
 If a rule is muted, you can click {{< ui >}}Unmute Alerts{{< /ui >}} to start getting alerts for it again.
 
-### Custom detection rules
+#### Investigate failed runs
 
-OOTB detection rules cover the majority of threat scenarios, but you can also create custom detection rules for your specific use cases. For custom detection rules, use the log search syntax to build and join log queries so you can target individual services, accounts, or events that you want to monitor. You can also enhance those queries with information such as the geolocation of an IP address or the status code of an HTTP request.
+Failed scheduled rule runs and historical jobs don't generate signals, so repeated failures can go unnoticed. Datadog flags these failures so you can investigate them and determine whether they're caused by configuration errors you can fix.
 
-For logs that match the query, you can set conditions to determine whether it's a threat and if a security signal should be generated, as well as indicate the severity of the threat. Security signals provide details about the threat and include a customizable playbook, which provides information such as security policies and remediation steps.
-
-See [Custom Detection Rules][2] for more information.
+In Cloud SIEM, in the [Detection Rules][8] and [Historical Jobs][10] explorers, you can hover over failed runs to investigate why the failures happened and how to fix them. Additionally, in the {{< ui >}}Health Insights{{< /ui >}} section of a rule side panel, under {{< ui >}}Scheduled runs{{< /ui >}}, you can get more details on repeated failures, and what happened.
 
 ### Migrate detection rules to Datadog
 
@@ -141,3 +147,4 @@ After setting up your detection rules, use the Cloud SIEM [MITRE ATT&CK Map][5] 
 [7]: /security/cloud_siem/detect_and_monitor/dynamic_severity
 [8]: https://app.datadoghq.com/security/siem/rules
 [9]: /security/cloud_siem/detect_and_monitor/migrate_detection_rules/
+[10]: https://app.datadoghq.com/security/siem/detections/historical-jobs
