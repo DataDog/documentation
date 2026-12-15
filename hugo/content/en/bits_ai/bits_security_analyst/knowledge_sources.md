@@ -50,8 +50,6 @@ Situational context is investigation-specific facts that Bits applies in specifi
 
 A skill tells Bits how your team investigates a type of signal, such as the standard operating procedures (SOPs) and playbooks your analysts already follow. Bits considers relevant skills during an investigation to decide what to check. Each skill can be up to 30,000 characters.
 
-<!-- TK: The UI still says "Guidance". Update the tab, button, and modal names below to the final strings once the rename ships. -->
-
 #### Add a skill
 
 1. On the [**Knowledge Sources**][1] page, go to the **Skills** tab and click **New Skill**.
@@ -64,7 +62,7 @@ A skill tells Bits how your team investigates a type of signal, such as the stan
    - With no tags, Bits can consider the skill for any signal.
 1. Click **Add Skill**.
 
-**Import File** supports Markdown, PDF, or DOCX files. <!-- TK: Maximum file size, and whether import creates one skill or several. -->
+**Import File** supports Markdown, PDF, or DOCX files.
 
 To turn a skill off without deleting it, use its toggle in the **Enabled** column. You can search the table by skill name or tag.
 
@@ -76,8 +74,6 @@ Click **See Details** on an entry to view its content, who last edited it and wh
 
 - **Edit Context Entry**: Update the entry directly from the investigation.
 - **View in Knowledge Sources**: Opens the Knowledge Sources page in a new tab.
-
-<!-- TK: Update the skill label once the "Guidance" rename ships. -->
 
 {{< img src="bits_ai/bits_security_analyst_knowledge_applied.png" alt="The Organization context section of an investigation, listing one situational context entry and three skills applied during the investigation" style="width:100%;" >}}
 

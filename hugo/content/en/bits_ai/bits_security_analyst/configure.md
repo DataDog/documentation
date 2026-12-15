@@ -41,13 +41,11 @@ A rule is eligible when:
 
 Rules on sources that aren't in the supported sources list aren't eligible. In rare cases, a rule for a supported source is also ineligible, for example because the investigation requires additional non-SIEM telemetry. To view ineligible rules, go to [**Analyst Configuration**][1], then turn on **Show currently ineligible rules**.
 
-<!-- TK: Confirm whether newly eligible rules (including custom rules) are investigated automatically, or need to be turned on in Rule Settings. Also confirm whether first activation only turns on medium-and-above rules, and whether "eligible by default" means users can turn them on. -->
-
 If you have a question about a rule that isn't eligible, contact [Datadog support][2].
 
 ## Connect third-party sources
 
-Some sources need credentials so Bits can query data that isn't in Datadog during investigations, or run mitigation actions. You manage all of them on the **Integrations** page: go to **Security** > **Settings** > **Bits Security Analyst** > **Integrations**. <!-- TK: add the in-app link -->
+Some sources need credentials so Bits can query data that isn't in Datadog during investigations, or run mitigation actions. You manage all of them on the **Integrations** page: go to **Security** > **Settings** > **Bits Security Analyst** > **[Integrations][5]**.
 
 {{% collapse-content title="Supported sources" level="h3" expanded=false id="supported-sources" %}}
 
@@ -139,11 +137,9 @@ Bits Security Analyst has dedicated investigation capabilities for the following
 
 {{% /collapse-content %}}
 
-<!-- TK: The current page lists "Microsoft Defender for EDR". The integration tile is named "Microsoft Defender for Endpoint". Confirm the name and use it consistently in the list and the credentials section. -->
-
 The page has two parts:
 
-- **Available integrations**: Integrations built for Bits Security Analyst, such as Microsoft Defender for Endpoint and VirusTotal. Click **Connect** on a tile to set it up.
+- **Available integrations**: Integrations built for Bits Security Analyst, such as Microsoft Defender for Endpoint. Click **Connect** on a tile to set it up.
 - **Integration Connections**: Sources that use credentials stored in Actions Catalog. Each source is labeled with what its credentials are used for:
   - **Required for Investigations**: Bits needs these credentials to investigate signals from this source.
   - **Optional for Investigations**: Bits can investigate without these credentials, but uses them to enrich investigations.
@@ -239,18 +235,6 @@ Some sources need additional setup to create the connection. Follow the instruct
 
 {{% /collapse-content %}}
 
-{{% collapse-content title="VirusTotal" level="h4" expanded=false id="virustotal" %}}
-
-The VirusTotal integration lets Bits enrich investigations with IP reputation data from your VirusTotal account.
-
-<!-- TK: Setup steps (API key location, any account tier requirement, field names on the Configure tab). -->
-
-1. In VirusTotal, <!-- TK -->.
-1. On the Bits Security Analyst **Integrations** page, click **Connect** on the **VirusTotal** tile, then open the **Configure** tab.
-1. <!-- TK -->
-
-{{% /collapse-content %}}
-
 ## Connect services for mitigation actions
 
 To [run mitigation actions][6] from an investigation, Bits needs a connection to the service where the action runs. Bits uses [Action Connections][4] in Actions Catalog, so the same connection can be reused by Workflow Automation.
@@ -259,8 +243,6 @@ To [run mitigation actions][6] from an investigation, Bits needs a connection to
 1. Click **Add credentials**, or **Edit credentials** if the source already has a connection.
 1. In the **Select or Add Connection** window, select an existing connection, or create one. The connection's credentials must have permission to perform the actions you want Bits to run. For example, to let Bits suspend a user, the connection needs permission to change user status.
 
-<!-- TK: Per-service permissions needed for each supported action. -->
-
 ## Configure user outreach
 
 [User outreach][7] lets Bits ask the person behind a suspicious investigation, over Slack, whether the activity was theirs. You choose whether every outreach needs an analyst's approval, or whether Bits can send it on its own for detections you trust.
@@ -268,8 +250,6 @@ To [run mitigation actions][6] from an investigation, Bits needs a connection to
 ### Prerequisites {#user-outreach-prerequisites}
 
 User outreach supports Slack only. Before you set it up, install the [Datadog Slack app][8] in your Slack workspace.
-
-<!-- TK: How Bits maps a signal's user (email, username) to a Slack user. -->
 
 ### Set up user outreach
 
@@ -296,6 +276,7 @@ User outreach supports Slack only. Before you set it up, install the [Datadog Sl
 [2]: /help
 [3]: https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html
 [4]: /actions/connections
+[5]: https://app.datadoghq.com/security/configuration/bits-ai-security-analyst/integrations
 [6]: /bits_ai/bits_security_analyst/respond#run-mitigation-actions
 [7]: /bits_ai/bits_security_analyst/investigate_signals#user-outreach
 [8]: /integrations/slack/?tab=datadogforslack

@@ -58,17 +58,17 @@ From the side panel, you can also:
 
 When the right next step is to ask the person involved, Bits can contact the user associated with a signal directly in Slack and ask whether they performed the activity. For example, if a user signs in from an unusual location, Bits can ask that user to confirm the sign-in. Bits treats the reply as evidence in the investigation, alongside the logs and telemetry it queried.
 
-User outreach is available in Slack. Bits sends the message to the user in Slack through the Datadog app. <!-- TK: Confirm it arrives as a DM from the Datadog app, and add what the recipient sees. -->
+User outreach is available in Slack. Bits sends the message to the user in Slack through the Datadog app.
 
 User outreach appears in the investigation as follows:
 
 - The message Bits sent, who it was sent to, and when.
 - The user's reply, and how it affected the verdict.
-- If Bits didn't send a message, or the user didn't reply, the investigation shows that outreach didn't complete and why. <!-- TK: Confirm skipped and unanswered states are shown in the UI, and the wording. -->
+- If Bits didn't send a message, or the user didn't reply, the investigation shows that outreach didn't complete and why.
 
 Depending on your [outreach mode][6], Bits sends outreach in one of two ways:
 
-- **Manual**: Bits prepares the outreach, and an analyst reviews and approves it before it sends. <!-- TK: Where the analyst approves it (side panel?) and the button name. -->
+- **Manual**: Bits prepares the outreach, and an analyst reviews and approves it before it sends.
 - **Automated**: Bits sends outreach automatically for the rules you allow. Analysts can still start outreach manually on any rule.
 
 To choose an outreach mode and set allowed domains, see [Configure user outreach][6].

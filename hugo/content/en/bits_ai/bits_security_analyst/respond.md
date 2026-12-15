@@ -34,7 +34,7 @@ When a detection rule repeatedly produces benign investigations, Bits recommends
 1. Review the recommendation, including the matching pattern and the signals it would have covered.
 1. Click **+ Create Suppression**. A window opens with the suppression pre-filled from the recommendation.
 1. (Optional) Edit the suppression before you save it.
-1. Save the suppression. <!-- TK: Save button name in the modal, and whether suppressions can be time-bound. -->
+1. Save the suppression.
 
 ### Set the rule tuning threshold
 
@@ -49,8 +49,6 @@ The rule tuning threshold sets how much of a rule's signal volume a suppression 
    - **Custom**: Set your own percentage
 1. Click **Save**.
 
-<!-- TK: Confirm the 5-signal minimum stays fixed when the percentage changes. -->
-
 ## Run mitigation actions
 
 When a signal is suspicious or malicious, Bits surfaces mitigation or remediation actions for the end user to review and run within the investigation panel.
@@ -61,8 +59,8 @@ To run an action, [connect the service][1] where it runs.
 
 1. Within an investigation, go to **Suggested Next Steps**.
 1. Review the recommended action and its pre-filled details, such as the user or IP address it targets.
-1. Click the button for the recommended action to run it. <!-- TK: Confirm any confirmation step. -->
-1. The investigation records that the action ran, who ran it, and when. <!-- TK: Confirm. -->
+1. Click the button for the recommended action to run it.
+1. The investigation records that the action ran, who ran it, and when.
 
 ## Use custom mitigation workflows
 
@@ -75,7 +73,7 @@ To manage mitigation workflows, go to **Security** > **Settings** > **Bits Secur
 1. On the **Mitigation Workflows** page, click **New Mitigation Workflow**.
 1. In the **Mitigation workflow name** field, enter a name.
 1. Under **Trigger**, choose when Bits offers the workflow:
-   - **Verdict**: The verdicts the workflow applies to, such as **Suspicious or malicious**. <!-- TK: List the other options in the dropdown. -->
+   - **Verdict**: The verdicts the workflow applies to, such as **Suspicious or malicious**.
    - **Signals**: Select **All signals**, or select **Matching tags** to offer the workflow only for signals with specific tags, such as `source:cloudtrail`.
 1. Under **Workflow**, click **Clone existing workflow**. In the **Choose existing workflow** window, search for or select one of your Security workflows. Suggested workflows appear at the top of the list. Click **Copy This Workflow**.
 

@@ -22,8 +22,6 @@ Use the [Bits Security Analyst API][1] to retrieve investigations and their resu
 
 AI agents connected to the [Datadog MCP Server][2] can use the Bits Security Analyst API through [code execution][3].
 
-<!-- TK: Confirm whether there are dedicated MCP tools for Bits Security Analyst beyond code execution, and list them here if so. -->
-
 ## Further reading
 
 {{< partial name="whats-next/whats-next.html" >}}
