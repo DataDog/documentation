@@ -787,7 +787,7 @@ Deletes a guardrail. Deleting an ask or deny guardrail can let a looser guardrai
 
 - Delete the guardrail for the decommissioned checkout cluster.
 
-## Bits Maintenance
+## Bits maintenance
 
 Tools for [Bits Maintenance][153], which keeps supported open source and vendor-provided software up to date on your Kubernetes clusters. Use these tools to see what's installed, compare changes between releases, and check which upgrades Bits recommends for each cluster and why. You can also track upgrade plans for individual installations and follow campaigns as Bits rolls out upgrades in stages within your guardrails.
 
