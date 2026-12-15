@@ -130,9 +130,7 @@ Co-author detection can undercount AI activity, as not all coding assistants add
 
 Review agents review pull requests rather than writing the code in them. Datadog automatically detects common review agents from PR comments and GitHub reactions. To track a custom review agent, define a mapping rule that matches the author login of its review comments or reactions. A custom review agent is attributed to a PR when a mapping rule matches a review author to a named agent.
 
-On GitHub, a thumbs-up reaction or a review comment from the agent marks a PR as reviewed. On other supported source control management systems, the agent must leave a review comment. For the metrics this enables, see [Review Agents][13].
-
-Use mapping rules for review agents that Datadog doesn't detect automatically. To track a review agent with a mapping rule:
+To track a review agent with a mapping rule:
 
 1. Open the {{< ui >}}Review agents{{< /ui >}} tab in AI Impact settings.
 1. Click {{< ui >}}Add Review Agent{{< /ui >}}.
